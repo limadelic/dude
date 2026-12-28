@@ -60,9 +60,9 @@ describe Dude::Helpers::Acts::MessageCommand do
     context 'when both dudes are live' do
       before do
         mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }.ordered
+        mock(terminal).puts(fern_sent).ordered
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
-        mock(terminal).puts(fern_sent)
-        mock(terminal).puts(reed_sent)
+        mock(terminal).puts(reed_sent).ordered
       end
 
       it('sends the text to each dude in order') { expect(quiet).to be_nil }
@@ -76,8 +76,8 @@ describe Dude::Helpers::Acts::MessageCommand do
       before do
         dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
-        mock(terminal).puts(fern_off)
-        mock(terminal).puts(reed_sent)
+        mock(terminal).puts(fern_off).ordered
+        mock(terminal).puts(reed_sent).ordered
       end
 
       it('says it is off, sends the rest') { expect(quiet).to be_nil }
@@ -86,8 +86,8 @@ describe Dude::Helpers::Acts::MessageCommand do
     context 'when a dude is held' do
       before do
         stub(fern).call { :held }
-        mock(terminal).puts(fern_held)
-        mock(terminal).puts(reed_sent)
+        mock(terminal).puts(fern_held).ordered
+        mock(terminal).puts(reed_sent).ordered
       end
 
       it('says held by and exits 0') { expect(quiet).to be_nil }
@@ -99,8 +99,8 @@ describe Dude::Helpers::Acts::MessageCommand do
       before do
         stub(gate).check('elm.fern', text, registry) { reason }
         dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
-        mock(terminal).puts(reason)
-        mock(terminal).puts(reed_sent)
+        mock(terminal).puts(reason).ordered
+        mock(terminal).puts(reed_sent).ordered
         mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 
@@ -112,8 +112,8 @@ describe Dude::Helpers::Acts::MessageCommand do
 
       before do
         dont_allow(Dude::Dudes::Talk::Message).new
-        mock(terminal).puts(fern_off)
-        mock(terminal).puts(reed_off)
+        mock(terminal).puts(fern_off).ordered
+        mock(terminal).puts(reed_off).ordered
         mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 
@@ -161,8 +161,8 @@ describe Dude::Helpers::Acts::MessageCommand do
         stub(fern).call { raise Dude::Dudes::Claude::Failed, 'no answer' }
         mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
-        mock(terminal).puts(fern_failed)
-        mock(terminal).puts(reed_sent)
+        mock(terminal).puts(fern_failed).ordered
+        mock(terminal).puts(reed_sent).ordered
         mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 

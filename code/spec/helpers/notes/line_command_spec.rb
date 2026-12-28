@@ -45,8 +45,8 @@ describe Dude::Helpers::Notes::LineCommand do
   describe '#call' do
     context 'with a solo and a fork in the set' do
       before do
-        mock(terminal).puts('wren  tends the yard')
-        mock(terminal).puts('lark  sings alone')
+        mock(terminal).puts('wren  tends the yard').ordered
+        mock(terminal).puts('lark  sings alone').ordered
       end
 
       it 'prints the line of each solo of a set, ' \

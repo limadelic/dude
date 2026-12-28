@@ -19,8 +19,8 @@ describe Dude::Uninstall do
       notes.concat(left)
       raise fault if fault
     end
-    mock(terminal).puts(went)
-    mock(terminal).puts(line)
+    mock(terminal).puts(went).ordered
+    mock(terminal).puts(line).ordered
   end
 
   it 'prints the folder and says nothing stayed' do

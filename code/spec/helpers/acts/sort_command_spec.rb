@@ -59,8 +59,8 @@ describe Dude::Helpers::Acts::SortCommand do
         mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(Dude::Dom::Jobs::Sort).new('plum') { sorter }
         mock(sorter).call.twice
-        mock(terminal).puts('sorted: fig')
-        mock(terminal).puts('sorted: plum')
+        mock(terminal).puts('sorted: fig').ordered
+        mock(terminal).puts('sorted: plum').ordered
       end
 
       it('sorts each dom') { run }

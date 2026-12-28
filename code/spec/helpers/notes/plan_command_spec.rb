@@ -110,10 +110,10 @@ describe Dude::Helpers::Notes::PlanCommand do
 
       context 'with a file for each' do
         before do
-          mock(terminal).print("LANA\n")
-          mock(terminal).print("# how\n")
-          mock(terminal).print("MARS\n")
-          mock(terminal).print("# mars\n")
+          mock(terminal).print("LANA\n").ordered
+          mock(terminal).print("# how\n").ordered
+          mock(terminal).print("MARS\n").ordered
+          mock(terminal).print("# mars\n").ordered
         end
 
         it('prints each file under its heading') { sut.call }
@@ -122,9 +122,9 @@ describe Dude::Helpers::Notes::PlanCommand do
       context 'with no file for one of them' do
         before do
           stub(files).file?(mars_path) { false }
-          mock(terminal).print("LANA\n")
-          mock(terminal).print("# how\n")
-          mock(terminal).puts("no file at #{mars_path}")
+          mock(terminal).print("LANA\n").ordered
+          mock(terminal).print("# how\n").ordered
+          mock(terminal).puts("no file at #{mars_path}").ordered
         end
 
         it('puts the failure with no heading for that owner') { sut.call }

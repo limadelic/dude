@@ -48,9 +48,9 @@ describe Dude::Helpers::Notes::SectionCommand do
   describe '#call' do
     context 'with a solo, its fork and a core' do
       before do
-        mock(terminal).puts("wren\n- water\n")
-        mock(terminal).puts("wren ⑂ sprig\n- call\n")
-        mock(terminal).puts("oak\n- rake\n")
+        mock(terminal).puts("wren\n- water\n").ordered
+        mock(terminal).puts("wren ⑂ sprig\n- call\n").ordered
+        mock(terminal).puts("oak\n- rake\n").ordered
       end
 
       it('prints the name and the section lines of each dude') { sut.call }

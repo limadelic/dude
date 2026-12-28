@@ -40,8 +40,8 @@ describe Dude::Helpers::Notes::RoleCommand do
   describe '#call' do
     context 'with an idol and a core' do
       before do
-        mock(terminal).puts('benito  walks the dogs')
-        mock(terminal).puts('oak  runs the oak core')
+        mock(terminal).puts('benito  walks the dogs').ordered
+        mock(terminal).puts('oak  runs the oak core').ordered
       end
 
       it('prints the role line of an idol and a core') { sut.call }

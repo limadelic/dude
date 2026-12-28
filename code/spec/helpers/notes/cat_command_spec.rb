@@ -113,17 +113,17 @@ describe Dude::Helpers::Notes::CatCommand do
         before do
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.local.md:',
             "Home local\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/work/CLAUDE.local.md:', "Work local\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/work/plot/bed/CLAUDE.md:', "Bed rule\n", ''
-          )
+          ).ordered
         end
 
         it('prints the files Claude loads, home first, then root to cwd') do
@@ -137,18 +137,19 @@ describe Dude::Helpers::Notes::CatCommand do
         before do
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.local.md:',
             "Home local\n", ''
-          )
+          ).ordered
           mock(terminal).puts('Contents of /CLAUDE.md:', "Root rule\n", '')
+            .ordered
           mock(terminal).puts(
             'Contents of /home/fig/work/CLAUDE.local.md:', "Work local\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/work/plot/bed/CLAUDE.md:', "Bed rule\n", ''
-          )
+          ).ordered
         end
 
         it('prints the root file between the home and the work files') do
@@ -162,11 +163,11 @@ describe Dude::Helpers::Notes::CatCommand do
         before do
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
-          )
+          ).ordered
           mock(terminal).puts(
             'Contents of /home/fig/.claude/CLAUDE.local.md:',
             "Home local\n", ''
-          )
+          ).ordered
         end
 
         it('prints each file once') { sut.call }

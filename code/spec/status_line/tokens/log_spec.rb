@@ -256,11 +256,9 @@ describe Dude::StatusLine::Tokens::Log do
     it('has no mark') { expect(sut.advance(broken_mark)['mark']).to be_nil }
   end
 
-  context 'with the default files' do
-    let(:sut) { described_class.new(path) }
-
+  context 'with a missing file' do
     before { mock(files).file?(path) { false } }
 
-    it('asks the real file') { expect(sut.advance({})).to eq({}) }
+    it('keeps the state') { expect(sut.advance({})).to eq({}) }
   end
 end

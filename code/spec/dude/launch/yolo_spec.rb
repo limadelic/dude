@@ -14,7 +14,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
     e.status
   end
 
-  context 'when ENV is the default env' do
+  context 'when the run starts with no ssh' do
     let(:yolo) { described_class.new }
 
     before do
@@ -24,27 +24,10 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(Dude::Shell).run(flag, *agents) { true }
     end
 
-    it('takes ENV by default') do
-      expect(exit_status(yolo)).to eq 0
-    end
+    it('starts claude with no ssh') { expect(exit_status(yolo)).to eq 0 }
   end
 
-  context 'when Shell is the default sh' do
-    let(:yolo) { described_class.new }
-
-    before do
-      stub(env)['SSH_CONNECTION'] { '' }
-      mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
-      stub(files).file?('/t/restart') { false }
-      mock(Dude::Shell).run(flag, *agents) { true }
-    end
-
-    it('takes Shell by default') do
-      expect(exit_status(yolo)).to eq 0
-    end
-  end
-
-  context 'when Files is the default files' do
+  context 'when Files supplies the temp dir' do
     let(:yolo) { described_class.new }
 
     before do
@@ -56,7 +39,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(Dude::Shell).run(flag, *agents) { true }
     end
 
-    it('takes Files by default') do
+    it('starts claude with Files') do
       expect(exit_status(yolo)).to eq 0
     end
   end

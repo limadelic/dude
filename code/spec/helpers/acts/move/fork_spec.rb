@@ -31,14 +31,17 @@ describe Dude::Helpers::Acts::Family do
   before do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
-    moved.each { |dude| mock(mover).move(dude).ordered }
+  end
+
+  def mock_moves(*lines)
+    moved.zip(lines).each do |dude, line|
+      mock(mover).move(dude).ordered
+      mock(terminal).puts(line).ordered
+    end
   end
 
   describe 'a parent with a fork in its dom' do
-    before do
-      mock(terminal).puts(reed_line)
-      mock(terminal).puts(crow_line)
-    end
+    before { mock_moves(reed_line, crow_line) }
 
     it('moves both with a line for each and leaves a fork of another dom') do
       run
@@ -48,10 +51,7 @@ describe Dude::Helpers::Acts::Family do
   describe 'a parent with a removed fork' do
     let(:roster) { super().tap { |rows| rows['crow']['removed'] = true } }
 
-    before do
-      mock(terminal).puts(reed_line)
-      mock(terminal).puts(crow_line)
-    end
+    before { mock_moves(reed_line, crow_line) }
 
     it('moves both with a line for each') { run }
   end
@@ -63,9 +63,7 @@ describe Dude::Helpers::Acts::Family do
     let(:target) { Dude::Helpers::Target::MoveTarget.new('tern', 't1', 'fig') }
 
     before do
-      mock(terminal).puts(reed_line)
-      mock(terminal).puts(crow_line)
-      mock(terminal).puts('moved tern: dom/fig🔴 → dom/plum🎳')
+      mock_moves(reed_line, crow_line, 'moved tern: dom/fig🔴 → dom/plum🎳')
     end
 
     it('moves the fork too with a line for it') { run }
@@ -74,10 +72,7 @@ describe Dude::Helpers::Acts::Family do
   describe 'a parent and its fork in one set' do
     let(:set) { [reed, crow] }
 
-    before do
-      mock(terminal).puts(reed_line)
-      mock(terminal).puts(crow_line)
-    end
+    before { mock_moves(reed_line, crow_line) }
 
     it('moves each once with one line') { run }
   end
@@ -96,8 +91,10 @@ describe Dude::Helpers::Acts::Family do
     end
 
     before do
-      mock(terminal).puts('moved pine: dom/fig🔴 → dom/plum🎳')
-      mock(terminal).puts('moved pine ⑂ dew: dom/fig🔴 → dom/plum🎳')
+      mock_moves(
+        'moved pine: dom/fig🔴 → dom/plum🎳',
+        'moved pine ⑂ dew: dom/fig🔴 → dom/plum🎳'
+      )
     end
 
     it('moves the fork by its new name') { run }
@@ -109,7 +106,7 @@ describe Dude::Helpers::Acts::Family do
     end
     let(:moved) { [reed] }
 
-    before { mock(terminal).puts(reed_line) }
+    before { mock_moves(reed_line) }
 
     it('moves it once with one line') { run }
   end
