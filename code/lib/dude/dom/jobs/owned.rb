@@ -11,9 +11,9 @@ module Dude
         end
 
         def call
-          Job::Reader.new.call.select do |job|
+          Job.reader.call.select do |job|
             @owner.dom(job[:name]) == @dom &&
-              Dudes::Birth::TranscriptFile.new(job[:sessionId]).exist?
+              Dudes.log_file(job[:sessionId]).exist?
           end
         end
       end

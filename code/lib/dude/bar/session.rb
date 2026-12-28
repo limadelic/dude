@@ -8,7 +8,7 @@ module Dude
     class Session
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
-      def initialize(targets: Helpers::Target::Targets)
+      def initialize(targets: Helpers.the_targets)
         @targets = targets
       end
 
@@ -16,14 +16,14 @@ module Dude
 
       def who = Env[KEY] ? 'this session' : 'dude'
 
-      def of(name) = find([Filters::NAMED, name]).id
+      def of(name) = find([Filters.named, name]).id
 
       private
 
-      def dude = find(Grammar::DefaultName::TARGET)
+      def dude = find(Grammar.target)
 
       def find(words)
-        registry = Helpers::Registry.loaded
+        registry = Helpers.registry.loaded
         @targets.new(words, registry, takeover: false).call.first
       end
     end

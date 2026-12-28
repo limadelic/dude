@@ -23,7 +23,7 @@ module Dude
         cli.start(words)
       rescue Refusal => e
         Terminal.abort e.message
-      rescue Dudes::Claude::Missing => e
+      rescue Dudes.missing => e
         Terminal.abort e.message
       end
 

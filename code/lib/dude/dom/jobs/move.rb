@@ -39,7 +39,7 @@ module Dude
         private
 
         def link
-          Label.new(@dom, Transcript::DudeRegistry.new.tap(&:load)).call
+          Label.new(@dom, Transcript.registry.tap(&:load)).call
         end
 
         def session_id(state_path)
@@ -80,14 +80,14 @@ module Dude
         def job_path
           return "#{claude}/jobs/#{@job}/state.json" if @job
 
-          path = Dude::Job::Find.new('name', @name).call
+          path = Job.find('name', @name).call
           return path if path
           raise Unknown, "#{@name} is off" if roster.key?(@name)
 
           raise Unknown, "no dude named #{@name}"
         end
 
-        def roster = Transcript::DudeRegistry.new.tap(&:load).roster
+        def roster = Transcript.registry.tap(&:load).roster
 
         def move(id, target)
           source = source_for(id)
@@ -112,7 +112,7 @@ module Dude
         end
 
         def update(path, changes)
-          Dude::Job::StateFile.new(path).merge(changes)
+          Job.state_file(path).merge(changes)
         end
 
         def sessions(id)

@@ -6,7 +6,7 @@ module Dude
     def self.parent_of = Branch
 
     class Branch
-      MARK = Dudes::Parentage::MARK
+      MARK = Dudes.mark
 
       def self.parent(name)
         name.split(MARK, 2).first if fork?(name)

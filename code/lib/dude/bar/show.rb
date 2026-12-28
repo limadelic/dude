@@ -11,8 +11,8 @@ module Dude
   class Bar
     class Show
       def initialize(
-        state, snapshot: StatusLine::BarSnapshot,
-        runner: StatusLine::Runner, input: Input.new, session: Session.new
+        state, snapshot: StatusLine.bar_snapshot,
+        runner: StatusLine.runner, input: Input.new, session: Session.new
       )
         @state = state
         @snapshot = snapshot
@@ -39,7 +39,7 @@ module Dude
 
       private
 
-      def live = Loops::Agents.new.rows.map { |row| row['name'] }
+      def live = Loops.agents.rows.map { |row| row['name'] }
 
       def whole
         input = @input.read

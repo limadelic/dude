@@ -45,7 +45,7 @@ module Dude
         Branch.parent(name)
       end
 
-      def initialize(registry = Transcript::DudeRegistry.new)
+      def initialize(registry = Transcript.registry)
         @registry = registry
       end
 

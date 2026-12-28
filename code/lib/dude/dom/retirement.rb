@@ -13,14 +13,14 @@ module Dude
       end
 
       def remove
-        Dude::Dudes::Roster.new.remove('doms', @name)
+        Dudes.roster.remove('doms', @name)
         Terminal.puts "removed: #{text}"
       end
 
       def restore
         return unless marked?
 
-        Dude::Dudes::Roster.new.restore('doms', @name)
+        Dudes.roster.restore('doms', @name)
         Terminal.puts "back: #{text}"
       end
 

@@ -20,7 +20,7 @@ module Dude
         end
 
         def call
-          registry = Transcript::DudeRegistry.new.tap(&:load)
+          registry = Transcript.registry.tap(&:load)
           label = Label.new(@dom, registry).call
           Repair.new(@dom, registry, label).call
           number(group(label, registry))
@@ -35,7 +35,7 @@ module Dude
         end
 
         def jobs_in(label)
-          Job::Reader.new.call.select { |job| Place.inside?(job[:cwd], label) }
+          Job.reader.call.select { |job| Place.inside?(job[:cwd], label) }
         end
 
         def group(label, registry)

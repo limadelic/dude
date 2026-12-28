@@ -9,7 +9,7 @@ module Dude
 
     class Creation
       def initialize(
-        name, emoji, registry, folder = Folder.new, roster = Dudes::Roster.new
+        name, emoji, registry, folder = Folder.new, roster = Dudes.roster
       )
         @name = name
         @emoji = emoji

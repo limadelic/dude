@@ -10,7 +10,7 @@ module Dude
 
     class SettingsRecord
       def initialize(
-        path = File.join(Local::Session.home, 'dude', 'settings.json')
+        path = File.join(Local.the_session.home, 'dude', 'settings.json')
       )
         @path = path
         @file = SettingsFile.new(path)
@@ -50,7 +50,7 @@ module Dude
 
       def rename_dudes(names)
         names.each do |old, new|
-          put('timeout', Minion::Limits.new(timeout).renamed(old, new))
+          put('timeout', Minion.limits(timeout).renamed(old, new))
           put('pictures', rename_pics(old, new))
         end
       end

@@ -10,7 +10,7 @@ module Dude
     class List
       def initialize(
         store = Store.new,
-        dudes = Dudes::Lists::List.new,
+        dudes = Dudes.list,
         selection = Selection.new([])
       )
         @store = store

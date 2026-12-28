@@ -9,8 +9,8 @@ module Dude
 
     class State
       def initialize(
-        path = File.join(Local::Session.home, 'dude', 'bar.json'),
-        store: Settings::SettingsFile.new(path)
+        path = File.join(Local.the_session.home, 'dude', 'bar.json'),
+        store: Settings.file(path)
       )
         @path = path
         @file = store
@@ -62,7 +62,7 @@ module Dude
 
       private
 
-      def defaults = StatusLine::SectionBuilder::PIECES.keys
+      def defaults = StatusLine.pieces.keys
 
       def order_of(data)
         data&.fetch('order', nil) || []

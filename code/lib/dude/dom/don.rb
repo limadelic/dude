@@ -17,7 +17,7 @@ module Dude
         file = "#{@label}/CLAUDE.md"
         return unless Files.exist?(file)
 
-        text = Local::Text.read(file)
+        text = Local.text.read(file)
         text[ROW, 1] || text[HEADER, 1]
       end
     end

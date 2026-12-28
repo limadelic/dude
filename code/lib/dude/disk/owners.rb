@@ -25,12 +25,12 @@ module Dude
 
       def by_session(path)
         @dudes.find do |_, row|
-          Dude::Job::Find.among(@jobs[path], row['id'].to_s)
+          Job.find_class.among(@jobs[path], row['id'].to_s)
         end
       end
 
       def read(path)
-        state = Dude::Job::State.read("#{path}/state.json")
+        state = Job.state.read("#{path}/state.json")
         [state.slice('sessionId', 'resumeSessionId').transform_keys(&:to_sym)]
       rescue JSON::ParserError, SystemCallError
         []

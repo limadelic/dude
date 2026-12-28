@@ -9,13 +9,13 @@ module Dude
   class Bar
     class Switch
       def self.file
-        path = File.join(Local::Session.home, 'settings.json')
-        Settings::SettingsFile.new(path)
+        path = File.join(Local.the_session.home, 'settings.json')
+        Settings.file(path)
       end
 
       def initialize(
         state, command: "#{Env.bin} bar", file: Switch.file,
-        record: Settings::SettingsRecord.new
+        record: Settings.record
       )
         @state = state
         @command = command

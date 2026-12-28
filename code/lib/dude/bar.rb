@@ -10,7 +10,7 @@ module Dude
     def self.sort = SORT
     def self.switches = SWITCHES
 
-    SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { State.shown(_1) }
+    SHOWN = StatusLine.pieces.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]
       pieces: #{SHOWN.join(' ')}
