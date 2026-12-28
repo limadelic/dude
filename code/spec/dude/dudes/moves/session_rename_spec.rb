@@ -23,7 +23,7 @@ describe Dude::Dudes::Moves::SessionRename do
   let(:job_state) do
     { 'sessionId' => id, 'name' => old_name, 'respawnFlags' => flags }
   end
-  let(:files) do
+  let(:texts) do
     {
       job => JSON.generate(job_state),
       session => JSON.generate('sessionId' => id),
@@ -60,9 +60,9 @@ describe Dude::Dudes::Moves::SessionRename do
 
   before do
     stub(Dir).home { home }
-    globs.each { |pattern, paths| stub(Dir).glob(pattern) { paths } }
-    files.each { |path, text| stub(File).read(path) { text } }
-    stub(File).symlink?(transcript) { link }
+    globs.each { |pattern, paths| stub(files).glob(pattern) { paths } }
+    texts.each { |path, text| stub(files).read(path) { text } }
+    stub(files).symlink?(transcript) { link }
   end
 
   context 'with a job' do
@@ -76,7 +76,7 @@ describe Dude::Dudes::Moves::SessionRename do
     describe 'job' do
       let(:moved_flags) { ['--add-dir', plum] }
 
-      before { stub(File).write(transcript, written, mode: 'a') { 0 } }
+      before { stub(files).write(transcript, written, mode: 'a') { 0 } }
 
       context 'with the flags of the session' do
         it('gives the job the new name and the --name value') { sut.call }
@@ -122,7 +122,7 @@ describe Dude::Dudes::Moves::SessionRename do
         let(:flags) { ['--add-dir', fig_link] }
         let(:wanted_flags) { moved_flags }
 
-        before { stub(File).identical?(fig_link, fig) { true } }
+        before { stub(files).identical?(fig_link, fig) { true } }
 
         it('moves a linked home') { sut.call }
       end
@@ -132,7 +132,7 @@ describe Dude::Dudes::Moves::SessionRename do
         let(:flags) { ['--add-dir', fig, '--add-dir', oak] }
         let(:wanted_flags) { ['--add-dir', plum, '--add-dir', oak] }
 
-        before { stub(File).identical?(oak, fig) { false } }
+        before { stub(files).identical?(oak, fig) { false } }
 
         it('changes only the home') { sut.call }
       end
@@ -167,7 +167,7 @@ describe Dude::Dudes::Moves::SessionRename do
 
     describe 'session' do
       before do
-        stub(File).write(transcript, written, mode: 'a') { 0 }
+        stub(files).write(transcript, written, mode: 'a') { 0 }
         dont_allow(Dude::Job::StateFile).new(other_file)
       end
 
@@ -176,12 +176,12 @@ describe Dude::Dudes::Moves::SessionRename do
     end
 
     context 'with two sessions of the id' do
-      let(:files) do
+      let(:texts) do
         super().merge(other_file => JSON.generate('sessionId' => id))
       end
 
       before do
-        stub(File).write(transcript, written, mode: 'a') { 0 }
+        stub(files).write(transcript, written, mode: 'a') { 0 }
         mock(Dude::Job::StateFile).new(other_file) { other_state }
         mock(other_state).merge(named)
       end
@@ -191,7 +191,7 @@ describe Dude::Dudes::Moves::SessionRename do
 
     describe 'transcript' do
       context 'with the name lines' do
-        before { mock(File).write(transcript, written, mode: 'a') }
+        before { mock(files).write(transcript, written, mode: 'a') }
 
         it('appends the custom title and the agent name once') { sut.call }
       end
@@ -201,7 +201,7 @@ describe Dude::Dudes::Moves::SessionRename do
           described_class.new(id, new_name, homes, agents, lines: false)
         end
 
-        before { dont_allow(File).write }
+        before { dont_allow(files).write }
 
         it('renames the session only') { sut.call }
       end
@@ -212,7 +212,7 @@ describe Dude::Dudes::Moves::SessionRename do
         let(:wanted_flags) { ['--agent', 'dew'] }
         let(:written) { title_line + name_line + setting_line }
 
-        before { mock(File).write(transcript, written, mode: 'a') }
+        before { mock(files).write(transcript, written, mode: 'a') }
 
         it('appends the agent setting too') { sut.call }
       end
@@ -222,7 +222,7 @@ describe Dude::Dudes::Moves::SessionRename do
         let(:job_changes) { named }
         let(:agents) { { old_name => 'dew' } }
 
-        before { mock(File).write(transcript, written, mode: 'a') }
+        before { mock(files).write(transcript, written, mode: 'a') }
 
         it('appends no agent setting for a job without flags') { sut.call }
       end
@@ -232,7 +232,7 @@ describe Dude::Dudes::Moves::SessionRename do
           { 'sessionId' => id, 'name' => new_name, 'respawnFlags' => flags }
         end
 
-        before { mock(File).write(transcript, written, mode: 'a') }
+        before { mock(files).write(transcript, written, mode: 'a') }
 
         it('appends the name lines') { sut.call }
       end
@@ -240,7 +240,7 @@ describe Dude::Dudes::Moves::SessionRename do
       context 'when it is a symlink' do
         let(:link) { true }
 
-        before { dont_allow(File).write }
+        before { dont_allow(files).write }
 
         it('appends nothing') { sut.call }
       end
@@ -263,14 +263,14 @@ describe Dude::Dudes::Moves::SessionRename do
     end
 
     context 'the session' do
-      before { stub(File).write(transcript, written, mode: 'a') { 0 } }
+      before { stub(files).write(transcript, written, mode: 'a') { 0 } }
 
       it('renames a jobless session') { sut.call }
       it('changes no job') { sut.call }
     end
 
     context 'the transcript' do
-      before { mock(File).write(transcript, written, mode: 'a') }
+      before { mock(files).write(transcript, written, mode: 'a') }
 
       it('appends the name lines without an agent setting') { sut.call }
     end
@@ -279,7 +279,7 @@ describe Dude::Dudes::Moves::SessionRename do
   context 'without an id' do
     let(:id) { nil }
     let(:job_state) { { 'name' => old_name, 'respawnFlags' => flags } }
-    let(:files) do
+    let(:texts) do
       {
         job => JSON.generate(job_state),
         session => JSON.generate('name' => old_name),
@@ -295,7 +295,7 @@ describe Dude::Dudes::Moves::SessionRename do
     end
 
     before do
-      dont_allow(File).write
+      dont_allow(files).write
       dont_allow(Dude::Job::StateFile).new
     end
 
