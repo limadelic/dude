@@ -6,7 +6,7 @@ describe Dude::Eli do
 
   let(:file) { '/fixture/plum/CLAUDE.local.md' }
   let(:argv) { ['local', 'gig', file] }
-  let(:linter) { Object.new }
+  let(:eli) { Object.new }
   let(:code) { 0 }
   let(:out) { '' }
   let(:err) { '' }
@@ -16,7 +16,18 @@ describe Dude::Eli do
     code
   end
 
-  before { stub(linter).run(argv) { reply } }
+  before { stub(eli).lint(argv) { reply } }
+
+  describe '.lint' do
+    let(:cli) { Object.new }
+    let(:lint) { described_class.lint(['pr', 'walter']) }
+
+    before { require 'eli' }
+    before { mock(::Eli::CLI).new(['pr', 'walter']) { cli } }
+    before { mock(cli).run { 1 } }
+
+    it('gives back the answer of the cli') { expect(lint).to eq(1) }
+  end
 
   describe '.argv' do
     it 'is local with the word and the file' do
@@ -29,7 +40,7 @@ describe Dude::Eli do
   end
 
   describe '.local' do
-    let(:local) { described_class.local(argv, linter) }
+    let(:local) { described_class.local(argv, eli) }
 
     context 'when elint prints hits' do
       let(:out) { "#{file}:3 plum/pit too ripe\n" }
@@ -62,7 +73,7 @@ describe Dude::Eli do
   end
 
   describe '.check' do
-    let(:check) { described_class.check(argv, linter) }
+    let(:check) { described_class.check(argv, eli) }
 
     it('returns no lines when elint exits 0') { expect(check).to eq([]) }
 

@@ -1,16 +1,16 @@
-require_relative '../../../linter'
+require_relative '../../../eli'
 
 module Dude
   module Helpers
     module Notes
       module Eli
         class Native
-          def initialize(word, linter = Dude::Linter)
+          def initialize(word, eli = Dude::Eli)
             @word = word
-            @linter = linter
+            @eli = eli
           end
 
-          def call = @linter.run([@word])
+          def call = @eli.lint([@word])
         end
       end
     end
