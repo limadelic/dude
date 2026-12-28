@@ -20,7 +20,7 @@ module Dude
         @list, @spend = list, spend
       end
 
-      ENTERPRISE_MARK = '🏢'
+      ENTERPRISE_MARK = '🫏'
 
       PIECES = {
         'context' => :context,

@@ -7,6 +7,8 @@ describe Dude::StatusLine::SectionBuilder do
 
   before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
+  it('marks enterprise with a donkey') { expect(office_mark).to eq '🫏' }
+
   let(:colors) { Dude::StatusLine::Format::COLORS }
   let(:model) { { 'id' => 'claude-opus-4-8' } }
   let(:reset_hour) { Time.now.to_i + 3600 }
