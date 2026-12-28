@@ -1,12 +1,13 @@
 require_relative 'exit_code'
+require_relative '../shell'
 
 module Dude
   module Launch
     class Program
       def initialize(path: ENV['PATH'], gems: Gem.bindir, files: File,
-        process: Process)
+        shell: Shell)
         @dirs = [*path.split(':'), gems]
-        @files, @process = files, process
+        @files, @shell = files, shell
       end
 
       def find(name)
@@ -14,19 +15,19 @@ module Dude
       end
 
       def run(file)
-        pid = @process.spawn([file, file])
+        pid = @shell.launch([file, file])
         ExitCode.of(finish(pid))
       end
 
       private
 
       def finish(pid)
-        @process.wait2(pid).last
+        @shell.wait(pid)
       rescue SignalException => error
         raise if error.is_a?(Interrupt)
 
-        @process.kill(Signal.signame(error.signo), pid)
-        @process.wait2(pid).last
+        @shell.kill(Signal.signame(error.signo), pid)
+        @shell.wait(pid)
       end
     end
   end

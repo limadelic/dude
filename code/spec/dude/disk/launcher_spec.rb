@@ -19,7 +19,7 @@ describe Dude::Disk::Launcher do
   context 'when the lock lets it' do
     before do
       stub(lock).start.yields
-      mock(Process).spawn(*command, **options) { 7 }
+      mock(Dude::Shell).launch(*command, **options) { 7 }
       mock(Process).detach(7)
     end
 
@@ -29,7 +29,7 @@ describe Dude::Disk::Launcher do
   context 'when the lock says no' do
     before do
       stub(lock).start
-      dont_allow(Process).spawn
+      dont_allow(Dude::Shell).launch
     end
 
     it('starts none') { launcher.start }

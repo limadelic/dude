@@ -95,12 +95,40 @@ describe Dude::Shell do
     it('runs on the terminal') { expect(sut.run('sh')).to be true }
   end
 
+  describe '.launch' do
+    before { mock(Process).spawn('sh', chdir: '.') { 7 } }
+
+    it('gives the pid') { expect(sut.launch('sh', chdir: '.')).to eq 7 }
+  end
+
+  describe '.wait' do
+    let(:status) { Object.new }
+
+    before { mock(Process).wait2(7) { [7, status] } }
+
+    it('gives the status') { expect(sut.wait(7)).to be status }
+  end
+
+  describe '.kill' do
+    before { mock(Process).kill('TERM', 7) }
+
+    it('sends the signal') { sut.kill('TERM', 7) }
+  end
+
   describe 'include Shell' do
     let(:object) { Object.new.extend(described_class) }
 
-    before { mock(Kernel).system('sh', chdir: '.') { true } }
+    context 'when it runs' do
+      before { mock(Kernel).system('sh', chdir: '.') { true } }
 
-    it('passes run on to Shell') { expect(object.send(:run, 'sh')).to be true }
+      it('passes run on') { expect(object.send(:run, 'sh')).to be true }
+    end
+
+    context 'when it launches' do
+      before { mock(Process).spawn('sh') { 7 } }
+
+      it('passes launch on') { expect(object.send(:launch, 'sh')).to eq 7 }
+    end
   end
 
   describe '.drain' do

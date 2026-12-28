@@ -1,8 +1,11 @@
 require_relative 'lock'
+require_relative '../shell'
 
 module Dude
   module Disk
     class Launcher
+      include Shell
+
       FILE = File.join(__dir__, 'measure.rb')
       CODE = 'Dude::Disk::Measure.new.call'.freeze
       COMMAND = [
@@ -17,7 +20,7 @@ module Dude
       end
 
       def start
-        @lock.start { Process.detach(Process.spawn(*COMMAND, **QUIET)) }
+        @lock.start { Process.detach(launch(*COMMAND, **QUIET)) }
       end
     end
   end

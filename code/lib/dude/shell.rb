@@ -29,6 +29,12 @@ module Dude
       Kernel.system(*argv, chdir: chdir)
     end
 
+    def self.launch(...) = Process.spawn(...)
+
+    def self.wait(pid) = Process.wait2(pid).last
+
+    def self.kill(signal, pid) = Process.kill(signal, pid)
+
     def self.command(argv)
       argv.first.is_a?(Hash) ? argv : [{}, *argv]
     end
@@ -49,5 +55,6 @@ module Dude
     def capture3(...) = Shell.capture3(...)
     def capture2e(...) = Shell.capture2e(...)
     def run(...) = Shell.run(...)
+    def launch(...) = Shell.launch(...)
   end
 end
