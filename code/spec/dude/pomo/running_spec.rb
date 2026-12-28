@@ -7,11 +7,12 @@ describe Dude::Pomo::Running do
   let(:state) { Object.new }
   let(:pid) { 123 }
   let(:ps_out) { "123 123 dude pomo timer\n" }
+  let(:status) { Object.new }
   let(:sut) { described_class.new(state: state, own: 500) }
 
   before do
     stub(state).locked_pid { pid }
-    stub(Dude::Shell).capture2 { [ps_out, nil] }
+    stub(Dude::Shell).capture2 { [ps_out, status] }
   end
 
   [

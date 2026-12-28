@@ -17,7 +17,10 @@ describe Dude::Shell do
     let(:argv) { ['sh'] }
     let(:chdir) { '.' }
 
-    before { stub(Process).last_status { status } }
+    before do
+      stub(Process).last_status { status }
+      mock(Tempfile).create('claude') { |&block| block.call(StringIO.new) }
+    end
 
     context 'when the child prints' do
       before do
@@ -74,6 +77,30 @@ describe Dude::Shell do
     end
   end
 
+  describe '.capture2' do
+    before { stub(Process).last_status { Object.new } }
+
+    context 'when the command has no env' do
+      before do
+        mock(IO).popen([{}, 'sh'], 'r', chdir: '.', in: File::NULL) do
+          StringIO.new("out\n")
+        end
+      end
+
+      it('returns stdout') { expect(sut.capture2('sh').first).to eq "out\n" }
+    end
+
+    context 'when the first argument is an env hash' do
+      before do
+        mock(IO).popen(
+          [{ 'LANG' => 'C' }, 'sh'], 'r', chdir: '.', in: File::NULL
+        ) { StringIO.new('') }
+      end
+
+      it('passes the env on') { sut.capture2({ 'LANG' => 'C' }, 'sh') }
+    end
+  end
+
   describe '.capture2e' do
     let(:status) { Object.new }
     let(:captured) { sut.capture2e('sh') }
@@ -113,6 +140,10 @@ describe Dude::Shell do
     before { mock(Process).kill('TERM', 7) }
 
     it('sends the signal') { sut.kill('TERM', 7) }
+  end
+
+  describe '.options' do
+    it('has no err') { expect(sut.options('.', nil).keys).to eq %i[chdir in] }
   end
 
   describe 'include Shell' do

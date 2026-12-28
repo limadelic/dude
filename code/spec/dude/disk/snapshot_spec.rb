@@ -8,6 +8,7 @@ describe Dude::Disk::Snapshot do
   let(:blocks) do
     { '/dew/a' => 1_572_864, '/dew' => 2_097_152, '/fig' => 1049 }
   end
+  let(:status) { Object.new }
   let(:times) { [Time.at(1000), Time.at(1002.34)] }
   let(:snap) do
     {
@@ -23,7 +24,7 @@ describe Dude::Disk::Snapshot do
     stub(Time).now { times.shift }
     blocks.each do |path, size|
       stub(Dude::Shell).capture3('du', '-sk', path) do
-        ["#{size}\t#{path}", '', nil]
+        ["#{size}\t#{path}", '', status]
       end
     end
   end
