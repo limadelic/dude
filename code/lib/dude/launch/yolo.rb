@@ -1,4 +1,5 @@
 require_relative '../shell'
+require_relative '../terminal'
 require_relative 'exit_code'
 require_relative 'yolo_shell'
 
@@ -22,7 +23,7 @@ module Dude
         code = @dirs.mktmpdir('dude') do |dir|
           start(@files.join(dir, 'restart'))
         end
-        exit code unless code.zero?
+        Terminal.exit code unless code.zero?
       end
 
       private
@@ -56,8 +57,8 @@ module Dude
       end
 
       def no_claude
-        warn 'command not found: claude'
-        exit 127
+        Terminal.warn 'command not found: claude'
+        Terminal.exit 127
       end
 
       def exit_code(ok)

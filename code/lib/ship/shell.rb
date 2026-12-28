@@ -1,5 +1,6 @@
 require 'shellwords'
 require_relative '../dude/shell'
+require_relative '../dude/terminal'
 
 class Ship
   class Shell
@@ -33,7 +34,8 @@ class Ship
       output, status = result
       return output if status.success?
 
-      abort "#{step} failed, exit #{status.exitstatus}\n#{output}"
+      Dude::Terminal.abort "#{step} failed, exit #{status.exitstatus}\n" \
+        "#{output}"
     end
   end
 end

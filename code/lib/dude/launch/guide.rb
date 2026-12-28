@@ -1,5 +1,6 @@
 require_relative 'program'
 require_relative '../refusal'
+require_relative '../terminal'
 
 module Dude
   module Launch
@@ -13,7 +14,7 @@ module Dude
       def run
         file = @program.find('xvcd') or raise Refusal, MISSING
         code = @program.run(file)
-        exit code unless code.zero?
+        Terminal.exit code unless code.zero?
       end
     end
   end

@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'dude/shell'
+require_relative 'dude/terminal'
 
 class NewNames
   BASE = '586c0bcf55b5be57e351d350057674efe7648a48'
@@ -9,15 +10,15 @@ class NewNames
     cop = %w[bundle exec rubocop --only Eli/MethodName --format json]
     grep = ['git', 'grep', '-hoE', '[A-Za-z0-9_]+', BASE, '--', '*.rb']
     found = new(JSON.parse(run(cop, [0, 1])), run(grep, [0]).lines).lines
-    puts found
-    exit 1 if found.any?
+    Dude::Terminal.puts found
+    Dude::Terminal.exit 1 if found.any?
   end
 
   def self.run(command, codes)
     out, err, status = Dude::Shell.capture3(*command)
     return out if codes.include?(status.exitstatus)
 
-    abort "#{command.join(' ')} failed: #{err.strip}"
+    Dude::Terminal.abort "#{command.join(' ')} failed: #{err.strip}"
   end
 
   def initialize(report, words)

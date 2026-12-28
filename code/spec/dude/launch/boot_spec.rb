@@ -4,24 +4,23 @@ require_relative '../../../lib/dude/launch/boot'
 describe Dude::Launch::Boot do
   include RR::DSL
 
-  let(:shell) { Object.new }
   let(:encoding) { Object.new }
   let(:cli) { Object.new }
   let(:argv) { ['walter'] }
-  let(:sut) { described_class.new(argv, shell: shell, encoding: encoding) }
+  let(:sut) { described_class.new(argv, terminal:, encoding: encoding) }
   subject(:boot) { sut.run { cli } }
 
   context 'when the cli starts' do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter'])
-      stub(shell).exit
+      stub(terminal).exit
     end
 
     it('sets the default external encoding to UTF-8') { boot }
 
     context 'when no exit is wanted' do
-      before { dont_allow(shell).exit }
+      before { dont_allow(terminal).exit }
 
       it('does not exit with a status') { boot }
     end
@@ -64,7 +63,7 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter']) { raise Interrupt }
-      mock(shell).exit(130)
+      mock(terminal).exit(130)
     end
 
     it('exits 130 when the start raises Interrupt') { boot }
@@ -75,7 +74,7 @@ describe Dude::Launch::Boot do
 
     before do
       mock(encoding).default_external = Encoding::UTF_8
-      mock(shell).exit(130)
+      mock(terminal).exit(130)
     end
 
     it('exits 130 on Interrupt while loading') { boot }
@@ -93,7 +92,7 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter']) { raise Dude::Refusal, 'name one' }
-      mock(shell).abort('name one')
+      mock(terminal).abort('name one')
     end
 
     it('aborts with the text of a Refusal') { boot }
@@ -103,14 +102,14 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter']) { raise Dude::Dudes::Claude::Missing }
-      mock(shell).abort('claude is not on PATH')
+      mock(terminal).abort('claude is not on PATH')
     end
 
     it('aborts with the text of Claude::Missing') { boot }
   end
 
   context 'with no encoding given' do
-    let(:sut) { described_class.new(argv, shell: shell) }
+    let(:sut) { described_class.new(argv, terminal:) }
 
     before do
       mock(Encoding).default_external = Encoding::UTF_8
@@ -120,7 +119,7 @@ describe Dude::Launch::Boot do
     it('sets the encoding on Encoding') { boot }
   end
 
-  context 'with no shell given' do
+  context 'with no terminal given' do
     let(:sut) { described_class.new(argv, encoding: encoding) }
     subject(:boot) { sut.run { raise Interrupt } }
 
