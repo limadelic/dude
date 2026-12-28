@@ -48,3 +48,12 @@ Feature: Rm takes a removed dude out of ls for good
       | removed: walter |
     * > dude walter rm
       | failed: no dude named walter |
+
+  @roster:retired
+  Scenario: A second rm takes a struck dude out of ls for good
+    * > dude otter rm
+      | removed: otter |
+    * > dude otter rm
+      | removed: otter |
+    * > dude ls otter
+      | 0 dudes |
