@@ -12,6 +12,8 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        include Texts
+
         MINUTES = Pomo::Phase::MINUTES
         SECTIONS = Local.body_class.words
         WORDS = {
@@ -30,7 +32,7 @@ module Dude
 
         def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
-        def initialize(sentence, global: Texts.global)
+        def initialize(sentence, global: Global.new)
           @sentence = sentence
           @global = global
         end

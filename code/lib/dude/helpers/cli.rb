@@ -16,6 +16,8 @@ require_relative '../disk/hdd'
 require_relative '../commit/tcr'
 require_relative '../texts/global'
 require_relative '../launch/no_worktree'
+require_relative '../launch/yolo'
+require_relative '../launch/guide'
 require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
@@ -33,6 +35,8 @@ module Dude
       extend Grammar.help
       include Commit
       include Disk
+      include Texts
+      include Launch
 
       PomoCommand = Pomo::Command
 
@@ -65,15 +69,13 @@ module Dude
       stop_on_unknown_option! :yolo
       def yolo(*args)
         Terminal.abort Usage.text if args.any?
-        require_relative '../launch/yolo'
-        Launch.yolo.run
+        Yolo.new.run
       end
 
       desc "guide", "Open the guide of the book"
       def guide(*args)
         Terminal.abort Usage.text if args.any?
-        require_relative '../launch/guide'
-        Launch.guide.run
+        Guide.new.run
       end
 
       desc "version", "Print the version of dude"
@@ -83,10 +85,10 @@ module Dude
       def hdd = Hdd.new.run
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words) = Texts.global.run(words)
+      def global(*words) = Global.new.run(words)
 
       desc "local [SECTION]", "Print the local or one section"
-      def local(*words) = Texts.local_file.run(words)
+      def local(*words) = LocalFile.new.run(words)
 
       desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
       def edit(*) = Terminal.abort(Usage.text)
@@ -104,7 +106,7 @@ module Dude
       def twins = Dudes.twins.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
-      def no_worktree = Launch.no_worktree.run
+      def no_worktree = NoWorktree.new.run
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand

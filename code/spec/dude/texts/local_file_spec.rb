@@ -53,7 +53,7 @@ module Dude
         context 'with hook JSON on input and no words' do
           before do
             stub(input).read { hook }
-            dont_allow(Texts).document
+            dont_allow(Document).new
             mock(Helpers).recap { recap }
             mock(recap).recap(hook)
           end
@@ -64,7 +64,7 @@ module Dude
         context 'with large hook JSON on input and no words' do
           before do
             stub(input).read { big_hook }
-            dont_allow(Texts).document
+            dont_allow(Document).new
             mock(Helpers).recap { recap }
             mock(recap).recap(big_hook)
           end
@@ -75,7 +75,7 @@ module Dude
         context 'with hook JSON that has only cwd' do
           before do
             stub(input).read { cwd_hook }
-            dont_allow(Texts).document
+            dont_allow(Document).new
             mock(Helpers).recap { recap }
             mock(recap).recap(cwd_hook)
           end
@@ -86,7 +86,7 @@ module Dude
         context 'with hook JSON that has only hook_event_name' do
           before do
             stub(input).read { event_hook }
-            dont_allow(Texts).document
+            dont_allow(Document).new
             mock(Helpers).recap { recap }
             mock(recap).recap(event_hook)
           end
@@ -98,7 +98,7 @@ module Dude
           before do
             stub(input).read { 'not json' }
             dont_allow(Helpers).recap
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
 
@@ -109,7 +109,7 @@ module Dude
           before do
             stub(input).read { '42' }
             dont_allow(Helpers).recap
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
 
@@ -120,7 +120,7 @@ module Dude
           before do
             stub(input).read { '[1]' }
             dont_allow(Helpers).recap
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
 
@@ -131,7 +131,7 @@ module Dude
           before do
             stub(input).read { '' }
             dont_allow(Helpers).recap
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
 
@@ -141,7 +141,7 @@ module Dude
         context 'with words' do
           before do
             dont_allow(input).read
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run(['riley'])
           end
 
@@ -152,7 +152,7 @@ module Dude
           before do
             mock(Bar).input { input }
             mock(input).read { '' }
-            mock(Texts).document(file, no_file, cannot_file) { document }
+            mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
 
@@ -190,7 +190,7 @@ module Dude
           stub(base).default { 'dude' }
           stub(resolver).path_of('dude') { file }
           dont_allow(input).read
-          mock(Texts).document(file, no_local, cannot_read) { document }
+          mock(Document).new(file, no_local, cannot_read) { document }
           mock(document).run(['riley'])
         end
 
@@ -205,7 +205,7 @@ module Dude
           stub(base).default { 'dude' }
           stub(resolver).path_of('dude') { file }
           dont_allow(input).read
-          mock(Texts).document(file, no_local, cannot_read) { document }
+          mock(Document).new(file, no_local, cannot_read) { document }
           mock(document).run(['riley'])
         end
 
@@ -220,7 +220,7 @@ module Dude
           stub(base).default { 'dude' }
           stub(resolver).path_of('dude') { file }
           dont_allow(input).read
-          mock(Texts).document(file, no_elsewhere, unread) { document }
+          mock(Document).new(file, no_elsewhere, unread) { document }
           mock(document).run(['riley'])
         end
 

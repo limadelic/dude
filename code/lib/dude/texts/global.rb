@@ -3,8 +3,6 @@ require_relative 'document'
 
 module Dude
   module Texts
-    def self.global(...) = Global.new(...)
-
     class Global
       FILE = 'CLAUDE.md'
 
@@ -15,10 +13,10 @@ module Dude
       def run(words)
         missing = 'no global CLAUDE.md'
         unreadable = 'cannot read the global CLAUDE.md'
-        Texts.document(@path, missing, unreadable).run(words)
+        Document.new(@path, missing, unreadable).run(words)
       end
 
-      def section?(words) = Texts.document(@path, '', '').found?(words)
+      def section?(words) = Document.new(@path, '', '').found?(words)
     end
   end
 end

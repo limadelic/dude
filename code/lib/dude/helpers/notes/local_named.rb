@@ -9,6 +9,8 @@ module Dude
       def self.local_named(...) = LocalNamed.new(...)
 
       class LocalNamed
+        include Texts
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -23,7 +25,7 @@ module Dude
         def show(name)
           path = Local.the_resolver.path_of(name)
           missing = "no local at #{Homes.tilde(path)}"
-          Texts.document(path, missing, missing).run([])
+          Document.new(path, missing, missing).run([])
         end
       end
     end

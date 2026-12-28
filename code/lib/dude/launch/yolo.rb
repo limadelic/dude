@@ -7,8 +7,6 @@ require_relative '../files'
 
 module Dude
   module Launch
-    def self.yolo(...) = Yolo.new(...)
-
     class Yolo
       SKIP = '--dangerously-skip-permissions'
       RESUME = "claude #{SKIP} " \

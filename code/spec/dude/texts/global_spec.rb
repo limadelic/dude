@@ -14,7 +14,7 @@ module Dude
       describe '#run' do
         context 'with no words' do
           before do
-            mock(Texts).document(path, missing, unreadable) { document }
+            mock(Document).new(path, missing, unreadable) { document }
             mock(document).run([])
           end
 
@@ -23,7 +23,7 @@ module Dude
 
         context 'with words' do
           before do
-            mock(Texts).document(path, missing, unreadable) { document }
+            mock(Document).new(path, missing, unreadable) { document }
             mock(document).run(%w[baby steps])
           end
 
@@ -37,7 +37,7 @@ module Dude
 
           before do
             stub(Env).home { '/fixture/home' }
-            mock(Texts).document(claude_path, missing, unreadable) do
+            mock(Document).new(claude_path, missing, unreadable) do
               document
             end
             mock(document).run([])
@@ -49,7 +49,7 @@ module Dude
 
       describe '#section?' do
         before do
-          mock(Texts).document(path, '', '') { document }
+          mock(Document).new(path, '', '') { document }
           mock(document).found?(%w[git]) { true }
         end
 

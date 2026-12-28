@@ -6,11 +6,7 @@ require_relative '../../files'
 
 module Dude
   module Transcript
-    def self.scanner(...) = Tally.scanner(...)
-
     module Tally
-      def self.scanner(...) = Scanner.new(...)
-
       class Scanner
         Gone = Files::Gone
 

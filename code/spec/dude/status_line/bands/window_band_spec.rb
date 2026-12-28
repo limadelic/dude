@@ -136,7 +136,7 @@ module Dude
             let(:store) { Object.new }
 
             before do
-              mock(Transcript).cache_store { store }
+              mock(Transcript::Tally::CacheStore).new { store }
               mock(store).load(is_a(PriceTable)) { cache }
             end
 

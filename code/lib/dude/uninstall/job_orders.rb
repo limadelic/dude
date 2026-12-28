@@ -5,6 +5,8 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class JobOrders
+      REASON = GitCheck::REASON
+
       def initialize(home, folder, ids)
         @home = home
         @folder = folder
@@ -32,7 +34,7 @@ module Dude
         return unless Files.file?(order)
 
         rel = "jobs/#{File.basename(job)}/order"
-        return "#{rel} (#{GitCheck.reason})" if @git.tracked?(order)
+        return "#{rel} (#{REASON})" if @git.tracked?(order)
 
         "#{rel} (cannot move)" unless Mover.move(order, File.join(@folder, rel))
       end

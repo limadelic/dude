@@ -7,6 +7,8 @@ module Dude
   class Uninstall
     class Crew
       class Stay
+        REASON = GitCheck::REASON
+
         def initialize(
           shape = Shape.new, jobs = Jobs.new, git = GitCheck.new
         )
@@ -18,7 +20,7 @@ module Dude
         def reason(name, home, rows)
           @shape.reason(name, home, rows) ||
             @jobs.reason(name, home, rows[name]['id']) ||
-            (GitCheck.reason if @git.tracked?(home))
+            (REASON if @git.tracked?(home))
         end
       end
     end

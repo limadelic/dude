@@ -11,8 +11,6 @@ require_relative '../bar/input'
 
 module Dude
   module Texts
-    def self.local_file(...) = LocalFile.new(...)
-
     class LocalFile
       include Helpers
 
@@ -33,7 +31,7 @@ module Dude
         file = path(words)
         missing = "no local at #{Homes.tilde(file)}"
         unreadable = "cannot read #{Homes.tilde(file)}"
-        Texts.document(file, missing, unreadable).run(words)
+        Document.new(file, missing, unreadable).run(words)
       end
 
       def hook?(text)

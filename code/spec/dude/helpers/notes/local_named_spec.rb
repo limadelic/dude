@@ -24,7 +24,7 @@ module Dude
         describe '#call' do
           context 'when the local is there' do
             before do
-              mock(Texts).document(path, missing, missing) { document }
+              mock(Texts::Document).new(path, missing, missing) { document }
               mock(document).run([])
             end
 
@@ -41,9 +41,11 @@ module Dude
             before do
               stub(selection).dude_names { %w[ox fig] }
               stub(resolver).path_of('fig') { fig_path }
-              mock(Texts).document(path, missing, missing) { document }.ordered
+              mock(Texts::Document).new(path, missing, missing) do
+                document
+              end.ordered
               mock(document).run([]).ordered
-              mock(Texts).document(fig_path, fig_missing, fig_missing) do
+              mock(Texts::Document).new(fig_path, fig_missing, fig_missing) do
                 second
               end.ordered
               mock(second).run([]).ordered

@@ -31,7 +31,7 @@ module Dude
 
       def stub_store
         stub(StatusLine::PriceTable).new.with_no_args { price }
-        stub(Transcript).cache_store.with_no_args { store }
+        stub(Transcript::Tally::CacheStore).new.with_no_args { store }
         stub(store).load(price) { cache }
         stub(store).save(cache)
       end
@@ -54,7 +54,7 @@ module Dude
       context 'when scanning' do
         before do
           stub(StatusLine::PriceTable).new.with_no_args { price }
-          stub(Transcript).cache_store.with_no_args { store }
+          stub(Transcript::Tally::CacheStore).new.with_no_args { store }
           mock(store).load(price) { cache }
           stub(Env).home { '/fixture' }
           mock(Files).glob(jsonl) { paths }
@@ -146,7 +146,7 @@ module Dude
           stub(Env).home { '/fixture' }
           stub(Files).exist?(lock) { false }
           stub(Files).glob(jsonl) { paths }
-          mock(Transcript).scanner { scanner }
+          mock(Transcript::Tally::Scanner).new { scanner }
           mock(Terminal).puts(done)
         end
 

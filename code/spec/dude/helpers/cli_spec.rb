@@ -149,7 +149,7 @@ module Dude
 
       describe 'yolo' do
         before do
-          dont_allow(Launch).yolo
+          dont_allow(Launch::Yolo).new
           mock_abort(usage_text)
         end
 
@@ -160,7 +160,7 @@ module Dude
 
       describe 'guide' do
         before do
-          dont_allow(Launch).guide
+          dont_allow(Launch::Guide).new
           mock_abort(usage_text)
         end
 

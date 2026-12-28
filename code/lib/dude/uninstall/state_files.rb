@@ -6,6 +6,8 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class StateFiles
+      REASON = GitCheck::REASON
+
       PATHS = %w[
         dude/bar.json dude/settings.json dude/usage_cache.json
         dude/usage_cache.json.lock .spend-cache.json status.json
@@ -43,7 +45,7 @@ module Dude
       end
 
       def keep_reason(path, from)
-        return GitCheck.reason if @git.tracked?(from)
+        return REASON if @git.tracked?(from)
 
         'not written by dude' if KEYS[path] && !dude_json?(from, KEYS[path])
       end

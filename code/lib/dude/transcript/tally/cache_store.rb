@@ -5,11 +5,7 @@ require_relative '../../files'
 
 module Dude
   module Transcript
-    def self.cache_store(...) = Tally.cache_store(...)
-    def self.cache_path = Tally.cache_path
-
     module Tally
-      def self.cache_store(...) = CacheStore.new(...)
       def self.cache_path = File.join(Env.claude, 'dude', 'usage_cache.json')
 
       class CacheStore

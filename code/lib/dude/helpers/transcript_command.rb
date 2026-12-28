@@ -2,6 +2,8 @@ require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
 require_relative '../status_line/price_table'
+require_relative '../transcript/tally/cache_store'
+require_relative '../transcript/tally/scanner'
 require_relative 'command'
 
 module Dude
@@ -9,12 +11,15 @@ module Dude
     class TranscriptCommand < Command
       include StatusLine
 
+      Scanner = Transcript::Tally::Scanner
+      CacheStore = Transcript::Tally::CacheStore
+
       def self.handle_no_command_error(*)
         Terminal.abort('transcript takes no name')
       end
 
       def initialize(args = [], opts = {}, config = {},
-        scanner: -> { Transcript.scanner })
+        scanner: -> { Scanner.new })
         super(args, opts, config)
         @scanner = scanner
       end
@@ -33,15 +38,9 @@ module Dude
       end
 
       def safe_scan
-        load_files
         perform_scan
       rescue StandardError => e
         scan_error(e)
-      end
-
-      def load_files
-        require_relative '../transcript/tally/cache_store'
-        require_relative '../transcript/tally/scanner'
       end
 
       def perform_scan
@@ -50,7 +49,7 @@ module Dude
       end
 
       def load_cache
-        cache_store = Transcript.cache_store
+        cache_store = CacheStore.new
         cache_store.load(PriceTable.new)
       end
 
@@ -58,7 +57,7 @@ module Dude
         scanner = @scanner.call
         paths = Files.glob(File.join(Env.claude, 'projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
-        Transcript.cache_store.save(cache)
+        CacheStore.new.save(cache)
         Terminal.puts "scan complete"
       end
 

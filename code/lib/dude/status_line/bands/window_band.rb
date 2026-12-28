@@ -10,8 +10,11 @@ module Dude
   module StatusLine
     module Bands
       class WindowBand
+        Tally = Transcript::Tally
+        CacheStore = Tally::CacheStore
+
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: Transcript.staleness(Transcript.cache_path))
+          staleness: Transcript.staleness(Tally.cache_path))
           @session = session_data
           @window = window
           @cache = cache
@@ -67,7 +70,7 @@ module Dude
         private
 
         def cache_store
-          @cache ||= Transcript.cache_store.load(price_table)
+          @cache ||= CacheStore.new.load(price_table)
         end
 
         def price_table

@@ -44,7 +44,7 @@ module Dude
 
         before do
           dont_allow(resolver).path_of
-          mock(Texts).document(file, missing, unreadable) { document }
+          mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
 
@@ -75,7 +75,7 @@ module Dude
       context 'in a plain shell' do
         before do
           stub(resolver).path_of('dude') { file }
-          mock(Texts).document(file, missing, unreadable) { document }
+          mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
 
@@ -92,7 +92,7 @@ module Dude
 
         before do
           stub(resolver).path_of('moss') { file }
-          mock(Texts).document(file, missing, unreadable) { document }
+          mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
 
@@ -106,7 +106,7 @@ module Dude
 
         before do
           stub(resolver).path_of('dude') { nil }
-          dont_allow(Texts).document
+          dont_allow(Document).new
         end
 
         it 'aborts with no local for dude' do
