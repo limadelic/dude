@@ -10,7 +10,7 @@ module Dude
 
       context 'in a session' do
         before do
-          stub(env)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
+          stub(Env)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
           dont_allow(targets).new
         end
 
@@ -22,7 +22,7 @@ module Dude
         let(:found) { Object.new }
         let(:dudes) { %w[dude lark].map { target(_1) } }
 
-        before { stub(env)['CLAUDE_CODE_SESSION_ID'] { nil } }
+        before { stub(Env)['CLAUDE_CODE_SESSION_ID'] { nil } }
 
         def target(name)
           Object.new.tap { stub(_1).id { "#{name}-sid" } }

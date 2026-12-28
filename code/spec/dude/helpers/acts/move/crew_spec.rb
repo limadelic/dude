@@ -10,9 +10,9 @@ module Dude
         let(:kit) { Object.new }
         let(:family) { Object.new }
         let(:store) { Object.new }
-        let(:wren) { Target.move_target('wren', 'w1', 'fig') }
-        let(:dew) { Target.move_target('dew', 'd1', 'fig') }
-        let(:pine) { Target.move_target('pine', 'w1', 'fig') }
+        let(:wren) { Target::MoveTarget.new('wren', 'w1', 'fig') }
+        let(:dew) { Target::MoveTarget.new('dew', 'd1', 'fig') }
+        let(:pine) { Target::MoveTarget.new('pine', 'w1', 'fig') }
 
         before do
           stub(kit).family('plum', :old) { family }
@@ -95,7 +95,7 @@ module Dude
           let(:aside) { [%w[wren wren1]] }
 
           before do
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
             stub(kit).aside(:old) { aside }
             mock(kit).free!([wren], 'wren1', :old)
             dont_allow(kit).takeover
@@ -123,7 +123,7 @@ module Dude
 
         describe '#rename' do
           before do
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
             mock(kit).rename([wren], 'pine', :old) { :done }
           end
 

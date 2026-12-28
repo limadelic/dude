@@ -13,9 +13,9 @@ module Dude
         let(:park) { Object.new }
         let(:writer) { Object.new }
         let(:struck) { Object.new }
-        let(:otter) { Target.move_target('otter', 'o1', 'plum') }
+        let(:otter) { Target::MoveTarget.new('otter', 'o1', 'plum') }
         let(:dudes) { [otter] }
-        let(:gull) { Target.move_target('gull', 'g1', 'plum') }
+        let(:gull) { Target::MoveTarget.new('gull', 'g1', 'plum') }
         let(:gull_park) { Object.new }
         let(:fork) { 'otter ⑂ fig' }
 
@@ -115,7 +115,7 @@ module Dude
             context 'when the fork has no id' do
               let(:kit) { 'otter ⑂ kit' }
               let(:dudes) do
-                [Target.move_target(kit, nil, 'plum')]
+                [Target::MoveTarget.new(kit, nil, 'plum')]
               end
 
               before do

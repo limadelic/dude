@@ -75,7 +75,7 @@ module Dude
             context 'and a local file' do
               before do
                 stub(Files).exist?(local) { true }
-                mock(Local.text).read(local) { text }
+                mock(Local::Text).read(local) { text }
                 mock(Terminal).print(text)
               end
 
@@ -115,7 +115,7 @@ module Dude
               stub(Env).home { '/home/fig' }
               stub(Env).here { cwd }
               stub(Files).file? { |file| texts.key?(file) }
-              stub(Local.text).read { |file| texts.fetch(file) }
+              stub(Local::Text).read { |file| texts.fetch(file) }
             end
 
             context 'under the home folder' do

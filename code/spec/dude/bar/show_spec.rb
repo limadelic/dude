@@ -47,7 +47,7 @@ module Dude
         context 'with something to show for the brain' do
           before do
             stub(line).draw(%w[context]) { 'BAR' }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws it') { show('context') }
@@ -62,7 +62,7 @@ module Dude
         context 'with nothing to show for the brain' do
           before do
             stub(line).draw(%w[context]) { '' }
-            mock(terminal).puts('nothing to show for brain')
+            mock(Terminal).puts('nothing to show for brain')
           end
 
           it('says so') { show('context') }
@@ -71,7 +71,7 @@ module Dude
         context 'with nothing to show for two pieces' do
           before do
             stub(line).draw(%w[models context]) { ' ' }
-            mock(terminal).puts('nothing to show for models brain')
+            mock(Terminal).puts('nothing to show for models brain')
           end
 
           it('says so for both') { show('models', 'context') }
@@ -81,7 +81,7 @@ module Dude
           before do
             stub(input).read { "\n" }
             mock(line).draw(%w[context models]) { 'BAR' }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws the enabled pieces as one draw') { show }
@@ -90,7 +90,7 @@ module Dude
         context 'with two pieces in the order typed' do
           before do
             stub(line).draw(%w[models context]) { 'BAR' }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws them in the order typed') { show('models', 'context') }
@@ -105,7 +105,7 @@ module Dude
           mock(runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
-          mock(terminal).puts('BAR')
+          mock(Terminal).puts('BAR')
         end
 
         it('draws the bar of dude') { show('context') }
@@ -119,7 +119,7 @@ module Dude
           mock(runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           mock(line).draw(%w[context usage models]) { 'BAR' }
-          mock(terminal).puts('BAR')
+          mock(Terminal).puts('BAR')
         end
 
         it('draws the enabled pieces of the state') { show }
@@ -163,7 +163,7 @@ module Dude
           mock(runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
-          mock(terminal).puts('BAR')
+          mock(Terminal).puts('BAR')
         end
 
         it('reads the bar of the session') { show('context') }
@@ -180,7 +180,7 @@ module Dude
           mock(StatusLine::Runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
-          mock(terminal).puts('BAR')
+          mock(Terminal).puts('BAR')
         end
 
         it('draws with the runner') { show('context') }
@@ -269,7 +269,7 @@ module Dude
           before do
             mock(runner)
               .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws the sun of the caller') { named }
@@ -283,7 +283,7 @@ module Dude
               .new(
                 lark_input, window: 'win', log: 'log', models: 'mod'
               ) { line }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('keeps the sun and moon of the name') { named }
@@ -304,7 +304,7 @@ module Dude
           before do
             mock(runner)
               .new(no_sun, window: 'win', log: 'log', models: 'mod') { line }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws no sun without rate limits') { named }
@@ -317,7 +317,7 @@ module Dude
             mock(runner)
               .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
             stub(line).draw(%w[models context]) { 'BAR' }
-            mock(terminal).puts('BAR')
+            mock(Terminal).puts('BAR')
           end
 
           it('draws them in the order typed') do
@@ -332,7 +332,7 @@ module Dude
             mock(runner)
               .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
             stub(line).draw(%w[context]) { '' }
-            mock(terminal).puts('nothing to show for brain')
+            mock(Terminal).puts('nothing to show for brain')
           end
 
           it('says nothing to show for the brain') do
@@ -347,7 +347,7 @@ module Dude
             mock(runner)
               .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
             stub(line).draw(%w[models context]) { ' ' }
-            mock(terminal).puts('nothing to show for models brain')
+            mock(Terminal).puts('nothing to show for models brain')
           end
 
           it('says nothing to show for both') do
@@ -368,7 +368,7 @@ module Dude
           mock(runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
-          mock(terminal).puts('BAR')
+          mock(Terminal).puts('BAR')
         end
 
         it('is the session of the bar') { show('context') }

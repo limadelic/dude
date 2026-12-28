@@ -39,7 +39,7 @@ module Dude
           before do
             mock(file).write(bare.merge('statusLine' => ours))
             mock(record).statusline(ours)
-            mock(terminal).puts('bar is on')
+            mock(Terminal).puts('bar is on')
           end
 
           it('adds it') { turn }
@@ -51,7 +51,7 @@ module Dude
           before do
             mock(file).write({ 'statusLine' => ours, 'theme' => 'dark' })
             mock(record).statusline(ours)
-            mock(terminal).puts('bar is on')
+            mock(Terminal).puts('bar is on')
           end
 
           it('aims it') { turn }
@@ -63,7 +63,7 @@ module Dude
           before do
             dont_allow(file).write
             dont_allow(record).statusline
-            mock(terminal).puts('bar is on already')
+            mock(Terminal).puts('bar is on already')
           end
 
           it('writes nothing') { turn }
@@ -86,7 +86,7 @@ module Dude
 
             before do
               mock(file).write({ 'theme' => 'dark', 'a' => 1 })
-              mock(terminal).puts('bar is off')
+              mock(Terminal).puts('bar is off')
             end
 
             it('takes it out') { turn }
@@ -97,7 +97,7 @@ module Dude
 
             before do
               mock(file).write({})
-              mock(terminal).puts('bar is off')
+              mock(Terminal).puts('bar is off')
             end
 
             it('takes it out') { turn }
@@ -106,7 +106,7 @@ module Dude
           context 'with no status line' do
             before do
               dont_allow(file).write
-              mock(terminal).puts('bar is off already')
+              mock(Terminal).puts('bar is off already')
             end
 
             it('writes nothing') { turn }
@@ -159,7 +159,7 @@ module Dude
         end
 
         before do
-          mock(env).claude { '/made/up/.claude' }
+          mock(Env).claude { '/made/up/.claude' }
           mock(Settings::SettingsFile).new('/made/up/.claude/settings.json') do
             file
           end
@@ -175,7 +175,7 @@ module Dude
         before do
           mock(Env).bin { '/opt/tools/dude' }
           dont_allow(file).write
-          mock(terminal).puts('bar is on already')
+          mock(Terminal).puts('bar is on already')
         end
 
         it('is on already') { halt { sut.on } }
@@ -189,7 +189,7 @@ module Dude
           mock(Settings::SettingsRecord).new { record }
           mock(file).write(bare.merge('statusLine' => ours))
           mock(record).statusline(ours)
-          mock(terminal).puts('bar is on')
+          mock(Terminal).puts('bar is on')
         end
 
         it('adds it') { turn }

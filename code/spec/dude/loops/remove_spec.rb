@@ -13,9 +13,7 @@ module Dude
           ]
         end
         let(:sut) { described_class.new(rows) }
-        let(:error) { Error }
         let(:attempt) { Object.new }
-        let(:line) { Line }
         let(:pair) { [1, 3] }
         let(:one) { [1] }
         let(:sent) { [] }
@@ -53,7 +51,7 @@ module Dude
         end
 
         def prints(name, text, kind)
-          mock(terminal).puts(shown(name, text, kind)).ordered
+          mock(Terminal).puts(shown(name, text, kind)).ordered
         end
 
         describe 'rm 1 3' do
@@ -112,11 +110,11 @@ module Dude
           end
 
           before do
-            mock(line).width { 29 }
+            mock(Line).width { 29 }
             yields('wren')
             sends('wren', 'c0ffee42', :sent)
             says('wren', 'remove Every 10 minutes ping pong', :sent)
-            mock(terminal).puts('“remove Every 10 minutes ping').ordered
+            mock(Terminal).puts('“remove Every 10 minutes ping').ordered
           end
 
           it('cuts to width') { sut.call(one) }
@@ -151,7 +149,7 @@ module Dude
             let(:text) { 'no loop 9' }
 
             it('raises') do
-              expect { sut.call(numbers) }.to raise_error(error, text)
+              expect { sut.call(numbers) }.to raise_error(Error, text)
             end
           end
 
@@ -160,7 +158,7 @@ module Dude
             let(:text) { 'no loop nope' }
 
             it('raises') do
-              expect { sut.call(numbers) }.to raise_error(error, text)
+              expect { sut.call(numbers) }.to raise_error(Error, text)
             end
           end
 
@@ -169,7 +167,7 @@ module Dude
             let(:text) { 'no loop 0' }
 
             it('raises') do
-              expect { sut.call(numbers) }.to raise_error(error, text)
+              expect { sut.call(numbers) }.to raise_error(Error, text)
             end
           end
         end

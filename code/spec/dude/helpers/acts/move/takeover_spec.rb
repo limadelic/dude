@@ -8,7 +8,7 @@ module Dude
         let(:sut) { described_class.new(:old, kit) }
         let(:kit) { Object.new }
         let(:family) { Object.new }
-        let(:walter) { Target.move_target('walter', 'w2', nil) }
+        let(:walter) { Target::MoveTarget.new('walter', 'w2', nil) }
 
         before { stub(kit).aside(:old) { aside } }
 

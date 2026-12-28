@@ -9,14 +9,16 @@ module Dude
 
         describe '.call' do
           context 'when the block runs' do
-            let(:result) { Attempt.call('otter') { nil } }
+            let(:result) { described_class.call('otter') { nil } }
 
             it('returns true') { expect(result).to eq true }
           end
 
           context 'when the block fails' do
             let(:result) do
-              Attempt.call('otter') { raise Dudes::Claude::Failed, 'no room' }
+              described_class.call('otter') do
+                raise Dudes::Claude::Failed, 'no room'
+              end
             end
 
             before do
@@ -31,13 +33,13 @@ module Dude
 
         describe '.found' do
           context 'when the dude is found' do
-            let(:result) { Attempt.found('otter', 'p1') }
+            let(:result) { described_class.found('otter', 'p1') }
 
             it('returns true') { expect(result).to eq true }
           end
 
           context 'when the dude is not found' do
-            let(:result) { Attempt.found('otter', nil) }
+            let(:result) { described_class.found('otter', nil) }
 
             before { mock($stdout).puts(line) }
 
@@ -48,7 +50,7 @@ module Dude
         end
 
         describe '.no_session' do
-          let(:result) { Attempt.no_session('otter') }
+          let(:result) { described_class.no_session('otter') }
 
           before { mock($stdout).puts(line) }
 

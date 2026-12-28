@@ -8,7 +8,7 @@ module Dude
         let(:sut) { described_class.new('plum', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:reed) { Target.move_target('reed', 'r1', 'fig') }
+        let(:reed) { Target::MoveTarget.new('reed', 'r1', 'fig') }
         let(:roster) do
           {
             'reed' => { 'id' => 'r1', 'dom' => 'fig' },
@@ -31,7 +31,7 @@ module Dude
         end
 
         describe 'a dude in the dom already' do
-          let(:dude) { Target.move_target('pine', 'p1', 'plum') }
+          let(:dude) { Target::MoveTarget.new('pine', 'p1', 'plum') }
 
           before { dont_allow(mover).check }
 

@@ -34,7 +34,7 @@ module Dude
 
           before do
             dont_allow(record).set_timeout(anything)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('prints the default') { run }
@@ -53,7 +53,7 @@ module Dude
 
           before do
             mock(record).set_timeout({ 'default' => 7 })
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('sets the default') { run }
@@ -68,7 +68,7 @@ module Dude
             stub(Dom).store(registry) { store }
             stub(store).verify!('fig')
             dont_allow(record).set_timeout(anything)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('prints the dom time') { run }
@@ -82,7 +82,7 @@ module Dude
             stub(Dom).store(registry) { store }
             stub(store).verify!('fig')
             mock(record).set_timeout({ 'doms' => { 'fig' => 10 } })
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('sets the time of the dom') { run }
@@ -96,7 +96,7 @@ module Dude
           before do
             stub(registry).load
             dont_allow(record).set_timeout(anything)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('prints the dude time') { run }
@@ -109,7 +109,7 @@ module Dude
           before do
             stub(registry).load
             mock(record).set_timeout({ 'dudes' => { 'otter' => 3 } })
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('sets the time of the dude') { run }
@@ -122,7 +122,7 @@ module Dude
             stub(registry).load
             stub(parentage).dom('crow') { nil }
             dont_allow(record).set_timeout(anything)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('prints the default') { run }
@@ -136,7 +136,7 @@ module Dude
           before do
             stub(registry).load
             dont_allow(record).set_timeout(anything)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('takes the dom time') { run }
@@ -151,7 +151,7 @@ module Dude
           before do
             stub(registry).load
             mock(record).set_timeout(kept)
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('keeps the other times') { run }
@@ -162,7 +162,7 @@ module Dude
 
           before do
             mock(registry).load
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('loads the roster') { run }
@@ -173,8 +173,8 @@ module Dude
 
           before do
             dont_allow(record).set_timeout(anything)
-            mock(terminal).warn(usage.text)
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).warn(Usage::TEXT)
+            mock(Terminal).exit(1) { raise SystemExit }
           end
 
           it('is the usage') { status }
@@ -210,8 +210,8 @@ module Dude
 
           before do
             dont_allow(record).set_timeout(anything)
-            mock(terminal).warn(usage.text)
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).warn(Usage::TEXT)
+            mock(Terminal).exit(1) { raise SystemExit }
           end
 
           it('is the usage') { status }

@@ -14,12 +14,11 @@ module Dude
         let(:agents) { Object.new }
         let(:fern) { Object.new }
         let(:reed) { Object.new }
-        let(:gate) { dudes_module.gate_class }
         let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
         let(:dudes) do
           [
-            Target.move_target('elm.fern', 'f1', 'elm'),
-            Target.move_target('elm.reed', 'r1', 'elm')
+            Target::MoveTarget.new('elm.fern', 'f1', 'elm'),
+            Target::MoveTarget.new('elm.reed', 'r1', 'elm')
           ]
         end
         let(:fern_sent) { '“please push your work” → sent to elm.fern' }
@@ -54,16 +53,16 @@ module Dude
           stub(reed).call { :sent }
           stub(Dudes).message('elm.fern', text) { fern }
           stub(Dudes).message('elm.reed', text) { reed }
-          stub(gate).check.with_any_args { nil }
+          stub(Dudes::Talk::Gate).check.with_any_args { nil }
         end
 
         describe '#call' do
           context 'when both dudes are live' do
             before do
               mock(Dudes).message('elm.fern', text) { fern }.ordered
-              mock(terminal).puts(fern_sent).ordered
+              mock(Terminal).puts(fern_sent).ordered
               mock(Dudes).message('elm.reed', text) { reed }.ordered
-              mock(terminal).puts(reed_sent).ordered
+              mock(Terminal).puts(reed_sent).ordered
             end
 
             it('sends the text to each dude in order') do
@@ -79,8 +78,8 @@ module Dude
             before do
               dont_allow(Dudes).message('elm.fern', text)
               mock(Dudes).message('elm.reed', text) { reed }
-              mock(terminal).puts(fern_off).ordered
-              mock(terminal).puts(reed_sent).ordered
+              mock(Terminal).puts(fern_off).ordered
+              mock(Terminal).puts(reed_sent).ordered
             end
 
             it('says it is off, sends the rest') { expect(quiet).to be_nil }
@@ -89,8 +88,8 @@ module Dude
           context 'when a dude is held' do
             before do
               stub(fern).call { :held }
-              mock(terminal).puts(fern_held).ordered
-              mock(terminal).puts(reed_sent).ordered
+              mock(Terminal).puts(fern_held).ordered
+              mock(Terminal).puts(reed_sent).ordered
             end
 
             it('says held by and exits 0') { expect(quiet).to be_nil }
@@ -100,11 +99,12 @@ module Dude
             let(:reason) { 'only elm talks to fern' }
 
             before do
-              stub(gate).check('elm.fern', text, registry) { reason }
+              stub(Dudes::Talk::Gate)
+                .check('elm.fern', text, registry) { reason }
               dont_allow(Dudes).message('elm.fern', text)
-              mock(terminal).puts(reason).ordered
-              mock(terminal).puts(reed_sent).ordered
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts(reason).ordered
+              mock(Terminal).puts(reed_sent).ordered
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('says why, sends the rest and exits 1') { run.to refused_exit }
@@ -115,9 +115,9 @@ module Dude
 
             before do
               dont_allow(Dudes).message
-              mock(terminal).puts(fern_off).ordered
-              mock(terminal).puts(reed_off).ordered
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts(fern_off).ordered
+              mock(Terminal).puts(reed_off).ordered
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('says each is off and exits 1') { run.to none_exit }
@@ -128,8 +128,8 @@ module Dude
             let(:dudes) { [] }
 
             before do
-              mock(terminal).puts('0 dudes')
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts('0 dudes')
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('prints 0 dudes and exits 1') { run.to zero_exit }
@@ -140,8 +140,8 @@ module Dude
             let(:dudes) { [] }
 
             before do
-              mock(terminal).puts('0 dudes')
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts('0 dudes')
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('prints 0 dudes and exits 1') { run.to zero_exit }
@@ -152,8 +152,8 @@ module Dude
             let(:dudes) { [] }
 
             before do
-              mock(terminal).puts('0 dudes')
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts('0 dudes')
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('prints 0 dudes and exits 1') { run.to zero_exit }
@@ -161,12 +161,12 @@ module Dude
 
           context 'when a dude does not get the message' do
             before do
-              stub(fern).call { raise claude_class.failed, 'no answer' }
+              stub(fern).call { raise Dudes::Claude::Failed, 'no answer' }
               mock(Dudes).message('elm.fern', text) { fern }
               mock(Dudes).message('elm.reed', text) { reed }
-              mock(terminal).puts(fern_failed).ordered
-              mock(terminal).puts(reed_sent).ordered
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts(fern_failed).ordered
+              mock(Terminal).puts(reed_sent).ordered
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('prints the failure and the rest, exits 1') do
@@ -179,8 +179,8 @@ module Dude
             let(:dudes) { [] }
 
             before do
-              mock(terminal).puts('0 dudes')
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts('0 dudes')
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('is a message to the set') { run.to zero_exit }
@@ -191,8 +191,8 @@ module Dude
             let(:dudes) { [] }
 
             before do
-              mock(terminal).puts('0 dudes')
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts('0 dudes')
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('is a message to the empty set') { run.to zero_exit }
@@ -203,7 +203,7 @@ module Dude
 
             before do
               dont_allow(Dudes).message
-              dont_allow(terminal).puts
+              dont_allow(Terminal).puts
               stub(targets).call { raise Refusal, 'no dude named gecko' }
             end
 
@@ -229,8 +229,8 @@ module Dude
 
             before do
               dont_allow(Dudes).message
-              mock(terminal).warn(usage.text)
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).warn(Usage::TEXT)
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('prints the usage and exits 1') { run.to usage_exit }

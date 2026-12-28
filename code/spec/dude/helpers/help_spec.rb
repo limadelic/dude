@@ -92,7 +92,7 @@ module Dude
         before { mock(TranscriptCommand).help(shell, true) }
 
         it 'routes transcript help to help' do
-          Cli.start(%w[transcript help], shell: shell)
+          described_class.start(%w[transcript help], shell: shell)
         end
       end
 

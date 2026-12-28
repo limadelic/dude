@@ -14,7 +14,7 @@ module Dude
         let(:job) { Object.new }
         let(:roster) { Object.new }
         let(:homes) { Object.new }
-        let(:wren) { Target.move_target('wren', 'w1', 'fig') }
+        let(:wren) { Target::MoveTarget.new('wren', 'w1', 'fig') }
         let(:rows) { { 'wren' => { 'id' => 'w1' } } }
 
         before do
@@ -43,7 +43,7 @@ module Dude
 
           context 'with the roles of a real move' do
             let(:roles) { {} }
-            let(:homes) { dudes_module.dom }
+            let(:homes) { Dudes::Moves::Relocate::Dom }
 
             before do
               stub(Dom::Jobs::Move).new('plum', 'wren') { job }

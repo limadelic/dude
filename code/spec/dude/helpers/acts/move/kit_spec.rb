@@ -50,7 +50,7 @@ module Dude
 
         describe '#takeover' do
           before do
-            mock(dudes_module.aside).takeover(:rows, ['wren']) { :done }
+            mock(Dudes::Aside).takeover(:rows, ['wren']) { :done }
           end
 
           it('sets the names aside') do
@@ -59,7 +59,7 @@ module Dude
         end
 
         describe '#aside' do
-          before { mock(dudes_module.aside).plan(:rows, ['wren']) { [:plan] } }
+          before { mock(Dudes::Aside).plan(:rows, ['wren']) { [:plan] } }
 
           it('plans for the words') { expect(sut.aside(:rows)).to eq([:plan]) }
         end
@@ -68,7 +68,7 @@ module Dude
           let(:rename) { sut.rename([:wren], 'pine', :rows) }
 
           before do
-            mock(dudes_module.names_class)
+            mock(Dudes::Moves::MvNames)
               .rename([:wren], 'pine', :rows) { :done }
           end
 

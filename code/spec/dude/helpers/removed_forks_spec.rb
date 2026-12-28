@@ -16,13 +16,12 @@ OAK_SILOS = {
 module Dude
   module Transcript
     describe DudeRegistry do
-      let(:silos) { OAK_SILOS }
       let(:registry) do
         DudeRegistry.new('roster.json', source:).tap(&:load)
       end
       let(:source) do
         Object.new.tap do |double|
-          stub(double).read { { 'silos' => silos, 'doms' => {} } }
+          stub(double).read { { 'silos' => OAK_SILOS, 'doms' => {} } }
         end
       end
       let(:dom) { registry.parentage.dom('oak ⑂ fig') }

@@ -8,8 +8,8 @@ module Dude
         let(:sut) { described_class.new('plum', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:reed) { Target.move_target('reed', 'r1', 'fig') }
-        let(:crow) { Target.move_target('crow', 'c1', 'fig') }
+        let(:reed) { Target::MoveTarget.new('reed', 'r1', 'fig') }
+        let(:crow) { Target::MoveTarget.new('crow', 'c1', 'fig') }
         let(:set) { [reed] }
         let(:moved) { [reed, crow] }
         let(:roster) do
@@ -37,7 +37,7 @@ module Dude
         def mock_moves(*lines)
           moved.zip(lines).each do |dude, line|
             mock(mover).move(dude).ordered
-            mock(terminal).puts(line).ordered
+            mock(Terminal).puts(line).ordered
           end
         end
 
@@ -63,7 +63,7 @@ module Dude
           let(:tern) { { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' } }
           let(:roster) { super().merge('tern' => tern) }
           let(:moved) { [reed, crow, target] }
-          let(:target) { Target.move_target('tern', 't1', 'fig') }
+          let(:target) { Target::MoveTarget.new('tern', 't1', 'fig') }
 
           before do
             mock_moves(reed_line, crow_line, 'moved tern: dom/fig🔴 → dom/plum🎳')
@@ -81,8 +81,8 @@ module Dude
         end
 
         describe 'a parent and its fork after a rename' do
-          let(:pine) { Target.move_target('pine', 'r1', 'fig') }
-          let(:dew) { Target.move_target(fork, 'd1', 'fig') }
+          let(:pine) { Target::MoveTarget.new('pine', 'r1', 'fig') }
+          let(:dew) { Target::MoveTarget.new(fork, 'd1', 'fig') }
           let(:set) { [pine] }
           let(:moved) { [pine, dew] }
           let(:fork) { 'pine ⑂ dew' }

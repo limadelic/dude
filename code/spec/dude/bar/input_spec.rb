@@ -9,7 +9,7 @@ module Dude
       let(:sut) { described_class.new }
 
       before do
-        stub(terminal).input { io }
+        stub(Terminal).input { io }
         stub(io).tty? { tty }
       end
 

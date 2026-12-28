@@ -67,7 +67,7 @@ module Dude
           before do
             stub(own).name { 'ox' }
             stub(resolver).path_of('ox') { path }
-            stub(Local.text).exist?(path) { true }
+            stub(Local::Text).exist?(path) { true }
             mock(Local).key_edit(path, 'task', 'write it') { write }
             mock(write).call
           end
@@ -81,7 +81,7 @@ module Dude
           before do
             stub(own).name { 'ox' }
             stub(resolver).path_of('ox') { path }
-            stub(Local.text).exist?(path) { true }
+            stub(Local::Text).exist?(path) { true }
             mock(Local).key_edit(path, 'role', 'nest') { write }
             mock(write).call
           end
@@ -95,7 +95,7 @@ module Dude
           before do
             stub(own).name { 'ox' }
             stub(resolver).path_of('ox') { path }
-            stub(Local.text).exist?(path) { true }
+            stub(Local::Text).exist?(path) { true }
             mock(Local).key_edit(path, 'role', nil) { write }
             mock(write).call
           end
@@ -111,7 +111,7 @@ module Dude
             stub(selection).dude_names { ['ox'] }
             stub(own).name { 'ox' }
             stub(resolver).path_of('ox') { path }
-            stub(Local.text).exist?(path) { true }
+            stub(Local::Text).exist?(path) { true }
             mock(Local).key_edit(path, 'role', 'nest') { write }
             mock(write).call
           end
@@ -141,7 +141,7 @@ module Dude
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(resolver).path_of('fig') { fig }
-            stub(Local.text).exist?(fig) { true }
+            stub(Local::Text).exist?(fig) { true }
             mock(Local).key_edit(fig, 'role', 'nest') { write }
             mock(write).call
           end
@@ -157,7 +157,7 @@ module Dude
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(resolver).path_of('fig') { fig }
-            stub(Local.text).exist?(fig) { false }
+            stub(Local::Text).exist?(fig) { false }
             dont_allow(Local).key_edit
           end
 
@@ -172,7 +172,7 @@ module Dude
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(resolver).path_of('fig') { nil }
-            dont_allow(Local.text).exist?
+            dont_allow(Local::Text).exist?
             dont_allow(Local).key_edit
           end
 

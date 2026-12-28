@@ -23,7 +23,7 @@ module Dude
       let(:targets) { Object.new }
       let(:selection) { Object.new }
       let(:roster) { Object.new }
-      let(:otter) { Target.move_target('otter', 'o1', 'fig') }
+      let(:otter) { Target::MoveTarget.new('otter', 'o1', 'fig') }
 
       before do
         stub(Dom).store(registry) { store }

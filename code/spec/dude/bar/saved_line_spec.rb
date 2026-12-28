@@ -41,7 +41,7 @@ module Dude
 
       describe '#run with no words' do
         context 'with blank input' do
-          before { mock(terminal).puts(shown) }
+          before { mock(Terminal).puts(shown) }
 
           it('prints the bar of the enabled pieces') { sut.run([]) }
         end
@@ -81,7 +81,7 @@ module Dude
         context 'when the piece draws a line' do
           before do
             stub(drawn).draw(%w[dir]) { 'dir' }
-            mock(terminal).puts('dir')
+            mock(Terminal).puts('dir')
           end
 
           it('prints the line of the piece') { sut.run(%w[dir]) }
@@ -90,7 +90,7 @@ module Dude
         context 'when the piece draws nothing' do
           before do
             stub(drawn).draw(%w[context]) { '' }
-            mock(terminal).puts('nothing to show for brain')
+            mock(Terminal).puts('nothing to show for brain')
           end
 
           it('says nothing to show for the shown name of the piece') do
@@ -109,7 +109,7 @@ module Dude
 
           before do
             mock(StatusLine::BarSnapshot).read('sid') { saved }
-            mock(terminal).puts(shown)
+            mock(Terminal).puts(shown)
           end
 
           it('reads the saved bar from the snapshot class') { sut.run([]) }
@@ -124,7 +124,7 @@ module Dude
 
           before do
             mock(StatusLine::Runner).new(json, **kept) { drawn }
-            mock(terminal).puts(shown)
+            mock(Terminal).puts(shown)
           end
 
           it('draws with the runner class') { sut.run([]) }
@@ -139,7 +139,7 @@ module Dude
 
           before do
             mock(Input).new { input }
-            mock(terminal).puts(shown)
+            mock(Terminal).puts(shown)
           end
 
           it('reads the input from the input class') { sut.run([]) }
@@ -154,7 +154,7 @@ module Dude
 
           before do
             mock(Session).new { session }
-            mock(terminal).puts(shown)
+            mock(Terminal).puts(shown)
           end
 
           it('reads the session from the session class') { sut.run([]) }

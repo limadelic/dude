@@ -8,7 +8,7 @@ module Dude
         let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:heron) { Target.move_target('heron', 'h1', dom) }
+        let(:heron) { Target::MoveTarget.new('heron', 'h1', dom) }
         let(:line) { 'moved heron: dom/fig🔴 → dom/fig🔴⑂feat' }
         let(:doms) do
           {
@@ -38,7 +38,7 @@ module Dude
           let(:dom) { 'fig' }
           before do
             mock(mover).move(heron).ordered
-            mock(terminal).puts(line).ordered
+            mock(Terminal).puts(line).ordered
           end
 
           it('prints nothing before the move') { sut.move(heron) }
@@ -51,7 +51,7 @@ module Dude
 
           before do
             stub(mover).move
-            stub(terminal).puts
+            stub(Terminal).puts
           end
 
           it('is true') { expect(sut.move(heron)).to be(true) }
@@ -63,7 +63,7 @@ module Dude
 
           before do
             stub(mover).move
-            mock(terminal).puts(line)
+            mock(Terminal).puts(line)
           end
 
           it('goes to stdout') { sut.move(heron) }
@@ -74,7 +74,7 @@ module Dude
 
           before do
             stub(mover).move
-            mock(terminal).puts('moved heron: no dom → dom/fig🔴⑂feat')
+            mock(Terminal).puts('moved heron: no dom → dom/fig🔴⑂feat')
           end
 
           it('shows no old label') { sut.move(heron) }
@@ -85,7 +85,7 @@ module Dude
 
           before do
             dont_allow(mover).move
-            mock(terminal).puts('heron is in fig ⑂ feat already')
+            mock(Terminal).puts('heron is in fig ⑂ feat already')
           end
 
           it('says so and moves nothing') { sut.move(heron) }
@@ -94,7 +94,7 @@ module Dude
         describe 'the answer for a dude that is in the dom already' do
           let(:dom) { 'fig ⑂ feat' }
 
-          before { mock(terminal).puts('heron is in fig ⑂ feat already') }
+          before { mock(Terminal).puts('heron is in fig ⑂ feat already') }
 
           it('is nil') { expect(sut.move(heron)).to be_nil }
         end

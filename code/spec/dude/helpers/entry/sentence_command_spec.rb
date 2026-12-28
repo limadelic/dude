@@ -64,7 +64,6 @@ module Dude
         let(:routes) { table }
         let(:sut) { described_class.new(words, registry) }
         let(:registry) { Object.new }
-        let(:actions) { Commands::COMMANDS }
 
         before do
           stub(Terminal).warn
@@ -141,7 +140,7 @@ module Dude
           before { dont_allow(Notes).local_named }
 
           it('pins every command word') do
-            expect(keys).to match_array(actions.words)
+            expect(keys).to match_array(Commands::COMMANDS.words)
           end
 
           table.each do |word, klass|
@@ -180,12 +179,11 @@ module Dude
           context 'when on comes with no name' do
             let(:words) { %w[on] }
             let(:command) { Object.new }
-            let(:on_command) { Power::OnCommand }
 
             before do
-              mock(on_command).new(%w[on @ dude], registry) { command }
+              mock(Power::OnCommand).new(%w[on @ dude], registry) { command }
               mock(command).call
-              guard(on_command)
+              guard(Power::OnCommand)
             end
 
             it('defaults the name') { sut.call }
@@ -325,12 +323,11 @@ module Dude
         describe 'bar words that are a message' do
           let(:words) { %w[@ dew bar is closed] }
           let(:command) { Object.new }
-          let(:message) { Acts::MessageCommand }
 
           before do
             dont_allow(Bar).new
-            guard(message)
-            mock(message).new(words, registry) { command }
+            guard(Acts::MessageCommand)
+            mock(Acts::MessageCommand).new(words, registry) { command }
             mock(command).call
           end
 
@@ -376,11 +373,10 @@ module Dude
           context 'when local comes alone' do
             let(:words) { %w[local] }
             let(:command) { Object.new }
-            let(:message) { Acts::MessageCommand }
 
             before do
-              guard(message)
-              mock(message).new(words, registry) { command }
+              guard(Acts::MessageCommand)
+              mock(Acts::MessageCommand).new(words, registry) { command }
               mock(command).call
               dont_allow(Notes).local_named
             end

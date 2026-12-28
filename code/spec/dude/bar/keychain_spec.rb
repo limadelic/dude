@@ -19,8 +19,6 @@ module Dude
         let(:usage) { builder.build(['usage']) }
 
         describe 'with an enterprise account' do
-          let(:office_mark) { ENTERPRISE_MARK }
-
           before do
             stub(account).subscription?.with_no_args { false }
             stub(account).enterprise?.with_no_args { true }
@@ -29,7 +27,7 @@ module Dude
 
           context 'with a spend' do
             let(:bars) { ['🌞 $0.00', '🌛 $12.50'] }
-            let(:shown) { [office_mark, *bars] }
+            let(:shown) { [ENTERPRISE_MARK, *bars] }
 
             before do
               stub(provider).get.with_no_args { spend }
@@ -42,7 +40,7 @@ module Dude
 
           context 'with no spend' do
             let(:other) { builder.build(%w[context usage]) }
-            let(:pieces) { [brain, office_mark, nil, nil] }
+            let(:pieces) { [brain, ENTERPRISE_MARK, nil, nil] }
             let(:colors) do
               {
                 red: "\033[31m", green: "\033[32m", yellow: "\033[38;5;226m",
@@ -57,11 +55,11 @@ module Dude
 
             before do
               stub(provider).get.with_no_args { nil }
-              stub(env).[]('TERMINAL_EMULATOR') { nil }
+              stub(Env).[]('TERMINAL_EMULATOR') { nil }
             end
 
             it('shows only the mark') do
-              expect(usage).to eq [office_mark, nil, nil]
+              expect(usage).to eq [ENTERPRISE_MARK, nil, nil]
             end
 
             it('shows the other pieces') { expect(other).to eq pieces }
@@ -87,9 +85,9 @@ module Dude
     module Spend
       describe EnterpriseSpendProvider do
         before do
-          stub(env).[]('TERMINAL_EMULATOR') { nil }
+          stub(Env).[]('TERMINAL_EMULATOR') { nil }
           stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
-          stub(env).key?('DUDE_NO_KEYCHAIN') { false }
+          stub(Env).key?('DUDE_NO_KEYCHAIN') { false }
         end
 
         let(:cache) { Object.new }
@@ -103,8 +101,6 @@ module Dude
           }
         end
         let(:sut) { described_class.new(cache:, checkpoint:) }
-        let(:token) { AnthropicToken }
-        let(:client) { AnthropicSpendClient }
 
         def bars
           [sut.get.daily_bar, sut.get.monthly_bar]
@@ -114,12 +110,12 @@ module Dude
           let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
 
           before do
-            stub(env).key?('DUDE_NO_KEYCHAIN') { true }
+            stub(Env).key?('DUDE_NO_KEYCHAIN') { true }
             stub(cache).saved.with_no_args { saved }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write
-            dont_allow(token).fetch.with_no_args
-            dont_allow(client).new('abc')
+            dont_allow(AnthropicToken).fetch.with_no_args
+            dont_allow(AnthropicSpendClient).new('abc')
           end
 
           let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
@@ -154,7 +150,7 @@ module Dude
           end
 
           context 'with a checkpoint that raises' do
-            let(:day) { raise files.broken }
+            let(:day) { raise Files::Broken }
 
             it('has no spend') { expect(sut.get).to be_nil }
           end
@@ -197,7 +193,7 @@ module Dude
 
         describe 'with a fetch that has no spend' do
           before do
-            mock(token).fetch.with_no_args { 'abc' }
+            mock(AnthropicToken).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write
@@ -211,7 +207,7 @@ module Dude
 
         describe 'with a checkpoint that cannot write' do
           before do
-            mock(token).fetch.with_no_args { 'abc' }
+            mock(AnthropicToken).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write(**saved_day) do
@@ -228,12 +224,12 @@ module Dude
           let(:usage_client) { Object.new }
 
           before do
-            mock(token).fetch.with_no_args { 'abc' }
+            mock(AnthropicToken).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args do |&block|
               block.call || { spend: nil, limit: nil }
             end
             stub(checkpoint).read.with_no_args { day }
-            mock(client).new('abc') { usage_client }
+            mock(AnthropicSpendClient).new('abc') { usage_client }
             stub(usage_client).fetch.with_no_args { nil }
           end
 

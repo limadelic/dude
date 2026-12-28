@@ -29,7 +29,7 @@ module Dude
         context 'with off' do
           before do
             mock(state).set('context', false)
-            mock(terminal).puts('brain is off')
+            mock(Terminal).puts('brain is off')
           end
 
           it 'puts the piece off and says so by its own word' do
@@ -40,7 +40,7 @@ module Dude
         context 'with on' do
           before do
             mock(state).set('models', true)
-            mock(terminal).puts('models is on')
+            mock(Terminal).puts('models is on')
           end
 
           it 'puts the piece on and says so' do
@@ -54,9 +54,9 @@ module Dude
           mock(state).sort(%w[models context]) do
             stub(state).states { { 'models' => true, 'context' => false } }
           end
-          mock(terminal).puts("bar #{word}").ordered
-          mock(terminal).puts('models on').ordered
-          mock(terminal).puts('brain off').ordered
+          mock(Terminal).puts("bar #{word}").ordered
+          mock(Terminal).puts('models on').ordered
+          mock(Terminal).puts('brain off').ordered
         end
 
         it 'sorts, then lists the bar and each piece in order' do

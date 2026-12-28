@@ -23,8 +23,8 @@ module Dude
         let(:paints) { { 'l1' => true, 'f1' => true } }
         let(:dudes) do
           [
-            Target.move_target('lark', 'l1', 'fig'),
-            Target.move_target('finch', 'f1', 'fig')
+            Target::MoveTarget.new('lark', 'l1', 'fig'),
+            Target::MoveTarget.new('finch', 'f1', 'fig')
           ]
         end
 
@@ -62,14 +62,14 @@ module Dude
           let(:words) { %w[color] }
 
           before do
-            stub(env).session { 'sid' }
-            stub(dudes_module.paint_class).job_of('sid') { job }
+            stub(Env).session { 'sid' }
+            stub(Dudes::Paint).job_of('sid') { job }
             dont_allow(Dudes).paint
             dont_allow(Selection).new
           end
 
           context 'when the caller has a color' do
-            before { mock(terminal).puts(green) }
+            before { mock(Terminal).puts(green) }
 
             it('prints the color of the caller') { run }
 
@@ -79,7 +79,7 @@ module Dude
           context 'when the caller has no color key' do
             let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: nil } }
 
-            before { mock(terminal).puts('  default') }
+            before { mock(Terminal).puts('  default') }
 
             it('prints default') { run }
           end
@@ -97,8 +97,8 @@ module Dude
           let(:words) { %w[color red] }
 
           before do
-            stub(env).session { 'sid' }
-            stub(dudes_module.paint_class).job_of('sid') { job }
+            stub(Env).session { 'sid' }
+            stub(Dudes::Paint).job_of('sid') { job }
             mock(Dudes).paint('sid', 'red') { painter(true) }
           end
 
@@ -137,8 +137,8 @@ module Dude
             let(:paints) { { 'l1' => false, 'f1' => true } }
 
             before do
-              mock(terminal).puts(lost)
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts(lost)
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('names the dude') { shown }
@@ -154,12 +154,12 @@ module Dude
 
           context 'when a dude has no id' do
             let(:dudes) do
-              [Target.move_target('lark', nil, 'fig')]
+              [Target::MoveTarget.new('lark', nil, 'fig')]
             end
 
             before do
-              mock(terminal).puts(lost)
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).puts(lost)
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it 'paints nothing, then lists the set' do
@@ -216,21 +216,22 @@ module Dude
 
         describe 'bare color outside a session' do
           let(:words) { %w[color] }
-          let(:ann) { Target.move_target('ann', 'sid', nil) }
-          let(:holder) { grammar.target }
+          let(:ann) { Target::MoveTarget.new('ann', 'sid', nil) }
           let(:here) { [ann] }
 
           before do
-            stub(env).session { nil }
-            stub(dudes_module.paint_class).job_of('sid') { job }
-            dont_allow(dudes_module.paint_class).job_of(nil)
+            stub(Env).session { nil }
+            stub(Dudes::Paint).job_of('sid') { job }
+            dont_allow(Dudes::Paint).job_of(nil)
             stub(targets).call { here }
-            mock(Target).targets(holder, registry, takeover: false) { targets }
-            dont_allow(dudes_module.aside).takeover
+            mock(Target).targets(
+              Grammar::DefaultName::TARGET, registry, takeover: false
+            ) { targets }
+            dont_allow(Dudes::Aside).takeover
           end
 
           context 'when the holder has a session' do
-            before { mock(terminal).puts(green) }
+            before { mock(Terminal).puts(green) }
 
             it('reads the live holder and takes no removed dude over') { run }
           end
@@ -245,17 +246,16 @@ module Dude
 
           context 'with no dude in the set' do
             let(:here) { [] }
-            let(:default) { grammar.default }
 
             it 'aborts with no dude named the default' do
-              expect_abort("no dude named #{default}\n") { run }
+              expect_abort("no dude named #{Grammar::Name::DEFAULT}\n") { run }
             end
           end
         end
 
         describe 'outside a session' do
           before do
-            stub(env).session { nil }
+            stub(Env).session { nil }
             dont_allow(Target).targets
             dont_allow(Selection).new
           end
@@ -264,8 +264,8 @@ module Dude
             let(:words) { %w[idol color] }
 
             before do
-              mock(terminal).warn(usage.text)
-              mock(terminal).exit(1) { raise SystemExit.new(1) }
+              mock(Terminal).warn(Usage::TEXT)
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
             it('shows the usage') { status }
@@ -274,7 +274,7 @@ module Dude
           context 'with a color' do
             let(:words) { %w[color red] }
 
-            before { stub(dudes_module.paint_class).job_of(nil) { nil } }
+            before { stub(Dudes::Paint).job_of(nil) { nil } }
 
             it 'aborts with no session' do
               expect_abort(refusal) { run }
@@ -286,7 +286,7 @@ module Dude
           let(:words) { %w[idol finch color green] }
 
           before do
-            aim([Target.move_target('finch', 'f1', nil)])
+            aim([Target::MoveTarget.new('finch', 'f1', nil)])
             stub(Selection).new(words, registry) { selection }
             stub(selection).call { nil }
             mock(Dudes).paint('f1', 'green') { painter(true) }

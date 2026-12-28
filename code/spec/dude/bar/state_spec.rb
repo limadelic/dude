@@ -20,10 +20,10 @@ module Dude
 
       before do
         stub(store).read { data }
-        stub(files).exist?(path) { file_exists }
+        stub(Files).exist?(path) { file_exists }
       end
 
-      def stand_folder = stub(files).mkdir_p(dir)
+      def stand_folder = stub(Files).mkdir_p(dir)
 
       describe '#names' do
         it('has the five pieces in order') { expect(sut.names).to eq(defaults) }
@@ -108,7 +108,7 @@ module Dude
 
         context 'with no folder' do
           before do
-            mock(files).mkdir_p(dir)
+            mock(Files).mkdir_p(dir)
             stub(store).write({ 'pieces' => { 'models' => false } })
           end
 
@@ -157,7 +157,7 @@ module Dude
           let(:data) { { 'pieces' => { 'pomo' => true } } }
           let(:file_exists) { true }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.set('pomo', false) }
         end
@@ -166,7 +166,7 @@ module Dude
           let(:data) { { 'pieces' => { 'models' => false } } }
           let(:file_exists) { true }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.set('models', true) }
         end
@@ -211,7 +211,7 @@ module Dude
           let(:data) { { 'order' => %w[models usage] } }
           let(:file_exists) { true }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.sort([]) }
         end
@@ -241,13 +241,13 @@ module Dude
         context 'with a file' do
           let(:file_exists) { true }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.forget }
         end
 
         context 'with no file' do
-          before { dont_allow(files).delete(path) }
+          before { dont_allow(Files).delete(path) }
 
           it('removes nothing') { sut.forget }
         end
@@ -265,8 +265,8 @@ module Dude
           let(:sut) { described_class.new(path, store:) }
 
           before do
-            mock(files).exist?(path) { true }
-            mock(files).delete(path)
+            mock(Files).exist?(path) { true }
+            mock(Files).delete(path)
           end
 
           it('removes the file with files') { sut.forget }
@@ -276,7 +276,7 @@ module Dude
           let(:sut) { described_class.new(path, store:) }
 
           before do
-            mock(files).mkdir_p(dir)
+            mock(Files).mkdir_p(dir)
             stub(store).write({ 'pieces' => { 'models' => false } })
           end
 
@@ -288,7 +288,7 @@ module Dude
           let(:data) { { 'pieces' => { 'models' => false } } }
 
           before do
-            stub(env).home { '/h' }
+            stub(Env).home { '/h' }
             mock(Settings::SettingsFile).new('/h/.claude/dude/bar.json') do
               store
             end

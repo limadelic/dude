@@ -13,8 +13,8 @@ module Dude
         let(:sorter) { Object.new }
         let(:dudes) do
           [
-            Target.move_target('wren', 'w1', 'fig'),
-            Target.move_target('dew', 'd1', 'fig')
+            Target::MoveTarget.new('wren', 'w1', 'fig'),
+            Target::MoveTarget.new('dew', 'd1', 'fig')
           ]
         end
 
@@ -42,7 +42,7 @@ module Dude
             before do
               mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
-              mock(terminal).puts('sorted: fig')
+              mock(Terminal).puts('sorted: fig')
             end
 
             it('sorts the dom') { run }
@@ -51,8 +51,8 @@ module Dude
           context 'when the set has dudes of two doms' do
             let(:dudes) do
               [
-                Target.move_target('wren', 'w1', 'fig'),
-                Target.move_target('heron', 'h1', 'plum')
+                Target::MoveTarget.new('wren', 'w1', 'fig'),
+                Target::MoveTarget.new('heron', 'h1', 'plum')
               ]
             end
 
@@ -60,8 +60,8 @@ module Dude
               mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(Dom::Jobs::Sort).new('plum') { sorter }
               mock(sorter).call.twice
-              mock(terminal).puts('sorted: fig').ordered
-              mock(terminal).puts('sorted: plum').ordered
+              mock(Terminal).puts('sorted: fig').ordered
+              mock(Terminal).puts('sorted: plum').ordered
             end
 
             it('sorts each dom') { run }
@@ -70,15 +70,15 @@ module Dude
           context 'when a dude has no dom' do
             let(:dudes) do
               [
-                Target.move_target('wren', 'w1', nil),
-                Target.move_target('dew', 'd1', 'fig')
+                Target::MoveTarget.new('wren', 'w1', nil),
+                Target::MoveTarget.new('dew', 'd1', 'fig')
               ]
             end
 
             before do
               mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
-              mock(terminal).puts('sorted: fig')
+              mock(Terminal).puts('sorted: fig')
             end
 
             it('sorts the other dom') { run }

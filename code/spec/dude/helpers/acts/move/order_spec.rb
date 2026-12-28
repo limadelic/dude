@@ -7,14 +7,13 @@ module Dude
       describe MoveCommand do
         let(:sut) { described_class.new(words, nil, crew) }
         let(:crew) { Object.new }
-        let(:reed) { Target.move_target('reed', 'id-reed', 'fig') }
-        let(:oak) { Target.move_target('oak', 'id-oak', 'fig') }
+        let(:reed) { Target::MoveTarget.new('reed', 'id-reed', 'fig') }
+        let(:oak) { Target::MoveTarget.new('oak', 'id-oak', 'fig') }
         let(:renamed) do
-          Target.move_target('pine', 'id-reed', 'fig')
+          Target::MoveTarget.new('pine', 'id-reed', 'fig')
         end
         let(:dudes) { [reed] }
-        let(:dom) { Dom }
-        let(:fork_off) { [dom.unknown, 'crow is off'] }
+        let(:fork_off) { [Dom::Unknown, 'crow is off'] }
         let(:taken) { [Refusal, 'pine is there already'] }
         let(:stop) { raise_error(SystemExit) }
 
@@ -25,7 +24,7 @@ module Dude
           let(:refusal) { raise_error(an_object_having_attributes(error)) }
 
           before do
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
             dont_allow(crew).takeover
             dont_allow(crew).rename
             dont_allow(crew).rehome
@@ -221,8 +220,8 @@ module Dude
 
           before do
             stub(crew).known?('pine dom') { false }
-            mock(terminal).warn(usage.text)
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).warn(Usage::TEXT)
+            mock(Terminal).exit(1) { raise SystemExit }
             dont_allow(crew).open!
             dont_allow(crew).free!
             dont_allow(crew).check
@@ -240,8 +239,8 @@ module Dude
 
           before do
             stub(crew).known?('pine dom plum extra') { false }
-            mock(terminal).warn(usage.text)
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).warn(Usage::TEXT)
+            mock(Terminal).exit(1) { raise SystemExit }
             dont_allow(crew).open!
             dont_allow(crew).free!
             dont_allow(crew).check

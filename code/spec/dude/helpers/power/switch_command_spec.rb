@@ -15,8 +15,8 @@ module Dude
         let(:revive) { Object.new }
         let(:failing) { Object.new }
         let(:caller_id) { nil }
-        let(:otter) { Target.move_target('otter', 's1', 'plum') }
-        let(:gull) { Target.move_target('gull', 'g1', 'plum') }
+        let(:otter) { Target::MoveTarget.new('otter', 's1', 'plum') }
+        let(:gull) { Target::MoveTarget.new('gull', 'g1', 'plum') }
         let(:dudes) { [otter] }
         let(:folder) { '/fixture/plum' }
         let(:stopped) { "stopped\n" }
@@ -219,7 +219,7 @@ module Dude
 
           context 'when the dude has no session id' do
             let(:dudes) do
-              [Target.move_target('otter', nil, 'plum')]
+              [Target::MoveTarget.new('otter', nil, 'plum')]
             end
 
             before do
@@ -235,7 +235,7 @@ module Dude
 
           context 'when the dude has no dom' do
             let(:dudes) do
-              [Target.move_target('otter', 's1', nil)]
+              [Target::MoveTarget.new('otter', 's1', nil)]
             end
 
             before do
