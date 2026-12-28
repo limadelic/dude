@@ -3,6 +3,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../refusal'
 require_relative '../../grammar/section_name'
 require_relative '../../grammar/switch_name'
+require_relative '../../grammar/fork_last'
 require_relative 'sentence_command'
 require_relative '../usage'
 require_relative '../book_shell'
@@ -79,6 +80,7 @@ module Dude
         end
 
         def rewrite(args, registry)
+          args = Dude::Grammar::ForkLast.call(args)
           swap(args) ||
             Dude::Grammar::SectionName.new(args, registry).call ||
             Dude::Grammar::SwitchName.rewrite(

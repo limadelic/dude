@@ -21,3 +21,8 @@ Feature: A plain name is a dude
   Scenario: A new fork takes another dude's name
     * > dude otter new fork reed
       | made: otter ⑂ reed |
+
+  @roster:figforks
+  Scenario: A new fork with the name last takes that dude
+    * > dude new fork kit otter
+      | made: otter ⑂ kit |
