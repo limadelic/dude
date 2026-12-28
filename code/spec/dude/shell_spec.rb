@@ -219,9 +219,7 @@ describe Dude::Shell do
     context 'when it starts' do
       before { sut.background('name') { nil } }
 
-      it('closes its end before it waits') do
-        expect(calls).to eq %i[close read]
-      end
+      it('closes its end before waiting') { expect(calls).to eq %i[close read] }
     end
   end
 

@@ -1,5 +1,5 @@
 require_relative 'spec_helper'
-require_relative 'guards/pomo/launcher'
+require_relative 'guards/dude/shell'
 
 SPAWN_WAYS = [
   ['spawn claude', 'Process', :spawn, ['claude'], 'blocked spawn: claude'],
@@ -136,7 +136,8 @@ describe Spec::SpawnGuard do
   describe 'a fork by caller path' do
     def forking?(path) = Spec::SpawnGuard.forking_user?(path)
 
-    it('lets launcher fork') { expect(forking?('pomo/launcher.rb')).to be true }
+    it('lets shell fork') { expect(forking?('dude/shell.rb')).to be true }
+    it('refuses launcher') { expect(forking?('pomo/launcher.rb')).to be false }
     it('refuses another file') { expect(forking?('pomo/state.rb')).to be false }
   end
 
