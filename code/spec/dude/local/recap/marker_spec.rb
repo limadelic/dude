@@ -8,17 +8,10 @@ describe Dude::Local::Recap::Marker do
   let(:sut) { described_class.new(cache) }
   let(:cache) { '/zorb/session.clean.json' }
   let(:merged) { '2035-01-05T12:00:00.000Z' }
-  let(:stamp) { '2035-01-07T12:00:00.000Z' }
   let(:newest) { Time.new(2035, 1, 7, 13, 0, 0, '+01:00') }
   let(:text) { JSON.generate('merged' => merged, 'id-1' => 'ship') }
-  let(:written) { [] }
 
-  before do
-    stub(files).read(cache) { text }
-    stub(files).replace(cache, anything) do |_, data|
-      written << JSON.parse(data)
-    end
-  end
+  before { stub(files).read(cache) { text } }
 
   describe '#time' do
     it 'reads the merged time of the cache file' do
@@ -67,34 +60,24 @@ describe Dude::Local::Recap::Marker do
   end
 
   describe '#write' do
-    before { sut.write(newest) }
+    let(:json) { '{"merged":"2035-01-07T12:00:00.000Z","id-1":"ship"}' }
 
-    it 'keeps the other keys' do
-      expect(written.last).to eq('merged' => stamp, 'id-1' => 'ship')
-    end
+    before { mock(files).replace(cache, json) }
 
-    it 'sets the merged time in UTC' do
-      expect(written.last['merged']).to eq(stamp)
-    end
-
-    it 'replaces the cache file once' do
-      expect(written.size).to eq(1)
-    end
+    it('replaces the cache file once') { sut.write(newest) }
 
     context 'when the cache file is missing' do
       let(:text) { raise Errno::ENOENT }
+      let(:json) { '{"merged":"2035-01-07T12:00:00.000Z"}' }
 
-      it 'writes the merged key alone' do
-        expect(written.last).to eq('merged' => stamp)
-      end
+      it('writes the merged key alone') { sut.write(newest) }
     end
 
     context 'when the cache file is not a hash' do
       let(:text) { '[1]' }
+      let(:json) { '{"merged":"2035-01-07T12:00:00.000Z"}' }
 
-      it 'writes the merged key alone' do
-        expect(written.last).to eq('merged' => stamp)
-      end
+      it('writes the merged key alone') { sut.write(newest) }
     end
   end
 

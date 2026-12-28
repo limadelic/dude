@@ -16,6 +16,12 @@ describe Dude::Transcript::RosterFile do
       it('gives an empty roster') { expect(sut.read).to eq({}) }
     end
 
+    context 'when the read fails' do
+      before { stub(files).text(path) { raise Errno::EACCES } }
+
+      it('gives an empty roster') { expect(sut.read).to eq({}) }
+    end
+
     context 'when the file is there' do
       before { stub(files).text(path) { text } }
 

@@ -7,8 +7,13 @@ describe Dude::Shell do
   let(:sut) { described_class }
 
   describe '.folder?' do
-    it('knows a folder') { expect(sut.folder?(__dir__)).to be true }
-    it('knows a file') { expect(sut.folder?(__FILE__)).to be false }
+    before do
+      stub(files).directory?('/fixture/folder') { true }
+      stub(files).directory?('/fixture/file.rb') { false }
+    end
+
+    it('knows a folder') { expect(sut.folder?('/fixture/folder')).to be true }
+    it('knows a file') { expect(sut.folder?('/fixture/file.rb')).to be false }
   end
 
   describe '.capture3' do
@@ -175,9 +180,10 @@ describe Dude::Shell do
   end
 
   describe '.detach' do
-    before { mock(Process).detach(7) }
+    before { mock(Process).detach(7) { Thread.new {} } }
 
     it('detaches the pid') { sut.detach(7) }
+    it('gives the thread') { expect(sut.detach(7)).to be_a Thread }
   end
 
   describe '.trap' do
@@ -202,25 +208,19 @@ describe Dude::Shell do
   end
 
   describe '.background' do
-    let(:calls) { [] }
-    let(:reader) { Object.new }
-    let(:writer) { Object.new }
+    let(:reader) { StringIO.new }
+    let(:writer) { StringIO.new }
 
     before do
       stub(Process).fork { 42 }
-      mock(sut).detach(42)
+      mock(Process).detach(42)
       stub(IO).pipe { [reader, writer] }
-      stub(writer).close { calls << :close }
-      stub(reader).read { calls << :read }
+      mock(writer).close.ordered
+      mock(reader).read.ordered
     end
 
     it('detaches the process it forks') { sut.background('name') { nil } }
-
-    context 'when it starts' do
-      before { sut.background('name') { nil } }
-
-      it('closes its end before waiting') { expect(calls).to eq %i[close read] }
-    end
+    it('closes its end before it reads') { sut.background('name') { nil } }
   end
 
   describe '.drain' do

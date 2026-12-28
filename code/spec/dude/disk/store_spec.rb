@@ -20,7 +20,7 @@ describe Dude::Disk::Store do
     end
 
     context 'with no file' do
-      before { stub(files).found('/dew/disk.json') { nil } }
+      let(:text) { nil }
 
       it('is empty') { expect(store.state).to eq({}) }
     end
