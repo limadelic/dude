@@ -1,5 +1,5 @@
-require 'open3'
 require 'shellwords'
+require_relative '../dude/shell'
 
 class Ship
   class Shell
@@ -7,7 +7,7 @@ class Ship
       -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3
     ]
 
-    def initialize(host, shell: Open3)
+    def initialize(host, shell: Dude::Shell)
       @host = host
       @shell = shell
     end

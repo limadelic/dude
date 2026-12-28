@@ -42,9 +42,9 @@ describe Ship::Shell do
   describe 'the default shell' do
     let(:plain) { described_class.new('host') }
 
-    before { mock(Open3).capture2e('ls') { answer(out) } }
+    before { mock(Dude::Shell).capture2e('ls') { answer(out) } }
 
-    it('runs through Open3') { expect(plain.run('list', 'ls')).to eq out }
+    it('runs through Dude::Shell') { expect(plain.run('list', 'ls')).to eq out }
   end
 
   describe '#there' do

@@ -1,5 +1,5 @@
 require 'json'
-require 'open3'
+require_relative 'dude/shell'
 
 class NewNames
   BASE = '586c0bcf55b5be57e351d350057674efe7648a48'
@@ -14,7 +14,7 @@ class NewNames
   end
 
   def self.run(command, codes)
-    out, err, status = Open3.capture3(*command)
+    out, err, status = Dude::Shell.capture3(*command)
     return out if codes.include?(status.exitstatus)
 
     abort "#{command.join(' ')} failed: #{err.strip}"
