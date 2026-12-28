@@ -4,9 +4,12 @@ module Dude
       class Call
         def run(*arguments, chdir: '.')
           check(chdir)
-          result(*Shell.capture3(UNSET, 'claude', *arguments, chdir: chdir))
-        rescue Errno::ENOENT
-          raise Missing
+          out, err, status = Shell.capture3(
+            UNSET, 'claude', *arguments, chdir: chdir
+          )
+          raise Missing unless status
+
+          result(out, err, status)
         end
 
         private

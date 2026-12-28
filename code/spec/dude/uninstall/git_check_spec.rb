@@ -85,7 +85,7 @@ describe Dude::Uninstall::GitCheck do
   end
 
   context 'with no git on the PATH' do
-    before { stub(Dude::Shell).capture3(*args) { raise Errno::ENOENT } }
+    before { stub(Dude::Shell).capture3(*args) { nil } }
 
     it('says the file is tracked') { expect(tracked).to be true }
   end

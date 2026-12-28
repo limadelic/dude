@@ -25,7 +25,7 @@ module Dude
 
         def key_token
           out, _, status = keychain
-          return '' unless status.success?
+          return '' unless status&.success?
 
           token_in(JSON.parse(out)) || ''
         rescue StandardError

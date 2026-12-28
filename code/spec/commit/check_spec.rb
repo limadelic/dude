@@ -49,9 +49,9 @@ describe Dude::Commit::Check, '#pass?' do
   end
 
   context 'when the command cannot start' do
-    before { mock(Dude::Shell).capture2e(*command) { raise Errno::ENOENT } }
+    before { mock(Dude::Shell).capture2e(*command) { nil } }
 
-    it('aborts on ENOENT') { expect { run }.to raise_error(SystemExit, failed) }
+    it('aborts on no run') { expect { run }.to raise_error(SystemExit, failed) }
   end
 
   context 'when the exit status is 2' do

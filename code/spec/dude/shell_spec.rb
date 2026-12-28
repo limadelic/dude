@@ -50,7 +50,7 @@ describe Dude::Shell do
         ) { raise Errno::ENOENT }
       end
 
-      it('raises ENOENT') { expect { captured }.to raise_error(Errno::ENOENT) }
+      it('gives nil') { expect(captured).to be_nil }
     end
 
     context 'when a folder is given' do
@@ -102,21 +102,44 @@ describe Dude::Shell do
 
       it('passes the env on') { sut.capture2({ 'LANG' => 'C' }, 'sh') }
     end
+
+    context 'when the program is not there' do
+      before do
+        mock(IO).popen(
+          [{}, 'no_such_program'], 'r', chdir: '.', in: File::NULL
+        ) { raise Errno::ENOENT }
+      end
+
+      it('gives nil') { expect(sut.capture2('no_such_program')).to be_nil }
+    end
   end
 
   describe '.capture2e' do
     let(:status) { Object.new }
     let(:captured) { sut.capture2e('sh') }
 
-    before do
-      stub(Process).last_status { status }
-      mock(IO).popen(
-        [{}, 'sh'], 'r', chdir: '.', in: File::NULL, err: [:child, :out]
-      ) { StringIO.new("out and err\n") }
+    context 'when the program is there' do
+      before do
+        stub(Process).last_status { status }
+        mock(IO).popen(
+          [{}, 'sh'], 'r', chdir: '.', in: File::NULL, err: [:child, :out]
+        ) { StringIO.new("out and err\n") }
+      end
+
+      it('joins err into out') { expect(captured.first).to eq "out and err\n" }
+      it('returns the status') { expect(captured.last).to be status }
     end
 
-    it('joins err into out') { expect(captured.first).to eq "out and err\n" }
-    it('returns the status') { expect(captured.last).to be status }
+    context 'when the program is not there' do
+      before do
+        mock(IO).popen(
+          [{}, 'no_such_program'], 'r',
+          chdir: '.', in: File::NULL, err: [:child, :out]
+        ) { raise Errno::ENOENT }
+      end
+
+      it('gives nil') { expect(sut.capture2e('no_such_program')).to be_nil }
+    end
   end
 
   describe '.run' do

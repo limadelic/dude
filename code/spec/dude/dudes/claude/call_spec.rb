@@ -67,7 +67,7 @@ describe Dude::Dudes::Claude::Call do
   end
 
   context 'when claude is not on the PATH' do
-    let(:spawned) { raise Errno::ENOENT }
+    let(:spawned) { nil }
 
     it('raises Missing') { expect { result }.to raise_error(missing) }
   end

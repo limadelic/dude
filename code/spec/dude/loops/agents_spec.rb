@@ -10,9 +10,7 @@ describe Dude::Loops::Agents do
     let(:go) { sut.rows }
 
     before do
-      stub(Dude::Shell).capture2('claude', 'agents', '--json') do
-        raise Errno::ENOENT, 'claude'
-      end
+      stub(Dude::Shell).capture2('claude', 'agents', '--json') { nil }
     end
 
     it('raises Missing') { expect { go }.to raise_error(missing) }

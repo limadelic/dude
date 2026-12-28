@@ -82,7 +82,7 @@ describe Dude::Dom::OpenCards do
 
   context 'with no gh program' do
     before do
-      stub(Dude::Shell).capture3(*args, chdir: folder) { raise Errno::ENOENT }
+      stub(Dude::Shell).capture3(*args, chdir: folder) { nil }
     end
 
     it('says gh cannot run') { abort_of("cannot run gh\n") }

@@ -37,7 +37,7 @@ describe Dude::Uninstall::Live do
   end
 
   context 'when claude is missing' do
-    let(:answer) { raise Errno::ENOENT }
+    let(:answer) { nil }
 
     it('has no rows') { expect(described_class.rows).to be_nil }
   end

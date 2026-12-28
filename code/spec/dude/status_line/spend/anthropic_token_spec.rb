@@ -49,6 +49,12 @@ describe Dude::StatusLine::Spend::AnthropicToken do
         it('a failed keychain gives no token') { expect(token).to eq '' }
       end
 
+      context 'with no keychain program' do
+        before { stub(Dude::Shell).capture3(*keychain) { nil } }
+
+        it('no keychain program gives no token') { expect(token).to eq '' }
+      end
+
       context 'with a failed keychain that prints a token' do
         before do
           stub(status).success? { false }

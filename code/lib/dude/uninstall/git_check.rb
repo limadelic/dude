@@ -13,11 +13,10 @@ module Dude
 
       def tracked?(path)
         out, _err, status = run(path)
+        return true unless status
         return !out.empty? if status.success?
 
         !outside_repo?(path)
-      rescue Errno::ENOENT
-        true
       end
 
       private

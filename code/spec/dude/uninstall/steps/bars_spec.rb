@@ -177,7 +177,7 @@ describe Dude::Uninstall::Steps::Bars do
     end
 
     context 'when git cannot run' do
-      let(:answer) { raise Errno::ENOENT }
+      let(:answer) { nil }
 
       it('stays for everything') { expect(result).to eq [] }
     end

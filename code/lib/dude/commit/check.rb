@@ -21,9 +21,9 @@ module Dude
       private
 
       def result
-        capture2e(*@command)
-      rescue Errno::ENOENT
-        cannot_run
+        output, status = capture2e(*@command)
+        cannot_run unless status
+        [output, status]
       end
 
       def cannot_run

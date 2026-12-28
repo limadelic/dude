@@ -32,13 +32,12 @@ module Dude
 
       def read
         out, err, status = capture3(*COMMAND, chdir: @folder)
+        Terminal.abort 'cannot run gh' unless status
         return JSON.parse(out) if status.success?
 
         Terminal.abort(
           "cannot read the cards of #{@dom}: #{err.lines.first.to_s.strip}"
         )
-      rescue Errno::ENOENT
-        Terminal.abort 'cannot run gh'
       end
 
       def folder? = Files.directory?(@folder)

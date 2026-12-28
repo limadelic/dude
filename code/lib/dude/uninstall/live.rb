@@ -8,9 +8,9 @@ module Dude
         out, _err, status = Shell.capture3(
           'claude', 'agents', '--all', '--json'
         )
-        rows = JSON.parse(out) if status.success?
+        rows = JSON.parse(out) if status&.success?
         rows if rows.is_a?(Array)
-      rescue Errno::ENOENT, JSON::ParserError
+      rescue JSON::ParserError
         nil
       end
     end

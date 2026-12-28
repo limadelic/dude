@@ -24,12 +24,10 @@ module Dude
       end
 
       def capture(*flags)
-        capture2(
-          'claude', 'agents', *flags,
-          '--json'
-        ).first
-      rescue Errno::ENOENT
-        raise Dudes.missing
+        out, status = capture2('claude', 'agents', *flags, '--json')
+        raise Dudes.missing unless status
+
+        out
       end
 
       def line(out)

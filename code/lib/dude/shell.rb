@@ -19,13 +19,15 @@ module Dude
       Files.tempfile('claude') do |err|
         out, status = pipe(argv, chdir, err)
         err.rewind
-        [out, err.read, status]
+        [out, err.read, status] if status
       end
     end
 
     def self.pipe(argv, chdir, err)
       io = IO.popen(command(argv), 'r', **options(chdir, err))
       [drain(io), Process.last_status]
+    rescue Errno::ENOENT
+      nil
     end
 
     def self.run(*argv, chdir: '.')
