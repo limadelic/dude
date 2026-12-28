@@ -1,4 +1,3 @@
-require 'json'
 require_relative '../env'
 require_relative '../files'
 
@@ -55,10 +54,8 @@ module Dude
       end
 
       def read(path)
-        row = JSON.parse(Files.read(path))
+        row = Files.data(Files.text(path))
         row if row.is_a?(Hash)
-      rescue JSON::ParserError, SystemCallError
-        nil
       end
     end
   end

@@ -1,4 +1,4 @@
-require 'json'
+require_relative '../files'
 require_relative 'carry'
 
 module Dude
@@ -43,10 +43,8 @@ module Dude
       def items(line)
         return [] unless line.match?(MARKER)
 
-        content = JSON.parse(line).dig('message', 'content')
+        content = (Files.data(line) || {}).dig('message', 'content')
         content.is_a?(Array) ? content.grep(Hash) : []
-      rescue JSON::ParserError
-        []
       end
 
       def apply(item, tasks, pending)

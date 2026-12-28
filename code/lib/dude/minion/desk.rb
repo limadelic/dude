@@ -43,9 +43,7 @@ module Dude
 
       def log(transcript, agent)
         base = File.join(transcript.delete_suffix('.jsonl'), 'subagents')
-        Files.foreach(File.join(base, "agent-#{agent}.jsonl")).to_a
-      rescue Errno::ENOENT
-        []
+        Files.found(File.join(base, "agent-#{agent}.jsonl"))&.lines || []
       end
 
       private

@@ -31,10 +31,8 @@ module Dude
         end
 
         def data
-          value = JSON.parse(Files.read(@cache))
+          value = Files.data(Files.text(@cache))
           value.is_a?(Hash) ? value : {}
-        rescue JSON::ParserError, SystemCallError
-          {}
         end
       end
     end

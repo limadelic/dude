@@ -1,4 +1,3 @@
-require 'json'
 require 'time'
 require_relative '../../files'
 
@@ -23,9 +22,9 @@ module Dude
         def at(line)
           return unless line.include?(MARK)
 
-          row = JSON.parse(line.dup.force_encoding('UTF-8').scrub)
+          row = Files.data(line.dup.force_encoding('UTF-8').scrub) || {}
           Time.parse(row['timestamp']) if boundary?(row)
-        rescue JSON::ParserError, ArgumentError, TypeError
+        rescue ArgumentError, TypeError
           nil
         end
 

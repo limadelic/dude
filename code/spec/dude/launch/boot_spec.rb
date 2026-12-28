@@ -10,7 +10,7 @@ describe Dude::Launch::Boot do
 
   context 'when the cli starts' do
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter'])
       stub(terminal).exit
     end
@@ -28,7 +28,7 @@ describe Dude::Launch::Boot do
     let(:argv) { ['walter ⑂ fix'.b] }
 
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter ⑂ fix'])
     end
 
@@ -39,7 +39,7 @@ describe Dude::Launch::Boot do
     let(:argv) { ["walter \xE2\x91\x82 fix".force_encoding('US-ASCII')] }
 
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter ⑂ fix'])
     end
 
@@ -50,7 +50,7 @@ describe Dude::Launch::Boot do
     let(:argv) { ['walter'.freeze] }
 
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter'])
     end
 
@@ -59,7 +59,7 @@ describe Dude::Launch::Boot do
 
   context 'when the start raises Interrupt' do
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter']) { raise Interrupt }
       mock(terminal).exit(130)
     end
@@ -71,7 +71,7 @@ describe Dude::Launch::Boot do
     subject(:boot) { sut.run { raise Interrupt } }
 
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(terminal).exit(130)
     end
 
@@ -81,14 +81,14 @@ describe Dude::Launch::Boot do
   context 'when the block raises LoadError' do
     subject(:boot) { sut.run { raise LoadError, 'x' } }
 
-    before { mock(encoding).default_external = Encoding::UTF_8 }
+    before { mock(encoding).default_external = 'UTF-8' }
 
     it('lets a LoadError out') { expect { boot }.to raise_error(LoadError) }
   end
 
   context 'when the start raises a Refusal' do
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter']) { raise Dude::Refusal, 'name one' }
       mock(terminal).abort('name one')
     end
@@ -98,7 +98,7 @@ describe Dude::Launch::Boot do
 
   context 'when the start raises Claude::Missing' do
     before do
-      mock(encoding).default_external = Encoding::UTF_8
+      mock(encoding).default_external = 'UTF-8'
       mock(cli).start(['walter']) { raise Dude::Dudes::Claude::Missing }
       mock(terminal).abort('claude is not on PATH')
     end
@@ -110,7 +110,7 @@ describe Dude::Launch::Boot do
     let(:sut) { described_class.new(argv) }
 
     before do
-      mock(Encoding).default_external = Encoding::UTF_8
+      mock(Encoding).default_external = 'UTF-8'
       mock(cli).start(['walter'])
     end
 

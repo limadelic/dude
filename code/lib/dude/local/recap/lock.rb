@@ -1,5 +1,4 @@
 require 'digest'
-require 'timeout'
 require_relative '../../env'
 require_relative '../../files'
 
@@ -24,10 +23,9 @@ module Dude
           path
         end
 
-        def initialize(path, limit = LIMIT, timer: Timeout)
+        def initialize(path, limit = LIMIT)
           @path = path
           @limit = limit
-          @timer = timer
         end
 
         def call
@@ -42,15 +40,13 @@ module Dude
 
         def open
           Files.mkdir_p(File.dirname(@path))
-          Files.open(@path, File::RDWR | File::CREAT)
+          Files.open_lock(@path)
         rescue SystemCallError
           nil
         end
 
         def lock(file)
-          @timer.timeout(@limit) { file.flock(File::LOCK_EX) }
-        rescue Timeout::Error, SystemCallError
-          nil
+          Files.lock_within(file, @limit)
         end
       end
     end

@@ -1,6 +1,6 @@
-require 'json'
 require 'time'
 require_relative '../clock'
+require_relative '../files'
 
 module Dude
   class Minion
@@ -41,9 +41,7 @@ module Dude
       end
 
       def parse(line)
-        JSON.parse(line)
-      rescue JSON::ParserError
-        nil
+        Files.data(line)
       end
     end
   end

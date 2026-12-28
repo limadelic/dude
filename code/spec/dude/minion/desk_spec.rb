@@ -10,13 +10,13 @@ describe Dude::Minion::Desk do
     let(:log) { sut.log('/t/sid.jsonl', 'a1') }
 
     context 'with a file' do
-      before { stub(files).foreach(file) { %w[a b] } }
+      before { stub(files).found(file) { "a\nb" } }
 
-      it('has its lines') { expect(log).to eq %w[a b] }
+      it('has its lines') { expect(log).to eq ["a\n", 'b'] }
     end
 
     context 'with no file' do
-      before { stub(files).foreach(file) { raise Errno::ENOENT } }
+      before { stub(files).found(file) { nil } }
 
       it('is empty') { expect(log).to eq [] }
     end

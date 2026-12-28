@@ -25,7 +25,7 @@ describe Dude::Local::Recap::Marker do
     end
 
     context 'when the cache file is missing' do
-      let(:text) { raise Errno::ENOENT }
+      let(:text) { nil }
 
       it 'gives no time' do
         expect(sut.time).to be_nil
@@ -65,7 +65,7 @@ describe Dude::Local::Recap::Marker do
     it('replaces the cache file once') { sut.write(newest) }
 
     context 'when the cache file is missing' do
-      let(:text) { raise Errno::ENOENT }
+      let(:text) { nil }
       let(:json) { '{"merged":"2035-01-07T12:00:00.000Z"}' }
 
       it('writes the merged key alone') { sut.write(newest) }

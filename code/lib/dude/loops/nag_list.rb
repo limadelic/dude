@@ -100,10 +100,7 @@ module Dude
       end
 
       def read(path)
-        text = Files.found(path)
-        JSON.parse(text) if text
-      rescue JSON::ParserError
-        nil
+        Files.data(Files.found(path))
       end
 
       def table(rows)

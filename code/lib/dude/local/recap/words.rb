@@ -1,4 +1,3 @@
-require 'json'
 require 'time'
 require_relative '../../files'
 
@@ -44,10 +43,8 @@ module Dude
         end
 
         def parse(line)
-          row = JSON.parse(line.dup.force_encoding('UTF-8').scrub)
+          row = Files.data(line.dup.force_encoding('UTF-8').scrub)
           row if row.is_a?(Hash)
-        rescue JSON::ParserError
-          nil
         end
 
         def entry(row)

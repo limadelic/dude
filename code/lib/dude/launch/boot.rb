@@ -11,7 +11,7 @@ module Dude
       end
 
       def run
-        @encoding.default_external = Encoding::UTF_8
+        @encoding.default_external = 'UTF-8'
         start(yield)
       rescue Interrupt
         Terminal.exit 130
@@ -27,7 +27,7 @@ module Dude
         Terminal.abort e.message
       end
 
-      def words = @argv.map { |arg| arg.dup.force_encoding(Encoding::UTF_8) }
+      def words = @argv.map { |arg| arg.dup.force_encoding('UTF-8') }
     end
   end
 end

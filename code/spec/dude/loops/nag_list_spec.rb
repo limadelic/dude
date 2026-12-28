@@ -144,7 +144,7 @@ describe Dude::Loops::NagList do
     let(:want) { '1  nag ⑂ plum  1h  permission prompt: ' }
 
     before do
-      stub(files).read("#{jobs}/f0e1d2c3/state.json") { raise Errno::ENOENT }
+      stub(files).read("#{jobs}/f0e1d2c3/state.json") { nil }
     end
 
     it('lists its prompt and no needs') { expect(got.first).to eq(want) }
@@ -185,7 +185,7 @@ describe Dude::Loops::NagList do
     let(:want) { ['1  sonos  1h  x: ', '2  sonos  1h  stuck'] }
 
     before do
-      stub(files).read("#{jobs}/00000000/state.json") { raise Errno::ENOENT }
+      stub(files).read("#{jobs}/00000000/state.json") { nil }
     end
 
     it('orders them by path') { expect(got).to eq(want) }

@@ -1,4 +1,4 @@
-require 'json'
+require_relative '../files'
 require_relative '../terminal'
 
 module Dude
@@ -19,9 +19,9 @@ module Dude
       private
 
       def worktree?
-        JSON.parse(Terminal.input.read).dig('tool_input', 'isolation') ==
-          'worktree'
-      rescue JSON::ParserError, TypeError, NoMethodError
+        input = Files.data(Terminal.input.read) || {}
+        input.dig('tool_input', 'isolation') == 'worktree'
+      rescue TypeError, NoMethodError
         false
       end
     end
