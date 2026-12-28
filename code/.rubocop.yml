@@ -20,3 +20,13 @@ Eli/MethodName:
     - handle_argument_error
     - handle_no_command_error
 
+Eli/Port:
+  Ports:
+    - commands
+  Adapters:
+    commands:
+      - lib/dude/shell.rb
+      - lib/spec/home_guard.rb
+      - lib/spec/spawn_guard.rb
+      - lib/spec/path/host.rb
+
