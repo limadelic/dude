@@ -8,6 +8,8 @@ require_relative 'text'
 
 module Dude
   module Local
+    def self.locals = Locals
+
     class Locals
       def initialize(core, dudes)
         @core = core

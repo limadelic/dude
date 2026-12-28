@@ -6,6 +6,8 @@ require_relative '../../files'
 module Dude
   module Local
     module Recap
+      def self.lock = Lock
+
       class Lock
         LIMIT = 5
 

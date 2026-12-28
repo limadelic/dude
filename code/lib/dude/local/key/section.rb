@@ -1,6 +1,12 @@
 module Dude
   module Local
+    def self.section(...) = Key.section(...)
+    def self.the_section(...) = Key.the_section(...)
+
     module Key
+      def self.section(...) = Section.new(...)
+      def self.the_section = Section
+
       class Section
         def self.heading?(line, depth = '#+')
           line.match?(/\A#{depth} /) || line.chomp == '#'

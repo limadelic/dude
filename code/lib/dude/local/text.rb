@@ -2,6 +2,8 @@ require_relative '../files'
 
 module Dude
   module Local
+    def self.text = Text
+
     class Text
       def self.exist?(file) = Files.exist?(file)
 

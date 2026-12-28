@@ -4,6 +4,9 @@ require_relative 'text'
 
 module Dude
   module Local
+    def self.body(...) = Body.new(...)
+    def self.body_class = Body
+
     class Body
       ALIASES = { 'todos' => 'todo' }
       LEVEL = '##'
