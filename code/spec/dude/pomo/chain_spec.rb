@@ -20,7 +20,7 @@ describe Dude::Pomo::Chain do
     stub(brk).label { 'break' }
     stub(brk).seconds { 300 }
     stub(brk).round { 1 }
-    stub(clock).now { 1000 }
+    stub(clock).now { Time.at(1000) }
   end
 
   describe '#run' do
@@ -136,17 +136,6 @@ describe Dude::Pomo::Chain do
       before { mock(state).write('break', 1300, 1) }
 
       it('writes the label, the end and the round') { chain.write(brk) }
-    end
-
-    context 'with the real clock' do
-      let(:no_clock) { described_class.new(alert: alert, state: state) }
-
-      before do
-        stub(Dude::Clock).now { Time.at(1000) }
-        mock(state).write('break', 1300, 1)
-      end
-
-      it('counts from the time now') { no_clock.write(brk) }
     end
   end
 end

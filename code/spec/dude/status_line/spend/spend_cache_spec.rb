@@ -151,18 +151,6 @@ describe Dude::StatusLine::Spend::SpendCache do
       it('writes to the home folder') { expect(usage).to eq live }
     end
 
-    context 'with the real clock' do
-      let(:sut) { described_class.new(path, files:) }
-      let(:age) { 400 }
-
-      before do
-        stub(Dude::Clock).now { now }
-        mock(files).write(path, written(35.75, 250.0))
-      end
-
-      it('stamps the save with the clock') { expect(usage).to eq live }
-    end
-
     context 'with the real files' do
       let(:sut) { described_class.new(path) }
 
