@@ -4,11 +4,10 @@ require 'dude/uninstall/steps/parked'
 describe Dude::Uninstall::Steps::Parked do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', names, files, dirs, mover, git) }
+  let(:sut) { described_class.new('/h', '/f', names, files, mover, git) }
   let(:result) { sut.run }
   let(:names) { ['ann'] }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:mover) { Object.new }
   let(:git) { Object.new }
   let(:text) { '{"ann":{}}' }
@@ -26,10 +25,10 @@ describe Dude::Uninstall::Steps::Parked do
     stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
     stub(files).directory? { folders.include?(_1) }
     stub(files).symlink? { links.include?(_1) }
-    stub(dirs).children(off) do
+    stub(files).children(off) do
       gone.include?(off) ? raise(Errno::ENOENT) : kids
     end
-    stub(dirs).empty? { empty.include?(_1) }
+    stub(files).empty? { empty.include?(_1) }
   end
 
   def moved(ok = true)
@@ -49,7 +48,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       moved
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('names the job folder and keeps it') { expect(result).to eq note }
@@ -63,7 +62,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       moved(false)
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('names off.json before the job folder') { expect(result).to eq both }
@@ -77,7 +76,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       moved
-      mock(dirs).rmdir(job) { kids.delete('j1') }
+      mock(files).rmdir(job) { kids.delete('j1') }
     end
 
     it('names the job folders that stay, sorted') { expect(result).to eq stay }
@@ -90,8 +89,8 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       moved
-      mock(dirs).rmdir(job) { kids.delete('j1') }
-      mock(dirs).rmdir(off) { gone << off }
+      mock(files).rmdir(job) { kids.delete('j1') }
+      mock(files).rmdir(off) { gone << off }
     end
 
     it('removes the job folder and the off folder') { expect(result).to eq [] }
@@ -100,7 +99,7 @@ describe Dude::Uninstall::Steps::Parked do
   context 'with no off folder on disk' do
     before do
       moved
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('names nothing and removes nothing') { expect(result).to eq [] }
@@ -172,7 +171,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       dont_allow(mover).move
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('keeps the job folder, named once') { expect(result).to eq note }
@@ -188,7 +187,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       dont_allow(mover).move
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('keeps the link') { expect(result).to eq note }
@@ -202,8 +201,8 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       dont_allow(mover).move
-      dont_allow(dirs).rmdir
-      dont_allow(dirs).children(off)
+      dont_allow(files).rmdir
+      dont_allow(files).children(off)
     end
 
     it('does not look in it') { expect(result).to eq [] }
@@ -214,7 +213,7 @@ describe Dude::Uninstall::Steps::Parked do
 
     before do
       moved
-      dont_allow(dirs).rmdir
+      dont_allow(files).rmdir
     end
 
     it('names nothing and removes nothing') { expect(result).to eq [] }
@@ -226,7 +225,7 @@ describe Dude::Uninstall::Steps::Parked do
 
       before do
         mock(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
-        stub(File).directory?('/h/dude/off') { false }
+        stub(Dir).exist?('/h/dude/off') { false }
         stub(Dude::Uninstall::GitCheck).new { git }
       end
 
@@ -234,11 +233,11 @@ describe Dude::Uninstall::Steps::Parked do
     end
 
     context 'with a Dir that finds an empty off folder' do
-      let(:sut) { described_class.new('/h', '/f', names, files) }
-      let(:text) { '{"mine":1}' }
-      let(:folders) { [off] }
+      let(:sut) { described_class.new('/h', '/f', names) }
 
       before do
+        stub(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
+        stub(Dir).exist?(off) { true }
         stub(Dir).children(off) { [] }
         stub(Dir).empty?(off) { true }
         mock(Dir).rmdir(off)
@@ -248,7 +247,7 @@ describe Dude::Uninstall::Steps::Parked do
     end
 
     context 'with a Mover that moves off.json' do
-      let(:sut) { described_class.new('/h', '/f', names, files, dirs) }
+      let(:sut) { described_class.new('/h', '/f', names, files) }
 
       before do
         stub(Dude::Uninstall::GitCheck).new { git }
@@ -260,7 +259,7 @@ describe Dude::Uninstall::Steps::Parked do
     end
 
     context 'with a GitCheck that says git tracks off.json' do
-      let(:sut) { described_class.new('/h', '/f', names, files, dirs) }
+      let(:sut) { described_class.new('/h', '/f', names, files) }
       let(:tracked) { true }
 
       before do

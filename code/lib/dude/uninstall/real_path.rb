@@ -1,8 +1,10 @@
+require_relative '../files'
+
 module Dude
   class Uninstall
     module RealPath
       def self.of(path)
-        File.realpath(path)
+        Files.realpath(path)
       rescue SystemCallError
         nil
       end

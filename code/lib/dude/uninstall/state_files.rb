@@ -1,5 +1,5 @@
-require 'fileutils'
 require 'json'
+require_relative '../files'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -18,7 +18,7 @@ module Dude
       }.freeze
 
       def initialize(
-        home, folder, keep: [], files: File, git: GitCheck.new, mover: Mover
+        home, folder, keep: [], files: Files, git: GitCheck.new, mover: Mover
       )
         @home, @folder, @keep = home, folder, keep
         @files, @git, @mover = files, git, mover

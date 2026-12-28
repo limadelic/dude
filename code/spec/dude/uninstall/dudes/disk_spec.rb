@@ -4,10 +4,9 @@ require 'dude/uninstall/dudes'
 describe Dude::Uninstall::Dudes::Disk do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', mover, files, dirs) }
+  let(:sut) { described_class.new('/h', '/f', mover, files) }
   let(:mover) { Object.new }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:links) { [] }
   let(:there) { [] }
 
@@ -56,12 +55,12 @@ describe Dude::Uninstall::Dudes::Disk do
     let(:exist) { true }
 
     before do
-      stub(dirs).exist?('/h/dudes') { exist }
-      stub(dirs).empty?('/h/dudes') { empty }
+      stub(files).directory?('/h/dudes') { exist }
+      stub(files).empty?('/h/dudes') { empty }
     end
 
     context 'with an empty folder' do
-      before { mock(dirs).rmdir('/h/dudes') { :gone } }
+      before { mock(files).rmdir('/h/dudes') { :gone } }
 
       it('removes it') { expect(sut.tidy).to eq(:gone) }
     end
@@ -88,8 +87,8 @@ describe Dude::Uninstall::Dudes::Disk do
     it('takes the link from File') { expect(sut.linked?).to be(true) }
   end
 
-  context 'with the default dirs' do
-    let(:sut) { described_class.new('/h', '/f', mover, files) }
+  context 'with the default files and a folder' do
+    let(:sut) { described_class.new('/h', '/f', mover) }
 
     before do
       mock(Dir).exist?('/h/dudes') { true }
@@ -100,8 +99,8 @@ describe Dude::Uninstall::Dudes::Disk do
     it('removes the folder with Dir') { expect(sut.tidy).to eq(:gone) }
   end
 
-  context 'with the default dirs and no folder' do
-    let(:sut) { described_class.new('/h', '/f', mover, files) }
+  context 'with the default files and no folder' do
+    let(:sut) { described_class.new('/h', '/f', mover) }
 
     before do
       mock(Dir).exist?('/h/dudes') { false }

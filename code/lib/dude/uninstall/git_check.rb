@@ -1,5 +1,6 @@
 require 'pathname'
 require_relative '../shell'
+require_relative '../files'
 
 module Dude
   class Uninstall
@@ -27,7 +28,7 @@ module Dude
 
       def outside_repo?(path)
         Pathname.new(path).expand_path.ascend.none? do |dir|
-          File.exist?((dir + '.git').to_s)
+          Files.exist?((dir + '.git').to_s)
         end
       end
     end

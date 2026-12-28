@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../files'
 require_relative '../git_check'
 require_relative '../mover'
 
@@ -7,11 +8,11 @@ module Dude
     class Steps
       class Parked
         def initialize(
-          home, folder, names, files = File, dirs = Dir, mover = Mover,
+          home, folder, names, files = Files, mover = Mover,
           git = GitCheck.new
         )
           @dude, @folder, @names = File.join(home, 'dude'), folder, names
-          @files, @dirs, @mover, @git = files, dirs, mover, git
+          @files, @mover, @git = files, mover, git
         end
 
         def run
@@ -46,8 +47,8 @@ module Dude
         def sessions
           return [] unless real?(off)
 
-          @dirs.children(off).each { remove(File.join(off, _1)) }
-          names = @dirs.children(off).sort
+          @files.children(off).each { remove(File.join(off, _1)) }
+          names = @files.children(off).sort
           remove(off)
           names.map { "dude/off/#{_1} (session files)" }
         end
@@ -55,7 +56,7 @@ module Dude
         def real?(dir) = @files.directory?(dir) && !@files.symlink?(dir)
 
         def remove(dir)
-          @dirs.rmdir(dir) if real?(dir) && @dirs.empty?(dir)
+          @files.rmdir(dir) if real?(dir) && @files.empty?(dir)
         end
       end
     end

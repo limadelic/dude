@@ -1,6 +1,7 @@
 require_relative '../settings/settings_file'
 require_relative '../dudes/roster/lock'
 require_relative '../dudes/roster/shape'
+require_relative '../files'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -10,13 +11,12 @@ module Dude
       PATH = 'dude/roster.json'.freeze
 
       def initialize(
-        home, folder, files: File, tools: FileUtils,
+        home, folder, files: Files,
         lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
         @files = files
-        @tools = tools
         @lock = lock
       end
 
@@ -90,8 +90,8 @@ module Dude
       end
 
       def copy
-        @tools.mkdir_p(File.dirname(copy_path))
-        @tools.cp(@path, copy_path)
+        @files.mkdir_p(File.dirname(copy_path))
+        @files.cp(@path, copy_path)
         true
       rescue SystemCallError
         false

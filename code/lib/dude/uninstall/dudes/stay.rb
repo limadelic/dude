@@ -1,3 +1,4 @@
+require_relative '../../files'
 require_relative '../git_check'
 require_relative 'jobs'
 require_relative 'shape'
@@ -7,7 +8,7 @@ module Dude
     class Dudes
       class Stay
         def initialize(
-          shape = Shape.new(File), jobs = Jobs.new, git = GitCheck.new
+          shape = Shape.new(Files), jobs = Jobs.new, git = GitCheck.new
         )
           @shape = shape
           @jobs = jobs

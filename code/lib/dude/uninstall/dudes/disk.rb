@@ -1,15 +1,15 @@
+require_relative '../../files'
 require_relative '../mover'
 
 module Dude
   class Uninstall
     class Dudes
       class Disk
-        def initialize(home, folder, mover = Mover, files = File, dirs = Dir)
+        def initialize(home, folder, mover = Mover, files = Files)
           @top = File.join(home, 'dudes')
           @folder = folder
           @mover = mover
           @files = files
-          @dirs = dirs
         end
 
         def linked? = @files.symlink?(@top)
@@ -23,7 +23,7 @@ module Dude
         end
 
         def tidy
-          @dirs.rmdir(@top) if @dirs.exist?(@top) && @dirs.empty?(@top)
+          @files.rmdir(@top) if @files.directory?(@top) && @files.empty?(@top)
         end
       end
     end

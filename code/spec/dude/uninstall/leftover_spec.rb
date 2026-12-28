@@ -12,7 +12,7 @@ describe Dude::Uninstall::Leftover do
   let(:left) { sut.run('ann' => {}) }
 
   before do
-    stub(dirs).exist? { tree.key?(_1) }
+    stub(dirs).directory? { tree.key?(_1) }
     stub(dirs).children { tree.fetch(_1) }
   end
 
@@ -40,10 +40,10 @@ describe Dude::Uninstall::Leftover do
     it('names nothing') { expect(left).to eq([]) }
   end
 
-  context 'with the real dir' do
-    let(:sut) { described_class.new('/no/such', notes, Dir) }
+  context 'with nothing on the disk' do
+    let(:sut) { described_class.new('/no/such', notes, dirs) }
 
-    before { stub(Dir).exist? { false } }
+    before { stub(dirs).directory? { false } }
 
     it('names nothing') { expect(left).to eq([]) }
   end

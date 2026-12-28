@@ -11,11 +11,10 @@ describe Dude::Uninstall::RosterFile do
   let(:copy) { '/f/dude/roster.json' }
   let(:name) { 'dude/roster.json' }
   let(:files) { Object.new }
-  let(:tools) { Object.new }
   let(:store) { Object.new }
   let(:git) { Object.new }
   let(:lock) { Object.new }
-  let(:sut) { described_class.new('/h', '/f', files:, tools:, lock:) }
+  let(:sut) { described_class.new('/h', '/f', files:, lock:) }
   let(:exists) { true }
   let(:link) { false }
   let(:tracked) { false }
@@ -85,7 +84,7 @@ describe Dude::Uninstall::RosterFile do
 
     before do
       dont_allow(Dude::Uninstall::Mover).move(path, copy)
-      dont_allow(tools).cp(path, copy)
+      dont_allow(files).cp(path, copy)
     end
 
     it('has nil rows') { expect(sut.rows).to be_nil }
@@ -154,7 +153,7 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
     end
 
-    before { dont_allow(tools).mkdir_p('/f/dude') }
+    before { dont_allow(files).mkdir_p('/f/dude') }
 
     it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
 
@@ -206,8 +205,8 @@ describe Dude::Uninstall::RosterFile do
 
     context 'when it stops' do
       before do
-        mock(tools).mkdir_p('/f/dude')
-        mock(tools).cp(path, copy)
+        mock(files).mkdir_p('/f/dude')
+        mock(files).cp(path, copy)
         dont_allow(store).write
       end
 
@@ -274,8 +273,8 @@ describe Dude::Uninstall::RosterFile do
     let(:stuck) { "#{name} (cannot copy)" }
 
     before do
-      stub(tools).mkdir_p('/f/dude')
-      stub(tools).cp(path, copy) { raise Errno::EACCES }
+      stub(files).mkdir_p('/f/dude')
+      stub(files).cp(path, copy) { raise Errno::EACCES }
       dont_allow(store).write
     end
 
@@ -285,8 +284,8 @@ describe Dude::Uninstall::RosterFile do
   context 'when it runs without a copy' do
     reads
     before do
-      dont_allow(tools).cp(path, copy)
-      dont_allow(tools).mkdir_p('/f/dude')
+      dont_allow(files).cp(path, copy)
+      dont_allow(files).mkdir_p('/f/dude')
       mock(store).write({ 'dudes' => { 'b' => {} }, 'doms' => {} })
     end
 
@@ -328,11 +327,13 @@ describe Dude::Uninstall::RosterFile do
     it('keeps the roster') { expect(sut.stop(['a'], [])).to eq [name] }
   end
 
-  context 'with the default tools' do
-    reads
-    let(:sut) { described_class.new('/h', '/f', files:) }
+  context 'with the default copy' do
+    let(:sut) { described_class.new('/h', '/f', lock:) }
 
     before do
+      stub(File).exist?(path) { true }
+      stub(File).symlink?(path) { false }
+      stub(File).read(path) { text }
       mock(FileUtils).mkdir_p('/f/dude')
       mock(FileUtils).cp(path, copy)
     end
@@ -342,7 +343,7 @@ describe Dude::Uninstall::RosterFile do
 
   context 'with the default lock' do
     reads
-    let(:sut) { described_class.new('/h', '/f', files:, tools:) }
+    let(:sut) { described_class.new('/h', '/f', files:) }
 
     before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
 

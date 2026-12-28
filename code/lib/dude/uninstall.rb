@@ -1,4 +1,4 @@
-require 'tmpdir'
+require_relative 'files'
 require_relative 'terminal'
 require_relative 'local/session'
 require_relative 'uninstall/steps'
@@ -11,14 +11,14 @@ module Dude
       new(Steps.new(Local::Session.home, File.join(Dir.home, 'dom'))).run
     end
 
-    def initialize(steps, dirs = Dir)
+    def initialize(steps, files = Files)
       @steps = steps
-      @dirs = dirs
+      @files = files
       @notes = []
     end
 
     def run
-      folder = @dirs.mktmpdir('dude_uninstall')
+      folder = @files.mktmpdir('dude_uninstall')
       guarded(folder)
       Terminal.puts "dude state went to #{folder}"
       Terminal.puts line

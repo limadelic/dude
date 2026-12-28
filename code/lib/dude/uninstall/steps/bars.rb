@@ -1,6 +1,7 @@
 require 'pathname'
 require_relative '../../shell'
 require_relative '../../status_line/bar_snapshot'
+require_relative '../../files'
 require_relative '../mover'
 
 module Dude
@@ -14,14 +15,14 @@ module Dude
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
         def initialize(
-          home, folder, files: File, dirs: Dir, shell: Shell, mover: Mover
+          home, folder, files: Files, shell: Shell, mover: Mover
         )
           @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
-          @files, @dirs, @shell, @mover = files, dirs, shell, mover
+          @files, @shell, @mover = files, shell, mover
         end
 
         def run
-          return [] if @files.symlink?(@dir) || !@dirs.exist?(@dir)
+          return [] if @files.symlink?(@dir) || !@files.directory?(@dir)
 
           sweep
           []
@@ -33,8 +34,8 @@ module Dude
 
         def sweep
           tracked = git_names
-          @dirs.children(@dir).each { move(_1, tracked) } if tracked
-          @dirs.rmdir(@dir) if @dirs.empty?(@dir)
+          @files.children(@dir).each { move(_1, tracked) } if tracked
+          @files.rmdir(@dir) if @files.empty?(@dir)
         end
 
         def move(name, tracked)

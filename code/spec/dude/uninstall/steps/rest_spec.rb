@@ -5,12 +5,11 @@ require 'dude/uninstall/mover'
 describe Dude::Uninstall::Steps::Rest do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', files, dirs) }
+  let(:sut) { described_class.new('/h', files) }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:exist) { true }
 
-  before { stub(dirs).exist?('/h/dude') { exist } }
+  before { stub(files).directory?('/h/dude') { exist } }
 
   describe '#run' do
     let(:found) { %w[restart roster.json settings.json notes.txt] + parked }
@@ -25,7 +24,7 @@ describe Dude::Uninstall::Steps::Rest do
     let(:rest) { sut.run(notes) }
 
     before do
-      stub(dirs)
+      stub(files)
         .glob('**/*', File::FNM_DOTMATCH, base: '/h/dude') { found }
       stub(files).file? { %w[/h/dude/bars /h/dude/off].none?(_1) }
       dont_allow(Dude::Uninstall::Mover).move
@@ -67,17 +66,17 @@ describe Dude::Uninstall::Steps::Rest do
 
     before do
       stub(files).symlink?('/h/dude') { link }
-      stub(dirs).empty?('/h/dude') { empty }
+      stub(files).empty?('/h/dude') { empty }
     end
 
     context 'with an empty folder' do
-      before { mock(dirs).rmdir('/h/dude') }
+      before { mock(files).rmdir('/h/dude') }
 
       it('removes it') { sut.tidy }
     end
 
     context 'with what stays' do
-      before { dont_allow(dirs).rmdir }
+      before { dont_allow(files).rmdir }
 
       context 'with a file in it' do
         let(:empty) { false }

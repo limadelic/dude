@@ -1,24 +1,25 @@
+require_relative '../files'
 require_relative 'mover'
 require_relative 'real_path'
 
 module Dude
   class Uninstall
     class DomDisk
-      def dir?(path) = Dir.exist?(path)
+      def dir?(path) = Files.directory?(path)
 
-      def readable?(path) = File.readable?(path) && File.executable?(path)
+      def readable?(path) = Files.readable?(path) && Files.executable?(path)
 
-      def exist?(path) = File.exist?(path)
+      def exist?(path) = Files.exist?(path)
 
-      def link?(path) = File.symlink?(path)
+      def link?(path) = Files.symlink?(path)
 
-      def readlink(path) = File.readlink(path)
+      def readlink(path) = Files.readlink(path)
 
-      def children(path) = Dir.children(path)
+      def children(path) = Files.children(path)
 
-      def empty?(path) = Dir.empty?(path)
+      def empty?(path) = Files.empty?(path)
 
-      def rmdir(path) = Dir.rmdir(path)
+      def rmdir(path) = Files.rmdir(path)
 
       def real(path) = RealPath.of(path)
 

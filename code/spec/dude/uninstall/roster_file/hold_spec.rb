@@ -7,10 +7,9 @@ describe Dude::Uninstall::RosterFile do
   let(:path) { '/h/dude/roster.json' }
   let(:copy) { '/f/dude/roster.json' }
   let(:files) { Object.new }
-  let(:tools) { Object.new }
   let(:store) { Object.new }
   let(:lock) { Object.new }
-  let(:sut) { described_class.new('/h', '/f', files:, tools:, lock:) }
+  let(:sut) { described_class.new('/h', '/f', files:, lock:) }
   let(:roster) { { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => {} } }
   let(:text) { JSON.generate(roster) }
 

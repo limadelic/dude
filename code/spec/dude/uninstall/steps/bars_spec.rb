@@ -4,10 +4,9 @@ require 'dude/uninstall/steps/bars'
 describe Dude::Uninstall::Steps::Bars do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', files:, dirs:, shell:, mover:) }
+  let(:sut) { described_class.new('/h', '/f', files:, shell:, mover:) }
   let(:result) { sut.run }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:shell) { Object.new }
   let(:status) { Object.new }
   let(:stat) { Object.new }
@@ -27,9 +26,9 @@ describe Dude::Uninstall::Steps::Bars do
   let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
   before do
-    stub(dirs).exist?('/h/dude/bars') { exist }
-    stub(dirs).children('/h/dude/bars') { listing }
-    stub(dirs).empty?('/h/dude/bars') { empty }
+    stub(files).directory?('/h/dude/bars') { exist }
+    stub(files).children('/h/dude/bars') { listing }
+    stub(files).empty?('/h/dude/bars') { empty }
     stub(status).success?.with_no_args { ok }
     stub(shell).capture3(*git) { answer }
     stub(files).symlink?('/h/dude/bars') { link }
@@ -50,7 +49,7 @@ describe Dude::Uninstall::Steps::Bars do
   end
 
   context 'with bar files that dude wrote' do
-    before { dont_allow(dirs).rmdir('/h/dude/bars') }
+    before { dont_allow(files).rmdir('/h/dude/bars') }
 
     context 'of every shape a past version wrote' do
       let(:names) { %w[a-1.json b-2.json c-3.json] }
@@ -119,7 +118,7 @@ describe Dude::Uninstall::Steps::Bars do
 
     before do
       moved('a-1.json')
-      mock(dirs).rmdir('/h/dude/bars')
+      mock(files).rmdir('/h/dude/bars')
     end
 
     it('removes the bars folder') { expect(result).to eq [] }
@@ -128,7 +127,7 @@ describe Dude::Uninstall::Steps::Bars do
   context 'with bar files that stay' do
     before do
       dont_allow(mover).move
-      dont_allow(dirs).rmdir('/h/dude/bars')
+      dont_allow(files).rmdir('/h/dude/bars')
     end
 
     context 'with a temp name that has other text' do
@@ -234,15 +233,15 @@ describe Dude::Uninstall::Steps::Bars do
 
   context 'with the real objects of the defaults' do
     context 'with the default files' do
-      let(:sut) { described_class.new('/h', '/f', dirs:, shell:, mover:) }
+      let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
 
       before { mock(File).symlink?('/h/dude/bars') { true } }
 
       it('does not touch it') { expect(sut.run).to eq [] }
     end
 
-    context 'with the default dirs' do
-      let(:sut) { described_class.new('/h', '/f', files:, shell:, mover:) }
+    context 'with the default files and no folder' do
+      let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
 
       before { mock(Dir).exist?('/h/dude/bars') { false } }
 
@@ -250,7 +249,7 @@ describe Dude::Uninstall::Steps::Bars do
     end
 
     context 'with the default shell' do
-      let(:sut) { described_class.new('/h', '/f', files:, dirs:, mover:) }
+      let(:sut) { described_class.new('/h', '/f', files:, mover:) }
 
       before { mock(Dude::Shell).capture3(*git) { raise Errno::ENOENT } }
 
@@ -258,7 +257,7 @@ describe Dude::Uninstall::Steps::Bars do
     end
 
     context 'with the default mover' do
-      let(:sut) { described_class.new('/h', '/f', files:, dirs:, shell:) }
+      let(:sut) { described_class.new('/h', '/f', files:, shell:) }
 
       before do
         mock(Dude::Uninstall::Mover).move(
