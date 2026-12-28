@@ -8,6 +8,8 @@ module Dude
         let(:path) { '/h/session.clean.lock' }
         let(:file) { Object.new }
         let(:work) { Object.new }
+        let(:exclusive) { 2 }
+        let(:broken) { SystemCallError.new('io', 5) }
         let(:sut) { described_class.new(path, 0.2) }
         let(:outcome) { sut.call { :ok } }
 
@@ -54,7 +56,7 @@ module Dude
             before do
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
-              mock(files).lock_within(file, 0.2)
+              mock(file).flock(exclusive) { 0 }
               stub(file).close
             end
 
@@ -144,9 +146,7 @@ module Dude
             before do
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
-              stub(file).flock(anything) do
-                raise SystemCallError.new('lock', 77)
-              end
+              stub(files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -157,9 +157,7 @@ module Dude
             before do
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
-              stub(file).flock(anything) do
-                raise SystemCallError.new('lock', 102)
-              end
+              stub(files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -174,11 +172,11 @@ module Dude
               stub(files).open_lock(path) { file }
               stub(files).lock_within(file, 0.2)
               stub(file).close
-              mock(work).run { raise SystemCallError.new('io', 5) }
+              mock(work).run { raise broken }
             end
 
             it('passes EIO up') do
-              expect { outcome }.to raise_error(SystemCallError)
+              expect { outcome }.to raise_error(broken.class)
             end
           end
 
@@ -202,7 +200,7 @@ module Dude
             before do
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
-              mock(files).lock_within(file, 0.2).ordered
+              mock(file).flock(exclusive) { 0 }.ordered
               mock(work).run { :ok }.ordered
               stub(file).close
             end
@@ -218,7 +216,7 @@ module Dude
               mock(files).open_lock(path) do |&block|
                 block ? block.call(file) : file
               end
-              mock(files).lock_within(file, 0.2).ordered
+              mock(file).flock(exclusive) { 0 }.ordered
               mock(work).run { :ok }.ordered
               mock(file).close.ordered
             end
@@ -261,7 +259,7 @@ module Dude
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
               mock(Clock).timeout(0.2) { |&block| block.call }
-              stub(file).flock(anything) { 0 }
+              stub(file).flock(exclusive) { 0 }
               stub(file).close
             end
 

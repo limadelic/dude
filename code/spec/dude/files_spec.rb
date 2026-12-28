@@ -310,6 +310,15 @@ module Dude
 
         it('gives nil') { expect(sut.lock_within(file, 2)).to be_nil }
       end
+
+      context 'when flock is not supported' do
+        before do
+          stub(Clock).timeout(2) { |&block| block.call }
+          stub(file).flock(File::LOCK_EX) { raise Errno::EOPNOTSUPP }
+        end
+
+        it('gives nil') { expect(sut.lock_within(file, 2)).to be_nil }
+      end
     end
   end
 end

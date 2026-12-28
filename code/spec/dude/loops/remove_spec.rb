@@ -42,7 +42,7 @@ module Dude
 
         def sends(name, id, kind)
           text = "run CronDelete with id #{id}"
-          mock(Dudes).message(name, text) { sender(name, kind) }
+          mock(Dudes).message(name, text).ordered { sender(name, kind) }
         end
 
         def shown(name, text, kind)
