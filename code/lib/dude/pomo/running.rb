@@ -9,9 +9,8 @@ module Dude
       PROCESS = /timer\.sh|dude pomo timer/
       FIELDS = 'pid=,pgid=,command='
 
-      def initialize(state: State.new, own: Shell.group)
+      def initialize(state: State.new)
         @state = state
-        @own = own
       end
 
       def stop
@@ -25,7 +24,7 @@ module Dude
         pid = pid.to_i
         return unless pid > 1 && PROCESS.match?(command.to_s)
 
-        leader = pgid.to_i == pid && pid != @own
+        leader = pgid.to_i == pid && pid != Shell.group
         leader ? -pid : pid
       end
 

@@ -5,10 +5,11 @@ describe Dude::Pomo::Pomo do
   let(:now) { 1_000_000 }
   let(:state) { Object.new }
   let(:reading) { ['default', now + 1500, 1] }
-  let(:sut) { described_class.new(state: state, now: now) }
+  let(:sut) { described_class.new(state: state) }
   let(:shown) { strip(sut.to_s) }
 
   before { stub(state).read { reading } }
+  before { stub(clock).now { Time.at(now) } }
 
   def strip(s)
     s.gsub(/\e\[[0-9;]*m/, '')
@@ -116,7 +117,7 @@ describe Dude::Pomo::Pomo do
 
   describe 'defaults' do
     context 'without a state' do
-      let(:built) { strip(described_class.new(now: now).to_s) }
+      let(:built) { strip(described_class.new.to_s) }
 
       before { stub(Dude::Pomo::State).new { state } }
 
@@ -126,8 +127,6 @@ describe Dude::Pomo::Pomo do
     context 'without a clock' do
       let(:reading) { ['default', now - 100, 1] }
       let(:unclocked) { described_class.new(state: state) }
-
-      before { stub(clock).now { Time.at(now) } }
 
       it('takes the time from the clock') { expect(unclocked.to_s).to be_nil }
     end

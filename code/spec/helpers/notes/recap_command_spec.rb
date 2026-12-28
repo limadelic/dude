@@ -4,7 +4,9 @@ require_relative '../../../lib/dude/helpers/cli'
 describe Dude::Helpers::Notes::RecapCommand do
   let(:home) { '/fixture' }
   let(:stdin) { Object.new }
-  let(:sut) { described_class.new(home:) }
+  let(:sut) { described_class.new }
+
+  before { stub(env).home { home } }
   let(:tty) { false }
   let(:line) { Object.new }
   let(:guard) { Object.new }

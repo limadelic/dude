@@ -20,7 +20,12 @@ describe Dude::Dudes::Sleep::Scratch do
   let(:link) { "#{parked}/latest" }
   let(:link_to) { "#{target}/latest" }
   let(:stat) { Object.new }
-  let(:sut) { described_class.new(job, home:, base:) }
+
+  before do
+    stub(env).home { home }
+    stub(env).fetch('DUDE_SCRATCH', '/tmp/dude/off') { base }
+  end
+  let(:sut) { described_class.new(job) }
 
   def entry(path, directory: false)
     node = Object.new
@@ -320,7 +325,7 @@ describe Dude::Dudes::Sleep::Scratch do
   end
 
   describe 'the base' do
-    let(:sut) { described_class.new(job, home:) }
+    let(:base) { '/tmp/dude/off' }
 
     before do
       mock(env).fetch('DUDE_SCRATCH', '/tmp/dude/off') { '/tmp/dude/off' }
@@ -336,7 +341,7 @@ describe Dude::Dudes::Sleep::Scratch do
 
   describe 'the defaults' do
     context 'with the default home' do
-      let(:sut) { described_class.new(job, base:) }
+      let(:sut) { described_class.new(job) }
 
       before do
         mock(env).home { home }
@@ -348,7 +353,7 @@ describe Dude::Dudes::Sleep::Scratch do
     end
 
     context 'with the default files' do
-      let(:sut) { described_class.new(job, home:, base:) }
+      let(:sut) { described_class.new(job) }
 
       before do
         stub(Dude::Files).directory?(parked) { false }
@@ -359,7 +364,7 @@ describe Dude::Dudes::Sleep::Scratch do
     end
 
     context 'with the default empty check' do
-      let(:sut) { described_class.new(job, home:, base:) }
+      let(:sut) { described_class.new(job) }
 
       before do
         stub(Dude::Files).directory?(tmp) { true }
@@ -372,7 +377,7 @@ describe Dude::Dudes::Sleep::Scratch do
     end
 
     context 'with the default mover' do
-      let(:sut) { described_class.new(job, home:, base:) }
+      let(:sut) { described_class.new(job) }
 
       before do
         stub(Dude::Files).directory?(tmp) { true }
@@ -388,7 +393,7 @@ describe Dude::Dudes::Sleep::Scratch do
 
   describe 'the path words' do
     context 'with the tmp path' do
-      let(:sut) { described_class.new(job, home:) }
+      let(:sut) { described_class.new(job) }
 
       before { mock(Dude::Files).directory?(tmp) { false } }
 
@@ -396,7 +401,7 @@ describe Dude::Dudes::Sleep::Scratch do
     end
 
     context 'with the scratch path' do
-      let(:sut) { described_class.new(job, home:, base:) }
+      let(:sut) { described_class.new(job) }
 
       before do
         stub(Dude::Files).empty?(tmp) { false }

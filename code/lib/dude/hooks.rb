@@ -15,10 +15,9 @@ module Dude
     include Wiring
 
     def initialize(
-      bin: Env.bin,
       path: File.join(Local::Session.home, 'settings.json'),
       record: Settings::SettingsRecord.new,
-      groups: Groups.new(bin),
+      groups: Groups.new(Env.bin),
       file: Settings::SettingsFile.new(path)
     )
       @groups = groups

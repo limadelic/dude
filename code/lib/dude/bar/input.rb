@@ -8,8 +8,8 @@ module Dude
     class Input
       WAIT = 1
 
-      def initialize(io = Terminal.input, wait = WAIT)
-        @io = io
+      def initialize(wait = WAIT)
+        @io = Terminal.input
         @wait = wait
       end
 

@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/free'
 
 describe Dude::Disk::Free do
-  let(:free) { described_class.new('/dew') }
+  let(:free) { described_class.new }
   let(:blocks) { 121_424_052 }
   let(:table) do
     <<~DF
@@ -11,6 +11,7 @@ describe Dude::Disk::Free do
     DF
   end
 
+  before { stub(env).home { '/dew' } }
   before { mock(Dude::Shell).capture2('df', '-Pk', '/dew') { [table, nil] } }
 
   it('is the free space in whole GB') { expect(free.size).to eq(116) }

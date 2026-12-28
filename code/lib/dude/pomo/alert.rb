@@ -17,10 +17,9 @@ module Dude
         'REST 😌', 'RECHARGE ⚡', 'CHILL 🧊', 'DECOMPRESS 🎈', 'RESET 🔄'
       ]
 
-      def initialize(flags = [], dice: Dice)
+      def initialize(flags = [])
         @sound = !flags.include?('-sound')
         @msg = !flags.include?('-msg')
-        @dice = dice
       end
 
       def calls(phase)
@@ -42,7 +41,7 @@ module Dude
       end
 
       def body(phase)
-        "         TIME TO #{@dice.pick(words(phase))}"
+        "         TIME TO #{Dice.pick(words(phase))}"
       end
 
       def words(phase)

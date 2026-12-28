@@ -4,9 +4,12 @@ require 'dude/bar'
 describe Dude::Bar::Input do
   let(:io) { Object.new }
   let(:tty) { false }
-  let(:sut) { described_class.new(io) }
+  let(:sut) { described_class.new }
 
-  before { stub(io).tty? { tty } }
+  before do
+    stub(terminal).input { io }
+    stub(io).tty? { tty }
+  end
 
   context 'with a pipe that sends its input' do
     before do
@@ -27,7 +30,7 @@ describe Dude::Bar::Input do
     end
 
     context 'with another limit' do
-      let(:sut) { described_class.new(io, 5) }
+      let(:sut) { described_class.new(5) }
 
       before { mock(io).wait_readable(5) { nil } }
 

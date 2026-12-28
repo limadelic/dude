@@ -31,9 +31,9 @@ module Dude
         end
       end
 
-      def note(now = Clock.now)
+      def note
         time = Time.at(@last['at'])
-        time.strftime('measured %b %-d %H:%M') if now - time > OLD
+        time.strftime('measured %b %-d %H:%M') if Clock.now - time > OLD
       end
 
       private

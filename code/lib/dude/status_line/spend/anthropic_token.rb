@@ -9,22 +9,16 @@ module Dude
       class AnthropicToken
         def self.fetch = new.fetch
 
-        def initialize(
-          path: File.join(Env.claude, '.credentials.json'),
-          shell: Shell
-        )
-          @path = path
-          @shell = shell
-        end
-
         def fetch
           file_token || key_token
         end
 
         private
 
+        def path = File.join(Env.claude, '.credentials.json')
+
         def file_token
-          token_in(JSON.parse(Files.read(@path)))
+          token_in(JSON.parse(Files.read(path)))
         rescue StandardError
           nil
         end
@@ -39,7 +33,7 @@ module Dude
         end
 
         def keychain
-          @shell.capture3(
+          Shell.capture3(
             'security', 'find-generic-password',
             '-s', 'Claude Code-credentials',
             '-w'

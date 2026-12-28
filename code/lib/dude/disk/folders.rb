@@ -8,8 +8,8 @@ module Dude
 
       attr_reader :home, :tmp
 
-      def initialize(home = Env.claude, tmp = TMP)
-        @home = home
+      def initialize(tmp = TMP)
+        @home = Env.claude
         @tmp = tmp
       end
 

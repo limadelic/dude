@@ -2,8 +2,9 @@ require_relative '../../spec_helper'
 require 'dude/launch/program'
 
 describe Dude::Launch::Program do
-  let(:places) { { path: '/lane:/bowling', gems: '/gems' } }
-  let(:sut) { described_class.new(**places) }
+  let(:sut) { described_class.new(gems: '/gems') }
+
+  before { stub(env)['PATH'] { '/lane:/bowling' } }
 
   describe '#find' do
     let(:found) { sut.find('xvcd') }

@@ -15,9 +15,8 @@ module Dude
       class RecapCommand < Command
         default_task :line
 
-        def initialize(args = [], options = {}, config = {}, home: Env.home)
+        def initialize(args = [], options = {}, config = {})
           super(args, options, config)
-          @home = home
         end
 
         desc "line", "Print the local file of this session", hide: true
@@ -26,7 +25,7 @@ module Dude
             return Terminal.abort(Grammar::SentenceHelp.line('recap'))
           end
 
-          RecapCommand.recap(Terminal.input.read, @home)
+          RecapCommand.recap(Terminal.input.read, Env.home)
         rescue StandardError then nil
         end
 
@@ -72,7 +71,7 @@ module Dude
         end
 
         def refusal_for(data)
-          Dude::Local::Gate::Guard.new(data, "#{@home}/.claude").refusal
+          Dude::Local::Gate::Guard.new(data, "#{Env.home}/.claude").refusal
         end
       end
     end

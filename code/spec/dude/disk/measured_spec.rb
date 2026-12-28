@@ -37,18 +37,18 @@ describe Dude::Disk::Measured do
     end
   end
 
-  it('has no note at two hours') do
-    expect(measured.note(at + 7200)).to be_nil
-  end
+  describe 'note' do
+    context 'at two hours' do
+      before { stub(clock).now { at + 7200 } }
 
-  it('tells its time after two hours') do
-    expect(measured.note(at + 7201)).to eq('measured Dec 5 14:05')
-  end
+      it('has no note') { expect(measured.note).to be_nil }
+    end
 
-  describe 'note with no time' do
-    before { stub(clock).now { at + 7201 } }
+    context 'after two hours' do
+      before { stub(clock).now { at + 7201 } }
 
-    it('uses the clock') { expect(measured.note).to eq('measured Dec 5 14:05') }
+      it('tells time') { expect(measured.note).to eq('measured Dec 5 14:05') }
+    end
   end
 
   describe 'load' do

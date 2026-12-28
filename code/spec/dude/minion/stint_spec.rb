@@ -10,8 +10,8 @@ describe Dude::Minion::Stint do
   def at(time) = { 'timestamp' => "2026-01-02T#{time}:00.000Z" }
 
   def late(time, minutes = 5)
-    now = Time.iso8601("2026-01-02T#{time}:00Z")
-    described_class.new(lines, minutes, now).late?
+    stub(clock).now { Time.iso8601("2026-01-02T#{time}:00Z") }
+    described_class.new(lines, minutes).late?
   end
 
   it('is not late at 4 minutes') { expect(late('03:04')).to be false }
@@ -63,13 +63,5 @@ describe Dude::Minion::Stint do
     let(:lines) { ["{\n", JSON.generate(start), "{\n"] }
 
     it('skips the line') { expect(late('03:10')).to be true }
-  end
-
-  context 'when no time is given' do
-    let(:clocked) { described_class.new(lines, 5) }
-
-    before { stub(clock).now { Time.iso8601('2026-01-02T03:04:00Z') } }
-
-    it('is not late by the clock') { expect(clocked.late?).to be false }
   end
 end

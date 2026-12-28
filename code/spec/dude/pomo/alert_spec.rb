@@ -3,7 +3,7 @@ require 'dude/pomo/alert'
 
 describe Dude::Pomo::Alert do
   let(:dice) { Dude::Pomo::Dice }
-  let(:alert) { described_class.new(%w[-sound], dice: dice) }
+  let(:alert) { described_class.new(%w[-sound]) }
   let(:work) { phase('work') }
 
   before { stub(dice).pick { |texts| texts.first } }

@@ -8,16 +8,12 @@ module Dude
 
       GB = 1024.0**2
 
-      def initialize(home = Env.home)
-        @home = home
-      end
-
       def size = (blocks / GB).round
 
       private
 
       def blocks
-        out, = capture2('df', '-Pk', @home)
+        out, = capture2('df', '-Pk', Env.home)
         out.lines.last.split[3].to_i
       end
     end

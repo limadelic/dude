@@ -16,14 +16,13 @@ module Dude
         'default' => [1500, '🍅', :red]
       }
 
-      def initialize(state: State.new, now: Clock.now.to_i)
+      def initialize(state: State.new)
         @state = state
-        @now = now
       end
 
       def to_s
         label, end_time = @state.read
-        return nil unless end_time&.> @now
+        return nil unless end_time&.> Clock.now.to_i
         return paused_line if label == 'paused'
 
         render_bar(label, end_time)
@@ -47,7 +46,7 @@ module Dude
       end
 
       def pomo_pct(total, end_time)
-        ((total - (end_time - @now)) * 100 / total).round
+        ((total - (end_time - Clock.now.to_i)) * 100 / total).round
       end
     end
   end

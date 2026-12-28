@@ -3,15 +3,13 @@ require 'dude/shell'
 require 'dude/status_line/spend/anthropic_token'
 
 describe Dude::StatusLine::Spend::AnthropicToken do
-  let(:path) { '/creds.json' }
-  let(:shell) { Object.new }
   let(:status) { Object.new }
-  let(:sut) { described_class.new(path:, shell:) }
   let(:home) { File.expand_path('~/.claude/.credentials.json') }
+  let(:path) { home }
   let(:keychain) do
     ['security', 'find-generic-password', '-s', 'Claude Code-credentials', '-w']
   end
-  let(:token) { sut.fetch }
+  let(:token) { described_class.fetch }
   let(:json) do
     JSON.generate('claudeAiOauth' => { 'accessToken' => 'file_token' })
   end
@@ -21,12 +19,12 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
   def key_fails
     stub(status).success? { false }
-    stub(shell).capture3(*keychain) { ['', '', status] }
+    stub(Dude::Shell).capture3(*keychain) { ['', '', status] }
   end
 
   def key_gives(out)
     stub(status).success? { true }
-    mock(shell).capture3(*keychain) { [out, '', status] }
+    mock(Dude::Shell).capture3(*keychain) { [out, '', status] }
   end
 
   describe '#fetch' do
@@ -54,7 +52,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       context 'with a failed keychain that prints a token' do
         before do
           stub(status).success? { false }
-          stub(shell).capture3(*keychain) { [keychain_out, '', status] }
+          stub(Dude::Shell).capture3(*keychain) { [keychain_out, '', status] }
         end
 
         it('a keychain that prints, then fails') { expect(token).to eq '' }
@@ -79,7 +77,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       end
 
       context 'with an Interrupt from the keychain' do
-        before { stub(shell).capture3(*keychain) { raise Interrupt } }
+        before { stub(Dude::Shell).capture3(*keychain) { raise Interrupt } }
 
         it('keychain Interrupt') { expect { token }.to raise_error(Interrupt) }
       end
@@ -108,8 +106,6 @@ describe Dude::StatusLine::Spend::AnthropicToken do
   end
 
   describe '.fetch' do
-    let(:token) { described_class.fetch }
-
     context 'with the credentials file of the home' do
       before do
         mock(files).read(home) { json }

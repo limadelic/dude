@@ -6,16 +6,14 @@ module Dude
   module Dudes
     module Sleep
       class Scratch
-        def initialize(job, home: Env.home,
-          base: Env.fetch('DUDE_SCRATCH', '/tmp/dude/off'))
-          @job, @home = job, home
-          @base = base
+        def initialize(job)
+          @job = job
         end
 
         def park
           return unless Files.directory?(tmp) && !Files.empty?(tmp)
 
-          Files.mkdir_p(@base, mode: 0o700)
+          Files.mkdir_p(base, mode: 0o700)
           set_aside if Files.directory?(parked)
           Files.mv(tmp, parked)
         end
@@ -29,17 +27,21 @@ module Dude
 
         private
 
+        def base = Env.fetch('DUDE_SCRATCH', '/tmp/dude/off')
+
+        def home = Env.home
+
         def set_aside
           restore(@job) unless Files.empty?(parked)
           Files.mv(parked, aside) if Files.directory?(parked)
         end
 
         def aside
-          File.join(@base, "#{@job}.#{Clock.now.to_i}")
+          File.join(base, "#{@job}.#{Clock.now.to_i}")
         end
 
         def move_back(job, from)
-          target = File.join(@home, '.claude', 'jobs', job, 'tmp')
+          target = File.join(home, '.claude', 'jobs', job, 'tmp')
           return Files.mv(from, target) unless Files.directory?(target)
 
           merge(from, target)
@@ -77,15 +79,15 @@ module Dude
         end
 
         def tmp
-          File.join(@home, '.claude', 'jobs', @job, 'tmp')
+          File.join(home, '.claude', 'jobs', @job, 'tmp')
         end
 
         def parked
-          File.join(@base, @job)
+          File.join(base, @job)
         end
 
         def old_place
-          File.join(@home, '.claude', 'dude', 'off', @job)
+          File.join(home, '.claude', 'dude', 'off', @job)
         end
       end
     end

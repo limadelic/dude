@@ -5,15 +5,14 @@ require_relative '../clock'
 module Dude
   class Minion
     class Stint
-      def initialize(lines, minutes, now = Clock.now)
+      def initialize(lines, minutes)
         @lines = lines
         @minutes = minutes
-        @now = now
       end
 
       def late?
         start = job_start
-        !start.nil? && @now - start >= @minutes * 60
+        !start.nil? && Clock.now - start >= @minutes * 60
       end
 
       private

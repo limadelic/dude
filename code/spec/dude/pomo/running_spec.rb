@@ -6,11 +6,12 @@ describe Dude::Pomo::Running do
   let(:pid) { 123 }
   let(:ps_out) { "123 123 dude pomo timer\n" }
   let(:status) { Object.new }
-  let(:sut) { described_class.new(state: state, own: 500) }
+  let(:sut) { described_class.new(state: state) }
 
   before do
     stub(state).locked_pid { pid }
     stub(Dude::Shell).capture2 { [ps_out, status] }
+    stub(Dude::Shell).group { 500 }
   end
 
   [
@@ -23,8 +24,10 @@ describe Dude::Pomo::Running do
     ['pid 1', 500, '1 1 dude pomo timer', nil],
     ['pid 0', 500, '0 0 dude pomo timer', nil]
   ].each do |name, own, line, want|
-    it "gives #{want.inspect} for #{name}" do
-      expect(described_class.new(own: own).target(line)).to eq want
+    context "for #{name}" do
+      before { stub(Dude::Shell).group { own } }
+
+      it("gives #{want.inspect}") { expect(sut.target(line)).to eq want }
     end
   end
 
