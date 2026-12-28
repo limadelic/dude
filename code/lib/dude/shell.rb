@@ -2,8 +2,6 @@ require_relative 'files'
 require_relative 'terminal'
 
 module Dude
-  def self.shell = Shell
-
   module Shell
     def self.capture2(*argv, chdir: '.')
       pipe(argv, chdir, nil)

@@ -2,8 +2,6 @@ require 'date'
 require 'timeout'
 
 module Dude
-  def self.clock = Clock
-
   module Clock
     def self.now = Time.now
     def self.today = Date.today

@@ -16,6 +16,8 @@ module Dude
       def self.gate_class = Gate
 
       class Gate
+        Broken = Files::Broken
+
         FILE = 'CLAUDE.md'
         LABEL = '^[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?' \
                 '\*{0,2}%s(?:\*{0,2}:|:\*{0,2})'
@@ -23,7 +25,7 @@ module Dude
         def self.check(receiver, text, registry)
           sender = Minion.desk(nil).name(Env.session)
           new(sender, receiver, text, registry).reason
-        rescue Files.broken
+        rescue Broken
           nil
         end
 

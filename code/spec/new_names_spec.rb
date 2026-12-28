@@ -28,12 +28,7 @@ describe NewNames do
   it('strips _') { expect(lines(['_old_long_name'])).to eq([fresh_line]) }
 
   describe 'run' do
-    let(:shell) { Object.new }
-
-    before do
-      stub(Dude).shell { shell }
-      mock(shell).capture3('ls') { ['out', '', ok] }
-    end
+    before { mock(Dude::Shell).capture3('ls') { ['out', '', ok] } }
 
     it('gives the output') { expect(NewNames.run(['ls'], [0])).to eq 'out' }
   end

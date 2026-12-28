@@ -5,7 +5,7 @@ module Dude
   module Dudes
     module Birth
       describe Creation do
-        def self.files = Dude.files
+        def self.files = Files
 
         around do |example|
           example.run

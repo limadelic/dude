@@ -20,7 +20,7 @@ class Ship
       end
 
       describe '#run' do
-        before { stub(Dude.shell).capture2e('ls') { answer(out) } }
+        before { stub(Dude::Shell).capture2e('ls') { answer(out) } }
 
         it('gives the output') { expect(sut.run('list', 'ls')).to eq out }
 
@@ -37,7 +37,7 @@ class Ship
       end
 
       describe '#run with options' do
-        before { mock(Dude.shell).capture2e('ls', chdir: '/x') { answer('') } }
+        before { mock(Dude::Shell).capture2e('ls', chdir: '/x') { answer('') } }
 
         it('passes the options') { sut.run('list', 'ls', chdir: '/x') }
       end
@@ -45,7 +45,7 @@ class Ship
       describe '#there' do
         let(:line) { 'zsh -lic dude\ help' }
 
-        before { mock(Dude.shell).capture2e(*ssh, line) { answer(out) } }
+        before { mock(Dude::Shell).capture2e(*ssh, line) { answer(out) } }
 
         it('runs it') { expect(sut.there('help', 'dude help')).to eq out }
 
@@ -68,7 +68,7 @@ class Ship
         let(:message) { "gem install failed, exit 1\na\n" }
 
         before do
-          stub(Dude.shell).capture2e(*ssh, line) { answer(out) }
+          stub(Dude::Shell).capture2e(*ssh, line) { answer(out) }
           mock(terminal).abort(message) { raise SystemExit }
         end
 
@@ -78,7 +78,7 @@ class Ship
       end
 
       describe '#copy' do
-        before { mock(Dude.shell).capture2e(*scp) { answer('') } }
+        before { mock(Dude::Shell).capture2e(*scp) { answer('') } }
 
         it('copies the gem to the host') { sut.copy('duder.gem') }
 
@@ -96,7 +96,7 @@ class Ship
 
       describe '#answers?' do
         before do
-          stub(Dude.shell).capture2e(*ssh, 'zsh -lic true') { answer('') }
+          stub(Dude::Shell).capture2e(*ssh, 'zsh -lic true') { answer('') }
         end
 
         it('is true when the host answers') { expect(sut.answers?).to be true }

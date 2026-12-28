@@ -1,19 +1,28 @@
 require 'tempfile'
 require 'tmpdir'
+require_relative '../dude/clock'
+require_relative '../dude/env'
+require_relative '../dude/files'
+require_relative '../dude/terminal'
 
 module Spec
   def self.helpers = Helpers
 
   module Helpers
-    def clock = Dude.clock
+    Clock = Dude::Clock
+    Env = Dude::Env
+    Files = Dude::Files
+    Terminal = Dude::Terminal
+
+    def clock = Clock
     def commands = Dude.commands
-    def env = Dude.env
-    def files = Dude.files
+    def env = Env
+    def files = Files
     def filter_of(...) = Dude.filters.filter(...)
     def filters = Dude.filters
     def grammar = Dude.grammar
     def known_class = Dude.dudes.known_class
-    def terminal = Dude.terminal
+    def terminal = Terminal
     def move_target(...) = Dude.target.move_target(...)
     def ink_colors = Dude.status_line.style.colors
     def usage = Dude.usage

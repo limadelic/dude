@@ -135,7 +135,7 @@ module Dude
       end
 
       describe '.each' do
-        let(:files) { Dude.files }
+        let(:files) { Files }
         let(:first) { Object.new }
         let(:last) { Object.new }
 

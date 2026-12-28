@@ -1,6 +1,4 @@
 module Dude
-  def self.terminal = Terminal
-
   module Terminal
     def self.puts(...) = Kernel.puts(...)
     def self.print(...) = Kernel.print(...)

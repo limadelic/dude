@@ -12,7 +12,6 @@ class Ship
     let(:shell) { Object.new }
     let(:builds) { Object.new }
     let(:package) { Object.new }
-    let(:files) { Object.new }
     let(:sut) { Ship.new(sha, host, path) }
     let(:green) do
       [
@@ -36,8 +35,7 @@ class Ship
       stub(Shell).new(host) { shell }
       stub(Builds).new(path) { builds }
       stub(Package).new(sha, shell) { package }
-      stub(Dude).files { files }
-      stub(files).mktmpdir { |&folder| folder.call('/x') }
+      stub(Files).mktmpdir { |&folder| folder.call('/x') }
       stub(shell).run('git rev-parse', 'git', 'rev-parse', sha) { "#{sha}\n" }
       stub(shell).run('green check', *green) { runs }
       stub(shell).answers? { true }
@@ -68,7 +66,7 @@ class Ship
 
     context 'when the folder is made in a block' do
       before do
-        mock(files).mktmpdir { |&f| f ? f.call('/x') : raise('no block') }
+        mock(Files).mktmpdir { |&f| f ? f.call('/x') : raise('no block') }
         mock(terminal).puts(said)
       end
 

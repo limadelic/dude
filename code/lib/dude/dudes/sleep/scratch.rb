@@ -6,6 +6,8 @@ module Dude
   module Dudes
     module Sleep
       class Scratch
+        Refused = Files::Refused
+
         def initialize(job)
           @job = job
         end
@@ -21,7 +23,7 @@ module Dude
         def restore(job)
           from = [parked, old_place].find { |dir| Files.directory?(dir) }
           move_back(job, from) if from
-        rescue Files.refused
+        rescue Refused
           nil
         end
 
@@ -49,7 +51,7 @@ module Dude
         end
 
         def merge(from, target)
-          raise Files.refused unless movable?(from, target)
+          raise Refused unless movable?(from, target)
 
           Files.children(from).each do |name|
             next if Files.exist?(File.join(target, name))

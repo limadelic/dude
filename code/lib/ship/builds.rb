@@ -1,5 +1,9 @@
+require_relative '../dude/files'
+
 class Ship
   class Builds
+    Files = Dude::Files
+
     def initialize(path)
       @path = path
     end
@@ -9,7 +13,7 @@ class Ship
     def record(commit, number)
       return if known(commit)
 
-      Dude.files.write(@path, "#{number} #{commit}\n", mode: 'a')
+      Files.write(@path, "#{number} #{commit}\n", mode: 'a')
     end
 
     private
@@ -17,9 +21,9 @@ class Ship
     def known(commit) = rows.map(&:split).to_h(&:reverse)[commit]
 
     def rows
-      return [] unless Dude.files.exist?(@path)
+      return [] unless Files.exist?(@path)
 
-      Dude.files.readlines(@path, chomp: true)
+      Files.readlines(@path, chomp: true)
     end
   end
 end

@@ -8,6 +8,8 @@ module Dude
   class Uninstall
     class Steps
       class Bars
+        Gone = Files::Gone
+
         SHAPES = [
           %w[input window], %w[input window log],
           StatusLine.bar_snapshot.snapshot({}, {}, {}, {}).keys
@@ -64,7 +66,7 @@ module Dude
           out, _err, status = Shell.capture3(
             'git', '-C', @dir, 'ls-files', '--', '.'
           )
-          raise Files.gone, 'git' unless status
+          raise Gone, 'git' unless status
           return out.lines.map(&:chomp) if status.success?
 
           outside? ? [] : nil

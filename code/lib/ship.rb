@@ -6,6 +6,8 @@ require_relative 'ship/package'
 require_relative 'dude/terminal'
 
 class Ship
+  Files = Dude::Files
+  Terminal = Dude::Terminal
   REPO = 'limadelic/dude'
 
   def initialize(ref, host, builds)
@@ -20,7 +22,7 @@ class Ship
     send_gem
     prove
     record
-    Dude.terminal.puts "#{@version} is on #{@host}"
+    Terminal.puts "#{@version} is on #{@host}"
   end
 
   private
@@ -34,12 +36,12 @@ class Ship
   def number = @number ||= @builds.number(commit)
 
   def gate
-    Dude.terminal.abort "#{commit} has no green CI" unless green?
-    Dude.terminal.abort "#{@host} does not answer" unless @shell.answers?
+    Terminal.abort "#{commit} has no green CI" unless green?
+    Terminal.abort "#{@host} does not answer" unless @shell.answers?
   end
 
   def send_gem
-    Dude.files.mktmpdir do |folder|
+    Files.mktmpdir do |folder|
       gem, @version = package.build(folder, number)
       install(gem)
     end
@@ -68,7 +70,7 @@ class Ship
     spec = @shell.there(
       'gem metadata', "gem specification duder -v #{@version} metadata"
     )
-    Dude.terminal.abort "#{@host} has another build" \
+    Terminal.abort "#{@host} has another build" \
       unless spec.include?(commit)
     prove_shown
   end
@@ -77,6 +79,6 @@ class Ship
     output = @shell.there('dude version', 'dude version')
     return if output.lines.map(&:strip).include?(@version)
 
-    Dude.terminal.abort "#{@host} does not show #{@version}\n#{output}"
+    Terminal.abort "#{@host} does not show #{@version}\n#{output}"
   end
 end

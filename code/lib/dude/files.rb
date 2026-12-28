@@ -5,10 +5,12 @@ require 'fileutils'
 require_relative 'clock'
 
 module Dude
-  def self.files = Files
-
   module Files
     extend SingleForwardable
+
+    Broken = JSON::ParserError
+    Refused = Errno::EACCES
+    Gone = Errno::ENOENT
 
     def_delegators :File,
       :read, :binread, :readlines, :foreach, :open, :write,
@@ -20,9 +22,9 @@ module Dude
     def_delegators :FileUtils, :mkdir_p, :mv, :cp
     def_delegator :Dir, :exist?, :directory?
 
-    def self.broken = JSON::ParserError
-    def self.refused = Errno::EACCES
-    def self.gone = Errno::ENOENT
+    def self.broken = Broken
+    def self.refused = Refused
+    def self.gone = Gone
 
     def self.mktmpdir(...)
       require 'tmpdir'

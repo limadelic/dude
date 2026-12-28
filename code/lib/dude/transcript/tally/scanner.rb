@@ -12,6 +12,8 @@ module Dude
       def self.scanner(...) = Scanner.new(...)
 
       class Scanner
+        Gone = Files::Gone
+
         MAX_AGE = 7 * 24 * 3600
 
         def initialize(usage: TranscriptUsage.new,
@@ -35,7 +37,7 @@ module Dude
 
           offset = offset_of(@cache.file_state(path), stat.size)
           process(path, read_from(path, offset), offset, stat.mtime.to_i)
-        rescue Files.gone
+        rescue Gone
         end
 
         def too_old?(stat)
