@@ -1,15 +1,15 @@
+require_relative '../files'
+
 module Dude
   module Local
     class Text
-      def self.exist?(file) = File.exist?(file)
+      def self.exist?(file) = Files.exist?(file)
 
-      def self.read(file)
-        read!(file)
-      rescue SystemCallError
-        ''
-      end
+      def self.read(file) = clean(Files.text(file) || '')
 
-      def self.read!(file) = File.read(file).dup.force_encoding('UTF-8').scrub
+      def self.read!(file) = clean(Files.read(file))
+
+      def self.clean(text) = text.dup.force_encoding('UTF-8').scrub
     end
   end
 end

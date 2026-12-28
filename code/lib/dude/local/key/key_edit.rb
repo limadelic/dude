@@ -1,6 +1,7 @@
 require_relative 'key_line'
 require_relative '../recap/lock'
 require_relative '../text'
+require_relative '../../files'
 require_relative '../../homes'
 require_relative '../../refusal'
 
@@ -19,7 +20,7 @@ module Dude
           @lock.new(@lock.key(@path)).call do
             text = read
             updated = KeyLine.new(text, @key, @words).call
-            File.write(@path, updated) unless updated == text
+            Files.write(@path, updated) unless updated == text
           end
         end
 

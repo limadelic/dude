@@ -1,5 +1,6 @@
 require 'json'
 require 'time'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -18,9 +19,7 @@ module Dude
         end
 
         def write(time)
-          temp = "#{@cache}.#{Process.pid}.tmp"
-          File.write(temp, JSON.generate(data.merge(KEY => stamp(time))))
-          File.rename(temp, @cache)
+          Files.replace(@cache, JSON.generate(data.merge(KEY => stamp(time))))
         rescue SystemCallError
           nil
         end
@@ -32,7 +31,7 @@ module Dude
         end
 
         def data
-          value = JSON.parse(File.read(@cache))
+          value = JSON.parse(Files.read(@cache))
           value.is_a?(Hash) ? value : {}
         rescue JSON::ParserError, SystemCallError
           {}

@@ -15,8 +15,8 @@ describe Dude::Minion::Definitions do
 
   before do
     stub(files).exist? { |path| found.include?(path) }
-    stub(files).read(home) { 'of the home' }
-    stub(files).read(project) { 'of the project' }
+    stub(files).text(home) { 'of the home' }
+    stub(files).text(project) { 'of the project' }
   end
 
   it('is empty with no file') { expect(text).to eq '' }
@@ -51,7 +51,7 @@ describe Dude::Minion::Definitions do
     let(:broken) { '/fixture/.claude/agents/broken.md' }
     let(:found) { [broken] }
 
-    before { stub(files).read(broken) { raise Errno::EISDIR } }
+    before { stub(files).text(broken) { nil } }
 
     it('is not known') { expect(text).to be_nil }
   end

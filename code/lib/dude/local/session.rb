@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Local
@@ -19,7 +20,8 @@ module Dude
       def live? = !session_row.nil?
 
       def rows
-        Dir.glob("#{@claude}/sessions/*.json").map { |path| read(path) }.compact
+        paths = Files.glob("#{@claude}/sessions/*.json")
+        paths.map { |path| read(path) }.compact
       end
 
       private
@@ -49,7 +51,7 @@ module Dude
       end
 
       def read(path)
-        row = JSON.parse(File.read(path))
+        row = JSON.parse(Files.read(path))
         row if row.is_a?(Hash)
       rescue JSON::ParserError, SystemCallError
         nil

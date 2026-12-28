@@ -1,10 +1,12 @@
+require_relative '../files'
+
 module Dude
   class Minion
     class Path
       PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
       FOLDERS = %w[plans skills commands].freeze
 
-      def initialize(path, cwd, disk = File)
+      def initialize(path, cwd, disk = Files)
         @path = path
         @cwd = cwd
         @disk = disk

@@ -27,7 +27,7 @@ describe Dude::Local::Locals do
     stub(Dude::Local::Folder).new('otter') { folder }
     stub(local_block).lines { lines }
     stub(Dude::Local::LocalsBlock).new('otter', dudes, dir) { local_block }
-    stub(File).directory?(dir) { true }
+    stub(Dir).exist?(dir) { true }
     stub(File).read { |file| files.fetch(file) { raise Errno::ENOENT } }
     stub(File).write { |file, content| files[file] = content }
   end
@@ -67,7 +67,7 @@ describe Dude::Local::Locals do
 
   context 'with no folder on disk' do
     before do
-      stub(File).directory?(dir) { false }
+      stub(Dir).exist?(dir) { false }
       dont_allow(File).write
     end
 

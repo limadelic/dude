@@ -1,5 +1,6 @@
 require_relative '../terminal'
 require_relative '../local/key/section'
+require_relative '../files'
 
 module Dude
   module Texts
@@ -14,7 +15,7 @@ module Dude
       end
 
       def run(words)
-        Terminal.abort @missing unless File.file?(@path)
+        Terminal.abort @missing unless Files.file?(@path)
 
         lines = read
         return Terminal.print(lines.join) if words.empty?
@@ -23,14 +24,14 @@ module Dude
       end
 
       def found?(words)
-        File.file?(@path) &&
+        Files.file?(@path) &&
           pick(headings(read), words.join(' ').downcase).size == 1
       end
 
       private
 
       def read
-        File.binread(@path).lines
+        Files.binread(@path).lines
       rescue SystemCallError
         Terminal.abort @unreadable
       end

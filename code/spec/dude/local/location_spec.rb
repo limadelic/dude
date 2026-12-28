@@ -11,7 +11,7 @@ describe Dude::Local::Location do
   before do
     stub(Dir).home { home }
     stub(File).exist?(anything) { false }
-    stub(File).directory?(anything) { false }
+    stub(Dir).exist?(anything) { false }
     stub(File).realpath(anything) { |path| path }
   end
 
@@ -62,7 +62,7 @@ describe Dude::Local::Location do
 
     context 'when the file is missing in a real directory' do
       before do
-        stub(File).directory?('/fixture/kent') { true }
+        stub(Dir).exist?('/fixture/kent') { true }
         stub(File).realpath('/fixture/kent') { '/fixture/real' }
       end
 

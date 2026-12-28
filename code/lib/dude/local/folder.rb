@@ -2,6 +2,7 @@ require_relative '../dudes/parentage'
 require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
 require_relative '../homes'
+require_relative '../files'
 require_relative 'location'
 
 module Dude
@@ -33,7 +34,7 @@ module Dude
       end
 
       def exist?(dir)
-        File.exist?(File.join(dir, ROOT))
+        Files.exist?(File.join(dir, ROOT))
       end
 
       def folders(owner)

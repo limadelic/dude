@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 require_relative 'swap'
 
 module Dude
@@ -6,7 +7,7 @@ module Dude
     class SettingsFile
       MODE = 0o644
 
-      def initialize(path, swap: Swap.new, files: File)
+      def initialize(path, swap: Swap.new, files: Files)
         @path = path
         @swap = swap
         @files = files

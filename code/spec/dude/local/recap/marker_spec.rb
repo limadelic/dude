@@ -7,7 +7,7 @@ describe Dude::Local::Recap::Marker do
 
   let(:sut) { described_class.new(cache) }
   let(:cache) { '/zorb/session.clean.json' }
-  let(:temp) { "/zorb/session.clean.json.#{Process.pid}.tmp" }
+  let(:temp) { "/zorb/session.clean.json.tmp.#{Process.pid}" }
   let(:merged) { '2035-01-05T12:00:00.000Z' }
   let(:stamp) { '2035-01-07T12:00:00.000Z' }
   let(:newest) { Time.new(2035, 1, 7, 13, 0, 0, '+01:00') }

@@ -1,4 +1,4 @@
-require 'tempfile'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -6,9 +6,8 @@ module Dude
       class Disk
         MODE = 0o644
 
-        def initialize(files: File, tempfile: Tempfile)
+        def initialize(files: Files)
           @files = files
-          @tempfile = tempfile
         end
 
         def read(path)
@@ -20,7 +19,7 @@ module Dude
         end
 
         def replace(path, text)
-          @tempfile.create(['.local', '.tmp'], File.dirname(path)) do |file|
+          @files.tempfile(['.local', '.tmp'], File.dirname(path)) do |file|
             stage(file, text, mode_of(path))
             @files.rename(file.path, path)
           end

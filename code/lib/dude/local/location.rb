@@ -1,3 +1,5 @@
+require_relative '../files'
+
 module Dude
   module Local
     class Location
@@ -11,12 +13,12 @@ module Dude
 
       def real(path)
         path = expanded(path)
-        return File.realpath(path) if File.exist?(path)
+        return Files.realpath(path) if Files.exist?(path)
 
         dir = File.dirname(path)
-        return path unless File.directory?(dir)
+        return path unless Files.directory?(dir)
 
-        File.join(File.realpath(dir), File.basename(path))
+        File.join(Files.realpath(dir), File.basename(path))
       end
 
       private

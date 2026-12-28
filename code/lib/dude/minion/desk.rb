@@ -1,4 +1,5 @@
 require_relative '../dudes/sleep/parked'
+require_relative '../files'
 require_relative '../local/session'
 require_relative '../settings/settings_file'
 require_relative '../transcript/dude_registry'
@@ -11,7 +12,7 @@ require_relative 'target'
 module Dude
   class Minion
     class Desk
-      def initialize(asked, home = Dude::Local::Session.home, files = File)
+      def initialize(asked, home = Dude::Local::Session.home, files = Files)
         @asked = asked
         @home = home
         @files = files

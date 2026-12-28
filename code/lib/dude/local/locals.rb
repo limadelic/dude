@@ -1,3 +1,4 @@
+require_relative '../files'
 require_relative 'folder'
 require_relative 'index'
 require_relative 'locals_block'
@@ -14,11 +15,11 @@ module Dude
       end
 
       def call
-        return unless folder && File.directory?(folder)
+        return unless folder && Files.directory?(folder)
 
         text = Text.read(path)
         updated = replaced(text.lines).join
-        File.write(path, updated) unless updated == text
+        Files.write(path, updated) unless updated == text
       end
 
       private

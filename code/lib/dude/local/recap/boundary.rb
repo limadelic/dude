@@ -1,5 +1,6 @@
 require 'json'
 require 'time'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -12,9 +13,9 @@ module Dude
         end
 
         def time
-          return unless File.file?(@path)
+          return unless Files.file?(@path)
 
-          File.foreach(@path).filter_map { |line| at(line) }.last
+          Files.foreach(@path).filter_map { |line| at(line) }.last
         end
 
         private

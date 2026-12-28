@@ -7,17 +7,16 @@ describe Dude::Local::Recap::Lock do
   let(:path) { '/h/session.clean.lock' }
   let(:flags) { File::RDWR | File::CREAT }
   let(:files) { Object.new }
-  let(:folders) { Object.new }
   let(:timer) { Object.new }
   let(:file) { Object.new }
   let(:work) { Object.new }
-  let(:sut) { described_class.new(path, 0.2, files:, folders:, timer:) }
+  let(:sut) { described_class.new(path, 0.2, files:, timer:) }
   let(:outcome) { sut.call { :ok } }
 
   describe '#call' do
     context 'when the folder of the path is not there' do
       before do
-        mock(folders).mkdir_p('/h')
+        mock(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -29,7 +28,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the lock file is opened' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         mock(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -41,10 +40,10 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the path is another one' do
       let(:other) { '/h/other.clean.lock' }
-      let(:sut) { described_class.new(other, 0.2, files:, folders:, timer:) }
+      let(:sut) { described_class.new(other, 0.2, files:, timer:) }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         mock(files).open(other, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -56,7 +55,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the lock is taken' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         mock(file).flock(File::LOCK_EX) { 0 }
@@ -68,7 +67,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the lock is done' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -79,10 +78,10 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'when no limit is given' do
-      let(:sut) { described_class.new(path, files:, folders:, timer:) }
+      let(:sut) { described_class.new(path, files:, timer:) }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         mock(timer).timeout(5) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -94,7 +93,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when a limit is given' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         mock(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -106,7 +105,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the lock file cannot be opened' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { raise Errno::ENOTDIR }
       end
 
@@ -115,7 +114,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the timer gives up' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { raise Timeout::Error }
         stub(file).close
@@ -128,7 +127,7 @@ describe Dude::Local::Recap::Lock do
       let(:outcome) { sut.call { work.run } }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { raise Timeout::Error }
         stub(file).close
@@ -140,7 +139,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when flock raises ENOLCK' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { raise Errno::ENOLCK }
@@ -152,7 +151,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when flock raises EOPNOTSUPP' do
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { raise Errno::EOPNOTSUPP }
@@ -166,7 +165,7 @@ describe Dude::Local::Recap::Lock do
       let(:outcome) { sut.call { work.run } }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -181,7 +180,7 @@ describe Dude::Local::Recap::Lock do
       let(:outcome) { sut.call { work.run } }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -196,7 +195,7 @@ describe Dude::Local::Recap::Lock do
       let(:outcome) { sut.call { work.run } }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         mock(file).flock(File::LOCK_EX) { 0 }.ordered
@@ -211,7 +210,7 @@ describe Dude::Local::Recap::Lock do
       let(:outcome) { sut.call { work.run } }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         mock(files).open(path, flags) do |&block|
           block ? block.call(file) : file
         end
@@ -225,10 +224,10 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'with the default files' do
-      let(:sut) { described_class.new(path, 0.2, folders:, timer:) }
+      let(:sut) { described_class.new(path, 0.2, timer:) }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(FileUtils).mkdir_p('/h')
         mock(File).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
@@ -239,11 +238,11 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'with the default folders' do
-      let(:sut) { described_class.new(path, 0.2, files:, timer:) }
+      let(:sut) { described_class.new(path, 0.2, timer:) }
 
       before do
         mock(FileUtils).mkdir_p('/h')
-        stub(files).open(path, flags) { file }
+        stub(File).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
         stub(file).close
@@ -253,10 +252,10 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'with the default timer' do
-      let(:sut) { described_class.new(path, 0.2, files:, folders:) }
+      let(:sut) { described_class.new(path, 0.2, files:) }
 
       before do
-        stub(folders).mkdir_p('/h')
+        stub(files).mkdir_p('/h')
         stub(files).open(path, flags) { file }
         mock(Timeout).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }

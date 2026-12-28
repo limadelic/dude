@@ -1,3 +1,4 @@
+require_relative '../files'
 require_relative 'session'
 require_relative 'text'
 require_relative 'location'
@@ -22,7 +23,7 @@ module Dude
 
       def self.parent_path(name) = path_of(name, known: true)
 
-      def initialize(input, claude, files: File)
+      def initialize(input, claude, files: Files)
         @input = input
         @claude = claude
         @files = files

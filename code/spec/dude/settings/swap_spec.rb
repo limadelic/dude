@@ -4,16 +4,14 @@ require 'dude/settings/swap'
 describe Dude::Settings::Swap do
   include RR::DSL
 
-  let(:sut) { described_class.new(dirs: dirs, temp: temp, files: files) }
-  let(:dirs) { Object.new }
-  let(:temp) { Object.new }
+  let(:sut) { described_class.new(files:) }
   let(:files) { Object.new }
   let(:file) { Object.new }
 
   context 'with the folder and the temp file' do
     before do
-      mock(dirs).mkdir_p('/h').ordered
-      mock(temp).create(%w[.settings .tmp], '/h').yields(file).ordered
+      mock(files).mkdir_p('/h').ordered
+      mock(files).tempfile(%w[.settings .tmp], '/h').yields(file).ordered
       stub(file).path { '/h/temp' }
       stub(file).chmod
       stub(file).binmode
@@ -27,8 +25,8 @@ describe Dude::Settings::Swap do
 
   context 'with the body staged and renamed' do
     before do
-      stub(dirs).mkdir_p
-      stub(temp).create(%w[.settings .tmp], '/h').yields(file)
+      stub(files).mkdir_p
+      stub(files).tempfile(%w[.settings .tmp], '/h').yields(file)
       stub(file).path { '/h/temp' }
       mock(file).chmod(0o600).ordered
       mock(file).binmode.ordered

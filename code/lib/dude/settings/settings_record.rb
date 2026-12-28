@@ -1,4 +1,5 @@
 require_relative '../local/session'
+require_relative '../files'
 require_relative '../minion/limits'
 require_relative 'settings_file'
 
@@ -7,7 +8,7 @@ module Dude
     class SettingsRecord
       def initialize(
         path = File.join(Local::Session.home, 'dude', 'settings.json'),
-        files: File
+        files: Files
       )
         @path = path
         @files = files

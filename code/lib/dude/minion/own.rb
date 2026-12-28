@@ -1,3 +1,4 @@
+require_relative '../files'
 require_relative '../local/resolver'
 
 module Dude
@@ -5,7 +6,7 @@ module Dude
     class Own
       TOOLS = %w[Edit Write Read].freeze
 
-      def initialize(name, resolver = Dude::Local::Resolver, disk = File)
+      def initialize(name, resolver = Dude::Local::Resolver, disk = Files)
         @name = name
         @resolver = resolver
         @disk = disk

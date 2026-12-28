@@ -1,6 +1,6 @@
 require 'digest'
-require 'fileutils'
 require 'timeout'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -8,7 +8,7 @@ module Dude
       class Lock
         LIMIT = 5
 
-        def self.key(local, files: File)
+        def self.key(local, files: Files)
           folder = File.join(Dir.home, '.claude', 'dude', 'locks')
           digest = Digest::SHA1.hexdigest(real(local, files))
           File.join(folder, "#{digest}.lock")
@@ -22,12 +22,11 @@ module Dude
         end
 
         def initialize(
-          path, limit = LIMIT, files: File, folders: FileUtils, timer: Timeout
+          path, limit = LIMIT, files: Files, timer: Timeout
         )
           @path = path
           @limit = limit
           @files = files
-          @folders = folders
           @timer = timer
         end
 
@@ -42,7 +41,7 @@ module Dude
         private
 
         def open
-          @folders.mkdir_p(File.dirname(@path))
+          @files.mkdir_p(File.dirname(@path))
           @files.open(@path, File::RDWR | File::CREAT)
         rescue SystemCallError
           nil

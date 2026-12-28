@@ -1,18 +1,15 @@
-require 'fileutils'
-require 'tempfile'
+require_relative '../files'
 
 module Dude
   module Settings
     class Swap
-      def initialize(dirs: FileUtils, temp: Tempfile, files: File)
-        @dirs = dirs
-        @temp = temp
+      def initialize(files: Files)
         @files = files
       end
 
       def write(path, body, mode)
-        @dirs.mkdir_p(File.dirname(path))
-        @temp.create(['.settings', '.tmp'], File.dirname(path)) do |file|
+        @files.mkdir_p(File.dirname(path))
+        @files.tempfile(['.settings', '.tmp'], File.dirname(path)) do |file|
           stage(file, body, mode)
           @files.rename(file.path, path)
         end
