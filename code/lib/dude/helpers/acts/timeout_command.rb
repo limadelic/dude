@@ -14,11 +14,11 @@ module Dude
       class TimeoutCommand
         include Usage
 
-        SHAPES = [[Dude::Grammar::ValueGroup::PATTERNS['timeout']], []]
-        KINDS = { Dude::Filters::NAMED => :dude, 'dom' => :dom }
+        SHAPES = [[Grammar.patterns['timeout']], []]
+        KINDS = { Filters.named => :dude, 'dom' => :dom }
 
-        def initialize(words, registry, record = Settings::SettingsRecord.new)
-          @sentence = Dude::Grammar::Sentence.new(words)
+        def initialize(words, registry, record = Settings.record)
+          @sentence = Grammar.sentence(words)
           @registry = registry
           @record = record
         end
@@ -28,7 +28,7 @@ module Dude
           return usage unless kind
 
           verify(kind, name)
-          limits = Minion::Limits.new(timeout_now(kind, name))
+          limits = Minion.limits(timeout_now(kind, name))
           Terminal.puts line(limits, kind, name)
         end
 
@@ -47,7 +47,7 @@ module Dude
         def verify(kind, name)
           case kind
           when :dude then check_dude(name)
-          when :dom then Dom::Store.new(@registry).verify!(name)
+          when :dom then Dom.store(@registry).verify!(name)
           end
         end
 
@@ -65,7 +65,7 @@ module Dude
         def timeout_now(kind, name)
           return @record.timeout unless off? || minutes
 
-          timeout = change(Minion::Limits.new(@record.timeout), kind, name)
+          timeout = change(Minion.limits(@record.timeout), kind, name)
           @record.set_timeout(timeout)
           timeout
         end

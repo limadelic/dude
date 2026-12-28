@@ -41,7 +41,7 @@ module Dude
           @kit.unfork(dude.name, name, dom, @registry)
           reload
           @kit.rehome(name, dom, @registry)
-          Target::MoveTarget.new(name, dude.id, dude.dom)
+          Target.move_target(name, dude.id, dude.dom)
         end
 
         def move(dudes, dom)

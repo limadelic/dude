@@ -17,39 +17,39 @@ module Dude
           @words = words
         end
 
-        def store(registry) = Dude::Dom::Store.new(registry)
+        def store(registry) = Dom.store(registry)
 
         def dudes(registry)
-          Target::Targets.new(@words, registry, takeover: false).call
+          Target.targets(@words, registry, takeover: false).call
         end
 
         def free!(dudes, name, registry)
-          Dude::Dudes::Moves::Rename.new(dudes, name, registry).check
+          Dudes.rename(dudes, name, registry).check
         end
 
-        def aside(registry) = Dude::Dudes::Aside.plan(registry, @words)
+        def aside(registry) = Dudes.aside.plan(registry, @words)
 
         def takeover(registry)
-          Dude::Dudes::Aside.takeover(registry, @words)
+          Dudes.aside.takeover(registry, @words)
         end
 
         def rename(dudes, name, registry)
-          Dude::Dudes::Moves::MvNames.rename(dudes, name, registry)
+          Dudes.names_class.rename(dudes, name, registry)
         end
 
         def unfork(old, name, dom, registry)
-          Dude::Dudes::Moves::Unfork.new(old, name, dom, registry).call
+          Dudes.unfork(old, name, dom, registry).call
         end
 
         def rehome(name, dom, registry)
-          Dude::Dudes::Moves::Relocate::Move.new(name, dom, registry).call
+          Dudes.move(name, dom, registry).call
         end
 
         def family(dom, registry) = Family.new(dom, registry)
 
-        def sort(dom) = Dude::Dom::Jobs::Sort.new(dom).call
+        def sort(dom) = Dom.sort(dom).call
 
-        def registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+        def registry = Transcript.registry.tap(&:load)
       end
     end
   end

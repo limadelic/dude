@@ -26,7 +26,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
           @text = @sentence.words.join(' ')
         end
 
@@ -34,7 +34,7 @@ module Dude
           return usage if @sentence.terms.empty?
           return needs_one(@sentence.terms) if too_wide?
 
-          deliver_to Target::Targets.new(@words, @registry).call
+          deliver_to Target.targets(@words, @registry).call
         end
 
         def deliver_to(dudes)
@@ -68,13 +68,13 @@ module Dude
 
         def send_to(name)
           kind = nil
-          sent = Power::Attempt.call(name) { kind = send_text(name) }
+          sent = Power.attempt.call(name) { kind = send_text(name) }
           Terminal.puts self.class.sent(name, @text, kind) if sent
           sent
         end
 
         def refusal(dude)
-          Dude::Dudes::Talk::Gate.check(dude.name, @text, @registry)
+          Dudes.gate_class.check(dude.name, @text, @registry)
         end
 
         def refused(reason)
@@ -83,11 +83,11 @@ module Dude
         end
 
         def send_text(name)
-          Dude::Dudes::Talk::Message.new(name, @text).call
+          Dudes.message(name, @text).call
         end
 
         def live
-          @live ||= Dude::Loops::Agents.new.rows.map { |row| row['name'] }
+          @live ||= Loops.agents.rows.map { |row| row['name'] }
         end
       end
     end

@@ -18,7 +18,7 @@ module Dude
         def initialize(
           words, registry, crew = Crew.new(registry, Kit.new(words))
         )
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
           @typed = @sentence.words
           @dom = into? ? @typed.last : target(@typed)
           @crew = crew
@@ -40,7 +40,7 @@ module Dude
         def dom? = @typed.first == 'dom' || @crew.known?(@dom)
 
         def rename_into(name)
-          return usage unless Dude::Grammar::Name.good?(name)
+          return usage unless Grammar.name_class.good?(name)
 
           dudes = @crew.dudes
           @crew.open!(@dom)
@@ -54,7 +54,7 @@ module Dude
         end
 
         def rename(name)
-          return usage unless Dude::Grammar::Name.good?(name)
+          return usage unless Grammar.name_class.good?(name)
 
           dudes = @crew.dudes
           @crew.free!(dudes, name)

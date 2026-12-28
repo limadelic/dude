@@ -17,12 +17,12 @@ module Dude
       class ColorCommand
         include Usage
 
-        SHAPES = [[Dude::Dudes::Paint::COLOR], []]
+        SHAPES = [[Dudes.color], []]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
           @color = @sentence.words.first
         end
 
@@ -43,23 +43,23 @@ module Dude
         def show_dude
           dude = default_dude
           Terminal.abort no_dude unless dude
-          job = Dude::Dudes::Paint.job_of(dude.id)
-          Terminal.abort Power::Attempt.line(dude.name) unless job
+          job = Dudes.paint_class.job_of(dude.id)
+          Terminal.abort Power.attempt.line(dude.name) unless job
 
           show(job, dude.id)
         end
 
         def default_dude
-          Target::Targets.new(
-            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
+          Target.targets(
+            Grammar.target, @registry, takeover: false
           ).call.first
         end
 
-        def no_dude = "no dude named #{Dude::Grammar::Name::DEFAULT}"
+        def no_dude = "no dude named #{Grammar.default}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?
-          dudes = Target::Targets.new(@words, @registry).call
+          dudes = Target.targets(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
           Terminal.exit 1 if failed.any?
@@ -75,21 +75,21 @@ module Dude
 
         def own
           id = Env.session
-          job = Dude::Dudes::Paint.job_of(id)
-          Terminal.abort Dude::Local::Block::NO_SESSION unless job
+          job = Dudes.paint_class.job_of(id)
+          Terminal.abort Local.no_session unless job
 
-          @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
+          @color ? Dudes.paint(id, @color).call : show(job, id)
         end
 
         def show(job, id)
           name = job[:color] || 'default'
-          colors = Dude::Dudes::Lists::SessionColors.new([job])
+          colors = Dudes.job_colors([job])
           Terminal.puts colors.paint(name, id)
         end
 
         def paint(dude)
-          painted = dude.id && Dude::Dudes::Paint.new(dude.id, @color).call
-          Power::Attempt.found(dude.name, painted)
+          painted = dude.id && Dudes.paint(dude.id, @color).call
+          Power.attempt.found(dude.name, painted)
         end
       end
     end

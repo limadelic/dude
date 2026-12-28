@@ -7,9 +7,9 @@ module Dude
     module Acts
       class Mover
         def initialize(
-          dom, registry, jobs: Dude::Dom::Jobs::Move,
-          roster: Dude::Dudes::Roster.new,
-          homes: Dude::Dudes::Moves::Relocate::Dom
+          dom, registry, jobs: Dom.move_class,
+          roster: Dudes.roster,
+          homes: Dudes.dom
         )
           @dom = dom
           @registry = registry

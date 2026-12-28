@@ -15,7 +15,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call
@@ -27,12 +27,12 @@ module Dude
         private
 
         def sort(dom)
-          Dude::Dom::Jobs::Sort.new(dom).call
+          Dom.sort(dom).call
           Terminal.puts "sorted: #{dom}"
         end
 
         def doms
-          Target::Targets.new(@words, @registry).call.map(&:dom).compact.uniq
+          Target.targets(@words, @registry).call.map(&:dom).compact.uniq
         end
       end
     end
