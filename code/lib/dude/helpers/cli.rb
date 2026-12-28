@@ -26,8 +26,8 @@ module Dude
     def self.cli = Cli
 
     class Cli < Command
-      extend Entry::SentenceEntry
-      extend Grammar::SentenceHelp
+      extend Entry.sentence
+      extend Grammar.help
 
       def self.exit_on_failure? = true
 
@@ -38,52 +38,52 @@ module Dude
 
       desc "doms", "List doms: emoji, name, row count"
       def doms
-        Terminal.puts Dude::Dom::List.new.call
+        Terminal.puts Dom.list.call
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dude::Dudes::Talk::HomeFile.new(path).call
+      def home_file(path) = Dudes.home_file(path).call
       desc "pomo [PHASE]",
         "Start the timer: work, break, long break; -sound -msg"
       stop_on_unknown_option! :pomo
-      def pomo(*words) = Dude::Pomo::Command.new.run(words)
+      def pomo(*words) = Pomo.command.run(words)
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
         require_relative '../commit/tcr'
-        result = Dude::Commit::Tcr.new(files).run
+        result = Commit.tcr(files).run
         Terminal.exit(result ? 0 : 1)
       end
 
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
-        Terminal.abort Usage::TEXT if args.any?
+        Terminal.abort Usage.text if args.any?
         require_relative '../launch/yolo'
-        Dude::Launch::Yolo.new.run
+        Launch.yolo.run
       end
 
       desc "guide", "Open the guide of the book"
       def guide(*args)
-        Terminal.abort Usage::TEXT if args.any?
+        Terminal.abort Usage.text if args.any?
         require_relative '../launch/guide'
-        Dude::Launch::Guide.new.run
+        Launch.guide.run
       end
 
       desc "version", "Print the version of dude"
       def version = Terminal.puts(Env.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
-      def hdd = Dude::Disk::Hdd.new.run
+      def hdd = Disk.hdd.run
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words) = Dude::Texts::Global.new.run(words)
+      def global(*words) = Texts.global.run(words)
 
       desc "local [SECTION]", "Print the local or one section"
-      def local(*words) = Dude::Texts::LocalFile.new.run(words)
+      def local(*words) = Texts.local_file.run(words)
 
       desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
-      def edit(*) = Terminal.abort(Usage::TEXT)
+      def edit(*) = Terminal.abort(Usage.text)
 
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \
@@ -95,15 +95,15 @@ module Dude
       def hooks(*words) = Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Dude::Dudes::Lists::Twins.new.run
+      def twins = Dudes.twins.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
-      def no_worktree = Dude::Launch::NoWorktree.new.run
+      def no_worktree = Launch.no_worktree.run
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register Notes::RecapCommand, 'recap', 'recap',
+      register Notes.recap, 'recap', 'recap',
         'Before a compact, save what you typed in the local ' \
         '(dude hooks on runs it)'
     end

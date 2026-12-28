@@ -32,7 +32,7 @@ module Dude
       end
 
       def don_of(dom)
-        Dude::Dom::DonName.new(dom, @registry).call
+        Dom.don_name(dom, @registry).call
       end
     end
   end

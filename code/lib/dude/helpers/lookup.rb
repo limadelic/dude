@@ -21,10 +21,10 @@ module Dude
       private
 
       def resumed(id)
-        path = Dude::Job::Find.session(id)
+        path = Job.find_class.session(id)
         return id unless path
 
-        Dude::Job::State.read(path)['resumeSessionId'] || id
+        Job.state.read(path)['resumeSessionId'] || id
       end
 
       def live(name, roster)
@@ -33,7 +33,7 @@ module Dude
       end
 
       def parked(name)
-        Dude::Dudes::Sleep::Parked.new.read.dig(name, 'id')
+        Dudes.parked.read.dig(name, 'id')
       end
 
       def stopped(name)

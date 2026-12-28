@@ -11,13 +11,13 @@ module Dude
         @registry = registry
       end
 
-      def name = @name ||= Dude::Local::Session.current.name
+      def name = @name ||= Local.the_session.current.name
 
       def row? = @registry.roster[name]
 
       def dom = @registry.parentage.dom(name)
 
-      def path = row? && Dude::Local::Resolver.path_of(name)
+      def path = row? && Local.the_resolver.path_of(name)
     end
   end
 end

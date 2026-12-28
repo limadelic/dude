@@ -5,7 +5,7 @@ module Dude
     def self.registry = Registry
 
     module Registry
-      LOADED = Transcript::DudeRegistry.new.tap(&:load)
+      LOADED = Transcript.registry.tap(&:load)
 
       def self.loaded = LOADED
     end

@@ -21,8 +21,8 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      NAME = Dude::Grammar::Name::SINGLE
-      COLORED = ['color', Dude::Dudes::Paint::COLOR]
+      NAME = Grammar.single
+      COLORED = ['color', Dudes.color]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
         [NAME], COLORED, []
@@ -34,7 +34,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @sentence = Dude::Grammar::Sentence.new(words)
+        @sentence = Grammar.sentence(words)
       end
 
       def call
@@ -57,12 +57,12 @@ module Dude
         return fork_dom if FORK.match?(dom_words)
         return usage unless PLAIN.match?(dom_words)
 
-        Dude::Dom::Creation.new(*dom_words.split(' '), @registry).call
+        Dom.creation(*dom_words.split(' '), @registry).call
       end
 
       def fork_dom
-        store.open!(Dude::Dom::Store.parent(dom_words))
-        Dude::Dom::ForkCreation.new(dom_words, @registry).call
+        store.open!(Dom.parent.parent(dom_words))
+        Dom.fork_maker(dom_words, @registry).call
       end
 
       def dom_words = @sentence.words.drop(1).join(' ')
@@ -72,25 +72,25 @@ module Dude
       end
 
       def new_forks
-        Dude::Dudes::Lists::Named.new(@sentence.terms, @registry).refuse
+        Dudes.named(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = NewForks.new(targets, suffix, @registry).call
         Terminal.exit 1 if failed.any?
       end
 
-      def targets = Target::Targets.new(@words, @registry).call
+      def targets = Target.targets(@words, @registry).call
 
       def suffix = @sentence.words.drop(1).join(' ')
 
-      def default? = Dude::Grammar::DefaultName.new_default?(@sentence)
+      def default? = Grammar.default_name.new_default?(@sentence)
 
       def free? = bare_name? && dom_name.nil?
 
-      def free_dude = Dudes::Birth::Creation.new(name, nil, @registry, color)
+      def free_dude = Dudes.creation(name, nil, @registry, color)
 
       def solo_dude
         store.open!(dom_name)
-        Dude::Dudes::Birth::Creation.new(name, dom, @registry, color)
+        Dudes.creation(name, dom, @registry, color)
       end
 
       def solo?
@@ -127,7 +127,7 @@ module Dude
 
       def dom = store.load.find { |entry| entry['name'] == dom_name }
 
-      def store = Dude::Dom::Store.new(@registry)
+      def store = Dom.store(@registry)
     end
   end
 end

@@ -19,7 +19,7 @@ module Dude
       end
 
       def needs_one(terms)
-        return unless Dude::Grammar::Everybody.new(terms).call
+        return unless Grammar.everybody(terms).call
 
         raise Refusal, 'that means more than one dude: name one'
       end

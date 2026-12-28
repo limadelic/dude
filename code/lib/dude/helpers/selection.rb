@@ -16,12 +16,12 @@ module Dude
   module Helpers
     class Selection
       def initialize(words, registry, sources = Filters.sources,
-        renderer: Dude::Dudes::Lists::List)
+        renderer: Dudes.list_class)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
-        @sentence = Dude::Grammar::Sentence.new(words)
-        @selector = Dude::Dudes::Lists::Selector.new(@sentence.terms)
+        @sentence = Grammar.sentence(words)
+        @selector = Dudes.selector(@sentence.terms)
       end
 
       def call
@@ -50,7 +50,7 @@ module Dude
         end
       end
 
-      def hidden = Dudes::Lists::Known.new(@registry).hidden
+      def hidden = Dudes.known(@registry).hidden
 
       def check_hidden
         gone = @selector.dudes & hidden
@@ -68,7 +68,7 @@ module Dude
       end
 
       def check_names
-        store = Dude::Dom::Store.new(@registry)
+        store = Dom.store(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         check_known
@@ -76,8 +76,8 @@ module Dude
 
       def check_known
         unknown = unknown_dude
-        Dude::Dudes::Lists::Exact.refuse(
-          Filters::NAMED,
+        Dudes.exact_class.refuse(
+          Filters.named,
           unknown
         ) if unknown
       end
@@ -87,7 +87,7 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Dudes::Lists::Exact.new(
+        @exact ||= Dudes.exact(
           @registry.known_rows,
           known_dudes
         )
@@ -101,11 +101,11 @@ module Dude
       end
 
       def known_dudes
-        @known_dudes ||= Dude::Dudes::Lists::Known.new(@registry).names
+        @known_dudes ||= Dudes.known(@registry).names
       end
 
       def parked_names
-        Dude::Dudes::Sleep::Parked.new.read.keys
+        Dudes.parked.read.keys
       end
 
       def rows
@@ -120,9 +120,9 @@ module Dude
       def named_struck? = @selector.forks? || @selector.dudes.any?
 
       def dude_list(struck = named_struck?)
-        store = Dude::Dom::Store.new
+        store = Dom.store
         @renderer.new(
-          Dude::Loops::Agents.new, store, @registry,
+          Loops.agents, store, @registry,
           struck: struck
         )
       end

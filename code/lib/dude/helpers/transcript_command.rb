@@ -11,7 +11,7 @@ module Dude
       end
 
       def initialize(args = [], opts = {}, config = {},
-        scanner: -> { Dude::Transcript::Tally::Scanner.new })
+        scanner: -> { Transcript.scanner })
         super(args, opts, config)
         @scanner = scanner
       end
@@ -48,15 +48,15 @@ module Dude
       end
 
       def load_cache
-        cache_store = Dude::Transcript::Tally::CacheStore.new
-        cache_store.load(Dude::StatusLine::PriceTable.new)
+        cache_store = Transcript.cache_store
+        cache_store.load(StatusLine.price_table)
       end
 
       def save_scan(cache)
         scanner = @scanner.call
         paths = Files.glob(File.join(Env.claude, 'projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
-        Dude::Transcript::Tally::CacheStore.new.save(cache)
+        Transcript.cache_store.save(cache)
         Terminal.puts "scan complete"
       end
 

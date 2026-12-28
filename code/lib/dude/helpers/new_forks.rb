@@ -10,7 +10,7 @@ module Dude
         @dudes = dudes
         @suffix = suffix
         @registry = registry
-        @live = Loops::Agents.new.rows('--all')
+        @live = Loops.agents.rows('--all')
       end
 
       def call = @dudes.reject { |dude| fork(dude) }
@@ -21,12 +21,12 @@ module Dude
         words = refusal(dude)
         return failed(words) if words
 
-        Dude::Dudes::Forks::Creation.of(dude, @suffix, @registry).call
+        Dudes.fork_of.of(dude, @suffix, @registry).call
       end
 
       def refusal(dude)
         name = "#{dude.name} ⑂ #{@suffix}"
-        Dude::Dudes::Forks::Refusal.new(dude, name, @registry, @live).call
+        Dudes.refusal(dude, name, @registry, @live).call
       end
 
       def failed(words)
