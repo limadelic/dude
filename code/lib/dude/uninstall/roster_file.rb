@@ -1,5 +1,6 @@
 require_relative '../settings/settings_file'
 require_relative '../dudes/roster/lock'
+require_relative '../dudes/roster/shape'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -101,11 +102,13 @@ module Dude
       def read
         return {} unless @files.exist?(@path)
 
-        data = JSON.parse(@files.read(@path))
+        data = Dude::Dudes::Roster::Shape.new(parsed).call
         data if valid?(data)
       rescue JSON::ParserError, SystemCallError
         nil
       end
+
+      def parsed = JSON.parse(@files.read(@path))
 
       def valid?(data)
         data.is_a?(Hash) && %w[silos doms].all? do |key|

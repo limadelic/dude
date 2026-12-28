@@ -86,7 +86,7 @@ module ClaudeStubHelpers
   end
 
   def roster_rows(path)
-    JSON.parse(File.read(path)).fetch('silos', {}).values
+    JSON.parse(File.read(path)).then { |r| r['dudes'] || r['silos'] }.values
   end
 
   def fixture_json(name, kind)

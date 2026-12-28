@@ -98,6 +98,12 @@ describe Dude::Dudes::Talk::HomeFile do
     it('prints the stranger line, not the file') { prints("#{stranger}\n") }
   end
 
+  context 'when the roster has the dudes key' do
+    let(:roster) { JSON.generate('dudes' => rows) }
+
+    it('prints the path line, then the file') { prints(shown) }
+  end
+
   context 'when the roster has no dudes' do
     let(:roster) { '{}' }
 

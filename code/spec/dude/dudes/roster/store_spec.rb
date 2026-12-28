@@ -35,6 +35,14 @@ describe Dude::Dudes::Roster::Store do
     it('gives two empty groups') { expect(sut.read).to eq(data) }
   end
 
+  describe '#read with the dudes key' do
+    let(:text) { '{"dudes": {"oak⑂🦦": {}}, "doms": {}}' }
+
+    before { stub(File).read { text } }
+
+    it('reads the rows as silos') { expect(sut.read).to eq(data) }
+  end
+
   describe '#save' do
     before do
       mock(FileUtils).mkdir_p('/fig').ordered

@@ -33,6 +33,12 @@ describe Dude::Disk::Store do
 
     it('come from the roster') { expect(store.dudes).to eq('walter' => {}) }
 
+    context 'with the dudes key' do
+      let(:text) { '{"dudes": {"walter": {}}}' }
+
+      it('come from the roster') { expect(store.dudes).to eq('walter' => {}) }
+    end
+
     context 'with an empty roster' do
       let(:text) { '{}' }
 

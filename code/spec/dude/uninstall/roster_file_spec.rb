@@ -92,6 +92,13 @@ describe Dude::Uninstall::RosterFile do
     it('keeps the roster on stop') { expect(sut.stop(['a'], [])).to eq [name] }
   end
 
+  context 'with a roster that has the dudes key' do
+    reads
+    let(:text) { '{"dudes": {"a": {}}, "doms": {}}' }
+
+    it('has the rows') { expect(sut.rows).to eq('a' => {}) }
+  end
+
   context 'with dudes that is not a hash' do
     reads
     let(:roster) { { 'silos' => [1], 'doms' => {} } }
