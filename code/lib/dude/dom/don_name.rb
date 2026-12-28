@@ -3,6 +3,8 @@ require_relative 'store'
 
 module Dude
   module Dom
+    def self.don_name(...) = DonName.new(...)
+
     class DonName
       def initialize(name, registry)
         @name = name

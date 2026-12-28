@@ -9,7 +9,11 @@ require_relative 'repair'
 
 module Dude
   module Dom
+    def self.sort(...) = Jobs.sort(...)
+
     module Jobs
+      def self.sort(...) = Sort.new(...)
+
       class Sort
         def initialize(dom)
           @dom = dom

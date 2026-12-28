@@ -5,6 +5,8 @@ require_relative 'store'
 
 module Dude
   module Dom
+    def self.list(...) = List.new(...)
+
     class List
       def initialize(
         store = Store.new,

@@ -4,6 +4,8 @@ require_relative '../terminal'
 
 module Dude
   module Dom
+    def self.retirement(...) = Retirement.new(...)
+
     class Retirement
       def initialize(name, registry)
         @name = name

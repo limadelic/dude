@@ -13,10 +13,10 @@ module Dude
       end
 
       def call
-        store = Dude::Dom::Store.new(@registry)
+        store = Store.new(@registry)
         store.verify!(@name)
         path = store.load.find { _1['name'] == @name }['path']
-        Terminal.puts Dude::Dom::OpenCards.new(path, @name).call
+        Terminal.puts OpenCards.new(path, @name).call
       end
     end
   end

@@ -2,6 +2,8 @@ require_relative 'branch'
 
 module Dude
   module Dom
+    def self.selection(...) = Selection.new(...)
+
     class Selection
       def initialize(terms)
         @terms = terms.reject { |term| term.kind == 'doms' }
