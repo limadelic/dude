@@ -10,7 +10,6 @@ describe Dude::Helpers::Notes::RoleCommand do
   let(:selection) { Object.new }
   let(:parentage) { Object.new }
   let(:names) { %w[benito oak lark] }
-  let(:lines) { "benito  walks the dogs\noak  runs the oak core\n" }
   let(:texts) do
     {
       'benito.md' => 'walks the dogs', 'oak.md' => 'runs the oak core',
@@ -39,16 +38,21 @@ describe Dude::Helpers::Notes::RoleCommand do
   end
 
   describe '#call' do
-    it 'prints the role line of an idol and a core' do
-      expect { sut.call }.to output(lines).to_stdout
+    context 'with an idol and a core' do
+      before do
+        mock(terminal).puts('benito  walks the dogs')
+        mock(terminal).puts('oak  runs the oak core')
+      end
+
+      it('prints the role line of an idol and a core') { sut.call }
     end
 
     context 'when only a solo is in the set' do
       let(:names) { ['lark'] }
 
-      it 'prints nothing for a solo alone' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing for a solo alone') { sut.call }
     end
   end
 end

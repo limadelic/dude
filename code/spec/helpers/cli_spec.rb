@@ -12,15 +12,11 @@ describe Dude::Helpers::Cli do
   let(:tcr_instance) { Object.new }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
   let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
-  let(:usage) { output("Usage: dude FILTERS [COMMAND]\n").to_stderr }
-  let(:usage_start) { output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr }
   let(:pomo_unknown) do
-    output(
-      "pomo does not know extra\n" \
-      "Usage: dude pomo [work|break|long break] [-sound] [-msg]\n"
-    ).to_stderr
+    "pomo does not know extra\n" \
+    "Usage: dude pomo [work|break|long break] [-sound] [-msg]"
   end
-  let(:widgets) { "zulu\n  alpha.widget\n  beta.widget\n" }
+  let(:widgets) { "zulu\n  alpha.widget\n  beta.widget" }
   let(:no_bogus) { "no dude named bogus\n" }
   let(:keys) { described_class.commands.keys }
   let(:command_list) { keys + described_class.map.keys }
@@ -64,6 +60,15 @@ describe Dude::Helpers::Cli do
     rule.rewrite([word], Object.new, keys, described_class.typed, [])
   end
 
+  def mock_usage
+    mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+    mock(terminal).exit(1) { raise SystemExit.new(1) }
+  end
+
+  def mock_abort(message)
+    mock(terminal).abort(message) { raise SystemExit.new(1) }
+  end
+
   describe '#tcr' do
     before do
       stub(Dude::Commit::Tcr).new { tcr_instance }
@@ -91,52 +96,71 @@ describe Dude::Helpers::Cli do
   end
 
   describe '#doms' do
-    let(:shown) { expect { cli(%w[doms]) } }
+    before { mock(terminal).puts('alpha 2') }
 
-    it('prints the dom list') { shown.to output("alpha 2\n").to_stdout }
+    it('prints the dom list') { cli(%w[doms]) }
   end
 
   describe '#edit' do
-    it('gives usage') { run(:edit, %w[task]).to raise_error(quit).and usage }
+    before { mock_abort(Dude::Helpers::Usage::TEXT) }
+
+    it('gives usage') { run(:edit, %w[task]).to raise_error(quit) }
   end
 
   describe 'Thor usage errors' do
-    it('exits 1 with no deprecation warning') do
-      start(%w[pomo extra]).to raise_error(quit).and pomo_unknown
+    context 'when pomo gets an unknown word' do
+      before { mock_abort(pomo_unknown) }
+
+      it('exits 1 with no deprecation warning') do
+        start(%w[pomo extra]).to raise_error(quit)
+      end
     end
 
     [
       %w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]
     ].each do |words|
-      it("shows the sentence usage for #{words.join(' ')}") do
-        start(words).to raise_error(quit).and usage_start
+      context "when the words are #{words.join(' ')}" do
+        before { mock_usage }
+
+        it("shows the sentence usage for #{words.join(' ')}") do
+          start(words).to raise_error(quit)
+        end
       end
     end
   end
 
   describe 'a word with dashes' do
-    before { dont_allow(Dude::Helpers::Entry::SentenceCommand).new }
+    before do
+      dont_allow(Dude::Helpers::Entry::SentenceCommand).new
+      mock_usage
+    end
 
     %w[ls on dew].each do |word|
       it("gives the usage for #{word} --help") do
-        start([word, '--help']).to raise_error(quit).and usage
+        start([word, '--help']).to raise_error(quit)
       end
     end
   end
 
   describe 'yolo' do
-    before { dont_allow(Dude::Launch::Yolo).new }
+    before do
+      dont_allow(Dude::Launch::Yolo).new
+      mock_abort(Dude::Helpers::Usage::TEXT)
+    end
 
     it('takes nothing after it and does not start') do
-      start(%w[yolo opus]).to raise_error(quit).and usage
+      start(%w[yolo opus]).to raise_error(quit)
     end
   end
 
   describe 'guide' do
-    before { dont_allow(Dude::Launch::Guide).new }
+    before do
+      dont_allow(Dude::Launch::Guide).new
+      mock_abort(Dude::Helpers::Usage::TEXT)
+    end
 
     it('takes nothing after it and does not start') do
-      start(%w[guide opus]).to raise_error(quit).and usage
+      start(%w[guide opus]).to raise_error(quit)
     end
   end
 
@@ -167,8 +191,10 @@ describe Dude::Helpers::Cli do
       stub(dude_list).call { 'alpha' }
     end
 
-    it('prints the dude list') do
-      expect { cli(%w[ls]) }.to output("alpha\n").to_stdout
+    context 'when the dudes are listed' do
+      before { mock(terminal).puts('alpha') }
+
+      it('prints the dude list') { cli(%w[ls]) }
     end
 
     it('names the word that is no dude') do
@@ -177,9 +203,12 @@ describe Dude::Helpers::Cli do
   end
 
   describe 'version' do
-    it('prints only the number') do
-      expect { cli(%w[version]) }.to output(/\A\d+\.\d+\.\d+\n\z/).to_stdout
+    before do
+      stub(Dude::Env).version { '0.2.7' }
+      mock(terminal).puts('0.2.7')
     end
+
+    it('prints only the number') { cli(%w[version]) }
   end
 
   describe 'hdd' do
@@ -195,9 +224,9 @@ describe Dude::Helpers::Cli do
   end
 
   describe 'dom' do
-    it('lists the doms for a bare dom') do
-      expect { cli(%w[dom]) }.to output("alpha 2\n").to_stdout
-    end
+    before { mock(terminal).puts('alpha 2') }
+
+    it('lists the doms for a bare dom') { cli(%w[dom]) }
   end
 
   describe 'ls with a glob' do
@@ -228,11 +257,10 @@ describe Dude::Helpers::Cli do
       stub(store).path_of { '/nowhere/zulu' }
       stub(Dude::Job::Reader).new { jobs }
       stub(jobs).call { [] }
+      mock(terminal).puts(widgets)
     end
 
-    it('prints only the rows that match the glob') do
-      expect { cli(%w[ls *widget]) }.to output(widgets).to_stdout
-    end
+    it('prints only the rows that match the glob') { cli(%w[ls *widget]) }
   end
 
   describe 'commands' do

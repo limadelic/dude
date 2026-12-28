@@ -42,7 +42,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
       before do
         stub(File).exist?(path) { false }
-        mock($stderr).write(message, "\n")
+        mock(terminal).abort(message) { raise SystemExit.new(1, message) }
       end
 
       it('aborts at the path') { run.to raise_error(SystemExit, message) }
@@ -56,7 +56,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
       before do
         stub(Dude::Local::Block).missing(name) { 'No local: ask dude.' }
-        mock($stderr).write(message, "\n")
+        mock(terminal).abort(message) { raise SystemExit.new(1, message) }
       end
 
       it('asks for a row') { run.to raise_error(SystemExit, message) }
@@ -85,7 +85,7 @@ describe Dude::Helpers::Notes::Eli::Local do
         before do
           stub(Dir).home { '/fixture' }
           stub(File).exist?(path) { false }
-          mock($stderr).write(message, "\n")
+          mock(terminal).abort(message) { raise SystemExit.new(1, message) }
         end
 
         it('aborts with a tilde') { run.to raise_error(SystemExit, message) }
@@ -97,7 +97,9 @@ describe Dude::Helpers::Notes::Eli::Local do
         let(:path) { nil }
         let(:message) { 'no dude named dude' }
 
-        before { mock($stderr).write(message, "\n") }
+        before do
+          mock(terminal).abort(message) { raise SystemExit.new(1, message) }
+        end
 
         it('aborts with the dude') { run.to raise_error(SystemExit, message) }
 

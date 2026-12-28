@@ -18,8 +18,8 @@ describe Dude::Helpers::TranscriptCommand do
   let(:paths) { ['/fixture/a.jsonl'] }
   let(:windows) { ['5h', '7d'] }
   let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
-  let(:done) { "scan complete\n" }
-  let(:failed) { "scan error: Permission denied\n" }
+  let(:done) { 'scan complete' }
+  let(:failed) { 'scan error: Permission denied' }
   let(:name_error) { "transcript takes no name\n" }
   let(:desc) { /^Scan transcripts and update usage cache$/ }
   let(:dew) { described_class.start(%w[dew]) }
@@ -63,9 +63,10 @@ describe Dude::Helpers::TranscriptCommand do
       before do
         stub(scanner).scan(cache, paths, windows)
         stub(store).save(cache)
+        mock(terminal).puts(done)
       end
 
-      it('prints scan complete') { expect { scan }.to output(done).to_stdout }
+      it('prints scan complete') { scan }
 
       context 'with a lock held' do
         let(:held) { true }
@@ -86,6 +87,7 @@ describe Dude::Helpers::TranscriptCommand do
       before do
         mock(scanner).scan(cache, paths, windows)
         mock(store).save(cache)
+        mock(terminal).puts(done)
       end
 
       it('saves the cache that was scanned') { scan }
@@ -97,9 +99,10 @@ describe Dude::Helpers::TranscriptCommand do
       before do
         mock(scanner).scan(cache, paths, windows) { raise Errno::EACCES }
         dont_allow(store).save(cache)
+        mock(terminal).puts(failed)
       end
 
-      it('prints the error') { expect { scan }.to output(failed).to_stdout }
+      it('prints the error') { scan }
     end
 
     context 'when the scan is interrupted' do
@@ -125,6 +128,7 @@ describe Dude::Helpers::TranscriptCommand do
       stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       mock(Dir).glob(jsonl) { paths }
       mock(File).exist?(lock) { false }
+      mock(terminal).puts(done)
     end
 
     it('checks the lock with File') { scan }
@@ -143,6 +147,7 @@ describe Dude::Helpers::TranscriptCommand do
       stub(files).exist?(lock) { false }
       stub(files).glob(jsonl) { paths }
       mock(Dude::Transcript::Tally::Scanner).new { scanner }
+      mock(terminal).puts(done)
     end
 
     it('scans with a Scanner') { scan }

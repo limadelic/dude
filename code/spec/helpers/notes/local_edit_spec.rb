@@ -184,13 +184,10 @@ describe Dude::Helpers::Notes::LocalEdit do
     let(:words) { %w[edit role nest] }
 
     before do
-      $stderr = StringIO.new
       stub(own).name { nil }
       dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
-    after { $stderr = STDERR }
-
-    it('needs a session') { expect { run }.to raise_error(SystemExit, session) }
+    it('needs a session') { expect_abort(session) { run } }
   end
 end

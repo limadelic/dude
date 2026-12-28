@@ -27,13 +27,13 @@ describe Dude::Helpers::Notes::PlanCommand do
     stub(File).binread(path) { text }
   end
 
-  def run = sut.call
+  def run = expect { sut.call }
 
   describe '#call' do
     context 'with the id in the Plans' do
-      it 'prints the file as it is' do
-        expect { sut.call }.to output(text).to_stdout
-      end
+      before { mock(terminal).print(text) }
+
+      it('prints the file as it is') { sut.call }
     end
 
     context 'with an id that no plan names' do
@@ -42,25 +42,28 @@ describe Dude::Helpers::Notes::PlanCommand do
       let(:message) { 'no plan named nope' }
 
       it 'aborts with no plan named the id' do
-        expect { sut.call }.to raise_error(SystemExit, message)
+        expect_abort(message) { sut.call }
       end
     end
 
     context 'with no id' do
       let(:words) { %w[@ lana plan] }
 
-      it 'prints the usage line and exits' do
-        expect { run }.to raise_error(SystemExit).and output(/Usage/).to_stderr
+      before do
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+        mock(terminal).exit(1) { raise SystemExit }
       end
+
+      it('prints the usage line and exits') { run.to raise_error(SystemExit) }
     end
 
     context 'with rm as the id' do
       let(:id) { 'rm' }
       let(:text) { "# rm\n" }
 
-      it 'reads rm as the id and not as the command' do
-        expect { sut.call }.to output(text).to_stdout
-      end
+      before { mock(terminal).print(text) }
+
+      it('reads rm as the id and not as the command') { sut.call }
     end
 
     context 'with no name in the session of a dude' do
@@ -72,11 +75,10 @@ describe Dude::Helpers::Notes::PlanCommand do
         stub(Dude::Helpers::CallerLocal).new(registry) { own }
         stub(own).name { 'lana' }
         stub(own).path { '/data/lana/lana.md' }
+        mock(terminal).print(text)
       end
 
-      it 'takes the plans of that dude' do
-        expect { sut.call }.to output(text).to_stdout
-      end
+      it('takes the plans of that dude') { sut.call }
     end
 
     context 'with a file that is not there' do
@@ -85,7 +87,7 @@ describe Dude::Helpers::Notes::PlanCommand do
       let(:message) { 'no file at ~/.claude/plans/matrix.md' }
 
       it 'aborts with the file shown with a tilde' do
-        expect { sut.call }.to raise_error(SystemExit, message)
+        expect_abort(message) { sut.call }
       end
     end
 
@@ -106,18 +108,26 @@ describe Dude::Helpers::Notes::PlanCommand do
         stub(File).binread(mars_path) { "# mars\n" }
       end
 
-      it 'prints each file under its heading' do
-        expect { sut.call }.to output("LANA\n# how\nMARS\n# mars\n").to_stdout
+      context 'with a file for each' do
+        before do
+          mock(terminal).print("LANA\n")
+          mock(terminal).print("# how\n")
+          mock(terminal).print("MARS\n")
+          mock(terminal).print("# mars\n")
+        end
+
+        it('prints each file under its heading') { sut.call }
       end
 
       context 'with no file for one of them' do
-        let(:out) { "LANA\n# how\nno file at #{mars_path}\n" }
-
-        before { stub(File).file?(mars_path) { false } }
-
-        it 'puts the failure with no heading for that owner' do
-          expect { sut.call }.to output(out).to_stdout
+        before do
+          stub(File).file?(mars_path) { false }
+          mock(terminal).print("LANA\n")
+          mock(terminal).print("# how\n")
+          mock(terminal).puts("no file at #{mars_path}")
         end
+
+        it('puts the failure with no heading for that owner') { sut.call }
       end
     end
   end

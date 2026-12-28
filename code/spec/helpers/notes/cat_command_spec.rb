@@ -67,11 +67,10 @@ describe Dude::Helpers::Notes::CatCommand do
         before do
           stub(File).exist?(local) { true }
           mock(Dude::Local::Text).read(local) { text }
+          mock(terminal).print(text)
         end
 
-        it 'prints the whole local of the caller' do
-          expect { sut.call }.to output(text).to_stdout
-        end
+        it('prints the whole local of the caller') { sut.call }
       end
 
       context 'and no local file' do
@@ -111,61 +110,87 @@ describe Dude::Helpers::Notes::CatCommand do
       end
 
       context 'under the home folder' do
-        let(:loaded) do
-          "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" \
-            "Contents of /home/fig/.claude/CLAUDE.local.md:\nHome local\n\n" \
-            "Contents of /home/fig/work/CLAUDE.local.md:\nWork local\n\n" \
-            "Contents of /home/fig/work/plot/bed/CLAUDE.md:\nBed rule\n\n"
+        before do
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.local.md:',
+            "Home local\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/work/CLAUDE.local.md:', "Work local\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/work/plot/bed/CLAUDE.md:', "Bed rule\n", ''
+          )
         end
 
-        it 'prints the files Claude loads, home first, then root to cwd' do
-          expect { sut.call }.to output(loaded).to_stdout
+        it('prints the files Claude loads, home first, then root to cwd') do
+          sut.call
+        end
+      end
+
+      context 'with a file at the root' do
+        let(:files) { super().merge('/CLAUDE.md' => "Root rule\n") }
+
+        before do
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.local.md:',
+            "Home local\n", ''
+          )
+          mock(terminal).puts('Contents of /CLAUDE.md:', "Root rule\n", '')
+          mock(terminal).puts(
+            'Contents of /home/fig/work/CLAUDE.local.md:', "Work local\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/work/plot/bed/CLAUDE.md:', "Bed rule\n", ''
+          )
         end
 
-        context 'with a file at the root' do
-          let(:files) { super().merge('/CLAUDE.md' => "Root rule\n") }
-          let(:rooted) do
-            "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" \
-              "Contents of /home/fig/.claude/CLAUDE.local.md:\nHome local\n\n" \
-              "Contents of /CLAUDE.md:\nRoot rule\n\n" \
-              "Contents of /home/fig/work/CLAUDE.local.md:\nWork local\n\n" \
-              "Contents of /home/fig/work/plot/bed/CLAUDE.md:\nBed rule\n\n"
-          end
-
-          it 'prints the root file between the home and the work files' do
-            expect { sut.call }.to output(rooted).to_stdout
-          end
+        it('prints the root file between the home and the work files') do
+          sut.call
         end
       end
 
       context 'when the cwd is the home .claude folder' do
         let(:cwd) { '/home/fig/.claude' }
-        let(:once) do
-          "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" \
-            "Contents of /home/fig/.claude/CLAUDE.local.md:\nHome local\n\n"
+
+        before do
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
+          )
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.local.md:',
+            "Home local\n", ''
+          )
         end
 
-        it 'prints each file once' do
-          expect { sut.call }.to output(once).to_stdout
-        end
+        it('prints each file once') { sut.call }
       end
 
       context 'when no file exists' do
         let(:files) { {} }
 
-        it 'prints nothing and does not exit' do
-          expect { sut.call }.to output('').to_stdout
-        end
+        before { dont_allow(terminal).puts }
+
+        it('prints nothing and does not exit') { sut.call }
       end
 
       context 'when the name of the caller has no row' do
         let(:caller_name) { 'moth' }
         let(:files) { { '/home/fig/.claude/CLAUDE.md' => "Home rule\n" } }
-        let(:home) { "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" }
 
-        it 'prints the chain instead of a local' do
-          expect { sut.call }.to output(home).to_stdout
+        before do
+          mock(terminal).puts(
+            'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
+          )
         end
+
+        it('prints the chain instead of a local') { sut.call }
       end
     end
   end

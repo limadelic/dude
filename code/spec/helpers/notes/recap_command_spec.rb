@@ -6,7 +6,7 @@ describe Dude::Helpers::Notes::RecapCommand do
 
   let(:home) { '/fixture' }
   let(:stdin) { Object.new }
-  let(:sut) { described_class.new(home:, stdin:) }
+  let(:sut) { described_class.new(home:) }
   let(:tty) { false }
   let(:line) { Object.new }
   let(:guard) { Object.new }
@@ -16,7 +16,6 @@ describe Dude::Helpers::Notes::RecapCommand do
   let(:gate) { Dude::Local::Gate::Guard }
   let(:file) { Dude::StatusLine::StatusFile }
   let(:local) { 'Your local: /fixture/silo/CLAUDE.local.md.' }
-  let(:shown) { "#{local}\n" }
   let(:data) { { 'session_id' => 'sid', 'cwd' => '/' } }
   let(:input) { JSON.generate(data) }
   let(:refusal) { 'Blocked: nope' }
@@ -27,7 +26,10 @@ describe Dude::Helpers::Notes::RecapCommand do
 
   subject(:run) { sut.line }
 
-  before { stub(stdin).tty? { tty } }
+  before do
+    stub(stdin).tty? { tty }
+    stub(terminal).input { stdin }
+  end
 
   def cli(argv) = described_class.start(argv)
 
@@ -41,10 +43,9 @@ describe Dude::Helpers::Notes::RecapCommand do
   it('usage for a stray word') { expect_abort(usage) { sut.line('donny') } }
 
   context 'when stdin is a terminal' do
-    before do
-      stub(STDIN).tty? { true }
-      dont_allow(STDIN).read
-    end
+    let(:tty) { true }
+
+    before { dont_allow(stdin).read }
 
     it('usage for dude recap') { expect_abort(usage) { cli([]) } }
     it('usage for dude recap line') { expect_abort(usage) { cli(['line']) } }
@@ -59,10 +60,11 @@ describe Dude::Helpers::Notes::RecapCommand do
       stub(stdin).read { input }
       stub(gate).new(anything, anything) { guard }
       stub(guard).refusal { refusal }
+      dont_allow(terminal).warn
     end
 
     it('does not block') { expect(status).to eq(0) }
-    it('prints nothing') { expect { status }.not_to output.to_stderr }
+    it('prints nothing') { status }
   end
 
   context 'when it reads the pipe' do
@@ -89,9 +91,10 @@ describe Dude::Helpers::Notes::RecapCommand do
           stub(stdin).read { input }
           stub(block_class).new(anything, anything) { raise error }
           stub(gate).new(anything, anything) { raise error }
+          dont_allow(terminal).puts
         end
 
-        it('prints nothing') { expect { run }.not_to output.to_stdout }
+        it('prints nothing') { run }
         it('allows the call') { expect(exit_status { sut.guard }).to eq(0) }
       end
     end
@@ -102,8 +105,6 @@ describe Dude::Helpers::Notes::RecapCommand do
       "Blocked: cannot resolve your local: user nosuchuser doesn't exist"
     end
 
-    let(:warned) { "#{cannot}\n" }
-
     subject(:run) { sut.guard }
     subject(:status) { exit_status { run } }
 
@@ -111,10 +112,11 @@ describe Dude::Helpers::Notes::RecapCommand do
       stub(stdin).read { input }
       mock(gate).new(data, '/fixture/.claude') { guard }
       stub(guard).refusal { cannot }
+      mock(terminal).warn(cannot)
     end
 
     it('blocks a write with status 2') { expect(status).to eq(2) }
-    it('warns the refusal') { expect { status }.to output(warned).to_stderr }
+    it('warns the refusal') { status }
   end
 
   context 'with a tool call that has no local' do
@@ -125,10 +127,11 @@ describe Dude::Helpers::Notes::RecapCommand do
       stub(stdin).read { input }
       mock(gate).new(data, '/fixture/.claude') { guard }
       stub(guard).refusal { nil }
+      dont_allow(terminal).warn
     end
 
     it('allows the call with status 0') { expect(status).to eq(0) }
-    it('prints nothing') { expect { status }.not_to output.to_stderr }
+    it('prints nothing') { status }
   end
 
   context 'with the local stack stubbed' do
@@ -147,9 +150,10 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(line).call { local }
         mock(seat_class).new('sid', claude: '/fixture/.claude') { seat }
         mock(seat).call
+        mock(terminal).puts(local)
       end
 
-      it('prints the line') { expect { run }.to output(shown).to_stdout }
+      it('prints the line') { run }
     end
 
     context 'when there is no line' do
@@ -158,9 +162,10 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(recap).new(anything, anything) { line }
         stub(line).call { nil }
         stub(seat).call
+        dont_allow(terminal).puts
       end
 
-      it('prints nothing') { expect { run }.not_to output.to_stdout }
+      it('prints nothing') { run }
     end
 
     context 'when the cwd is gone' do
@@ -170,9 +175,10 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(block_class).new(anything, anything) { block }
         stub(recap).new(anything, anything) { line }
         stub(line).call { local }
+        dont_allow(terminal).puts
       end
 
-      it('prints nothing') { expect { run }.not_to output.to_stdout }
+      it('prints nothing') { run }
     end
 
     context 'when the work raises' do
@@ -180,9 +186,10 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(block_class).new(anything, anything) { block }
         stub(recap).new(anything, anything) { line }
         stub(line).call { raise 'boom' }
+        dont_allow(terminal).puts
       end
 
-      it('prints nothing') { expect { run }.not_to output.to_stdout }
+      it('prints nothing') { run }
       it('gives nil when the work raises') { expect(run).to eq nil }
     end
 
@@ -193,23 +200,24 @@ describe Dude::Helpers::Notes::RecapCommand do
       before do
         mock(gate).new(data, '/fixture/.claude') { guard }
         stub(guard).refusal { nil }
+        dont_allow(terminal).warn
       end
 
-      it('prints nothing') { expect { status }.not_to output.to_stderr }
+      it('prints nothing') { status }
     end
 
     context 'when the guard refuses the tool call' do
       subject(:run) { sut.guard }
       subject(:status) { exit_status { run } }
-      let(:warned) { "#{refusal}\n" }
 
       before do
         mock(gate).new(data, '/fixture/.claude') { guard }
         stub(guard).refusal { refusal }
+        mock(terminal).warn(refusal)
       end
 
       it('exits with status 2') { expect(status).to eq(2) }
-      it('warns the refusal') { expect { status }.to output(warned).to_stderr }
+      it('warns the refusal') { status }
     end
 
     {
@@ -230,16 +238,17 @@ describe Dude::Helpers::Notes::RecapCommand do
         before do
           stub(gate).new(anything, anything) { guard }
           stub(guard).refusal { refusal }
+          dont_allow(terminal).warn
         end
 
         it('exits without a refusal') { expect(status).to eq(0) }
-        it('prints nothing') { expect { status }.not_to output.to_stderr }
+        it('prints nothing') { status }
       end
     end
   end
 
   context 'with the default home' do
-    let(:sut) { described_class.new(stdin:) }
+    let(:sut) { described_class.new }
 
     before do
       stub(stdin).read { input }
@@ -247,23 +256,24 @@ describe Dude::Helpers::Notes::RecapCommand do
       mock(block_class).new(data, '/fixture/.claude') { block }
       mock(recap).new(data, block) { line }
       stub(line).call { local }
+      mock(terminal).puts(local)
     end
 
-    it('uses the user home') { expect { run }.to output(shown).to_stdout }
+    it('uses the user home') { run }
   end
 
   context 'with the default stdin' do
-    let(:sut) { described_class.new(home:) }
+    let(:stdin) { $stdin }
 
     before do
-      stub($stdin).tty? { false }
       mock($stdin).read { input }
       mock(block_class).new(data, '/fixture/.claude') { block }
       mock(recap).new(data, block) { line }
       stub(line).call { local }
+      mock(terminal).puts(local)
     end
 
-    it('reads the pipe') { expect { run }.to output(shown).to_stdout }
+    it('reads the pipe') { run }
   end
 
   describe '.recap' do
@@ -275,9 +285,10 @@ describe Dude::Helpers::Notes::RecapCommand do
         mock(block_class).new(data, '/fixture/.claude') { block }
         mock(recap).new(data, block) { line }
         stub(line).call { local }
+        mock(terminal).puts(local)
       end
 
-      it('uses the user home') { expect { run }.to output(shown).to_stdout }
+      it('uses the user home') { run }
     end
 
     context 'when the work raises' do

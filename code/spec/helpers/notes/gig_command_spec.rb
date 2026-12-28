@@ -32,16 +32,18 @@ describe Dude::Helpers::Notes::GigCommand do
   end
 
   describe '#call' do
-    it 'prints the gig line of a solo' do
-      expect { sut.call }.to output("wren  tends the wren yard\n").to_stdout
+    context 'with a solo' do
+      before { mock(terminal).puts('wren  tends the wren yard') }
+
+      it('prints the gig line of a solo') { sut.call }
     end
 
     context 'when only a core is in the set' do
       let(:names) { ['oak'] }
 
-      it 'prints nothing for a core alone' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing for a core alone') { sut.call }
     end
   end
 end

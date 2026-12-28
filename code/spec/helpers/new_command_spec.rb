@@ -12,8 +12,7 @@ describe Dude::Helpers::NewCommand do
   let(:birth) { Dude::Dudes::Birth::Creation }
   let(:fig) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
   let(:doms) { [fig] }
-  let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
-  let(:unknown) { "unknown dom: gecko\n" }
+  let(:unknown) { 'unknown dom: gecko' }
   let(:agents) { Object.new }
   let(:live) { [] }
   let(:parked) { Object.new }
@@ -63,19 +62,24 @@ describe Dude::Helpers::NewCommand do
   shared_examples 'the usage' do
     before do
       caller_in(nil)
+      mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+      mock(terminal).exit(1) { raise SystemExit.new(1) }
       dont_allow(birth).new
       dont_allow(Dude::Dom::Creation).new
       dont_allow(Dude::Dom::ForkCreation).new
     end
 
-    it('prints the usage') { expect { run_sut }.to output(usage).to_stderr }
+    it('prints the usage') { run_sut }
     it('exits 1') { expect(run_sut.status).to eq(1) }
   end
 
   shared_examples 'an unknown dom' do
-    before { stub(store).open!('gecko') { abort 'unknown dom: gecko' } }
+    before do
+      mock(terminal).abort(unknown) { raise SystemExit.new(1) }
+      stub(store).open!('gecko') { terminal.abort(unknown) }
+    end
 
-    it('names the dom') { expect { run_sut }.to output(unknown).to_stderr }
+    it('names the dom') { run_sut }
     it('exits 1') { expect(run_sut.status).to eq(1) }
   end
 
@@ -370,16 +374,16 @@ describe Dude::Helpers::NewCommand do
 
     context 'when the set and the forks print' do
       before do
-        stub(selection).call { puts 'the set' }
+        stub(selection).call { terminal.puts('the set') }
         stub(forks).call do
-          puts 'the forks'
+          terminal.puts('the forks')
           refused
         end
+        mock(terminal).puts('the set').ordered
+        mock(terminal).puts('the forks').ordered
       end
 
-      it 'prints the set before it forks' do
-        expect { sut.call }.to output("the set\nthe forks\n").to_stdout
-      end
+      it('prints the set before it forks') { sut.call }
     end
 
     context 'when NewForks gives back a refused dude' do

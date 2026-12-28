@@ -14,22 +14,18 @@ module Dude
       class RecapCommand < Command
         default_task :line
 
-        def initialize(
-          args = [], options = {}, config = {},
-          home: Dir.home, stdin: Terminal.input
-        )
+        def initialize(args = [], options = {}, config = {}, home: Dir.home)
           super(args, options, config)
           @home = home
-          @stdin = stdin
         end
 
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
-          if words.any? || @stdin.tty?
+          if words.any? || Terminal.input.tty?
             return Terminal.abort(Grammar::SentenceHelp.line('recap'))
           end
 
-          RecapCommand.recap(@stdin.read, @home)
+          RecapCommand.recap(Terminal.input.read, @home)
         rescue StandardError then nil
         end
 
@@ -66,9 +62,9 @@ module Dude
         private
 
         def gate_refusal
-          return if @stdin.tty?
+          return if Terminal.input.tty?
 
-          data = RecapCommand.hook_data(@stdin.read)
+          data = RecapCommand.hook_data(Terminal.input.read)
           data && refusal_for(data)
         rescue StandardError
           nil

@@ -13,7 +13,6 @@ describe Dude::Helpers::Notes::SectionCommand do
   let(:callee) { Object.new }
   let(:reader) { Object.new }
   let(:jobs) { [] }
-  let(:lines) { "wren\n- water\nwren ⑂ sprig\n- call\noak\n- rake\n" }
   let(:roster) do
     {
       'wren' => { 'type' => 'solo' },
@@ -47,17 +46,24 @@ describe Dude::Helpers::Notes::SectionCommand do
   end
 
   describe '#call' do
-    it 'prints the name and the section lines of each dude' do
-      expect { sut.call }.to output(lines).to_stdout
+    context 'with a solo, its fork and a core' do
+      before do
+        mock(terminal).puts("wren\n- water\n")
+        mock(terminal).puts("wren ⑂ sprig\n- call\n")
+        mock(terminal).puts("oak\n- rake\n")
+      end
+
+      it('prints the name and the section lines of each dude') { sut.call }
     end
 
     context 'when a fork is named alone' do
       let(:words) { %w[@ wren ⑂ sprig todo] }
       let(:names) { ['wren ⑂ sprig'] }
-      let(:lines) { "wren ⑂ sprig\n- call\n" }
+
+      before { mock(terminal).puts("wren ⑂ sprig\n- call\n") }
 
       it 'prints the name and the section lines of the fork itself' do
-        expect { sut.call }.to output(lines).to_stdout
+        sut.call
       end
     end
 
@@ -66,11 +72,12 @@ describe Dude::Helpers::Notes::SectionCommand do
       let(:names) { ['wren'] }
       let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
       let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
-      let(:lines) { "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n- water\n" }
 
-      it 'paints the name line in the color of that dude' do
-        expect { sut.call }.to output(lines).to_stdout
+      before do
+        mock(terminal).puts("\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n- water\n")
       end
+
+      it('paints the name line in the color of that dude') { sut.call }
     end
 
     context 'when a named fork has a color' do
@@ -84,11 +91,14 @@ describe Dude::Helpers::Notes::SectionCommand do
         }
       end
       let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
-      let(:lines) { "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n" }
 
-      it 'paints the name line of the fork in its color' do
-        expect { sut.call }.to output(lines).to_stdout
+      before do
+        mock(terminal).puts(
+          "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n"
+        )
       end
+
+      it('paints the name line of the fork in its color') { sut.call }
     end
 
     context 'when the named dude has its color set to default' do
@@ -96,54 +106,49 @@ describe Dude::Helpers::Notes::SectionCommand do
       let(:names) { ['wren'] }
       let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
       let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
-      let(:lines) { "wren\n- water\n" }
 
-      it 'prints the name line plain, with no escape codes' do
-        expect { sut.call }.to output(lines).to_stdout
-      end
+      before { mock(terminal).puts("wren\n- water\n") }
+
+      it('prints the name line plain, with no escape codes') { sut.call }
     end
 
     context 'when the verb is rules' do
       let(:words) { %w[ls rules] }
       let(:names) { ['wren'] }
       let(:sections) { { ['wren.md', 'rules'] => ["- rule\n"] } }
-      let(:lines) { "wren\n- rule\n" }
 
-      it 'prints the lines of the rules section' do
-        expect { sut.call }.to output(lines).to_stdout
-      end
+      before { mock(terminal).puts("wren\n- rule\n") }
+
+      it('prints the lines of the rules section') { sut.call }
     end
 
     context 'when no dude has a section line' do
       let(:names) { ['wren'] }
       let(:sections) { { ['wren.md', 'todo'] => [] } }
-      let(:lines) { "no todos\n" }
 
-      it 'says no todos in one line' do
-        expect { sut.call }.to output(lines).to_stdout
-      end
+      before { mock(terminal).puts('no todos') }
+
+      it('says no todos in one line') { sut.call }
     end
 
     context 'when a named dude has no section line' do
       let(:words) { %w[@ wren todo] }
       let(:names) { ['wren'] }
       let(:sections) { { ['wren.md', 'todo'] => [] } }
-      let(:lines) { "wren\nno todos\n" }
 
-      it 'prints the name above no todos' do
-        expect { sut.call }.to output(lines).to_stdout
-      end
+      before { mock(terminal).puts("wren\nno todos") }
+
+      it('prints the name above no todos') { sut.call }
     end
 
     context 'when the rules section is empty' do
       let(:words) { %w[ls rules] }
       let(:names) { ['wren'] }
       let(:sections) { { ['wren.md', 'rules'] => [] } }
-      let(:lines) { "no rules\n" }
 
-      it 'says no rules in one line' do
-        expect { sut.call }.to output(lines).to_stdout
-      end
+      before { mock(terminal).puts('no rules') }
+
+      it('says no rules in one line') { sut.call }
     end
 
     context 'when no dude is named' do
@@ -161,9 +166,7 @@ describe Dude::Helpers::Notes::SectionCommand do
         mock(callee).call
       end
 
-      it 'hands the section of the caller to CallerSection' do
-        sut.call
-      end
+      it('hands the section of the caller to CallerSection') { sut.call }
     end
   end
 end

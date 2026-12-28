@@ -33,18 +33,21 @@ describe Dude::Helpers::Notes::CallerSection do
   end
 
   describe '#call' do
-    it 'prints the caller and its section lines' do
-      expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+    context 'with no color' do
+      before { mock(terminal).puts("wren ⑂ sprig\n- call\n") }
+
+      it('prints the caller and its section lines') { sut.call }
     end
 
     context 'when the caller has a color' do
       let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
-      before { stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' } }
-
-      it 'paints the name line in the caller color' do
-        expect { sut.call }.to output(painted).to_stdout
+      before do
+        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+        mock(terminal).puts(painted)
       end
+
+      it('paints the name line in the caller color') { sut.call }
     end
 
     context 'when there is no session' do

@@ -44,9 +44,11 @@ describe Dude::Helpers::NewCommand do
   end
 
   shared_examples 'a refused fork' do
+    before { dont_allow(terminal).puts }
+
     it('fails with the fork line') { expect(refusal.message).to eq line }
     it('exits with status 1') { expect(refusal.status).to eq 1 }
-    it('prints nothing') { expect { refusal }.not_to output.to_stdout }
+    it('prints nothing') { refusal }
   end
 
   context 'a removed fork by full name' do

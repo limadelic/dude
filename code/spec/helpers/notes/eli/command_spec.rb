@@ -32,7 +32,7 @@ describe Dude::Helpers::Notes::Eli::Command do
     context 'when a dude fails' do
       before do
         stub(check).failed? { true }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
@@ -43,7 +43,7 @@ describe Dude::Helpers::Notes::Eli::Command do
 
       before do
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('does not exit') { expect(sut.call).to be_nil }
@@ -55,7 +55,7 @@ describe Dude::Helpers::Notes::Eli::Command do
 
       before do
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('checks the colored dudes') { expect(sut.call).to be_nil }
@@ -77,7 +77,7 @@ describe Dude::Helpers::Notes::Eli::Command do
       let(:words) { %w[ls eli global] }
 
       before do
-        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
         dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
 
@@ -92,7 +92,7 @@ describe Dude::Helpers::Notes::Eli::Command do
         dont_allow(Dude::Helpers::Selection).new(words, registry)
         stub(Dude::Helpers::Selection).new(%w[ls eli], registry) { selection }
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('checks the set like eli does') { expect(sut.call).to be_nil }
@@ -108,7 +108,7 @@ describe Dude::Helpers::Notes::Eli::Command do
           selection
         end
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('checks the dom like eli does') { expect(sut.call).to be_nil }
@@ -136,7 +136,7 @@ describe Dude::Helpers::Notes::Eli::Command do
           selection
         end
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('checks the named dude') { expect(sut.call).to be_nil }
@@ -149,7 +149,7 @@ describe Dude::Helpers::Notes::Eli::Command do
       before do
         stub(Dude::Helpers::Selection).new(%w[@ lark], registry) { selection }
         stub(check).failed? { false }
-        mock($stdout).puts(lines)
+        mock(terminal).puts(lines)
       end
 
       it('checks the named dude') { expect(sut.call).to be_nil }
@@ -159,7 +159,7 @@ describe Dude::Helpers::Notes::Eli::Command do
       let(:words) { %w[ls eli local lark] }
 
       before do
-        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
         dont_allow(Dude::Helpers::Notes::Eli::Local).new
       end
 
@@ -170,7 +170,7 @@ describe Dude::Helpers::Notes::Eli::Command do
       let(:words) { %w[@ lark eli global] }
 
       before do
-        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
         dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
 

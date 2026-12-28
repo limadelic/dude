@@ -43,17 +43,25 @@ describe Dude::Helpers::Notes::LineCommand do
   end
 
   describe '#call' do
-    it 'prints the line of each solo of a set, a fork shows its origin once' do
-      expect { sut.call }.to output(lines).to_stdout
+    context 'with a solo and a fork in the set' do
+      before do
+        mock(terminal).puts('wren  tends the yard')
+        mock(terminal).puts('lark  sings alone')
+      end
+
+      it 'prints the line of each solo of a set, ' \
+         'a fork shows its origin once' do
+        sut.call
+      end
     end
 
     context 'when a solo and its fork are both named' do
       let(:words) { %w[@ wren ⑂ sprig gig] }
       let(:names) { ['wren', 'wren ⑂ sprig'] }
 
-      it 'prints the origin once' do
-        expect { sut.call }.to output("wren  tends the yard\n").to_stdout
-      end
+      before { mock(terminal).puts('wren  tends the yard') }
+
+      it('prints the origin once') { sut.call }
     end
 
     context 'when a fork is named alone' do
@@ -61,34 +69,34 @@ describe Dude::Helpers::Notes::LineCommand do
       let(:names) { ['wren ⑂ sprig'] }
       let(:texts) { { 'parent.md' => 'tends the yard' } }
 
-      it 'prints the line of its origin' do
-        expect { sut.call }.to output("wren  tends the yard\n").to_stdout
-      end
+      before { mock(terminal).puts('wren  tends the yard') }
+
+      it('prints the line of its origin') { sut.call }
     end
 
     context 'when only a fork is in the set, unnamed' do
       let(:names) { ['wren ⑂ sprig'] }
 
-      it 'prints nothing for a fork alone, unnamed' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing for a fork alone, unnamed') { sut.call }
     end
 
     context 'when only a core is in the set' do
       let(:names) { ['oak'] }
 
-      it 'prints nothing for a core alone' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing for a core alone') { sut.call }
     end
 
     context 'when the owner has no text' do
       let(:names) { ['lark'] }
       let(:texts) { { 'lark.md' => nil } }
 
-      it 'prints nothing for an owner with no text' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing for an owner with no text') { sut.call }
     end
   end
 end

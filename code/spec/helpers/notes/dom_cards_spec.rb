@@ -20,11 +20,10 @@ describe Dude::Helpers::Notes::DomCards do
       mock(store).verify!('walter')
       mock(Dude::Dom::OpenCards).new('/w', 'walter') { cards }
       mock(cards).call { '- #171: todos, code' }
+      mock(terminal).puts('- #171: todos, code')
     end
 
-    it('prints the cards of its folder') do
-      expect { sut.call }.to output("- #171: todos, code\n").to_stdout
-    end
+    it('prints the cards of its folder') { sut.call }
   end
 
   context 'with an unknown dom' do

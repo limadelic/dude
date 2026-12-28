@@ -81,11 +81,10 @@ describe Dude::Helpers::Selection do
 
         before do
           mock(dude_list).call(nil, **args) { 'otter ⑂ feat' }
+          mock(terminal).puts('otter ⑂ feat')
         end
 
-        it 'prints the rows the words keep' do
-          expect { sut.call }.to output("otter ⑂ feat\n").to_stdout
-        end
+        it('prints the rows the words keep') { sut.call }
       end
     end
   end
@@ -97,11 +96,10 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
+        mock(terminal).puts("🎳 rec\n  rec ⑂ new")
       end
 
-      it 'prints the dom and type rows when the type comes first' do
-        expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
-      end
+      it('prints the dom and type rows when the type comes first') { sut.call }
     end
 
     context 'when the dom comes before the type' do
@@ -109,11 +107,10 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
+        mock(terminal).puts("🎳 rec\n  rec ⑂ new")
       end
 
-      it 'prints the dom and type rows when the dom comes first' do
-        expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
-      end
+      it('prints the dom and type rows when the dom comes first') { sut.call }
     end
 
     context 'when a known idol has no forks' do
@@ -124,11 +121,10 @@ describe Dude::Helpers::Selection do
       before do
         stub(Dude::Dudes::Lists::Exact).new { exact }
         stub(exact).verify!('idol', 'oak')
+        mock(terminal).puts('0 dudes')
       end
 
-      it 'prints 0 dudes' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
-      end
+      it('prints 0 dudes') { sut.call }
     end
 
     context 'when an idol name in the chain is unknown' do
@@ -153,11 +149,10 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call(nil, forks: true, groups: ['rec.one']) do
           'rec ⑂ one'
         end
+        mock(terminal).puts('rec ⑂ one')
       end
 
-      it 'prints the gone fork struck' do
-        expect { sut.call }.to output("rec ⑂ one\n").to_stdout
-      end
+      it('prints the gone fork struck') { sut.call }
     end
 
     context 'when the fork is live but not in the roster' do
@@ -186,11 +181,10 @@ describe Dude::Helpers::Selection do
       before do
         minus = [{ type: nil, forks: true, sets: [], groups: ['rec.one'] }]
         mock(dude_list).call(nil, forks: true, minus: minus) { 'oak ⑂ thorn' }
+        mock(terminal).puts('oak ⑂ thorn')
       end
 
-      it 'prints the forks the minus does not take out' do
-        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
-      end
+      it('prints the forks the minus does not take out') { sut.call }
     end
 
     context 'when a gone fork is named by dude' do
@@ -203,28 +197,27 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call(nil, forks: false, dudes: ['rec.one']) do
           'rec ⑂ one'
         end
+        mock(terminal).puts('rec ⑂ one')
       end
 
-      it 'renders the set struck when a dude is named' do
-        expect { sut.call }.to output("rec ⑂ one\n").to_stdout
-      end
+      it('renders the set struck when a dude is named') { sut.call }
     end
 
     context 'when a glob matches no row' do
       let(:words) { %w[ls *zzz] }
 
-      it 'prints 0 dudes' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
-      end
+      before { mock(terminal).puts('0 dudes') }
+
+      it('prints 0 dudes') { sut.call }
     end
 
     context 'when a dude is named exactly' do
       let(:words) { %w[@ nag] }
       let(:listing) { 'silo ⑂ nag' }
 
-      it 'prints the rows without a count' do
-        expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
-      end
+      before { mock(terminal).puts('silo ⑂ nag') }
+
+      it('prints the rows without a count') { sut.call }
     end
 
     context 'when a glob is given after the plural' do
@@ -234,11 +227,10 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call(nil, forks: false, globs: ['kent*']) do
           'dude.kent'
         end
+        mock(terminal).puts('dude.kent')
       end
 
-      it 'prints only the rows the glob matches' do
-        expect { sut.call }.to output("dude.kent\n").to_stdout
-      end
+      it('prints only the rows the glob matches') { sut.call }
     end
 
     context 'when a type, a dom and a glob are given' do
@@ -250,11 +242,10 @@ describe Dude::Helpers::Selection do
         ) do
           'rec ⑂ kent'
         end
+        mock(terminal).puts('rec ⑂ kent')
       end
 
-      it 'prints the fork rows of the dom that match' do
-        expect { sut.call }.to output("rec ⑂ kent\n").to_stdout
-      end
+      it('prints the fork rows of the dom that match') { sut.call }
     end
 
     context 'when a type and a dude are given' do
@@ -262,11 +253,10 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(dude_list).call(nil, forks: true, dudes: ['nag']) { 'silo ⑂ nag' }
+        mock(terminal).puts('silo ⑂ nag')
       end
 
-      it 'prints the fork rows with the dude' do
-        expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
-      end
+      it('prints the fork rows with the dude') { sut.call }
     end
 
     context 'when the forks command is given' do
@@ -277,11 +267,10 @@ describe Dude::Helpers::Selection do
           dude_list
         end
         mock(dude_list).call(nil, forks: true) { 'oak ⑂ thorn' }
+        mock(terminal).puts('oak ⑂ thorn')
       end
 
-      it 'prints the gone forks struck' do
-        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
-      end
+      it('prints the gone forks struck') { sut.call }
     end
 
     context 'when the dom forks command is given' do
@@ -294,11 +283,10 @@ describe Dude::Helpers::Selection do
           dude_list
         end
         mock(dude_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
+        mock(terminal).puts('oak ⑂ thorn')
       end
 
-      it 'prints the gone forks of the dom struck' do
-        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
-      end
+      it('prints the gone forks of the dom struck') { sut.call }
     end
 
     context 'when the forks of a solo are given' do
@@ -316,27 +304,28 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call('solo', forks: true, named: 'sun.one') do
           'oak ⑂ thorn'
         end
+        mock(terminal).puts('oak ⑂ thorn')
       end
 
-      it 'prints the gone forks of the solo struck' do
-        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
-      end
+      it('prints the gone forks of the solo struck') { sut.call }
     end
 
     context 'when the dom and type match no row' do
       let(:listing) { '' }
 
-      it 'prints nothing when the dom and type match no row' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing when the dom and type match no row') { sut.call }
     end
 
     context 'when the forks are listed and no row is left' do
       let(:words) { %w[forks] }
       let(:listing) { '' }
 
+      before { mock(terminal).puts('') }
+
       it 'prints an empty line when no row matches and no dom is given' do
-        expect { sut.call }.to output("\n").to_stdout
+        sut.call
       end
     end
 
@@ -344,32 +333,32 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec @ nag] }
       let(:listing) { '' }
 
-      it 'prints nothing when the dom and a dude match no row' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing when the dom and a dude match no row') { sut.call }
     end
 
     context 'when two different doms are given' do
       let(:words) { %w[dom rec dom sun] }
 
-      it 'prints nothing when two different doms are given' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      before { dont_allow(terminal).puts }
+
+      it('prints nothing when two different doms are given') { sut.call }
 
       context 'when the list has rows anyway' do
         let(:listing) { 'rec.one' }
 
-        it 'still prints nothing for two different doms' do
-          expect { sut.call }.to output('').to_stdout
-        end
+        it('still prints nothing for two different doms') { sut.call }
       end
     end
 
     context 'when two different doms and a dude are given' do
       let(:words) { %w[dom rec dom sun @ nag] }
 
+      before { dont_allow(terminal).puts }
+
       it 'prints nothing when two different doms and a dude are given' do
-        expect { sut.call }.to output('').to_stdout
+        sut.call
       end
     end
 
@@ -410,11 +399,12 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks] }
       let(:listing) { 'oak ⑂ thorn' }
 
-      before { dont_allow(Dude::Dudes::Lists::Known).new }
-
-      it 'does not read the known names' do
-        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
+      before do
+        dont_allow(Dude::Dudes::Lists::Known).new
+        mock(terminal).puts('oak ⑂ thorn')
       end
+
+      it('does not read the known names') { sut.call }
     end
 
     context 'when a removed dude that no row shows is named' do
@@ -423,11 +413,10 @@ describe Dude::Helpers::Selection do
       before do
         stub(registry).known { ['otter'] }
         stub(registry).removed { ['otter'] }
+        mock(terminal).puts('0 dudes')
       end
 
-      it 'takes the hidden removed dude as a known name' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
-      end
+      it('takes the hidden removed dude as a known name') { sut.call }
     end
 
     context 'when a removed dude with no live row is in the list' do
@@ -449,11 +438,10 @@ describe Dude::Helpers::Selection do
       before do
         stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
         dont_allow(Dude::Dudes::Lists::Exact).refuse
+        dont_allow(terminal).puts
       end
 
-      it 'takes the solo as a known name' do
-        expect { sut.call }.to output('').to_stdout
-      end
+      it('takes the solo as a known name') { sut.call }
     end
 
     context 'when the registry knows a dude that is not in its roster' do
@@ -462,11 +450,10 @@ describe Dude::Helpers::Selection do
       before do
         stub(registry).known { ['otter'] }
         dont_allow(Dude::Dudes::Lists::Exact).refuse
+        mock(terminal).puts('0 dudes')
       end
 
-      it 'takes the dude as a known name' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
-      end
+      it('takes the dude as a known name') { sut.call }
     end
 
     context 'when the registry has no dude but the parked store does' do
@@ -477,8 +464,10 @@ describe Dude::Helpers::Selection do
         dont_allow(Dude::Dudes::Lists::Exact).refuse
       end
 
-      it 'takes the dude as a known name' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
+      context 'when the list is shown' do
+        before { mock(terminal).puts('0 dudes') }
+
+        it('takes the dude as a known name') { sut.call }
       end
 
       context 'when the list has no row for the parked dude' do
@@ -627,11 +616,10 @@ describe Dude::Helpers::Selection do
           .call(nil, forks: false, dom: 'rec', sets: [['rec.one']]) do
           'rec ⑂ one'
         end
+        mock(terminal).puts('rec ⑂ one')
       end
 
-      it 'prints the waiting rows of the dom' do
-        expect { sut.call }.to output("rec ⑂ one\n").to_stdout
-      end
+      it('prints the waiting rows of the dom') { sut.call }
     end
 
     context 'when dudes and loops are given' do
@@ -639,11 +627,10 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(dude_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
+        mock(terminal).puts('gamma')
       end
 
-      it 'prints the loop rows' do
-        expect { sut.call }.to output("gamma\n").to_stdout
-      end
+      it('prints the loop rows') { sut.call }
     end
 
     context 'when a don follows nags' do
@@ -657,11 +644,10 @@ describe Dude::Helpers::Selection do
           .call(nil, forks: false, sets: [['rec.one'], ['rec.one']]) do
           'rec.one'
         end
+        mock(terminal).puts('rec.one')
       end
 
-      it 'prints the rows of the don that has a nag' do
-        expect { sut.call }.to output("rec.one\n").to_stdout
-      end
+      it('prints the rows of the don that has a nag') { sut.call }
     end
 
     context 'when a don is given with no filter' do
@@ -674,11 +660,10 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) do
           'rec.one'
         end
+        mock(terminal).puts('rec.one')
       end
 
-      it 'prints the rows of the don' do
-        expect { sut.call }.to output("rec.one\n").to_stdout
-      end
+      it('prints the rows of the don') { sut.call }
     end
 
     context 'when the don dom is unknown' do
@@ -725,19 +710,18 @@ describe Dude::Helpers::Selection do
         mock(dude_list).call(nil, forks: false, minus: minus) do
           'elm.wren'
         end
+        mock(terminal).puts('elm.wren')
       end
 
-      it 'prints the rows the type does not keep' do
-        expect { sut.call }.to output("elm.wren\n").to_stdout
-      end
+      it('prints the rows the type does not keep') { sut.call }
     end
 
     context 'when the minus filters take out every row' do
       let(:words) { %w[solos -solos] }
 
-      it 'prints 0 dudes' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
-      end
+      before { mock(terminal).puts('0 dudes') }
+
+      it('prints 0 dudes') { sut.call }
     end
 
     context 'when a minus dom is unknown' do
@@ -762,11 +746,10 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(dude_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
+        mock(terminal).puts('gamma')
       end
 
-      it 'prints the loops rows' do
-        expect { sut.call }.to output("gamma\n").to_stdout
-      end
+      it('prints the loops rows') { sut.call }
     end
 
     context 'when the nags filter is given' do
@@ -775,11 +758,10 @@ describe Dude::Helpers::Selection do
       before do
         mock(dude_list)
           .call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
+        mock(terminal).puts('rec.one')
       end
 
-      it 'prints the nags rows' do
-        expect { sut.call }.to output("rec.one\n").to_stdout
-      end
+      it('prints the nags rows') { sut.call }
     end
 
     context 'when the color filter is given' do
@@ -790,11 +772,10 @@ describe Dude::Helpers::Selection do
         stub(Dude::Dudes::Lists::Colored).new { colored }
         stub(colored).names { ['tan'] }
         mock(dude_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
+        mock(terminal).puts('tan')
       end
 
-      it 'prints the colored rows' do
-        expect { sut.call }.to output("tan\n").to_stdout
-      end
+      it('prints the colored rows') { sut.call }
     end
   end
 
