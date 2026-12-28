@@ -6,7 +6,11 @@ require_relative '../roster'
 
 module Dude
   module Dudes
+    def self.unfork(...) = Moves.unfork(...)
+
     module Moves
+      def self.unfork(...) = Unfork.new(...)
+
       class Unfork
         def initialize(name, new_name, dom, registry)
           @new = new_name

@@ -3,7 +3,11 @@ require_relative '../moves/renamed_flags'
 
 module Dude
   module Dudes
+    def self.parked(...) = Sleep.parked(...)
+
     module Sleep
+      def self.parked(...) = Parked.new(...)
+
       class Parked
         DEFAULT_PATH = '~/.claude/dude/off.json'
         PATH_KEYS = %w[cwd label originCwd].freeze

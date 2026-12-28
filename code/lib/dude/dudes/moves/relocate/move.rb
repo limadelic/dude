@@ -6,8 +6,14 @@ require_relative '../session_rename'
 
 module Dude
   module Dudes
+    def self.move(...) = Moves.move(...)
+
     module Moves
+      def self.move(...) = Relocate.move(...)
+
       module Relocate
+        def self.move(...) = Move.new(...)
+
         class Move
           def initialize(
             name, dom, registry, merge: Merge,

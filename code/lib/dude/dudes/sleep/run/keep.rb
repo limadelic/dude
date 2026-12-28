@@ -5,6 +5,8 @@ module Dude
   module Dudes
     module Sleep
       module Run
+        def self.keep(...) = Keep.new(...)
+
         class Keep
           def initialize(path, state = Job::StateFile.new(path))
             @dir = File.dirname(path)

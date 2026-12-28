@@ -3,6 +3,8 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Resume
+      def self.disk(...) = Disk.new(...)
+
       class Disk
         def file?(path) = Files.file?(path)
 

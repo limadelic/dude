@@ -4,7 +4,13 @@ require_relative '../../loops/agents'
 
 module Dude
   module Dudes
+    def self.known(...) = Lists.known(...)
+    def self.known_class(...) = Lists.known_class(...)
+
     module Lists
+      def self.known(...) = Known.new(...)
+      def self.known_class = Known
+
       class Known
         def self.pool(registry)
           new(registry).pool

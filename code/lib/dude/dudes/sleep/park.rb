@@ -11,7 +11,11 @@ require_relative 'stop'
 
 module Dude
   module Dudes
+    def self.park(...) = Sleep.park(...)
+
     module Sleep
+      def self.park(...) = Park.new(...)
+
       class Park < Stop
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false

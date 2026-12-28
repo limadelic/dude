@@ -12,7 +12,13 @@ require_relative 'session_colors'
 
 module Dude
   module Dudes
+    def self.list(...) = Lists.list(...)
+    def self.list_class(...) = Lists.list_class(...)
+
     module Lists
+      def self.list(...) = List.new(...)
+      def self.list_class = List
+
       class List
         EVERY = Keep.new([])
 

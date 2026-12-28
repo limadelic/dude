@@ -2,7 +2,11 @@ require_relative '../../files'
 
 module Dude
   module Dudes
+    def self.lock(...) = Roster.lock(...)
+
     class Roster
+      def self.lock(...) = Lock.new(...)
+
       class Lock
         def initialize(path)
           @dir = File.dirname(path)

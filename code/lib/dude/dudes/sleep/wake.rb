@@ -10,7 +10,11 @@ require_relative 'unpark'
 
 module Dude
   module Dudes
+    def self.wake(...) = Sleep.wake(...)
+
     module Sleep
+      def self.wake(...) = Wake.new(...)
+
       class Wake
         def initialize(name, session, folder, parked = Parked.new,
           registry = nil)

@@ -5,6 +5,8 @@ require_relative 'transcript_mode'
 module Dude
   module Dudes
     module Resume
+      def self.skip_flag(...) = SkipFlag.new(...)
+
       class SkipFlag
         MODE = '--permission-mode'
         BYPASS = 'bypassPermissions'

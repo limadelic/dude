@@ -8,6 +8,8 @@ module Dude
   module Dudes
     module Moves
       module Relocate
+        def self.rename(...) = Rename.new(...)
+
         class Rename
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/

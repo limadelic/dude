@@ -5,7 +5,12 @@ require_relative '../../files'
 
 module Dude
   module Dudes
+    def self.names_class(...) = Moves.names_class(...)
+
     module Moves
+      def self.mv_names(...) = MvNames.new(...)
+      def self.names_class = MvNames
+
       class MvNames
         WHO = /\AYou are (?<name>.+?)(?<rest>\.|, a solo of [^\n]*\.)\n/
         LOCAL = /\A# (?<name>.+)\n/

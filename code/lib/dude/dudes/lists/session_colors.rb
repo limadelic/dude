@@ -4,7 +4,11 @@ require_relative '../../job/find'
 
 module Dude
   module Dudes
+    def self.job_colors(...) = Lists.job_colors(...)
+
     module Lists
+      def self.job_colors(...) = SessionColors.new(...)
+
       class SessionColors
         BACKGROUNDS = {
           'red' => '48;2;240;71;71', 'green' => '48;2;22;163;74',

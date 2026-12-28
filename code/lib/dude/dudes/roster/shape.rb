@@ -1,6 +1,10 @@
 module Dude
   module Dudes
+    def self.shape(...) = Roster.shape(...)
+
     class Roster
+      def self.shape(...) = Shape.new(...)
+
       class Shape
         def initialize(data)
           @data = data
