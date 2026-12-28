@@ -37,6 +37,17 @@ describe Dude::Commit::GitRevert, '#execute' do
     it('restores latest.rb, since it is no test') { sut.execute }
   end
 
+  context 'with a spec helper named walter_spec_helper.rb' do
+    let(:file) { 'walter_spec_helper.rb' }
+    let(:sut) { described_class.new([file], shell: shell) }
+
+    before do
+      mock(shell).system('git', 'checkout', '--', file) { true }
+    end
+
+    it('restores walter_spec_helper.rb, since it is no test') { sut.execute }
+  end
+
   context 'with a test file among source files' do
     let(:sut) do
       described_class.new(%w[lib/foo.rb spec/foo_spec.rb], shell: shell)
