@@ -63,9 +63,7 @@ describe Dude::Env do
   end
 
   describe 'version' do
-    let(:spec) { Object.new }
-
-    before { stub(spec).version { '1.2.3' } }
+    let(:spec) { Gem::Specification.new('duder', '1.2.3') }
 
     context 'when the gem is loaded' do
       before { stub(Gem).loaded_specs { { 'duder' => spec } } }

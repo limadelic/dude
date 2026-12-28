@@ -135,9 +135,9 @@ describe Dude::Dudes::Moves::Rename do
       before do
         mock(steps).play(moves) { terminal.puts('moved') }
         stub(settings).rename_dudes(names)
-        mock(terminal).puts('moved')
-        mock(terminal).puts('otter is wren now')
-        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
+        mock(terminal).puts('moved').ordered
+        mock(terminal).puts('otter is wren now').ordered
+        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
       end
 
       it('plays the moves, then prints the lines') { act.call }
@@ -148,9 +148,9 @@ describe Dude::Dudes::Moves::Rename do
 
       before do
         mock(steps).play(moves) { terminal.puts('moved') }
-        mock(terminal).puts('moved')
-        mock(terminal).puts('otter is wren now')
-        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
+        mock(terminal).puts('moved').ordered
+        mock(terminal).puts('otter is wren now').ordered
+        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
       end
 
       it('plays the moves and prints the lines') { act.call }
@@ -161,9 +161,9 @@ describe Dude::Dudes::Moves::Rename do
     before do
       stub(steps).play(moves) { terminal.puts('moved') }
       mock(settings).rename_dudes(names)
-      mock(terminal).puts('moved')
-      mock(terminal).puts('otter is wren now')
-      mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
+      mock(terminal).puts('moved').ordered
+      mock(terminal).puts('otter is wren now').ordered
+      mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
     end
 
     it('plays the moves, then prints the lines') { sut.write }
