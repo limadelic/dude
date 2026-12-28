@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/notes/eli/local'
+require_relative '../../../../lib/dude/helpers/notes/eli/local_lines'
 
-describe Dude::Helpers::Notes::Eli::Local do
+describe Dude::Helpers::Notes::Eli::LocalLines do
   let(:sut) { described_class.new(registry) }
   let(:run) { expect { sut.call } }
   let(:registry) { Object.new }

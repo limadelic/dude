@@ -117,7 +117,7 @@ describe Dude::Helpers::Notes::Eli::Command do
       let(:local) { Object.new }
 
       before do
-        stub(Dude::Helpers::Notes::Eli::Local).new(registry) { local }
+        stub(Dude::Helpers::Notes::Eli::LocalLines).new(registry) { local }
         mock(local).call { 2 }
         dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
@@ -158,7 +158,7 @@ describe Dude::Helpers::Notes::Eli::Command do
 
       before do
         mock(terminal).warn(Dude::Helpers::Usage::TEXT)
-        dont_allow(Dude::Helpers::Notes::Eli::Local).new
+        dont_allow(Dude::Helpers::Notes::Eli::LocalLines).new
       end
 
       it('exits 1') { run.to raise_error(having_attributes(status: 1)) }

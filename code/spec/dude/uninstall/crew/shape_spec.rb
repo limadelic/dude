@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require 'dude/uninstall/dudes'
+require 'dude/uninstall/crew'
 
-describe Dude::Uninstall::Dudes::Shape do
+describe Dude::Uninstall::Crew::Shape do
   let(:sut) { described_class.new(texts) }
   let(:texts) { Object.new }
   let(:text) { Object.new }

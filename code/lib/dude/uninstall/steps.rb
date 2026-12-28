@@ -2,7 +2,7 @@ require_relative 'steps/parked'
 require_relative 'settings_cleanup'
 require_relative 'steps/bars'
 require_relative 'state_files'
-require_relative 'dudes'
+require_relative 'crew'
 require_relative 'steps/rest'
 
 module Dude
@@ -26,7 +26,7 @@ module Dude
       private
 
       def dudes(folder, notes)
-        gone = Dudes.at(@home, folder, @dom, notes).run
+        gone = Crew.at(@home, folder, @dom, notes).run
         notes.concat(Parked.new(@home, folder, gone).run)
       end
 

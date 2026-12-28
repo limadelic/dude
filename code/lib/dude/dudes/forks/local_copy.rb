@@ -4,7 +4,7 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Forks
-      class Local
+      class LocalCopy
         def initialize(name)
           @name = name
         end

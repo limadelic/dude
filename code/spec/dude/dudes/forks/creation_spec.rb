@@ -99,7 +99,7 @@ describe Dude::Dudes::Forks::Creation do
     before do
       stub(dude).name { 'otter' }
       stub(Dude::Dudes::Forks::Row).new(name, dude, 'kit') { row }
-      stub(Dude::Dudes::Forks::Local).new(name) { local }
+      stub(Dude::Dudes::Forks::LocalCopy).new(name) { local }
       stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { session }
       stub(Dude::Dudes::Forks::Look).new(dude) { look }
       stub(undo).call do |&work|

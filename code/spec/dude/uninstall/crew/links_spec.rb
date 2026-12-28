@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require 'dude/uninstall/dudes'
+require 'dude/uninstall/crew'
 
-describe Dude::Uninstall::Dudes::Links do
+describe Dude::Uninstall::Crew::Links do
   let(:sut) { described_class.new(dom, roster) }
   let(:dom) { Object.new }
   let(:roster) { Object.new }

@@ -11,7 +11,7 @@ module Dude
   module Helpers
     module Notes
       module Eli
-        class Local
+        class LocalLines
           def initialize(registry)
             @registry = registry
           end

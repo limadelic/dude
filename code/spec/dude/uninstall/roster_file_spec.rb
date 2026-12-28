@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/roster_file'
-require 'dude/uninstall/dudes'
+require 'dude/uninstall/crew'
 
 describe Dude::Uninstall::RosterFile do
   def self.reads = before { stub(files).read(path) { text } }

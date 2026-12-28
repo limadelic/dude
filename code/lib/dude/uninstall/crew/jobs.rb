@@ -3,7 +3,7 @@ require_relative '../real_path'
 
 module Dude
   class Uninstall
-    class Dudes
+    class Crew
       class Jobs
         def initialize(live = Live, paths = RealPath)
           @live = live

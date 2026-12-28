@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require 'dude/uninstall/dudes'
+require 'dude/uninstall/crew'
 
-describe Dude::Uninstall::Dudes::Sweep do
+describe Dude::Uninstall::Crew::Sweep do
   let(:sut) { described_class.new('/h', '/f', '/d', notes, roster) }
   let(:notes) { ['first'] }
   let(:roster) { Object.new }
@@ -17,7 +17,7 @@ describe Dude::Uninstall::Dudes::Sweep do
     stub(roster).doms { doms }
     stub(Dude::Uninstall::DomLinks)
       .new('/d', '/f', doms, rows, gone.keys) { dom }
-    stub(Dude::Uninstall::Dudes::Links).new(dom, roster) { links }
+    stub(Dude::Uninstall::Crew::Links).new(dom, roster) { links }
     stub(links).run(gone.keys) { ['link'] }
     stub(Dude::Uninstall::JobOrders).new('/h', '/f', ['s1']) { orders }
     stub(orders).run { ['order'] }

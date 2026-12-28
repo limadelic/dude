@@ -5,7 +5,7 @@ require_relative '../own_text'
 
 module Dude
   class Uninstall
-    class Dudes
+    class Crew
       class Shape
         def initialize(texts = OwnText)
           @texts = texts

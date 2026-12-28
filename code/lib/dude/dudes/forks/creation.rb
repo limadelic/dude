@@ -1,5 +1,5 @@
 require_relative '../claude'
-require_relative 'local'
+require_relative 'local_copy'
 require_relative 'look'
 require_relative 'row'
 require_relative '../../terminal'
@@ -14,7 +14,7 @@ module Dude
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"
           row = Row.new(name, dude, suffix)
-          local = Local.new(name)
+          local = LocalCopy.new(name)
           session = Session.new(name, dude, registry)
           new(name, row, local, session, Look.new(dude))
         end

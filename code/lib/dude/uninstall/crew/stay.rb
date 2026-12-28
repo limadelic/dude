@@ -5,7 +5,7 @@ require_relative 'shape'
 
 module Dude
   class Uninstall
-    class Dudes
+    class Crew
       class Stay
         def initialize(
           shape = Shape.new, jobs = Jobs.new, git = GitCheck.new

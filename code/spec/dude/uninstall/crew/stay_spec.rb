@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require 'dude/uninstall/dudes'
+require 'dude/uninstall/crew'
 
-describe Dude::Uninstall::Dudes::Stay do
+describe Dude::Uninstall::Crew::Stay do
   let(:sut) { described_class.new(shape, jobs, git) }
   let(:shape) { Object.new }
   let(:jobs) { Object.new }
@@ -45,8 +45,8 @@ describe Dude::Uninstall::Dudes::Stay do
     let(:tracked) { true }
 
     before do
-      stub(Dude::Uninstall::Dudes::Shape).new { shape }
-      stub(Dude::Uninstall::Dudes::Jobs).new { jobs }
+      stub(Dude::Uninstall::Crew::Shape).new { shape }
+      stub(Dude::Uninstall::Crew::Jobs).new { jobs }
       stub(Dude::Uninstall::GitCheck).new { git }
     end
 

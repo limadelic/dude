@@ -23,7 +23,7 @@ describe Dude::Uninstall::Steps do
     mock(parts::SettingsCleanup)
       .new('/h/settings.json', '/h/dude/settings.json', '/f') { cleanup }
     mock(cleanup).run { ['settings'] }.ordered
-    mock(parts::Dudes).at('/h', '/f', '/d', live) { dudes }.ordered
+    mock(parts::Crew).at('/h', '/f', '/d', live) { dudes }.ordered
     mock(dudes).run { ['ann'] }.ordered
     part(described_class::Parked, 'parked', ['ann'])
     part(described_class::Bars, 'bars')

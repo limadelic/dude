@@ -6,7 +6,7 @@ require_relative 'links'
 
 module Dude
   class Uninstall
-    class Dudes
+    class Crew
       class Sweep
         def initialize(home, folder, dom, notes, roster)
           @home = home
