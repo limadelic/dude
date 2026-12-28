@@ -138,7 +138,6 @@ describe Dude::Helpers::Notes::RecapCommand do
     before do
       stub(stdin).read { input }
       stub(seat_class).new(anything, claude: anything) { seat }
-      stub(seat).call
     end
 
     context 'when the line is built' do
@@ -158,6 +157,7 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(block_class).new(anything, anything) { block }
         stub(recap).new(anything, anything) { line }
         stub(line).call { nil }
+        stub(seat).call
       end
 
       it('prints nothing') { expect { run }.not_to output.to_stdout }

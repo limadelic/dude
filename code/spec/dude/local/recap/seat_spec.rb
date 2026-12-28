@@ -15,22 +15,41 @@ describe Dude::Local::Recap::Seat do
     stub(Dude::Local::Session).new('old', '/fig') { previous }
     stub(current).name { 'silo' }
     stub(roster).row('silos', 'silo') { row }
-    stub(previous).live? { false }
   end
 
   describe '#call' do
     after { sut.call }
 
-    context 'when the row has the id of a session that is gone' do
-      it('sets the id') { mock(roster).reseat('silos', 'silo', 'new') }
-    end
+    context 'when the session is not live' do
+      before { stub(previous).live? { false } }
 
-    context 'when the row has the id of this session' do
-      let(:row) { { 'id' => 'new' } }
+      context 'when the row has the id of a session that is gone' do
+        it('sets the id') { mock(roster).reseat('silos', 'silo', 'new') }
+      end
 
-      before { dont_allow(roster).reseat.with_any_args }
+      context 'when the row has the id of this session' do
+        let(:row) { { 'id' => 'new' } }
 
-      it('changes nothing') { sut.call }
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
+
+      context 'when the row is removed' do
+        let(:row) { { 'id' => 'old', 'removed' => true } }
+
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
+
+      context 'when there is no row' do
+        let(:row) { nil }
+
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
     end
 
     context 'when the row has the id of a session that is live' do
@@ -38,22 +57,6 @@ describe Dude::Local::Recap::Seat do
         stub(previous).live? { true }
         dont_allow(roster).reseat.with_any_args
       end
-
-      it('changes nothing') { sut.call }
-    end
-
-    context 'when the row is removed' do
-      let(:row) { { 'id' => 'old', 'removed' => true } }
-
-      before { dont_allow(roster).reseat.with_any_args }
-
-      it('changes nothing') { sut.call }
-    end
-
-    context 'when there is no row' do
-      let(:row) { nil }
-
-      before { dont_allow(roster).reseat.with_any_args }
 
       it('changes nothing') { sut.call }
     end
