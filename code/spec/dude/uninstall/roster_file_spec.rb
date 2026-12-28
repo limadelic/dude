@@ -237,8 +237,7 @@ describe Dude::Uninstall::RosterFile do
   context 'with a roster that is a link' do
     let(:link) { true }
     let(:stuck) { "#{name} (a link, not a file)" }
-
-    before { dont_allow(files).read(path) }
+    let(:text) { raise 'no read' }
 
     it('names it, no read') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end

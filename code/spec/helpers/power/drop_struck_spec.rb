@@ -17,7 +17,6 @@ describe Dude::Helpers::Power::DropStruck do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
     stub(known).hidden { hidden }
     stub(Dude::Dudes::Roster).new { roster }
-    stub(roster).drop
   end
 
   describe '#call' do
@@ -45,7 +44,10 @@ describe Dude::Helpers::Power::DropStruck do
     context 'when a removed fork belongs to another dude' do
       let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
 
-      before { dont_allow(roster).drop('silos', 'reed ⑂ dew') }
+      before do
+        stub(roster).drop
+        dont_allow(roster).drop('silos', 'reed ⑂ dew')
+      end
 
       it 'leaves that fork in the roster' do
         expect(sut.call).to eq ['walter']

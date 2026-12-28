@@ -2,6 +2,11 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 colors = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
+black = '38;2;0;0;0;'
+limits = {
+  'red' => 5.6, 'green' => 6.3, 'yellow' => 7.1, 'blue' => 7.1,
+  'purple' => 5.7, 'cyan' => 5.7, 'orange' => 6.7, 'pink' => 7.5
+}
 homes = {
   'red' => '48;2;240;71;71', 'green' => '48;2;22;163;74',
   'yellow' => '48;2;202;138;4', 'blue' => '48;2;106;155;204',
@@ -44,7 +49,7 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:shown) { sut.paint(name, session) }
 
   colors.each do |shade, code|
-    it("keeps #{shade} readable") { expect(code).to be_readable(4.5) }
+    it("keeps #{shade} readable") { expect(code).to be_readable(limits[shade]) }
   end
 
   def painted(code)
@@ -54,7 +59,7 @@ describe Dude::Dudes::Lists::SessionColors do
   homes.each do |shade, code|
     context "when the job color is #{shade}" do
       let(:color) { shade }
-      let(:wanted) { painted("38;2;0;0;0;#{code}") }
+      let(:wanted) { painted("#{black}#{code}") }
 
       it("paints the name black on #{code}") { expect(shown).to eq(wanted) }
     end
@@ -79,14 +84,14 @@ describe Dude::Dudes::Lists::SessionColors do
   end
 
   context 'with a session matched by sessionId' do
-    let(:wanted) { painted("38;2;0;0;0;#{colors['red']}") }
+    let(:wanted) { painted("#{black}#{colors['red']}") }
 
     it('paints a session id on the job color') { expect(shown).to eq(wanted) }
   end
 
   context 'with a session matched by resumeSessionId' do
     let(:session) { 'sid-0' }
-    let(:wanted) { painted("38;2;0;0;0;#{colors['red']}") }
+    let(:wanted) { painted("#{black}#{colors['red']}") }
 
     it('paints a resume id on the job color') { expect(shown).to eq(wanted) }
   end
@@ -111,14 +116,14 @@ describe Dude::Dudes::Lists::SessionColors do
     let(:color) { 'green' }
     let(:row) { { 'name' => 'nag', 'sessionId' => 'sid-1', 'pid' => 4003 } }
     let(:line) { sut.live(row) }
-    let(:bold) { "  \e[38;2;0;0;0;#{colors['green']}m\e[1mnag\e[0m" }
+    let(:bold) { "  \e[#{black}#{colors['green']}m\e[1mnag\e[0m" }
 
     it('paints the name bold on top of the color') { expect(line).to eq(bold) }
 
     context 'when the row has no pid' do
       let(:row) { super().except('pid') }
 
-      let(:wanted) { painted("38;2;0;0;0;#{colors['green']}") }
+      let(:wanted) { painted("#{black}#{colors['green']}") }
 
       it('paints the name on the color') { expect(line).to eq(wanted) }
     end
@@ -161,13 +166,13 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is live with a color and a pid' do
       let(:jobs) { [{ sessionId: 'sid-2', color: 'green' }] }
       let(:live) { { 'sessionId' => 'sid-2', 'pid' => 4001 } }
-      let(:wanted) { painted("38;2;0;0;0;#{colors['green']}") }
+      let(:wanted) { painted("#{black}#{colors['green']}") }
 
       it('paints the name on the color') { expect(line).to eq(wanted) }
 
       context 'when the color is red' do
         let(:jobs) { [{ sessionId: 'sid-2', color: 'red' }] }
-        let(:wanted) { painted("38;2;0;0;0;#{colors['red']}") }
+        let(:wanted) { painted("#{black}#{colors['red']}") }
 
         it('paints the name on red') { expect(line).to eq(wanted) }
       end
@@ -175,13 +180,13 @@ describe Dude::Dudes::Lists::SessionColors do
 
     context 'when the dude is gone with a color' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
-      let(:struck) { "  \e[38;2;0;0;0;#{colors['green']}m\e[2;9mnag\e[0m" }
+      let(:struck) { "  \e[#{black}#{colors['green']}m\e[2;9mnag\e[0m" }
 
       it('strikes the name on the color') { expect(line).to eq(struck) }
 
       context 'when the color is red' do
         let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
-        let(:struck) { "  \e[38;2;0;0;0;#{colors['red']}m\e[2;9mnag\e[0m" }
+        let(:struck) { "  \e[#{black}#{colors['red']}m\e[2;9mnag\e[0m" }
 
         it('strikes the name on red') { expect(line).to eq(struck) }
       end
@@ -191,7 +196,7 @@ describe Dude::Dudes::Lists::SessionColors do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'done' } }
 
-      let(:wanted) { painted("38;2;0;0;0;#{colors['red']}") }
+      let(:wanted) { painted("#{black}#{colors['red']}") }
 
       it('paints a done dude on its color') { expect(line).to eq(wanted) }
     end
@@ -199,7 +204,7 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is stopped with a color and no pid' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'stopped' } }
-      let(:wanted) { painted("38;2;0;0;0;#{colors['red']}") }
+      let(:wanted) { painted("#{black}#{colors['red']}") }
 
       it('paints a stopped dude on its color') { expect(line).to eq(wanted) }
     end
@@ -213,7 +218,7 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is off with a color' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
-      let(:green) { "  \e[38;2;0;0;0;#{colors['green']}mnag\e[0m" }
+      let(:green) { "  \e[#{black}#{colors['green']}mnag\e[0m" }
 
       it('paints its off name on the color') { expect(line).to eq(green) }
     end
@@ -231,7 +236,7 @@ describe Dude::Dudes::Lists::SessionColors do
     let(:parked) { Object.new }
     let(:data) { { 'id' => 'sid-1' } }
     let(:line) { sut.roster_line(name, data, nil) }
-    let(:red) { painted("38;2;0;0;0;#{colors['red']}") }
+    let(:red) { painted("#{black}#{colors['red']}") }
 
     before do
       mock(Dude::Dudes::Sleep::Parked).new { parked }
