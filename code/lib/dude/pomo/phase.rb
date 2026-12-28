@@ -1,10 +1,6 @@
 module Dude
   module Pomo
-    def self.minutes = Phase.minutes
-
     class Phase
-      def self.minutes = MINUTES
-
       WORK = 25
       BREAK = 5
       LONG_BREAK = 15

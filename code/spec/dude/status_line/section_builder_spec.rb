@@ -114,7 +114,7 @@ module Dude
             dont_allow(sun).new
             dont_allow(spend).new
             dont_allow(Models).new(session, {})
-            stub(Pomo).pomo.with_no_args { tomato }
+            stub(Pomo::Pomo).new.with_no_args { tomato }
           end
 
           it('computes only the asked piece') { expect(piece).to eq(full_bar) }
@@ -149,7 +149,7 @@ module Dude
           let(:no_list) { [pinned[1], nil, pinned[3]] }
 
           before do
-            stub(Pomo).pomo.with_no_args { pomo }
+            stub(Pomo::Pomo).new.with_no_args { pomo }
             stub(Models).new(session, {}) { models_piece }
             stub(AccountBand).new(account) { band }
             stub(sun).new(session) { sun_band }

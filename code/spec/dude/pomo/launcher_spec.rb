@@ -3,13 +3,11 @@ require 'dude/pomo/launcher'
 
 module Dude
   module Pomo
-    class Launcher
-      describe Launcher do
-        before { mock(Shell).background(NAME) }
+    describe Launcher do
+      before { mock(Shell).background(Launcher::NAME) }
 
-        it('starts the timer in the background') do
-          described_class.new.start { nil }
-        end
+      it('starts the timer in the background') do
+        described_class.new.start { nil }
       end
     end
   end

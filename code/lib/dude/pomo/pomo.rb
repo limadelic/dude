@@ -5,8 +5,6 @@ require_relative '../clock'
 
 module Dude
   module Pomo
-    def self.pomo(...) = Pomo.new(...)
-
     class Pomo
       include StatusLine.style
 

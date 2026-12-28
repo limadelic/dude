@@ -3,8 +3,9 @@ require_relative 'phase'
 module Dude
   module Pomo
     class Order
+      MINUTES = Phase::MINUTES
       FLAGS = %w[-sound -msg]
-      KNOWN = FLAGS + Phase.minutes.keys
+      KNOWN = FLAGS + MINUTES.keys
       USAGE = 'Usage: dude pomo [work|break|long break] [-sound] [-msg]'
       attr_reader :flags, :label
 

@@ -12,13 +12,14 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        MINUTES = Pomo::Phase::MINUTES
         SECTIONS = Local.body_class.words
         WORDS = {
           'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'pomo' => lambda do |tail|
-            Pomo.minutes.key?(tail.join(' '))
+            MINUTES.key?(tail.join(' '))
           end,
           'hooks' => lambda do |tail|
             tail.size == 1 && Hooks.words.include?(tail[0])

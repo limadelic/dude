@@ -12,6 +12,8 @@ module Dude
     def self.pieces = SectionBuilder.pieces
 
     class SectionBuilder
+      PomoBar = Pomo::Pomo
+
       def self.pieces = PIECES
 
       def initialize(session, context_pct, base_pct, counts,
@@ -61,7 +63,7 @@ module Dude
       end
 
       def pomo
-        Pomo.pomo.to_s
+        PomoBar.new.to_s
       end
 
       def models

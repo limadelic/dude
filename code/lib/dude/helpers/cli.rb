@@ -30,6 +30,7 @@ module Dude
     class Cli < Command
       extend Entry.sentence
       extend Grammar.help
+      PomoCommand = Pomo::Command
 
       def self.exit_on_failure? = true
 
@@ -48,7 +49,7 @@ module Dude
       desc "pomo [PHASE]",
         "Start the timer: work, break, long break; -sound -msg"
       stop_on_unknown_option! :pomo
-      def pomo(*words) = Pomo.command.run(words)
+      def pomo(*words) = PomoCommand.new.run(words)
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
