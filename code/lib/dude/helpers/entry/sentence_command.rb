@@ -22,7 +22,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call
@@ -30,33 +30,33 @@ module Dude
           return Terminal.abort(refusal) if bare.refused? && !named_local?
 
           refused? ? usage : run
-        rescue Dude::Dom::Unknown => e
+        rescue Dom.unknown => e
           Terminal.abort e.message
         end
 
-        def words = Dude::Grammar::DefaultName.words(@sentence, @words)
+        def words = Grammar.default_name.words(@sentence, @words)
 
         def refusal
-          return Grammar::SentenceHelp.line(bare.word) if bare.unknown_word?
+          return Grammar.help.line(bare.word) if bare.unknown_word?
           return 'bar takes one name' if set_bar?
 
           "#{phrase} takes no name"
         end
 
         def named_local?
-          @sentence.command == Commands::MESSAGE &&
+          @sentence.command == Commands.message &&
             @sentence.words == ['local'] &&
-            @sentence.terms.any? { _1.kind == Filters::NAMED }
+            @sentence.terms.any? { _1.kind == Filters.named }
         end
 
         def edit?
-          @sentence.command == Commands::MESSAGE &&
+          @sentence.command == Commands.message &&
             @sentence.words.first == 'edit' && @sentence.words.size > 2 &&
             (@sentence.terms.empty? || single_name?)
         end
 
         def named_bar?
-          @sentence.command == Commands::MESSAGE &&
+          @sentence.command == Commands.message &&
             @sentence.words.first == 'bar' && single_name? && !bar_switch? &&
             bar_tail?
         end
@@ -73,7 +73,7 @@ module Dude
 
         def bar_switch?
           tail = @sentence.words.drop(1)
-          (tail & [*Dude::Bar::SWITCHES, Dude::Bar::SORT]).any?
+          (tail & [*Bar.switches, Bar.sort]).any?
         end
 
         def refused?
@@ -87,18 +87,18 @@ module Dude
         def set_bar? = bare.word == 'bar' && !single_name?
 
         def single_name? =
-          @sentence.terms.map(&:kind) == [Filters::NAMED]
+          @sentence.terms.map(&:kind) == [Filters.named]
 
         def phrase = bare.word == 'bar' ? @sentence.words.join(' ') : bare.word
 
-        def unknown? = !Commands::COMMANDS.key?(@sentence.command)
+        def unknown? = !Commands.commands.key?(@sentence.command)
 
         def run
-          return Notes::LocalNamed.new(@words, @registry).call if named_local?
-          return Dude::Dom.cards(dom_name, @registry).call if dom_cards?
-          return Notes::LocalEdit.new(@words, @registry).call if edit?
+          return Notes.local_named(@words, @registry).call if named_local?
+          return Dom.cards(dom_name, @registry).call if dom_cards?
+          return Notes.local_edit(@words, @registry).call if edit?
 
-          Commands::COMMANDS[@sentence.command].new(words, @registry).call
+          Commands.commands[@sentence.command].new(words, @registry).call
         end
 
         def dom_cards?
@@ -116,7 +116,7 @@ module Dude
         end
 
         def misplaced?
-          @sentence.list_only? && @sentence.command != Commands::LIST
+          @sentence.list_only? && @sentence.command != Commands.list
         end
       end
     end

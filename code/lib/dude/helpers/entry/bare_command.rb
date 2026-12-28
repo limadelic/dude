@@ -12,16 +12,16 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
-        SECTIONS = Local::Body.words.freeze
+        SECTIONS = Local.body_class.words.freeze
         WORDS = {
           'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'pomo' => lambda do |tail|
-            Dude::Pomo::Phase::MINUTES.key?(tail.join(' '))
+            Pomo.minutes.key?(tail.join(' '))
           end,
           'hooks' => lambda do |tail|
-            tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
+            tail.size == 1 && Hooks.words.include?(tail[0])
           end,
           'transcript' => ->(tail) { subs?(TranscriptCommand, tail) }
         }.freeze
@@ -29,13 +29,13 @@ module Dude
 
         def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
-        def initialize(sentence, global: Dude::Texts::Global.new)
+        def initialize(sentence, global: Texts.global)
           @sentence = sentence
           @global = global
         end
 
         def refused?
-          @sentence.command == Commands::MESSAGE &&
+          @sentence.command == Commands.message &&
             @sentence.filters.any? && command_word?(word) &&
             (known? || refusable?)
         end
@@ -64,7 +64,7 @@ module Dude
         end
 
         def refusable?
-          lone? && !Dude::Grammar::SentenceHelp.line(word).nil?
+          lone? && !Grammar.help.line(word).nil?
         end
 
         def command = word
@@ -87,9 +87,9 @@ module Dude
         end
 
         def command_word?(word)
-          return false if Dude::Grammar::Sentence::FILTERS.key?(word)
+          return false if Grammar.filters.key?(word)
 
-          Commands::COMMANDS.key?(word) ||
+          Commands.commands.key?(word) ||
             Cli.all_commands.key?(word) ||
             Cli.map.key?(word)
         end

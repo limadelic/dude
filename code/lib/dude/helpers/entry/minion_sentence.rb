@@ -8,7 +8,7 @@ module Dude
         SHAPES = [[:name], []]
 
         def initialize(words, _registry)
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call = Minion.new(name).run
