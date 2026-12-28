@@ -4,21 +4,23 @@ require 'dude/bar'
 describe Dude::Bar::Session do
   let(:targets) { Object.new }
   let(:registry) { Object.new }
-  let(:sut) { described_class.new(env: env_vars, targets: targets) }
+  let(:sut) { described_class.new(targets: targets) }
 
   context 'in a session' do
-    let(:env_vars) { { 'CLAUDE_CODE_SESSION_ID' => 'sid' } }
-
-    before { dont_allow(targets).new }
+    before do
+      stub(env)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
+      dont_allow(targets).new
+    end
 
     it('has its id') { expect(sut.id).to eq 'sid' }
     it('is this session') { expect(sut.who).to eq 'this session' }
   end
 
   context 'in a plain shell' do
-    let(:env_vars) { {} }
     let(:found) { Object.new }
     let(:dudes) { %w[dude lark].map { target(_1) } }
+
+    before { stub(env)['CLAUDE_CODE_SESSION_ID'] { nil } }
 
     def target(name)
       Dude::Helpers::Target::MoveTarget.new(name, "#{name}-sid", nil)
@@ -58,7 +60,7 @@ describe Dude::Bar::Session do
     end
 
     context 'with the default targets' do
-      let(:sut) { described_class.new(env: {}) }
+      let(:sut) { described_class.new }
 
       before do
         mock(Dude::Helpers::Registry).loaded { registry }
@@ -68,17 +70,6 @@ describe Dude::Bar::Session do
       end
 
       it('has the id of dude') { expect(sut.id).to eq 'dude-sid' }
-    end
-
-    context 'with the default env' do
-      let(:sut) { described_class.new(targets: targets) }
-
-      before do
-        mock(env)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
-        dont_allow(targets).new
-      end
-
-      it('is this session') { expect(sut.who).to eq 'this session' }
     end
   end
 end

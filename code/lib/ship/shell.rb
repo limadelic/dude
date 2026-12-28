@@ -8,13 +8,12 @@ class Ship
       -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3
     ]
 
-    def initialize(host, shell: Dude::Shell)
+    def initialize(host)
       @host = host
-      @shell = shell
     end
 
     def run(step, *command, **options)
-      check(step, @shell.capture2e(*command, **options))
+      check(step, Dude::Shell.capture2e(*command, **options))
     end
 
     def there(step, command) = check(step, ssh(command))
@@ -27,7 +26,7 @@ class Ship
 
     def ssh(command)
       line = "zsh -lic #{Shellwords.escape(command)}"
-      @shell.capture2e('ssh', '-n', *LINK, @host, line)
+      Dude::Shell.capture2e('ssh', '-n', *LINK, @host, line)
     end
 
     def check(step, result)

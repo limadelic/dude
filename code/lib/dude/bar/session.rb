@@ -8,14 +8,13 @@ module Dude
     class Session
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
-      def initialize(env: Env, targets: Helpers::Target::Targets)
-        @env = env
+      def initialize(targets: Helpers::Target::Targets)
         @targets = targets
       end
 
-      def id = @env[KEY] || dude&.id
+      def id = Env[KEY] || dude&.id
 
-      def who = @env[KEY] ? 'this session' : 'dude'
+      def who = Env[KEY] ? 'this session' : 'dude'
 
       def of(name) = find([Filters::NAMED, name]).id
 

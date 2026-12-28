@@ -2,12 +2,10 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Path do
-  let(:disk) { Object.new }
-
-  def free?(path, cwd) = described_class.new(path, cwd, disk).free?
+  def free?(path, cwd) = described_class.new(path, cwd).free?
 
   def free_on(path, cwd)
-    stub(disk).realdirpath(File.expand_path(path, cwd)) { _1 }
+    stub(files).realdirpath(File.expand_path(path, cwd)) { _1 }
     free?(path, cwd)
   end
 
@@ -52,7 +50,7 @@ describe Dude::Minion::Path do
   end
 
   context 'when it is a link to a skill' do
-    before { stub(disk).realdirpath('/x/s') { '/x/.claude/skills/s' } }
+    before { stub(files).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
     it('allows a link to a skill') { expect(free?('/x/s', '/')).to be true }
   end
@@ -60,7 +58,7 @@ describe Dude::Minion::Path do
   context 'when it is a CLAUDE.md that links to notes' do
     let(:claude) { '/x/CLAUDE.md' }
 
-    before { stub(disk).realdirpath(claude) { '/x/notes.txt' } }
+    before { stub(files).realdirpath(claude) { '/x/notes.txt' } }
 
     it('allows a linked CLAUDE.md') { expect(free?(claude, '/')).to be true }
   end
@@ -71,9 +69,9 @@ describe Dude::Minion::Path do
     let(:dots) { '/x/.claude/plans/../../s.txt' }
 
     before do
-      stub(disk).realdirpath('/x/CLAUDE.md') { raise Errno::ENOENT }
-      stub(disk).realdirpath('/x/notes.txt') { raise Errno::ENOENT }
-      stub(disk).realdirpath('/x/s.txt') { raise Errno::ENOENT }
+      stub(files).realdirpath('/x/CLAUDE.md') { raise Errno::ENOENT }
+      stub(files).realdirpath('/x/notes.txt') { raise Errno::ENOENT }
+      stub(files).realdirpath('/x/s.txt') { raise Errno::ENOENT }
     end
 
     it('allows CLAUDE.md, no folder') { expect(free?(claude, '/')).to be true }
@@ -90,12 +88,4 @@ describe Dude::Minion::Path, 'with a picture' do
   }.each do |name, (path, wanted)|
     it(name) { expect(described_class.new(path, '/').picture?).to be wanted }
   end
-end
-
-describe Dude::Minion::Path, 'with the default disk' do
-  let(:sut) { described_class.new('/x/link', '/') }
-
-  before { mock(files).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }
-
-  it('allows the real path') { expect(sut.free?).to be true }
 end

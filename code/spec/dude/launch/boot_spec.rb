@@ -5,7 +5,7 @@ describe Dude::Launch::Boot do
   let(:encoding) { Object.new }
   let(:cli) { Object.new }
   let(:argv) { ['walter'] }
-  let(:sut) { described_class.new(argv, terminal:, encoding: encoding) }
+  let(:sut) { described_class.new(argv, encoding: encoding) }
   subject(:boot) { sut.run { cli } }
 
   context 'when the cli starts' do
@@ -107,7 +107,7 @@ describe Dude::Launch::Boot do
   end
 
   context 'with no encoding given' do
-    let(:sut) { described_class.new(argv, terminal:) }
+    let(:sut) { described_class.new(argv) }
 
     before do
       mock(Encoding).default_external = Encoding::UTF_8
@@ -115,17 +115,5 @@ describe Dude::Launch::Boot do
     end
 
     it('sets the encoding on Encoding') { boot }
-  end
-
-  context 'with no terminal given' do
-    let(:sut) { described_class.new(argv, encoding: encoding) }
-    subject(:boot) { sut.run { raise Interrupt } }
-
-    before do
-      mock(encoding).default_external = Encoding::UTF_8
-      mock(Kernel).exit(130)
-    end
-
-    it('exits 130 on Kernel') { boot }
   end
 end

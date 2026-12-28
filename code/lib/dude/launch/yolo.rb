@@ -13,7 +13,7 @@ module Dude
                '-c "u have been restarted continue if needed"'
 
       def initialize
-        @shell = YoloShell.new(Env)
+        @shell = YoloShell.new
       end
 
       def run

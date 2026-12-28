@@ -12,16 +12,15 @@ module Dude
 
         def self.terminal? = Terminal.input.tty? && Terminal.output.tty?
 
-        def initialize(arguments, chdir, refusal, shell = Shell)
+        def initialize(arguments, chdir, refusal)
           @arguments = arguments
           @chdir = chdir
           @refusal = refusal
-          @shell = shell
         end
 
         def call
           before = ids
-          asked = @shell.run(UNSET, 'claude', *@arguments, chdir: @chdir)
+          asked = Shell.run(UNSET, 'claude', *@arguments, chdir: @chdir)
           raise Failed, @refusal unless asked
 
           "backgrounded · #{job(before)}"

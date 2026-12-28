@@ -7,17 +7,15 @@ module Dude
       include Format
       COLORS = Dude::StatusLine::Format::COLORS
 
-      def initialize(used_pct:, resets_at:, window_len:, emoji:, band: nil,
-        clock: Clock)
+      def initialize(used_pct:, resets_at:, window_len:, emoji:, band: nil)
         @used_pct = used_pct
         @resets_at, @window_len = resets_at, window_len
         @emoji = emoji
         @band = band
-        @clock = clock
       end
 
       def to_s
-        elapsed = @window_len - (@resets_at - @clock.now.to_i)
+        elapsed = @window_len - (@resets_at - Clock.now.to_i)
         elapsed_pct = clamp(elapsed * 100 / @window_len.to_f)
         ratio = elapsed_pct <= 0 ? 0 : @used_pct / elapsed_pct.to_f
         color = ratio_color(ratio)

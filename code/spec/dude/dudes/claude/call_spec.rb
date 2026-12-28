@@ -2,7 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
 describe Dude::Dudes::Claude::Call do
-  let(:child) { Object.new }
   let(:folder) { '/fixture/dom/fig' }
   let(:unset) do
     { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
@@ -13,7 +12,7 @@ describe Dude::Dudes::Claude::Call do
   let(:exists) { true }
   let(:out) { "stopped 1a2b3c4d\n" }
   let(:err) { '' }
-  let(:sut) { described_class.new(child) }
+  let(:sut) { described_class.new }
   let(:result) { sut.run('stop', '1a2b3c4d', chdir: folder) }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:missing) { Dude::Dudes::Claude::Missing }
@@ -24,9 +23,9 @@ describe Dude::Dudes::Claude::Call do
   let(:spawned) { [out, err, status] }
 
   before do
-    stub(child).folder?(folder) { exists }
+    stub(Dude::Shell).folder?(folder) { exists }
     stub(status).success? { ok }
-    stub(child).capture3(*command, chdir: folder) { spawned }
+    stub(Dude::Shell).capture3(*command, chdir: folder) { spawned }
   end
 
   it('runs claude with no model, returns output') { expect(result).to eq out }
@@ -36,19 +35,6 @@ describe Dude::Dudes::Claude::Call do
     let(:result) { sut.run('stop', '1a2b3c4d') }
 
     it('runs claude in the current folder') { expect(result).to eq out }
-  end
-
-  context 'when no child is given' do
-    let(:sut) { described_class.new }
-
-    before do
-      mock(Dude::Shell).folder?(folder) { true }
-      mock(Dude::Shell).capture3(*command, chdir: folder) do
-        [out, err, status]
-      end
-    end
-
-    it('runs claude on the default child mock') { expect(result).to eq out }
   end
 
   context 'when the folder is empty' do
@@ -75,7 +61,7 @@ describe Dude::Dudes::Claude::Call do
   context 'when the folder does not exist' do
     let(:exists) { false }
 
-    before { dont_allow(child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises Failed for a gone folder') { expect { result }.to gone }
   end

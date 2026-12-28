@@ -4,11 +4,15 @@ require 'dude/launch/yolo_shell'
 describe Dude::Launch::YoloShell do
   let(:line) { 'claude --dangerously-skip-permissions -c "go on"' }
   let(:direct) { ['claude', '--dangerously-skip-permissions', '-c', 'go on'] }
-  let(:zsh_argv) { ['zsh', '-c', "source ~/.zshrc; #{line}"] }
   let(:fixtures) { File.expand_path('../../fixtures/yolo_shell', __dir__) }
   let(:bin) { "#{fixtures}/bin" }
   let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => bin } }
-  let(:argv) { described_class.new(vars).argv(line) }
+  let(:argv) { described_class.new.argv(line) }
+
+  before do
+    stub(env)['SHELL'] { vars['SHELL'] }
+    stub(env).fetch('PATH', '') { vars.fetch('PATH', '') }
+  end
 
   context 'when SHELL is zsh' do
     it('sources the zshrc in zsh') do
@@ -106,17 +110,6 @@ describe Dude::Launch::YoloShell do
 
     it('sources the zshrc when zsh is in the second entry of PATH') do
       expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
-    end
-  end
-
-  context 'when the env is the default ENV' do
-    before do
-      stub(env)['SHELL'] { "#{bin}/zsh" }
-      stub(env).fetch('PATH', '') { bin }
-    end
-
-    it('takes ENV by default and finds zsh on its PATH') do
-      expect(described_class.new.argv(line)).to eq zsh_argv
     end
   end
 end

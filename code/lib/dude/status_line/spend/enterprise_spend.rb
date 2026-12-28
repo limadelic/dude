@@ -9,11 +9,10 @@ module Dude
       class EnterpriseSpend
         include Format
         def initialize(month_spend, today_spend, checkpoint, limit,
-          rates: RateLimit, clock: Clock)
+          rates: RateLimit)
           @month_spend, @today_spend, @limit = month_spend, today_spend, limit
           @checkpoint = checkpoint
           @rates = rates
-          @clock = clock
         end
 
         def daily_bar
@@ -60,8 +59,7 @@ module Dude
             used_pct: used_pct,
             resets_at: resets_at,
             window_len: window_len,
-            emoji: emoji,
-            clock: @clock
+            emoji: emoji
           )
         end
 
@@ -70,7 +68,7 @@ module Dude
         end
 
         def fresh?(data)
-          current_date = @clock.today.to_s
+          current_date = Clock.today.to_s
           data[:date] == current_date &&
             data[:month_spend_at_day_start]
         end
@@ -84,7 +82,7 @@ module Dude
         end
 
         def day_reset
-          now = @clock.now
+          now = Clock.now
           midnight = Time.new(now.year, now.month, now.day, 0, 0, 0)
           (midnight + 86400).to_i
         end
@@ -101,14 +99,14 @@ module Dude
         end
 
         def month_end
-          now = @clock.now
+          now = Clock.now
           month = now.month == 12 ? 1 : now.month + 1
           year = now.month == 12 ? now.year + 1 : now.year
           Time.new(year, month, 1, 0, 0, 0)
         end
 
         def month_start
-          now = @clock.now
+          now = Clock.now
           Time.new(now.year, now.month, 1, 0, 0, 0)
         end
       end

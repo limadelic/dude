@@ -6,10 +6,9 @@ module Dude
       PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
       FOLDERS = %w[plans skills commands].freeze
 
-      def initialize(path, cwd, disk = Files)
+      def initialize(path, cwd)
         @path = path
         @cwd = cwd
-        @disk = disk
       end
 
       def free?
@@ -27,7 +26,7 @@ module Dude
       end
 
       def real
-        @disk.realdirpath(expanded)
+        Files.realdirpath(expanded)
       rescue SystemCallError
         expanded
       end

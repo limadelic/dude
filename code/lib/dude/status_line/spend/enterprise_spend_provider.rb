@@ -12,9 +12,9 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpendProvider
-        def initialize(env: Env, cache: SpendCache.new,
+        def initialize(cache: SpendCache.new,
           checkpoint: DailyCheckpoint.new)
-          @env, @cache, @checkpoint = env, cache, checkpoint
+          @cache, @checkpoint = cache, checkpoint
         end
 
         def get
@@ -26,7 +26,7 @@ module Dude
         private
 
         def load_spend
-          return saved_spend if @env.key?('DUDE_NO_KEYCHAIN')
+          return saved_spend if Env.key?('DUDE_NO_KEYCHAIN')
 
           live_spend
         rescue StandardError

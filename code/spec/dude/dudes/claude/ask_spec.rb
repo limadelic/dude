@@ -2,8 +2,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
 describe Dude::Dudes::Claude::Ask do
-  let(:sut) { described_class.new(arguments, folder, refusal, shell) }
-  let(:shell) { Object.new }
+  let(:sut) { described_class.new(arguments, folder, refusal) }
   let(:arguments) { ['--bg', '--name', 'robin'] }
   let(:folder) { '/fixture/dom/fig' }
   let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
@@ -19,19 +18,12 @@ describe Dude::Dudes::Claude::Ask do
   before do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { listings.shift }
-    stub(shell).run(unset, 'claude', *arguments, chdir: folder) { answer }
+    stub(Dude::Shell).run(unset, 'claude', *arguments, chdir: folder) { answer }
   end
 
   describe '#call' do
     it 'gives the job that is new after the human says yes' do
       expect(sut.call).to eq 'backgrounded · new1'
-    end
-
-    context 'with no shell given' do
-      let(:sut) { described_class.new(arguments, folder, refusal) }
-      let(:shell) { Dude::Shell }
-
-      it('asks on the shell') { expect(sut.call).to end_with('new1') }
     end
 
     context 'when the human says no' do

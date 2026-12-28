@@ -12,13 +12,11 @@ module Dude
         STEP = 0.5
 
         def initialize(
-          launches, parked: Parked.new, agents: Loops::Agents.new,
-          clock: Clock
+          launches, parked: Parked.new, agents: Loops::Agents.new
         )
           @launches = launches
           @parked = parked
           @agents = agents
-          @clock = clock
         end
 
         def failed = @failed ||= {}
@@ -26,7 +24,7 @@ module Dude
         def call
           return {} if @launches.empty?
 
-          waiting = poll(@launches, @clock.now.to_f + LIMIT)
+          waiting = poll(@launches, Clock.now.to_f + LIMIT)
           gone = @launches.keys - waiting.keys
           gone.each { |name| revive(name, @launches[name]) }
           waiting.to_h { |name, job| [name, state(job)] }
@@ -36,9 +34,9 @@ module Dude
 
         def poll(waiting, deadline)
           waiting = look(waiting)
-          return waiting if waiting.empty? || @clock.now.to_f >= deadline
+          return waiting if waiting.empty? || Clock.now.to_f >= deadline
 
-          @clock.pause(STEP)
+          Clock.pause(STEP)
           poll(waiting, deadline)
         end
 

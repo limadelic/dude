@@ -5,7 +5,7 @@ describe Dude::Dudes::Sleep::Revive do
   subject(:result) { sut.call }
 
   let(:sut) do
-    described_class.new(launches, parked: parked, agents: agents, clock: clock)
+    described_class.new(launches, parked: parked, agents: agents)
   end
   let(:launches) { { 'robin' => job } }
   let(:job) { '1a2b3c4d' }
@@ -48,7 +48,7 @@ describe Dude::Dudes::Sleep::Revive do
     context 'when the next run starts' do
       subject(:next_failed) do
         failed
-        described_class.new({}, parked:, agents:, clock:).failed
+        described_class.new({}, parked:, agents:).failed
       end
 
       it('starts with no failed dude') { expect(next_failed).to eq({}) }
@@ -117,34 +117,6 @@ describe Dude::Dudes::Sleep::Revive do
     end
 
     it('reads the parked file and agents') { expect(result).to eq({}) }
-  end
-
-  context 'when no clock is given' do
-    let(:sut) { described_class.new(launches, parked:, agents:) }
-
-    before do
-      mock(Dude::Clock).now { Time.at(0) }
-      mock(agents).rows { live }
-      mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
-      mock(restore).call
-    end
-
-    it('reads the time now as the clock') { expect(result).to eq({}) }
-  end
-
-  context 'when no clock is given and the first look is empty' do
-    let(:sut) { described_class.new(launches, parked:, agents:) }
-
-    before do
-      stub(Dude::Clock).now { Time.at(0) }
-      mock(agents).rows { [] }
-      mock(agents).rows { live }
-      mock(Dude::Clock).pause(0.5)
-      mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
-      mock(restore).call
-    end
-
-    it('sleeps half a second between the looks') { expect(result).to eq({}) }
   end
 
   context 'when nothing is launched' do

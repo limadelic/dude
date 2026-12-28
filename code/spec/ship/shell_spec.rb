@@ -1,8 +1,7 @@
 require_relative '../../lib/ship'
 
 describe Ship::Shell do
-  let(:shell) { Object.new }
-  let(:sut) { described_class.new('host', shell: shell) }
+  let(:sut) { described_class.new('host') }
   let(:link) { Ship::Shell::LINK }
   let(:ssh) { ['ssh', '-n', *link, 'host'] }
   let(:scp) { ['scp', '-q', *link, 'duder.gem', 'host:/tmp/'] }
@@ -19,7 +18,7 @@ describe Ship::Shell do
   end
 
   describe '#run' do
-    before { stub(shell).capture2e('ls') { answer(out) } }
+    before { stub(Dude::Shell).capture2e('ls') { answer(out) } }
 
     it('gives the output') { expect(sut.run('list', 'ls')).to eq out }
 
@@ -36,23 +35,15 @@ describe Ship::Shell do
   end
 
   describe '#run with options' do
-    before { mock(shell).capture2e('ls', chdir: '/x') { answer('') } }
+    before { mock(Dude::Shell).capture2e('ls', chdir: '/x') { answer('') } }
 
     it('passes the options') { sut.run('list', 'ls', chdir: '/x') }
-  end
-
-  describe 'the default shell' do
-    let(:plain) { described_class.new('host') }
-
-    before { mock(Dude::Shell).capture2e('ls') { answer(out) } }
-
-    it('runs through Dude::Shell') { expect(plain.run('list', 'ls')).to eq out }
   end
 
   describe '#there' do
     let(:line) { 'zsh -lic dude\ help' }
 
-    before { mock(shell).capture2e(*ssh, line) { answer(out) } }
+    before { mock(Dude::Shell).capture2e(*ssh, line) { answer(out) } }
 
     it('runs it') { expect(sut.there('help', 'dude help')).to eq out }
 
@@ -75,7 +66,7 @@ describe Ship::Shell do
     let(:message) { "gem install failed, exit 1\na\n" }
 
     before do
-      stub(shell).capture2e(*ssh, line) { answer(out) }
+      stub(Dude::Shell).capture2e(*ssh, line) { answer(out) }
       mock(terminal).abort(message) { raise SystemExit }
     end
 
@@ -85,7 +76,7 @@ describe Ship::Shell do
   end
 
   describe '#copy' do
-    before { mock(shell).capture2e(*scp) { answer('') } }
+    before { mock(Dude::Shell).capture2e(*scp) { answer('') } }
 
     it('copies the gem to the host') { sut.copy('duder.gem') }
 
@@ -102,7 +93,7 @@ describe Ship::Shell do
   end
 
   describe '#answers?' do
-    before { stub(shell).capture2e(*ssh, 'zsh -lic true') { answer('') } }
+    before { stub(Dude::Shell).capture2e(*ssh, 'zsh -lic true') { answer('') } }
 
     it('is true when the host answers') { expect(sut.answers?).to be true }
 

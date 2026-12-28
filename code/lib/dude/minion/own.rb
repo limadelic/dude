@@ -6,10 +6,9 @@ module Dude
     class Own
       TOOLS = %w[Edit Write Read].freeze
 
-      def initialize(name, resolver = Dude::Local::Resolver, disk = Files)
+      def initialize(name, resolver = Dude::Local::Resolver)
         @name = name
         @resolver = resolver
-        @disk = disk
       end
 
       def local?(tool, input)
@@ -23,8 +22,8 @@ module Dude
       def own?(path)
         return false unless File.absolute_path?(path)
 
-        own = @disk.realdirpath(@resolver.path_of(@name))
-        [path, File.expand_path(path)].all? { @disk.realdirpath(_1) == own }
+        own = Files.realdirpath(@resolver.path_of(@name))
+        [path, File.expand_path(path)].all? { Files.realdirpath(_1) == own }
       end
     end
   end

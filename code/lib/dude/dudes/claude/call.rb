@@ -2,13 +2,9 @@ module Dude
   module Dudes
     class Claude
       class Call
-        def initialize(child = Shell)
-          @child = child
-        end
-
         def run(*arguments, chdir: '.')
           check(chdir)
-          result(*@child.capture3(UNSET, 'claude', *arguments, chdir: chdir))
+          result(*Shell.capture3(UNSET, 'claude', *arguments, chdir: chdir))
         rescue Errno::ENOENT
           raise Missing
         end
@@ -16,7 +12,7 @@ module Dude
         private
 
         def check(chdir)
-          return if chdir.nil? || @child.folder?(chdir)
+          return if chdir.nil? || Shell.folder?(chdir)
 
           raise Failed, "no folder #{chdir}"
         end

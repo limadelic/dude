@@ -5,20 +5,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) do
-    described_class.new(
-      month, today, checkpoint, limit, rates: rates, clock: clock
-    )
+    described_class.new(month, today, checkpoint, limit, rates: rates)
   end
-  let(:default_sut) do
-    described_class.new(month, today, checkpoint, limit, clock: clock)
-  end
+  let(:default_sut) { described_class.new(month, today, checkpoint, limit) }
   let(:month) { 60.0 }
   let(:today) { 10.0 }
   let(:limit) { 200.0 }
   let(:now) { Time.new(2026, 6, 15, 12) }
   let(:reset) { Time.new(2026, 7, 1).to_i }
   let(:length) { 2_592_000 }
-  let(:clock) { Object.new }
   let(:checkpoint) { Object.new }
   let(:rates) { Object.new }
   let(:locked) do
@@ -33,7 +28,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   describe '#daily_bar' do
     let(:used) { 100.0 }
     let(:midnight) { Time.new(2026, 6, 16).to_i }
-    let(:day) { { resets_at: midnight, window_len: 86_400, clock: clock } }
+    let(:day) { { resets_at: midnight, window_len: 86_400 } }
 
     before { stub(checkpoint).read { locked } }
 
@@ -142,9 +137,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       end
 
       def spend(month)
-        described_class.new(
-          month, today, nil, limit, rates: rates, clock: clock
-        )
+        described_class.new(month, today, nil, limit, rates: rates)
       end
 
       context 'with no saved lock' do
@@ -173,7 +166,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
   describe '#monthly_bar' do
     let(:used) { 30.0 }
-    let(:span) { { resets_at: reset, window_len: length, clock: clock } }
+    let(:span) { { resets_at: reset, window_len: length } }
 
     context 'with a limit' do
       before do
@@ -224,34 +217,13 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
   end
 
-  describe 'with the default clock' do
-    let(:sut) do
-      described_class.new(month, today, checkpoint, limit, rates: rates)
-    end
-
-    let(:moon) { sut.monthly_bar }
-    let(:clock_text) { '2026-06-15 12:00:00' }
-
-    before do
-      stub(checkpoint).read { locked }
-      stub(Dude::Clock).now.with_no_args { now }
-      stub(Dude::Clock).today.with_no_args { Date.new(2026, 6, 15) }
-      locked[:date] = '2026-06-15'
-      stub(rates).new { |clock:, **| clock.now.strftime('%F %T') }
-    end
-
-    it('takes the lock of today') { expect(sut.daily_bar).to eq(clock_text) }
-
-    it('shows the clock time for the month') { expect(moon).to eq(clock_text) }
-  end
-
   describe 'the default rate' do
     let(:bar) { default_sut.monthly_bar }
 
     before do
       mock(Dude::StatusLine::RateLimit).new(
         used_pct: 30.0, resets_at: reset, window_len: length,
-        emoji: '🌛', clock: clock
+        emoji: '🌛'
       ) { '🌛 bar' }
     end
 

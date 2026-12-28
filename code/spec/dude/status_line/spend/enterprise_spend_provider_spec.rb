@@ -34,11 +34,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe '#get' do
     let(:cache) { Object.new }
-    let(:env_vars) { { 'DUDE_NO_KEYCHAIN' => '1' } }
-    let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
+    let(:sut) { described_class.new(cache:, checkpoint:) }
     let(:bar) { sut.get.monthly_bar }
 
     before do
+      stub(env).key?('DUDE_NO_KEYCHAIN') { true }
       stub(checkpoint).read.with_no_args { {} }
       dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
       mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
@@ -47,7 +47,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     it('reads saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
 
     context 'with no cache given' do
-      let(:sut) { described_class.new(env: env_vars, checkpoint:) }
+      let(:sut) { described_class.new(checkpoint:) }
 
       before do
         mock(Dude::StatusLine::Spend::SpendCache).new.with_no_args { cache }
@@ -57,7 +57,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     context 'with no checkpoint given' do
-      let(:sut) { described_class.new(env: env_vars, cache:) }
+      let(:sut) { described_class.new(cache:) }
 
       before do
         mock(Dude::StatusLine::Spend::DailyCheckpoint).new.with_no_args do
@@ -86,9 +86,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe 'with a spend for the day' do
     let(:cache) { Object.new }
-    let(:env_vars) { {} }
     let(:usage) { { spend: 40.0, limit: nil } }
-    let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
+    let(:sut) { described_class.new(cache:, checkpoint:) }
     let(:day) do
       {
         spent: 30.0, date: '2026-06-15',
@@ -103,6 +102,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     before do
+      stub(env).key?('DUDE_NO_KEYCHAIN') { false }
       stub(clock).today.with_no_args { Date.new(2026, 6, 15) }
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch.with_no_args do
         'test_token'

@@ -2,7 +2,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/transcript_wait'
 
 describe Dude::Dudes::Birth::TranscriptWait do
-  let(:sut) { described_class.new(id, clock) }
+  let(:sut) { described_class.new(id) }
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
   let(:file) { Object.new }
   let(:step) { 0.1 }
@@ -49,15 +49,6 @@ describe Dude::Dudes::Birth::TranscriptWait do
 
         it('returns true') { expect(sut.call).to be true }
       end
-    end
-
-    context 'when no clock is given' do
-      let(:sut) { described_class.new(id) }
-      let(:answers) { [false, true] }
-
-      before { mock(Dude::Clock).pause(step) }
-
-      it('pauses on the clock between looks') { expect(sut.call).to be true }
     end
   end
 end
