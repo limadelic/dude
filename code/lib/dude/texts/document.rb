@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../local/key/section'
 
 module Dude
@@ -13,12 +14,12 @@ module Dude
       end
 
       def run(words)
-        abort @missing unless File.file?(@path)
+        Terminal.abort @missing unless File.file?(@path)
 
         lines = read
-        return print(lines.join) if words.empty?
+        return Terminal.print(lines.join) if words.empty?
 
-        puts section(lines, words.join(' '))
+        Terminal.puts section(lines, words.join(' '))
       end
 
       def found?(words)
@@ -31,7 +32,7 @@ module Dude
       def read
         File.binread(@path).lines
       rescue SystemCallError
-        abort @unreadable
+        Terminal.abort @unreadable
       end
 
       def section(lines, query)
@@ -42,10 +43,10 @@ module Dude
       end
 
       def fail_with(query, found)
-        return abort("no section named #{query}") if found.empty?
+        return Terminal.abort("no section named #{query}") if found.empty?
 
         titles = found.map(&:title).join(', ')
-        abort "more than one section named #{query}: #{titles}"
+        Terminal.abort "more than one section named #{query}: #{titles}"
       end
 
       def pick(heads, wanted)

@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../terminal'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
 require_relative '../loops/agents'
@@ -27,10 +28,10 @@ module Dude
       end
 
       def named(name, *names)
-        abort "#{name} is off" unless live.include?(name)
+        Terminal.abort "#{name} is off" unless live.include?(name)
 
         saved = @snapshot.read(@session.of(name))
-        abort "no bar yet for #{name}" unless saved
+        Terminal.abort "no bar yet for #{name}" unless saved
 
         drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
         say(drawn, names)
@@ -44,20 +45,21 @@ module Dude
         input = @input.read
         return @runner.new(input).run unless input.strip.empty?
 
-        puts draw(@state.enabled)
+        Terminal.puts draw(@state.enabled)
       end
 
       def piece(names) = say(draw(names), names)
 
       def say(line, names)
-        return puts(line) unless names.any? && line.strip.empty?
+        return Terminal.puts(line) unless names.any? && line.strip.empty?
 
-        puts "nothing to show for #{names.map { State.shown(_1) }.join(' ')}"
+        shown = names.map { State.shown(_1) }.join(' ')
+        Terminal.puts "nothing to show for #{shown}"
       end
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        abort "no bar yet for #{@session.who}" unless saved
+        Terminal.abort "no bar yet for #{@session.who}" unless saved
 
         paint(saved, names)
       end

@@ -1,3 +1,4 @@
+require_relative 'terminal'
 require_relative 'bar/pieces'
 require_relative 'bar/show'
 require_relative 'bar/state'
@@ -46,8 +47,8 @@ module Dude
 
     def refuse(words)
       bad = (words - @state.names - SWITCHES).first
-      abort(USAGE) unless bad && named_bad?(words, bad)
-      abort(State.no_piece(bad))
+      Terminal.abort(USAGE) unless bad && named_bad?(words, bad)
+      Terminal.abort(State.no_piece(bad))
     end
 
     def named_bad?(words, bad)
@@ -57,7 +58,7 @@ module Dude
     def names_of(words)
       names = words.map { State.name_of(_1) }
       bad = (names - @state.names).first
-      abort(State.no_piece(bad)) if bad
+      Terminal.abort(State.no_piece(bad)) if bad
       names
     end
 

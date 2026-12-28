@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../bin'
 require_relative '../local/session'
 require_relative '../settings/settings_file'
@@ -25,10 +26,10 @@ module Dude
       def on
         settings = allowed
         entry = entry(settings)
-        return puts('bar is on already') if entry.aimed?
+        return Terminal.puts('bar is on already') if entry.aimed?
 
         save(settings, entry.aim)
-        puts 'bar is on'
+        Terminal.puts 'bar is on'
       end
 
       def off
@@ -43,11 +44,11 @@ module Dude
 
       private
 
-      def read = @file.read || abort('settings.json is not valid JSON')
+      def read = @file.read || Terminal.abort('settings.json is not valid JSON')
 
       def allowed
         settings = read
-        abort('another status line is there') if entry(settings).other?
+        Terminal.abort('another status line is there') if entry(settings).other?
         settings
       end
 
@@ -61,7 +62,7 @@ module Dude
       def forget(words)
         @state.forget
         @record.forget_bar
-        puts words
+        Terminal.puts words
       end
     end
   end

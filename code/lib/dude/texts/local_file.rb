@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require 'json'
 require_relative 'document'
 require_relative '../homes'
@@ -41,9 +42,9 @@ module Dude
       def path(words)
         own = Helpers::CallerLocal.new(Helpers::Registry.loaded)
         name = own.name || default_name(words)
-        abort Local::Block::NO_SESSION unless name
+        Terminal.abort Local::Block::NO_SESSION unless name
         file = own.name ? own.path : Local::Resolver.path_of(name)
-        file || abort(Local::Block.missing(name))
+        file || Terminal.abort(Local::Block.missing(name))
       end
 
       def default_name(words)

@@ -1,4 +1,5 @@
 require 'tmpdir'
+require_relative 'terminal'
 require_relative 'local/session'
 require_relative 'uninstall/steps'
 
@@ -19,8 +20,8 @@ module Dude
     def run
       folder = @dirs.mktmpdir('dude_uninstall')
       guarded(folder)
-      puts "dude state went to #{folder}"
-      puts line
+      Terminal.puts "dude state went to #{folder}"
+      Terminal.puts line
     end
 
     private
@@ -28,7 +29,7 @@ module Dude
     def guarded(folder)
       @steps.run(folder, @notes)
     rescue StandardError => e
-      warn "dude uninstall stopped: #{e.message}"
+      Terminal.warn "dude uninstall stopped: #{e.message}"
       @notes << 'the rest (uninstall stopped)'
     end
 

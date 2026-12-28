@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'terminal'
 require_relative 'bar/input'
 require_relative 'disk/launcher'
 require_relative 'minion/desk'
@@ -26,8 +27,8 @@ module Dude
     private
 
     def answer(reason)
-      puts JSON.generate(deny(reason))
-      $stdout.flush
+      Terminal.puts JSON.generate(deny(reason))
+      Terminal.flush
     end
 
     def call_reason

@@ -1,3 +1,4 @@
+require_relative 'terminal'
 require_relative 'local/session'
 require_relative 'settings/settings_file'
 require_relative 'bin'
@@ -24,7 +25,7 @@ module Dude
     end
 
     def run(words)
-      abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
+      Terminal.abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
       send(words[0])
     end
 
@@ -32,14 +33,14 @@ module Dude
 
     private
 
-    def read = @file.read || abort('settings.json is not valid JSON')
+    def read = @file.read || Terminal.abort('settings.json is not valid JSON')
 
     def on
       data = read
-      return puts('hooks are on already') if on?(data)
+      return Terminal.puts('hooks are on already') if on?(data)
 
       save(data, @groups.place(data))
-      puts 'hooks are on'
+      Terminal.puts 'hooks are on'
     end
 
     def save(before, after)
@@ -58,7 +59,7 @@ module Dude
 
     def forget(words)
       @record.forget_hooks
-      puts words
+      Terminal.puts words
     end
   end
 end
