@@ -94,7 +94,7 @@ describe Dude::Dudes::Aside::Held do
     context 'when no files are given' do
       let(:id) { 'd1' }
 
-      before { mock(File).exist?('/plum/dude') { true } }
+      before { mock(Dude::Files).exist?('/plum/dude') { true } }
 
       it('asks the disk') do
         expect(sut.taken?('dude', '/plum/dude')).to be(true)

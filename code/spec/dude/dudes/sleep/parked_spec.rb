@@ -170,7 +170,7 @@ describe Dude::Dudes::Sleep::Parked do
       end
 
       before do
-        stub(File).identical?(home, home) { true }
+        stub(files).identical?(home, home) { true }
         mock(Dude::Files).save(path, { 'wren' => moved, 'oak' => oak })
       end
 

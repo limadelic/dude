@@ -48,8 +48,8 @@ describe Dude::Dudes::Checks::Report do
     stub(resolver).path { path }
     stub(resolver).parent { parent }
     stub(resolver).indexed_key(parent) { key }
-    stub(File).exist?(anything) { false }
-    stub(File).exist?(path) { exists }
+    stub(files).exist?(anything) { false }
+    stub(files).exist?(path) { exists }
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { parked_rows }
     stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }
@@ -187,7 +187,7 @@ describe Dude::Dudes::Checks::Report do
     context 'when the home file has an x suffix and is not stat' do
       let(:path) { '/fixture/home/CLAUDE.local.x.md' }
 
-      before { dont_allow(File).exist?(path) }
+      before { dont_allow(files).exist?(path) }
 
       it('does not stat the x suffix file') { sut.call }
     end

@@ -4,7 +4,7 @@ require_relative '../../../../../lib/dude/dudes/lists/strays'
 describe Dude::Dudes::Lists::Strays do
   include RR::DSL
 
-  before { stub(File).realpath { |path| path.to_str } }
+  before { stub(files).realpath { |path| path.to_str } }
 
   def row(id, name = 'finch', cwd = '/fig')
     { 'name' => name, 'sessionId' => id, 'state' => 'idle', 'cwd' => cwd }
@@ -49,7 +49,7 @@ describe Dude::Dudes::Lists::Strays do
     let(:rows) { [row('one', 'finch', '/away')] }
     let(:jobs) { [job('one', '/link')] }
 
-    before { stub(File).realpath('/link') { '/real' } }
+    before { stub(files).realpath('/link') { '/real' } }
 
     it 'has no stray for a job whose link is a dom' do
       expect(strays(rows, jobs, ['/real'])).to eq []
@@ -57,7 +57,7 @@ describe Dude::Dudes::Lists::Strays do
   end
 
   context 'with a folder that is gone' do
-    before { stub(File).realpath('/gone') { raise Errno::ENOENT } }
+    before { stub(files).realpath('/gone') { raise Errno::ENOENT } }
 
     it 'compares a gone folder by its text' do
       expect(strays([row('one', 'finch', '/gone')], [], ['/gone'])).to eq []
@@ -67,7 +67,7 @@ describe Dude::Dudes::Lists::Strays do
   context 'with a link that is no dom' do
     let(:rows) { [row('one', 'finch', '/link')] }
 
-    before { stub(File).realpath('/link') { '/real' } }
+    before { stub(files).realpath('/link') { '/real' } }
 
     it 'prints the cwd of a stray as given, not as its real folder' do
       expect(strays(rows)).to eq [stray('one', '/link')]

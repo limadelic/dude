@@ -6,7 +6,6 @@ describe Dude::Dudes::Roster::Store do
 
   let(:sut) { described_class.new(path) }
   let(:path) { '/fig/roster.json' }
-  let(:temp) { "#{path}.tmp.#{$$}" }
   let(:data) { { 'dudes' => { 'oak⑂🦦' => {} }, 'doms' => {} } }
   let(:text) { <<~JSON.chomp }
     {
@@ -18,7 +17,7 @@ describe Dude::Dudes::Roster::Store do
   JSON
 
   describe '#read' do
-    before { stub(File).read { |*call| ascii(*call) } }
+    before { stub(files).found { |*call| ascii(*call) } }
 
     def ascii(_path, options = {})
       text.dup.force_encoding(options.fetch(:encoding, 'US-ASCII'))
@@ -30,13 +29,13 @@ describe Dude::Dudes::Roster::Store do
   describe '#read with no file' do
     let(:data) { { 'doms' => {}, 'dudes' => {} } }
 
-    before { stub(File).read { raise Errno::ENOENT } }
+    before { stub(files).found { nil } }
 
     it('gives two empty groups') { expect(sut.read).to eq(data) }
   end
 
   describe '#read with a file that cannot be read' do
-    before { stub(File).read { raise Errno::EACCES } }
+    before { stub(files).found { raise Errno::EACCES } }
 
     it('raises') { expect { sut.read }.to raise_error(Errno::EACCES) }
   end
@@ -44,7 +43,7 @@ describe Dude::Dudes::Roster::Store do
   describe '#read with the dudes key' do
     let(:text) { '{"dudes": {"oak⑂🦦": {}}, "doms": {}}' }
 
-    before { stub(File).read { text } }
+    before { stub(files).found { text } }
 
     it('reads the rows as dudes') { expect(sut.read).to eq(data) }
   end
@@ -60,10 +59,9 @@ describe Dude::Dudes::Roster::Store do
     JSON
 
     before do
-      stub(File).read { text }
-      stub(FileUtils).mkdir_p
-      stub(File).rename
-      mock(File).write(temp, saved)
+      stub(files).found { text }
+      stub(files).mkdir_p
+      mock(files).replace(path, saved)
     end
 
     it('saves an old key roster as dudes') { sut.save(sut.read) }
@@ -80,19 +78,18 @@ describe Dude::Dudes::Roster::Store do
     JSON
 
     before do
-      mock(FileUtils).mkdir_p('/fig').ordered
-      mock(File).write(temp, text).ordered
-      mock(File).rename(temp, path).ordered
+      mock(files).mkdir_p('/fig').ordered
+      mock(files).replace(path, text).ordered
     end
 
-    it('writes a temp file, then renames it') { sut.save(data) }
+    it('replaces the roster with the saved text') { sut.save(data) }
   end
 
   describe '#discard' do
-    before { stub(Dir).mktmpdir { '/plum' } }
+    before { stub(files).mktmpdir { '/plum' } }
 
     after { sut.discard }
 
-    it('moves the file away') { mock(FileUtils).mv(path, '/plum') }
+    it('moves the file away') { mock(files).mv(path, '/plum') }
   end
 end

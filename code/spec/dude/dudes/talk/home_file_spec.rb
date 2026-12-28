@@ -131,7 +131,7 @@ describe Dude::Dudes::Talk::HomeFile do
     let(:lines) { [] }
 
     before do
-      mock(File).exist?(path) { false }
+      mock(Dude::Files).exist?(path) { false }
       dont_allow(terminal).puts
     end
 

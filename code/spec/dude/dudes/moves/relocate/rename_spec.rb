@@ -307,12 +307,12 @@ describe Dude::Dudes::Moves::Relocate::Rename do
     end
   end
 
-  describe 'call with the real File and FileUtils' do
+  describe 'call with the default Files' do
     let(:sut) { described_class.new(home, names) }
 
     before do
-      store(File)
-      mock(FileUtils).mv(home, target)
+      store(Dude::Files)
+      mock(Dude::Files).mv(home, target)
     end
 
     it('moves the folder') { written }

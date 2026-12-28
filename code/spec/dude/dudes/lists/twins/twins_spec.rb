@@ -10,7 +10,7 @@ describe Dude::Dudes::Lists::Twins do
   let(:label) { '/fig' }
 
   before do
-    stub(File).realpath { |path| path }
+    stub(files).realpath { |path| path }
     registry = Object.new
     stub(registry).doms { { 'fig' => { 'label' => label } } }
     stub(Dude::Helpers::Registry).loaded { registry }
@@ -87,8 +87,8 @@ describe Dude::Dudes::Lists::Twins do
     let(:rows) { [row('one', 'finch', '/real')] }
 
     before do
-      stub(File).realpath('/link') { '/real' }
-      stub(File).realpath('/real') { '/real' }
+      stub(files).realpath('/link') { '/real' }
+      stub(files).realpath('/real') { '/real' }
       mock(terminal).puts(json([], []))
     end
 
@@ -100,7 +100,7 @@ describe Dude::Dudes::Lists::Twins do
     let(:rows) { [row('one', 'finch', '/gone')] }
 
     before do
-      stub(File).realpath('/gone') { raise Errno::ENOENT }
+      stub(files).realpath('/gone') { raise Errno::ENOENT }
       mock(terminal).puts(json([], []))
     end
 

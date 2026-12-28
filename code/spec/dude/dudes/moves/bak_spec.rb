@@ -8,15 +8,15 @@ describe Dude::Dudes::Moves::Bak do
     subject(:free) { described_class.free('plum') }
 
     context 'when .bak is free' do
-      before { stub(File).exist?('plum.bak') { false } }
+      before { stub(files).exist?('plum.bak') { false } }
 
       it('gives the .bak name') { expect(free).to eq('plum.bak') }
     end
 
     context 'when .bak is there' do
       before do
-        stub(File).exist?('plum.bak') { true }
-        stub(File).exist?('plum.bak2') { false }
+        stub(files).exist?('plum.bak') { true }
+        stub(files).exist?('plum.bak2') { false }
       end
 
       it('gives the .bak2 name') { expect(free).to eq('plum.bak2') }
@@ -24,9 +24,9 @@ describe Dude::Dudes::Moves::Bak do
 
     context 'when .bak and .bak2 are there' do
       before do
-        stub(File).exist?('plum.bak') { true }
-        stub(File).exist?('plum.bak2') { true }
-        stub(File).exist?('plum.bak3') { false }
+        stub(files).exist?('plum.bak') { true }
+        stub(files).exist?('plum.bak2') { true }
+        stub(files).exist?('plum.bak3') { false }
       end
 
       it('gives the next free number') { expect(free).to eq('plum.bak3') }
@@ -38,9 +38,9 @@ describe Dude::Dudes::Moves::Bak do
 
     context 'when the file is there and .bak is free' do
       before do
-        stub(File).exist?('plum') { true }
-        stub(File).exist?('plum.bak') { false }
-        mock(FileUtils).mv('plum', 'plum.bak')
+        stub(files).exist?('plum') { true }
+        stub(files).exist?('plum.bak') { false }
+        mock(files).mv('plum', 'plum.bak')
       end
 
       it('moves the file to .bak') { expect(moved).to eq('plum.bak') }
@@ -48,11 +48,11 @@ describe Dude::Dudes::Moves::Bak do
 
     context 'when the file is there and .bak is there' do
       before do
-        stub(File).exist?('plum') { true }
-        stub(File).exist?('plum.bak') { true }
-        stub(File).exist?('plum.bak2') { false }
-        dont_allow(FileUtils).mv('plum', 'plum.bak')
-        mock(FileUtils).mv('plum', 'plum.bak2')
+        stub(files).exist?('plum') { true }
+        stub(files).exist?('plum.bak') { true }
+        stub(files).exist?('plum.bak2') { false }
+        dont_allow(files).mv('plum', 'plum.bak')
+        mock(files).mv('plum', 'plum.bak2')
       end
 
       it('moves the file to .bak2') { expect(moved).to eq('plum.bak2') }
@@ -60,8 +60,8 @@ describe Dude::Dudes::Moves::Bak do
 
     context 'when the file is not there' do
       before do
-        stub(File).exist?('plum') { false }
-        dont_allow(FileUtils).mv
+        stub(files).exist?('plum') { false }
+        dont_allow(files).mv
       end
 
       it('moves nothing') { expect(moved).to be_nil }

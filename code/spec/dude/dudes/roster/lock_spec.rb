@@ -9,8 +9,8 @@ describe Dude::Dudes::Roster::Lock do
   let(:work) { Object.new }
 
   before do
-    mock(FileUtils).mkdir_p('/fig').ordered
-    mock(File).open('/fig') { folder }.ordered
+    mock(files).mkdir_p('/fig').ordered
+    mock(files).open('/fig') { folder }.ordered
     mock(folder).flock(File::LOCK_EX).ordered
   end
 

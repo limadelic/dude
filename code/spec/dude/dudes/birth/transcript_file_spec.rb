@@ -11,7 +11,7 @@ describe Dude::Dudes::Birth::TranscriptFile do
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob("#{home}/.claude/projects/*/#{id}.jsonl") { found }
+    stub(files).glob("#{home}/.claude/projects/*/#{id}.jsonl") { found }
   end
 
   describe '#exist?' do

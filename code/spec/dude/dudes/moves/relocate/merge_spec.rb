@@ -94,12 +94,12 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
     let(:sut) { described_class.new('fig', 'dude/plum') }
 
     before do
-      stub(File).exist?('fig') { true }
-      stub(File).exist?('dude/plum') { false }
-      mock(FileUtils).mkdir_p('dude')
-      mock(FileUtils).mv('fig', 'dude/plum')
-      dont_allow(Dir).children
-      dont_allow(Dir).rmdir
+      stub(Dude::Files).exist?('fig') { true }
+      stub(Dude::Files).exist?('dude/plum') { false }
+      mock(Dude::Files).mkdir_p('dude')
+      mock(Dude::Files).mv('fig', 'dude/plum')
+      dont_allow(Dude::Files).children
+      dont_allow(Dude::Files).rmdir
     end
 
     it('moves the old home with the default collaborators') { sut.call }
@@ -109,13 +109,13 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
     let(:sut) { described_class.new('fig', 'dude/plum') }
 
     before do
-      stub(File).exist?('fig') { true }
-      stub(File).exist?('dude/plum') { true }
-      mock(Dir).children('fig') { [] }
-      mock(Dir).empty?('fig') { true }
-      mock(Dir).rmdir('fig')
-      dont_allow(FileUtils).mv
-      dont_allow(FileUtils).mkdir_p
+      stub(Dude::Files).exist?('fig') { true }
+      stub(Dude::Files).exist?('dude/plum') { true }
+      mock(Dude::Files).children('fig') { [] }
+      mock(Dude::Files).empty?('fig') { true }
+      mock(Dude::Files).rmdir('fig')
+      dont_allow(Dude::Files).mv
+      dont_allow(Dude::Files).mkdir_p
     end
 
     it('removes an empty old home with the default folders') { sut.call }

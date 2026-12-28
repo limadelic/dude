@@ -69,7 +69,7 @@ describe Dude::Dudes::Moves::RenamedFlags do
       let(:flags) { ['--add-dir', same] }
       let(:want) { ['--add-dir', plum] }
 
-      before { stub(File).identical?(same, fig) { true } }
+      before { stub(files).identical?(same, fig) { true } }
 
       it 'gives the same folder the new path' do
         expect(gives).to eq(want)

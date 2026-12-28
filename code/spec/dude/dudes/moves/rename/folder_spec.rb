@@ -30,13 +30,13 @@ describe Dude::Dudes::Moves::Rename::Folder do
   end
 
   context 'with a home not on disk' do
-    before { stub(File).exist?('/h/otter') { false } }
+    before { stub(files).exist?('/h/otter') { false } }
 
     it_behaves_like 'a folder with nothing to do'
   end
 
   context 'with a home on disk' do
-    before { stub(File).exist?('/h/otter') { true } }
+    before { stub(files).exist?('/h/otter') { true } }
 
     context 'that calls Relocate::Rename' do
       before do
@@ -55,7 +55,7 @@ describe Dude::Dudes::Moves::Rename::Folder do
       end
 
       context 'that moves' do
-        before { stub(File).exist?('/h/wren') { taken } }
+        before { stub(files).exist?('/h/wren') { taken } }
 
         it('has the homes of Relocate::Rename') do
           expect(sut.homes).to eq(homes)

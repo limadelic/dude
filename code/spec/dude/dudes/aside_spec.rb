@@ -188,7 +188,7 @@ describe Dude::Dudes::Aside do
 
       before do
         live.first['sessionId'] = 'd1'
-        mock(File).exist?('/plum/dude') { true }
+        mock(files).exist?('/plum/dude') { true }
       end
 
       it('is taken') { expect(taken).to be(true) }

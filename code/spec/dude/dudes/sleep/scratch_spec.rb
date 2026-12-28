@@ -366,9 +366,9 @@ describe Dude::Dudes::Sleep::Scratch do
 
       before do
         stub(Dude::Files).directory?(tmp) { true }
-        mock(Dir).empty?(tmp) { true }
-        dont_allow(FileUtils).mkdir_p
-        dont_allow(FileUtils).mv
+        mock(Dude::Files).empty?(tmp) { true }
+        dont_allow(Dude::Files).mkdir_p
+        dont_allow(Dude::Files).mv
       end
 
       it('asks the tmp folder if it is empty') { expect(sut.park).to be_nil }
@@ -379,10 +379,10 @@ describe Dude::Dudes::Sleep::Scratch do
 
       before do
         stub(Dude::Files).directory?(tmp) { true }
-        mock(Dir).empty?(tmp) { false }
+        mock(Dude::Files).empty?(tmp) { false }
         stub(Dude::Files).directory?(parked) { false }
-        mock(FileUtils).mkdir_p(base, mode: 0o700)
-        mock(FileUtils).mv(tmp, parked) { :moved }
+        mock(Dude::Files).mkdir_p(base, mode: 0o700)
+        mock(Dude::Files).mv(tmp, parked) { :moved }
       end
 
       it('moves with the file tools') { expect(sut.park).to be(:moved) }
@@ -402,11 +402,11 @@ describe Dude::Dudes::Sleep::Scratch do
       let(:sut) { described_class.new(job, home:, base:) }
 
       before do
-        stub(Dir).empty?(tmp) { false }
+        stub(Dude::Files).empty?(tmp) { false }
         stub(Dude::Files).directory?(parked) { false }
         mock(Dude::Files).directory?(tmp) { true }
-        mock(FileUtils).mkdir_p(base, mode: 0o700)
-        mock(FileUtils).mv(tmp, parked) { :moved }
+        mock(Dude::Files).mkdir_p(base, mode: 0o700)
+        mock(Dude::Files).mv(tmp, parked) { :moved }
       end
 
       it('moves to the whole scratch path') { expect(sut.park).to be(:moved) }

@@ -167,7 +167,7 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('writes the first line that Home.files gives for each dom') { move }
   end
 
-  context 'with a dude from the roster on the real File' do
+  context 'with a dude from the roster on the default Files' do
     let(:dude) { Object.new }
     let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
 
@@ -175,9 +175,9 @@ describe Dude::Dudes::Moves::Relocate::Dom do
       stub(dude).name { 'otter' }
       stub(dude).dom { 'fig' }
       stub(Dude::Dudes::Moves::MvNames).home_of('otter') { home }
-      mock(File).file?(path) { true }
-      mock(File).binread(path) { text }
-      mock(File).binwrite(path, out)
+      mock(Dude::Files).file?(path) { true }
+      mock(Dude::Files).binread(path) { text }
+      mock(Dude::Files).binwrite(path, out)
     end
 
     it('writes the file') { described_class.move(dude, 'plum') }

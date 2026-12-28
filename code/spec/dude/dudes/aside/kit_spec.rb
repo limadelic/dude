@@ -30,7 +30,7 @@ describe Dude::Dudes::Aside::Kit do
   end
 
   describe '#there?' do
-    before { mock(File).exist?('/fig') { true } }
+    before { mock(files).exist?('/fig') { true } }
 
     it('asks for the path') { expect(sut.there?('/fig')).to be(true) }
   end

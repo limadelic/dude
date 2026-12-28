@@ -34,10 +34,10 @@ describe Dude::Dudes::Moves::MvNames do
     context 'when the home is the dude alone' do
       before do
         mock(loaded).load
-        stub(File).exist?(md) { true }
-        stub(File).exist?(local) { false }
-        stub(File).read(md, encoding: 'UTF-8') { "You are otter.\n" }
-        mock(File).write(md, "You are wren.\n")
+        stub(files).exist?(md) { true }
+        stub(files).exist?(local) { false }
+        stub(files).read(md, encoding: 'UTF-8') { "You are otter.\n" }
+        mock(files).write(md, "You are wren.\n")
       end
 
       it('gives the new name the home of the new name') { act }
@@ -46,7 +46,7 @@ describe Dude::Dudes::Moves::MvNames do
     context 'when another dude has the same home' do
       before do
         stub(rename).shared_home? { true }
-        dont_allow(File).write
+        dont_allow(files).write
       end
 
       it('keeps the home that is shared, with no file written') { act }
@@ -58,10 +58,10 @@ describe Dude::Dudes::Moves::MvNames do
 
       before do
         mock(loaded).load
-        stub(File).exist?(md) { true }
-        stub(File).exist?(local) { false }
-        stub(File).read(md, encoding: 'UTF-8') { "You are wren.\n" }
-        mock(File).write(md, "You are walt.\n")
+        stub(files).exist?(md) { true }
+        stub(files).exist?(local) { false }
+        stub(files).read(md, encoding: 'UTF-8') { "You are wren.\n" }
+        mock(files).write(md, "You are walt.\n")
       end
 
       it('gives the new name the home of the new name') { act }

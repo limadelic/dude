@@ -138,10 +138,10 @@ describe Dude::Dudes::Moves::MvNames do
     let(:sut) { described_class.new(home, 'otter', 'wren') }
 
     before do
-      stub(File).exist?(md) { true }
-      stub(File).exist?(local) { false }
-      stub(File).read(md, encoding: 'UTF-8') { "You are otter.\n" }
-      mock(File).write(md, "You are wren.\n")
+      stub(Dude::Files).exist?(md) { true }
+      stub(Dude::Files).exist?(local) { false }
+      stub(Dude::Files).read(md, encoding: 'UTF-8') { "You are otter.\n" }
+      mock(Dude::Files).write(md, "You are wren.\n")
     end
 
     it('uses the files of the disk by default') { sut.call }

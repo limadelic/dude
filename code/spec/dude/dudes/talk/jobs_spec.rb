@@ -12,25 +12,25 @@ describe Dude::Dudes::Talk::Jobs do
   let(:sut) { described_class.new }
 
   context 'when the state file is there' do
-    before { stub(File).read(path) { text } }
+    before { stub(files).text(path) { text } }
 
     it('gives the text of the state file') { expect(sut.read(id)).to eq text }
   end
 
   context 'when the state file is missing' do
-    before { stub(File).read(path) { raise Errno::ENOENT } }
+    before { stub(files).text(path) { nil } }
 
     it('gives nil') { expect(sut.read(id)).to be_nil }
   end
 
   context 'when the state file cannot be read' do
-    before { stub(File).read(path) { raise Errno::EACCES } }
+    before { stub(files).read(path) { raise Errno::EACCES } }
 
     it('gives nil') { expect(sut.read(id)).to be_nil }
   end
 
   context 'when the read fails with a bug' do
-    before { stub(File).read(path) { raise 'bug' } }
+    before { stub(files).text(path) { raise 'bug' } }
 
     it('raises it') { expect { sut.read(id) }.to raise_error('bug') }
   end

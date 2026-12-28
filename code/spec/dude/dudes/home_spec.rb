@@ -49,7 +49,7 @@ describe Dude::Dudes::Home do
   end
 
   describe '.there?' do
-    before { mock(File).exist?(path) { true } }
+    before { mock(Dude::Files).exist?(path) { true } }
 
     it('sees the home') { expect(described_class.there?(path)).to be(true) }
   end
@@ -114,25 +114,25 @@ describe Dude::Dudes::Home do
     let(:real) { described_class.new(folder, 'fig', 'robin') }
 
     before do
-      stub(File).exist?(silos) { false }
-      stub(File).exist?(claude_dir) { false }
-      stub(File).exist?(claude_md) { false }
-      stub(File).exist?(local_md) { false }
-      stub(File).write(claude_md, claude)
-      stub(File).write(local_md, local)
-      stub(Dir).exist?(dudes) { false }
-      stub(Dir).empty?(dudes) { false }
-      stub(Dir).empty?(claude_dir) { false }
-      stub(Dir).mktmpdir { '/fixture/tmp' }
-      stub(FileUtils).mkdir_p(path)
+      stub(Dude::Files).exist?(silos) { false }
+      stub(Dude::Files).exist?(claude_dir) { false }
+      stub(Dude::Files).exist?(claude_md) { false }
+      stub(Dude::Files).exist?(local_md) { false }
+      stub(Dude::Files).write(claude_md, claude)
+      stub(Dude::Files).write(local_md, local)
+      stub(Dude::Files).directory?(dudes) { false }
+      stub(Dude::Files).empty?(dudes) { false }
+      stub(Dude::Files).empty?(claude_dir) { false }
+      stub(Dude::Files).mktmpdir { '/fixture/tmp' }
+      stub(Dude::Files).mkdir_p(path)
     end
 
     context 'when the command made the home' do
       before do
-        mock(File).exist?(path) { false }.ordered
+        mock(Dude::Files).exist?(path) { false }.ordered
         real.make
-        mock(File).exist?(path) { true }.ordered
-        mock(FileUtils).mv(path, '/fixture/tmp')
+        mock(Dude::Files).exist?(path) { true }.ordered
+        mock(Dude::Files).mv(path, '/fixture/tmp')
       end
 
       it('moves the home with the real classes') { real.discard }
