@@ -1,4 +1,5 @@
 require 'date'
+require_relative '../../clock'
 require_relative 'anthropic_token'
 require_relative 'anthropic_spend_client'
 require_relative 'spend_cache'
@@ -57,19 +58,19 @@ module Dude
           checkpoint = today_data(usage[:spend])
           today_spend = spent_today(usage[:spend], checkpoint)
           Dude::StatusLine::Spend::EnterpriseSpend.new(
-            usage[:spend], today_spend, nil, nil, checkpoint, usage[:limit]
+            usage[:spend], today_spend, checkpoint, usage[:limit]
           )
         end
 
         def today_data(month_spend)
           data = @checkpoint.read
-          today = Date.today.to_s
+          today = Clock.today.to_s
           data = day_start(month_spend) if stale?(data, today)
           MemoryCheckpoint.new(data)
         end
 
         def day_start(month_spend)
-          today = Date.today
+          today = Clock.today
           {
             spent: month_spend, date: today.to_s,
             month_spend_at_day_start: month_spend,
@@ -93,7 +94,7 @@ module Dude
         end
 
         def save_day(month_spend)
-          return unless stale?(@checkpoint.read, Date.today.to_s)
+          return unless stale?(@checkpoint.read, Clock.today.to_s)
 
           @checkpoint.write(**day_start(month_spend))
         rescue StandardError

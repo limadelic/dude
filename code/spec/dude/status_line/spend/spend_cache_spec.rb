@@ -157,11 +157,11 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:age) { 400 }
 
       before do
-        stub(Time).now { now }
+        stub(Dude::Clock).now { now }
         mock(files).write(path, written(35.75, 250.0))
       end
 
-      it('stamps the save with Time.now') { expect(usage).to eq live }
+      it('stamps the save with the clock') { expect(usage).to eq live }
     end
 
     context 'with the real files' do

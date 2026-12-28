@@ -26,7 +26,7 @@ describe Dude::StatusLine::Runner do
     stub(ENV).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
     stub(ENV).[]('TERMINAL_EMULATOR') { nil }
     stub(ENV).key?('DUDE_NO_KEYCHAIN') { false }
-    stub(Date).today.with_no_args { today }
+    stub(clock).today.with_no_args { today }
     stub(bar).enabled.with_no_args { %w[usage] }
     stub(bars).read(nil) { nil }
     stub(bars).save(
@@ -70,7 +70,7 @@ describe Dude::StatusLine::Runner do
       stub(checkpoint).read.with_no_args { locked }
       stub(spend::MemoryCheckpoint).new(locked) { memory }
       stub(memory).read.with_no_args { locked }
-      stub(spend::EnterpriseSpend).new(100.5, 50.5, nil, nil, memory, nil) do
+      stub(spend::EnterpriseSpend).new(100.5, 50.5, memory, nil) do
         enterprise
       end
       stub(enterprise).daily_bar.with_no_args { daily }
@@ -131,7 +131,7 @@ describe Dude::StatusLine::Runner do
       mock(checkpoint).write(**locked) { nil }
       stub(spend::MemoryCheckpoint).new(locked) { memory }
       stub(memory).read.with_no_args { locked }
-      stub(spend::EnterpriseSpend).new(100.5, 0, nil, nil, memory, nil) do
+      stub(spend::EnterpriseSpend).new(100.5, 0, memory, nil) do
         enterprise
       end
       stub(enterprise).daily_bar.with_no_args { daily }

@@ -8,11 +8,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
   let(:sut) do
     described_class.new(
-      month, today, clock, calendar, checkpoint, limit, rates: rates
+      month, today, checkpoint, limit, rates: rates, clock: clock
     )
   end
   let(:default_sut) do
-    described_class.new(month, today, clock, calendar, checkpoint, limit)
+    described_class.new(month, today, checkpoint, limit, clock: clock)
   end
   let(:month) { 60.0 }
   let(:today) { 10.0 }
@@ -21,7 +21,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   let(:reset) { Time.new(2026, 7, 1).to_i }
   let(:length) { 2_592_000 }
   let(:clock) { Object.new }
-  let(:calendar) { Object.new }
   let(:checkpoint) { Object.new }
   let(:rates) { Object.new }
   let(:locked) do
@@ -29,8 +28,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   end
 
   before do
-    stub(clock).call { now }
-    stub(calendar).call { Date.new(2026, 6, 15) }
+    stub(clock).now { now }
+    stub(clock).today { Date.new(2026, 6, 15) }
   end
 
   describe '#daily_bar' do
@@ -146,7 +145,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
       def spend(month)
         described_class.new(
-          month, today, clock, calendar, nil, limit, rates: rates
+          month, today, nil, limit, rates: rates, clock: clock
         )
       end
 
@@ -227,11 +226,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
   end
 
-  describe 'with the default clock and calendar' do
+  describe 'with the default clock' do
     let(:sut) do
-      described_class.new(
-        month, today, nil, nil, checkpoint, limit, rates: rates
-      )
+      described_class.new(month, today, checkpoint, limit, rates: rates)
     end
 
     let(:moon) { sut.monthly_bar }
@@ -239,10 +236,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
     before do
       stub(checkpoint).read { locked }
-      stub(Time).now.with_no_args { now }
-      stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
-      locked[:date] = Date.today.to_s
-      stub(rates).new { |clock:, **| clock.call.strftime('%F %T') }
+      stub(Dude::Clock).now.with_no_args { now }
+      stub(Dude::Clock).today.with_no_args { Date.new(2026, 6, 15) }
+      locked[:date] = '2026-06-15'
+      stub(rates).new { |clock:, **| clock.now.strftime('%F %T') }
     end
 
     it('takes the lock of today') { expect(sut.daily_bar).to eq(clock_text) }

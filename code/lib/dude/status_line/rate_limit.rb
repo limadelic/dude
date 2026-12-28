@@ -1,4 +1,5 @@
 require_relative 'format'
+require_relative '../clock'
 
 module Dude
   module StatusLine
@@ -7,7 +8,7 @@ module Dude
       COLORS = Dude::StatusLine::Format::COLORS
 
       def initialize(used_pct:, resets_at:, window_len:, emoji:, band: nil,
-        clock: -> { Time.now })
+        clock: Clock)
         @used_pct = used_pct
         @resets_at, @window_len = resets_at, window_len
         @emoji = emoji
@@ -16,7 +17,7 @@ module Dude
       end
 
       def to_s
-        elapsed = @window_len - (@resets_at - @clock.call.to_i)
+        elapsed = @window_len - (@resets_at - @clock.now.to_i)
         elapsed_pct = clamp(elapsed * 100 / @window_len.to_f)
         ratio = elapsed_pct <= 0 ? 0 : @used_pct / elapsed_pct.to_f
         color = ratio_color(ratio)

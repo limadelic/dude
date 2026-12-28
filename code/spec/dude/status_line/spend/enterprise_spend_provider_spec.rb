@@ -105,7 +105,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     before do
-      stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
+      stub(clock).today.with_no_args { Date.new(2026, 6, 15) }
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch.with_no_args do
         'test_token'
       end
@@ -152,7 +152,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
       before do
         stub(ENV).[]('TERMINAL_EMULATOR') { nil }
-        stub(Time).now.with_no_args { Time.new(2026, 6, 15, 12) }
+        stub(clock).now.with_no_args { Time.new(2026, 6, 15, 12) }
       end
 
       let(:bar) { sut.get.daily_bar }
