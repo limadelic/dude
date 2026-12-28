@@ -17,7 +17,6 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:gull) { Dude::Helpers::Target::MoveTarget.new('gull', 'g1', 'plum') }
   let(:gull_park) { Object.new }
   let(:fork) { 'otter ⑂ fig' }
-  let(:both) { "otter: no room\nremoved: gull\n" }
 
   def remove
     sut.remove
@@ -42,10 +41,11 @@ describe Dude::Helpers::Power::RetireCommand do
       before do
         stub(struck).call { ['walter'] }
         dont_allow(Dude::Helpers::Target::Targets).new
+        mock(terminal).puts('removed: walter')
       end
 
       it 'prints the struck dude and takes nothing more out' do
-        expect { remove }.to output("removed: walter\n").to_stdout
+        remove
       end
     end
 
@@ -61,10 +61,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           mock(park).call.ordered
           mock(writer).remove('dudes', 'otter', 'o1').ordered
+          mock(terminal).puts('removed: otter').ordered
         end
 
         it 'parks the dude, then marks it, then prints it' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -74,10 +75,11 @@ describe Dude::Helpers::Power::RetireCommand do
           mock(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
           stub(writer).remove
+          mock(terminal).puts('removed: otter')
         end
 
         it 'parks the dude dead' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -87,10 +89,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
           mock(writer).remove('dudes', 'otter', 'o1')
+          mock(terminal).puts('removed: otter')
         end
 
         it 'marks the dude by its own id and prints it' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -100,10 +103,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call { nil }
           mock(writer).remove('dudes', 'otter', 'o1')
+          mock(terminal).puts('removed: otter')
         end
 
         it 'marks the dude and prints it' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -118,10 +122,11 @@ describe Dude::Helpers::Power::RetireCommand do
           mock(Dude::Dudes::Sleep::Park).new(kit, nil, dead: true) { park }
           stub(park).call
           mock(writer).remove('dudes', kit, nil)
+          mock(terminal).puts('removed: otter ⑂ kit')
         end
 
         it 'marks the fork removed and prints it' do
-          expect { remove }.to output("removed: otter ⑂ kit\n").to_stdout
+          remove
         end
       end
 
@@ -132,10 +137,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(park).call
           stub(writer).remove
           stub(registry).doms { {} }
+          mock(terminal).puts('removed: otter')
         end
 
         it 'removes the dude' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -145,10 +151,11 @@ describe Dude::Helpers::Power::RetireCommand do
         before do
           stub(targets).call { dudes }
           dont_allow(writer).remove
+          dont_allow(terminal).puts
         end
 
         it 'prints nothing' do
-          expect { remove }.not_to output.to_stdout
+          remove
         end
       end
 
@@ -161,10 +168,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(registry).roster { { fork => { 'id' => 'd1' } } }
           dont_allow(Dude::Dudes::Sleep::Park).new(fork, anything, anything)
           dont_allow(writer).remove('dudes', fork, anything)
+          mock(terminal).puts('removed: otter')
         end
 
         it 'parks and marks only the named dude' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -180,6 +188,8 @@ describe Dude::Helpers::Power::RetireCommand do
           end
           stub(gull_park).call
           stub(writer).remove
+          mock(terminal).puts('otter: no room').ordered
+          mock(terminal).puts('removed: gull').ordered
         end
 
         context 'when it marks the failed dude' do
@@ -194,7 +204,7 @@ describe Dude::Helpers::Power::RetireCommand do
           before { mock(writer).remove('dudes', 'gull', 'g1') }
 
           it 'prints the failure, then the next dude' do
-            expect { exit_status }.to output(both).to_stdout
+            exit_status
           end
         end
 
@@ -211,6 +221,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call { raise Dude::Dudes::Claude::Busy, busy }
           dont_allow(writer).remove
+          mock(terminal).puts(busy)
         end
 
         it 'does not mark the dude' do
@@ -218,7 +229,7 @@ describe Dude::Helpers::Power::RetireCommand do
         end
 
         it 'prints the failure' do
-          expect { exit_status }.to output("#{busy}\n").to_stdout
+          exit_status
         end
 
         it 'exits 1' do
@@ -242,20 +253,24 @@ describe Dude::Helpers::Power::RetireCommand do
             mock(retirement).remove.ordered
             mock(park).call.ordered
             mock(writer).remove('dudes', 'otter', 'o1').ordered
+            mock(terminal).puts('removed: otter').ordered
           end
 
           it 'marks the dom before the dudes' do
-            expect { remove }.to output("removed: otter\n").to_stdout
+            remove
           end
         end
 
         context 'when the dom has no dudes' do
           let(:dudes) { [] }
 
-          before { mock(retirement).remove }
+          before do
+            mock(retirement).remove
+            dont_allow(terminal).puts
+          end
 
           it 'marks the dom only' do
-            expect { remove }.not_to output.to_stdout
+            remove
           end
         end
       end
@@ -269,10 +284,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
           mock(writer).remove('dudes', 'otter', 'o1')
+          mock(terminal).puts('removed: otter')
         end
 
         it 'removes the dude and leaves the dom row as it is' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -285,10 +301,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
           mock(writer).remove('dudes', 'otter', 'o1')
+          mock(terminal).puts('removed: otter')
         end
 
         it 'removes the dude and leaves the dom row as it is' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 
@@ -301,10 +318,11 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
           mock(writer).remove('dudes', 'otter', 'o1')
+          mock(terminal).puts('removed: otter')
         end
 
         it 'removes the dude and leaves the dom row as it is' do
-          expect { remove }.to output("removed: otter\n").to_stdout
+          remove
         end
       end
 

@@ -68,62 +68,63 @@ describe Dude::Helpers::Views::ListCommand do
 
   describe '#list' do
     context 'when nags is a filter' do
-      let(:screen) { "1  bay.reed  1h  stuck\n" }
+      before do
+        mock(nags).call([nag_row]) { ['1  bay.reed  1h  stuck'] }
+        mock(terminal).puts(['1  bay.reed  1h  stuck'])
+      end
 
-      before { mock(nags).call([nag_row]) { ['1  bay.reed  1h  stuck'] } }
-
-      it('prints the nags') { expect { sut.list }.to output(screen).to_stdout }
+      it('prints the nags') { sut.list }
     end
 
     context 'when nags is the only filter' do
       let(:words) { %w[nags] }
       let(:blocks) { [] }
-      let(:screen) { "1  bay.reed\n2  moss.pike\n" }
 
       before do
         mock(nags).call([nag_row, other_nag]) {
           ['1  bay.reed', '2  moss.pike']
         }
+        mock(terminal).puts(['1  bay.reed', '2  moss.pike'])
       end
 
-      it('prints every nag') { expect { sut.list }.to output(screen).to_stdout }
+      it('prints every nag') { sut.list }
     end
 
     context 'when a dude is removed and nags is the only filter' do
       let(:words) { %w[nags] }
       let(:blocks) { [] }
-      let(:screen) { "1  bay.reed\n" }
 
       before do
         stub(registry).removed { ['moss.pike'] }
         mock(nags).call([nag_row]) { ['1  bay.reed'] }
+        mock(terminal).puts(['1  bay.reed'])
       end
 
-      it('prints kept nags') { expect { sut.list }.to output(screen).to_stdout }
+      it('prints kept nags') { sut.list }
     end
 
     context 'when a dude is removed and loops is the only filter' do
       let(:words) { %w[loops] }
       let(:blocks) { [] }
-      let(:screen) { "1  moss.pike\n" }
 
       before do
         stub(registry).removed { ['bay.reed'] }
         mock(loops).call([other_loop]) { ['1  moss.pike'] }
+        mock(terminal).puts(['1  moss.pike'])
       end
 
-      it('prints kept loop') { expect { sut.list }.to output(screen).to_stdout }
+      it('prints kept loop') { sut.list }
     end
 
     context 'when loops comes after nags' do
       let(:words) { %w[nags dom bay loops] }
-      let(:screen) { "1  bay.reed  Every hour  beat\n" }
 
       before do
         mock(loops).call([loop_row]) { ['1  bay.reed  Every hour  beat'] }
+        mock(terminal).puts(['1  bay.reed  Every hour  beat'])
       end
 
-      it('prints loops') { expect { sut.list }.to output(screen).to_stdout }
+      it('prints loops') { sut.list }
     end
   end
 
@@ -174,8 +175,6 @@ describe Dude::Helpers::Views::ListCommand do
     let(:agents) { Object.new }
     let(:words) { %w[nags] }
     let(:blocks) { [] }
-    let(:both) { "1  bay.reed\n2  moss.pike\n" }
-    let(:moss) { "1  moss.pike\n" }
     let(:new_session) {
       [{ 'name' => 'bay.reed', 'sessionId' => 'new', 'state' => 'running' }]
     }
@@ -195,9 +194,10 @@ describe Dude::Helpers::Views::ListCommand do
         mock(nags).call([nag_row, other_nag]) {
           ['1  bay.reed', '2  moss.pike']
         }
+        mock(terminal).puts(['1  bay.reed', '2  moss.pike'])
       end
 
-      it('lists both nags') { expect { sut.list }.to output(both).to_stdout }
+      it('lists both nags') { sut.list }
     end
 
     context 'when a new session holds the removed name and off clears' do
@@ -222,9 +222,10 @@ describe Dude::Helpers::Views::ListCommand do
       before do
         stub(agents).rows { old_session }
         mock(nags).call([other_nag]) { ['1  moss.pike'] }
+        mock(terminal).puts(['1  moss.pike'])
       end
 
-      it('lists other nag') { expect { sut.list }.to output(moss).to_stdout }
+      it('lists other nag') { sut.list }
     end
 
     context 'when the old session still lives and off clears' do

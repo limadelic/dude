@@ -46,17 +46,19 @@ describe Dude::Helpers::Power::Restore do
         mock_unmarks
       end
 
-      it('unmarks the dude and prints its line') do
-        expect { sut.call }.to output("back: otter\n").to_stdout
+      context 'when a dude is back in the dom' do
+        before { mock(terminal).puts('back: otter') }
+
+        it('unmarks the dude and prints its line') { sut.call }
       end
 
       context 'when no dude is retired in the dom' do
         let(:targets) { [] }
         let(:results) { [] }
 
-        it('restores the dom and prints nothing') do
-          expect { sut.call }.to output('').to_stdout
-        end
+        before { dont_allow(terminal).puts }
+
+        it('restores the dom and prints nothing') { sut.call }
       end
 
       context 'when one dude fails and one is back' do
@@ -66,9 +68,12 @@ describe Dude::Helpers::Power::Restore do
           [['otter', :failed, 'otter: boom'], ['gull', :ok, nil]]
         end
 
-        let(:text) { "otter: boom\nback: gull\n" }
+        before do
+          mock(terminal).puts('otter: boom').ordered
+          mock(terminal).puts('back: gull').ordered
+        end
 
-        it('prints both lines') { expect { quiet }.to output(text).to_stdout }
+        it('prints both lines') { quiet }
 
         it('exits 1') do
           expect { sut.call }.to raise_error(having_attributes(status: 1))
@@ -82,11 +87,10 @@ describe Dude::Helpers::Power::Restore do
       before do
         dont_allow(Dude::Dom::Retirement).new
         mock_unmarks
+        mock(terminal).puts('back: otter')
       end
 
-      it('restores the dude only and prints its line') do
-        expect { sut.call }.to output("back: otter\n").to_stdout
-      end
+      it('restores the dude only and prints its line') { sut.call }
     end
   end
 end

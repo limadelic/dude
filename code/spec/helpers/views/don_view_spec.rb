@@ -12,7 +12,6 @@ describe Dude::Helpers::Views::DonView do
   let(:dude_list) { Object.new }
   let(:refusal) { Dude::Refusal }
   let(:failure) { 'unknown dom: zulu' }
-  let(:row) { "plum\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -28,18 +27,23 @@ describe Dude::Helpers::Views::DonView do
   end
 
   describe '#call' do
-    it('prints the don') { expect { sut.call }.to output(row).to_stdout }
+    context 'when the dom is known' do
+      before { mock(terminal).puts('plum') }
+
+      it('prints the don') { sut.call }
+    end
 
     context 'when the dom is unknown' do
       let(:words) { %w[don zulu] }
 
       before do
         stub(store).verify!('zulu') { raise refusal, 'unknown dom: zulu' }
+        dont_allow(terminal).puts
       end
 
       it('aborts') { expect { sut.call }.to raise_error(refusal, failure) }
 
-      it('prints no row') { expect { quiet }.to output('').to_stdout }
+      it('prints no row') { quiet }
     end
   end
 end

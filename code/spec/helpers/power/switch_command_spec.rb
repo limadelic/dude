@@ -22,10 +22,7 @@ describe Dude::Helpers::Power::SwitchCommand do
   let(:woken) { 'job1' }
   let(:revived) { {} }
   let(:failed) { {} }
-  let(:text) { '' }
-  let(:said) { output(text).to_stdout }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
-  let(:exit_with) { raise_error(quit).and output(text).to_stdout }
   let(:oops) { Dude::Dudes::Claude::Failed }
   let(:starts) { Dude::Dudes::Birth::StartFolder }
   let(:wakes) { Dude::Dudes::Sleep::Wake }
@@ -79,20 +76,23 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude is live' do
-      let(:text) { "off: otter\n" }
+      before do
+        mock(parked).call { |&block| block.call }
+        mock(terminal).puts('off: otter')
+      end
 
-      before { mock(parked).call { |&block| block.call } }
-
-      it('stops the dude and prints it') { run_off.to said }
+      it('stops the dude and prints it') { sut.off }
     end
 
     context 'when the dude is not live' do
       let(:stopped) { nil }
-      let(:text) { "otter is off already\n" }
 
-      before { dont_allow(parked).call }
+      before do
+        dont_allow(parked).call
+        mock(terminal).puts('otter is off already')
+      end
 
-      it('says it is off already') { run_off.to said }
+      it('says it is off already') { sut.off }
     end
 
     context 'when the dude of the caller is in the set' do
@@ -100,10 +100,10 @@ describe Dude::Helpers::Power::SwitchCommand do
 
       before do
         mock(parked).call { |&block| block.call }.ordered
-        mock($stdout).puts('off: otter').ordered
+        mock(terminal).puts('off: otter').ordered
         mock(gull_parked).call { |&block| block.call }.ordered
-        mock($stdout).puts('off: gull').ordered
-        mock($stdout).flush.ordered
+        mock(terminal).puts('off: gull').ordered
+        mock(terminal).flush.ordered
       end
 
       it('prints the caller line and flushes before its stop') { sut.off }
@@ -112,34 +112,41 @@ describe Dude::Helpers::Power::SwitchCommand do
     context 'when the caller is off already' do
       let(:dudes) { [gull] }
       let(:stopped) { nil }
-      let(:text) { "gull is off already\n" }
 
-      before { dont_allow(gull_parked).call }
+      before do
+        dont_allow(gull_parked).call
+        mock(terminal).puts('gull is off already')
+      end
 
-      it('says it is off already, as for any other dude') { run_off.to said }
+      it('says it is off already, as for any other dude') { sut.off }
     end
 
     context 'when the caller has no job' do
       let(:dudes) { [gull] }
-      let(:text) { "gull: no job\n" }
       let(:gull_parked) { failing }
 
-      before { stub(failing).call { raise oops, 'no job' } }
+      before do
+        stub(failing).call { raise oops, 'no job' }
+        mock(terminal).puts('gull: no job')
+      end
 
-      it('prints only the failure and exits 1') { run_off.to exit_with }
+      it('prints only the failure and exits 1') { run_off.to raise_error(quit) }
     end
 
     context 'when the stop of one dude fails' do
       let(:dudes) { [gull, otter] }
-      let(:text) { "gull: no room\noff: otter\n" }
       let(:gull_parked) { failing }
 
       before do
         mock(failing).call { raise oops, 'no room' }.ordered
+        mock(terminal).puts('gull: no room').ordered
         mock(parked).call { |&block| block.call }.ordered
+        mock(terminal).puts('off: otter').ordered
       end
 
-      it('prints the failure and stops the rest') { run_off.to exit_with }
+      it('prints the failure and stops the rest') do
+        run_off.to raise_error(quit)
+      end
     end
   end
 
@@ -154,109 +161,128 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude is off' do
-      let(:text) { "on: otter\n" }
+      before do
+        launch({ 'otter' => 'job1' })
+        mock(terminal).puts('on: otter')
+      end
 
-      before { launch({ 'otter' => 'job1' }) }
-
-      it('wakes the dude, waits and prints it') { run_on.to said }
+      it('wakes the dude, waits and prints it') { sut.on }
     end
 
     context 'when the dude is live' do
       let(:woken) { false }
-      let(:text) { "otter is on already\n" }
 
-      before { launch({}) }
+      before do
+        launch({})
+        mock(terminal).puts('otter is on already')
+      end
 
-      it('says it is on already and waits for nothing') { run_on.to said }
+      it('says it is on already and waits for nothing') { sut.on }
     end
 
     context 'when the job of the dude has no state' do
       let(:failed) { { 'otter' => 'the session did not start' } }
-      let(:text) { "the session did not start\n" }
 
-      before { launch({ 'otter' => 'job1' }) }
+      before do
+        launch({ 'otter' => 'job1' })
+        mock(terminal).puts('the session did not start')
+      end
 
-      it('prints only the failure line and exits 1') { run_on.to exit_with }
+      it('prints only the failure line and exits 1') do
+        run_on.to raise_error(quit)
+      end
     end
 
     context 'when the dude does not come up in time' do
       let(:revived) { { 'otter' => 'idle' } }
-      let(:text) { "otter: not live after 60 s, state idle\n" }
 
-      before { launch({ 'otter' => 'job1' }) }
+      before do
+        launch({ 'otter' => 'job1' })
+        mock(terminal).puts('otter: not live after 60 s, state idle')
+      end
 
-      it('prints the state of the dude and exits 1') { run_on.to exit_with }
+      it('prints the state of the dude and exits 1') do
+        run_on.to raise_error(quit)
+      end
     end
 
     context 'when the dude has no session id' do
       let(:dudes) do
         [Dude::Helpers::Target::MoveTarget.new('otter', nil, 'plum')]
       end
-      let(:text) { "otter has no session\n" }
 
       before do
         dont_allow(wakes).new
         mock(revives).new({}) { revive }.ordered
+        mock(terminal).puts('otter has no session')
       end
 
-      it('names the dude with no session and exits 1') { run_on.to exit_with }
+      it('names the dude with no session and exits 1') do
+        run_on.to raise_error(quit)
+      end
     end
 
     context 'when the dude has no dom' do
       let(:dudes) do
         [Dude::Helpers::Target::MoveTarget.new('otter', 's1', nil)]
       end
-      let(:text) { "otter: no folder\n" }
 
       before do
         stub(starts).of('otter', nil, registry) { nil }
         stub(wakes).new('otter', 's1', nil) { failing }
         stub(failing).call { raise oops, 'no folder' }
         mock(revives).new({}) { revive }.ordered
+        mock(terminal).puts('otter: no folder')
       end
 
-      it('prints the failure and exits 1') { run_on.to exit_with }
+      it('prints the failure and exits 1') { run_on.to raise_error(quit) }
     end
 
     context 'when the wake of one dude fails' do
       let(:dudes) { [gull, otter] }
-      let(:text) { "gull: no room\non: otter\n" }
 
       before do
         stub(starts).of('gull', 'plum', registry) { folder }
         stub(wakes).new('gull', 'g1', folder) { failing }
         stub(failing).call { raise oops, 'no room' }
         launch({ 'otter' => 'job1' })
+        mock(terminal).puts('gull: no room').ordered
+        mock(terminal).puts('on: otter').ordered
       end
 
-      it('prints the failure, waits for the rest') { run_on.to exit_with }
+      it('prints the failure, waits for the rest') do
+        run_on.to raise_error(quit)
+      end
     end
 
     context 'when the gate refuses the dude' do
       let(:reason) { 'only dew talks to otter, send it to dew' }
-      let(:text) { "#{reason}\n" }
 
       before do
         stub(Dude::Dudes::Talk::Gate).check('otter', nil, registry) { reason }
         dont_allow(wakes).new
         mock(revives).new({}) { revive }.ordered
+        mock(terminal).puts(reason)
       end
 
-      it('prints the refusal and wakes nothing') { run_on.to exit_with }
+      it('prints the refusal and wakes nothing') { run_on.to raise_error(quit) }
     end
 
     context 'when the gate refuses one of two dudes' do
       let(:dudes) { [gull, otter] }
       let(:reason) { 'only dew talks to gull, send it to dew' }
-      let(:text) { "#{reason}\non: otter\n" }
 
       before do
         stub(Dude::Dudes::Talk::Gate).check('gull', nil, registry) { reason }
         dont_allow(wakes).new('gull', 'g1', folder)
         launch({ 'otter' => 'job1' })
+        mock(terminal).puts(reason).ordered
+        mock(terminal).puts('on: otter').ordered
       end
 
-      it('prints the refusal and wakes the rest') { run_on.to exit_with }
+      it('prints the refusal and wakes the rest') do
+        run_on.to raise_error(quit)
+      end
     end
   end
 end

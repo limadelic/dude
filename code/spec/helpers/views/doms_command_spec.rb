@@ -10,8 +10,6 @@ describe Dude::Helpers::Views::DomsCommand do
   let(:store) { Object.new }
   let(:list) { Object.new }
   let(:dudes) { Object.new }
-  let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
-  let(:row) { "🔴 fig 3\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -27,39 +25,47 @@ describe Dude::Helpers::Views::DomsCommand do
   end
 
   shared_examples 'the usage' do
-    it('prints the usage') { expect { run_sut }.to output(usage).to_stderr }
+    before { mock(terminal).warn(Dude::Helpers::Usage::TEXT) }
+
+    it('prints the usage') { run_sut }
     it('exits 1') { expect(run_sut.status).to eq(1) }
   end
 
   context 'when doms is the only word' do
-    it 'prints the doms' do
-      expect { sut.call }.to output("🔴 fig 3\n").to_stdout
-    end
+    before { mock(terminal).puts('🔴 fig 3') }
+
+    it('prints the doms') { sut.call }
   end
 
   context 'when no dom is kept' do
     let(:words) { %w[doms fork gecko] }
 
-    before { stub(list).call { '' } }
-
-    it 'prints nothing' do
-      expect { sut.call }.to output('').to_stdout
+    before do
+      stub(list).call { '' }
+      dont_allow(terminal).puts
     end
+
+    it('prints nothing') { sut.call }
   end
 
   context 'when a star word is a filter' do
     let(:words) { %w[doms fig*] }
 
-    it('prints the doms') { expect { sut.call }.to output(row).to_stdout }
+    before { mock(terminal).puts('🔴 fig 3') }
+
+    it('prints the doms') { sut.call }
   end
 
   context 'when a dom name is given' do
     let(:words) { %w[doms dom fig] }
 
-    before { mock(store).verify!('fig') }
+    before do
+      mock(store).verify!('fig')
+      mock(terminal).puts('🔴 fig 3')
+    end
 
     it('checks that the dom is known') { sut.call }
-    it('prints the dom') { expect { sut.call }.to output(row).to_stdout }
+    it('prints the dom') { sut.call }
   end
 
   context 'when a fork is the filter' do
@@ -74,11 +80,10 @@ describe Dude::Helpers::Views::DomsCommand do
         end
         list
       end
+      mock(terminal).puts('fig ⑂ dew')
     end
 
-    it 'prints only the dom the selection keeps' do
-      expect { sut.call }.to output("fig ⑂ dew\n").to_stdout
-    end
+    it('prints only the dom the selection keeps') { sut.call }
   end
 
   [

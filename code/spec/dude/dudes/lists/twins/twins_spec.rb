@@ -112,8 +112,6 @@ describe Dude::Dudes::Lists::Twins do
 
     before { mock(terminal).abort(failed) { raise SystemExit } }
 
-    it('exits 1 when claude is missing') { status }
-
     it('says on stderr when claude is missing') { status }
   end
 end

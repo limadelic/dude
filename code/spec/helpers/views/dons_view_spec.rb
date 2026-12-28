@@ -8,8 +8,6 @@ describe Dude::Helpers::Views::DonsView do
   let(:words) { %w[dons] }
   let(:registry) { Object.new }
   let(:dude_list) { Object.new }
-  let(:row) { "plum\n" }
-  let(:usage) { "#{Dude::Helpers::Usage::TEXT}\n" }
 
   before do
     stub(Dude::Dudes::Lists::List).new { dude_list }
@@ -25,29 +23,31 @@ describe Dude::Helpers::Views::DonsView do
   def exit_one = having_attributes(status: 1)
 
   describe '#call' do
-    it('prints the dons') { expect { sut.call }.to output(row).to_stdout }
+    context 'when no word is given' do
+      before { mock(terminal).puts('plum') }
+
+      it('prints the dons') { sut.call }
+    end
 
     context 'when a bare minus fork is given' do
       let(:words) { %w[dons -fork] }
-      let(:row) { "alpha\n" }
 
-      before { stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' } }
-
-      it('prints the dons without the fork rows') do
-        expect { sut.call }.to output(row).to_stdout
+      before do
+        stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' }
+        mock(terminal).puts('alpha')
       end
+
+      it('prints the dons without the fork rows') { sut.call }
     end
 
     context 'when a word is no minus fork' do
       let(:words) { %w[dons -nags] }
 
-      it('prints the usage to stderr') do
-        expect { run }.to output(usage).to_stderr
-      end
+      before { mock(terminal).warn(Dude::Helpers::Usage::TEXT) }
 
-      it('exits 1') do
-        expect { sut.call }.to raise_error(exit_one).and output.to_stderr
-      end
+      it('prints the usage to stderr') { run }
+
+      it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
     end
   end
 end

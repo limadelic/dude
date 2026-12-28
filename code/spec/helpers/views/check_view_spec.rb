@@ -12,7 +12,6 @@ describe Dude::Helpers::Views::CheckView do
   let(:lines) do
     ['ok state: idle pid 4242', 'ok local: /fixture/CLAUDE.local.md']
   end
-  let(:text) { lines.map { |line| "#{line}\n" }.join }
 
   before do
     stub(registry).roster { roster }
@@ -30,7 +29,11 @@ describe Dude::Helpers::Views::CheckView do
   def exit_one = having_attributes(status: 1)
 
   describe '#call' do
-    it('prints the check') { expect { sut.call }.to output(text).to_stdout }
+    context 'when the checks are ok' do
+      before { mock(terminal).puts(lines) }
+
+      it('prints the check') { sut.call }
+    end
 
     context 'when a check of the dude is not ok' do
       let(:bad) { 'bad state: no session named fig.finch' }
@@ -38,15 +41,12 @@ describe Dude::Helpers::Views::CheckView do
       before do
         stub(report).call { [bad] }
         stub(report).ok? { false }
+        mock(terminal).puts([bad])
       end
 
-      it('prints the bad line') do
-        expect { run }.to output("#{bad}\n").to_stdout
-      end
+      it('prints the bad line') { run }
 
-      it('exits 1') do
-        expect { sut.call }.to raise_error(exit_one).and output.to_stdout
-      end
+      it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
     end
   end
 end

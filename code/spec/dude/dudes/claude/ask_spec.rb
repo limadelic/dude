@@ -104,24 +104,5 @@ describe Dude::Dudes::Claude::Ask do
 
       it('is false') { expect(tty).to be(false) }
     end
-
-    context 'with no streams given' do
-      let(:input) { $stdin }
-      let(:output) { $stdout }
-
-      it('looks at stdin and stdout') { expect(tty).to be(true) }
-
-      context 'when only stdout is a terminal' do
-        let(:typed) { false }
-
-        it('is false') { expect(tty).to be(false) }
-      end
-
-      context 'when only stdin is a terminal' do
-        let(:shown) { false }
-
-        it('is false') { expect(tty).to be(false) }
-      end
-    end
   end
 end
