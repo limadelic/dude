@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/request_counter'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/request_counter'
 
 module Dude
   module Transcript

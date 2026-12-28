@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/whole_lines'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/whole_lines'
 require 'stringio'
 
 module Dude

@@ -1,6 +1,6 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/tally/cache_store'
-require_relative '../../../lib/dude/transcript/tally/cache'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/transcript/tally/cache_store'
+require_relative '../../../../lib/dude/transcript/tally/cache'
 
 module Dude
   module Transcript

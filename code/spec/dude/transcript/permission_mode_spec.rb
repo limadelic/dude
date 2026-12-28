@@ -1,7 +1,7 @@
 require 'json'
 require 'stringio'
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/permission_mode'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/permission_mode'
 
 module Dude
   module Transcript
