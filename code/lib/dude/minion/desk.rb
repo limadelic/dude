@@ -3,6 +3,7 @@ require_relative '../local/session'
 require_relative '../settings/settings_file'
 require_relative '../transcript/dude_registry'
 require_relative 'definitions'
+require_relative 'limits'
 require_relative 'own'
 require_relative 'path'
 require_relative 'target'
@@ -29,6 +30,13 @@ module Dude
 
       def pictures
         Array((settings.read || {})['pictures'])
+      end
+
+      def limit(name)
+        registry = roster
+        registry.load
+        timeout = (settings.read || {})['timeout']
+        Limits.new(timeout).of(name, registry.parentage.dom(name)).first
       end
 
       def log(transcript, agent)

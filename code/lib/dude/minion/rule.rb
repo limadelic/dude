@@ -18,7 +18,7 @@ module Dude
         return unless name
         return refusal(data, name) unless data.key?('agent_id')
 
-        TIME_UP if late?(data)
+        TIME_UP if late?(data, name)
       end
 
       private
@@ -49,11 +49,11 @@ module Dude
         Agent.new(data['tool_input'], @desk.definitions(data['cwd'])).reason
       end
 
-      def late?(data)
+      def late?(data, name)
         return false if Refusal.new(data['tool_name']).free?
 
         log = @desk.log(data.fetch('transcript_path'), data['agent_id'])
-        Clock.new(log).late?
+        Clock.new(log, @desk.limit(name)).late?
       end
     end
   end

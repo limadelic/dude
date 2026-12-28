@@ -9,13 +9,15 @@ describe Dude::Minion::Clock do
 
   def at(time) = { 'timestamp' => "2026-01-02T#{time}:00.000Z" }
 
-  def late(time)
+  def late(time, minutes = 5)
     now = Time.iso8601("2026-01-02T#{time}:00Z")
-    described_class.new(lines, now).late?
+    described_class.new(lines, minutes, now).late?
   end
 
   it('is not late at 4 minutes') { expect(late('03:04')).to be false }
   it('is late at 5 minutes') { expect(late('03:05')).to be true }
+  it('is not late at 1 minute of 2') { expect(late('03:01', 2)).to be false }
+  it('is late at 2 minutes of 2') { expect(late('03:02', 2)).to be true }
 
   context 'when no line is an order' do
     let(:rows) { [at('03:00'), at('03:08')] }

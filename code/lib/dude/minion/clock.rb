@@ -4,16 +4,15 @@ require 'time'
 module Dude
   class Minion
     class Clock
-      LIMIT = 300
-
-      def initialize(lines, now = Time.now)
+      def initialize(lines, minutes, now = Time.now)
         @lines = lines
+        @minutes = minutes
         @now = now
       end
 
       def late?
         start = job_start
-        !start.nil? && @now - start >= LIMIT
+        !start.nil? && @now - start >= @minutes * 60
       end
 
       private
