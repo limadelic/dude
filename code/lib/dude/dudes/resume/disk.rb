@@ -1,14 +1,16 @@
+require_relative '../../files'
+
 module Dude
   module Dudes
     module Resume
       class Disk
-        def file?(path) = File.file?(path)
+        def file?(path) = Files.file?(path)
 
-        def read(path) = File.read(path)
+        def read(path) = Files.read(path)
 
-        def glob(pattern) = Dir.glob(pattern)
+        def glob(pattern) = Files.glob(pattern)
 
-        def mtime(path) = File.mtime(path)
+        def mtime(path) = Files.mtime(path)
       end
     end
   end

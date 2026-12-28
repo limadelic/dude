@@ -2,6 +2,7 @@ require 'json'
 require_relative '../../transcript/dude_registry'
 require_relative '../roster/shape'
 require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -17,7 +18,7 @@ module Dude
         def initialize(
           path,
           registry = Transcript::DudeRegistry.path,
-          files: File
+          files: Files
         )
           @path = File.expand_path(path)
           @registry = registry
@@ -53,10 +54,10 @@ module Dude
         end
 
         def rows
-          data = JSON.parse(@files.read(@registry, encoding: Encoding::UTF_8))
-          Roster::Shape.new(data).call.fetch('dudes', {})
-        rescue Errno::ENOENT
-          {}
+          text = @files.found(@registry, encoding: Encoding::UTF_8)
+          return {} unless text
+
+          Roster::Shape.new(JSON.parse(text)).call.fetch('dudes', {})
         end
       end
     end

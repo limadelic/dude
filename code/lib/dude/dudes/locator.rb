@@ -1,11 +1,12 @@
 require_relative '../homes'
+require_relative '../files'
 
 module Dude
   module Dudes
     class Locator
       ROOT = 'CLAUDE.local.md'
 
-      def initialize(home, base, files: File)
+      def initialize(home, base, files: Files)
         @home = home
         @base = base
         @files = files

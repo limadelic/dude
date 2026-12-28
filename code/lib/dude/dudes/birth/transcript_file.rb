@@ -1,3 +1,5 @@
+require_relative '../../files'
+
 module Dude
   module Dudes
     module Birth
@@ -7,7 +9,7 @@ module Dude
         end
 
         def exist?
-          Dir.glob("#{Dir.home}/.claude/projects/*/#{@id}.jsonl").any?
+          Files.glob("#{Dir.home}/.claude/projects/*/#{@id}.jsonl").any?
         end
       end
     end

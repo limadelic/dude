@@ -1,7 +1,6 @@
-require 'fileutils'
 require 'json'
-require 'tmpdir'
 require_relative 'shape'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -12,19 +11,18 @@ module Dude
         end
 
         def read
-          Shape.new(JSON.load_file(@path)).call
-        rescue Errno::ENOENT
-          { 'doms' => {}, 'dudes' => {} }
+          text = Files.found(@path, encoding: Encoding::UTF_8)
+          return { 'doms' => {}, 'dudes' => {} } unless text
+
+          Shape.new(JSON.parse(text)).call
         end
 
         def save(data)
-          FileUtils.mkdir_p(File.dirname(@path))
-          temp = "#{@path}.tmp.#{$$}"
-          File.write(temp, JSON.pretty_generate(data))
-          File.rename(temp, @path)
+          Files.mkdir_p(File.dirname(@path))
+          Files.replace(@path, JSON.pretty_generate(data))
         end
 
-        def discard = FileUtils.mv(@path, Dir.mktmpdir)
+        def discard = Files.mv(@path, Files.mktmpdir)
       end
     end
   end

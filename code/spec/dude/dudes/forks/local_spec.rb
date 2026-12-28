@@ -13,7 +13,7 @@ describe Dude::Dudes::Forks::Local do
 
   before do
     stub(Dude::Local::Resolver).path_of('otter ⑂ kit', known: true) { resolved }
-    stub(File).directory?('/fixture/home') { folder }
+    stub(Dude::Files).directory?('/fixture/home') { folder }
     stub(File).exist?(path) { there }
   end
 

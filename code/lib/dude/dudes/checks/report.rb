@@ -3,6 +3,7 @@ require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
 require_relative '../sleep/parked'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -37,7 +38,7 @@ module Dude
         def local_line
           return 'bad local: none' unless path
           return NO_LOCAL if home_local?
-          return "ok local: #{path}" if File.exist?(path)
+          return "ok local: #{path}" if Files.exist?(path)
 
           "bad local: #{path} (missing)"
         end
@@ -51,7 +52,7 @@ module Dude
 
         def eli_line
           return if home_local?
-          return unless path && File.exist?(path)
+          return unless path && Files.exist?(path)
 
           Eli.new(EliArgv.new(@roster).call(@name, path)).call
         end

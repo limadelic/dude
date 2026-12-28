@@ -27,7 +27,7 @@ describe Dude::Dudes::Talk::HomeFile do
     stub(files).exist?(path) { exists }
     stub(files).size(path) { text.bytesize }
     stub(files).read(path) { text }
-    stub(files).read(registry, encoding: Encoding::UTF_8) { roster }
+    stub(files).found(registry, encoding: Encoding::UTF_8) { roster }
   end
 
   def prints(out) = expect { sut.call }.to output(out).to_stdout
@@ -111,7 +111,7 @@ describe Dude::Dudes::Talk::HomeFile do
   end
 
   context 'when the roster is missing' do
-    let(:roster) { raise Errno::ENOENT }
+    let(:roster) { nil }
 
     it('prints the stranger line') { prints("#{stranger}\n") }
   end

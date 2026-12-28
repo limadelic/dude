@@ -35,6 +35,12 @@ describe Dude::Dudes::Roster::Store do
     it('gives two empty groups') { expect(sut.read).to eq(data) }
   end
 
+  describe '#read with a file that cannot be read' do
+    before { stub(File).read { raise Errno::EACCES } }
+
+    it('raises') { expect { sut.read }.to raise_error(Errno::EACCES) }
+  end
+
   describe '#read with the dudes key' do
     let(:text) { '{"dudes": {"oak⑂🦦": {}}, "doms": {}}' }
 

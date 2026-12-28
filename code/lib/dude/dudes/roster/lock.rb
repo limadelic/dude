@@ -1,4 +1,4 @@
-require 'fileutils'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -9,8 +9,8 @@ module Dude
         end
 
         def hold
-          FileUtils.mkdir_p(@dir)
-          folder = File.open(@dir)
+          Files.mkdir_p(@dir)
+          folder = Files.open(@dir)
           locked(folder) { yield }
         ensure
           folder&.close

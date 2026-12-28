@@ -1,11 +1,12 @@
 require_relative '../../../job/state_file'
+require_relative '../../../files'
 
 module Dude
   module Dudes
     module Sleep
       module Run
         class Keep
-          def initialize(path, state = Job::StateFile.new(path), files = File)
+          def initialize(path, state = Job::StateFile.new(path), files = Files)
             @dir = File.dirname(path)
             @state = state
             @files = files

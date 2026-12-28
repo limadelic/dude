@@ -1,23 +1,22 @@
-require 'fileutils'
 require_relative '../../clock'
+require_relative '../../files'
 
 module Dude
   module Dudes
     module Sleep
       class Scratch
-        def initialize(job, home: Dir.home, files: File, dirs: Dir,
-          tools: FileUtils, base: ENV.fetch('DUDE_SCRATCH', '/tmp/dude/off'))
-          @job, @home, @files, @dirs, @tools =
-            job, home, files, dirs, tools
+        def initialize(job, home: Dir.home, files: Files,
+          base: ENV.fetch('DUDE_SCRATCH', '/tmp/dude/off'))
+          @job, @home, @files = job, home, files
           @base = base
         end
 
         def park
-          return unless @files.directory?(tmp) && !@dirs.empty?(tmp)
+          return unless @files.directory?(tmp) && !@files.empty?(tmp)
 
-          @tools.mkdir_p(@base, mode: 0o700)
+          @files.mkdir_p(@base, mode: 0o700)
           set_aside if @files.directory?(parked)
-          @tools.mv(tmp, parked)
+          @files.mv(tmp, parked)
         end
 
         def restore(job)
@@ -30,29 +29,29 @@ module Dude
         private
 
         def set_aside
-          restore(@job) unless @dirs.empty?(parked)
-          @tools.mv(parked, aside) if @files.directory?(parked)
+          restore(@job) unless @files.empty?(parked)
+          @files.mv(parked, aside) if @files.directory?(parked)
         end
 
         def aside
-          @files.join(@base, "#{@job}.#{Clock.now.to_i}")
+          File.join(@base, "#{@job}.#{Clock.now.to_i}")
         end
 
         def move_back(job, from)
-          target = @files.join(@home, '.claude', 'jobs', job, 'tmp')
-          return @tools.mv(from, target) unless @files.directory?(target)
+          target = File.join(@home, '.claude', 'jobs', job, 'tmp')
+          return @files.mv(from, target) unless @files.directory?(target)
 
           merge(from, target)
-          @dirs.rmdir(from) if @dirs.empty?(from)
+          @files.rmdir(from) if @files.empty?(from)
         end
 
         def merge(from, target)
           raise Errno::EACCES unless movable?(from, target)
 
-          @dirs.children(from).each do |name|
-            next if @files.exist?(@files.join(target, name))
+          @files.children(from).each do |name|
+            next if @files.exist?(File.join(target, name))
 
-            move(@files.join(from, name), @files.join(target, name))
+            move(File.join(from, name), File.join(target, name))
           end
         end
 
@@ -61,13 +60,13 @@ module Dude
         end
 
         def move(from, to)
-          locked?(from) ? move_locked(from, to) : @tools.mv(from, to)
+          locked?(from) ? move_locked(from, to) : @files.mv(from, to)
         end
 
         def move_locked(from, to)
           mode = @files.stat(from).mode & 0o777
           @files.chmod(0o700, from)
-          @tools.mv(from, to)
+          @files.mv(from, to)
         ensure
           @files.chmod(mode, @files.exist?(to) ? to : from)
         end
@@ -77,15 +76,15 @@ module Dude
         end
 
         def tmp
-          @files.join(@home, '.claude', 'jobs', @job, 'tmp')
+          File.join(@home, '.claude', 'jobs', @job, 'tmp')
         end
 
         def parked
-          @files.join(@base, @job)
+          File.join(@base, @job)
         end
 
         def old_place
-          @files.join(@home, '.claude', 'dude', 'off', @job)
+          File.join(@home, '.claude', 'dude', 'off', @job)
         end
       end
     end

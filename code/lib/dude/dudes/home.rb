@@ -1,19 +1,17 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative '../homes'
+require_relative '../files'
 
 module Dude
   module Dudes
     class Home
-      def initialize(folder, dom, name,
-        files: File, tools: FileUtils, dirs: Dir)
+      def initialize(folder, dom, name, files: Files)
         @folder, @dom, @name = folder, dom, name
-        @files, @tools, @dirs = files, tools, dirs
+        @files = files
         @made = {}
         @new = {}
       end
 
-      def self.there?(path) = File.exist?(path)
+      def self.there?(path) = Files.exist?(path)
 
       def path
         Homes.existing(@folder, @name, files: @files)
@@ -27,7 +25,7 @@ module Dude
       def make
         @made = missing
         @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
-        @tools.mkdir_p(path)
+        @files.mkdir_p(path)
         @new.each { write(_1, _2) }
       end
 
@@ -35,8 +33,8 @@ module Dude
         return unless @files.exist?(path)
         return drop_new unless @made[:home]
 
-        @tools.mv(path, @dirs.mktmpdir)
-        made_dirs.each { @dirs.rmdir(_1) if @dirs.empty?(_1) }
+        @files.mv(path, @files.mktmpdir)
+        made_dirs.each { @files.rmdir(_1) if @files.empty?(_1) }
       end
 
       def parent = File.dirname(path)
@@ -45,7 +43,7 @@ module Dude
 
       def missing
         {
-          claude: !@files.exist?(claude), parent: !@dirs.exist?(parent),
+          claude: !@files.exist?(claude), parent: !@files.directory?(parent),
           home: !@files.exist?(path)
         }
       end

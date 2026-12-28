@@ -3,6 +3,7 @@ require_relative '../birth/name_taken'
 require_relative '../moves/mv_names'
 require_relative '../moves/rename'
 require_relative '../roster'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -21,7 +22,7 @@ module Dude
           Birth::NameTaken.new(name, @registry, live).call
         end
 
-        def there?(path) = File.exist?(path)
+        def there?(path) = Files.exist?(path)
 
         def move(name, free)
           rename = Moves::Rename.new(

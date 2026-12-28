@@ -1,12 +1,13 @@
 require_relative '../../loops/agents'
 require_relative '../../local/resolver'
+require_relative '../../files'
 
 module Dude
   module Dudes
     module Checks
       class Paths
         def initialize(
-          agents: Loops::Agents.new, resolver: Local::Resolver, files: File
+          agents: Loops::Agents.new, resolver: Local::Resolver, files: Files
         )
           @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
           @resolver = resolver

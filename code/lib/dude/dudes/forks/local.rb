@@ -1,6 +1,5 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative '../../local/resolver'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -12,17 +11,17 @@ module Dude
 
         def make
           path = Dude::Local::Resolver.path_of(@name, known: true)
-          return unless path && File.directory?(File.dirname(path))
-          return if File.exist?(path)
+          return unless path && Files.directory?(File.dirname(path))
+          return if Files.exist?(path)
 
-          File.write(path, "# #{@name}\n")
+          Files.write(path, "# #{@name}\n")
           @made = path
         end
 
         def drop
           return unless @made
 
-          FileUtils.mv(@made, Dir.mktmpdir)
+          Files.mv(@made, Files.mktmpdir)
         end
       end
     end
