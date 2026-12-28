@@ -16,9 +16,6 @@ module Dude
         let(:reader) { Object.new }
         let(:files) { {} }
         let(:jobs) { [] }
-        let(:place) { Place }
-        let(:rank) { Rank }
-        let(:unknown) { Unknown }
 
         before do
           stub(Files).write { |path, text| files[path] = text }
@@ -63,11 +60,11 @@ module Dude
           before do
             mock_pieces
             mock_reader
-            mock(place).inside?(label, label) { true }.twice
-            mock(place).inside?('/elsewhere', label) { false }
-            mock(rank).of('zoo.a', 'el', created_at: 'c1') { 2 }
-            mock(rank).of('zoo.b', 'el', created_at: 'c2') { 1 }
-            dont_allow(rank).of('x', 'el', created_at: 'c3')
+            mock(Place).inside?(label, label) { true }.twice
+            mock(Place).inside?('/elsewhere', label) { false }
+            mock(Rank).of('zoo.a', 'el', created_at: 'c1') { 2 }
+            mock(Rank).of('zoo.b', 'el', created_at: 'c2') { 1 }
+            dont_allow(Rank).of('x', 'el', created_at: 'c3')
             sut.call
           end
 
@@ -103,9 +100,9 @@ module Dude
           before do
             mock_pieces
             mock_reader
-            mock(place).inside?(label, label) { true }
-            mock(place).inside?(parent, label) { false }
-            mock(rank).of('zoo.x', 'el', created_at: 'c1') { 1 }
+            mock(Place).inside?(label, label) { true }
+            mock(Place).inside?(parent, label) { false }
+            mock(Rank).of('zoo.x', 'el', created_at: 'c1') { 1 }
             sut.call
           end
 
@@ -130,7 +127,7 @@ module Dude
           before do
             mock_pieces
             mock_reader
-            mock(place).inside?(fork_label, label) { false }
+            mock(Place).inside?(fork_label, label) { false }
             sut.call
           end
 
@@ -138,12 +135,12 @@ module Dude
         end
 
         describe 'dom with no label' do
-          let(:label) { raise unknown, 'no label for zoo' }
+          let(:label) { raise Unknown, 'no label for zoo' }
 
           before { dont_allow(Files).write }
 
           it('raises a dom error') do
-            expect { sut.call }.to raise_error(unknown)
+            expect { sut.call }.to raise_error(Unknown)
           end
         end
       end

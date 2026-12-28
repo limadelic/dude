@@ -9,7 +9,7 @@ module Dude
       let(:beta) { { 'name' => 'beta', 'path' => '/home/user/dom/beta' } }
       let(:doms) { [alpha, beta] }
 
-      before { stub(files).realpath { |path| path } }
+      before { stub(Files).realpath { |path| path } }
 
       describe '#dom_of' do
         def row(name, cwd = '/home/user/elsewhere')
@@ -97,7 +97,7 @@ module Dude
 
         context 'when the cwd is a symlink' do
           before do
-            stub(files).realpath('/home/user/link/src') do
+            stub(Files).realpath('/home/user/link/src') do
               '/home/user/dom/alpha/src'
             end
           end
@@ -109,7 +109,7 @@ module Dude
 
         context 'when a dom path is a symlink' do
           before do
-            stub(files).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
+            stub(Files).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
           end
 
           it 'resolves it to its real path' do
@@ -118,7 +118,7 @@ module Dude
         end
 
         context 'when a path cannot be resolved' do
-          before { stub(files).realpath { raise files.gone } }
+          before { stub(Files).realpath { raise Files::Gone } }
 
           let(:cwd) { '/home/user/dom/beta/src' }
 
@@ -129,7 +129,7 @@ module Dude
 
         context 'when a path fails to resolve with a system error' do
           before do
-            stub(files).realpath do
+            stub(Files).realpath do
               raise SystemCallError.new('Not a directory', 20)
             end
           end

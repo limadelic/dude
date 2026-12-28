@@ -13,7 +13,7 @@ module Dude
       context 'with a measurement' do
         before do
           stub(Report).new(measured) { 'free  116 GB' }
-          mock(terminal).puts('free  116 GB')
+          mock(Terminal).puts('free  116 GB')
         end
 
         it('prints it') { run }
@@ -22,7 +22,7 @@ module Dude
       context 'with none' do
         let(:measured) { nil }
 
-        before { mock(terminal).puts('no measurement yet') }
+        before { mock(Terminal).puts('no measurement yet') }
 
         it('says so') { run }
       end

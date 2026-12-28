@@ -9,7 +9,7 @@ module Dude
       let(:home) { '/fixture/home' }
 
       before do
-        stub(env).home { home }
+        stub(Env).home { home }
         stub(Files).exist?(anything) { false }
         stub(Files).directory?(anything) { false }
         stub(Files).realpath(anything) { |path| path }

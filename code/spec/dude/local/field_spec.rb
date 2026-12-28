@@ -9,7 +9,7 @@ module Dude
 
       describe '#text' do
         before do
-          stub(files).text(file) { "# silo\n\n- role: keeps the nest\n" }
+          stub(Files).text(file) { "# silo\n\n- role: keeps the nest\n" }
         end
 
         it 'takes the text after the key' do
@@ -18,7 +18,7 @@ module Dude
 
         context 'when the file has no line of the key' do
           before do
-            stub(files).text(file) { "# silo\n\n- dew: /fixture/dew.md\n" }
+            stub(Files).text(file) { "# silo\n\n- dew: /fixture/dew.md\n" }
           end
 
           it 'takes nothing' do

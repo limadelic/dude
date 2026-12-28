@@ -18,7 +18,7 @@ module Dude
       describe '#remove' do
         before do
           mock(roster).remove('doms', 'zulu')
-          mock(terminal).puts('removed: 🦓 zulu')
+          mock(Terminal).puts('removed: 🦓 zulu')
         end
 
         it('marks the dom, then prints it') { sut.remove }
@@ -32,7 +32,7 @@ module Dude
 
           before do
             mock(roster).restore('doms', 'zulu')
-            mock(terminal).puts('back: 🦓 zulu')
+            mock(Terminal).puts('back: 🦓 zulu')
           end
 
           it('unmarks the dom, then prints it') { sut.restore }
@@ -41,7 +41,7 @@ module Dude
         context 'when the dom is not marked' do
           before do
             dont_allow(roster).restore
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
           end
 
           it('prints nothing') { sut.restore }
@@ -60,7 +60,7 @@ module Dude
         describe '#remove' do
           before do
             mock(roster).remove('doms', 'fig ⑂ feat')
-            mock(terminal).puts('removed: fig ⑂ feat')
+            mock(Terminal).puts('removed: fig ⑂ feat')
           end
 
           it('prints the removed fork with no icon') { sut.remove }
@@ -69,7 +69,7 @@ module Dude
         describe '#restore' do
           before do
             mock(roster).restore('doms', 'fig ⑂ feat')
-            mock(terminal).puts('back: fig ⑂ feat')
+            mock(Terminal).puts('back: fig ⑂ feat')
           end
 
           it('prints the restored fork with no icon') { sut.restore }

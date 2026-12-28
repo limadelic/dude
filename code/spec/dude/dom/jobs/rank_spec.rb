@@ -5,13 +5,12 @@ module Dude
   module Dom
     module Jobs
       describe Rank do
-        let(:sut) { described_class }
         let(:don) { 'el' }
         let(:created) { '2026-11-01T00:00:00.000Z' }
         let(:earlier) { '2026-10-01T00:00:00.000Z' }
         let(:later) { '2026-11-02T00:00:00.000Z' }
         let(:ranked) do
-          rows.sort_by { |name, at| sut.of(name, don, created_at: at) }
+          rows.sort_by { |name, at| Rank.of(name, don, created_at: at) }
         end
 
         context 'with a don' do
@@ -75,7 +74,7 @@ module Dude
         end
 
         it('nameless has no created_at') do
-          expect(sut.of(nil, don)).to eq([2, nil])
+          expect(Rank.of(nil, don)).to eq([2, nil])
         end
       end
     end

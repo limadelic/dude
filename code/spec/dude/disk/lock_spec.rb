@@ -12,7 +12,7 @@ module Dude
         let(:stat) { Object.new }
 
         before do
-          stub(clock).now { now }
+          stub(Clock).now { now }
           stub(Files).seen('/dew/disk.lock') { stat }
           stub(stat).mtime { now - age }
           stub(Files).mkdir_p('/dew')

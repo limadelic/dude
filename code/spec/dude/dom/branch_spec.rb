@@ -4,21 +4,20 @@ require_relative '../../../lib/dude/dom/branch'
 module Dude
   module Dom
     describe Branch do
-      let(:sut) { described_class }
       let(:fork) { 'oak ⑂ sprout' }
       let(:feat) { 'fig ⑂ feat' }
       let(:dew) { 'fig ⑂ dew' }
 
-      def named?(name, query) = sut.fork_named?(name, query)
+      def named?(name, query) = Branch.fork_named?(name, query)
 
       describe '.parent' do
-        it('gives the parent') { expect(sut.parent(fork)).to eq('oak') }
-        it('gives nil for a dom') { expect(sut.parent('oak')).to be_nil }
+        it('gives the parent') { expect(Branch.parent(fork)).to eq('oak') }
+        it('gives nil for a dom') { expect(Branch.parent('oak')).to be_nil }
       end
 
       describe '.fork?' do
-        it('is true for a fork') { expect(sut.fork?(fork)).to be true }
-        it('is false for a dom') { expect(sut.fork?('oak')).to be false }
+        it('is true for a fork') { expect(Branch.fork?(fork)).to be true }
+        it('is false for a dom') { expect(Branch.fork?('oak')).to be false }
       end
 
       describe '.fork_named?' do
@@ -35,9 +34,11 @@ module Dude
 
       describe '.label' do
         it('gives the label of a fork') do
-          expect(sut.label(fork)).to eq('sprout')
+          expect(Branch.label(fork)).to eq('sprout')
         end
-        it('gives the name of a dom') { expect(sut.label('oak')).to eq('oak') }
+        it('gives the name of a dom') do
+          expect(Branch.label('oak')).to eq('oak')
+        end
       end
     end
   end

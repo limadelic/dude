@@ -35,8 +35,8 @@ module Dude
       before do
         stub(registry).load
         stub(registry).all_doms { dude_doms }
-        dont_allow(files).exist?
-        dont_allow(files).write
+        dont_allow(Files).exist?
+        dont_allow(Files).write
       end
 
       describe '.emoji' do
@@ -257,7 +257,7 @@ module Dude
         end
 
         context 'when the dom is open' do
-          before { dont_allow(terminal).warn }
+          before { dont_allow(Terminal).warn }
 
           it('returns quietly for an open dom') { sut.open!('alpha') }
         end
@@ -273,7 +273,7 @@ module Dude
         end
 
         context 'when the dom is known' do
-          before { dont_allow(terminal).warn }
+          before { dont_allow(Terminal).warn }
 
           it('returns quietly for a known dom') { sut.verify!('alpha') }
         end

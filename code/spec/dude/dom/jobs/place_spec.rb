@@ -22,7 +22,7 @@ module Dude
         describe '#of' do
           let(:sut) { described_class.new('/zoo🦁', '/zoo') }
 
-          before { stub(files).exist? { false } }
+          before { stub(Files).exist? { false } }
 
           it('keeps the subfolder') do
             expect(sut.of('/zoo/sub')).to eq('/zoo🦁/sub')

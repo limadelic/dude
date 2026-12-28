@@ -16,9 +16,9 @@ module Dude
         describe '#call' do
           context 'when the folder of the path is not there' do
             before do
-              mock(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              mock(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -27,9 +27,9 @@ module Dude
 
           context 'when the lock file is opened' do
             before do
-              stub(files).mkdir_p('/h')
-              mock(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              mock(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -41,9 +41,9 @@ module Dude
             let(:sut) { described_class.new(other, 0.2) }
 
             before do
-              stub(files).mkdir_p('/h')
-              mock(files).open_lock(other) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              mock(Files).open_lock(other) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -54,8 +54,8 @@ module Dude
 
           context 'when the lock is taken' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
               mock(file).flock(exclusive) { 0 }
               stub(file).close
             end
@@ -65,9 +65,9 @@ module Dude
 
           context 'when the lock is done' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               mock(file).close
             end
 
@@ -78,9 +78,9 @@ module Dude
             let(:sut) { described_class.new(path) }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              mock(files).lock_within(file, 5)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              mock(Files).lock_within(file, 5)
               stub(file).close
             end
 
@@ -89,9 +89,9 @@ module Dude
 
           context 'when a limit is given' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              mock(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              mock(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -102,8 +102,8 @@ module Dude
 
           context 'when the lock file cannot be opened' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) do
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) do
                 raise SystemCallError.new('lock', 20)
               end
             end
@@ -115,9 +115,9 @@ module Dude
 
           context 'when the timer gives up' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -130,9 +130,9 @@ module Dude
             let(:outcome) { sut.call { work.run } }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
               mock(work).run { :ok }
             end
@@ -144,9 +144,9 @@ module Dude
 
           context 'when the lock cannot be taken' do
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
             end
 
@@ -157,9 +157,9 @@ module Dude
             let(:outcome) { sut.call { work.run } }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
               mock(work).run { raise broken }
             end
@@ -173,9 +173,9 @@ module Dude
             let(:outcome) { sut.call { work.run } }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
+              stub(Files).lock_within(file, 0.2)
               stub(file).close
               mock(work).run { :ok }
             end
@@ -187,8 +187,8 @@ module Dude
             let(:outcome) { sut.call { work.run } }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
               mock(file).flock(exclusive) { 0 }.ordered
               mock(work).run { :ok }.ordered
               stub(file).close
@@ -201,8 +201,8 @@ module Dude
             let(:outcome) { sut.call { work.run } }
 
             before do
-              stub(files).mkdir_p('/h')
-              mock(files).open_lock(path) do |&block|
+              stub(Files).mkdir_p('/h')
+              mock(Files).open_lock(path) do |&block|
                 block ? block.call(file) : file
               end
               mock(file).flock(exclusive) { 0 }.ordered
@@ -245,8 +245,8 @@ module Dude
             let(:sut) { described_class.new(path, 0.2) }
 
             before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
+              stub(Files).mkdir_p('/h')
+              stub(Files).open_lock(path) { file }
               mock(Clock).timeout(0.2) { |&block| block.call }
               stub(file).flock(exclusive) { 0 }
               stub(file).close
@@ -266,16 +266,16 @@ module Dude
             dir + 'd06a6f9522fb0e07cd5945f511d318f087d0b0b8.lock'
           end
 
-          before { stub(env).home { '/u' } }
+          before { stub(Env).home { '/u' } }
 
           context 'when realpath fails' do
-            before { stub(files).realpath(path) { raise files.refused } }
+            before { stub(Files).realpath(path) { raise Files::Refused } }
 
             it('keys the expanded path') { expect(key).to eq(expected) }
           end
 
           context 'when the key is made' do
-            before { stub(files).realpath(path) { path } }
+            before { stub(Files).realpath(path) { path } }
 
             it('keys a path that is its own realpath') do
               expect(key).to eq(expected)
@@ -285,7 +285,7 @@ module Dude
           context 'when realpath fails for a relative path' do
             let(:target) { described_class.key(expanded) }
 
-            before { stub(files).realpath(expanded) { raise files.refused } }
+            before { stub(Files).realpath(expanded) { raise Files::Refused } }
 
             it('keys a relative path as absolute') do
               expect(relative).to eq(target)
@@ -293,7 +293,7 @@ module Dude
           end
 
           context 'when realpath gives the target' do
-            before { stub(files).realpath(path) { '/r/session.clean.lock' } }
+            before { stub(Files).realpath(path) { '/r/session.clean.lock' } }
 
             it('keys the target') { expect(key).to eq(dir + digest) }
           end
@@ -302,8 +302,8 @@ module Dude
             let(:link) { described_class.key('/h/link.clean.lock') }
 
             before do
-              stub(files).realpath('/h/link.clean.lock') { path }
-              stub(files).realpath(path) { path }
+              stub(Files).realpath('/h/link.clean.lock') { path }
+              stub(Files).realpath(path) { path }
             end
 
             it('keys a link as its target') { expect(link).to eq(key) }
@@ -311,7 +311,7 @@ module Dude
 
           context 'when the path is relative' do
             before do
-              stub(files).realpath(expanded) { '/r/session.clean.lock' }
+              stub(Files).realpath(expanded) { '/r/session.clean.lock' }
             end
 
             it('expands the path first') do
@@ -323,10 +323,10 @@ module Dude
             let(:other) { described_class.key('/h/other.clean.lock') }
 
             before do
-              stub(files).realpath('/h/other.clean.lock') do
+              stub(Files).realpath('/h/other.clean.lock') do
                 '/h/other.clean.lock'
               end
-              stub(files).realpath(path) { path }
+              stub(Files).realpath(path) { path }
             end
 
             it('gives two paths two lock files') do

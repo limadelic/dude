@@ -13,33 +13,33 @@ module Dude
         let(:write) { sut.replace(path, 'new') }
 
         before do
-          stub(files).exist?(path) { exists }
+          stub(Files).exist?(path) { exists }
           stub(file).path { '/h/.local.tmp' }
         end
 
         describe '#read' do
-          before { stub(files).binread(path) { 'old' } }
+          before { stub(Files).binread(path) { 'old' } }
 
           it('reads the local as bytes') { expect(sut.read(path)).to eq('old') }
 
           context 'when the local is missing' do
             let(:exists) { false }
 
-            before { dont_allow(files).binread }
+            before { dont_allow(Files).binread }
 
             it('reads nothing') { expect(sut.read(path)).to eq(''.b) }
           end
         end
 
         describe '#target' do
-          before { stub(files).realpath(path) { '/r/t' } }
+          before { stub(Files).realpath(path) { '/r/t' } }
 
           it('resolves a link') { expect(sut.target(path)).to eq('/r/t') }
 
           context 'when the local is missing' do
             let(:exists) { false }
 
-            before { dont_allow(files).realpath }
+            before { dont_allow(Files).realpath }
 
             it('keeps the path') { expect(sut.target(path)).to eq(path) }
           end
@@ -47,18 +47,18 @@ module Dude
 
         describe '#replace' do
           before do
-            mock(files).tempfile(['.local', '.tmp'], '/h').yields(file)
+            mock(Files).tempfile(['.local', '.tmp'], '/h').yields(file)
             mock(file).binmode
           end
 
           context 'when the local exists' do
             before do
-              stub(files).stat(path) { stat }
+              stub(Files).stat(path) { stat }
               stub(stat).mode { 0o104600 }
               mock(file).chmod(0o4600)
               mock(file).write('new')
               mock(file).close
-              mock(files).rename('/h/.local.tmp', path)
+              mock(Files).rename('/h/.local.tmp', path)
             end
 
             it('keeps the mode') { sut.replace(path, 'new') }
@@ -68,11 +68,11 @@ module Dude
             let(:exists) { false }
 
             before do
-              dont_allow(files).stat
+              dont_allow(Files).stat
               mock(file).chmod(0o644)
               mock(file).write('new')
               mock(file).close
-              mock(files).rename('/h/.local.tmp', path)
+              mock(Files).rename('/h/.local.tmp', path)
             end
 
             it('uses the default mode') { sut.replace(path, 'new') }
@@ -80,31 +80,31 @@ module Dude
 
           context 'when the rename fails' do
             before do
-              stub(files).stat(path) { stat }
+              stub(Files).stat(path) { stat }
               stub(stat).mode { 0o104600 }
               mock(file).chmod(0o4600)
               mock(file).write('new')
               mock(file).close
-              stub(files).rename('/h/.local.tmp', path) { raise files.refused }
+              stub(Files).rename('/h/.local.tmp', path) { raise Files::Refused }
             end
 
             it('raises the error') do
-              expect { write }.to raise_error(files.refused)
+              expect { write }.to raise_error(Files::Refused)
             end
           end
 
           context 'when the write fails' do
             before do
-              stub(files).stat(path) { stat }
+              stub(Files).stat(path) { stat }
               stub(stat).mode { 0o104600 }
               mock(file).chmod(0o4600)
-              mock(file).write('new') { raise files.refused }
+              mock(file).write('new') { raise Files::Refused }
               dont_allow(file).close
-              dont_allow(files).rename
+              dont_allow(Files).rename
             end
 
             it('does not rename') do
-              expect { write }.to raise_error(files.refused)
+              expect { write }.to raise_error(Files::Refused)
             end
           end
         end

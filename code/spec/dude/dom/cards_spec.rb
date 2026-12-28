@@ -20,7 +20,7 @@ module Dude
           mock(store).verify!('walter')
           mock(OpenCards).new('/w', 'walter') { cards }
           mock(cards).call { '- #171: todos, code' }
-          mock(terminal).puts('- #171: todos, code')
+          mock(Terminal).puts('- #171: todos, code')
         end
 
         it('prints the cards of its folder') { sut.call }

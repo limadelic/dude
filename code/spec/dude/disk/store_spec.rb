@@ -9,7 +9,7 @@ module Dude
       describe 'state' do
         let(:text) { '{"last": 1}' }
 
-        before { stub(files).found('/dew/disk.json') { text } }
+        before { stub(Files).found('/dew/disk.json') { text } }
 
         it('is the file') { expect(store.state).to eq('last' => 1) }
 
@@ -29,7 +29,7 @@ module Dude
       describe 'dudes' do
         let(:text) { '{"silos": {"walter": {}}}' }
 
-        before { stub(files).found('/dew/roster.json') { text } }
+        before { stub(Files).found('/dew/roster.json') { text } }
 
         it('come from the roster') { expect(store.dudes).to eq('walter' => {}) }
 
@@ -52,7 +52,7 @@ module Dude
         let(:name) { 'disk.log' }
         let(:text) { "b\n" }
 
-        before { mock(files).replace("/dew/#{name}", text) }
+        before { mock(Files).replace("/dew/#{name}", text) }
 
         context 'with a state' do
           let(:name) { 'disk.json' }
@@ -64,20 +64,20 @@ module Dude
         context 'with a full log' do
           let(:text) { "#{"a\n" * 199}b\n" }
 
-          before { stub(files).found('/dew/disk.log') { "a\n" * 200 } }
+          before { stub(Files).found('/dew/disk.log') { "a\n" * 200 } }
 
           it('keeps two hundred lines') { store.log(["b\n"]) }
         end
 
         context 'with no log' do
-          before { stub(files).found('/dew/disk.log') { nil } }
+          before { stub(Files).found('/dew/disk.log') { nil } }
 
           it('starts one') { store.log(["b\n"]) }
         end
       end
 
       context 'with no lines' do
-        before { dont_allow(files).replace }
+        before { dont_allow(Files).replace }
 
         it('leaves the log') { expect(store.log([])).to be_nil }
       end

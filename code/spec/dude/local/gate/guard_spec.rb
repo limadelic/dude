@@ -153,7 +153,7 @@ module Dude
           stub(Files).exist?(is_a(String)) { true }
           stub(Files).directory?(is_a(String)) { false }
           stub(Files).realpath(is_a(String)) { |path| path }
-          stub(env).home { '/fixture' }
+          stub(Env).home { '/fixture' }
         end
 
         def run_tool(tool_name, tool_input)

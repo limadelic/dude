@@ -51,7 +51,7 @@ module Dude
         let(:unknown) { raise_error(Unknown, text) }
 
         before do
-          stub(env).home { home }
+          stub(Env).home { home }
           stub(Files).glob { |pattern| glob(pattern) }
           stub(Files).exist? { |path| files.key?(path) }
           stub(Files).directory? { |path| dirs.include?(path) }

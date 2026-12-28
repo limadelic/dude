@@ -7,7 +7,7 @@ module Dude
       let(:sut) { described_class.new }
 
       describe '#path' do
-        before { stub(env).here { '/fixture/zulu' } }
+        before { stub(Env).here { '/fixture/zulu' } }
 
         it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
       end
@@ -16,10 +16,10 @@ module Dude
         let(:links) { [%w[/fixture/zulu zulu], ['zulu', 'zulu  🦓']] }
 
         before do
-          stub(env).home { '/h' }
-          mock(files).mkdir_p('/h/dom').ordered
-          mock(files).symlink('/fixture/zulu', '/h/dom/zulu').ordered
-          mock(files).symlink('zulu', '/h/dom/zulu  🦓').ordered
+          stub(Env).home { '/h' }
+          mock(Files).mkdir_p('/h/dom').ordered
+          mock(Files).symlink('/fixture/zulu', '/h/dom/zulu').ordered
+          mock(Files).symlink('zulu', '/h/dom/zulu  🦓').ordered
         end
 
         it('makes the dom folder, then each link') { sut.link(links) }
@@ -27,9 +27,9 @@ module Dude
 
       describe '#link of a fork' do
         before do
-          stub(env).home { '/h' }
-          stub(files).mkdir_p
-          mock(files).symlink('fig', '/h/dom/fig ⑂ feat')
+          stub(Env).home { '/h' }
+          stub(Files).mkdir_p
+          mock(Files).symlink('fig', '/h/dom/fig ⑂ feat')
         end
 
         let(:fork) { 'fig ⑂ feat' }

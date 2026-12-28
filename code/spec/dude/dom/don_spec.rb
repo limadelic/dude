@@ -10,7 +10,7 @@ module Dude
       let(:text) { '' }
 
       before do
-        stub(files).exist?(file) { exists }
+        stub(Files).exist?(file) { exists }
         stub(Local.text).read(file) { text }
       end
 

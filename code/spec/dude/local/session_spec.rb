@@ -14,9 +14,9 @@ module Dude
       let(:disk) { { session_file => session_row, job_file => job_row } }
 
       before do
-        stub(files).glob("#{claude}/sessions/*.json") { [session_file] }
-        stub(files).read(anything) do |path|
-          raise files.gone unless disk.key?(path)
+        stub(Files).glob("#{claude}/sessions/*.json") { [session_file] }
+        stub(Files).read(anything) do |path|
+          raise Files::Gone unless disk.key?(path)
 
           JSON.generate(disk[path])
         end
@@ -24,8 +24,8 @@ module Dude
 
       describe '.current' do
         before do
-          stub(env).session { id }
-          stub(env).home { '/fixture' }
+          stub(Env).session { id }
+          stub(Env).home { '/fixture' }
         end
 
         it 'takes the name of the session of the env id' do
@@ -90,7 +90,7 @@ module Dude
         end
 
         context 'when the session file cannot be read' do
-          before { stub(files).read(session_file) { raise files.refused } }
+          before { stub(Files).read(session_file) { raise Files::Refused } }
 
           it 'takes the name of the job state' do
             expect(sut.name).to eq('job')
@@ -99,7 +99,7 @@ module Dude
 
         context 'when the session file is a directory' do
           before do
-            stub(files).read(session_file) do
+            stub(Files).read(session_file) do
               raise SystemCallError.new('dir', 21)
             end
           end

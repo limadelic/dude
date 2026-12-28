@@ -37,20 +37,20 @@ module Dude
         stub(registry).all_doms { doms }
         stub(Session).new('sid', claude) { session }
         stub(session).name { name }
-        stub(files).exist?(anything) do |file|
+        stub(Files).exist?(anything) do |file|
           file.include?('/.claude/silos/') && !file.end_with?('.md')
         end
-        stub(files).directory?(anything) { false }
-        stub(files).directory?(kent_dir) { kent_on }
-        stub(files).directory?(full_dir) { plum_dir }
-        stub(files).realpath(anything) { |file| file }
-        stub(files).exist?(root) { !root_text.nil? }
-        stub(files).exist?(idol_file) { idol_local }
-        stub(files).exist?(full_file) { plum_local }
-        stub(files).exist?(kent_root) { !kent_text.nil? || idol_local }
+        stub(Files).directory?(anything) { false }
+        stub(Files).directory?(kent_dir) { kent_on }
+        stub(Files).directory?(full_dir) { plum_dir }
+        stub(Files).realpath(anything) { |file| file }
+        stub(Files).exist?(root) { !root_text.nil? }
+        stub(Files).exist?(idol_file) { idol_local }
+        stub(Files).exist?(full_file) { plum_local }
+        stub(Files).exist?(kent_root) { !kent_text.nil? || idol_local }
         stub(Text).read(root) { root_text }
         stub(Text).read(kent_root) { kent_text }
-        stub(files).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
+        stub(Files).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
         stub(Text).read("#{home}/CLAUDE.md") { don_text }
       end
 
@@ -77,7 +77,7 @@ module Dude
         let(:found) { described_class.path_of(nil) }
 
         before do
-          stub(env).home { '/user' }
+          stub(Env).home { '/user' }
           mock(Session).new(nil, claude_path) { session }.at_least(1)
         end
 
@@ -107,7 +107,7 @@ module Dude
           let(:input) { { 'session_id' => 'sid', 'cwd' => nil } }
           let(:name) { 'silo ⑂ zim' }
 
-          before { stub(files).realpath('') { raise files.gone } }
+          before { stub(Files).realpath('') { raise Files::Gone } }
 
           it('is nil') { expect(sut.parent).to be_nil }
           it('takes no path') { expect(path).to be_nil }
@@ -131,7 +131,7 @@ module Dude
         let(:sibling_file) { '/fixture/wren/CLAUDE.local.md' }
 
         before do
-          stub(files).exist?(sibling_file) { true }
+          stub(Files).exist?(sibling_file) { true }
           stub(Text).read(sibling_file) do
             "# Locals\n\n- wren ⑂ moss: x.md\n"
           end
@@ -169,7 +169,7 @@ module Dude
           let(:want) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?(want) { true }
+            stub(Files).exist?(want) { true }
             stub(Text).read(want) { '' }
           end
 
@@ -191,7 +191,7 @@ module Dude
           let(:want) { '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?(want) { true }
+            stub(Files).exist?(want) { true }
             stub(Text).read(want) { '' }
           end
 
@@ -297,7 +297,7 @@ module Dude
           let(:want) { '/fixture/moss/notes/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?('/fixture/moss/CLAUDE.local.md') { true }
+            stub(Files).exist?('/fixture/moss/CLAUDE.local.md') { true }
             stub(Text).read('/fixture/moss/CLAUDE.local.md') do
               "# Locals\n\n- moss: notes/CLAUDE.local.md\n"
             end
@@ -322,9 +322,9 @@ module Dude
         let(:user_file) { '/user/.claude/silos/alpha/CLAUDE.local.md' }
 
         before do
-          stub(env).home { '/user' }
-          stub(files).exist?(cwd_file) { true }
-          stub(files).exist?(user_file) { true }
+          stub(Env).home { '/user' }
+          stub(Files).exist?(cwd_file) { true }
+          stub(Files).exist?(user_file) { true }
         end
 
         it('takes no path') { expect(path).to be_nil }
@@ -334,7 +334,7 @@ module Dude
       describe 'the default files' do
         let(:bare) { described_class.new({ 'cwd' => home }, claude) }
 
-        before { mock(files).realpath(home) { home } }
+        before { mock(Files).realpath(home) { home } }
 
         it('reads the cwd with File') { expect(bare.home).to eq(home) }
       end
@@ -430,7 +430,7 @@ module Dude
         end
 
         context 'when the cwd is missing' do
-          before { stub(files).realpath(home) { raise files.gone } }
+          before { stub(Files).realpath(home) { raise Files::Gone } }
 
           it('takes no path') { expect(path).to be_nil }
         end
@@ -459,7 +459,7 @@ module Dude
           let(:want) { "#{home}/CLAUDE.local.md" }
 
           before do
-            stub(files).directory?("#{home}/.claude/silos/el") { true }
+            stub(Files).directory?("#{home}/.claude/silos/el") { true }
           end
 
           it('takes the root local of the dom home') do
@@ -476,7 +476,7 @@ module Dude
           let(:want) { "#{home}/CLAUDE.local.md" }
 
           before do
-            stub(files).directory?("#{home}/.claude/silos/elita") { true }
+            stub(Files).directory?("#{home}/.claude/silos/elita") { true }
           end
 
           it('takes the root local of the dom home') do
@@ -491,8 +491,8 @@ module Dude
           let(:want) { "#{home}/CLAUDE.local.md" }
 
           before do
-            stub(files).directory?("#{home}/.claude/silos/plum") { true }
-            stub(files).directory?("#{home}/.claude/silos/plum.kano") { true }
+            stub(Files).directory?("#{home}/.claude/silos/plum") { true }
+            stub(Files).directory?("#{home}/.claude/silos/plum.kano") { true }
           end
 
           it('takes the root local of the dom home') do
@@ -547,8 +547,8 @@ module Dude
           let(:want) { '/fixture/real/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?("#{home}/pro/CLAUDE.local.md") { true }
-            stub(files).realpath("#{home}/pro/CLAUDE.local.md") { want }
+            stub(Files).exist?("#{home}/pro/CLAUDE.local.md") { true }
+            stub(Files).realpath("#{home}/pro/CLAUDE.local.md") { want }
           end
 
           it('takes the real path') { expect(path).to eq(want) }
@@ -594,7 +594,7 @@ module Dude
           let(:want) { "#{home}/.claude/silos/benito/CLAUDE.local.fandango.md" }
 
           before do
-            stub(files).directory?("#{home}/.claude/silos/benito") { true }
+            stub(Files).directory?("#{home}/.claude/silos/benito") { true }
           end
 
           it('takes the fork local of the parent') { expect(path).to eq(want) }
@@ -685,7 +685,7 @@ module Dude
           let(:want) { '/fixture/pdd/fandango/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?(pdd_root) { true }
+            stub(Files).exist?(pdd_root) { true }
             stub(Text).read(pdd_root) { pdd_text }
           end
 
@@ -701,7 +701,7 @@ module Dude
           let(:want) { '/fixture/pdd/x.md' }
 
           before do
-            stub(files).exist?(pdd_root) { true }
+            stub(Files).exist?(pdd_root) { true }
             stub(Text).read(pdd_root) do
               "# Locals\n\n- fandango: x.md\n"
             end
@@ -721,7 +721,7 @@ module Dude
           let(:want) { '/fixture/pdd/a/CLAUDE.local.md' }
 
           before do
-            stub(files).exist?(pdd_root) { true }
+            stub(Files).exist?(pdd_root) { true }
             stub(Text).read(pdd_root) { pdd_text }
           end
 

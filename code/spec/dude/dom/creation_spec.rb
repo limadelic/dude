@@ -30,7 +30,7 @@ module Dude
 
         before do
           stub(folder).path { '/fixture/here' }
-          stub(terminal).puts
+          stub(Terminal).puts
         end
 
         describe 'the links' do
@@ -72,7 +72,7 @@ module Dude
             stub(folder).path { '/fixture/here' }
             stub(folder).link(links)
             stub(roster).add('doms', 'zulu', row)
-            mock(terminal).puts('made: 🦓 zulu')
+            mock(Terminal).puts('made: 🦓 zulu')
           end
 
           it('prints the made dom') { sut.call }
@@ -89,7 +89,7 @@ module Dude
             stub(Dudes).roster.with_no_args { roster }
             stub(folder).path { '/fixture/here' }
             stub(folder).link(links)
-            stub(terminal).puts
+            stub(Terminal).puts
             mock(roster).add('doms', 'zulu', row)
           end
 
@@ -102,8 +102,8 @@ module Dude
           before do
             dont_allow(folder).link
             dont_allow(roster).add
-            mock(terminal).puts('zulu is there already')
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).puts('zulu is there already')
+            mock(Terminal).exit(1) { raise SystemExit }
           end
 
           it('says that it is there') { status }

@@ -13,7 +13,7 @@ module Dude
         DF
       end
 
-      before { stub(env).home { '/dew' } }
+      before { stub(Env).home { '/dew' } }
       before { mock(Shell).capture2('df', '-Pk', '/dew') { [table, nil] } }
 
       it('is the free space in whole GB') { expect(free.size).to eq(116) }

@@ -46,7 +46,7 @@ module Dude
           let(:dom_path) { '~/bay' }
           let(:existing) { ['/fixture/home/bay/CLAUDE.local.md'] }
 
-          before { stub(env).home { '/fixture/home' } }
+          before { stub(Env).home { '/fixture/home' } }
 
           it 'takes the expanded dom path' do
             expect(sut.path).to eq('/fixture/home/bay')

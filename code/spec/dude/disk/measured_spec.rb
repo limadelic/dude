@@ -41,13 +41,13 @@ module Dude
 
       describe 'note' do
         context 'at two hours' do
-          before { stub(clock).now { at + 7200 } }
+          before { stub(Clock).now { at + 7200 } }
 
           it('has no note') { expect(measured.note).to be_nil }
         end
 
         context 'after two hours' do
-          before { stub(clock).now { at + 7201 } }
+          before { stub(Clock).now { at + 7201 } }
 
           it('tells time') do
             expect(measured.note).to eq('measured Dec 5 14:05')

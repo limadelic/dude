@@ -10,7 +10,6 @@ module Dude
         let(:registry) { Object.new }
         let(:doms) { {} }
         let(:path) { '/fixture/home/dom/zoo🦁' }
-        let(:error) { Unknown }
         let(:text) { 'no label for zoo' }
 
         before do
@@ -45,7 +44,7 @@ module Dude
 
         context 'with a dom that is not known' do
           it('raises for no dom') do
-            expect { label }.to raise_error(error, text)
+            expect { label }.to raise_error(Unknown, text)
           end
         end
 
@@ -53,7 +52,7 @@ module Dude
           let(:doms) { { 'zoo' => { 'label' => nil } } }
 
           it('raises for nil label') do
-            expect { label }.to raise_error(error, text)
+            expect { label }.to raise_error(Unknown, text)
           end
         end
       end

@@ -42,14 +42,14 @@ module Dude
             before do
               mock(folder).link([['fig', 'fig ⑂ feat']]).ordered
               mock(roster).add('doms', 'fig ⑂ feat', row).ordered
-              stub(terminal).puts
+              stub(Terminal).puts
             end
 
             it('links to the parent, then adds the row') { sut.call }
           end
 
           describe 'the print' do
-            before { mock(terminal).puts('made: fig ⑂ feat') }
+            before { mock(Terminal).puts('made: fig ⑂ feat') }
 
             it('prints the made fork with no icon') { sut.call }
           end
@@ -61,8 +61,8 @@ module Dude
           before do
             dont_allow(folder).link
             dont_allow(roster).add
-            mock(terminal).puts('fig ⑂ feat is there already')
-            mock(terminal).exit(1) { raise SystemExit }
+            mock(Terminal).puts('fig ⑂ feat is there already')
+            mock(Terminal).exit(1) { raise SystemExit }
           end
 
           it('says that it is there') { status }
@@ -76,7 +76,7 @@ module Dude
           before do
             stub(folder).link
             stub(default).add
-            stub(terminal).puts
+            stub(Terminal).puts
             mock(Dudes).roster { default }
           end
 

@@ -118,7 +118,7 @@ module Dude
         end
 
         context 'when the write fails' do
-          before { mock(disk).replace(path, wanted) { raise files.refused } }
+          before { mock(disk).replace(path, wanted) { raise Files::Refused } }
 
           it('gives false when the write fails') do
             expect(sut.call).to be(false)

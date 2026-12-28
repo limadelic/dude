@@ -50,7 +50,7 @@ module Dude
 
         context 'when the file cannot be read' do
           before do
-            stub(Files).read(file) { raise files.refused }
+            stub(Files).read(file) { raise Files::Refused }
             dont_allow(Files).write
           end
 

@@ -12,7 +12,7 @@ module Dude
         let(:newest) { Time.new(2035, 1, 7, 13, 0, 0, '+01:00') }
         let(:text) { JSON.generate('merged' => merged, 'id-1' => 'ship') }
 
-        before { stub(files).read(cache) { text } }
+        before { stub(Files).read(cache) { text } }
 
         describe '#time' do
           it 'reads the merged time of the cache file' do
@@ -28,7 +28,7 @@ module Dude
           end
 
           context 'when the cache file is missing' do
-            let(:text) { raise files.gone }
+            let(:text) { raise Files::Gone }
 
             it 'gives no time' do
               expect(sut.time).to be_nil
@@ -63,12 +63,12 @@ module Dude
         describe '#write' do
           let(:json) { '{"merged":"2035-01-07T12:00:00.000Z","id-1":"ship"}' }
 
-          before { mock(files).replace(cache, json) }
+          before { mock(Files).replace(cache, json) }
 
           it('replaces the cache file once') { sut.write(newest) }
 
           context 'when the cache file is missing' do
-            let(:text) { raise files.gone }
+            let(:text) { raise Files::Gone }
             let(:json) { '{"merged":"2035-01-07T12:00:00.000Z"}' }
 
             it('writes the merged key alone') { sut.write(newest) }
@@ -84,7 +84,7 @@ module Dude
 
         describe '#write when the file cannot be written' do
           before do
-            stub(files).replace(cache, anything) do
+            stub(Files).replace(cache, anything) do
               raise SystemCallError.new('no space', 28)
             end
           end

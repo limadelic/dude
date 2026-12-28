@@ -4,21 +4,20 @@ require_relative '../../../lib/dude/local/text'
 module Dude
   module Local
     describe Text do
-      let(:sut) { described_class }
       let(:file) { '/fixture/silo/CLAUDE.local.md' }
 
       describe '.exist?' do
         before { stub(Files).exist?(file) { true } }
 
         it 'exists when the file is there' do
-          expect(sut.exist?(file)).to be(true)
+          expect(Text.exist?(file)).to be(true)
         end
 
         context 'with no file' do
           before { stub(Files).exist?(file) { false } }
 
           it 'takes false from the disk' do
-            expect(sut.exist?(file)).to be(false)
+            expect(Text.exist?(file)).to be(false)
           end
         end
       end
@@ -27,7 +26,7 @@ module Dude
         before { stub(Files).text(file) { 'rules' } }
 
         it 'takes the content of the file' do
-          expect(sut.read(file)).to eq('rules')
+          expect(Text.read(file)).to eq('rules')
         end
 
         context 'with a bad byte in a US-ASCII file' do
@@ -37,7 +36,7 @@ module Dude
           before { stub(Files).text(file) { raw } }
 
           it 'scrubs the bad byte' do
-            expect(sut.read(file)).to eq(want)
+            expect(Text.read(file)).to eq(want)
           end
         end
 
@@ -45,7 +44,7 @@ module Dude
           before { stub(Files).text(file) { nil } }
 
           it 'takes an empty text' do
-            expect(sut.read(file)).to eq('')
+            expect(Text.read(file)).to eq('')
           end
         end
       end

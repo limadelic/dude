@@ -8,7 +8,7 @@ module Dude
       let(:list) { %w[/dew/jobs/a /dew/dude/off/b /fig/c /dew/projects] }
 
       before do
-        stub(env).claude { '/dew' }
+        stub(Env).claude { '/dew' }
         stub(Files).directory? { |path| !path.end_with?('note') }
         stub(Files).symlink? { |path| path.end_with?('link') }
         stub(Files).entries('/dew/jobs') { %w[a note link] }

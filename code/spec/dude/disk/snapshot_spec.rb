@@ -21,7 +21,7 @@ module Dude
         stub(folders).home { '/dew' }
         stub(folders).tmp { '/fig' }
         stub(folders).list { ['/dew/a'] }
-        stub(clock).now { times.shift }
+        stub(Clock).now { times.shift }
         blocks.each do |path, size|
           stub(Shell).capture3('du', '-sk', path) do
             ["#{size}\t#{path}", '', status]
