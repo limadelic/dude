@@ -24,7 +24,7 @@ module Dude
         private
 
         def found?
-          TranscriptFile.new(@id).exist?
+          Birth.log_file(@id).exist?
         end
       end
     end

@@ -26,6 +26,8 @@ Eli/Colons:
     - spec/dude/dudes/moves/**/*.rb
     - spec/dude/dudes/resume/**/*.rb
     - spec/dude/dudes/roster/**/*.rb
+    - spec/dude/dudes/sleep/**/*.rb
+    - spec/dude/dudes/talk/**/*.rb
     - spec/dude/dom/**/*.rb
     - spec/dude/grammar/**/*.rb
     - spec/dude/helpers/**/*.rb

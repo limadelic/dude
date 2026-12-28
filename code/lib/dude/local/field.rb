@@ -13,7 +13,7 @@ module Dude
       def text
         return unless @path
 
-        Text.read(@path)[/^- #{@key}: (.+)$/, 1]
+        Local.text.read(@path)[/^- #{@key}: (.+)$/, 1]
       end
     end
   end
