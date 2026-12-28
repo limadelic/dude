@@ -1,6 +1,6 @@
 class Ship
   class Builds
-    def initialize(path, files: File)
+    def initialize(path, files: Dude::Files)
       @path = path
       @files = files
     end

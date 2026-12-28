@@ -10,10 +10,10 @@ describe Dude::Commit::Bundle, '#prefix' do
   before { mock(Pathname).pwd { folder } }
 
   def dir(found)
-    file = Object.new
-    stub(file).file? { found }
+    gemfile = Object.new
+    stub(Dude::Files).file?(gemfile) { found }
     dir = Object.new
-    stub(dir).join('Gemfile') { file }
+    stub(dir).join('Gemfile') { gemfile }
     dir
   end
 

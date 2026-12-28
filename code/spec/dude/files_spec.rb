@@ -135,18 +135,6 @@ describe Dude::Files do
     it('gives the temp file') { expect(sut.tempfile('claude')).to eq('made') }
   end
 
-  describe '.find' do
-    before { mock(Find).find('/fixture') { 'walk' } }
-
-    it('gives the walk of Find') { expect(sut.find('/fixture')).to eq('walk') }
-  end
-
-  describe '.here' do
-    before { mock(Pathname).pwd { 'here' } }
-
-    it('is the working folder') { expect(sut.here).to eq('here') }
-  end
-
   describe '.read' do
     before { mock(File).read('/fixture/a') { 'a' } }
 

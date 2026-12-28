@@ -1,5 +1,5 @@
 require 'json'
-require 'tmpdir'
+require_relative 'dude/files'
 require_relative 'ship/shell'
 require_relative 'ship/builds'
 require_relative 'ship/package'
@@ -39,7 +39,7 @@ class Ship
   end
 
   def send_gem
-    Dir.mktmpdir do |folder|
+    Dude::Files.mktmpdir do |folder|
       gem, @version = package.build(folder, number)
       install(gem)
     end

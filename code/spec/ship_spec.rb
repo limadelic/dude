@@ -36,7 +36,7 @@ describe Ship do
     stub(Ship::Shell).new(host) { shell }
     stub(Ship::Builds).new(path) { builds }
     stub(Ship::Package).new(sha, shell) { package }
-    stub(Dir).mktmpdir { |&folder| folder.call('/x') }
+    stub(Dude::Files).mktmpdir { |&folder| folder.call('/x') }
     stub(shell).run('git rev-parse', 'git', 'rev-parse', sha) { "#{sha}\n" }
     stub(shell).run('green check', *green) { runs }
     stub(shell).answers? { true }
@@ -61,7 +61,9 @@ describe Ship do
   end
 
   context 'when the folder is made in a block' do
-    before { mock(Dir).mktmpdir { |&f| f ? f.call('/x') : raise('no block') } }
+    before do
+      mock(Dude::Files).mktmpdir { |&f| f ? f.call('/x') : raise('no block') }
+    end
 
     it('yields the folder') { expect { sut.call }.to output(said).to_stdout }
   end

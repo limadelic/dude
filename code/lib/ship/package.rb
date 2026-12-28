@@ -2,7 +2,7 @@ class Ship
   class Package
     VERSION = /(s\.version\s+= ')([^']+)'/
 
-    def initialize(commit, shell, files: File)
+    def initialize(commit, shell, files: Dude::Files)
       @commit = commit
       @shell = shell
       @files = files

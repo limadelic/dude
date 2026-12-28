@@ -13,7 +13,7 @@ module Dude
       :executable?, :readable?, :writable?, :identical?,
       :stat, :lstat, :size, :mtime
     def_delegators :Dir, :glob, :children, :empty?, :rmdir
-    def_delegators :FileUtils, :mkdir_p, :mv, :cp, :rm_rf
+    def_delegators :FileUtils, :mkdir_p, :mv, :cp
     def_delegator :Dir, :exist?, :directory?
 
     def self.mktmpdir(...)
@@ -24,16 +24,6 @@ module Dude
     def self.tempfile(...)
       require 'tempfile'
       Tempfile.create(...)
-    end
-
-    def self.find(...)
-      require 'find'
-      Find.find(...)
-    end
-
-    def self.here
-      require 'pathname'
-      Pathname.pwd
     end
 
     def self.found(path, **options)

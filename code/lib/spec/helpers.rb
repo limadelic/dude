@@ -1,4 +1,3 @@
-require 'find'
 require 'tempfile'
 require 'tmpdir'
 
