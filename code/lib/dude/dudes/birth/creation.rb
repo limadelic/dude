@@ -8,7 +8,11 @@ require_relative 'start'
 
 module Dude
   module Dudes
+    def self.creation(...) = Birth.creation(...)
+
     module Birth
+      def self.creation(...) = Creation.new(...)
+
       class Creation
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name

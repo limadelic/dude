@@ -8,7 +8,15 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Birth
+      def self.files = Start.files
+      def self.skip = Start.skip
+      def self.start = Start
+
       class Start
+        def self.failed = Failed
+        def self.files = FILES
+        def self.skip = SKIP
+
         Failed = Claude::Failed
 
         PROMPT = 'Say your name and your job in one line.'

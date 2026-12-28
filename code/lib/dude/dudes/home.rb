@@ -3,6 +3,8 @@ require_relative '../files'
 
 module Dude
   module Dudes
+    def self.home = Home
+
     class Home
       def initialize(folder, dom, name)
         @folder, @dom, @name = folder, dom, name

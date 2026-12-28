@@ -8,7 +8,11 @@ require_relative '../../files'
 
 module Dude
   module Dudes
+    def self.report(...) = Checks.report(...)
+
     module Checks
+      def self.report(...) = Report.new(...)
+
       class Report
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/

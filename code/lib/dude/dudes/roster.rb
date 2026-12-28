@@ -7,6 +7,8 @@ require_relative 'roster/store'
 
 module Dude
   module Dudes
+    def self.roster(...) = Roster.new(...)
+
     class Roster
       def initialize(
         path = Transcript::DudeRegistry.path,

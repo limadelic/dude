@@ -1,6 +1,11 @@
 module Dude
   module Dudes
+    def self.mark = Parentage.mark
+    def self.parentage(...) = Parentage.new(...)
+
     class Parentage
+      def self.mark = MARK
+
       MARK = ' ⑂ '
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 

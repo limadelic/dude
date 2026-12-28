@@ -5,7 +5,11 @@ require_relative 'paths'
 
 module Dude
   module Dudes
+    def self.eli_check(...) = Checks.eli_check(...)
+
     module Checks
+      def self.eli_check(...) = EliCheck.new(...)
+
       class EliCheck
         SKIP = :skip
         NONE = :none

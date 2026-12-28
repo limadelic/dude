@@ -4,6 +4,8 @@ require_relative '../../clock'
 module Dude
   module Dudes
     module Birth
+      def self.log_wait(...) = TranscriptWait.new(...)
+
       class TranscriptWait
         LOOKS = 100
         STEP = 0.1
