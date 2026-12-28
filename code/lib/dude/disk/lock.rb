@@ -1,4 +1,5 @@
 require 'fileutils'
+require_relative '../clock'
 
 module Dude
   module Disk
@@ -26,7 +27,7 @@ module Dude
       private
 
       def due?
-        Time.now - File.mtime(@path) >= HOUR
+        Clock.now - File.mtime(@path) >= HOUR
       rescue Errno::ENOENT
         true
       end

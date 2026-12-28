@@ -47,6 +47,12 @@ describe Dude::Disk::Measured do
     expect(measured.note(at + 7201)).to eq('measured Dec 5 14:05')
   end
 
+  describe 'note with no time' do
+    before { stub(clock).now { at + 7201 } }
+
+    it('uses the clock') { expect(measured.note).to eq('measured Dec 5 14:05') }
+  end
+
   describe 'load' do
     let(:path) { described_class.path }
 

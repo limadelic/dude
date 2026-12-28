@@ -129,7 +129,7 @@ describe Dude::Pomo::Pomo do
       let(:reading) { ['default', now - 100, 1] }
       let(:unclocked) { described_class.new(state: state) }
 
-      before { stub(Time).now { Time.at(now) } }
+      before { stub(clock).now { Time.at(now) } }
 
       it('takes the time from the clock') { expect(unclocked.to_s).to be_nil }
     end

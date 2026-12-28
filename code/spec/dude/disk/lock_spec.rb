@@ -11,7 +11,7 @@ describe Dude::Disk::Lock do
     let(:age) { 3600 }
 
     before do
-      stub(Time).now { now }
+      stub(clock).now { now }
       stub(File).mtime('/dew/disk.lock') { now - age }
       stub(FileUtils).mkdir_p('/dew')
       stub(File).write('/dew/disk.lock', '')

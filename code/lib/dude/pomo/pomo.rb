@@ -1,6 +1,7 @@
 require_relative '../status_line/format'
 require_relative 'state'
 require_relative 'phase'
+require_relative '../clock'
 
 module Dude
   module Pomo
@@ -13,7 +14,7 @@ module Dude
         'default' => [1500, '🍅', :red]
       }
 
-      def initialize(state: State.new, now: Time.now.to_i)
+      def initialize(state: State.new, now: Clock.now.to_i)
         @state = state
         @now = now
       end

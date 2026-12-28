@@ -21,7 +21,7 @@ describe Dude::Disk::Snapshot do
     stub(folders).home { '/dew' }
     stub(folders).tmp { '/fig' }
     stub(folders).list { ['/dew/a'] }
-    stub(Time).now { times.shift }
+    stub(clock).now { times.shift }
     blocks.each do |path, size|
       stub(Dude::Shell).capture3('du', '-sk', path) do
         ["#{size}\t#{path}", '', status]

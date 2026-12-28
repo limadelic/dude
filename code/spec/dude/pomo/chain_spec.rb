@@ -9,15 +9,10 @@ describe Dude::Pomo::Chain do
   let(:brk) { Object.new }
   let(:state) { Object.new }
   let(:alert) { Object.new }
-  let(:sleeper) { Object.new }
   let(:clock) { Object.new }
   let(:step) { Object.new }
   let(:next_step) { Object.new }
-  let(:chain) do
-    described_class.new(
-      alert: alert, state: state, clock: clock, sleeper: sleeper
-    )
-  end
+  let(:chain) { described_class.new(alert: alert, state: state, clock: clock) }
 
   before do
     stub(work).label { 'work' }
@@ -26,13 +21,13 @@ describe Dude::Pomo::Chain do
     stub(brk).label { 'break' }
     stub(brk).seconds { 300 }
     stub(brk).round { 1 }
-    stub(clock).call { 1000 }
+    stub(clock).now { 1000 }
   end
 
   describe '#run' do
     context 'with the phase ended' do
       before do
-        mock(sleeper).call(1500)
+        mock(clock).pause(1500)
         stub(state).active? { false }
         stub(state).clear
       end
@@ -42,7 +37,7 @@ describe Dude::Pomo::Chain do
 
     context 'with no status after the sleep' do
       before do
-        mock(sleeper).call(1500).ordered
+        mock(clock).pause(1500).ordered
         mock(state).active? { false }.ordered
         mock(state).clear.ordered
         dont_allow(alert).ring(anything)
@@ -53,7 +48,7 @@ describe Dude::Pomo::Chain do
 
     context 'with a status at the end of the phase' do
       before do
-        stub(sleeper).call(1500)
+        stub(clock).pause(1500)
         mock(state).active? { true }
         mock(state).active? { false }
         mock(state).write('transitioning', 0, 1).ordered
@@ -66,7 +61,7 @@ describe Dude::Pomo::Chain do
 
     context 'with the evening and no next phase' do
       before do
-        mock(sleeper).call(1500)
+        mock(clock).pause(1500)
         mock(state).active? { true }
         mock(state).active? { true }
         mock(state).write('transitioning', 0, 1)
@@ -81,7 +76,7 @@ describe Dude::Pomo::Chain do
 
     context 'with the status gone after the ring' do
       before do
-        mock(sleeper).call(1500)
+        mock(clock).pause(1500)
         mock(state).active? { true }
         mock(state).write('transitioning', 0, 1)
         mock(alert).ring(work)
@@ -95,8 +90,8 @@ describe Dude::Pomo::Chain do
 
     context 'with a next phase' do
       before do
-        mock(sleeper).call(1500)
-        mock(sleeper).call(300)
+        mock(clock).pause(1500)
+        mock(clock).pause(300)
         stub(state).active? { true }
         mock(state).write('transitioning', 0, 1).twice
         mock(alert).ring(work)
@@ -115,7 +110,7 @@ describe Dude::Pomo::Chain do
 
     context 'with a lunch pause' do
       before do
-        mock(sleeper).call(1500).ordered
+        mock(clock).pause(1500).ordered
         mock(state).active? { true }
         mock(state).write('transitioning', 0, 1).ordered
         mock(alert).ring(work).ordered
@@ -124,9 +119,9 @@ describe Dude::Pomo::Chain do
         stub(next_step).phase { brk }
         stub(next_step).pause { 1600 }
         mock(state).write('paused', 1600, 1).ordered
-        mock(sleeper).call(600).ordered
+        mock(clock).pause(600).ordered
         mock(state).write('break', 1300, 1).ordered
-        mock(sleeper).call(300).ordered
+        mock(clock).pause(300).ordered
         mock(state).active? { false }
         mock(state).clear
       end
@@ -148,7 +143,7 @@ describe Dude::Pomo::Chain do
       let(:no_clock) { described_class.new(alert: alert, state: state) }
 
       before do
-        stub(Time).now { Time.at(1000) }
+        stub(Dude::Clock).now { Time.at(1000) }
         mock(state).write('break', 1300, 1)
       end
 

@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../clock'
 
 module Dude
   module Disk
@@ -29,7 +30,7 @@ module Dude
         end
       end
 
-      def note(now = Time.now)
+      def note(now = Clock.now)
         time = Time.at(@last['at'])
         time.strftime('measured %b %-d %H:%M') if now - time > OLD
       end
