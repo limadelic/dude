@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dudes/parentage'
 require_relative '../target/move_target'
 require_relative 'mover'
@@ -7,7 +8,7 @@ module Dude
     module Acts
       class Family
         def initialize(
-          dom, registry, mover = Mover.new(dom, registry), out = $stdout
+          dom, registry, mover = Mover.new(dom, registry), out = Terminal.output
         )
           @dom = dom
           @registry = registry

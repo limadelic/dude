@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/default_name'
@@ -26,11 +27,11 @@ module Dude
 
         def call
           return named_bar if named_bar?
-          return abort(refusal) if bare.refused? && !named_local?
+          return Terminal.abort(refusal) if bare.refused? && !named_local?
 
           refused? ? usage : run
         rescue Dude::Dom::Unknown => e
-          abort e.message
+          Terminal.abort e.message
         end
 
         def words = Dude::Grammar::DefaultName.words(@sentence, @words)

@@ -1,5 +1,6 @@
 require 'thor'
 require 'json'
+require_relative '../terminal'
 require_relative '../dom/list'
 require_relative '../dudes/lists/list'
 require_relative '../grammar/sentence'
@@ -31,11 +32,11 @@ module Dude
       map 'dom' => :doms
 
       desc "don", "Show the don of a dom"
-      def don = abort("Usage: dude don DOM")
+      def don = Terminal.abort("Usage: dude don DOM")
 
       desc "doms", "List doms: emoji, name, row count"
       def doms
-        puts Dude::Dom::List.new.call
+        Terminal.puts Dude::Dom::List.new.call
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
@@ -49,26 +50,26 @@ module Dude
       def tcr(*files)
         require_relative '../commit/tcr'
         result = Dude::Commit::Tcr.new(files).run
-        exit(result ? 0 : 1)
+        Terminal.exit(result ? 0 : 1)
       end
 
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
-        abort Usage::TEXT if args.any?
+        Terminal.abort Usage::TEXT if args.any?
         require_relative '../launch/yolo'
         Dude::Launch::Yolo.new.run
       end
 
       desc "guide", "Open the guide of the book"
       def guide(*args)
-        abort Usage::TEXT if args.any?
+        Terminal.abort Usage::TEXT if args.any?
         require_relative '../launch/guide'
         Dude::Launch::Guide.new.run
       end
 
       desc "version", "Print the version of dude"
-      def version = puts(Dude::Bin.version)
+      def version = Terminal.puts(Dude::Bin.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
       def hdd = Dude::Disk::Hdd.new.run
@@ -80,7 +81,7 @@ module Dude
       def local(*words) = Dude::Texts::LocalFile.new.run(words)
 
       desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
-      def edit(*) = abort(Usage::TEXT)
+      def edit(*) = Terminal.abort(Usage::TEXT)
 
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \

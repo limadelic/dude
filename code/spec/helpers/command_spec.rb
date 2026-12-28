@@ -40,7 +40,7 @@ describe Dude::Helpers::Command do
   describe 'a command with a name and a wrong count' do
     let(:args) { %w[home_file] }
 
-    before { dont_allow(cli).abort }
+    before { dont_allow(terminal).abort }
 
     it 'leaves the error to Thor and never aborts with usage' do
       expect { cli.start(args) }.to raise_error(having_attributes(status: 1))

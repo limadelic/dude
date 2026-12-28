@@ -1,3 +1,4 @@
+require_relative '../../../terminal'
 require_relative '../../../local/block'
 require_relative '../../../local/resolver'
 require_relative '../../../local/session'
@@ -18,11 +19,13 @@ module Dude
             session = Dude::Local::Session.current.name
             name = session || 'dude'
             path = Dude::Local::Resolver.path_of(name)
-            abort missing(name, path, session) unless path && File.exist?(path)
+            Terminal.abort missing(name, path, session) unless found?(path)
             Dude::Eli.local(eli_argv(name, path))
           end
 
           private
+
+          def found?(path) = path && File.exist?(path)
 
           def missing(name, path, session)
             return "no local at #{Dude::Homes.tilde(path)}" if path

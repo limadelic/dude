@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dom/store'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
@@ -27,7 +28,8 @@ module Dude
           return usage unless kind
 
           verify(kind, name)
-          puts line(Minion::Limits.new(timeout_now(kind, name)), kind, name)
+          limits = Minion::Limits.new(timeout_now(kind, name))
+          Terminal.puts line(limits, kind, name)
         end
 
         private

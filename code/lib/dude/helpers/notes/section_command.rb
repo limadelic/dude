@@ -7,13 +7,14 @@ require_relative '../../local/body'
 require_relative '../../local/resolver'
 require_relative '../../grammar/sentence'
 require_relative '../caller_local'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
         def call
-          return (puts "no #{word}" if super.empty?) unless bare?
+          return (Terminal.puts "no #{word}" if super.empty?) unless bare?
 
           words = [Filters::NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
@@ -26,8 +27,8 @@ module Dude
 
         def caller_name
           name = own.name
-          abort Dude::Local::Block::NO_SESSION unless name
-          abort Dude::Local::Block.missing(name) unless own.path
+          Terminal.abort Dude::Local::Block::NO_SESSION unless name
+          Terminal.abort Dude::Local::Block.missing(name) unless own.path
 
           name
         end

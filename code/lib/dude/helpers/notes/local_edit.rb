@@ -8,6 +8,7 @@ require_relative '../../local/text'
 require_relative '../../refusal'
 require_relative '../caller_local'
 require_relative '../selection'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
@@ -26,7 +27,7 @@ module Dude
           raise Dude::Refusal, RILEY if key.downcase == 'riley'
 
           check_name
-          abort Local::Block::NO_SESSION unless name
+          Terminal.abort Local::Block::NO_SESSION unless name
           raise Dude::Refusal, refusal if refused?
 
           Local::Key::KeyEdit.new(path, key, value).call

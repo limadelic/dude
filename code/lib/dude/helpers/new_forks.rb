@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../dudes/forks/creation'
 require_relative '../dudes/forks/refusal'
 require_relative '../loops/agents'
@@ -29,7 +30,7 @@ module Dude
       end
 
       def failed(words)
-        warn words
+        Terminal.warn words
         false
       end
     end

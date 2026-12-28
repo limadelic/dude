@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
@@ -40,9 +41,9 @@ module Dude
 
         def show_dude
           dude = default_dude
-          abort no_dude unless dude
+          Terminal.abort no_dude unless dude
           job = Dude::Dudes::Paint.job_of(dude.id)
-          abort Power::Attempt.line(dude.name) unless job
+          Terminal.abort Power::Attempt.line(dude.name) unless job
 
           show(job, dude.id)
         end
@@ -60,7 +61,7 @@ module Dude
           dudes = Target::Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
-          exit 1 if failed.any?
+          Terminal.exit 1 if failed.any?
         end
 
         def unpainted?
@@ -74,14 +75,15 @@ module Dude
         def own
           id = ENV['CLAUDE_CODE_SESSION_ID']
           job = Dude::Dudes::Paint.job_of(id)
-          abort Dude::Local::Block::NO_SESSION unless job
+          Terminal.abort Dude::Local::Block::NO_SESSION unless job
 
           @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
         end
 
         def show(job, id)
           name = job[:color] || 'default'
-          puts Dude::Dudes::Lists::SessionColors.new([job]).paint(name, id)
+          colors = Dude::Dudes::Lists::SessionColors.new([job])
+          Terminal.puts colors.paint(name, id)
         end
 
         def paint(dude)

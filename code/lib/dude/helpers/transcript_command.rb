@@ -1,10 +1,11 @@
+require_relative '../terminal'
 require_relative 'command'
 
 module Dude
   module Helpers
     class TranscriptCommand < Command
       def self.handle_no_command_error(*)
-        abort('transcript takes no name')
+        Terminal.abort('transcript takes no name')
       end
 
       def initialize(args = [], opts = {}, config = {}, files: File, dirs: Dir,
@@ -56,11 +57,11 @@ module Dude
         paths = @dirs.glob(@files.expand_path('~/.claude/projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
         Dude::Transcript::Tally::CacheStore.new.save(cache)
-        puts "scan complete"
+        Terminal.puts "scan complete"
       end
 
       def scan_error(error)
-        puts "scan error: #{error.message}"
+        Terminal.puts "scan error: #{error.message}"
       end
 
       def drop_lock

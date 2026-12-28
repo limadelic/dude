@@ -1,4 +1,5 @@
 require 'thor'
+require_relative '../terminal'
 require_relative 'help'
 
 module Dude
@@ -10,7 +11,7 @@ module Dude
         return super unless refuses?(command)
 
         words = ['Usage: dude', command.ancestor_name, command.usage]
-        abort words.compact.join(' ')
+        Terminal.abort words.compact.join(' ')
       end
 
       def self.refuses?(command)

@@ -5,6 +5,7 @@ require_relative '../../local/recap/line'
 require_relative '../../local/recap/seat'
 require_relative '../../local/gate/guard'
 require_relative '../../grammar/sentence_help'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
@@ -14,7 +15,7 @@ module Dude
 
         def initialize(
           args = [], options = {}, config = {},
-          home: Dir.home, stdin: $stdin
+          home: Dir.home, stdin: Terminal.input
         )
           super(args, options, config)
           @home = home
@@ -23,8 +24,9 @@ module Dude
 
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
-          return abort(Grammar::SentenceHelp.line('recap')) if words.any? ||
-            @stdin.tty?
+          if words.any? || @stdin.tty?
+            return Terminal.abort(Grammar::SentenceHelp.line('recap'))
+          end
 
           RecapCommand.recap(@stdin.read, @home)
         rescue StandardError then nil
@@ -35,8 +37,8 @@ module Dude
           refusal = gate_refusal
           return unless refusal
 
-          warn refusal
-          exit 2
+          Terminal.warn refusal
+          Terminal.exit 2
         end
 
         def self.recap(text, home = Dir.home)
@@ -53,7 +55,7 @@ module Dude
         def self.show(data, home)
           block = Dude::Local::Block.new(data, "#{home}/.claude")
           text = Dude::Local::Recap::Line.new(data, block).call
-          puts text unless text.to_s.empty?
+          Terminal.puts text unless text.to_s.empty?
           seat = Dude::Local::Recap::Seat.new(
             data['session_id'], claude: "#{home}/.claude"
           )

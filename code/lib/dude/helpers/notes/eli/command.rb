@@ -1,3 +1,4 @@
+require_relative '../../../terminal'
 require_relative '../../../filters'
 require_relative '../../../grammar/sentence'
 require_relative '../../../dudes/checks/eli_check'
@@ -26,7 +27,7 @@ module Dude
             return usage unless native?
             return local if sentence.words.first == 'local'
 
-            exit Native.new(sentence.words.first).call
+            Terminal.exit Native.new(sentence.words.first).call
           end
 
           private
@@ -55,12 +56,12 @@ module Dude
           def lint(words)
             blocks = Selection.new(words, @registry).blocks
             check = Dude::Dudes::Checks::EliCheck.new(blocks, @registry.roster)
-            puts check.lines
-            exit 1 if check.failed?
+            Terminal.puts check.lines
+            Terminal.exit 1 if check.failed?
           end
 
           def local
-            exit Local.new(@registry).call
+            Terminal.exit Local.new(@registry).call
           end
         end
       end

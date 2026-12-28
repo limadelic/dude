@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
@@ -27,7 +28,7 @@ module Dude
         check_names
 
         text = rows
-        puts text unless text.empty? && @selector.dom
+        Terminal.puts text unless text.empty? && @selector.dom
       end
 
       def blocks(struck: named_struck?)

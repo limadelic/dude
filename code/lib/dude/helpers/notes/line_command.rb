@@ -3,6 +3,7 @@ require_relative '../../local/field'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/parentage'
 require_relative '../selection'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
@@ -17,7 +18,8 @@ module Dude
         end
 
         def call
-          owners.filter_map { |owner| line(owner) }.each { |text| puts text }
+          lines = owners.filter_map { |owner| line(owner) }
+          lines.each { |text| Terminal.puts text }
         end
 
         private

@@ -3,6 +3,7 @@ require_relative 'plan_file'
 require_relative '../usage'
 require_relative '../../homes'
 require_relative '../../grammar/section_name'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
@@ -16,7 +17,7 @@ module Dude
           return usage unless plan_id
 
           found = owners.to_h { [_1, PlanFile.new(_1, plan_id).path] }.compact
-          abort "no plan named #{plan_id}" if found.empty?
+          Terminal.abort "no plan named #{plan_id}" if found.empty?
           found.each { |owner, file| show(owner, file) }
         end
 
@@ -27,13 +28,13 @@ module Dude
         def show(owner, file)
           return fail_file(file) unless File.file?(file)
 
-          print "#{heading(owner)}\n" unless alone?
-          print File.binread(file)
+          Terminal.print "#{heading(owner)}\n" unless alone?
+          Terminal.print File.binread(file)
         end
 
         def fail_file(file)
           message = "no file at #{Homes.tilde(file)}"
-          alone? ? abort(message) : puts(message)
+          alone? ? Terminal.abort(message) : Terminal.puts(message)
         end
 
         def alone? = owners.size == 1

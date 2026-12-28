@@ -1,5 +1,6 @@
 require_relative '../../dom/store'
 require_relative '../../dom/open_cards'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
@@ -14,7 +15,7 @@ module Dude
           store = Dude::Dom::Store.new(@registry)
           store.verify!(@name)
           path = store.load.find { _1['name'] == @name }['path']
-          puts Dude::Dom::OpenCards.new(path, @name).call
+          Terminal.puts Dude::Dom::OpenCards.new(path, @name).call
         end
       end
     end

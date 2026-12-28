@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
@@ -21,7 +22,7 @@ module Dude
         ].freeze
         DASHED = /\A(--|-[hD?]\z)/
 
-        def start(args = ARGV, config = {})
+        def start(args = Terminal.args, config = {})
           return usage if dashed?(args)
 
           args = checked(args, Registry.loaded)

@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../loops/agents'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/gate'
@@ -36,12 +37,12 @@ module Dude
           return fail_run('0 dudes') if dudes.empty?
 
           results = dudes.map { |dude| deliver(dude) }
-          exit 1 if results.include?(false) || !results.include?(true)
+          Terminal.exit 1 if results.include?(false) || !results.include?(true)
         end
 
         def fail_run(line)
-          puts line
-          exit 1
+          Terminal.puts line
+          Terminal.exit 1
         end
 
         private
@@ -51,7 +52,7 @@ module Dude
         end
 
         def deliver(dude)
-          return puts("#{dude.name} is off") unless live.include?(dude.name)
+          return off(dude) unless live.include?(dude.name)
 
           reason = refusal(dude)
           return refused(reason) if reason
@@ -59,10 +60,12 @@ module Dude
           send_to(dude.name)
         end
 
+        def off(dude) = Terminal.puts("#{dude.name} is off")
+
         def send_to(name)
           kind = nil
           sent = Power::Attempt.call(name) { kind = send_text(name) }
-          puts self.class.sent(name, @text, kind) if sent
+          Terminal.puts self.class.sent(name, @text, kind) if sent
           sent
         end
 
@@ -71,7 +74,7 @@ module Dude
         end
 
         def refused(reason)
-          puts reason
+          Terminal.puts reason
           false
         end
 

@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dom/jobs/sort'
 require_relative '../../grammar/sentence'
 require_relative '../target/targets'
@@ -27,7 +28,7 @@ module Dude
 
         def sort(dom)
           Dude::Dom::Jobs::Sort.new(dom).call
-          puts "sorted: #{dom}"
+          Terminal.puts "sorted: #{dom}"
         end
 
         def doms

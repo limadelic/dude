@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../grammar/default_name'
 require_relative '../grammar/name'
 require_relative '../grammar/sentence'
@@ -74,7 +75,7 @@ module Dude
         Dude::Dudes::Lists::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = NewForks.new(targets, suffix, @registry).call
-        exit 1 if failed.any?
+        Terminal.exit 1 if failed.any?
       end
 
       def targets = Target::Targets.new(@words, @registry).call
