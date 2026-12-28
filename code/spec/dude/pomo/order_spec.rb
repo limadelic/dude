@@ -47,7 +47,7 @@ describe Dude::Pomo::Order do
     expect(sut.new(%w[sideways]).phase).to be_nil
   end
 
-  let(:error) { "ERROR: pomo does not know sideways\n#{sut::USAGE}" }
+  let(:error) { "failed: pomo does not know sideways\n#{sut::USAGE}" }
 
   it 'gives the error with the usage' do
     expect(sut.new(%w[sideways]).error).to eq error

@@ -9,6 +9,7 @@ require_relative '../../../lib/dude/helpers/notes/eli/command'
 require_relative '../../../lib/dude/helpers/power/restore_command'
 require_relative '../../../lib/dude/helpers/acts/color_command'
 require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../lib/dude/helpers/acts/timeout_command'
 require_relative '../../../lib/dude/helpers/new_command'
 require_relative '../../../lib/dude/helpers/views/show_command'
 require_relative '../../../lib/dude/helpers/acts/message_command'
@@ -27,6 +28,7 @@ ROUTES = {
   'rm' => Dude::Helpers::Power::RmCommand,
   'color' => Dude::Helpers::Acts::ColorCommand,
   'mv' => Dude::Helpers::Acts::MoveCommand,
+  'timeout' => Dude::Helpers::Acts::TimeoutCommand,
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::Views::ShowCommand,
   'message' => Dude::Helpers::Acts::MessageCommand,
@@ -193,7 +195,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
     context 'when the sort of a dom is unknown' do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
-      let(:error) { 'dom error: no label for zoo' }
+      let(:error) { 'failed: no label for zoo' }
 
       before do
         stub(actions['sort']).new(words, registry) { sort }

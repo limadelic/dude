@@ -10,7 +10,7 @@ describe Dude::Dom::Jobs::Label do
   let(:doms) { {} }
   let(:path) { '/fixture/home/dom/zoo🦁' }
   let(:error) { Dude::Dom::Unknown }
-  let(:text) { 'dom error: no label for zoo' }
+  let(:text) { 'failed: no label for zoo' }
 
   before do
     stub(registry).doms { doms }
