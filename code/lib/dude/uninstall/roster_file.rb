@@ -8,6 +8,8 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class RosterFile
+      include Settings
+
       PATH = 'dude/roster.json'.freeze
 
       def initialize(
@@ -84,7 +86,7 @@ module Dude
       end
 
       def store(data)
-        Settings.file(@path).write(data)
+        SettingsFile.new(@path).write(data)
         []
       end
 

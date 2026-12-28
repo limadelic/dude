@@ -5,9 +5,6 @@ require_relative 'settings_file'
 
 module Dude
   module Settings
-    def self.record(...) = SettingsRecord.new(...)
-    def self.record_class = SettingsRecord
-
     class SettingsRecord
       def initialize(
         path = File.join(Env.claude, 'dude', 'settings.json')

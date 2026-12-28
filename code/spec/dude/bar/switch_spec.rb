@@ -160,7 +160,9 @@ module Dude
 
         before do
           mock(env).claude { '/made/up/.claude' }
-          mock(Settings).file('/made/up/.claude/settings.json') { file }
+          mock(Settings::SettingsFile).new('/made/up/.claude/settings.json') do
+            file
+          end
         end
 
         it('reads the settings of home') { expect(sut.word).to eq 'off' }
@@ -184,7 +186,7 @@ module Dude
         let(:turn) { halt { sut.on } }
 
         before do
-          mock(Settings).record { record }
+          mock(Settings::SettingsRecord).new { record }
           mock(file).write(bare.merge('statusLine' => ours))
           mock(record).statusline(ours)
           mock(terminal).puts('bar is on')

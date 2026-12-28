@@ -14,8 +14,10 @@ module Dude
       def self.rename(...) = Rename.new(...)
 
       class Rename
+        include Settings
+
         def initialize(
-          dudes, new_name, registry, settings: Settings.record
+          dudes, new_name, registry, settings: SettingsRecord.new
         )
           @dudes = dudes
           @new = new_name

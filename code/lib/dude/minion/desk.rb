@@ -14,6 +14,8 @@ module Dude
     def self.desk(...) = Desk.new(...)
 
     class Desk
+      include Settings
+
       def initialize(asked, home = Env.claude)
         @asked = asked
         @home = home
@@ -57,7 +59,7 @@ module Dude
       end
 
       def settings
-        Settings.file(File.join(@home, 'dude', 'settings.json'))
+        SettingsFile.new(File.join(@home, 'dude', 'settings.json'))
       end
     end
   end

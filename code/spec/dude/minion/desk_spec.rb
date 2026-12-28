@@ -66,7 +66,7 @@ module Dude
         let(:read) { { 'pictures' => ['walter'] } }
 
         before do
-          stub(Settings).file('/h/dude/settings.json') { file }
+          stub(Settings::SettingsFile).new('/h/dude/settings.json') { file }
           stub(file).read { read }
         end
 
@@ -109,7 +109,7 @@ module Dude
         end
 
         before do
-          stub(Settings).file('/h/dude/settings.json') { file }
+          stub(Settings::SettingsFile).new('/h/dude/settings.json') { file }
           stub(file).read { read }
           stub(Transcript).registry('/h/dude/roster.json') { roster }
           mock(roster).load

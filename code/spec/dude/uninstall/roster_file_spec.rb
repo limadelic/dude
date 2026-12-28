@@ -26,7 +26,7 @@ module Dude
         stub(lock).hold { |&work| work.call }
         stub(git).tracked?(path) { tracked }
         stub(GitCheck).new.with_no_args { git }
-        stub(Settings).file(path) { store }
+        stub(Settings::SettingsFile).new(path) { store }
       end
 
       context 'with no roster' do

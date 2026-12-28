@@ -7,6 +7,8 @@ require_relative 'hooks/wiring'
 
 module Dude
   class Hooks
+    include Settings
+
     def self.words = WORDS
     def self.old_minion = OLD_MINION
 
@@ -16,9 +18,9 @@ module Dude
 
     def initialize(
       path: File.join(Env.claude, 'settings.json'),
-      record: Settings.record,
+      record: SettingsRecord.new,
       groups: Groups.new(Env.bin),
-      file: Settings.file(path)
+      file: SettingsFile.new(path)
     )
       @groups = groups
       @file = file

@@ -8,9 +8,11 @@ module Dude
     def self.state(...) = State.new(...)
 
     class State
+      include Settings
+
       def initialize(
         path = File.join(Env.claude, 'dude', 'bar.json'),
-        store: Settings.file(path)
+        store: SettingsFile.new(path)
       )
         @path = path
         @file = store

@@ -289,7 +289,9 @@ module Dude
 
           before do
             stub(env).home { '/h' }
-            mock(Settings).file('/h/.claude/dude/bar.json') { store }
+            mock(Settings::SettingsFile).new('/h/.claude/dude/bar.json') do
+              store
+            end
           end
 
           it('reads bar.json') { expect(sut.states['models']).to be(false) }

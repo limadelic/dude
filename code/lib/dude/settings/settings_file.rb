@@ -4,8 +4,6 @@ require_relative 'swap'
 
 module Dude
   module Settings
-    def self.file(...) = SettingsFile.new(...)
-
     class SettingsFile
       MODE = 0o644
 

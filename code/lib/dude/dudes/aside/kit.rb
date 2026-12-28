@@ -4,14 +4,17 @@ require_relative '../moves/mv_names'
 require_relative '../moves/rename'
 require_relative '../roster'
 require_relative '../../files'
+require_relative '../../settings/settings_record'
 
 module Dude
   module Dudes
     class Aside
       class Kit
+        include Settings
+
         Named = Struct.new(:name)
 
-        def initialize(registry, settings: Settings.record)
+        def initialize(registry, settings: SettingsRecord.new)
           @registry = registry
           @settings = settings
         end

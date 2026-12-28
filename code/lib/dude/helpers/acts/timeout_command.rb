@@ -12,6 +12,7 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
+        include Settings
         include Usage
 
         SHAPES = [[Grammar.patterns['timeout']], []]
@@ -19,7 +20,7 @@ module Dude
 
         def self.shapes = SHAPES
 
-        def initialize(words, registry, record = Settings.record)
+        def initialize(words, registry, record = SettingsRecord.new)
           @sentence = Grammar.sentence(words)
           @registry = registry
           @record = record

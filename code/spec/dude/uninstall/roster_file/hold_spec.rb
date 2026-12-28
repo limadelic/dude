@@ -13,7 +13,7 @@ module Dude
       let(:text) { JSON.generate(roster) }
 
       before do
-        stub(Settings).file(path) { store }
+        stub(Settings::SettingsFile).new(path) { store }
       end
 
       context 'when the lock does not run the work' do

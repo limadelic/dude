@@ -7,14 +7,16 @@ require_relative 'entry'
 module Dude
   class Bar
     class Switch
+      include Settings
+
       def self.file
         path = File.join(Env.claude, 'settings.json')
-        Settings.file(path)
+        SettingsFile.new(path)
       end
 
       def initialize(
         state, command: "#{Env.bin} bar", file: Switch.file,
-        record: Settings.record
+        record: SettingsRecord.new
       )
         @state = state
         @command = command
