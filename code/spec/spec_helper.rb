@@ -29,6 +29,8 @@ Spec::Home.shell(File.expand_path('helpers/shell', __dir__), ENV)
 require_relative '../lib/spec/helpers'
 
 RSpec.configure do |config|
+  config.include RR::DSL
+
   # rspec-expectations config goes here. You can use an alternate
   # assertion/expectation library such as wrong or the stdlib/minitest
   # assertions if you prefer.

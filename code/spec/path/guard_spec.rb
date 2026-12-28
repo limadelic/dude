@@ -1,6 +1,14 @@
 RSpec.describe Spec::Path::Guard do
   include RR::DSL
 
+  def kernel_abort(message, &action)
+    expect do
+      expect { action.call }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq(1)
+      end
+    end.to output(message).to_stderr
+  end
+
   let(:guard) { Spec::Path::Guard }
   let(:host) { Spec::Path::Host }
   let(:scanner) { Spec::Path::Scan }
@@ -224,7 +232,7 @@ RSpec.describe Spec::Path::Guard do
 
       before { stub_which(bin_env['PATH'], bin_found(bin, names - [name])) }
 
-      it('refuses') { expect_abort(msg) { act } }
+      it('refuses') { kernel_abort(msg) { act } }
     end
   end
 
@@ -237,7 +245,7 @@ RSpec.describe Spec::Path::Guard do
 
     before { stub_which(bin_env['PATH'], {}) }
 
-    it('refuses') { expect_abort(msg) { act } }
+    it('refuses') { kernel_abort(msg) { act } }
   end
 
   context 'when the login shell resolves a name outside the false bin' do
@@ -252,7 +260,7 @@ RSpec.describe Spec::Path::Guard do
       "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
     end
 
-    it('refuses') { expect_abort(msg) { act } }
+    it('refuses') { kernel_abort(msg) { act } }
   end
 
   context 'when a plain zsh finds the real open' do
@@ -267,7 +275,7 @@ RSpec.describe Spec::Path::Guard do
       "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
     end
 
-    it('refuses') { expect_abort(msg) { act } }
+    it('refuses') { kernel_abort(msg) { act } }
   end
 
   context 'when a file has a full path to open' do
@@ -331,7 +339,7 @@ RSpec.describe Spec::Path::Guard do
       "path guard: zsh runs open from #{real}/open, not #{bin}/open\n"
     end
 
-    it('refuses') { expect_abort(msg) { act } }
+    it('refuses') { kernel_abort(msg) { act } }
   end
 
   context 'when the first folder changes and the zshrc does not' do
@@ -362,7 +370,7 @@ RSpec.describe Spec::Path::Guard do
       "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
     end
 
-    it('looks up again') { expect_abort(msg) { act } }
+    it('looks up again') { kernel_abort(msg) { act } }
   end
 
   %w[bin spec].each do |dir|
@@ -479,7 +487,7 @@ RSpec.describe Spec::Path::Guard do
         mock(scanner).hits(Spec::Path::Guard::ROOT) { [hit] }
       end
 
-      it('refuses') { expect_abort(msg) { act } }
+      it('refuses') { kernel_abort(msg) { act } }
     end
 
     context 'when the process finds the real open' do
@@ -493,7 +501,7 @@ RSpec.describe Spec::Path::Guard do
         stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
       end
 
-      it('refuses') { expect_abort(msg) { act } }
+      it('refuses') { kernel_abort(msg) { act } }
     end
 
     context 'when zsh finds the real open first' do
@@ -509,7 +517,7 @@ RSpec.describe Spec::Path::Guard do
         stub_probe(env, %w[-ic], real_open)
       end
 
-      it('refuses') { expect_abort(msg) { act } }
+      it('refuses') { kernel_abort(msg) { act } }
     end
 
     context 'when every name gets the refusing script' do

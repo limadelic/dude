@@ -35,7 +35,7 @@ describe Dude::Helpers::Selection do
     stub(registry).known { ['rec.one', 'sun.one'] }
     stub(registry).known_rows { roster_rows }
     stub(store).verify!
-    stub(store).verify!('nope') { abort 'unknown dom: nope' }
+    stub(store).verify!('nope') { raise Dude::Refusal, 'unknown dom: nope' }
     stub(Dude::Dom::Store).new { store }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
@@ -134,14 +134,15 @@ describe Dude::Helpers::Selection do
     context 'when an idol name in the chain is unknown' do
       let(:words) { %w[forks idol gecko] }
       let(:exact) { Object.new }
+      let(:text) { 'no idol named gecko' }
 
       before do
         stub(Dude::Dudes::Lists::Exact).new { exact }
-        stub(exact).verify!('idol', 'gecko') { abort 'no idol named gecko' }
+        stub(exact).verify!('idol', 'gecko') { raise Dude::Refusal, text }
       end
 
       it 'exits 1 naming the idol' do
-        expect_abort("no idol named gecko\n") { sut.call }
+        expect { sut.call }.to raise_error(Dude::Refusal, text)
       end
     end
 
@@ -376,7 +377,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect_abort("unknown dom: nope\n") { sut.call }
+        expect { sut.call }.to raise_error(Dude::Refusal, 'unknown dom: nope')
       end
     end
 
@@ -384,7 +385,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect_abort("unknown dom: nope\n") { sut.call }
+        expect { sut.call }.to raise_error(Dude::Refusal, 'unknown dom: nope')
       end
     end
 
@@ -608,11 +609,12 @@ describe Dude::Helpers::Selection do
     %w[on off wake sort].each do |verb|
       context "when the dom is #{verb}" do
         let(:words) { ['dom', verb] }
+        let(:text) { "unknown dom: #{verb}" }
 
-        before { stub(store).verify!(verb) { abort "unknown dom: #{verb}" } }
+        before { stub(store).verify!(verb) { raise Dude::Refusal, text } }
 
         it 'reads the word as a dom name and exits 1' do
-          expect_abort("unknown dom: #{verb}\n") { sut.call }
+          expect { sut.call }.to raise_error(Dude::Refusal, text)
         end
       end
     end
@@ -683,7 +685,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[nags don nope] }
 
       it 'exits 1 naming the dom' do
-        expect_abort("unknown dom: nope\n") { sut.call }
+        expect { sut.call }.to raise_error(Dude::Refusal, 'unknown dom: nope')
       end
     end
 
@@ -742,7 +744,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls -dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect_abort("unknown dom: nope\n") { sut.call }
+        expect { sut.call }.to raise_error(Dude::Refusal, 'unknown dom: nope')
       end
     end
   end
@@ -832,7 +834,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom nope eli] }
 
       it 'exits 1 naming the dom' do
-        expect_abort("unknown dom: nope\n") { sut.blocks }
+        expect { sut.blocks }.to raise_error(Dude::Refusal, 'unknown dom: nope')
       end
     end
   end

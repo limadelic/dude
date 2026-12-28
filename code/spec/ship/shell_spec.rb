@@ -29,7 +29,11 @@ describe Ship::Shell do
       let(:good) { false }
       let(:message) { "list failed, exit 1\na\n" }
 
-      it('aborts') { expect_abort(message) { sut.run('list', 'ls') } }
+      before { mock(terminal).abort(message) { raise SystemExit } }
+
+      it('aborts') do
+        expect { sut.run('list', 'ls') }.to raise_error(SystemExit)
+      end
     end
   end
 
@@ -58,7 +62,11 @@ describe Ship::Shell do
       let(:good) { false }
       let(:message) { "help failed, exit 1\na\n" }
 
-      it('aborts') { expect_abort(message) { sut.there('help', 'dude help') } }
+      before { mock(terminal).abort(message) { raise SystemExit } }
+
+      it('aborts') do
+        expect { sut.there('help', 'dude help') }.to raise_error(SystemExit)
+      end
     end
   end
 
@@ -68,9 +76,14 @@ describe Ship::Shell do
     let(:line) { 'zsh -lic gem\ install' }
     let(:message) { "gem install failed, exit 1\na\n" }
 
-    before { stub(shell).capture2e(*ssh, line) { answer(out) } }
+    before do
+      stub(shell).capture2e(*ssh, line) { answer(out) }
+      mock(terminal).abort(message) { raise SystemExit }
+    end
 
-    it('aborts') { expect_abort(message) { sut.there(step, 'gem install') } }
+    it('aborts') do
+      expect { sut.there(step, 'gem install') }.to raise_error(SystemExit)
+    end
   end
 
   describe '#copy' do
@@ -82,7 +95,11 @@ describe Ship::Shell do
       let(:good) { false }
       let(:message) { "scp failed, exit 1\n" }
 
-      it('aborts') { expect_abort(message) { sut.copy('duder.gem') } }
+      before { mock(terminal).abort(message) { raise SystemExit } }
+
+      it('aborts') do
+        expect { sut.copy('duder.gem') }.to raise_error(SystemExit)
+      end
     end
   end
 

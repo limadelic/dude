@@ -13,11 +13,8 @@ module Spec
     end
 
     def expect_abort(message, &action)
-      expect do
-        expect { action.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(message).to_stderr
+      mock(terminal).abort(message.chomp) { raise SystemExit }
+      expect { action.call }.to raise_error(SystemExit)
     end
 
     def must_refuse(message, &action)

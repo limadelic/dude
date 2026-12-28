@@ -116,7 +116,7 @@ describe Ship do
 
   context 'when the copy fails' do
     before do
-      stub(shell).copy(gem) { abort scp_failed.chomp }
+      stub(shell).copy(gem) { terminal.abort scp_failed.chomp }
       dont_allow(builds).record(sha, 5)
     end
 
@@ -125,7 +125,9 @@ describe Ship do
 
   context 'when the install fails' do
     before do
-      stub(shell).there('gem install', install) { abort gem_failed.chomp }
+      stub(shell).there('gem install', install) do
+        terminal.abort gem_failed.chomp
+      end
       dont_allow(builds).record(sha, 5)
     end
 
@@ -134,7 +136,9 @@ describe Ship do
 
   context 'when the proof fails' do
     before do
-      stub(shell).there('dude help', 'dude help') { abort proof_failed.chomp }
+      stub(shell).there('dude help', 'dude help') do
+        terminal.abort proof_failed.chomp
+      end
       dont_allow(builds).record(sha, 5)
     end
 
@@ -154,7 +158,11 @@ describe Ship do
 
     before { dont_allow(builds).record(sha, 5) }
 
-    it('stops before the record') { expect_abort(not_shown) { sut.call } }
+    before { mock(terminal).abort(not_shown) { raise SystemExit } }
+
+    it('stops before the record') do
+      expect { sut.call }.to raise_error(SystemExit)
+    end
   end
 
   context 'when new gets a bad ref' do
@@ -170,7 +178,7 @@ describe Ship do
     let(:rev) { ['git rev-parse', 'git', 'rev-parse', 'bad'] }
     let(:bad_ref) { "bad ref failed\n" }
 
-    before { stub(shell).run(*rev) { abort bad_ref.chomp } }
+    before { stub(shell).run(*rev) { terminal.abort bad_ref.chomp } }
 
     it('fails on the bad ref') { expect_abort(bad_ref) { sut.call } }
   end

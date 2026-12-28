@@ -50,8 +50,13 @@ describe Dude::Helpers::Notes::CatCommand do
     context 'when the verb is not a section' do
       let(:sut) { described_class.new(%w[cat dom fig], registry) }
 
+      before do
+        mock(terminal).warn('Usage: dude FILTERS [COMMAND]')
+        mock(terminal).exit(1) { raise SystemExit }
+      end
+
       it 'warns the usage in one line and exits with 1' do
-        expect_abort("Usage: dude FILTERS [COMMAND]\n") { sut.call }
+        expect { sut.call }.to raise_error(SystemExit)
       end
     end
 
