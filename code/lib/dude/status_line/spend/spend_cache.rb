@@ -8,11 +8,10 @@ module Dude
       class SpendCache
         TTL_SECONDS = 300
 
-        def initialize(cache_path = nil, files: File, clock: Clock)
+        def initialize(cache_path = nil, files: File)
           default_path = '~/.claude/.spend-cache.json'
           @cache_path = cache_path || File.expand_path(default_path)
           @files = files
-          @clock = clock
         end
 
         def fetch
@@ -52,7 +51,7 @@ module Dude
 
         def cache_data(usage)
           {
-            'updated_at' => @clock.now.iso8601,
+            'updated_at' => Clock.now.iso8601,
             'spend' => usage[:spend],
             'limit' => usage[:limit]
           }
@@ -61,7 +60,7 @@ module Dude
         def cache_age
           cached = JSON.parse(@files.read(@cache_path))
           updated_at = Time.iso8601(cached['updated_at'])
-          @clock.now - updated_at
+          Clock.now - updated_at
         end
       end
     end

@@ -9,10 +9,9 @@ describe Dude::Pomo::Chain do
   let(:brk) { Object.new }
   let(:state) { Object.new }
   let(:alert) { Object.new }
-  let(:clock) { Object.new }
   let(:step) { Object.new }
   let(:next_step) { Object.new }
-  let(:chain) { described_class.new(alert: alert, state: state, clock: clock) }
+  let(:chain) { described_class.new(alert: alert, state: state) }
 
   before do
     stub(work).label { 'work' }
@@ -133,13 +132,13 @@ describe Dude::Pomo::Chain do
   end
 
   describe '#write' do
-    context 'with the clock given' do
+    context 'with the clock at 1000' do
       before { mock(state).write('break', 1300, 1) }
 
       it('writes the label, the end and the round') { chain.write(brk) }
     end
 
-    context 'with no clock given' do
+    context 'with the real clock' do
       let(:no_clock) { described_class.new(alert: alert, state: state) }
 
       before do

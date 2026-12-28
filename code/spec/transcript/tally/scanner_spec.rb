@@ -4,11 +4,10 @@ require_relative '../../../lib/dude/transcript/tally/scanner'
 describe Dude::Transcript::Tally::Scanner do
   include RR::DSL
 
-  let(:sut) { described_class.new(files:, usage:, extractor:, clock:) }
+  let(:sut) { described_class.new(files:, usage:, extractor:) }
   let(:files) { Object.new }
   let(:usage) { Object.new }
   let(:extractor) { Object.new }
-  let(:clock) { Object.new }
   let(:now) { Time.at(mtime) }
   let(:cache) { Object.new }
   let(:handle) { Object.new }
@@ -327,7 +326,7 @@ describe Dude::Transcript::Tally::Scanner do
     end
 
     context 'with the default files' do
-      let(:sut) { described_class.new(usage:, extractor:, clock:) }
+      let(:sut) { described_class.new(usage:, extractor:) }
 
       before do
         mock(File).stat(file_path) { stat }
@@ -341,7 +340,7 @@ describe Dude::Transcript::Tally::Scanner do
     end
 
     context 'with the default usage' do
-      let(:sut) { described_class.new(files:, extractor:, clock:) }
+      let(:sut) { described_class.new(files:, extractor:) }
 
       before do
         stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
@@ -355,7 +354,7 @@ describe Dude::Transcript::Tally::Scanner do
     end
 
     context 'with the default extractor' do
-      let(:sut) { described_class.new(files:, usage:, clock:) }
+      let(:sut) { described_class.new(files:, usage:) }
 
       before do
         stub(files).open(file_path, 'rb') { |&block| block.call(handle) }

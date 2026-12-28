@@ -10,11 +10,10 @@ module Dude
         MAX_AGE = 7 * 24 * 3600
 
         def initialize(files: File, usage: TranscriptUsage.new,
-          extractor: SessionIdExtractor.new, clock: Clock)
+          extractor: SessionIdExtractor.new)
           @files = files
           @usage = usage
           @extractor = extractor
-          @clock = clock
         end
 
         def scan(cache, paths, windows)
@@ -36,7 +35,7 @@ module Dude
         end
 
         def too_old?(stat)
-          @clock.now - stat.mtime > MAX_AGE
+          Clock.now - stat.mtime > MAX_AGE
         end
 
         def should_skip?(path, stat)
