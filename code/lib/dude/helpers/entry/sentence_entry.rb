@@ -20,6 +20,9 @@ module Dude
           *Local::Body.words, 'on', 'off', 'rm',
           'ls'
         ].freeze
+        WORDS = [
+          *Dude::Bar::SHOWN, *Dude::Bar::SWITCHES, Dude::Bar::SORT
+        ].freeze
         DASHED = /\A(--|-[hD?]\z)/
 
         def start(args = Terminal.args, config = {})
@@ -94,7 +97,7 @@ module Dude
           word, *rest = args
           name = rest.join(' ')
           return unless word == 'bar' && registry.roster.key?(name)
-          return if Dude::Bar::WORDS.include?(name)
+          return if WORDS.include?(name)
 
           [Filters::NAMED, name, word]
         end

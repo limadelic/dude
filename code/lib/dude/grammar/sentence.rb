@@ -15,6 +15,7 @@ module Dude
       }
 
       MINUS = /\A-(?!-|h\z)/
+      LIST_ONLY = %w[doms dons]
       Filter = Struct.new(:kind, :name, :minus) do
         def minus? = minus
 
@@ -55,9 +56,7 @@ module Dude
         @terms = @filters.map { |text| term(text) }
       end
 
-      def list_term
-        terms.find { |term| Filters::LIST_ONLY.include?(term.kind) }
-      end
+      def list_term = terms.find { |term| LIST_ONLY.include?(term.kind) }
 
       def list_only? = !list_term.nil?
 

@@ -13,7 +13,6 @@ module Dude
     TEXT
     SWITCHES = %w[on off].freeze
     SORT = 'sort'
-    WORDS = [*SHOWN, *SWITCHES, SORT].freeze
 
     def self.piece?(word) = SHOWN.include?(State.shown(State.name_of(word)))
     def self.word?(word) = piece?(word) || [*SWITCHES, SORT].include?(word)
