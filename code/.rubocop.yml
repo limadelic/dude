@@ -11,6 +11,9 @@ Eli/Colons:
     - lib/**/*.rb
     - bin/**/*
     - spec/dude/bar/**/*.rb
+    - spec/commit/**/*.rb
+    - spec/path/**/*.rb
+    - spec/ship/**/*.rb
   Outside:
     - Eli
     - Cronex

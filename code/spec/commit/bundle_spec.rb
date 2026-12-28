@@ -1,40 +1,44 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/commit/bundle'
 
-describe Dude::Commit::Bundle, '#prefix' do
-  let(:folder) { Object.new }
-  let(:sut) { described_class.new }
+module Dude
+  module Commit
+    describe Bundle, '#prefix' do
+      let(:folder) { Object.new }
+      let(:sut) { described_class.new }
 
-  before do
-    stub(Dude::Env).here { '/work' }
-    mock(Pathname).new('/work') { folder }
-  end
+      before do
+        stub(Env).here { '/work' }
+        mock(Pathname).new('/work') { folder }
+      end
 
-  def dir(found)
-    gemfile = Object.new
-    stub(Dude::Files).file?(gemfile) { found }
-    dir = Object.new
-    stub(dir).join('Gemfile') { gemfile }
-    dir
-  end
+      def dir(found)
+        gemfile = Object.new
+        stub(Files).file?(gemfile) { found }
+        dir = Object.new
+        stub(dir).join('Gemfile') { gemfile }
+        dir
+      end
 
-  context 'with a Gemfile here' do
-    before { mock(folder).ascend { [dir(true)] } }
+      context 'with a Gemfile here' do
+        before { mock(folder).ascend { [dir(true)] } }
 
-    it('prefixes bundle exec') { expect(sut.prefix).to eq %w[bundle exec] }
-  end
+        it('prefixes bundle exec') { expect(sut.prefix).to eq %w[bundle exec] }
+      end
 
-  context 'with a Gemfile above' do
-    before { mock(folder).ascend { [dir(false), dir(true)] } }
+      context 'with a Gemfile above' do
+        before { mock(folder).ascend { [dir(false), dir(true)] } }
 
-    it('prefixes bundle exec from a Gemfile above') do
-      expect(sut.prefix).to eq %w[bundle exec]
+        it('prefixes bundle exec from a Gemfile above') do
+          expect(sut.prefix).to eq %w[bundle exec]
+        end
+      end
+
+      context 'with no Gemfile' do
+        before { mock(folder).ascend { [dir(false), dir(false)] } }
+
+        it('prefixes nothing') { expect(sut.prefix).to eq [] }
+      end
     end
-  end
-
-  context 'with no Gemfile' do
-    before { mock(folder).ascend { [dir(false), dir(false)] } }
-
-    it('prefixes nothing') { expect(sut.prefix).to eq [] }
   end
 end
