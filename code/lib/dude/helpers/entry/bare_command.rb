@@ -12,7 +12,7 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
-        SECTIONS = Local.body_class.words.freeze
+        SECTIONS = Local.body_class.words
         WORDS = {
           'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },

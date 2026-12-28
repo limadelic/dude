@@ -25,7 +25,7 @@ module Dude
         ].freeze
         WORDS = [
           *Bar.shown, *Bar.switches, Bar.sort
-        ].freeze
+        ]
         DASHED = /\A(--|-[hD?]\z)/
 
         def start(args = Terminal.args, config = {})

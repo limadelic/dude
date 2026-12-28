@@ -11,7 +11,7 @@ module Dude
 
       COMMAND = %w[
         gh issue list --state open --limit 1000 --json number,title,body
-      ].freeze
+      ]
       OWNER = /^(?:\*\*)?Owner:(?:\*\*)? `@?([^`]+)`/
 
       def initialize(folder, dom)

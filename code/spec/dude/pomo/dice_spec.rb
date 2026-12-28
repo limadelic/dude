@@ -4,9 +4,12 @@ require 'dude/pomo/dice'
 module Dude
   module Pomo
     describe Dice do
-      let(:texts) { ['GRIND'] }
+      let(:texts) { ['GRIND', 'REST'] }
+      subject(:pick) { described_class.pick(texts) }
 
-      it('picks a text') { expect(described_class.pick(texts)).to eq 'GRIND' }
+      before { stub(texts).sample { 'REST' } }
+
+      it('picks what sample gives') { expect(pick).to eq 'REST' }
     end
   end
 end

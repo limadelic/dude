@@ -13,7 +13,7 @@ module Dude
       def self.target = TARGET
 
       ANYWHERE = %w[on -rm]
-      TARGET = [Filters.named, Name.default].freeze
+      TARGET = [Filters.named, Name.default]
 
       def self.words(sentence, words)
         return words unless names?(sentence)
