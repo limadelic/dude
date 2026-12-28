@@ -6,16 +6,16 @@ module Dude
     describe Mover do
       let(:result) { described_class.move('/a', '/to/b') }
 
-      before { mock(files).mkdir_p('/to') }
+      before { mock(Files).mkdir_p('/to') }
 
       context 'when the move works' do
-        before { mock(files).mv('/a', '/to/b') }
+        before { mock(Files).mv('/a', '/to/b') }
 
         it('moves the file') { expect(result).to be true }
       end
 
       context 'when the move fails' do
-        before { stub(files).mv('/a', '/to/b') { raise files.gone } }
+        before { stub(Files).mv('/a', '/to/b') { raise Files::Gone } }
 
         it('says no') { expect(result).to be false }
       end

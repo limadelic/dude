@@ -11,9 +11,9 @@ module Dude
         let(:there) { [] }
 
         before do
-          stub(files).symlink?('/h/dudes') { links.include?('/h/dudes') }
-          stub(files).symlink?('/h/ann') { links.include?('/h/ann') }
-          stub(files).exist?('/h/ann') { there.include?('/h/ann') }
+          stub(Files).symlink?('/h/dudes') { links.include?('/h/dudes') }
+          stub(Files).symlink?('/h/ann') { links.include?('/h/ann') }
+          stub(Files).exist?('/h/ann') { there.include?('/h/ann') }
         end
 
         describe '#linked?' do
@@ -63,12 +63,12 @@ module Dude
           let(:exist) { true }
 
           before do
-            stub(files).directory?('/h/dudes') { exist }
-            stub(files).empty?('/h/dudes') { empty }
+            stub(Files).directory?('/h/dudes') { exist }
+            stub(Files).empty?('/h/dudes') { empty }
           end
 
           context 'with an empty folder' do
-            before { mock(files).rmdir('/h/dudes') { :gone } }
+            before { mock(Files).rmdir('/h/dudes') { :gone } }
 
             it('removes it') { expect(sut.tidy).to eq(:gone) }
           end
@@ -82,7 +82,7 @@ module Dude
           context 'with no folder' do
             let(:exist) { false }
 
-            before { dont_allow(files).rmdir }
+            before { dont_allow(Files).rmdir }
 
             it('removes nothing with no folder') { expect(sut.tidy).to be_nil }
           end

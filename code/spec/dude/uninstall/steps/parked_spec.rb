@@ -21,11 +21,11 @@ module Dude
 
         before do
           stub(git).tracked?('/h/dude/off.json') { tracked }
-          stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
-          stub(files).directory? { folders.include?(_1) }
-          stub(files).symlink? { links.include?(_1) }
-          stub(files).children(off) { kids }
-          stub(files).empty? { empty.include?(_1) }
+          stub(Files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
+          stub(Files).directory? { folders.include?(_1) }
+          stub(Files).symlink? { links.include?(_1) }
+          stub(Files).children(off) { kids }
+          stub(Files).empty? { empty.include?(_1) }
         end
 
         def moved(ok = true)
@@ -45,7 +45,7 @@ module Dude
 
           before do
             moved
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('names the job folder and keeps it') { expect(result).to eq note }
@@ -59,7 +59,7 @@ module Dude
 
           before do
             moved(false)
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('names off.json before the job folder') do
@@ -75,7 +75,7 @@ module Dude
 
           before do
             moved
-            mock(files).rmdir(job) { kids.delete('j1') }
+            mock(Files).rmdir(job) { kids.delete('j1') }
           end
 
           it('names the job folders that stay, sorted') do
@@ -90,8 +90,8 @@ module Dude
 
           before do
             moved
-            mock(files).rmdir(job) { kids.delete('j1') }
-            mock(files).rmdir(off)
+            mock(Files).rmdir(job) { kids.delete('j1') }
+            mock(Files).rmdir(off)
           end
 
           it('removes the job folder and the off folder') do
@@ -107,7 +107,7 @@ module Dude
 
           before do
             dont_allow(mover).move
-            mock(files).rmdir(off)
+            mock(Files).rmdir(off)
           end
 
           it('removes the off folder') { expect(result).to eq [] }
@@ -116,7 +116,7 @@ module Dude
         context 'with no off folder on disk' do
           before do
             moved
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('names nothing and removes nothing') { expect(result).to eq [] }
@@ -174,7 +174,7 @@ module Dude
 
         context 'with no off.json' do
           before do
-            stub(files).text('/h/dude/off.json', encoding: 'UTF-8') { nil }
+            stub(Files).text('/h/dude/off.json', encoding: 'UTF-8') { nil }
             dont_allow(mover).move
           end
 
@@ -189,7 +189,7 @@ module Dude
 
           before do
             dont_allow(mover).move
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('keeps the job folder, named once') { expect(result).to eq note }
@@ -205,7 +205,7 @@ module Dude
 
           before do
             dont_allow(mover).move
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('keeps the link') { expect(result).to eq note }
@@ -219,8 +219,8 @@ module Dude
 
           before do
             dont_allow(mover).move
-            dont_allow(files).rmdir
-            dont_allow(files).children(off)
+            dont_allow(Files).rmdir
+            dont_allow(Files).children(off)
           end
 
           it('does not look in it') { expect(result).to eq [] }
@@ -231,7 +231,7 @@ module Dude
 
           before do
             moved
-            dont_allow(files).rmdir
+            dont_allow(Files).rmdir
           end
 
           it('names nothing and removes nothing') { expect(result).to eq [] }

@@ -31,10 +31,10 @@ module Dude
       end
 
       def folder_has(*names)
-        stub(files).directory?(dom) { true }
-        stub(files).readable?(dom) { true }
-        stub(files).executable?(dom) { true }
-        stub(files).children(dom) { names }
+        stub(Files).directory?(dom) { true }
+        stub(Files).readable?(dom) { true }
+        stub(Files).executable?(dom) { true }
+        stub(Files).children(dom) { names }
       end
 
       def stub_moves(*names, ok: true)
@@ -44,19 +44,19 @@ module Dude
       end
 
       def entry(name, target)
-        stub(files).exist?(at(name)) { true }
-        stub(files).symlink?(at(name)) { true }
-        stub(files).readlink(at(name)) { target }
+        stub(Files).exist?(at(name)) { true }
+        stub(Files).symlink?(at(name)) { true }
+        stub(Files).readlink(at(name)) { target }
       end
 
       def plain(name)
-        stub(files).exist?(at(name)) { true }
-        stub(files).symlink?(at(name)) { false }
+        stub(Files).exist?(at(name)) { true }
+        stub(Files).symlink?(at(name)) { false }
       end
 
       def absent(name)
-        stub(files).exist?(at(name)) { false }
-        stub(files).symlink?(at(name)) { false }
+        stub(Files).exist?(at(name)) { false }
+        stub(Files).symlink?(at(name)) { false }
       end
 
       def made_links
@@ -83,8 +83,8 @@ module Dude
           mock(Mover).move(
             at('ann  🐶'), File.join(folder, 'dom', 'ann  🐶')
           ) { true }
-          stub(files).empty?(dom) { true }
-          mock(files).rmdir(dom)
+          stub(Files).empty?(dom) { true }
+          mock(Files).rmdir(dom)
         end
 
         let(:result) { sut.move(sut.plan) }
@@ -96,8 +96,8 @@ module Dude
         before do
           made_links
           stub_moves('ann', 'ann  🐶')
-          stub(files).empty?(dom) { false }
-          dont_allow(files).rmdir
+          stub(Files).empty?(dom) { false }
+          dont_allow(Files).rmdir
         end
 
         it('keeps the dom folder') { sut.move(sut.plan) }
@@ -278,9 +278,9 @@ module Dude
 
         before do
           folder_has('ann')
-          stub(files).exist?(at('ann')) { false }
-          stub(files).symlink?(at('ann')) { true }
-          stub(files).readlink(at('ann')) { '/code' }
+          stub(Files).exist?(at('ann')) { false }
+          stub(Files).symlink?(at('ann')) { true }
+          stub(Files).readlink(at('ann')) { '/code' }
           absent('ann  🐶')
         end
 
@@ -293,8 +293,8 @@ module Dude
         before do
           made_links
           stub_moves('ann', 'ann  🐶', ok: false)
-          stub(files).empty?(dom) { true }
-          dont_allow(files).rmdir
+          stub(Files).empty?(dom) { true }
+          dont_allow(Files).rmdir
         end
 
         let(:result) { sut.move(sut.plan) }
@@ -353,9 +353,9 @@ module Dude
         context 'when the fork moves' do
           before do
             stub_moves('ann', 'ann  🐶')
-            stub(files).empty?(dom) { true }
+            stub(Files).empty?(dom) { true }
             mock(Mover).move(at(fork), File.join(folder, 'dom', fork)) { true }
-            mock(files).rmdir(dom)
+            mock(Files).rmdir(dom)
           end
 
           it('moves the fork, then the dom') { sut(doms).move(sut(doms).plan) }
@@ -404,7 +404,7 @@ module Dude
           absent('ann')
           absent('ann  🐶')
           dont_allow(Mover).move
-          dont_allow(files).rmdir
+          dont_allow(Files).rmdir
         end
 
         context 'when its dude went' do
@@ -494,7 +494,7 @@ module Dude
           plain('mine')
           absent('ann')
           absent('ann  🐶')
-          dont_allow(files).readlink
+          dont_allow(Files).readlink
         end
 
         it('names nothing') { expect(sut.plan.notes).to eq [] }
@@ -532,8 +532,8 @@ module Dude
 
       context 'with a dom folder that it cannot read' do
         before do
-          stub(files).directory?(dom) { true }
-          stub(files).readable?(dom) { false }
+          stub(Files).directory?(dom) { true }
+          stub(Files).readable?(dom) { false }
         end
 
         let(:plan) { sut.plan.to_a }
@@ -544,9 +544,9 @@ module Dude
 
       context 'with a dom folder that it cannot enter' do
         before do
-          stub(files).directory?(dom) { true }
-          stub(files).readable?(dom) { true }
-          stub(files).executable?(dom) { false }
+          stub(Files).directory?(dom) { true }
+          stub(Files).readable?(dom) { true }
+          stub(Files).executable?(dom) { false }
         end
 
         let(:plan) { sut.plan.to_a }
@@ -557,10 +557,10 @@ module Dude
 
       context 'when there is no dom folder' do
         before do
-          stub(files).directory?(dom) { false }
+          stub(Files).directory?(dom) { false }
           absent('ann')
           absent('ann  🐶')
-          dont_allow(files).children
+          dont_allow(Files).children
         end
 
         let(:plan) { sut.plan }

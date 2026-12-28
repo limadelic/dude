@@ -8,7 +8,7 @@ module Dude
       let(:bar) { { 'command' => 'dude bar' } }
 
       before do
-        stub(env).claude { '/h' }
+        stub(Env).claude { '/h' }
         stub(SettingsFile).new('/h/dude/settings.json') { file }
         stub(file).read { {} }
         mock(file).write({ 'statusLine' => bar })

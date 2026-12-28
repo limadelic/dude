@@ -24,7 +24,7 @@ module Dude
       end
 
       before do
-        stub(env).home { home }
+        stub(Env).home { home }
         stub(Files).glob("#{home}/.claude/jobs/*/state.json") { files.keys }
         files.each { |file, text| stub(Files).read(file) { text } }
       end

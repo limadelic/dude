@@ -18,9 +18,9 @@ module Dude
 
       context 'when the lock does not run the work' do
         before do
-          stub(files).exist?(path) { true }
+          stub(Files).exist?(path) { true }
           stub(lock).hold
-          dont_allow(files).read(path)
+          dont_allow(Files).read(path)
           dont_allow(store).write
         end
 
@@ -29,9 +29,9 @@ module Dude
 
       context 'when the lock does not run the move' do
         before do
-          stub(files).exist?(path) { true }
+          stub(Files).exist?(path) { true }
           stub(lock).hold
-          dont_allow(files).read(path)
+          dont_allow(Files).read(path)
           dont_allow(Mover).move(path, copy)
         end
 
@@ -40,9 +40,9 @@ module Dude
 
       context 'when the lock runs the work' do
         before do
-          stub(files).exist?(path) { true }
+          stub(Files).exist?(path) { true }
           stub(lock).hold { |&work| work.call }
-          stub(files).read(path) { text }
+          stub(Files).read(path) { text }
           mock(store).write({ 'dudes' => { 'b' => {} }, 'doms' => {} })
         end
 
@@ -53,9 +53,9 @@ module Dude
         let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
 
         before do
-          stub(files).exist?(path) { true }
+          stub(Files).exist?(path) { true }
           stub(lock).hold { |&work| work.call }
-          stub(files).read(path) { text }
+          stub(Files).read(path) { text }
           dont_allow(store).write
           mock(Mover).move(path, copy) { true }
         end
@@ -65,7 +65,7 @@ module Dude
 
       context 'when there is no roster' do
         before do
-          stub(files).exist?(path) { false }
+          stub(Files).exist?(path) { false }
           dont_allow(lock).hold
           mock(Mover).move(path, copy) { true }
         end

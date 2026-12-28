@@ -11,8 +11,8 @@ module Dude
       let(:left) { sut.run('ann' => {}) }
 
       before do
-        stub(files).directory? { tree.key?(_1) }
-        stub(files).children { tree.fetch(_1) }
+        stub(Files).directory? { tree.key?(_1) }
+        stub(Files).children { tree.fetch(_1) }
       end
 
       it 'names each file and folder that has no row, sorted' do
@@ -42,7 +42,7 @@ module Dude
       context 'with nothing on the disk' do
         let(:sut) { described_class.new('/no/such', notes) }
 
-        before { stub(files).directory? { false } }
+        before { stub(Files).directory? { false } }
 
         it('names nothing') { expect(left).to eq([]) }
       end

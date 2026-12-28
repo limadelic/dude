@@ -25,23 +25,23 @@ module Dude
         let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
         before do
-          stub(files).directory?('/h/dude/bars') { exist }
-          stub(files).children('/h/dude/bars') { listing }
-          stub(files).empty?('/h/dude/bars') { empty }
+          stub(Files).directory?('/h/dude/bars') { exist }
+          stub(Files).children('/h/dude/bars') { listing }
+          stub(Files).empty?('/h/dude/bars') { empty }
           stub(status).success?.with_no_args { ok }
           stub(Shell).capture3(*git) { answer }
-          stub(files).symlink?('/h/dude/bars') { link }
-          stub(files).exist?(Pathname('/h/dude/bars/.git')) { repo }
-          stub(files).exist?(Pathname('/h/dude/.git')) { marked }
-          stub(files).exist?(Pathname('/h/.git')) { false }
-          stub(files).exist?(Pathname('/.git')) { false }
+          stub(Files).symlink?('/h/dude/bars') { link }
+          stub(Files).exist?(Pathname('/h/dude/bars/.git')) { repo }
+          stub(Files).exist?(Pathname('/h/dude/.git')) { marked }
+          stub(Files).exist?(Pathname('/h/.git')) { false }
+          stub(Files).exist?(Pathname('/.git')) { false }
           names.each do |name|
-            stub(files).lstat(File.join('/h/dude/bars', name)) { stat }
+            stub(Files).lstat(File.join('/h/dude/bars', name)) { stat }
           end
           stub(stat).file?.with_no_args { plain }
           names.each do |name|
             path = File.join('/h/dude/bars', name)
-            stub(files).read(path) { texts.fetch(path, now) }
+            stub(Files).read(path) { texts.fetch(path, now) }
           end
         end
 
@@ -52,7 +52,7 @@ module Dude
         end
 
         context 'with bar files that dude wrote' do
-          before { dont_allow(files).rmdir('/h/dude/bars') }
+          before { dont_allow(Files).rmdir('/h/dude/bars') }
 
           context 'of every shape a past version wrote' do
             let(:names) { %w[a-1.json b-2.json c-3.json] }
@@ -113,7 +113,7 @@ module Dude
         end
 
         context 'with a folder that cannot be read' do
-          let(:listing) { raise files.refused }
+          let(:listing) { raise Files::Refused }
 
           let(:note) { ['dude/bars (cannot read)'] }
 
@@ -126,7 +126,7 @@ module Dude
 
           before do
             moved('a-1.json')
-            mock(files).rmdir('/h/dude/bars')
+            mock(Files).rmdir('/h/dude/bars')
           end
 
           it('removes the bars folder') { expect(result).to eq [] }
@@ -135,7 +135,7 @@ module Dude
         context 'with bar files that stay' do
           before do
             dont_allow(mover).move
-            dont_allow(files).rmdir('/h/dude/bars')
+            dont_allow(Files).rmdir('/h/dude/bars')
           end
 
           context 'with a temp name that has other text' do
@@ -167,7 +167,7 @@ module Dude
 
           context 'with a bar file that cannot be read' do
             let(:names) { ['a-1.json'] }
-            let(:now) { raise files.refused }
+            let(:now) { raise Files::Refused }
 
             it('stays for it') { expect(result).to eq [] }
           end
@@ -201,7 +201,7 @@ module Dude
           end
 
           context 'when git cannot be run for lack of permission' do
-            let(:answer) { raise files.refused }
+            let(:answer) { raise Files::Refused }
             let(:note) { ['dude/bars (cannot read)'] }
 
             it('names the bars folder') { expect(result).to eq note }

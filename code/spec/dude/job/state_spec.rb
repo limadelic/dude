@@ -9,7 +9,7 @@ module Dude
       let(:text) { JSON.generate(data) }
       let(:parsed) { described_class.read(path) }
 
-      before { stub(files).read(path) { text } }
+      before { stub(Files).read(path) { text } }
 
       it('reads the json from the given files') { expect(parsed).to eq(data) }
 
@@ -26,9 +26,7 @@ module Dude
       context 'when the file is empty' do
         let(:text) { '' }
 
-        it('fails on empty') do
-          expect { parsed }.to raise_error(files.broken)
-        end
+        it('fails on empty') { expect { parsed }.to raise_error(Files::Broken) }
       end
     end
   end

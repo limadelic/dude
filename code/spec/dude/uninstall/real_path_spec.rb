@@ -7,8 +7,8 @@ module Dude
       let(:real) { described_class }
 
       before do
-        stub(files).realpath('/link') { '/real' }
-        stub(files).realpath('/gone') { raise files.gone }
+        stub(Files).realpath('/link') { '/real' }
+        stub(Files).realpath('/gone') { raise Files::Gone }
       end
 
       it 'of gives the real path' do

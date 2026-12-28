@@ -9,14 +9,14 @@ module Dude
 
       context 'with the folder and the temp file' do
         before do
-          mock(files).mkdir_p('/h').ordered
-          mock(files).tempfile(%w[.settings .tmp], '/h').yields(file).ordered
+          mock(Files).mkdir_p('/h').ordered
+          mock(Files).tempfile(%w[.settings .tmp], '/h').yields(file).ordered
           stub(file).path { '/h/temp' }
           stub(file).chmod
           stub(file).binmode
           stub(file).write
           stub(file).close
-          stub(files).rename
+          stub(Files).rename
         end
 
         it('makes the folder first') { sut.write('/h/a.json', '{}', 0o600) }
@@ -24,14 +24,14 @@ module Dude
 
       context 'with the body staged and renamed' do
         before do
-          stub(files).mkdir_p
-          stub(files).tempfile(%w[.settings .tmp], '/h').yields(file)
+          stub(Files).mkdir_p
+          stub(Files).tempfile(%w[.settings .tmp], '/h').yields(file)
           stub(file).path { '/h/temp' }
           mock(file).chmod(0o600).ordered
           mock(file).binmode.ordered
           mock(file).write('{}').ordered
           mock(file).close.ordered
-          mock(files).rename('/h/temp', '/h/a.json').ordered
+          mock(Files).rename('/h/temp', '/h/a.json').ordered
         end
 
         it('stages, then renames') { sut.write('/h/a.json', '{}', 0o600) }

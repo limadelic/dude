@@ -87,7 +87,7 @@ module Dude
 
       context 'with the record of the statusLine and the hook line' do
         before do
-          mock(files).cp(path, copy).ordered
+          mock(Files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -108,7 +108,7 @@ module Dude
         end
 
         before do
-          mock(files).cp(path, copy)
+          mock(Files).cp(path, copy)
           mock(file).write(left_hooks)
         end
 
@@ -130,7 +130,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('keeps the null and changes nothing') { expect(result).to eq([]) }
@@ -142,7 +142,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('keeps it and says so') { expect(result).to eq(both) }
@@ -155,7 +155,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('keeps it and says so') { expect(result).to eq([hooks_note]) }
@@ -184,7 +184,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('leaves it and says read-only') { expect(result).to eq([read_only]) }
@@ -198,7 +198,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('says so and changes nothing') { expect(result).to eq([invalid]) }
@@ -222,7 +222,7 @@ module Dude
         end
 
         before do
-          mock(files).cp(path, copy).ordered
+          mock(Files).cp(path, copy).ordered
           mock(file).write(own_settings).ordered
         end
 
@@ -235,7 +235,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('says both') { expect(result).to eq(both) }
@@ -253,7 +253,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('says hook') { expect(result).to eq([hooks_note]) }
@@ -277,7 +277,7 @@ module Dude
         end
 
         before do
-          mock(files).cp(path, copy).ordered
+          mock(Files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -299,7 +299,7 @@ module Dude
         let(:recorded) { on_record }
 
         before do
-          mock(files).cp(path, copy).ordered
+          mock(Files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -337,7 +337,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('keeps them, says the hook') { expect(result).to eq([hooks_note]) }
@@ -350,7 +350,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('takes the null hooks as no groups') { expect(result).to eq([]) }
@@ -363,7 +363,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('takes a null event as no groups') { expect(result).to eq([]) }
@@ -380,7 +380,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(files).cp
+          dont_allow(Files).cp
         end
 
         it('changes nothing and says nothing') { expect(result).to eq([]) }

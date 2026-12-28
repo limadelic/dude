@@ -27,7 +27,7 @@ module Dude
       before do
         stub(SettingsFile).new(path) { store }
         stub(store).read { record }
-        stub(files).exist?(path) { exists }
+        stub(Files).exist?(path) { exists }
       end
 
       describe '.hook_lines' do
@@ -224,7 +224,7 @@ module Dude
         context 'when the status line is the only part' do
           let(:record) { { 'statusLine' => entry } }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.forget_bar }
         end
@@ -241,7 +241,7 @@ module Dude
           let(:record) { { 'statusLine' => entry } }
           let(:exists) { false }
 
-          before { dont_allow(files).delete }
+          before { dont_allow(Files).delete }
 
           it('deletes nothing') { sut.forget_bar }
         end
@@ -249,7 +249,7 @@ module Dude
         context 'with no record' do
           before do
             dont_allow(store).write
-            dont_allow(files).delete
+            dont_allow(Files).delete
           end
 
           it('writes nothing') { sut.forget_bar }
@@ -266,7 +266,7 @@ module Dude
         context 'when the line was there before' do
           before do
             dont_allow(store).write
-            dont_allow(files).delete
+            dont_allow(Files).delete
           end
 
           it('records no line that was there') { sut.add_hooks(after, after) }
@@ -301,7 +301,7 @@ module Dude
         context 'when the only recorded line is gone' do
           let(:record) { { 'hooks' => [gone] } }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.add_hooks({}, {}) }
         end
@@ -331,7 +331,7 @@ module Dude
 
           before do
             dont_allow(store).write
-            dont_allow(files).delete
+            dont_allow(Files).delete
           end
 
           it('writes and deletes nothing') { sut.forget_hooks }
@@ -348,7 +348,7 @@ module Dude
         context 'when the hooks are the only part' do
           let(:record) { { 'hooks' => [recap] } }
 
-          before { mock(files).delete(path) }
+          before { mock(Files).delete(path) }
 
           it('removes the file') { sut.forget_hooks }
         end
@@ -356,7 +356,7 @@ module Dude
         context 'with no record' do
           before do
             dont_allow(store).write
-            dont_allow(files).delete
+            dont_allow(Files).delete
           end
 
           it('writes nothing') { sut.forget_hooks }
@@ -367,7 +367,7 @@ module Dude
         let(:sut) { described_class.new }
 
         before do
-          mock(env).claude { '/h' }
+          mock(Env).claude { '/h' }
         end
 
         it('keeps the record under the home') { sut.forget_bar }

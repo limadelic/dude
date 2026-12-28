@@ -17,8 +17,8 @@ module Dude
         let(:reason) { sut.reason(name, home, rows) }
 
         before do
-          stub(files).symlink?(home) { link }
-          stub(files).directory?(home) { folder }
+          stub(Files).symlink?(home) { link }
+          stub(Files).directory?(home) { folder }
           stub(texts).new(home, name, 'fig') { text }
           stub(text).dude? { plain }
         end

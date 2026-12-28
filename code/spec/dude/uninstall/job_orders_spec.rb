@@ -19,15 +19,15 @@ module Dude
       let(:notes) { sut.run }
 
       def stand_dir
-        stub(files).glob("#{home}/jobs/*/state.json") { [state_path] }
+        stub(Files).glob("#{home}/jobs/*/state.json") { [state_path] }
       end
 
       def stand_order
-        stub(files).file?(order) { present }
+        stub(Files).file?(order) { present }
       end
 
       def stand_state(state)
-        stub(files).text(state_path) { state }
+        stub(Files).text(state_path) { state }
       end
 
       def stand_git
@@ -73,7 +73,7 @@ module Dude
 
         context 'with a state that cannot be read' do
           before do
-            stub(files).text(state_path) { nil }
+            stub(Files).text(state_path) { nil }
             dont_allow(Mover).move(order, target)
           end
 
@@ -127,8 +127,8 @@ module Dude
         before do
           stand_dir
           stand_git
-          mock(files).file?(order) { true }
-          mock(files).text(state_path) { own_state }
+          mock(Files).file?(order) { true }
+          mock(Files).text(state_path) { own_state }
           mock(Mover).move(order, target) { true }
         end
 
@@ -142,7 +142,7 @@ module Dude
           stand_order
           stand_state(own_state)
           stand_git
-          mock(files).glob("#{home}/jobs/*/state.json") { [state_path] }
+          mock(Files).glob("#{home}/jobs/*/state.json") { [state_path] }
           mock(Mover).move(order, target) { true }
         end
 

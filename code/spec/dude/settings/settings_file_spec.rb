@@ -26,30 +26,30 @@ module Dude
       describe '#read' do
         let(:raw) { '{}' }
 
-        before { stub(files).exist?(path) { exists } }
+        before { stub(Files).exist?(path) { exists } }
 
         context 'with no file' do
           let(:exists) { false }
 
-          before { dont_allow(files).read(path) }
+          before { dont_allow(Files).read(path) }
 
           it('is an empty object') { expect(sut.read).to eq({}) }
         end
 
         context 'with a file' do
-          before { stub(files).read(path) { raw } }
+          before { stub(Files).read(path) { raw } }
 
           context 'that cannot be read' do
-            let(:raw) { raise files.refused, path }
+            let(:raw) { raise Files::Refused, path }
 
-            it('raises') { expect { sut.read }.to raise_error(files.refused) }
+            it('raises') { expect { sut.read }.to raise_error(Files::Refused) }
           end
 
           context 'that is not valid JSON' do
             let(:raw) { '{ "a": ' }
 
             before do
-              dont_allow(files).write(path, '{}')
+              dont_allow(Files).write(path, '{}')
               dont_allow(swap).write
             end
 
@@ -75,7 +75,7 @@ module Dude
       end
 
       describe '#write' do
-        before { stub(files).exist?(path) { exists } }
+        before { stub(Files).exist?(path) { exists } }
 
         context 'with a new file' do
           let(:exists) { false }
@@ -97,8 +97,8 @@ module Dude
 
         context 'with an existing file' do
           before do
-            stub(files).realpath(path) { path }
-            stub(files).stat(path) { stat }
+            stub(Files).realpath(path) { path }
+            stub(Files).stat(path) { stat }
             stub(stat).mode { 0o100600 }
             mock(swap).write(path, one, 0o600)
           end
@@ -108,8 +108,8 @@ module Dude
 
         context 'with an existing file that has a special bit in its mode' do
           before do
-            stub(files).realpath(path) { path }
-            stub(files).stat(path) { stat }
+            stub(Files).realpath(path) { path }
+            stub(Files).stat(path) { stat }
             stub(stat).mode { 0o104644 }
             mock(swap).write(path, one, 0o4644)
           end
@@ -121,9 +121,9 @@ module Dude
 
         context 'with a symlink' do
           before do
-            stub(files).realpath(path) { target }
-            stub(files).exist?(target) { true }
-            stub(files).stat(target) { stat }
+            stub(Files).realpath(path) { target }
+            stub(Files).exist?(target) { true }
+            stub(Files).stat(target) { stat }
             stub(stat).mode { 0o100644 }
             mock(swap).write(target, one, 0o644)
           end
@@ -133,7 +133,7 @@ module Dude
       end
 
       describe '#writable?' do
-        before { mock(files).writable?(path) { true } }
+        before { mock(Files).writable?(path) { true } }
 
         it('asks the files') { expect(sut.writable?).to be(true) }
       end
@@ -154,7 +154,7 @@ module Dude
 
         before do
           stub(Swap).new.with_no_args { swap }
-          stub(files).exist?(path) { false }
+          stub(Files).exist?(path) { false }
           mock(swap).write(path, body, 0o644)
         end
 

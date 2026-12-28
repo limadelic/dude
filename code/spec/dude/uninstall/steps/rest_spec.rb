@@ -9,7 +9,7 @@ module Dude
         let(:sut) { described_class.new('/h') }
         let(:exist) { true }
 
-        before { stub(files).directory?('/h/dude') { exist } }
+        before { stub(Files).directory?('/h/dude') { exist } }
 
         describe '#run' do
           let(:found) do
@@ -26,8 +26,8 @@ module Dude
           let(:rest) { sut.run(notes) }
 
           before do
-            stub(files).all('/h/dude/**/*') { found.map { "/h/dude/#{_1}" } }
-            stub(files).file? { %w[/h/dude/bars /h/dude/off].none?(_1) }
+            stub(Files).all('/h/dude/**/*') { found.map { "/h/dude/#{_1}" } }
+            stub(Files).file? { %w[/h/dude/bars /h/dude/off].none?(_1) }
             dont_allow(Mover).move
           end
 
@@ -66,18 +66,18 @@ module Dude
           let(:empty) { true }
 
           before do
-            stub(files).symlink?('/h/dude') { link }
-            stub(files).empty?('/h/dude') { empty }
+            stub(Files).symlink?('/h/dude') { link }
+            stub(Files).empty?('/h/dude') { empty }
           end
 
           context 'with an empty folder' do
-            before { mock(files).rmdir('/h/dude') }
+            before { mock(Files).rmdir('/h/dude') }
 
             it('removes it') { sut.tidy }
           end
 
           context 'with what stays' do
-            before { dont_allow(files).rmdir }
+            before { dont_allow(Files).rmdir }
 
             context 'with a file in it' do
               let(:empty) { false }

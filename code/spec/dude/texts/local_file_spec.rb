@@ -31,7 +31,7 @@ module Dude
         stub(Helpers).registry { registry }
         stub(registry).loaded { :registry }
         stub(Helpers).caller_local(:registry) { own }
-        stub(env).home { '/fixture/home' }
+        stub(Env).home { '/fixture/home' }
         stub(Local).the_resolver { resolver }
         stub(Grammar).base_section { base }
       end

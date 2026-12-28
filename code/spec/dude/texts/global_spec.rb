@@ -36,7 +36,7 @@ module Dude
           let(:sut) { described_class.new }
 
           before do
-            stub(env).home { '/fixture/home' }
+            stub(Env).home { '/fixture/home' }
             mock(Texts).document(claude_path, missing, unreadable) do
               document
             end
@@ -60,16 +60,16 @@ module Dude
         let(:text) { "# Rules\n\n- one\n" }
         let(:edited) { "# Rules\n\n- one\n\n# Added\n\n- two\n" }
 
-        before { stub(files).file?(path) { true } }
+        before { stub(Files).file?(path) { true } }
 
         context 'when only read' do
           before do
-            mock(files).binread(path) { text }
-            mock(terminal).print(text)
-            dont_allow(files).write
-            dont_allow(files).binwrite
-            dont_allow(files).open
-            dont_allow(files).mkdir_p
+            mock(Files).binread(path) { text }
+            mock(Terminal).print(text)
+            dont_allow(Files).write
+            dont_allow(Files).binwrite
+            dont_allow(Files).open
+            dont_allow(Files).mkdir_p
           end
 
           it('never changes the file') { sut.run([]) }
@@ -77,12 +77,12 @@ module Dude
 
         context 'when only read as a section' do
           before do
-            mock(files).binread(path) { text }
-            mock(terminal).puts(text)
-            dont_allow(files).write
-            dont_allow(files).binwrite
-            dont_allow(files).open
-            dont_allow(files).mkdir_p
+            mock(Files).binread(path) { text }
+            mock(Terminal).puts(text)
+            dont_allow(Files).write
+            dont_allow(Files).binwrite
+            dont_allow(Files).open
+            dont_allow(Files).mkdir_p
           end
 
           it('puts nothing in home') { sut.run(%w[rules]) }
@@ -90,8 +90,8 @@ module Dude
 
         context 'when read again after an edit' do
           before do
-            mock(files).binread(path) { text }
-            mock(files).binread(path) { edited }
+            mock(Files).binread(path) { text }
+            mock(Files).binread(path) { edited }
           end
 
           def reads_twice = [sut.section?(%w[added]), sut.section?(%w[added])]

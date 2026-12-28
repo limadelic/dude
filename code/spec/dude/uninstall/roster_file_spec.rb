@@ -5,7 +5,7 @@ require 'dude/uninstall/crew'
 module Dude
   class Uninstall
     describe RosterFile do
-      def self.reads = before { stub(files).read(path) { text } }
+      def self.reads = before { stub(Files).read(path) { text } }
 
       let(:path) { '/h/dude/roster.json' }
       let(:copy) { '/f/dude/roster.json' }
@@ -21,8 +21,8 @@ module Dude
       let(:text) { JSON.generate(roster) }
 
       before do
-        stub(files).exist?(path) { exists }
-        stub(files).symlink?(path) { link }
+        stub(Files).exist?(path) { exists }
+        stub(Files).symlink?(path) { link }
         stub(lock).hold { |&work| work.call }
         stub(git).tracked?(path) { tracked }
         stub(GitCheck).new.with_no_args { git }
@@ -40,7 +40,7 @@ module Dude
         let(:link) { true }
         let(:stuck) { "#{name} (a link, not a file)" }
 
-        before { dont_allow(files).read(path) }
+        before { dont_allow(Files).read(path) }
 
         it('names it, no read') { expect(sut.stop(['a'], [])).to eq [stuck] }
       end
@@ -57,7 +57,7 @@ module Dude
       end
 
       context 'with a roster that is a folder' do
-        before { stub(files).text(path) { nil } }
+        before { stub(Files).text(path) { nil } }
 
         it('has nil rows') { expect(sut.rows).to be_nil }
       end
@@ -82,7 +82,7 @@ module Dude
 
         before do
           dont_allow(Mover).move(path, copy)
-          dont_allow(files).cp(path, copy)
+          dont_allow(Files).cp(path, copy)
         end
 
         it('has nil rows') { expect(sut.rows).to be_nil }
@@ -155,7 +155,7 @@ module Dude
           { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
         end
 
-        before { dont_allow(files).mkdir_p('/f/dude') }
+        before { dont_allow(Files).mkdir_p('/f/dude') }
 
         it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
 
@@ -211,8 +211,8 @@ module Dude
 
         context 'when it stops' do
           before do
-            mock(files).mkdir_p('/f/dude')
-            mock(files).cp(path, copy)
+            mock(Files).mkdir_p('/f/dude')
+            mock(Files).cp(path, copy)
             dont_allow(store).write
           end
 
@@ -285,8 +285,8 @@ module Dude
         let(:stuck) { "#{name} (cannot copy)" }
 
         before do
-          stub(files).mkdir_p('/f/dude')
-          stub(files).cp(path, copy) { raise files.refused }
+          stub(Files).mkdir_p('/f/dude')
+          stub(Files).cp(path, copy) { raise Files::Refused }
           dont_allow(store).write
         end
 
@@ -298,8 +298,8 @@ module Dude
       context 'when it runs without a copy' do
         reads
         before do
-          dont_allow(files).cp(path, copy)
-          dont_allow(files).mkdir_p('/f/dude')
+          dont_allow(Files).cp(path, copy)
+          dont_allow(Files).mkdir_p('/f/dude')
           mock(store).write({ 'dudes' => { 'b' => {} }, 'doms' => {} })
         end
 
@@ -313,7 +313,7 @@ module Dude
         let(:left) { { 'dudes' => { 'b' => {} }, 'doms' => {} } }
 
         before do
-          mock(store).write(left) { raise files.refused }
+          mock(store).write(left) { raise Files::Refused }
           dont_allow(Mover).move(path, copy)
         end
 

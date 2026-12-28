@@ -16,9 +16,9 @@ module Dude
       end
 
       before do
-        stub(env).home { home }
-        stub(files).glob(glob) { names.map { |name| path(name) } }
-        jobs.each { |name, text| stub(files).text(path(name)) { text } }
+        stub(Env).home { home }
+        stub(Files).glob(glob) { names.map { |name| path(name) } }
+        jobs.each { |name, text| stub(Files).text(path(name)) { text } }
       end
 
       def path(name)
@@ -85,7 +85,7 @@ module Dude
         let(:names) { ['a-gone', *jobs.keys] }
 
         before do
-          stub(files).text(path('a-gone')) { nil }
+          stub(Files).text(path('a-gone')) { nil }
         end
 
         it('finds the next job') { expect(sut.call).to eq(path('kent')) }

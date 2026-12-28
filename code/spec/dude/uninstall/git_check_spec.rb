@@ -20,7 +20,7 @@ module Dude
       def stand_up(from, repo = nil)
         ascent(from).each do |dir|
           entry = File.join(dir, '.git')
-          stub(files).exist?(entry) { entry == repo }
+          stub(Files).exist?(entry) { entry == repo }
         end
       end
 
@@ -97,17 +97,17 @@ module Dude
       end
 
       context 'when git cannot be run for lack of permission' do
-        before { stub(Shell).capture3(*args) { raise files.refused } }
+        before { stub(Shell).capture3(*args) { raise Files::Refused } }
 
         it('lets it through') do
-          expect { tracked }.to raise_error(files.refused)
+          expect { tracked }.to raise_error(Files::Refused)
         end
       end
 
       context 'with the default Files' do
         before do
-          mock(files).exist?('/h/w/a.json/.git') { false }
-          mock(files).exist?('/h/w/.git') { true }
+          mock(Files).exist?('/h/w/a.json/.git') { false }
+          mock(Files).exist?('/h/w/.git') { true }
           mock(Shell).capture3(*args) { ['', 'fatal', failed] }
         end
 

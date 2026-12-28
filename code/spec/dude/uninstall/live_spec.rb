@@ -4,7 +4,6 @@ require 'dude/uninstall/live'
 module Dude
   class Uninstall
     describe Live do
-      let(:child) { Shell }
       let(:command) { %w[claude agents --all --json] }
       let(:status) { Object.new }
       let(:good) { true }
@@ -13,7 +12,7 @@ module Dude
 
       before do
         stub(status).success? { good }
-        stub(child).capture3(*command) { answer }
+        stub(Shell).capture3(*command) { answer }
       end
 
       it 'has the rows of claude' do

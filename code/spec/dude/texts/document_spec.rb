@@ -24,13 +24,13 @@ module Dude
       def found(words) = sut.found?(words)
 
       context 'with no words' do
-        before { mock(terminal).print(text) }
+        before { mock(Terminal).print(text) }
 
         it('prints the whole local') { sut.run([]) }
       end
 
       context 'with the riley section' do
-        before { mock(terminal).puts(riley) }
+        before { mock(Terminal).puts(riley) }
 
         it('prints one section') { sut.run(%w[riley]) }
         it('prints by part') { sut.run(%w[ril]) }
@@ -50,7 +50,7 @@ module Dude
         let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
         let(:short) { "## Rule\n\nshort\n" }
 
-        before { mock(terminal).puts(short) }
+        before { mock(Terminal).puts(short) }
 
         it('prints the exact') { sut.run(%w[rule]) }
       end
@@ -66,7 +66,7 @@ module Dude
       context 'with a section at the end and no newline' do
         let(:text) { "# Local\n\n## Riley\n\nkeep it" }
 
-        before { mock(terminal).puts("## Riley\n\nkeep it") }
+        before { mock(Terminal).puts("## Riley\n\nkeep it") }
 
         it('ends with newline') { sut.run(%w[riley]) }
       end
@@ -80,7 +80,7 @@ module Dude
       context 'with a section after a fence' do
         let(:text) { "```\n## Todo\n```\n\n## Riley\n\nkeep it\n" }
 
-        before { mock(terminal).puts(riley) }
+        before { mock(Terminal).puts(riley) }
 
         it('finds after a fence') { sut.run(%w[riley]) }
       end
@@ -88,7 +88,7 @@ module Dude
       context 'with a fence mark inside a line' do
         let(:text) { "x ```\n## Riley\n\nkeep it\n" }
 
-        before { mock(terminal).puts(riley) }
+        before { mock(Terminal).puts(riley) }
 
         it('opens no fence') { sut.run(%w[riley]) }
       end
@@ -108,7 +108,7 @@ module Dude
       context 'with an indented fence closed by its mark' do
         let(:text) { "  ```\n  code\n  ```\n\n## Riley\n\nkeep it\n" }
 
-        before { mock(terminal).puts(riley) }
+        before { mock(Terminal).puts(riley) }
 
         it('shows past a fence') { sut.run(%w[riley]) }
       end
@@ -122,7 +122,7 @@ module Dude
       context 'with a longer closing mark' do
         let(:text) { "```\ncode\n````\n\n## Riley\n\nkeep it\n" }
 
-        before { mock(terminal).puts(riley) }
+        before { mock(Terminal).puts(riley) }
 
         it('shows past long mark') { sut.run(%w[riley]) }
       end
@@ -131,7 +131,7 @@ module Dude
         let(:content) { "# 🌊 Riley\n\nkeep it\n".b }
         let(:words) { ['🌊', 'Riley'] }
 
-        before { mock(terminal).puts(content) }
+        before { mock(Terminal).puts(content) }
 
         it('finds an emoji heading') { sut.run(words) }
       end
@@ -147,7 +147,7 @@ module Dude
         let(:text) { "# Top\n\n## Sub\n\nbody\n\n# Other\n\nx\n" }
         let(:top) { "# Top\n\n## Sub\n\nbody\n" }
 
-        before { mock(terminal).puts(top) }
+        before { mock(Terminal).puts(top) }
 
         it('keeps the sub sections') { sut.run(%w[top]) }
       end
@@ -156,7 +156,7 @@ module Dude
         let(:text) { "# Plan Mode\n\nx\n\n# Plan Notes\n\n# Mode Notes\n" }
         let(:mode) { "# Plan Mode\n\nx\n" }
 
-        before { mock(terminal).puts(mode) }
+        before { mock(Terminal).puts(mode) }
 
         it('joins the words') { sut.run(%w[plan mode]) }
       end
@@ -164,7 +164,7 @@ module Dude
       context 'with a bad byte' do
         let(:content) { "# Bad\n\nBad byte: \xFF here.\n".b }
 
-        before { mock(terminal).puts(content) }
+        before { mock(Terminal).puts(content) }
 
         it('prints it as it is') { sut.run(%w[bad]) }
       end
@@ -172,7 +172,7 @@ module Dude
       context 'with a bad byte and an emoji' do
         let(:content) { "# Bad\n\nBad byte: \xFF here. 🌊\n".b }
 
-        before { mock(terminal).print(content) }
+        before { mock(Terminal).print(content) }
 
         it('prints the whole file') { sut.run([]) }
       end
@@ -181,7 +181,7 @@ module Dude
         let(:text) { "# Fenced\n\n```\n# not a heading\n```\n\n# After\n" }
         let(:fenced) { "# Fenced\n\n```\n# not a heading\n```\n" }
 
-        before { mock(terminal).puts(fenced) }
+        before { mock(Terminal).puts(fenced) }
 
         it('keeps the fence') { sut.run(%w[fenced]) }
       end
@@ -190,7 +190,7 @@ module Dude
         let(:text) { "```\n~~~\n```\n\n# After\n\n- later\n" }
         let(:tail) { "# After\n\n- later\n" }
 
-        before { mock(terminal).puts(tail) }
+        before { mock(Terminal).puts(tail) }
 
         it('closes with same mark') { sut.run(%w[after]) }
       end
@@ -201,7 +201,7 @@ module Dude
         end
         let(:fenced) { "# Fenced\n\n````\n```\n# not a heading\n````\n" }
 
-        before { mock(terminal).puts(fenced) }
+        before { mock(Terminal).puts(fenced) }
 
         it('needs a long mark') { sut.run(%w[fenced]) }
       end
@@ -221,7 +221,7 @@ module Dude
       end
 
       context 'with a file that cannot be read' do
-        let(:content) { raise files.refused }
+        let(:content) { raise Files::Refused }
 
         it('says unreadable') { exits([], cannot) }
       end
