@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
 
-describe Dude::StatusLine::SectionBuilder, 'spend' do
+describe Dude::StatusLine::SectionBuilder, 'spend on an API key account' do
   include RR::DSL
 
   let(:sut) do
@@ -20,6 +20,7 @@ describe Dude::StatusLine::SectionBuilder, 'spend' do
 
   before do
     stub(account).subscription?.with_no_args { false }
+    stub(account).enterprise?.with_no_args { false }
     dont_allow(sun).new(session)
     dont_allow(week).new(session)
     mock(spend).new.with_no_args { provider }

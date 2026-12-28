@@ -29,6 +29,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
 
   before do
     stub(account).subscription? { true }
+    stub(account).enterprise? { false }
     mock(band).call { nil }
   end
 

@@ -14,12 +14,12 @@ module Dude
       end
 
       def to_s
-        return fallback if enterprise?
+        return fallback if no_plan?
 
         personal
       end
 
-      def enterprise?
+      def no_plan?
         !@account.subscription?
       end
 

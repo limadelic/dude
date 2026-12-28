@@ -33,6 +33,7 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
 
   before do
     stub(account).subscription? { true }
+    stub(account).enterprise? { false }
     stub(sun).new(session) { hours }
     stub(week).new(session) { days }
     stub(hours).call { colors[0] }

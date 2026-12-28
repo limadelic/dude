@@ -18,13 +18,17 @@ describe Dude::StatusLine::SectionBuilder do
   let(:usage) { builder.build(['usage']) }
 
   describe 'with an enterprise account' do
+    let(:office_mark) { described_class::ENTERPRISE_MARK }
+
     before do
       stub(account).subscription?.with_no_args { false }
+      stub(account).enterprise?.with_no_args { true }
       stub(spend_class).new.with_no_args { provider }
     end
 
     context 'with a spend' do
       let(:bars) { ['🌞 $0.00', '🌛 $12.50'] }
+      let(:shown) { [office_mark, *bars] }
 
       before do
         stub(provider).get.with_no_args { spend }
@@ -32,11 +36,12 @@ describe Dude::StatusLine::SectionBuilder do
         stub(spend).monthly_bar.with_no_args { '🌛 $12.50' }
       end
 
-      it('shows the day and the month') { expect(usage).to eq bars }
+      it('shows the mark, day and month') { expect(usage).to eq shown }
     end
 
     context 'with no spend' do
       let(:other) { builder.build(%w[context usage]) }
+      let(:pieces) { [brain, office_mark, nil, nil] }
       let(:colors) { Dude::StatusLine::Format::COLORS }
       let(:brain) do
         "#{colors[:green]}#{Dude::StatusLine::Context::EMOJI} " \
@@ -48,15 +53,16 @@ describe Dude::StatusLine::SectionBuilder do
         stub(ENV).[]('TERMINAL_EMULATOR') { nil }
       end
 
-      it('shows no bar') { expect(usage).to eq [nil, nil] }
+      it('shows only the mark') { expect(usage).to eq [office_mark, nil, nil] }
 
-      it('shows the other pieces') { expect(other).to eq [brain, nil, nil] }
+      it('shows the other pieces') { expect(other).to eq pieces }
     end
   end
 
   describe 'with a subscription' do
     before do
       stub(account).subscription?.with_no_args { true }
+      stub(account).enterprise?.with_no_args { false }
       dont_allow(spend_class).new.with_no_args
     end
 
