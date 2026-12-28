@@ -5,16 +5,6 @@ module Dude
   describe Shell do
     let(:sut) { described_class }
 
-    describe '.folder?' do
-      before do
-        stub(files).directory?('/fixture/folder') { true }
-        stub(files).directory?('/fixture/file.rb') { false }
-      end
-
-      it('knows a folder') { expect(sut.folder?('/fixture/folder')).to be true }
-      it('knows a file') { expect(sut.folder?('/fixture/file.rb')).to be false }
-    end
-
     describe '.capture3' do
       let(:status) { Object.new }
       let(:captured) { sut.capture3(*argv, chdir: chdir) }

@@ -26,7 +26,7 @@ module Dude
         let(:spawned) { [out, err, status] }
 
         before do
-          stub(Shell).folder?(folder) { exists }
+          stub(Files).directory?(folder) { exists }
           stub(status).success? { ok }
           stub(Shell).capture3(*command, chdir: folder) { spawned }
         end

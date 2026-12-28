@@ -15,7 +15,7 @@ module Dude
         let(:job) { described_class.start(*arguments, chdir: '/fig') }
 
         before do
-          stub(child).folder?('/fig') { true }
+          stub(Files).directory?('/fig') { true }
           stub(child).capture3(*command, chdir: '/fig') { [*output, failure] }
           stub(failure).success? { false }
           stub(ask).terminal? { true }

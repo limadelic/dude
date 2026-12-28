@@ -37,7 +37,7 @@ module Dude
 
         context 'when the session is live' do
           before do
-            mock(Shell).folder?('.') { true }
+            mock(Files).directory?('.') { true }
             mock(Shell).capture3(
               unset, 'claude', 'stop', job, chdir: '.'
             ) do
@@ -95,7 +95,7 @@ module Dude
           let(:text) { 'no folder .' }
 
           before do
-            mock(Shell).folder?('.') { false }
+            mock(Files).directory?('.') { false }
             dont_allow(Shell).capture3
           end
 

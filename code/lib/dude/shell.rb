@@ -5,8 +5,6 @@ module Dude
   def self.shell = Shell
 
   module Shell
-    def self.folder?(path) = Files.directory?(path)
-
     def self.capture2(*argv, chdir: '.')
       pipe(argv, chdir, nil)
     end

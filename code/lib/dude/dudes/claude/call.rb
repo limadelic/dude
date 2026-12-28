@@ -15,7 +15,7 @@ module Dude
         private
 
         def check(chdir)
-          return if chdir.nil? || Shell.folder?(chdir)
+          return if chdir.nil? || Files.directory?(chdir)
 
           raise Failed, "no folder #{chdir}"
         end

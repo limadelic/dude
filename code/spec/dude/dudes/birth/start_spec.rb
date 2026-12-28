@@ -37,7 +37,7 @@ module Dude
         before do
           stub(Env).bin { '/fixture/bin/dude' }
           stub(env).home { user }
-          stub(Shell).folder?(folder) { true }
+          stub(Files).directory?(folder) { true }
           stub(status).success? { ok }
           stub(Files).json(state) { stored }
           mock(Shell).capture3(unset, *argv, chdir: folder) do

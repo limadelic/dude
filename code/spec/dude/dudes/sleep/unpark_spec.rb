@@ -53,7 +53,7 @@ module Dude
         before do
           stub(Env).bin { bin }
           stub(Resume).skip_flag(session) { skip_flag }
-          stub(Shell).folder?(cwd) { exists }
+          stub(files).directory?(cwd) { exists }
           stub(Shell).capture3 { [out, err, status] }
           stub(files).file? { |file| disk.include?(file) }
         end
@@ -294,7 +294,7 @@ module Dude
           end
 
           before do
-            stub(Shell).folder?('/fixture/elsewhere') { true }
+            stub(files).directory?('/fixture/elsewhere') { true }
             mock(Shell).capture3(
               unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
               chdir: '/fixture/elsewhere'
