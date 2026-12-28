@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../files'
 require_relative '../../shell'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
 
         def initialize(
           path: File.expand_path('~/.claude/.credentials.json'),
-          file: File,
+          file: Files,
           shell: Dude::Shell
         )
           @path = path

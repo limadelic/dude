@@ -11,17 +11,16 @@ describe Dude::StatusLine::StatusFile do
   let(:text) { '{"base":10}' }
 
   describe '.load' do
-    before do
-      stub(File).exist?(path) { true }
-      stub(File).read(path, encoding: Encoding::UTF_8) { text }
-    end
+    before { stub(File).read(path, encoding: 'UTF-8') { text } }
 
     it 'returns the stored status' do
       expect(described_class.load(dir)).to eq('base' => 10)
     end
 
     context 'with no file' do
-      before { stub(File).exist?(path) { false } }
+      before do
+        stub(File).read(path, encoding: 'UTF-8') { raise Errno::ENOENT }
+      end
 
       it 'returns an empty status' do
         expect(described_class.load(dir)).to eq({})

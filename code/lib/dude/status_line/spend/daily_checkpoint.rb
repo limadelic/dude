@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../files'
 require_relative '../status_file'
 
 module Dude
@@ -26,9 +27,7 @@ module Dude
         private
 
         def read_all
-          return {} unless File.exist?(@path)
-
-          JSON.parse(File.read(@path))
+          JSON.parse(Files.found(@path) || '{}')
         rescue JSON::ParserError
           {}
         end
@@ -43,9 +42,7 @@ module Dude
         end
 
         def write_file(data)
-          tmp = "#{@path}.tmp.#{$$}"
-          File.write(tmp, JSON.generate(data))
-          File.rename(tmp, @path)
+          Files.replace(@path, JSON.generate(data))
         end
 
         def fields(data)

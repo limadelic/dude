@@ -1,7 +1,9 @@
+require_relative '../files'
+
 module Dude
   module Pomo
     class State
-      def initialize(files: File, env: ENV)
+      def initialize(files: Files, env: ENV)
         @files = files
         @env = env
       end

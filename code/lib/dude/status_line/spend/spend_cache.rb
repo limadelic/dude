@@ -1,6 +1,7 @@
 require 'json'
 require 'time'
 require_relative '../../clock'
+require_relative '../../files'
 
 module Dude
   module StatusLine
@@ -8,7 +9,7 @@ module Dude
       class SpendCache
         TTL_SECONDS = 300
 
-        def initialize(cache_path = nil, files: File)
+        def initialize(cache_path = nil, files: Files)
           default_path = '~/.claude/.spend-cache.json'
           @cache_path = cache_path || File.expand_path(default_path)
           @files = files

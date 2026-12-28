@@ -1,4 +1,4 @@
-require 'fileutils'
+require_relative '../files'
 require_relative '../local/session'
 require_relative '../settings/settings_file'
 require_relative '../status_line/section_builder'
@@ -8,11 +8,10 @@ module Dude
     class State
       def initialize(
         path = File.join(Local::Session.home, 'dude', 'bar.json'),
-        files: File, tools: FileUtils, store: Settings::SettingsFile.new(path)
+        files: Files, store: Settings::SettingsFile.new(path)
       )
         @path = path
         @files = files
-        @tools = tools
         @file = store
       end
 
@@ -86,7 +85,7 @@ module Dude
         rest = data.reject { |key, value| key == 'pieces' && value.empty? }
         return forget if rest.empty?
 
-        @tools.mkdir_p(File.dirname(@path))
+        @files.mkdir_p(File.dirname(@path))
         @file.write(rest)
       end
     end

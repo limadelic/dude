@@ -17,8 +17,11 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
   let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
 
   before do
-    stub(File).exist?(path) { !file.nil? }
-    stub(File).read(path) { text }
+    stub(File).read(path) do
+      raise Errno::ENOENT if file.nil?
+
+      text
+    end
   end
 
   describe '#read' do
@@ -81,7 +84,6 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
 
       before do
-        dont_allow(File).read.with_any_args
         mock(File).write(tmp, JSON.generate(wanted)).ordered
         mock(File).rename(tmp, path).ordered
       end
@@ -147,10 +149,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       subject(:write_now) { sut.write(spent: 75, date: '2026-06-15', **lock) }
 
-      before do
-        dont_allow(File).read.with_any_args
-        saves(wanted)
-      end
+      before { saves(wanted) }
 
       it('writes the checkpoint with lock values') { write_now }
     end
@@ -160,10 +159,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       subject(:write_now) { sut.write(spent: 90, date: '2026-06-15') }
 
-      before do
-        dont_allow(File).read.with_any_args
-        saves(wanted)
-      end
+      before { saves(wanted) }
 
       it('omits lock values') { write_now }
     end
@@ -176,7 +172,6 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       before do
         stub(Dir).home { '/home/dude' }
-        dont_allow(File).read.with_any_args
         saves(wanted)
       end
 

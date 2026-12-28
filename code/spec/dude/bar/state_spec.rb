@@ -7,9 +7,8 @@ describe Dude::Bar::State do
   let(:path) { '/h/dude/bar.json' }
   let(:dir) { '/h/dude' }
   let(:files) { Object.new }
-  let(:tools) { Object.new }
   let(:store) { Object.new }
-  let(:sut) { described_class.new(path, files:, tools:, store:) }
+  let(:sut) { described_class.new(path, files:, store:) }
   let(:data) { {} }
   let(:file_exists) { false }
   let(:defaults) { %w[context pomo usage models account] }
@@ -25,7 +24,7 @@ describe Dude::Bar::State do
     stub(files).exist?(path) { file_exists }
   end
 
-  def stand_folder = stub(tools).mkdir_p(dir)
+  def stand_folder = stub(files).mkdir_p(dir)
 
   describe '#names' do
     it('has the five pieces in order') { expect(sut.names).to eq(defaults) }
@@ -104,7 +103,7 @@ describe Dude::Bar::State do
 
     context 'with no folder' do
       before do
-        mock(tools).mkdir_p(dir)
+        mock(files).mkdir_p(dir)
         stub(store).write({ 'pieces' => { 'models' => false } })
       end
 
@@ -254,7 +253,7 @@ describe Dude::Bar::State do
 
   describe 'the defaults' do
     context 'with the default files' do
-      let(:sut) { described_class.new(path, tools:, store:) }
+      let(:sut) { described_class.new(path, store:) }
 
       before do
         mock(File).exist?(path) { true }
@@ -265,7 +264,7 @@ describe Dude::Bar::State do
     end
 
     context 'with the default tools' do
-      let(:sut) { described_class.new(path, files:, store:) }
+      let(:sut) { described_class.new(path, store:) }
 
       before do
         mock(FileUtils).mkdir_p(dir)
@@ -276,7 +275,7 @@ describe Dude::Bar::State do
     end
 
     context 'with the default store' do
-      let(:sut) { described_class.new(files:, tools:) }
+      let(:sut) { described_class.new(files:) }
       let(:data) { { 'pieces' => { 'models' => false } } }
 
       before do

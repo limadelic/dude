@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../files'
 require_relative '../../transcript/whole_lines'
 
 module Dude
@@ -14,7 +15,7 @@ module Dude
           input_tokens cache_read_input_tokens cache_creation_input_tokens
         ].freeze
 
-        def initialize(path, files: File)
+        def initialize(path, files: Files)
           @path = path
           @files = files
         end
