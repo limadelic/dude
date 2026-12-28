@@ -23,6 +23,14 @@ Eli/Colons:
     - spec/dude/dudes/claude/**/*.rb
     - spec/dude/dudes/forks/**/*.rb
     - spec/dude/dom/**/*.rb
+    - spec/helpers/book_shell_spec.rb
+    - spec/helpers/caller_local_spec.rb
+    - spec/helpers/lookup_spec.rb
+    - spec/helpers/new_command_spec.rb
+    - spec/helpers/removed_forks_spec.rb
+    - spec/helpers/selection_spec.rb
+    - spec/helpers/targets_spec.rb
+    - spec/helpers/transcript_command_spec.rb
   Outside:
     - Eli
     - Cronex

@@ -1,67 +1,81 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/caller_local'
 
-describe Dude::Helpers::CallerLocal do
-  let(:sut) { described_class.new(registry) }
-  let(:registry) { Object.new }
-  let(:parentage) { Object.new }
-  let(:session) { Object.new }
-  let(:roster) { { 'wren' => { 'type' => 'solo' } } }
-  let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
+module Dude
+  module Helpers
+    describe CallerLocal do
+      let(:sut) { described_class.new(registry) }
+      let(:registry) { Object.new }
+      let(:parentage) { Object.new }
+      let(:session) { Object.new }
+      let(:sessions) { Object.new }
+      let(:resolvers) { Object.new }
+      let(:roster) { { 'wren' => { 'type' => 'solo' } } }
+      let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
 
-  before do
-    stub(registry).roster { roster }
-    stub(registry).parentage { parentage }
-    stub(Dude::Local::Session).current { session }
-    stub(session).name { 'wren' }
-  end
-
-  describe '#name' do
-    it('is the name of the session') { expect(sut.name).to eq 'wren' }
-
-    context 'when asked twice' do
-      let(:names) { %w[wren tern] }
-
-      before { stub(session).name { names.shift } }
-
-      it('gives the same name each time') { expect(sut.name).to eq sut.name }
-    end
-  end
-
-  describe '#dom' do
-    before { stub(parentage).dom('wren') { 'fig' } }
-
-    it('is the dom of the caller') { expect(sut.dom).to eq 'fig' }
-
-    context 'when the caller is a fork' do
       before do
-        stub(session).name { 'wren ⑂ tern' }
-        stub(parentage).dom('wren ⑂ tern') { 'plum' }
+        stub(registry).roster { roster }
+        stub(registry).parentage { parentage }
+        stub(Local).the_session { sessions }
+        stub(sessions).current { session }
+        stub(session).name { 'wren' }
       end
 
-      it('is the dom of the fork') { expect(sut.dom).to eq 'plum' }
-    end
+      describe '#name' do
+        it('is the name of the session') { expect(sut.name).to eq 'wren' }
 
-    context 'when the parentage has no dom for the caller' do
-      before { stub(parentage).dom('wren') { nil } }
+        context 'when asked twice' do
+          let(:names) { %w[wren tern] }
 
-      it('is nil') { expect(sut.dom).to be_nil }
-    end
-  end
+          before { stub(session).name { names.shift } }
 
-  describe '#path' do
-    context 'when the caller has a row' do
-      before { stub(Dude::Local::Resolver).path_of('wren') { local } }
+          it('gives the same name each time') do
+            expect(sut.name).to eq sut.name
+          end
+        end
+      end
 
-      it('is the local path of the resolver') { expect(sut.path).to eq local }
-    end
+      describe '#dom' do
+        before { stub(parentage).dom('wren') { 'fig' } }
 
-    context 'when the caller has no row' do
-      let(:roster) { {} }
+        it('is the dom of the caller') { expect(sut.dom).to eq 'fig' }
 
-      before { dont_allow(Dude::Local::Resolver).path_of }
+        context 'when the caller is a fork' do
+          before do
+            stub(session).name { 'wren ⑂ tern' }
+            stub(parentage).dom('wren ⑂ tern') { 'plum' }
+          end
 
-      it('is nil') { expect(sut.path).to be_nil }
+          it('is the dom of the fork') { expect(sut.dom).to eq 'plum' }
+        end
+
+        context 'when the parentage has no dom for the caller' do
+          before { stub(parentage).dom('wren') { nil } }
+
+          it('is nil') { expect(sut.dom).to be_nil }
+        end
+      end
+
+      describe '#path' do
+        context 'when the caller has a row' do
+          before do
+            stub(Local).the_resolver { resolvers }
+            stub(resolvers).path_of('wren') { local }
+          end
+
+          it('is the local path of the resolver') do
+            expect(sut.path).to eq local
+          end
+        end
+
+        context 'when the caller has no row' do
+          let(:roster) { {} }
+
+          before { dont_allow(Local).the_resolver }
+
+          it('is nil') { expect(sut.path).to be_nil }
+        end
+      end
     end
   end
 end

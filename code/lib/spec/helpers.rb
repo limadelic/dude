@@ -10,6 +10,7 @@ module Spec
     def files = Dude.files
     def filter_of(...) = Dude.filters.filter(...)
     def terminal = Dude.terminal
+    def usage = Dude.usage
     def palette = Dude.backgrounds
     def named_type = Dude.filters.named
 

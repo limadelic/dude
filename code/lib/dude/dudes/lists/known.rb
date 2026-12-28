@@ -23,7 +23,7 @@ module Dude
         end
 
         def names
-          live | @registry.known | Sleep.parked.read.keys
+          live | @registry.known | Dudes.parked.read.keys
         end
 
         def pool

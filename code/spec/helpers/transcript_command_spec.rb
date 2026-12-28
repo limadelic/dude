@@ -4,146 +4,154 @@ require_relative '../../lib/dude/transcript/tally/cache_store'
 require_relative '../../lib/dude/transcript/tally/scanner'
 require_relative '../../lib/dude/status_line/price_table'
 
-describe Dude::Helpers::TranscriptCommand do
-  let(:price) { Object.new }
-  let(:cache) { Object.new }
-  let(:store) { Object.new }
-  let(:scanner) { Object.new }
-  let(:held) { false }
-  let(:lock) { '/fixture/.claude/dude/usage_cache.json.lock' }
-  let(:jsonl) { '/fixture/.claude/projects/**/*.jsonl' }
-  let(:paths) { ['/fixture/a.jsonl'] }
-  let(:windows) { ['5h', '7d'] }
-  let(:sut) { described_class.new(scanner: -> { scanner }) }
-  let(:done) { 'scan complete' }
-  let(:failed) { 'scan error: Permission denied' }
-  let(:name_error) { "transcript takes no name\n" }
-  let(:desc) { /^Scan transcripts and update usage cache$/ }
-  let(:dew) { described_class.start(%w[dew]) }
+module Dude
+  module Helpers
+    describe TranscriptCommand do
+      let(:price) { Object.new }
+      let(:cache) { Object.new }
+      let(:store) { Object.new }
+      let(:scanner) { Object.new }
+      let(:held) { false }
+      let(:lock) { '/fixture/.claude/dude/usage_cache.json.lock' }
+      let(:jsonl) { '/fixture/.claude/projects/**/*.jsonl' }
+      let(:paths) { ['/fixture/a.jsonl'] }
+      let(:windows) { ['5h', '7d'] }
+      let(:sut) { described_class.new(scanner: -> { scanner }) }
+      let(:done) { 'scan complete' }
+      let(:failed) { 'scan error: Permission denied' }
+      let(:name_error) { "transcript takes no name\n" }
+      let(:desc) { /^Scan transcripts and update usage cache$/ }
+      let(:dew) { described_class.start(%w[dew]) }
 
-  def scan
-    sut.scan
-  end
+      def scan
+        sut.scan
+      end
 
-  def scan_help = described_class.start(%w[help scan])
+      def scan_help = described_class.start(%w[help scan])
 
-  def stub_store
-    stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
-    stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
-    stub(store).load(price) { cache }
-    stub(store).save(cache)
-  end
-
-  def stub_scanner = stub(scanner).scan(cache, paths, windows)
-
-  let(:config) { { class_options: { 'quiet' => true } } }
-  let(:made) { described_class.new([], {}, config) }
-
-  it('aborts when a name follows') { expect_abort(name_error) { dew } }
-
-  it('keeps the class options') { expect(made.options['quiet']).to be(true) }
-
-  it('names the usage cache') { expect { scan_help }.to output(desc).to_stdout }
-
-  context 'when scanning' do
-    before do
-      stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
-      stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
-      mock(store).load(price) { cache }
-      stub(Dude::Env).home { '/fixture' }
-      mock(files).glob(jsonl) { paths }
-      mock(files).exist?(lock) { held }
-    end
-
-    context 'when the scan finishes' do
-      before do
-        stub(scanner).scan(cache, paths, windows)
+      def stub_store
+        stub(StatusLine).price_table.with_no_args { price }
+        stub(Transcript).cache_store.with_no_args { store }
+        stub(store).load(price) { cache }
         stub(store).save(cache)
-        mock(terminal).puts(done)
       end
 
-      it('prints scan complete') { scan }
+      def stub_scanner = stub(scanner).scan(cache, paths, windows)
 
-      context 'with a lock held' do
-        let(:held) { true }
+      let(:config) { { class_options: { 'quiet' => true } } }
+      let(:made) { described_class.new([], {}, config) }
 
-        before { mock(files).delete(lock) }
+      it('aborts when a name follows') { expect_abort(name_error) { dew } }
 
-        it('drops the lock') { scan }
+      it('keeps the class options') do
+        expect(made.options['quiet']).to be(true)
       end
 
-      context 'with no lock held' do
-        before { dont_allow(files).delete(lock) }
-
-        it('deletes nothing') { scan }
-      end
-    end
-
-    context 'when the scan is saved' do
-      before do
-        mock(scanner).scan(cache, paths, windows)
-        mock(store).save(cache)
-        mock(terminal).puts(done)
+      it('names the usage cache') do
+        expect { scan_help }.to output(desc).to_stdout
       end
 
-      it('saves the cache that was scanned') { scan }
+      context 'when scanning' do
+        before do
+          stub(StatusLine).price_table.with_no_args { price }
+          stub(Transcript).cache_store.with_no_args { store }
+          mock(store).load(price) { cache }
+          stub(Env).home { '/fixture' }
+          mock(files).glob(jsonl) { paths }
+          mock(files).exist?(lock) { held }
+        end
 
-      it('scans the paths in the 5h and 7d windows') { scan }
-    end
+        context 'when the scan finishes' do
+          before do
+            stub(scanner).scan(cache, paths, windows)
+            stub(store).save(cache)
+            mock(terminal).puts(done)
+          end
 
-    context 'when the scan fails on a file' do
-      before do
-        mock(scanner).scan(cache, paths, windows) { raise Errno::EACCES }
-        dont_allow(store).save(cache)
-        mock(terminal).puts(failed)
+          it('prints scan complete') { scan }
+
+          context 'with a lock held' do
+            let(:held) { true }
+
+            before { mock(files).delete(lock) }
+
+            it('drops the lock') { scan }
+          end
+
+          context 'with no lock held' do
+            before { dont_allow(files).delete(lock) }
+
+            it('deletes nothing') { scan }
+          end
+        end
+
+        context 'when the scan is saved' do
+          before do
+            mock(scanner).scan(cache, paths, windows)
+            mock(store).save(cache)
+            mock(terminal).puts(done)
+          end
+
+          it('saves the cache that was scanned') { scan }
+
+          it('scans the paths in the 5h and 7d windows') { scan }
+        end
+
+        context 'when the scan fails on a file' do
+          before do
+            mock(scanner).scan(cache, paths, windows) { raise files.refused }
+            dont_allow(store).save(cache)
+            mock(terminal).puts(failed)
+          end
+
+          it('prints the error') { scan }
+        end
+
+        context 'when the scan is interrupted' do
+          let(:held) { true }
+
+          before do
+            mock(scanner).scan(cache, paths, windows) { raise Interrupt }
+            dont_allow(store).save(cache)
+            mock(files).delete(lock)
+          end
+
+          it('drops the lock') { expect { scan }.to raise_error(Interrupt) }
+        end
       end
 
-      it('prints the error') { scan }
-    end
+      context 'with the default files' do
+        let(:sut) { described_class.new(scanner: -> { scanner }) }
 
-    context 'when the scan is interrupted' do
-      let(:held) { true }
+        before do
+          stub_store
+          stub_scanner
+          stub(Env).home { '/fixture' }
+          mock(Files).glob(jsonl) { paths }
+          mock(Files).exist?(lock) { false }
+          mock(terminal).puts(done)
+        end
 
-      before do
-        mock(scanner).scan(cache, paths, windows) { raise Interrupt }
-        dont_allow(store).save(cache)
-        mock(files).delete(lock)
+        it('checks the lock with File') { scan }
+
+        it('globs the transcripts with Dir') { scan }
       end
 
-      it('drops the lock') { expect { scan }.to raise_error(Interrupt) }
+      context 'with the default scanner' do
+        let(:sut) { described_class.new }
+
+        before do
+          stub_store
+          stub_scanner
+          stub(Env).home { '/fixture' }
+          stub(files).exist?(lock) { false }
+          stub(files).glob(jsonl) { paths }
+          mock(Transcript).scanner { scanner }
+          mock(terminal).puts(done)
+        end
+
+        it('scans with a Scanner') { scan }
+      end
     end
-  end
-
-  context 'with the default files' do
-    let(:sut) { described_class.new(scanner: -> { scanner }) }
-
-    before do
-      stub_store
-      stub_scanner
-      stub(Dude::Env).home { '/fixture' }
-      mock(Dude::Files).glob(jsonl) { paths }
-      mock(Dude::Files).exist?(lock) { false }
-      mock(terminal).puts(done)
-    end
-
-    it('checks the lock with File') { scan }
-
-    it('globs the transcripts with Dir') { scan }
-  end
-
-  context 'with the default scanner' do
-    let(:sut) { described_class.new }
-
-    before do
-      stub_store
-      stub_scanner
-      stub(Dude::Env).home { '/fixture' }
-      stub(files).exist?(lock) { false }
-      stub(files).glob(jsonl) { paths }
-      mock(Dude::Transcript::Tally::Scanner).new { scanner }
-      mock(terminal).puts(done)
-    end
-
-    it('scans with a Scanner') { scan }
   end
 end

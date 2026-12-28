@@ -3,7 +3,11 @@ require_relative '../grammar/everybody'
 require_relative '../refusal'
 
 module Dude
+  def self.usage = Helpers.usage
+
   module Helpers
+    def self.usage = Usage
+
     module Usage
       def self.text = TEXT
 
