@@ -42,8 +42,6 @@ module Dude
         Files.data(
           Files.text(File.join(Env.home, '.claude.json'), encoding: 'UTF-8')
         )
-      rescue EncodingError
-        nil
       end
     end
   end
