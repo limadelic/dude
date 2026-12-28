@@ -30,7 +30,9 @@ module Dude
         'timeout' => [
           '[NAME] timeout [MINUTES]', 'Show or set the time limit of a minion'
         ],
-        'new' => ['new [NAME] [color COLOR]', 'Make a dude in this folder'],
+        'new' => [
+          'new [NAME] [color COLOR]', 'Make a dude in this folder and start him'
+        ],
         'role' => ['FILTERS role', 'Print the role line of idols and cores'],
         'gig' => ['FILTERS gig', 'Print the gig line of solos'],
         'cat' => ['cat [SECTION]', 'Print your local, or each CLAUDE.md'],

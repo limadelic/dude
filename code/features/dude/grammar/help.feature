@@ -6,7 +6,7 @@ Feature: Help shows the commands and the words of a sentence
       """
       Commands:
         dude yolo                      # Agent view with no permission prompts
-        dude new [NAME] [color COLOR]  # Make a dude in this folder
+        dude new [NAME] [color COLOR]  # Make a dude in this folder and start him
         dude ls                        # List your dudes
         dude [NAME] on                 # Bring a dude back with his session
         dude [NAME] off                # Stop a dude and keep his session
@@ -63,7 +63,7 @@ Feature: Help shows the commands and the words of a sentence
       | color  | dude [NAME] color [COLOR]  # Show or set the color of a dude                                           |
       | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |
       | timeout | dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion                               |
-      | new    | dude new [NAME] [color COLOR]  # Make a dude in this folder                                            |
+      | new    | dude new [NAME] [color COLOR]  # Make a dude in this folder and start him                              |
       | role   | dude FILTERS role  # Print the role line of idols and cores                                            |
       | gig    | dude FILTERS gig  # Print the gig line of solos                                                        |
       | cat    | dude cat [SECTION]  # Print your local, or each CLAUDE.md                                              |
