@@ -12,10 +12,12 @@ module Spec
     def filter_of(...) = Dude.filters.filter(...)
     def filters = Dude.filters
     def grammar = Dude.grammar
+    def known_class = Dude.dudes.known_class
     def terminal = Dude.terminal
     def move_target(...) = Dude.target.move_target(...)
     def ink_colors = Dude.status_line.style.colors
     def usage = Dude.usage
+    def paint_color = Dude.dudes.color
     def palette = Dude.backgrounds
     def named_type = Dude.filters.named
     def claude_class = Dude.dudes.claude

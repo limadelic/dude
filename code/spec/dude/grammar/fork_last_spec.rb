@@ -1,61 +1,69 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/fork_last'
 
-describe Dude::Grammar::ForkLast do
-  let(:sut) { described_class }
-  let(:got) { sut.call(words) }
+module Dude
+  module Grammar
+    describe ForkLast do
+      let(:sut) { described_class }
+      let(:got) { sut.call(words) }
 
-  context 'with new fork FEAT NAME' do
-    let(:words) { %w[new fork feat oak] }
+      context 'with new fork FEAT NAME' do
+        let(:words) { %w[new fork feat oak] }
 
-    it('moves the name first') { expect(got).to eq(%w[oak new fork feat]) }
-  end
+        it('moves the name first') { expect(got).to eq(%w[oak new fork feat]) }
+      end
 
-  context 'with the words in one string' do
-    let(:words) { ['new fork feat oak'] }
+      context 'with the words in one string' do
+        let(:words) { ['new fork feat oak'] }
 
-    it('moves the name first') { expect(got).to eq(%w[oak new fork feat]) }
-  end
+        it('moves the name first') { expect(got).to eq(%w[oak new fork feat]) }
+      end
 
-  context 'with another verb in one string' do
-    let(:words) { ['plan fork feat oak'] }
+      context 'with another verb in one string' do
+        let(:words) { ['plan fork feat oak'] }
 
-    it('keeps the words') { expect(got).to eq(['plan fork feat oak']) }
-  end
+        it('keeps the words') { expect(got).to eq(['plan fork feat oak']) }
+      end
 
-  context 'with NAME new fork FEAT' do
-    let(:words) { %w[oak new fork feat] }
+      context 'with NAME new fork FEAT' do
+        let(:words) { %w[oak new fork feat] }
 
-    it('keeps the words') { expect(got).to eq(%w[oak new fork feat]) }
-  end
+        it('keeps the words') { expect(got).to eq(%w[oak new fork feat]) }
+      end
 
-  context 'with new fork FEAT' do
-    let(:words) { %w[new fork feat] }
+      context 'with new fork FEAT' do
+        let(:words) { %w[new fork feat] }
 
-    it('keeps the words') { expect(got).to eq(%w[new fork feat]) }
-  end
+        it('keeps the words') { expect(got).to eq(%w[new fork feat]) }
+      end
 
-  context 'with new fork FEAT NAME please' do
-    let(:words) { %w[new fork feat oak please] }
+      context 'with new fork FEAT NAME please' do
+        let(:words) { %w[new fork feat oak please] }
 
-    it('keeps the words') { expect(got).to eq(%w[new fork feat oak please]) }
-  end
+        it('keeps the words') do
+          expect(got).to eq(%w[new fork feat oak please])
+        end
+      end
 
-  context 'with new fork FEAT dom fig NAME' do
-    let(:words) { %w[new fork feat dom fig oak] }
+      context 'with new fork FEAT dom fig NAME' do
+        let(:words) { %w[new fork feat dom fig oak] }
 
-    it('keeps the words') { expect(got).to eq(%w[new fork feat dom fig oak]) }
-  end
+        it('keeps the words') do
+          expect(got).to eq(%w[new fork feat dom fig oak])
+        end
+      end
 
-  context 'with new solo ROBIN NAME' do
-    let(:words) { %w[new solo robin oak] }
+      context 'with new solo ROBIN NAME' do
+        let(:words) { %w[new solo robin oak] }
 
-    it('keeps the words') { expect(got).to eq(%w[new solo robin oak]) }
-  end
+        it('keeps the words') { expect(got).to eq(%w[new solo robin oak]) }
+      end
 
-  context 'with another verb' do
-    let(:words) { %w[plan fork feat oak] }
+      context 'with another verb' do
+        let(:words) { %w[plan fork feat oak] }
 
-    it('keeps the words') { expect(got).to eq(%w[plan fork feat oak]) }
+        it('keeps the words') { expect(got).to eq(%w[plan fork feat oak]) }
+      end
+    end
   end
 end
