@@ -4,10 +4,10 @@ require_relative '../../grammar/sentence'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/sentence_help'
 require_relative '../../dom/unknown'
+require_relative '../../dom/cards'
 require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
-require_relative '../notes/dom_cards'
 require_relative '../notes/local_edit'
 require_relative '../selection'
 require_relative '../../bar'
@@ -95,7 +95,7 @@ module Dude
 
         def run
           return Notes::LocalNamed.new(@words, @registry).call if named_local?
-          return Notes::DomCards.new(dom_name, @registry).call if dom_cards?
+          return Dude::Dom.cards(dom_name, @registry).call if dom_cards?
           return Notes::LocalEdit.new(@words, @registry).call if edit?
 
           Commands::COMMANDS[@sentence.command].new(words, @registry).call

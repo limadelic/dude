@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/notes/dom_cards'
+require 'dude/dom/cards'
 
-describe Dude::Helpers::Notes::DomCards do
+describe Dude::Dom::Cards do
   let(:sut) { described_class.new('walter', registry) }
   let(:registry) { Object.new }
   let(:store) { Object.new }

@@ -106,7 +106,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
     let(:cards) { Object.new }
 
     before do
-      mock(Dude::Helpers::Notes::DomCards).new('walter', registry) { cards }
+      mock(Dude::Dom::Cards).new('walter', registry) { cards }
       mock(cards).call
       guard
     end
@@ -120,7 +120,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
     let(:section) { Dude::Helpers::Notes::SectionCommand }
 
     before do
-      dont_allow(Dude::Helpers::Notes::DomCards).new
+      dont_allow(Dude::Dom::Cards).new
       stub(section).new(words, registry) { command }
       mock(command).call
       guard(section)
