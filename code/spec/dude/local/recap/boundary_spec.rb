@@ -3,8 +3,6 @@ require_relative '../../../../lib/dude/local/recap/boundary'
 require 'json'
 
 describe Dude::Local::Recap::Boundary do
-  include RR::DSL
-
   let(:sut) { described_class.new(path) }
   let(:path) { '/zorb/session.jsonl' }
   let(:exists) { true }

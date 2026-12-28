@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/local/gate/guard'
 
 describe Dude::Local::Gate::Guard do
-  include RR::DSL
-
   let(:cwd) { '/dew' }
   let(:claude) { '/dew/.claude' }
   let(:own) { '/dew/.claude/silos/pimp/CLAUDE.local.md' }

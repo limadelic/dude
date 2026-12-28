@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion do
-  include RR::DSL
-
   let(:input) { Object.new }
   let(:rule) { Object.new }
   let(:launcher) { Object.new }

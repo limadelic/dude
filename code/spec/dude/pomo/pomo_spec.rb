@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/pomo/pomo'
 
 describe Dude::Pomo::Pomo do
-  include RR::DSL
-
   let(:now) { 1_000_000 }
   let(:state) { Object.new }
   let(:reading) { ['default', now + 1500, 1] }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/agents'
 
 describe Dude::Loops::Agents do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:missing) { Dude::Dudes::Claude::Missing }
   let(:status) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/locals'
 
 describe Dude::Local::Locals do
-  include RR::DSL
-
   let(:sut) { described_class.new('otter', dudes) }
   let(:dir) { '/fixture/fig/.claude/silos/otter' }
   let(:path) { "#{dir}/CLAUDE.local.md" }

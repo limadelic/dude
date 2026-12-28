@@ -3,8 +3,6 @@ require 'dude/pomo/chain'
 require 'dude/pomo/step'
 
 describe Dude::Pomo::Chain do
-  include RR::DSL
-
   let(:work) { Object.new }
   let(:brk) { Object.new }
   let(:state) { Object.new }

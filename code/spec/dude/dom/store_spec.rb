@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/dom/store'
 require_relative '../../../lib/dude/terminal'
 
 describe Dude::Dom::Store do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
   let(:alpha_path) { '/home/user/dev/alpha' }

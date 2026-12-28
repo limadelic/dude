@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/everybody'
 
 describe Dude::Grammar::Everybody do
-  include RR::DSL
-
   def term(word)
     Object.new.tap do |row|
       stub(row).kind { word.delete_prefix('-') }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/launch/yolo'
 
 describe Dude::Launch::Yolo, 'the defaults' do
-  include RR::DSL
-
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
 
@@ -46,8 +44,6 @@ describe Dude::Launch::Yolo, 'the defaults' do
 end
 
 describe Dude::Launch::Yolo, 'the keychain unlock' do
-  include RR::DSL
-
   let(:ssh) { '10.0.0.1 22 10.0.0.2 22' }
   let(:unlocked) { nil }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }

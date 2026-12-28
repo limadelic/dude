@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/remove'
 
 describe Dude::Loops::Remove do
-  include RR::DSL
-
   let(:rows) do
     [
       ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],

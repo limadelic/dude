@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::Dudes::Sweep do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h', '/f', '/d', notes, roster) }
   let(:notes) { ['first'] }
   let(:roster) { Object.new }

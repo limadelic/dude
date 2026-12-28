@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Definitions do
-  include RR::DSL
-
   let(:cwd) { '/fixture/work' }
   let(:sut) { described_class.new('/fixture/.claude', cwd) }
   let(:home) { '/fixture/.claude/agents/walter.md' }

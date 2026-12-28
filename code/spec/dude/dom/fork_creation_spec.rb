@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/fork_creation'
 
 describe Dude::Dom::ForkCreation do
-  include RR::DSL
-
   let(:sut) { described_class.new('fig ⑂ feat', registry, folder, roster) }
   let(:registry) { Object.new }
   let(:retired) { Object.new }

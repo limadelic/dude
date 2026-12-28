@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/alerts'
 
 describe Dude::Disk::Alerts do
-  include RR::DSL
-
   let(:folders) { Object.new }
   let(:size) { 5.0 }
   let(:claude) { 30.0 }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/lock'
 
 describe Dude::Disk::Lock do
-  include RR::DSL
-
   let(:lock) { described_class.new('/dew/disk.lock') }
   let(:now) { Time.at(10_000) }
 

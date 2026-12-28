@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/clock'
 
 describe Dude::Clock do
-  include RR::DSL
-
   describe '.now' do
     before { mock(Time).now { :time } }
 

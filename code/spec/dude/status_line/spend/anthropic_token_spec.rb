@@ -3,8 +3,6 @@ require 'dude/shell'
 require 'dude/status_line/spend/anthropic_token'
 
 describe Dude::StatusLine::Spend::AnthropicToken do
-  include RR::DSL
-
   let(:path) { '/creds.json' }
   let(:shell) { Object.new }
   let(:status) { Object.new }

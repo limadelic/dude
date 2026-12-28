@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/owners'
 
 describe Dude::Disk::Owners do
-  include RR::DSL
-
   let(:dudes) { { 'donny' => {}, 'walter' => { 'id' => 'abcd1234-ef' } } }
   let(:owners) { described_class.new(dudes) }
 

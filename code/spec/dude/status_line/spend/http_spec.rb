@@ -3,8 +3,6 @@ require 'dude/status_line/spend/http'
 require 'dude/status_line/spend/anthropic_spend_client'
 
 describe Dude::StatusLine::Spend::Http do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:uri) { URI('https://api.example.test/usage') }
   let(:headers) { { 'X-Token' => 'abc' } }

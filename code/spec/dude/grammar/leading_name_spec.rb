@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/leading_name'
 
 describe Dude::Grammar::LeadingName do
-  include RR::DSL
-
   def pool
     [
       'otter', 'reed', 'heron ⑂ pear', 'lime.birch',

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/uninstall/roster_file'
 
 describe Dude::Uninstall::RosterFile do
-  include RR::DSL
-
   let(:path) { '/h/dude/roster.json' }
   let(:copy) { '/f/dude/roster.json' }
   let(:store) { Object.new }

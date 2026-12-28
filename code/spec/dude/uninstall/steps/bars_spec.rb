@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/uninstall/steps/bars'
 
 describe Dude::Uninstall::Steps::Bars do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
   let(:result) { sut.run }
   let(:shell) { Object.new }

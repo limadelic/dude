@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/texts/local_file'
 
 describe Dude::Texts::LocalFile do
-  include RR::DSL
-
   let(:input) { Object.new }
   let(:sut) { described_class.new(input) }
   let(:own) { Object.new }

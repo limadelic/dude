@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/nag_remove'
 
 describe Dude::Loops::NagRemove do
-  include RR::DSL
-
   let(:path) { '/fixture/home/.claude/jobs/a1b2c3d4/state.json' }
   let(:other) { '/fixture/home/.claude/jobs/b2c3d4e5/state.json' }
   let(:session) { 'a1b2c3d4-x' }

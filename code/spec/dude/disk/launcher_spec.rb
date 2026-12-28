@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/launcher'
 
 describe Dude::Disk::Launcher do
-  include RR::DSL
-
   let(:lock) { Object.new }
   let(:launcher) { described_class.new(lock) }
   let(:file) { File.expand_path('../../../lib/dude/disk/measure.rb', __dir__) }

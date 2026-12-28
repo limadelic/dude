@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/settings/swap'
 
 describe Dude::Settings::Swap do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:file) { Object.new }
 

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/settings/settings_file'
 
 describe Dude::Settings::SettingsFile do
-  include RR::DSL
-
   let(:path) { '/h/settings.json' }
   let(:target) { '/h/real.json' }
   let(:swap) { Object.new }

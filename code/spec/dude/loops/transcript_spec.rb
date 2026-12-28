@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/transcript'
 
 describe Dude::Loops::Transcript do
-  include RR::DSL
-
   let(:sut) { described_class.new(lines) }
   let(:lines) { [] }
   let(:tasks) { {} }

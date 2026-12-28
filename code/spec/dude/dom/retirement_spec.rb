@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/retirement'
 
 describe Dude::Dom::Retirement do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, registry) }
   let(:name) { 'zulu' }
   let(:registry) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Target do
-  include RR::DSL
-
   let(:session) { Object.new }
   let(:roster) { Object.new }
   let(:parked) { Object.new }

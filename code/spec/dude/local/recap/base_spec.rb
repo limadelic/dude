@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/base'
 
 describe Dude::Local::Recap::Base do
-  include RR::DSL
-
   let(:file) { Object.new }
   let(:session) { 'sid' }
   let(:base) { described_class.new(session, file) }

@@ -4,8 +4,6 @@ require_relative '../../../lib/dude/grammar/sentence'
 require_relative '../../examples/local_words'
 
 describe Dude::Local::Body do
-  include RR::DSL
-
   let(:sut) { described_class.new(path, verb) }
   let(:path) { '/home/CLAUDE.local.md' }
   let(:verb) { 'todo' }

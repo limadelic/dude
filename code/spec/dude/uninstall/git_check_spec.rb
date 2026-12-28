@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/git_check'
 
 describe Dude::Uninstall::GitCheck do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:path) { '/h/w/a.json' }
   let(:tracked) { sut.tracked?(path) }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/repair'
 
 describe Dude::Dom::Jobs::Repair do
-  include RR::DSL
-
   let(:sut) { described_class.new('zoo', registry, 'zoo🦁') }
   let(:registry) { Object.new }
   let(:owner) { Object.new }

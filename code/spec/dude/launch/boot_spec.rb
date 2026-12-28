@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/launch/boot'
 
 describe Dude::Launch::Boot do
-  include RR::DSL
-
   let(:encoding) { Object.new }
   let(:cli) { Object.new }
   let(:argv) { ['walter'] }

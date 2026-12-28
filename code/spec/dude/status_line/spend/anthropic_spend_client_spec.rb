@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/status_line/spend/anthropic_spend_client'
 
 describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
-  include RR::DSL
-
   let(:http) { Object.new }
   let(:port) { stub(http) }
   let(:body) { { 'extra_usage' => usage } }

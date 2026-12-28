@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/status_line/spend/spend_cache'
 
 describe Dude::StatusLine::Spend::SpendCache do
-  include RR::DSL
-
   let(:path) { '/h/.claude/.spend-cache.json' }
   let(:now) { Time.utc(2026, 12, 26, 10) }
   let(:sut) { described_class.new(path) }

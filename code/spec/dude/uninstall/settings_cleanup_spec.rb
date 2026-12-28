@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/settings_cleanup'
 
 describe Dude::Uninstall::SettingsCleanup do
-  include RR::DSL
-
   let(:file) { Object.new }
   let(:record) { Object.new }
   let(:backup) { Object.new }

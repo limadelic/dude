@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/real_path'
 
 describe Dude::Uninstall::RealPath do
-  include RR::DSL
-
   let(:real) { described_class }
 
   before do

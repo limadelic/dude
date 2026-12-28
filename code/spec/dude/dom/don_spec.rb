@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/don'
 
 describe Dude::Dom::Don do
-  include RR::DSL
-
   let(:sut) { described_class.new('fig') }
   let(:file) { 'fig/CLAUDE.md' }
   let(:exists) { true }

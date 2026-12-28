@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/owned'
 
 describe Dude::Dom::Jobs::Owned do
-  include RR::DSL
-
   let(:sut) { described_class.new('plum', parentage) }
   let(:parentage) { Object.new }
   let(:reader) { Object.new }

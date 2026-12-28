@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/pomo/step'
 
 describe Dude::Pomo::Step do
-  include RR::DSL
-
   let(:phase) { Object.new }
   let(:next_phase) { Object.new }
   let(:lunch_end) { at(13) }

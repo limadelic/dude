@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/merge'
 
 describe Dude::Local::Recap::Merge do
-  include RR::DSL
-
   let(:sut) { described_class.new(transcript) }
   let(:transcript) { '/zorb/session.jsonl' }
   let(:cache) { '/zorb/session.clean.json' }

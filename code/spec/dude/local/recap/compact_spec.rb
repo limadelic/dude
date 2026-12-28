@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/compact'
 
 describe Dude::Local::Recap::Compact do
-  include RR::DSL
-
   let(:path) { '/dew/CLAUDE.local.md' }
   let(:block) { Object.new }
   let(:merges) { Object.new }

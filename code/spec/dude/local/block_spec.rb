@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/local/block'
 
 describe Dude::Local::Block do
-  include RR::DSL
-
   let(:input) { { 'name' => 'pimp', 'cwd' => '/dew' } }
   let(:claude) { '/fig/.claude' }
   let(:resolver) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Stint do
-  include RR::DSL
-
   let(:order) { { 'origin' => { 'kind' => 'coordinator' } } }
   let(:start) { at('03:00').merge(order) }
   let(:rows) { [start] }

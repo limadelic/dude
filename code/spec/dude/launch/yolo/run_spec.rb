@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/launch/yolo'
 
 describe Dude::Launch::Yolo, '#run' do
-  include RR::DSL
-
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:note) { 'u have been restarted continue if needed' }
   let(:agents) { %w[claude agents --dangerously-skip-permissions] }

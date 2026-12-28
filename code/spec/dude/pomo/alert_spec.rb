@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/pomo/alert'
 
 describe Dude::Pomo::Alert do
-  include RR::DSL
-
   let(:dice) { Dude::Pomo::Dice }
   let(:alert) { described_class.new(%w[-sound], dice: dice) }
   let(:work) { phase('work') }

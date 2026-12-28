@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/sort'
 
 describe Dude::Dom::Jobs::Sort do
-  include RR::DSL
-
   let(:sut) { described_class.new(dom) }
   let(:dom) { 'zoo' }
   let(:label) { '/home/zoo🦁' }

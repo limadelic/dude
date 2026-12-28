@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/eli'
 
 describe Dude::Eli do
-  include RR::DSL
-
   let(:file) { '/fixture/plum/CLAUDE.local.md' }
   let(:argv) { ['local', 'gig', file] }
   let(:cli) { Object.new }

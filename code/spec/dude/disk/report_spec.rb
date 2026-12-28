@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/report'
 
 describe Dude::Disk::Report do
-  include RR::DSL
-
   let(:measured) { Object.new }
   let(:free) { Object.new }
   let(:note) { nil }

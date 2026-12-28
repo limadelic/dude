@@ -3,8 +3,6 @@ require 'dude/uninstall/roster_file'
 require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::RosterFile do
-  include RR::DSL
-
   def self.reads = before { stub(files).read(path) { text } }
 
   let(:path) { '/h/dude/roster.json' }

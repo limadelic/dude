@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/locals_block'
 
 describe Dude::Local::LocalsBlock do
-  include RR::DSL
-
   let(:sut) { described_class.new('otter', dudes, dir) }
   let(:dir) { '/fixture/fig/.claude/silos/otter' }
   let(:dew_row) { { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' } }

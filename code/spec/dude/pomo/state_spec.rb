@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/pomo/state'
 
 describe Dude::Pomo::State do
-  include RR::DSL
-
   let(:fetched) { '/x/pomo.status' }
   let(:sut) { described_class.new }
   let(:status) { '/x/pomo.status' }

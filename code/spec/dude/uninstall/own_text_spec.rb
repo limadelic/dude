@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/own_text'
 
 describe Dude::Uninstall::OwnText do
-  include RR::DSL
-
   let(:home) { '/fixture/ann' }
   let(:dom) { nil }
   let(:sut) { described_class.new(home, 'ann', dom) }

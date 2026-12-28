@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/creation'
 
 describe Dude::Dom::Creation do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, emoji, registry, folder, roster) }
   let(:name) { 'zulu' }
   let(:emoji) { '🦓' }

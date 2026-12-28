@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/status_line/spend/enterprise_spend_provider'
 
 describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
-  include RR::DSL
-
   let(:checkpoint) { Object.new }
   let(:sut) { described_class.new(checkpoint:) }
 

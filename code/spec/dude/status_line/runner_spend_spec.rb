@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner do
-  include RR::DSL
-
   let(:bars) { Object.new }
   let(:bar) { Object.new }
   let(:sun_band) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/launch/guide'
 
 describe Dude::Launch::Guide do
-  include RR::DSL
-
   let(:program) { Object.new }
   let(:run) { expect { described_class.new(program).run } }
 

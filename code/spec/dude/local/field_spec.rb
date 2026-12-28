@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/field'
 
 describe Dude::Local::Field do
-  include RR::DSL
-
   let(:sut) { described_class.new(file, 'role') }
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
 

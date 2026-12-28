@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/texts/document'
 
 describe Dude::Texts::Document do
-  include RR::DSL
-
   let(:file) { '/fixture/CLAUDE.local.md' }
   let(:exists) { true }
   let(:content) { text }

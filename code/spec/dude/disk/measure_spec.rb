@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/measure'
 
 describe Dude::Disk::Measure do
-  include RR::DSL
-
   let(:lock) { Object.new }
   let(:store) { Object.new }
   let(:folders) { Object.new }

@@ -4,8 +4,6 @@ require 'stringio'
 require 'thor/shell/terminal'
 
 describe Dude::Terminal do
-  include RR::DSL
-
   let(:out) { StringIO.new }
   let(:err) { StringIO.new }
   let(:inside) { described_class.swap(out, err) { [$stdout, $stderr] } }

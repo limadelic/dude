@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/default_name'
 
 describe Dude::Grammar::DefaultName do
-  include RR::DSL
-
   let(:sut) { described_class }
   let(:solo) { Dude::Grammar::Sentence::Filter.new('solo', 'dune', false) }
 

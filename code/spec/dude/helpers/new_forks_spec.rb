@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/new_forks'
 
 describe Dude::Helpers::NewForks do
-  include RR::DSL
-
   let(:sut) { described_class.new([otter], 'kit', registry) }
   let(:otter) { dude('otter') }
   let(:registry) { Object.new }

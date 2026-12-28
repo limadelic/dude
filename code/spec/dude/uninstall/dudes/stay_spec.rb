@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::Dudes::Stay do
-  include RR::DSL
-
   let(:sut) { described_class.new(shape, jobs, git) }
   let(:shape) { Object.new }
   let(:jobs) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require 'dude/env'
 
 describe Dude::Env do
-  include RR::DSL
-
   let(:sut) { described_class }
 
   describe '[]' do

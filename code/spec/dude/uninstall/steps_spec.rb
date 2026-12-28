@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/steps'
 
 describe Dude::Uninstall::Steps do
-  include RR::DSL
-
   let(:parts) { Dude::Uninstall }
   let(:cleanup) { Object.new }
   let(:dudes) { Object.new }

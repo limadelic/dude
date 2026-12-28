@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/folder'
 
 describe Dude::Dom::Folder do
-  include RR::DSL
-
   let(:sut) { described_class.new }
 
   describe '#path' do

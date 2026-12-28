@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/jobs'
 
 describe Dude::Loops::Jobs do
-  include RR::DSL
-
   let(:jobs) { described_class.new }
   let(:home) { '/home/robin/.claude' }
   let(:dir) { "#{home}/jobs/kelp" }

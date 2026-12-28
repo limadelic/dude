@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/state_file'
 
 describe Dude::Job::StateFile do
-  include RR::DSL
-
   let(:sut) { described_class.new(path) }
   let(:path) { '/fixture/jobs/fan/state.json' }
   let(:state) { { 'name' => 'fan', 'state' => 'working', 'cwd' => '/old' } }

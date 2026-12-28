@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/settings/settings_record'
 
 describe Dude::Settings::SettingsRecord do
-  include RR::DSL
-
   let(:path) { '/h/dude/settings.json' }
   let(:store) { Object.new }
   let(:exists) { true }

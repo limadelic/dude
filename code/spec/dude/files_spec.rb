@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/files'
 
 describe Dude::Files do
-  include RR::DSL
-
   let(:sut) { described_class }
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:temp) { "#{path}.tmp.#{$$}" }

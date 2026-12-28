@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/on_off_dude'
 
 describe Dude::Grammar::OnOffDude do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:at) { Object.new }
   let(:on_off) { described_class.new(registry, switches, at) }

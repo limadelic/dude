@@ -3,8 +3,6 @@ require 'dude/uninstall/steps/rest'
 require 'dude/uninstall/mover'
 
 describe Dude::Uninstall::Steps::Rest do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h') }
   let(:exist) { true }
 

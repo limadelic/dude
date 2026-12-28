@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/leftover'
 
 describe Dude::Uninstall::Leftover do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h', notes) }
   let(:notes) { [] }
   let(:dudes) { %w[notes.json mine ann] }

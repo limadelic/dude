@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/lock'
 
 describe Dude::Local::Recap::Lock do
-  include RR::DSL
-
   let(:path) { '/h/session.clean.lock' }
   let(:flags) { File::RDWR | File::CREAT }
   let(:timer) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/move'
 
 describe Dude::Dom::Jobs::Move do
-  include RR::DSL
-
   let(:sut) { described_class.new(dom, name) }
   let(:dom) { 'rec' }
   let(:name) { 'rec ⑂ fandango' }

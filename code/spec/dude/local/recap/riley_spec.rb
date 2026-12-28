@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/riley'
 
 describe Dude::Local::Recap::Riley do
-  include RR::DSL
-
   let(:sut) { described_class.new(path) }
   let(:path) { '/proj/CLAUDE.local.md' }
   let(:riley) { '- riley: blorp' }

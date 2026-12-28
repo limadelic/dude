@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Path do
-  include RR::DSL
-
   let(:disk) { Object.new }
 
   def free?(path, cwd) = described_class.new(path, cwd, disk).free?
@@ -95,8 +93,6 @@ describe Dude::Minion::Path, 'with a picture' do
 end
 
 describe Dude::Minion::Path, 'with the default disk' do
-  include RR::DSL
-
   let(:sut) { described_class.new('/x/link', '/') }
 
   before { mock(files).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }

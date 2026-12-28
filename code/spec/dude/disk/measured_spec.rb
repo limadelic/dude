@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/measured'
 
 describe Dude::Disk::Measured do
-  include RR::DSL
-
   let(:at) { Time.local(2026, 12, 5, 14, 5) }
   let(:totals) { { claude: 100.92, tmp: 271.28 } }
   let(:last) { { at: at.to_i, totals: totals } }

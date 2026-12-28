@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/dom/list'
 
 describe Dude::Dom::List do
-  include RR::DSL
-
   let(:sut) { described_class.new(store, dudes, selection) }
   let(:store) { Object.new }
   let(:dudes) { Object.new }

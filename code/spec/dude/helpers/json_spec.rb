@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/json'
 
 describe Dude::Helpers::Json do
-  include RR::DSL
-
   let(:sut) { Object.new.extend(described_class) }
   let(:path) { '/tmp/made/ham.json' }
 

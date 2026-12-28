@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/line'
 
 describe Dude::Loops::Line do
-  include RR::DSL
-
   describe '.first' do
     it 'gives the first line with text of a prompt of many lines' do
       expect(described_class.first("\n  \nping\npong")).to eq('ping')

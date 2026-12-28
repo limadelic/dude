@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/pomo/running'
 
 describe Dude::Pomo::Running do
-  include RR::DSL
-
   let(:state) { Object.new }
   let(:pid) { 123 }
   let(:ps_out) { "123 123 dude pomo timer\n" }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/mover'
 
 describe Dude::Uninstall::Mover do
-  include RR::DSL
-
   let(:result) { described_class.move('/a', '/to/b') }
 
   before { mock(files).mkdir_p('/to') }

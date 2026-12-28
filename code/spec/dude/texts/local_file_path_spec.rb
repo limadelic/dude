@@ -3,8 +3,6 @@ require 'dude/texts/local_file'
 require 'dude/grammar/section_name'
 
 describe Dude::Texts::LocalFile do
-  include RR::DSL
-
   let(:sut) { described_class.new(input) }
   let(:input) { Object.new }
   let(:own) { Object.new }

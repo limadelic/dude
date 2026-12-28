@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/launch/exit_code'
 
 describe Dude::Launch::ExitCode do
-  include RR::DSL
-
   let(:status) { Object.new }
   let(:code) { described_class.of(status) }
 

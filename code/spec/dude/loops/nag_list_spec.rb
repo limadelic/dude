@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/nag_list'
 
 describe Dude::Loops::NagList do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:agents) { Object.new }
   let(:home) { '/fixture/home' }

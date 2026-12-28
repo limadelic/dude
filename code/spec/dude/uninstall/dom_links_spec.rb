@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/dom_links'
 
 describe Dude::Uninstall::DomLinks do
-  include RR::DSL
-
   let(:disk) { Object.new }
   let(:dom) { '/roster/dom' }
   let(:folder) { '/roster/folder' }

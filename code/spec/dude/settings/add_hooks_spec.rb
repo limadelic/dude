@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/settings/settings_record'
 
 describe Dude::Settings::SettingsRecord, '#add_hooks' do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h/settings.json') }
   let(:file) { Object.new }
   let(:minion) { { 'command' => '/opt/tools/dude minion' } }

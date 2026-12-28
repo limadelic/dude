@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/location'
 
 describe Dude::Local::Location do
-  include RR::DSL
-
   let(:sut) { described_class.new(cwd) }
   let(:cwd) { '/fixture/silo' }
   let(:home) { '/fixture/home' }

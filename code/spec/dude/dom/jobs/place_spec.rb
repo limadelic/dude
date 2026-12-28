@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/place'
 
 describe Dude::Dom::Jobs::Place do
-  include RR::DSL
-
   describe '.inside?' do
     def inside(folder)
       described_class.inside?(folder, '/zoo')

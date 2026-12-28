@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/grammar/at_name'
 require_relative '../../../lib/dude/dudes/claude'
 
 describe Dude::Grammar::AtName do
-  include RR::DSL
-
   def refuse(word)
     dont_allow(Dude::Dudes::Claude).run(anything, anything)
     must_refuse("#{word} is a command, use @#{word}\n") do

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Desk do
-  include RR::DSL
-
   let(:asked) { nil }
   let(:sut) { described_class.new(asked, '/h') }
 

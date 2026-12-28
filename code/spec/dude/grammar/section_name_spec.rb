@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/section_name'
 
 describe Dude::Grammar::SectionName do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:registry) { Object.new }
   let(:roster) { { 'lark ⑂ local' => {}, 'lark ⑂ trill' => {} } }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/free'
 
 describe Dude::Disk::Free do
-  include RR::DSL
-
   let(:free) { described_class.new('/dew') }
   let(:blocks) { 121_424_052 }
   let(:table) do

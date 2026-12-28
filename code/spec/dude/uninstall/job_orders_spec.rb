@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/job_orders'
 
 describe Dude::Uninstall::JobOrders do
-  include RR::DSL
-
   let(:home) { '/h/.claude' }
   let(:folder) { '/f' }
   let(:state_path) { "#{home}/jobs/j1/state.json" }

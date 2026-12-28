@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/writer'
 
 describe Dude::Local::Recap::Writer do
-  include RR::DSL
-
   let(:path) { '/h/CLAUDE.local.md' }
   let(:target) { path }
   let(:writable) { true }

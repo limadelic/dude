@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/account_band'
 
 describe Dude::StatusLine::AccountBand do
-  include RR::DSL
-
   let(:account) { Object.new }
   let(:sut) { described_class.new(account) }
   let(:email) { 'ham@example.test' }

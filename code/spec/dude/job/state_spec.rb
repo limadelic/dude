@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/state'
 
 describe Dude::Job::State do
-  include RR::DSL
-
   let(:path) { '/fixture/state.json' }
   let(:data) { { 'name' => 'robin' } }
   let(:text) { JSON.generate(data) }

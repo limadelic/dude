@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/text'
 
 describe Dude::Local::Text do
-  include RR::DSL
-
   let(:sut) { described_class }
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
 

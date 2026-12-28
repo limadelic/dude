@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/pomo/timer'
 
 describe Dude::Pomo::Timer do
-  include RR::DSL
-
   let(:calls) { [] }
   let(:phase) { Object.new }
   let(:ready) { Object.new }

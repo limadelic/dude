@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/folder'
 
 describe Dude::Local::Folder do
-  include RR::DSL
-
   let(:sut) { described_class.new(name) }
   let(:name) { 'moss' }
   let(:registry) { Object.new }

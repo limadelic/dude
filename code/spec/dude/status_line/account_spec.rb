@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/account'
 
 describe Dude::StatusLine::Account do
-  include RR::DSL
-
   let(:path) { File.expand_path('~/.claude.json') }
   let(:session) { {} }
   let(:sut) { described_class.new(session) }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/history'
 
 describe Dude::Disk::History do
-  include RR::DSL
-
   let(:at) { 1_000_000 }
   let(:old) { {} }
   let(:size) { 6.0 }

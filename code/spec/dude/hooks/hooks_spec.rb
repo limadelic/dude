@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/hooks'
 
 describe Dude::Hooks do
-  include RR::DSL
-
   let(:sut) { described_class.new(groups: groups, file: file, record: record) }
   let(:groups) { Object.new }
   let(:file) { Object.new }

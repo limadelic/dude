@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/texts/global'
 
 describe Dude::Texts::Global do
-  include RR::DSL
-
   let(:path) { '/fixture/home/CLAUDE.md' }
   let(:claude_path) { '/fixture/home/.claude/CLAUDE.md' }
   let(:document) { Object.new }

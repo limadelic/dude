@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/settings/settings_record'
 
 describe Dude::Settings::SettingsRecord, 'with no path' do
-  include RR::DSL
-
   let(:file) { Object.new }
   let(:bar) { { 'command' => 'dude bar' } }
 

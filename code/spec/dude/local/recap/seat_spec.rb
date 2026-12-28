@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/seat'
 
 describe Dude::Local::Recap::Seat do
-  include RR::DSL
-
   let(:sut) { described_class.new('new', claude: '/fig', roster: roster) }
   let(:roster) { Object.new }
   let(:current) { Object.new }

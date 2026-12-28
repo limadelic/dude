@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/local/gate/guard'
 
 describe Dude::Local::Gate::Guard do
-  include RR::DSL
-
   kent = '/fixture/kent/CLAUDE.local.md'
   silo_list = [
     'echo hi > CLAUDE.local.md',

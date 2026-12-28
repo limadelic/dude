@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/launch/yolo'
 
 describe Dude::Launch::Yolo, 'the private folder' do
-  include RR::DSL
-
   let(:folder) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }

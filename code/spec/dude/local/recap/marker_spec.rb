@@ -3,8 +3,6 @@ require_relative '../../../../lib/dude/local/recap/marker'
 require 'json'
 
 describe Dude::Local::Recap::Marker do
-  include RR::DSL
-
   let(:sut) { described_class.new(cache) }
   let(:cache) { '/zorb/session.clean.json' }
   let(:merged) { '2035-01-05T12:00:00.000Z' }

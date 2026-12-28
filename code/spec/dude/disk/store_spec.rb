@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/store'
 
 describe Dude::Disk::Store do
-  include RR::DSL
-
   let(:store) { described_class.new('/dew') }
 
   describe 'state' do

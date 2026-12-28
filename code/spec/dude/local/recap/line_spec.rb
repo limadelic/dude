@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/line'
 
 describe Dude::Local::Recap::Line do
-  include RR::DSL
-
   let(:block) { Object.new }
   let(:base) { Object.new }
   let(:compact) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/snapshot'
 
 describe Dude::Disk::Snapshot do
-  include RR::DSL
-
   let(:folders) { Object.new }
   let(:blocks) do
     { '/dew/a' => 1_572_864, '/dew' => 2_097_152, '/fig' => 1049 }

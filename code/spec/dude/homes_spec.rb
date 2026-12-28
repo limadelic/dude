@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/homes'
 
 describe Dude::Homes do
-  include RR::DSL
-
   let(:folder) { '/fixture/fig' }
   let(:old) { '/fixture/fig/.claude/silos/robin' }
   let(:dudes) { '/fixture/fig/.claude/dudes/robin' }

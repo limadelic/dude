@@ -2,7 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/status_line/spend/daily_checkpoint'
 
 describe Dude::StatusLine::Spend::DailyCheckpoint do
-  include RR::DSL
   let(:path) { '/home/dude/.claude/status.json' }
   let(:tmp) { "#{path}.tmp.#{$$}" }
   let(:sut) { described_class.new(path) }

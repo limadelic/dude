@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::Dudes::Disk do
-  include RR::DSL
-
   let(:sut) { described_class.new('/h', '/f', mover) }
   let(:mover) { Object.new }
   let(:links) { [] }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/folders'
 
 describe Dude::Disk::Folders do
-  include RR::DSL
-
   let(:folders) { described_class.new('/dew', '/fig') }
   let(:list) { %w[/dew/jobs/a /dew/dude/off/b /fig/c /dew/projects] }
 

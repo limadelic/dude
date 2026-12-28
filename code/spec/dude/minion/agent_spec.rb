@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Agent do
-  include RR::DSL
-
   let(:definitions) { Object.new }
   let(:text) { '' }
   let(:asked) { {} }

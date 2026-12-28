@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/launch/yolo_shell'
 
 describe Dude::Launch::YoloShell do
-  include RR::DSL
-
   let(:line) { 'claude --dangerously-skip-permissions -c "go on"' }
   let(:direct) { ['claude', '--dangerously-skip-permissions', '-c', 'go on'] }
   let(:zsh_argv) { ['zsh', '-c', "source ~/.zshrc; #{line}"] }

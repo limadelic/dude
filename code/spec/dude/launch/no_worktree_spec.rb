@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/launch/no_worktree'
 
 describe Dude::Launch::NoWorktree do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:reason) do
     'Worktrees are not allowed. Run the agent without isolation, ' \

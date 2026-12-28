@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/dom/open_cards'
 
 describe Dude::Dom::OpenCards do
-  include RR::DSL
-
   let(:folder) { '/h/w' }
   let(:sut) { described_class.new(folder, 'fig') }
   let(:args) do

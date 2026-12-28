@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/switch_name'
 
 describe Dude::Grammar::SwitchName do
-  include RR::DSL
-
   let(:roster) do
     {
       'kiwi' => {}, 'heron ⑂ pear' => {}, 'date' => { 'dom' => 'plum' },

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/state_files'
 
 describe Dude::Uninstall::StateFiles do
-  include RR::DSL
-
   let(:args) { { keep: keep, git: git, mover: mover } }
   let(:sut) { described_class.new('/h', '/f', **args) }
   let(:keep) { [] }

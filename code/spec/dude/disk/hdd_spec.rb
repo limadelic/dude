@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/disk/hdd'
 
 describe Dude::Disk::Hdd do
-  include RR::DSL
-
   let(:launcher) { Object.new }
   let(:measured) { Object.new }
   let(:run) { described_class.new(measured, launcher).run }

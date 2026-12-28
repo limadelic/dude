@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/tidy'
 
 describe Dude::Local::Tidy do
-  include RR::DSL
-
   let(:text) { Object.new }
   let(:input) { { 'hook_event_name' => 'UserPromptSubmit' } }
   let(:body) { "- a\n" }

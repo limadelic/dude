@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/find'
 
 describe Dude::Job::Find do
-  include RR::DSL
-
   let(:sut) { described_class.new(key, value) }
   let(:home) { '/h' }
   let(:glob) { "#{home}/.claude/jobs/*/state.json" }

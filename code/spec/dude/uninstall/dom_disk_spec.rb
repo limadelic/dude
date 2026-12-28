@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/dom_disk'
 
 describe Dude::Uninstall::DomDisk do
-  include RR::DSL
-
   let(:sut) { described_class.new }
 
   describe '#dir?' do

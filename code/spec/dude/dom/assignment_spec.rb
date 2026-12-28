@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/assignment'
 
 describe Dude::Dom::Assignment do
-  include RR::DSL
-
   let(:sut) { described_class.new(doms) }
   let(:alpha) { { 'name' => 'alpha', 'path' => '/home/user/dom/alpha' } }
   let(:beta) { { 'name' => 'beta', 'path' => '/home/user/dom/beta' } }

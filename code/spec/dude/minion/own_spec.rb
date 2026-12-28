@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Own do
-  include RR::DSL
-
   let(:resolver) { Object.new }
   let(:disk) { Object.new }
   let(:own) { '/dune/CLAUDE.local.md' }
@@ -105,8 +103,6 @@ describe Dude::Minion::Own do
 end
 
 describe Dude::Minion::Own, 'with the default disk and resolver' do
-  include RR::DSL
-
   let(:own) { '/dune/CLAUDE.local.md' }
   let(:sut) { described_class.new('dune') }
 

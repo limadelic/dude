@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/launch/program'
 
 describe Dude::Launch::Program do
-  include RR::DSL
-
   let(:places) { { path: '/lane:/bowling', gems: '/gems' } }
   let(:sut) { described_class.new(**places) }
 

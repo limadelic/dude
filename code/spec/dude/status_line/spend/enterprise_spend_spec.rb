@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/status_line/spend/enterprise_spend'
 
 describe Dude::StatusLine::Spend::EnterpriseSpend do
-  include RR::DSL
-
   before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) do

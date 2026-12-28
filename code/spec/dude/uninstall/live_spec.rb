@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/live'
 
 describe Dude::Uninstall::Live do
-  include RR::DSL
-
   let(:child) { Dude::Shell }
   let(:command) { %w[claude agents --all --json] }
   let(:status) { Object.new }

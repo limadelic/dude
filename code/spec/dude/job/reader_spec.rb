@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/reader'
 
 describe Dude::Job::Reader do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:jobs) { sut.call }
   let(:home) { '/fixture/home' }

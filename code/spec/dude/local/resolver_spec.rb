@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/resolver'
 
 describe Dude::Local::Resolver do
-  include RR::DSL
-
   let(:sut) { described_class.new(input, claude) }
   let(:path) { sut.path }
   let(:input) { { 'session_id' => 'sid', 'cwd' => home } }
