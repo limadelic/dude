@@ -72,6 +72,8 @@ describe Dude::Uninstall::Crew::Disk do
       let(:exist) { false }
       let(:empty) { raise Errno::ENOENT }
 
+      before { dont_allow(files).rmdir }
+
       it('removes nothing with no folder') { expect(sut.tidy).to be_nil }
     end
   end

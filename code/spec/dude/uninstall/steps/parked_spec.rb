@@ -93,6 +93,20 @@ describe Dude::Uninstall::Steps::Parked do
     it('removes the job folder and the off folder') { expect(result).to eq [] }
   end
 
+  context 'with an empty off folder and no job folder' do
+    let(:names) { [] }
+    let(:text) { '{}' }
+    let(:folders) { [off] }
+    let(:empty) { [off] }
+
+    before do
+      dont_allow(mover).move
+      mock(files).rmdir(off)
+    end
+
+    it('removes the off folder') { expect(result).to eq [] }
+  end
+
   context 'with no off folder on disk' do
     before do
       moved
