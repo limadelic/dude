@@ -4,10 +4,9 @@ require_relative '../../../../../lib/dude/dudes/moves/relocate/rename'
 describe Dude::Dudes::Moves::Relocate::Rename do
   include RR::DSL
 
-  let(:sut) { described_class.new(home, names, shared, files, mover) }
+  let(:sut) { described_class.new(home, names, shared, files) }
   let(:shared) { false }
   let(:files) { Object.new }
-  let(:mover) { Object.new }
   let(:home) { '/fixture/fig/.claude/silos/otter' }
   let(:target) { '/fixture/fig/.claude/silos/wren' }
   let(:names) do
@@ -150,7 +149,7 @@ describe Dude::Dudes::Moves::Relocate::Rename do
   end
 
   describe 'call' do
-    before { mock(mover).mv(home, target) }
+    before { mock(files).mv(home, target) }
 
     it('moves the folder') { written }
 
@@ -258,7 +257,7 @@ describe Dude::Dudes::Moves::Relocate::Rename do
 
   describe 'call before the folder moves' do
     before do
-      mock(mover).mv(home, target) do
+      mock(files).mv(home, target) do
         expect(disk[locals_path]).to eq(locals_want)
       end
     end
@@ -267,7 +266,7 @@ describe Dude::Dudes::Moves::Relocate::Rename do
   end
 
   describe 'call without a folder move' do
-    before { dont_allow(mover).mv }
+    before { dont_allow(files).mv }
 
     context 'under a parent that is not silos' do
       let(:home) { '/fixture/fig/otter' }

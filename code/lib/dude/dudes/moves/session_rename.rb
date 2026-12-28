@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../../job/state_file'
 require_relative '../../job/find'
+require_relative '../../files'
 require_relative 'renamed_flags'
 
 module Dude
@@ -28,7 +29,7 @@ module Dude
           job = job_path
           return {} unless job
 
-          json = JSON.parse(File.read(job))
+          json = JSON.parse(Files.read(job))
           Dude::Job::StateFile.new(job).merge(job_fields(json))
           json
         end
@@ -53,7 +54,7 @@ module Dude
         def append(json)
           flags = json.fetch('respawnFlags', [])
           transcripts.each { |path|
-            File.write(path, records(flags), mode: 'a')
+            Files.write(path, records(flags), mode: 'a')
           }
         end
 
@@ -92,14 +93,14 @@ module Dude
         end
 
         def sessions
-          Dir.glob("#{claude}/sessions/*.json").select do |path|
-            JSON.parse(File.read(path))['sessionId'] == @id
+          Files.glob("#{claude}/sessions/*.json").select do |path|
+            JSON.parse(Files.read(path))['sessionId'] == @id
           end
         end
 
         def transcripts
-          Dir.glob("#{claude}/projects/*/#{@id}.jsonl").reject do |path|
-            File.symlink?(path)
+          Files.glob("#{claude}/projects/*/#{@id}.jsonl").reject do |path|
+            Files.symlink?(path)
           end
         end
 

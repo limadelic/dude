@@ -1,4 +1,4 @@
-require 'fileutils'
+require_relative '../../../files'
 require_relative '../../../local/index'
 require_relative '../../../local/key/section'
 require_relative '../../parentage'
@@ -12,13 +12,11 @@ module Dude
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
-          def initialize(home, names, shared = false, files = File,
-            mover = FileUtils)
+          def initialize(home, names, shared = false, files = Files)
             @home = home
             @names = names
             @shared = shared
             @files = files
-            @mover = mover
           end
 
           def homes
@@ -32,7 +30,7 @@ module Dude
           def call
             agents.each { |old, new| rename_agent(old, new) }
             edit_local
-            homes.each { |from, to| @mover.mv(from, to) }
+            homes.each { |from, to| @files.mv(from, to) }
           end
 
           private

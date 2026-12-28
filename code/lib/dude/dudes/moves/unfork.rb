@@ -1,4 +1,4 @@
-require 'fileutils'
+require_relative '../../files'
 require_relative '../../local/resolver'
 require_relative 'bak'
 require_relative '../home'
@@ -26,16 +26,16 @@ module Dude
 
         def fork? = @row&.key?('fork') && !@new.include?('⑂')
 
-        def local? = File.exist?(local)
+        def local? = Files.exist?(local)
 
         def make
-          home.make unless File.exist?(home.path)
+          home.make unless Files.exist?(home.path)
         end
 
         def move_local
           Bak.aside(own)
           make
-          FileUtils.mv(local, own)
+          Files.mv(local, own)
         end
 
         def home

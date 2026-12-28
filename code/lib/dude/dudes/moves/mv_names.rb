@@ -1,6 +1,7 @@
 require_relative 'rename'
 require_relative '../../transcript/dude_registry'
 require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -29,7 +30,7 @@ module Dude
           registry.removed_rows.dig(name, 'home')
         end
 
-        def initialize(home, old, new, files: File)
+        def initialize(home, old, new, files: Files)
           @home = home
           @old = old
           @new = new

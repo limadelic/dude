@@ -1,5 +1,6 @@
 require 'json'
 require 'shellwords'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -62,7 +63,7 @@ module Dude
         def home_of(path)
           return path if @homes.key?(path)
 
-          @homes.keys.find { File.identical?(path, _1) }
+          @homes.keys.find { Files.identical?(path, _1) }
         end
       end
     end

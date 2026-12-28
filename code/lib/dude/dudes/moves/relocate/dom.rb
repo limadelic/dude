@@ -1,6 +1,7 @@
 require_relative '../../home'
 require_relative '../mv_names'
 require_relative '../../../terminal'
+require_relative '../../../files'
 
 module Dude
   module Dudes
@@ -9,7 +10,7 @@ module Dude
         class Dom
           def self.move(dude, dom)
             home = MvNames.home_of(dude.name)
-            new(dude.name, dude.dom, dom, home, File).call
+            new(dude.name, dude.dom, dom, home, Files).call
           end
 
           def initialize(name, old, new, home, files)
