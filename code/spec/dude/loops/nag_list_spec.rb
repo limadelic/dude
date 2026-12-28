@@ -20,7 +20,7 @@ describe Dude::Loops::NagList do
   let(:rows_stubbed) { true }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(files).glob("#{jobs}/*/state.json") { |pattern|
       texts.keys.select { |file|
         File.fnmatch(pattern, file)

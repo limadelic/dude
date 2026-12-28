@@ -4,7 +4,7 @@ require_relative '../../lib/dude/status_line/context'
 describe Dude::StatusLine::Context do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   def bar(pct, base)
     described_class.new(pct, base).to_s[/🧠 ([█▓░]+)/, 1]

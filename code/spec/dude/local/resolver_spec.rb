@@ -91,7 +91,7 @@ describe Dude::Local::Resolver do
     let(:found) { described_class.path_of(nil) }
 
     before do
-      stub(Dir).home { '/user' }
+      stub(env).home { '/user' }
       mock(Dude::Local::Session).new(nil, claude_path) { session }.at_least(1)
     end
 
@@ -326,7 +326,7 @@ describe Dude::Local::Resolver do
     let(:user_file) { '/user/.claude/silos/alpha/CLAUDE.local.md' }
 
     before do
-      stub(Dir).home { '/user' }
+      stub(env).home { '/user' }
       stub(files).exist?(cwd_file) { true }
       stub(Dude::Files).exist?(cwd_file) { true }
       stub(Dude::Files).exist?(user_file) { true }

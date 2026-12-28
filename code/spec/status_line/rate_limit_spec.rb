@@ -4,7 +4,7 @@ require_relative '../../lib/dude/status_line/rate_limit'
 describe Dude::StatusLine::RateLimit do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
   before { stub(clock).now { Time.at(now_time) } }
 
   let(:now_time) { 1781500000 }

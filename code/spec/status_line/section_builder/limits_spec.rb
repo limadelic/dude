@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/status_line/section_builder'
 describe Dude::StatusLine::SectionBuilder, 'limits' do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) do
     described_class.new(

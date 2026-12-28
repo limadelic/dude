@@ -48,7 +48,7 @@ describe Dude::Dom::Jobs::Move do
   let(:unknown) { raise_error(Dude::Dom::Unknown, text) }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(Dude::Files).glob { |pattern| glob(pattern) }
     stub(Dude::Files).exist? { |path| files.key?(path) }
     stub(Dude::Files).directory? { |path| dirs.include?(path) }

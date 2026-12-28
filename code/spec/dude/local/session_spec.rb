@@ -24,8 +24,8 @@ describe Dude::Local::Session do
 
   describe '.current' do
     before do
-      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { id }
-      stub(Dir).home { '/fixture' }
+      stub(env).session { id }
+      stub(env).home { '/fixture' }
     end
 
     it 'takes the name of the session of the env id' do

@@ -34,7 +34,7 @@ describe Dude::Texts::Global do
       let(:sut) { described_class.new }
 
       before do
-        stub(Dir).home { '/fixture/home' }
+        stub(env).home { '/fixture/home' }
         mock(Dude::Texts::Document).new(claude_path, missing, unreadable) do
           document
         end

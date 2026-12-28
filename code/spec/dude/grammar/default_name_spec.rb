@@ -15,7 +15,7 @@ describe Dude::Grammar::DefaultName do
     double
   end
 
-  def session(id) = stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { id }
+  def session(id) = stub(env).session { id }
 
   describe '.words' do
     context 'with a term' do

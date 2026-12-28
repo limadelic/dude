@@ -72,7 +72,7 @@ describe Dude::Grammar::SectionName do
       let(:words) { %w[todo] }
       let(:dude) { Dude::Grammar::Name::DEFAULT }
 
-      before { stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil } }
+      before { stub(env).session { nil } }
 
       it('names the default') { expect(sut.call).to eq(['@', dude, 'todo']) }
     end

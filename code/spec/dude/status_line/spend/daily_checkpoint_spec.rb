@@ -171,7 +171,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       subject(:write_now) { sut.write(spent: 5, date: '2026-06-03') }
 
       before do
-        stub(Dir).home { '/home/dude' }
+        stub(env).home { '/home/dude' }
         saves(wanted)
       end
 

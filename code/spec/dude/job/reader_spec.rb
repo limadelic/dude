@@ -24,7 +24,7 @@ describe Dude::Job::Reader do
   end
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(Dude::Files).glob("#{home}/.claude/jobs/*/state.json") { files.keys }
     files.each { |file, text| stub(Dude::Files).read(file) { text } }
   end

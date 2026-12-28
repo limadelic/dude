@@ -19,7 +19,7 @@ describe Dude::StatusLine::Tokens::Percentage do
   end
 
   before do
-    stub(ENV).[] do |key|
+    stub(env).[] do |key|
       key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? env_window : nil
     end
   end

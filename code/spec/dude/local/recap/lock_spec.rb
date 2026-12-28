@@ -274,7 +274,7 @@ describe Dude::Local::Recap::Lock do
     let(:digest) { '08a1635eb33301c4d1a09f0b321df2a1aab7bca4.lock' }
     let(:expected) { dir + 'd06a6f9522fb0e07cd5945f511d318f087d0b0b8.lock' }
 
-    before { stub(Dir).home { '/u' } }
+    before { stub(env).home { '/u' } }
 
     context 'when realpath fails' do
       before { stub(files).realpath(path) { raise Errno::EACCES } }

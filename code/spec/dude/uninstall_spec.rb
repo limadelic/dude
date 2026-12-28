@@ -60,7 +60,7 @@ describe Dude::Uninstall do
 
   describe '.run' do
     before do
-      stub(Dir).home { '/u' }
+      stub(env).home { '/u' }
       stub(Dude::Local::Session).home { '/h' }
       stub(Dude::Files).mktmpdir('dude_uninstall') { '/f' }
       stub(Dude::Uninstall::Steps).new('/h', '/u/dom') { steps }

@@ -9,7 +9,7 @@ describe Dude::Local::Location do
   let(:home) { '/fixture/home' }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(Dude::Files).exist?(anything) { false }
     stub(Dude::Files).directory?(anything) { false }
     stub(Dude::Files).realpath(anything) { |path| path }

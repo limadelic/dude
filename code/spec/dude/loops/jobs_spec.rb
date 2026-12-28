@@ -9,7 +9,7 @@ describe Dude::Loops::Jobs do
   let(:dir) { "#{home}/jobs/kelp" }
   let(:state) { { 'name' => 'kelp' } }
 
-  before { stub(Dir).home { '/home/robin' } }
+  before { stub(env).home { '/home/robin' } }
 
   context 'with a job' do
     before do

@@ -26,7 +26,7 @@ describe Dude::Texts::LocalFile do
   before do
     stub(Dude::Helpers::Registry).loaded { :registry }
     stub(Dude::Helpers::CallerLocal).new(:registry) { own }
-    stub(Dir).home { '/fixture/home' }
+    stub(env).home { '/fixture/home' }
   end
 
   def run_with(words) = expect { sut.run(words) }

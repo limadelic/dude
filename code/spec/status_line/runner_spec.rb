@@ -104,7 +104,7 @@ describe Dude::StatusLine::Runner do
 
     before do
       key = Dude::StatusLine::Tokens::Percentage::WINDOW
-      stub(ENV).[](key) { '250000' }
+      stub(env).[](key) { '250000' }
       stub(sections).new(input, 59, 30, {}) { builder }
       mock(terminal).puts('🧠 🎭')
     end

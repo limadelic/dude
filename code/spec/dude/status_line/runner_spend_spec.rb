@@ -23,9 +23,9 @@ describe Dude::StatusLine::Runner do
   let(:sut) { described_class.new(input, bars:, bar:) }
 
   before do
-    stub(ENV).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
-    stub(ENV).[]('TERMINAL_EMULATOR') { nil }
-    stub(ENV).key?('DUDE_NO_KEYCHAIN') { false }
+    stub(env).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
+    stub(env).[]('TERMINAL_EMULATOR') { nil }
+    stub(env).key?('DUDE_NO_KEYCHAIN') { false }
     stub(clock).today.with_no_args { today }
     stub(bar).enabled.with_no_args { %w[usage] }
     stub(bars).read(nil) { nil }

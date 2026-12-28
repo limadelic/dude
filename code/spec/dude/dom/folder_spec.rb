@@ -8,7 +8,7 @@ describe Dude::Dom::Folder do
   let(:files) { Object.new }
 
   describe '#path' do
-    before { stub(Dir).pwd { '/fixture/zulu' } }
+    before { stub(env).here { '/fixture/zulu' } }
 
     it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
   end
@@ -17,7 +17,7 @@ describe Dude::Dom::Folder do
     let(:links) { [%w[/fixture/zulu zulu], ['zulu', 'zulu  🦓']] }
 
     before do
-      stub(Dir).home { '/h' }
+      stub(env).home { '/h' }
       mock(files).mkdir_p('/h/dom').ordered
       mock(files).symlink('/fixture/zulu', '/h/dom/zulu').ordered
       mock(files).symlink('zulu', '/h/dom/zulu  🦓').ordered
@@ -31,7 +31,7 @@ describe Dude::Dom::Folder do
 
     describe '#link' do
       before do
-        stub(Dir).home { '/h' }
+        stub(env).home { '/h' }
         stub(Dude::Files).mkdir_p
         mock(Dude::Files).symlink('fig', '/h/dom/fig')
       end
@@ -41,7 +41,7 @@ describe Dude::Dom::Folder do
 
     describe '#link of a fork' do
       before do
-        stub(Dir).home { '/h' }
+        stub(env).home { '/h' }
         stub(Dude::Files).mkdir_p
         mock(Dude::Files).symlink('fig', '/h/dom/fig ⑂ feat')
       end

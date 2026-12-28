@@ -115,7 +115,7 @@ describe Dude::Homes do
   describe '.tilde' do
     let(:home) { '/fixture/fig' }
 
-    before { stub(Dir).home { home } }
+    before { stub(env).home { home } }
 
     {
       'is a tilde for a path in the home' =>

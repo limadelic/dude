@@ -6,10 +6,10 @@ describe Dude::Bar::Session do
 
   let(:targets) { Object.new }
   let(:registry) { Object.new }
-  let(:sut) { described_class.new(env: env, targets: targets) }
+  let(:sut) { described_class.new(env: env_vars, targets: targets) }
 
   context 'in a session' do
-    let(:env) { { 'CLAUDE_CODE_SESSION_ID' => 'sid' } }
+    let(:env_vars) { { 'CLAUDE_CODE_SESSION_ID' => 'sid' } }
 
     before { dont_allow(targets).new }
 
@@ -18,7 +18,7 @@ describe Dude::Bar::Session do
   end
 
   context 'in a plain shell' do
-    let(:env) { {} }
+    let(:env_vars) { {} }
     let(:found) { Object.new }
     let(:dudes) { %w[dude lark].map { target(_1) } }
 
@@ -76,7 +76,7 @@ describe Dude::Bar::Session do
       let(:sut) { described_class.new(targets: targets) }
 
       before do
-        mock(ENV)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
+        mock(env)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
         dont_allow(targets).new
       end
 

@@ -5,7 +5,7 @@ require_relative '../../lib/dude/status_line/spend/anthropic_token'
 describe Dude::StatusLine::SectionBuilder do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   it('marks enterprise with a donkey') { expect(office_mark).to eq '🫏' }
 

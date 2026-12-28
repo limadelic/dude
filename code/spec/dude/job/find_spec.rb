@@ -16,7 +16,7 @@ describe Dude::Job::Find do
   end
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(files).glob(glob) { names.map { |name| path(name) } }
     jobs.each { |name, text| stub(files).text(path(name)) { text } }
   end

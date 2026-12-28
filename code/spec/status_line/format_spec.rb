@@ -68,7 +68,7 @@ describe Dude::StatusLine::Format do
 
   describe '#bar' do
     let(:terminal) { nil }
-    before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+    before { stub(env).[]('TERMINAL_EMULATOR') { terminal } }
 
     let(:plain) { fmt.strip(bar(50, '🧠')) }
     let(:low) { bar(10, '🎯') }
@@ -191,13 +191,13 @@ describe Dude::StatusLine::Format do
     it('includes color code') { expect(output).to include(green) }
 
     context 'in JetBrains' do
-      before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+      before { stub(env).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
 
       it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ³') }
     end
 
     context 'outside JetBrains' do
-      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
       it('no space') { expect(fmt.strip(output)).to eq('🎭³') }
       it('colors the emoji') { expect(output).to eq("#{green}🎭³#{reset}") }
@@ -211,13 +211,13 @@ describe Dude::StatusLine::Format do
       it('includes color code') { expect(output).to include(green) }
 
       context 'in JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+        before { stub(env).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
 
         it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
       end
 
       context 'outside JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+        before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
         it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
       end
@@ -232,7 +232,7 @@ describe Dude::StatusLine::Format do
       let(:want_yellow) { "#{bg_yellow}#{black}🎭⁵#{reset}" }
       let(:want_red) { "#{bg_red}#{white}🎭⁵#{reset}" }
 
-      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
       it('includes background color') { expect(output).to include(bg_green) }
       it('uses black text on yellow') { expect(on_yellow).to include(black) }
@@ -242,13 +242,13 @@ describe Dude::StatusLine::Format do
       it('white text on red') { expect(on_red).to include(white) }
 
       context 'in JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+        before { stub(env).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
 
         it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
       end
 
       context 'outside JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+        before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
         it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
       end

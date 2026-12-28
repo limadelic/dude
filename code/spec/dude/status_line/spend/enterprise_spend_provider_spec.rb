@@ -36,8 +36,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe '#get' do
     let(:cache) { Object.new }
-    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
-    let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+    let(:env_vars) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
     let(:bar) { sut.get.monthly_bar }
 
     before do
@@ -49,7 +49,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     it('reads saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
 
     context 'with no cache given' do
-      let(:sut) { described_class.new(env:, checkpoint:) }
+      let(:sut) { described_class.new(env: env_vars, checkpoint:) }
 
       before do
         mock(Dude::StatusLine::Spend::SpendCache).new.with_no_args { cache }
@@ -59,7 +59,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     context 'with no checkpoint given' do
-      let(:sut) { described_class.new(env:, cache:) }
+      let(:sut) { described_class.new(env: env_vars, cache:) }
 
       before do
         mock(Dude::StatusLine::Spend::DailyCheckpoint).new.with_no_args do
@@ -77,7 +77,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:bar) { sut.get.monthly_bar }
 
     before do
-      mock(ENV).key?('DUDE_NO_KEYCHAIN') { true }
+      mock(env).key?('DUDE_NO_KEYCHAIN') { true }
       mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
       stub(checkpoint).read.with_no_args { {} }
       dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
@@ -88,9 +88,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe 'with a spend for the day' do
     let(:cache) { Object.new }
-    let(:env) { {} }
+    let(:env_vars) { {} }
     let(:usage) { { spend: 40.0, limit: nil } }
-    let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+    let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
     let(:day) do
       {
         spent: 30.0, date: '2026-06-15',
@@ -151,7 +151,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       let(:expected) { "\e[38;5;226m🌞 ████████░\e[0m" }
 
       before do
-        stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+        stub(env).[]('TERMINAL_EMULATOR') { nil }
         stub(clock).now.with_no_args { Time.new(2026, 6, 15, 12) }
       end
 

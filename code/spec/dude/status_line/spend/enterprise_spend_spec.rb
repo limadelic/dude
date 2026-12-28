@@ -4,7 +4,7 @@ require 'dude/status_line/spend/enterprise_spend'
 describe Dude::StatusLine::Spend::EnterpriseSpend do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) do
     described_class.new(
@@ -138,7 +138,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       let(:bars) { [50.0, 60.0].map { |month| spend(month).daily_bar } }
 
       before do
-        stub(Dir).home { '/home/dude' }
+        stub(env).home { '/home/dude' }
         stub(files).exist?(path) { texts.key?(path) }
         stub(files).read(path) { texts[path] }
       end

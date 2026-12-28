@@ -7,7 +7,7 @@ describe Dude::StatusLine::Context do
   let(:colors) { Dude::StatusLine::Format::COLORS }
   let(:terminal) { nil }
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { terminal } }
 
   def output_at(pct, base = 0)
     described_class.new(pct, base).to_s

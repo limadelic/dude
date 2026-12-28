@@ -44,7 +44,7 @@ describe Dude::Local::Folder do
       let(:dom_path) { '~/bay' }
       let(:existing) { ['/fixture/home/bay/CLAUDE.local.md'] }
 
-      before { stub(Dir).home { '/fixture/home' } }
+      before { stub(env).home { '/fixture/home' } }
 
       it 'takes the expanded dom path' do
         expect(sut.path).to eq('/fixture/home/bay')

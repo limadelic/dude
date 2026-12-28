@@ -4,7 +4,7 @@ require_relative '../../lib/dude/status_line/models'
 describe Dude::StatusLine::Models do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) { described_class.new(session, counts, account) }
   let(:session) { { 'model' => { 'id' => model } } }

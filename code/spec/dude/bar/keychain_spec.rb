@@ -50,7 +50,7 @@ describe Dude::StatusLine::SectionBuilder do
 
       before do
         stub(provider).get.with_no_args { nil }
-        stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+        stub(env).[]('TERMINAL_EMULATOR') { nil }
       end
 
       it('shows only the mark') { expect(usage).to eq [office_mark, nil, nil] }
@@ -74,11 +74,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   include RR::DSL
 
   before do
-    stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+    stub(env).[]('TERMINAL_EMULATOR') { nil }
     stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
   end
 
-  let(:env) { {} }
+  let(:env_vars) { {} }
   let(:cache) { Object.new }
   let(:checkpoint) { Object.new }
   let(:day) { {} }
@@ -89,7 +89,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       days_left: 16
     }
   end
-  let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+  let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
   let(:token) { Dude::StatusLine::Spend::AnthropicToken }
   let(:client) { Dude::StatusLine::Spend::AnthropicSpendClient }
 
@@ -98,7 +98,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'under DUDE_NO_KEYCHAIN' do
-    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:env_vars) { { 'DUDE_NO_KEYCHAIN' => '1' } }
     let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
 
     before do
