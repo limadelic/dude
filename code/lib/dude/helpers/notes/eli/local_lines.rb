@@ -17,11 +17,11 @@ module Dude
           end
 
           def call
-            session = Dude::Local::Session.current.name
+            session = Local.the_session.current.name
             name = session || 'dude'
-            path = Dude::Local::Resolver.path_of(name)
+            path = Local.the_resolver.path_of(name)
             Terminal.abort missing(name, path, session) unless found?(path)
-            Dude::Eli.local(eli_argv(name, path))
+            Dude.eli.local(eli_argv(name, path))
           end
 
           private
@@ -30,13 +30,13 @@ module Dude
 
           def missing(name, path, session)
             return "no local at #{Homes.tilde(path)}" if path
-            return Dude::Local::Block.missing(name) if session
+            return Local.block_class.missing(name) if session
 
             "no dude named #{name}"
           end
 
           def eli_argv(name, path)
-            Dude::Dudes::Checks::EliArgv.new(@registry.roster).call(name, path)
+            Dudes.eli_argv(@registry.roster).call(name, path)
           end
         end
       end

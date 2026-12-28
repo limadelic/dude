@@ -26,7 +26,7 @@ module Dude
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
           if words.any? || Terminal.input.tty?
-            return Terminal.abort(Grammar::SentenceHelp.line('recap'))
+            return Terminal.abort(Grammar.help.line('recap'))
           end
 
           RecapCommand.recap(Terminal.input.read)
@@ -54,10 +54,10 @@ module Dude
         end
 
         def self.show(data, home)
-          block = Dude::Local::Block.new(data, "#{home}/.claude")
-          text = Dude::Local::Recap::Line.new(data, block).call
+          block = Local.block(data, "#{home}/.claude")
+          text = Local.line(data, block).call
           Terminal.puts text unless text.to_s.empty?
-          seat = Dude::Local::Recap::Seat.new(
+          seat = Local.seat(
             data['session_id'], claude: "#{home}/.claude"
           )
           seat.call
@@ -75,7 +75,7 @@ module Dude
         end
 
         def refusal_for(data)
-          Dude::Local::Gate::Guard.new(data, "#{Env.home}/.claude").refusal
+          Local.guard(data, "#{Env.home}/.claude").refusal
         end
       end
     end

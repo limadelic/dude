@@ -21,10 +21,10 @@ module Dude
           line.delete_prefix("- #{@id}: ").rpartition(', ').last.strip
         end
 
-        def folder = File.dirname(Local::Resolver.path_of(@owner))
+        def folder = File.dirname(Local.the_resolver.path_of(@owner))
 
         def plans
-          Local::Body.new(Local::Resolver.path_of(@owner), 'plans').lines
+          Local.body(Local.the_resolver.path_of(@owner), 'plans').lines
         end
       end
     end

@@ -21,9 +21,9 @@ module Dude
         private
 
         def show(name)
-          path = Dude::Local::Resolver.path_of(name)
+          path = Local.the_resolver.path_of(name)
           missing = "no local at #{Homes.tilde(path)}"
-          Dude::Texts::Document.new(path, missing, missing).run([])
+          Texts.document(path, missing, missing).run([])
         end
       end
     end

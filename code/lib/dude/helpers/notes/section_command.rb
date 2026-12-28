@@ -17,7 +17,7 @@ module Dude
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
 
-          words = [Filters::NAMED, *caller_name.split(' '), verb]
+          words = [Filters.named, *caller_name.split(' '), verb]
           require_relative 'caller_section'
           CallerSection.new(words, @registry).call
         end
@@ -28,8 +28,8 @@ module Dude
 
         def caller_name
           name = own.name
-          Terminal.abort Dude::Local::Block::NO_SESSION unless name
-          Terminal.abort Dude::Local::Block.missing(name) unless own.path
+          Terminal.abort Local.no_session unless name
+          Terminal.abort Local.block_class.missing(name) unless own.path
 
           name
         end
@@ -41,8 +41,8 @@ module Dude
         def names = Selection.new(@words, @registry).dude_names
 
         def line(owner)
-          path = Dude::Local::Resolver.path_of(owner)
-          lines = Dude::Local::Body.new(path, verb).lines
+          path = Local.the_resolver.path_of(owner)
+          lines = Local.body(path, verb).lines
           return "#{heading(owner)}\n#{lines.join}" if lines.any?
 
           "#{heading(owner)}\nno #{word}" if alone?
@@ -53,20 +53,20 @@ module Dude
         def session(owner) = @registry.roster.dig(owner, 'id')
 
         def colors
-          @colors ||= Dude::Dudes::Lists::SessionColors.new(
-            Dude::Job::Reader.new.call
+          @colors ||= Dudes.job_colors(
+            Job.reader.call
           )
         end
 
-        def alone? = terms.any? { |term| term.kind == Filters::NAMED }
+        def alone? = terms.any? { |term| term.kind == Filters.named }
 
         def word = verb == 'todo' ? 'todos' : verb
 
-        def terms = Dude::Grammar::Sentence.new(@words).terms
+        def terms = Grammar.sentence(@words).terms
 
         def id = Env.session
 
-        def verb = Dude::Grammar::Sentence.new(@words).command
+        def verb = Grammar.sentence(@words).command
       end
     end
   end

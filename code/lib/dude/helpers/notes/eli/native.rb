@@ -5,7 +5,7 @@ module Dude
     module Notes
       module Eli
         class Native
-          def initialize(word, eli = Dude::Eli)
+          def initialize(word, eli = Dude.eli)
             @word = word
             @eli = eli
           end

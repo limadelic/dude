@@ -24,7 +24,7 @@ module Dude
 
         private
 
-        def plan_id = Dude::Grammar::Sentence.new(@words).words.first
+        def plan_id = Grammar.sentence(@words).words.first
 
         def show(owner, file)
           return fail_file(file) unless Files.file?(file)
@@ -42,7 +42,7 @@ module Dude
 
         def owners
           @owners ||=
-            bare? ? [Grammar::SectionName.default || caller_name] : names
+            bare? ? [Grammar.base_section.default || caller_name] : names
         end
       end
     end

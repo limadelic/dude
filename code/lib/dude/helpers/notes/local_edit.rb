@@ -22,17 +22,17 @@ module Dude
           @words = words
           @registry = registry
           @own = own
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call
           raise Refusal, RILEY if key.downcase == 'riley'
 
           check_name
-          Terminal.abort Local::Block::NO_SESSION unless name
+          Terminal.abort Local.no_session unless name
           raise Refusal, refusal if refused?
 
-          Local::Key::KeyEdit.new(path, key, value).call
+          Local.key_edit(path, key, value).call
         end
 
         private
@@ -51,9 +51,9 @@ module Dude
 
         def name = @name ||= named? ? named : @own.name
 
-        def named? = @sentence.terms.any? { _1.kind == Filters::NAMED }
+        def named? = @sentence.terms.any? { _1.kind == Filters.named }
 
-        def named_word = @sentence.terms.find { _1.kind == Filters::NAMED }.name
+        def named_word = @sentence.terms.find { _1.kind == Filters.named }.name
 
         def named = Selection.new(@words, @registry).dude_names.first
 
@@ -61,14 +61,14 @@ module Dude
 
         def refusal
           own = @own.path && Homes.tilde(@own.path)
-          Local::Gate::Refusal.new(own, nil).reason
+          Local.refusal(own, nil).reason
         end
 
         def path
-          found = Local::Resolver.path_of(name)
-          return found if found && Local::Text.exist?(found)
+          found = Local.the_resolver.path_of(name)
+          return found if found && Local.text.exist?(found)
 
-          raise Refusal, Local::Block.missing(name)
+          raise Refusal, Local.block_class.missing(name)
         end
       end
     end

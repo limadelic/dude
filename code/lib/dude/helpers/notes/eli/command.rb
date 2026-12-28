@@ -32,7 +32,7 @@ module Dude
 
           private
 
-          def sentence = @sentence ||= Dude::Grammar::Sentence.new(@words)
+          def sentence = @sentence ||= Grammar.sentence(@words)
 
           def native?
             sentence.filters.empty?
@@ -41,7 +41,7 @@ module Dude
           def lint? = sentence.words.empty? || set_local? || tail_local?
 
           def lint_words
-            return [Filters::NAMED, sentence.words.last] if tail_local?
+            return [Filters.named, sentence.words.last] if tail_local?
             return @words[0...-1] if set_local?
 
             @words
@@ -55,7 +55,7 @@ module Dude
 
           def lint(words)
             blocks = Selection.new(words, @registry).blocks
-            check = Dude::Dudes::Checks::EliCheck.new(blocks, @registry.roster)
+            check = Dudes.eli_check(blocks, @registry.roster)
             Terminal.puts check.lines
             Terminal.exit 1 if check.failed?
           end

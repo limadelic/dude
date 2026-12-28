@@ -19,7 +19,7 @@ module Dude
         include Usage
 
         FILES = %w[CLAUDE.md CLAUDE.local.md]
-        SHAPES = [[Set.new(Dude::Local::Body.words)], []]
+        SHAPES = [[Set.new(Local.body_class.words)], []]
 
         def initialize(words, registry)
           @words = words.drop(1)
@@ -42,8 +42,8 @@ module Dude
         end
 
         def section?
-          command = Dude::Grammar::Sentence.new(@words).command
-          Dude::Local::Body.words.include?(command)
+          command = Grammar.sentence(@words).command
+          Local.body_class.words.include?(command)
         end
 
         def own = @own ||= CallerLocal.new(@registry)
@@ -51,21 +51,21 @@ module Dude
         def own_local
           name = own.name
           path = own.path
-          Terminal.abort Dude::Local::Block.missing(name) unless path &&
+          Terminal.abort Local.block_class.missing(name) unless path &&
             Files.exist?(path)
 
-          Terminal.print Dude::Local::Text.read(path)
+          Terminal.print Local.text.read(path)
         end
 
         def chain
           files.uniq.select { |path| Files.file?(path) }.each do |path|
             Terminal.puts "Contents of #{path}:",
-              Dude::Local::Text.read(path), ''
+              Local.text.read(path), ''
           end
         end
 
         def files
-          [Dude::Local::Session.home, *folders].flat_map do |dir|
+          [Local.the_session.home, *folders].flat_map do |dir|
             FILES.map { |file| File.join(dir, file) }
           end
         end

@@ -14,7 +14,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @named = Dude::Grammar::Sentence.new(words).terms.any?(&:name)
+          @named = Grammar.sentence(words).terms.any?(&:name)
         end
 
         def call
@@ -38,16 +38,16 @@ module Dude
         def parentage = @registry.parentage
 
         def line(owner)
-          text = Dude::Local::Field.new(path_of(owner), self.class::KEY).text
+          text = Local.field(path_of(owner), self.class::KEY).text
           return unless text && kind?(owner)
 
           "#{owner}  #{text}"
         end
 
         def path_of(owner)
-          return Dude::Local::Resolver.path_of(owner) if names.include?(owner)
+          return Local.the_resolver.path_of(owner) if names.include?(owner)
 
-          Dude::Local::Resolver.parent_path(owner)
+          Local.the_resolver.parent_path(owner)
         end
 
         def kind?(owner) = self.class::KINDS.include?(parentage.kind(owner))
