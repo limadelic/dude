@@ -23,6 +23,9 @@ Eli/Colons:
     - spec/dude/dudes/*.rb
     - spec/dude/dudes/claude/**/*.rb
     - spec/dude/dudes/forks/**/*.rb
+    - spec/dude/dudes/moves/**/*.rb
+    - spec/dude/dudes/resume/**/*.rb
+    - spec/dude/dudes/roster/**/*.rb
     - spec/dude/dom/**/*.rb
     - spec/helpers/book_shell_spec.rb
     - spec/helpers/caller_local_spec.rb

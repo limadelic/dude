@@ -13,6 +13,7 @@ module Spec
     def filters = Dude.filters
     def grammar = Dude.grammar
     def terminal = Dude.terminal
+    def move_target(...) = Dude.target.move_target(...)
     def ink_colors = Dude.status_line.style.colors
     def usage = Dude.usage
     def palette = Dude.backgrounds
