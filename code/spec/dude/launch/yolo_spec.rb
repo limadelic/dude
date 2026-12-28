@@ -46,6 +46,7 @@ end
 describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:ssh) { '10.0.0.1 22 10.0.0.2 22' }
   let(:unlocked) { nil }
+  let(:store) { {} }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:keychain) { '/k/Library/Keychains/login.keychain-db' }
   let(:security) { ['security', 'unlock-keychain', keychain] }
@@ -84,12 +85,17 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   context 'when the resume run starts over ssh' do
     before do
+      stub(env)['KEYCHAIN_UNLOCKED'] { store['KEYCHAIN_UNLOCKED'] }
       mock(Dude::Shell).run(*security) { true }.ordered
-      mock(env).[]=('KEYCHAIN_UNLOCKED', 'true').ordered
+      mock(env).[]=('KEYCHAIN_UNLOCKED', 'true') do |key, value|
+        store[key] = value
+      end.ordered
       mock(Dude::Shell).run(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').ordered
-      mock(Dude::Shell).run(flag, *resume) { true }.ordered
+      mock(Dude::Shell).run(flag, *resume) do
+        env['KEYCHAIN_UNLOCKED'] == 'true'
+      end.ordered
       mock(files).file?('/t/restart') { false }.ordered
     end
 
