@@ -4,7 +4,6 @@ require 'dude/uninstall/dom_links'
 module Dude
   class Uninstall
     describe DomLinks do
-      let(:disk) { Object.new }
       let(:dom) { '/roster/dom' }
       let(:folder) { '/roster/folder' }
       let(:made) do
@@ -15,47 +14,49 @@ module Dude
       let(:fork_row) do
         { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
       end
+      let(:unread) { [[], [], ["#{dom} (cannot read)"]] }
 
       before do
         %w[
           / /h /h/ann /h/bob /elsewhere /code /nowhere /nowhere-else /roster
           /roster/ann /roster/dom /roster/dom/ann /roster/dom/alias/ann
           /roster/folder /roster/folder/ann
-        ].each { stub(disk).real(_1) { nil } }
+        ].each { stub(RealPath).of(_1) { nil } }
       end
 
       def at(name) = File.join(dom, name)
 
       def sut(doms = made, rows = gone, names = ['ann'])
-        described_class.new(dom, folder, doms, rows, names, disk: disk)
+        described_class.new(dom, folder, doms, rows, names)
       end
 
       def folder_has(*names)
-        stub(disk).dir?(dom) { true }
-        stub(disk).readable?(dom) { true }
-        stub(disk).children(dom) { names }
+        stub(files).directory?(dom) { true }
+        stub(files).readable?(dom) { true }
+        stub(files).executable?(dom) { true }
+        stub(files).children(dom) { names }
       end
 
       def stub_moves(*names, ok: true)
         names.each do |name|
-          stub(disk).move(at(name), File.join(folder, 'dom', name)) { ok }
+          stub(Mover).move(at(name), File.join(folder, 'dom', name)) { ok }
         end
       end
 
       def entry(name, target)
-        stub(disk).exist?(at(name)) { true }
-        stub(disk).link?(at(name)) { true }
-        stub(disk).readlink(at(name)) { target }
+        stub(files).exist?(at(name)) { true }
+        stub(files).symlink?(at(name)) { true }
+        stub(files).readlink(at(name)) { target }
       end
 
       def plain(name)
-        stub(disk).exist?(at(name)) { true }
-        stub(disk).link?(at(name)) { false }
+        stub(files).exist?(at(name)) { true }
+        stub(files).symlink?(at(name)) { false }
       end
 
       def absent(name)
-        stub(disk).exist?(at(name)) { false }
-        stub(disk).link?(at(name)) { false }
+        stub(files).exist?(at(name)) { false }
+        stub(files).symlink?(at(name)) { false }
       end
 
       def made_links
@@ -78,12 +79,12 @@ module Dude
       context 'when both links move' do
         before do
           made_links
-          mock(disk).move(at('ann'), File.join(folder, 'dom', 'ann')) { true }
-          mock(disk).move(
+          mock(Mover).move(at('ann'), File.join(folder, 'dom', 'ann')) { true }
+          mock(Mover).move(
             at('ann  🐶'), File.join(folder, 'dom', 'ann  🐶')
           ) { true }
-          stub(disk).empty?(dom) { true }
-          mock(disk).rmdir(dom)
+          stub(files).empty?(dom) { true }
+          mock(files).rmdir(dom)
         end
 
         let(:result) { sut.move(sut.plan) }
@@ -95,8 +96,8 @@ module Dude
         before do
           made_links
           stub_moves('ann', 'ann  🐶')
-          stub(disk).empty?(dom) { false }
-          dont_allow(disk).rmdir
+          stub(files).empty?(dom) { false }
+          dont_allow(files).rmdir
         end
 
         it('keeps the dom folder') { sut.move(sut.plan) }
@@ -105,7 +106,7 @@ module Dude
       context 'when the dom is not in the roster' do
         before do
           made_links
-          dont_allow(disk).move
+          dont_allow(Mover).move
         end
 
         let(:plan) { sut({}, gone, ['ann']).plan }
@@ -222,7 +223,7 @@ module Dude
           entry('ann  🐶', 'ann')
           entry('bob', '/h/bob')
           entry('team', '/elsewhere')
-          dont_allow(disk).move
+          dont_allow(Mover).move
         end
 
         it('keeps each link') { sut(made, rows).move(sut(made, rows).plan) }
@@ -277,9 +278,9 @@ module Dude
 
         before do
           folder_has('ann')
-          stub(disk).exist?(at('ann')) { false }
-          stub(disk).link?(at('ann')) { true }
-          stub(disk).readlink(at('ann')) { '/code' }
+          stub(files).exist?(at('ann')) { false }
+          stub(files).symlink?(at('ann')) { true }
+          stub(files).readlink(at('ann')) { '/code' }
           absent('ann  🐶')
         end
 
@@ -292,8 +293,8 @@ module Dude
         before do
           made_links
           stub_moves('ann', 'ann  🐶', ok: false)
-          stub(disk).empty?(dom) { true }
-          dont_allow(disk).rmdir
+          stub(files).empty?(dom) { true }
+          dont_allow(files).rmdir
         end
 
         let(:result) { sut.move(sut.plan) }
@@ -352,9 +353,9 @@ module Dude
         context 'when the fork moves' do
           before do
             stub_moves('ann', 'ann  🐶')
-            stub(disk).empty?(dom) { true }
-            mock(disk).move(at(fork), File.join(folder, 'dom', fork)) { true }
-            mock(disk).rmdir(dom)
+            stub(files).empty?(dom) { true }
+            mock(Mover).move(at(fork), File.join(folder, 'dom', fork)) { true }
+            mock(files).rmdir(dom)
           end
 
           it('moves the fork, then the dom') { sut(doms).move(sut(doms).plan) }
@@ -402,8 +403,8 @@ module Dude
           folder_has('bob')
           absent('ann')
           absent('ann  🐶')
-          dont_allow(disk).move
-          dont_allow(disk).rmdir
+          dont_allow(Mover).move
+          dont_allow(files).rmdir
         end
 
         context 'when its dude went' do
@@ -447,7 +448,7 @@ module Dude
             before do
               entry('alias', '..')
               entry('bob', "#{at('alias')}/ann")
-              stub(disk).real(at('alias')) { '/roster' }
+              stub(RealPath).of(at('alias')) { '/roster' }
             end
 
             it('names a link through a link as gone') do
@@ -460,7 +461,7 @@ module Dude
           let(:gone) { { 'ann' => { 'home' => '/roster/alias' } } }
 
           before do
-            stub(disk).real('/roster/alias') { '/roster' }
+            stub(RealPath).of('/roster/alias') { '/roster' }
             entry('bob', '/roster')
           end
 
@@ -480,7 +481,7 @@ module Dude
           entry('mine', '/elsewhere')
           absent('ann')
           absent('ann  🐶')
-          dont_allow(disk).move
+          dont_allow(Mover).move
         end
 
         it('names nothing') { expect(sut.plan.notes).to eq [] }
@@ -493,7 +494,7 @@ module Dude
           plain('mine')
           absent('ann')
           absent('ann  🐶')
-          dont_allow(disk).readlink
+          dont_allow(files).readlink
         end
 
         it('names nothing') { expect(sut.plan.notes).to eq [] }
@@ -531,36 +532,41 @@ module Dude
 
       context 'with a dom folder that it cannot read' do
         before do
-          stub(disk).dir?(dom) { true }
-          stub(disk).readable?(dom) { false }
+          stub(files).directory?(dom) { true }
+          stub(files).readable?(dom) { false }
         end
 
         let(:plan) { sut.plan.to_a }
-        let(:notes) { [[], [], ["#{dom} (cannot read)"]] }
+        let(:notes) { unread }
 
         it('keeps each dom and names the folder') { expect(plan).to eq notes }
       end
 
+      context 'with a dom folder that it cannot enter' do
+        before do
+          stub(files).directory?(dom) { true }
+          stub(files).readable?(dom) { true }
+          stub(files).executable?(dom) { false }
+        end
+
+        let(:plan) { sut.plan.to_a }
+        let(:notes) { unread }
+
+        it('keeps the doms and names the folder') { expect(plan).to eq notes }
+      end
+
       context 'when there is no dom folder' do
         before do
-          stub(disk).dir?(dom) { false }
+          stub(files).directory?(dom) { false }
           absent('ann')
           absent('ann  🐶')
-          dont_allow(disk).children
+          dont_allow(files).children
         end
 
         let(:plan) { sut.plan }
 
         it('names nothing') { expect(plan.notes).to eq [] }
         it('moves nothing') { expect(plan.moves).to eq [] }
-      end
-
-      context 'with no disk given' do
-        let(:without_disk) { described_class.new(dom, folder, {}, {}, []) }
-
-        before { mock(DomDisk).new { disk } }
-
-        it('builds the disk from DomDisk') { without_disk }
       end
     end
   end
