@@ -5,7 +5,6 @@ describe Dude::Launch::Yolo, 'the private folder' do
   include RR::DSL
 
   let(:env) { {} }
-  let(:files) { Object.new }
   let(:sh) { Object.new }
   let(:folder) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
@@ -16,7 +15,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
       'u have been restarted continue if needed'
     ]
   end
-  let(:sut) { described_class.new(env: env, files: files, sh: sh) }
+  let(:sut) { described_class.new(env: env, sh: sh) }
 
   before do
     mock(files).mktmpdir('dude') { |&block| in_folder(&block) }

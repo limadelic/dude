@@ -5,14 +5,13 @@ describe Dude::Launch::Yolo, '#run' do
   include RR::DSL
 
   let(:env) { {} }
-  let(:files) { Object.new }
   let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:note) { 'u have been restarted continue if needed' }
   let(:agents) { %w[claude agents --dangerously-skip-permissions] }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', note] }
   let(:sut) do
-    described_class.new(env: env, files: files, sh: sh)
+    described_class.new(env: env, sh: sh)
   end
 
   before do

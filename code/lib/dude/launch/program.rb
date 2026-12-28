@@ -6,14 +6,13 @@ require_relative '../files'
 module Dude
   module Launch
     class Program
-      def initialize(path: Env['PATH'], gems: Gem.bindir, files: Files,
-        shell: Shell)
+      def initialize(path: Env['PATH'], gems: Gem.bindir, shell: Shell)
         @dirs = [*path.split(':'), gems]
-        @files, @shell = files, shell
+        @shell = shell
       end
 
       def find(name)
-        @dirs.map { File.join(_1, name) }.find { @files.executable?(_1) }
+        @dirs.map { File.join(_1, name) }.find { Files.executable?(_1) }
       end
 
       def run(file)

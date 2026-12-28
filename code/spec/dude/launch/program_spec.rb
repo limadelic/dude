@@ -4,10 +4,9 @@ require 'dude/launch/program'
 describe Dude::Launch::Program do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:shell) { Object.new }
   let(:places) { { path: '/lane:/bowling', gems: '/gems' } }
-  let(:sut) { described_class.new(**places, files:, shell:) }
+  let(:sut) { described_class.new(**places, shell:) }
 
   describe '#find' do
     let(:found) { sut.find('xvcd') }

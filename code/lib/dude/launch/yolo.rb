@@ -12,16 +12,15 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: Env, files: Files, sh: Shell)
+      def initialize(env: Env, sh: Shell)
         @env = env
-        @files = files
         @sh = sh
         @shell = YoloShell.new(env)
       end
 
       def run
         unlock
-        code = @files.mktmpdir('dude') do |dir|
+        code = Files.mktmpdir('dude') do |dir|
           start(File.join(dir, 'restart'))
         end
         Terminal.exit code unless code.zero?
@@ -67,11 +66,11 @@ module Dude
       end
 
       def restart?
-        @files.file?(@flag)
+        Files.file?(@flag)
       end
 
       def resume
-        @files.delete(@flag)
+        Files.delete(@flag)
         started = @sh.run(
           { 'DUDE_RESTART' => @flag },
           *@shell.argv(RESUME)

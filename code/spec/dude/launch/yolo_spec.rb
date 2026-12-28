@@ -6,7 +6,6 @@ describe Dude::Launch::Yolo, 'the defaults' do
 
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
-  let(:files) { Object.new }
   let(:sh) { Object.new }
 
   def exit_status(yolo)
@@ -17,7 +16,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
   end
 
   context 'when ENV is the default env' do
-    let(:yolo) { described_class.new(files: files, sh: sh) }
+    let(:yolo) { described_class.new(sh: sh) }
 
     before do
       mock(env)['SSH_CONNECTION'] { '' }
@@ -32,7 +31,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
   end
 
   context 'when Shell is the default sh' do
-    let(:yolo) { described_class.new(env: {}, files: files) }
+    let(:yolo) { described_class.new(env: {}) }
 
     before do
       mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
@@ -66,7 +65,6 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   include RR::DSL
 
   let(:env) { { 'SSH_CONNECTION' => '10.0.0.1 22 10.0.0.2 22' } }
-  let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
@@ -74,7 +72,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
-  let(:sut) { described_class.new(env: env, files: files, sh: sh) }
+  let(:sut) { described_class.new(env: env, sh: sh) }
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }

@@ -8,10 +8,9 @@ module Dude
     class State
       def initialize(
         path = File.join(Local::Session.home, 'dude', 'bar.json'),
-        files: Files, store: Settings::SettingsFile.new(path)
+        store: Settings::SettingsFile.new(path)
       )
         @path = path
-        @files = files
         @file = store
       end
 
@@ -50,7 +49,7 @@ module Dude
       end
 
       def forget
-        @files.delete(@path) if @files.exist?(@path)
+        Files.delete(@path) if Files.exist?(@path)
       end
 
       def sort(named)
@@ -85,7 +84,7 @@ module Dude
         rest = data.reject { |key, value| key == 'pieces' && value.empty? }
         return forget if rest.empty?
 
-        @files.mkdir_p(File.dirname(@path))
+        Files.mkdir_p(File.dirname(@path))
         @file.write(rest)
       end
     end

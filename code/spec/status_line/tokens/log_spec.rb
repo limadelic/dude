@@ -6,11 +6,10 @@ describe Dude::StatusLine::Tokens::Log do
   include RR::DSL
 
   let(:path) { '/h/session.jsonl' }
-  let(:files) { Object.new }
   let(:text) { +'' }
-  let(:sut) { described_class.new(path, files:) }
+  let(:sut) { described_class.new(path) }
   let(:state) { sut.advance({}) }
-  let(:none) { described_class.new(nil, files:) }
+  let(:none) { described_class.new(nil) }
   let(:kept) { { 'offset' => 5 } }
   let(:compact) { line(type: 'system', subtype: 'compact_boundary') }
   let(:filler) { line(type: 'user') * 100_000 }
@@ -52,7 +51,6 @@ describe Dude::StatusLine::Tokens::Log do
     stub(files).file?(path) { true }
     stub(files).size(path) { text.bytesize }
     stub(files).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
-    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
   end
 
   context 'without a log' do
@@ -189,7 +187,9 @@ describe Dude::StatusLine::Tokens::Log do
     context 'when a request is appended' do
       before do
         text << usage(20)
-        dont_allow(files).open
+        mock(files).open(path, 'rb') do |&block|
+          block.call(StringIO.new(text))
+        end
       end
 
       it('takes it from the new bytes') { expect(tokens_of(state)).to eq(20) }
@@ -259,7 +259,7 @@ describe Dude::StatusLine::Tokens::Log do
   context 'with the default files' do
     let(:sut) { described_class.new(path) }
 
-    before { mock(File).file?(path) { false } }
+    before { mock(files).file?(path) { false } }
 
     it('asks the real file') { expect(sut.advance({})).to eq({}) }
   end

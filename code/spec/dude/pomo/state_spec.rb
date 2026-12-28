@@ -4,9 +4,8 @@ require 'dude/pomo/state'
 describe Dude::Pomo::State do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:env) { { 'POMO_STATUS_FILE' => '/x/pomo.status' } }
-  let(:sut) { described_class.new(files: files, env: env) }
+  let(:sut) { described_class.new(env: env) }
   let(:status) { '/x/pomo.status' }
   let(:lock) { '/x/pomo.lock' }
 

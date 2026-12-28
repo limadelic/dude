@@ -11,13 +11,12 @@ describe Dude::Helpers::TranscriptCommand do
   let(:cache) { Object.new }
   let(:store) { Object.new }
   let(:scanner) { Object.new }
-  let(:files) { Object.new }
   let(:held) { false }
   let(:lock) { '/fixture/.claude/dude/usage_cache.json.lock' }
   let(:jsonl) { '/fixture/.claude/projects/**/*.jsonl' }
   let(:paths) { ['/fixture/a.jsonl'] }
   let(:windows) { ['5h', '7d'] }
-  let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
+  let(:sut) { described_class.new(scanner: -> { scanner }) }
   let(:done) { 'scan complete' }
   let(:failed) { 'scan error: Permission denied' }
   let(:name_error) { "transcript takes no name\n" }
@@ -135,7 +134,7 @@ describe Dude::Helpers::TranscriptCommand do
   end
 
   context 'with the default scanner' do
-    let(:sut) { described_class.new(files:) }
+    let(:sut) { described_class.new }
 
     before do
       stub_store

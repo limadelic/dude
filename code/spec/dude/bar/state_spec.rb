@@ -7,7 +7,7 @@ describe Dude::Bar::State do
   let(:path) { '/h/dude/bar.json' }
   let(:dir) { '/h/dude' }
   let(:store) { Object.new }
-  let(:sut) { described_class.new(path, files:, store:) }
+  let(:sut) { described_class.new(path, store:) }
   let(:data) { {} }
   let(:file_exists) { false }
   let(:defaults) { %w[context pomo usage models account] }
@@ -274,7 +274,7 @@ describe Dude::Bar::State do
     end
 
     context 'with the default store' do
-      let(:sut) { described_class.new(files:) }
+      let(:sut) { described_class.new }
       let(:data) { { 'pieces' => { 'models' => false } } }
 
       before do

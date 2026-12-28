@@ -5,13 +5,12 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   include RR::DSL
 
   let(:env) { { 'SHELL' => '/usr/bin/fish' } }
-  let(:files) { Object.new }
   let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
-  let(:sut) { described_class.new(env: env, files: files, sh: sh) }
+  let(:sut) { described_class.new(env: env, sh: sh) }
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
