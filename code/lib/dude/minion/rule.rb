@@ -1,6 +1,6 @@
 require_relative 'agent'
-require_relative 'clock'
 require_relative 'refusal'
+require_relative 'stint'
 require_relative '../dudes/address'
 require_relative '../dudes/talk/gate'
 
@@ -70,7 +70,7 @@ module Dude
         return false if Refusal.new(data['tool_name']).free?
 
         log = @desk.log(data.fetch('transcript_path'), data['agent_id'])
-        Clock.new(log, @desk.limit(name)).late?
+        Stint.new(log, @desk.limit(name)).late?
       end
     end
   end

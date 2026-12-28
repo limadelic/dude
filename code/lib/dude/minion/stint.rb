@@ -1,10 +1,11 @@
 require 'json'
 require 'time'
+require_relative '../clock'
 
 module Dude
   class Minion
-    class Clock
-      def initialize(lines, minutes, now = Time.now)
+    class Stint
+      def initialize(lines, minutes, now = Clock.now)
         @lines = lines
         @minutes = minutes
         @now = now

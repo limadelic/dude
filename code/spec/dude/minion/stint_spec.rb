@@ -1,7 +1,9 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
-describe Dude::Minion::Clock do
+describe Dude::Minion::Stint do
+  include RR::DSL
+
   let(:order) { { 'origin' => { 'kind' => 'coordinator' } } }
   let(:start) { at('03:00').merge(order) }
   let(:rows) { [start] }
@@ -63,5 +65,13 @@ describe Dude::Minion::Clock do
     let(:lines) { ["{\n", JSON.generate(start), "{\n"] }
 
     it('skips the line') { expect(late('03:10')).to be true }
+  end
+
+  context 'when no time is given' do
+    let(:clocked) { described_class.new(lines, 5) }
+
+    before { stub(clock).now { Time.iso8601('2026-01-02T03:04:00Z') } }
+
+    it('is not late by the clock') { expect(clocked.late?).to be false }
   end
 end
