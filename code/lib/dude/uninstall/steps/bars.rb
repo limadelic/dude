@@ -8,11 +8,14 @@ module Dude
   class Uninstall
     class Steps
       class Bars
+        BarSnapshot = StatusLine::BarSnapshot
+        ID = StatusLine::BarSnapshot::ID
+
         Gone = Files::Gone
 
         SHAPES = [
           %w[input window], %w[input window log],
-          StatusLine.bar_snapshot.snapshot({}, {}, {}, {}).keys
+          BarSnapshot.snapshot({}, {}, {}, {}).keys
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
@@ -52,7 +55,7 @@ module Dude
         end
 
         def ours?(id)
-          StatusLine.id.match?(id)
+          ID.match?(id)
         end
 
         def shape?(path)

@@ -6,7 +6,8 @@ require_relative '../clock'
 module Dude
   module Pomo
     class Pomo
-      include StatusLine.style
+      include StatusLine
+      include Format
 
       POMO_TYPES = {
         'long break' => [900, '🍏', :green],

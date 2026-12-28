@@ -7,8 +7,6 @@ require_relative '../../files'
 module Dude
   module StatusLine
     module Spend
-      def self.cache = SpendCache
-
       class SpendCache
         TTL_SECONDS = 300
 

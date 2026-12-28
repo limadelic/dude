@@ -10,9 +10,12 @@ require_relative 'state'
 module Dude
   class Bar
     class Show
+      BarSnapshot = StatusLine::BarSnapshot
+      Runner = StatusLine::Runner
+
       def initialize(
-        state, snapshot: StatusLine.bar_snapshot,
-        runner: StatusLine.runner, input: Input.new, session: Session.new
+        state, snapshot: BarSnapshot,
+        runner: Runner, input: Input.new, session: Session.new
       )
         @state = state
         @snapshot = snapshot

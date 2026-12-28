@@ -10,6 +10,8 @@ module Dude
     class State
       include Settings
 
+      PIECES = StatusLine::SectionBuilder::PIECES
+
       def initialize(
         path = File.join(Env.claude, 'dude', 'bar.json'),
         store: SettingsFile.new(path)
@@ -64,7 +66,7 @@ module Dude
 
       private
 
-      def defaults = StatusLine.pieces.keys
+      def defaults = PIECES.keys
 
       def order_of(data)
         data&.fetch('order', nil) || []

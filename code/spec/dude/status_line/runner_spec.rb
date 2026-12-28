@@ -25,7 +25,7 @@ module Dude
         stub(bar).enabled { %w[context usage models] }
         stub(sections).new(input, 10, 30, {}) { builder }
         stub(builder).build { %w[🧠 🎭] }
-        stub(Tokens).base { context }
+        stub(Tokens::Base).new { context }
         stub(context).tick { 30 }
         stub(context).peek { 10 }
         stub(context).state { {} }
@@ -192,7 +192,7 @@ module Dude
 
         before do
           stub(bars).read('sid') { { 'log' => { 'tokens' => 5 } } }
-          mock(Tokens).base(input, anything, { 'tokens' => 5 }) { context }
+          mock(Tokens::Base).new(input, anything, { 'tokens' => 5 }) { context }
           mock(Terminal).puts('🧠 🎭')
         end
 
@@ -217,7 +217,7 @@ module Dude
         let(:saved) { { 'log' => { 'tokens' => 5 } } }
 
         before do
-          mock(Tokens).base(input, anything, { 'tokens' => 1 }) { context }
+          mock(Tokens::Base).new(input, anything, { 'tokens' => 1 }) { context }
           mock(Terminal).puts('🧠 🎭')
         end
 
@@ -320,7 +320,7 @@ module Dude
         stub(builder).build { %w[🧠 🎭] }
         stub(context).tick { 30 }
         stub(context).state { {} }
-        mock(Tokens).base(input, anything, nil) { context }
+        mock(Tokens::Base).new(input, anything, nil) { context }
         mock(Terminal).puts('🧠 🎭')
       end
 

@@ -11,11 +11,9 @@ require_relative 'memory_checkpoint'
 module Dude
   module StatusLine
     module Spend
-      def self.enterprise = EnterpriseSpendProvider
-
       class EnterpriseSpendProvider
-        def initialize(cache: Spend.cache.new,
-          checkpoint: Spend.checkpoint.new)
+        def initialize(cache: SpendCache.new,
+          checkpoint: DailyCheckpoint.new)
           @cache, @checkpoint = cache, checkpoint
         end
 
@@ -60,7 +58,7 @@ module Dude
         def build_spend(usage)
           checkpoint = today_data(usage[:spend])
           today_spend = spent_today(usage[:spend], checkpoint)
-          Spend.figures.new(
+          EnterpriseSpend.new(
             usage[:spend], today_spend, checkpoint, usage[:limit]
           )
         end
@@ -69,7 +67,7 @@ module Dude
           data = @checkpoint.read
           today = Clock.today.to_s
           data = day_start(month_spend) if stale?(data, today)
-          Spend.memory.new(data)
+          MemoryCheckpoint.new(data)
         end
 
         def day_start(month_spend)
@@ -87,12 +85,12 @@ module Dude
         end
 
         def token_value
-          Spend.token.fetch
+          AnthropicToken.fetch
         end
 
         def fetch_usage(token)
           @cache.fetch do
-            Spend.client.new(token).fetch
+            AnthropicSpendClient.new(token).fetch
           end
         end
 

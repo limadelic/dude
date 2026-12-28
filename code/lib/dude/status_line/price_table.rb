@@ -4,8 +4,6 @@ require_relative 'rate_file'
 
 module Dude
   module StatusLine
-    def self.price_table(...) = PriceTable.new(...)
-
     class PriceTable
       def initialize
         @rates = RateFile.new.read

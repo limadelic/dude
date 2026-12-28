@@ -3,14 +3,17 @@ require_relative 'bar/pieces'
 require_relative 'bar/show'
 require_relative 'bar/state'
 require_relative 'bar/switch'
+require_relative 'status_line/section_builder'
 
 module Dude
   class Bar
+    PIECES = StatusLine::SectionBuilder::PIECES
+
     def self.shown = SHOWN
     def self.sort = SORT
     def self.switches = SWITCHES
 
-    SHOWN = StatusLine.pieces.keys.map { State.shown(_1) }
+    SHOWN = PIECES.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]
       pieces: #{SHOWN.join(' ')}

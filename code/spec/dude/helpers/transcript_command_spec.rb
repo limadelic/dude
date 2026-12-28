@@ -30,7 +30,7 @@ module Dude
       def scan_help = described_class.start(%w[help scan])
 
       def stub_store
-        stub(StatusLine).price_table.with_no_args { price }
+        stub(StatusLine::PriceTable).new.with_no_args { price }
         stub(Transcript).cache_store.with_no_args { store }
         stub(store).load(price) { cache }
         stub(store).save(cache)
@@ -53,7 +53,7 @@ module Dude
 
       context 'when scanning' do
         before do
-          stub(StatusLine).price_table.with_no_args { price }
+          stub(StatusLine::PriceTable).new.with_no_args { price }
           stub(Transcript).cache_store.with_no_args { store }
           mock(store).load(price) { cache }
           stub(Env).home { '/fixture' }

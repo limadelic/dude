@@ -159,8 +159,7 @@ module Dude
         end
 
         before do
-          mock(StatusLine).bar_snapshot { snapshot }
-          mock(snapshot).read('sid') { saved }
+          mock(StatusLine::BarSnapshot).read('sid') { saved }
           mock(runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
@@ -178,8 +177,7 @@ module Dude
         end
 
         before do
-          mock(StatusLine).runner { runner }
-          mock(runner)
+          mock(StatusLine::Runner)
             .new('{}', window: 'win', log: 'log', models: 'mod') { line }
           stub(line).draw(%w[context]) { 'BAR' }
           mock(terminal).puts('BAR')

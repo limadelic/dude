@@ -5,8 +5,6 @@ require_relative 'http'
 module Dude
   module StatusLine
     module Spend
-      def self.client = AnthropicSpendClient
-
       class AnthropicSpendClient
         API_URL = 'https://api.anthropic.com/api/oauth/usage'
 

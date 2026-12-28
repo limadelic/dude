@@ -5,7 +5,7 @@ module Dude
   module StatusLine
     class DudeList
       include Format
-      COLORS = Format.colors
+      COLORS = Format::COLORS
 
       def initialize(dude_usage, registry)
         @dude_usage = dude_usage

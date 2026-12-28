@@ -88,11 +88,9 @@ module Dude
         let(:want) { banded(:bg_red, '🌞') + banded(:bg_yellow, '🌛') }
 
         before do
-          stub(Bands).sun_band { sun }
-          stub(Bands).week_band { week }
           mock(Account).new(session) { account }
-          mock(sun).new(session) { hours }
-          mock(week).new(session) { days }
+          mock(Bands::SunBand).new(session) { hours }
+          mock(Bands::WeekBand).new(session) { days }
         end
 
         it('asks the real bands') { expect(usage.join).to eq(want) }

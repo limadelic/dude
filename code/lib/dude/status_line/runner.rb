@@ -11,13 +11,15 @@ require_relative '../bar/state'
 
 module Dude
   module StatusLine
-    def self.runner = Runner
-
     class Runner
       include Format
 
+      Base = Tokens::Base
+      Percentage = Tokens::Percentage
+      WINDOW = Tokens::Percentage::WINDOW
+
       def initialize(json_input,
-        window: Env[Tokens.window], log: nil, models: nil,
+        window: Env[WINDOW], log: nil, models: nil,
         bars: BarSnapshot, bar: Bar.state,
         sections: SectionBuilder)
         @json = json_input
@@ -61,7 +63,7 @@ module Dude
       end
 
       def context
-        @context ||= Tokens.base(
+        @context ||= Base.new(
           @session, percentage, @log || saved('log')
         )
       end
@@ -86,7 +88,7 @@ module Dude
       end
 
       def percentage
-        Tokens.percentage(@session, @window)
+        Percentage.new(@session, @window)
       end
 
       def context_pct

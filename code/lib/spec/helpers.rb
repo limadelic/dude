@@ -6,6 +6,8 @@ require_relative '../dude/files'
 require_relative '../dude/terminal'
 require_relative '../dude/helpers/target/move_target'
 require_relative '../dude/helpers/usage'
+require_relative '../dude/status_line/format'
+require_relative '../dude/status_line/status_file'
 
 module Spec
   def self.helpers = Helpers
@@ -17,6 +19,8 @@ module Spec
     Terminal = Dude::Terminal
     Target = Dude::Helpers::Target
     Usage = Dude::Helpers::Usage
+    COLORS = Dude::StatusLine::Format::COLORS
+    StatusFile = Dude::StatusLine::StatusFile
 
     def clock = Clock
     def commands = Dude.commands
@@ -28,7 +32,7 @@ module Spec
     def known_class = Dude.dudes.known_class
     def terminal = Terminal
     def move_target(...) = Target.move_target(...)
-    def ink_colors = Dude.status_line.style.colors
+    def ink_colors = COLORS
     def usage = Usage
     def paint_color = Dude.dudes.color
     def palette = Dude.backgrounds
@@ -36,7 +40,7 @@ module Spec
     def open_names = Spec.open_check.names
     def path_guard = Spec.path.guard
     def claude_class = Dude.dudes.claude
-    def status_file = Dude.status_line.status_file
+    def status_file = StatusFile
     def dudes_module = Dude.dudes
 
     def strip(s)

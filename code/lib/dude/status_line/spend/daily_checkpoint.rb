@@ -5,8 +5,6 @@ require_relative '../status_file'
 module Dude
   module StatusLine
     module Spend
-      def self.checkpoint = DailyCheckpoint
-
       class DailyCheckpoint
         def initialize(path = nil)
           @path = path || StatusFile.path(StatusFile.home)

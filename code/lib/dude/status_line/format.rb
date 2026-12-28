@@ -4,11 +4,7 @@ module Dude
   def self.status_line = StatusLine
 
   module StatusLine
-    def self.style = Format
-
     module Format
-      def self.colors = COLORS
-
       COLORS = {
         red: "\033[31m",
         green: "\033[32m",

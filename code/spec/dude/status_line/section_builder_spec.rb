@@ -76,7 +76,6 @@ module Dude
       let(:week) { Object.new }
       let(:list) { Object.new }
       let(:spend) { Object.new }
-      let(:token) { Object.new }
       let(:deps) do
         { account: account, sun: sun, week: week, list: list, spend: spend }
       end
@@ -109,8 +108,7 @@ module Dude
         let(:pomo_out) { builder.build(['pomo']) }
 
         before do
-          stub(Spend).token { token }
-          dont_allow(token).fetch
+          dont_allow(Spend::AnthropicToken).fetch
           dont_allow(sun).new
           dont_allow(spend).new
           dont_allow(Models).new(session, {})
@@ -379,9 +377,6 @@ module Dude
         let(:without) { deps }
         let(:built) { described_class.new(session, 41, 41, {}, **without) }
         let(:usage) { built.build(['usage']) }
-        let(:sun_class) { Object.new }
-        let(:week_class) { Object.new }
-        let(:spend_class) { Object.new }
 
         context 'with no account' do
           let(:without) { deps.except(:account) }
@@ -400,8 +395,7 @@ module Dude
           let(:without) { deps.except(:sun) }
 
           before do
-            stub(Bands).sun_band { sun_class }
-            mock(sun_class).new(session) { sun_band }
+            mock(Bands::SunBand).new(session) { sun_band }
             stub(week).new(session) { week_band }
             stub(list).new(dude_usage, registry) { dude_list }
           end
@@ -413,8 +407,7 @@ module Dude
           let(:without) { deps.except(:week) }
 
           before do
-            stub(Bands).week_band { week_class }
-            mock(week_class).new(session) { week_band }
+            mock(Bands::WeekBand).new(session) { week_band }
             stub(sun).new(session) { sun_band }
             stub(list).new(dude_usage, registry) { dude_list }
           end
@@ -447,8 +440,7 @@ module Dude
           end
 
           before do
-            stub(Spend).enterprise { spend_class }
-            mock(spend_class).new.with_no_args { provider }
+            mock(Spend::EnterpriseSpendProvider).new.with_no_args { provider }
           end
 
           it('takes the spend provider') { expect(usage).to eq(bars_pieces) }

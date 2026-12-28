@@ -108,8 +108,7 @@ module Dude
           end
 
           before do
-            mock(StatusLine).bar_snapshot { bars }
-            mock(bars).read('sid') { saved }
+            mock(StatusLine::BarSnapshot).read('sid') { saved }
             mock(terminal).puts(shown)
           end
 
@@ -124,8 +123,7 @@ module Dude
           end
 
           before do
-            mock(StatusLine).runner { runner }
-            mock(runner).new(json, **kept) { drawn }
+            mock(StatusLine::Runner).new(json, **kept) { drawn }
             mock(terminal).puts(shown)
           end
 

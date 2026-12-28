@@ -1,11 +1,14 @@
 require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
+require_relative '../status_line/price_table'
 require_relative 'command'
 
 module Dude
   module Helpers
     class TranscriptCommand < Command
+      include StatusLine
+
       def self.handle_no_command_error(*)
         Terminal.abort('transcript takes no name')
       end
@@ -39,7 +42,6 @@ module Dude
       def load_files
         require_relative '../transcript/tally/cache_store'
         require_relative '../transcript/tally/scanner'
-        require_relative '../status_line/price_table'
       end
 
       def perform_scan
@@ -49,7 +51,7 @@ module Dude
 
       def load_cache
         cache_store = Transcript.cache_store
-        cache_store.load(StatusLine.price_table)
+        cache_store.load(PriceTable.new)
       end
 
       def save_scan(cache)

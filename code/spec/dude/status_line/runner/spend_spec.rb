@@ -7,22 +7,14 @@ module Dude
       let(:bars) { Object.new }
       let(:bar) { Object.new }
       let(:sun_band) { Object.new }
-      let(:sun_class) { Object.new }
       let(:week) { Object.new }
-      let(:week_class) { Object.new }
       let(:cache) { Object.new }
-      let(:cache_class) { Object.new }
       let(:checkpoint) { Object.new }
-      let(:check_class) { Object.new }
       let(:enterprise) { Object.new }
-      let(:spend_class) { Object.new }
       let(:input) { '{}' }
       let(:today) { Date.new(2026, 6, 15) }
       let(:memory) { Object.new }
-      let(:memory_class) { Object.new }
       let(:client) { Object.new }
-      let(:client_class) { Object.new }
-      let(:token) { Object.new }
       let(:provider) { Object.new }
       let(:both) { "#{daily} #{monthly}\n" }
       let(:daily) { '🌞 enterprise_daily' }
@@ -40,10 +32,8 @@ module Dude
         stub(bars).save(
           JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}
         ) { nil }
-        stub(Bands).sun_band { sun_class }
-        stub(sun_class).new(JSON.parse(input)) { sun_band }
-        stub(Bands).week_band { week_class }
-        stub(week_class).new(JSON.parse(input)) { week }
+        stub(Bands::SunBand).new(JSON.parse(input)) { sun_band }
+        stub(Bands::WeekBand).new(JSON.parse(input)) { week }
         stub(sun_band).call.with_no_args { nil }
         stub(sun_band).list_data.with_no_args { nil }
         stub(week).call.with_no_args { nil }
@@ -63,7 +53,7 @@ module Dude
         end
 
         before do
-          stub(Spend).enterprise { provider }
+          stub(Spend::EnterpriseSpendProvider).new { provider }
           dont_allow(provider).new.with_no_args
         end
 
@@ -80,22 +70,17 @@ module Dude
 
       context 'without rate limits and with a token' do
         before do
-          stub(Spend).token { token }
-          mock(token).fetch.with_no_args { 'test_token' }.times(1)
-          stub(Spend).cache { cache_class }
-          stub(cache_class).new.with_no_args { cache }
+          mock(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+            .times(1)
+          stub(Spend::SpendCache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { |&stale| stale.call }
-          stub(Spend).client { client_class }
-          stub(client_class).new('test_token') { client }
+          stub(Spend::AnthropicSpendClient).new('test_token') { client }
           stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend).checkpoint { check_class }
-          stub(check_class).new.with_no_args { checkpoint }
+          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { locked }
-          stub(Spend).memory { memory_class }
-          stub(memory_class).new(locked) { memory }
+          stub(Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
-          stub(Spend).figures { spend_class }
-          stub(spend_class).new(100.5, 50.5, memory, nil) do
+          stub(Spend::EnterpriseSpend).new(100.5, 50.5, memory, nil) do
             enterprise
           end
           stub(enterprise).daily_bar.with_no_args { daily }
@@ -116,13 +101,10 @@ module Dude
 
       context 'without rate limits and with an empty token' do
         before do
-          stub(Spend).token { token }
-          stub(token).fetch.with_no_args { '' }
-          stub(Spend).cache { cache_class }
-          stub(cache_class).new.with_no_args { cache }
+          stub(Spend::AnthropicToken).fetch.with_no_args { '' }
+          stub(Spend::SpendCache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend).checkpoint { check_class }
-          stub(check_class).new.with_no_args { checkpoint }
+          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { {} }
         end
 
@@ -131,13 +113,10 @@ module Dude
 
       context 'with a usage call that has no value' do
         before do
-          stub(Spend).token { token }
-          stub(token).fetch.with_no_args { 'test_token' }
-          stub(Spend).cache { cache_class }
-          stub(cache_class).new.with_no_args { cache }
+          stub(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+          stub(Spend::SpendCache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
-          stub(Spend).checkpoint { check_class }
-          stub(check_class).new.with_no_args { checkpoint }
+          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { {} }
         end
 
@@ -154,23 +133,18 @@ module Dude
         end
 
         before do
-          stub(Spend).token { token }
-          mock(token).fetch.with_no_args { 'test_token' }.times(1)
-          stub(Spend).cache { cache_class }
-          stub(cache_class).new.with_no_args { cache }
+          mock(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+            .times(1)
+          stub(Spend::SpendCache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { |&stale| stale.call }
-          stub(Spend).client { client_class }
-          stub(client_class).new('test_token') { client }
+          stub(Spend::AnthropicSpendClient).new('test_token') { client }
           stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend).checkpoint { check_class }
-          stub(check_class).new.with_no_args { checkpoint }
+          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { stale }
           mock(checkpoint).write(**locked) { nil }
-          stub(Spend).memory { memory_class }
-          stub(memory_class).new(locked) { memory }
+          stub(Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
-          stub(Spend).figures { spend_class }
-          stub(spend_class).new(100.5, 0, memory, nil) do
+          stub(Spend::EnterpriseSpend).new(100.5, 0, memory, nil) do
             enterprise
           end
           stub(enterprise).daily_bar.with_no_args { daily }

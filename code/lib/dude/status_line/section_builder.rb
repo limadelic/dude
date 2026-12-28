@@ -9,17 +9,16 @@ require_relative 'dude_list'
 
 module Dude
   module StatusLine
-    def self.pieces = SectionBuilder.pieces
-
     class SectionBuilder
+      include Bands
+      include Spend
+
       PomoBar = Pomo::Pomo
 
-      def self.pieces = PIECES
-
       def initialize(session, context_pct, base_pct, counts,
-        account: Account.new(session), sun: Bands.sun_band,
-        week: Bands.week_band, list: DudeList,
-        spend: Spend.enterprise)
+        account: Account.new(session), sun: SunBand,
+        week: WeekBand, list: DudeList,
+        spend: EnterpriseSpendProvider)
         @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account, @sun, @week = account, sun, week

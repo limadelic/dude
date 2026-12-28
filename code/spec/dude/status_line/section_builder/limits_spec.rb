@@ -24,7 +24,6 @@ module Dude
       let(:sun) { Object.new }
       let(:week) { Object.new }
       let(:spend) { Object.new }
-      let(:token) { Object.new }
       let(:band) { Object.new }
       let(:enterprise) { false }
 
@@ -115,8 +114,7 @@ module Dude
         let(:session) { {} }
 
         before do
-          stub(Spend).token { token }
-          dont_allow(token).fetch
+          dont_allow(Spend::AnthropicToken).fetch
         end
 
         it('has an empty sun') { expect(usage[0]).to eq(bar(:green, '🌞', 0)) }

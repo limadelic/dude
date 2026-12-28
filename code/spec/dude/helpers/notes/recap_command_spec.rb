@@ -14,7 +14,6 @@ module Dude
         let(:line) { Object.new }
         let(:guard) { Object.new }
         let(:block) { Object.new }
-        let(:file) { Object.new }
         let(:local) { 'Your local: /fixture/silo/CLAUDE.local.md.' }
         let(:data) { { 'session_id' => 'sid', 'cwd' => '/' } }
         let(:input) { JSON.generate(data) }
@@ -325,15 +324,14 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            stub(StatusLine).status_file { file }
-            stub(file).home { '/fixture/.claude' }
-            stub(file).load(anything) { stored.dup }
+            stub(StatusLine::StatusFile).home { '/fixture/.claude' }
+            stub(StatusLine::StatusFile).load(anything) { stored.dup }
             stub(Local).block(anything, anything) { block }
             stub(block).header { nil }
           end
 
           context 'when the source is compact' do
-            before { mock(file).save(anything, kept) }
+            before { mock(StatusLine::StatusFile).save(anything, kept) }
 
             it('removes the base and keeps the color') { run }
           end
@@ -341,7 +339,9 @@ module Dude
           context 'when the source is compact and there is no status file' do
             let(:stored) { {} }
 
-            before { mock(file).save(anything, anything).never }
+            before do
+              mock(StatusLine::StatusFile).save(anything, anything).never
+            end
 
             it('writes no status file') { run }
           end
@@ -350,7 +350,7 @@ module Dude
             context "when the source is #{label}" do
               let(:source) { label }
 
-              before { mock(file).save(anything, kept) }
+              before { mock(StatusLine::StatusFile).save(anything, kept) }
 
               it('removes the base and keeps the color') { run }
             end
@@ -359,7 +359,9 @@ module Dude
           context 'when the source is resume' do
             let(:source) { 'resume' }
 
-            before { mock(file).save(anything, anything).never }
+            before do
+              mock(StatusLine::StatusFile).save(anything, anything).never
+            end
 
             it('keeps the base') { run }
           end
