@@ -1,5 +1,5 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/bin'
+require_relative '../../../../lib/dude/env'
 require_relative '../../../../lib/dude/dudes/sleep/unpark'
 require_relative '../../../../lib/dude/dudes/resume/skip_flag'
 
@@ -48,7 +48,7 @@ describe Dude::Dudes::Sleep::Unpark do
   let(:exists) { true }
 
   before do
-    stub(Dude::Bin).path { bin }
+    stub(Dude::Env).bin { bin }
     stub(Dude::Dudes::Resume::SkipFlag).new(session) { skip_flag }
     stub(Dude::Shell).folder?(cwd) { exists }
     stub(Dude::Shell).capture3 { [out, err, status] }

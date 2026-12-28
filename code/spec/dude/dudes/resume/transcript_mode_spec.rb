@@ -1,4 +1,4 @@
-require_relative '../../../../lib/dude/bin'
+require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/transcript_mode'
 

@@ -1,5 +1,5 @@
 require_relative '../terminal'
-require_relative '../bin'
+require_relative '../env'
 require_relative '../local/session'
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
@@ -14,7 +14,7 @@ module Dude
       end
 
       def initialize(
-        state, command: "#{Bin.path} bar", file: Switch.file,
+        state, command: "#{Env.bin} bar", file: Switch.file,
         record: Settings::SettingsRecord.new
       )
         @state = state

@@ -162,7 +162,7 @@ describe Dude::Bar::Switch do
     let(:already) { output("bar is on already\n").to_stdout }
 
     before do
-      mock(Dude::Bin).path { '/opt/tools/dude' }
+      mock(Dude::Env).bin { '/opt/tools/dude' }
       dont_allow(file).write
     end
 

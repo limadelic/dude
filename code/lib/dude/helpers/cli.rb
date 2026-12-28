@@ -11,7 +11,7 @@ require_relative 'command'
 require_relative 'entry/sentence_entry'
 require_relative '../bar'
 require_relative '../hooks'
-require_relative '../bin'
+require_relative '../env'
 require_relative '../disk/hdd'
 require_relative '../texts/global'
 require_relative '../launch/no_worktree'
@@ -69,7 +69,7 @@ module Dude
       end
 
       desc "version", "Print the version of dude"
-      def version = Terminal.puts(Dude::Bin.version)
+      def version = Terminal.puts(Dude::Env.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
       def hdd = Dude::Disk::Hdd.new.run

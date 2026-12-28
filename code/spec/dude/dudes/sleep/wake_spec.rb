@@ -1,4 +1,4 @@
-require_relative '../../../../lib/dude/bin'
+require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
 require_relative '../../../../lib/dude/dudes/birth/transcript_file'
@@ -60,7 +60,7 @@ describe Dude::Dudes::Sleep::Wake do
   before do
     stub(Dude::Dudes::Birth::TranscriptFile).new(session) { transcript }
     stub(Dir).exist? { |path| !gone.include?(path) }
-    stub(Dude::Bin).path { bin }
+    stub(Dude::Env).bin { bin }
     stub(Dude::Shell).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
     end

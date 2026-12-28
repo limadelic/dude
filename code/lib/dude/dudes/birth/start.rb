@@ -2,7 +2,7 @@ require 'json'
 require 'shellwords'
 require_relative '../claude'
 require_relative '../sleep/run/id'
-require_relative '../../bin'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -41,7 +41,7 @@ module Dude
         end
 
         def self.hook(path)
-          command = Shellwords.join([Bin.path, 'home_file', path])
+          command = Shellwords.join([Env.bin, 'home_file', path])
           { 'type' => 'command', 'command' => command }
         end
 

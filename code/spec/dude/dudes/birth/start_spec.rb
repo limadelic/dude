@@ -34,7 +34,7 @@ describe Dude::Dudes::Birth::Start do
   let(:err) { '' }
 
   before do
-    stub(Dude::Bin).path { '/fixture/bin/dude' }
+    stub(Dude::Env).bin { '/fixture/bin/dude' }
     stub(Dir).home { user }
     stub(Dude::Shell).folder?(folder) { true }
     stub(status).success? { ok }
@@ -101,7 +101,7 @@ end
 describe Dude::Dudes::Birth::Start, '.settings' do
   include RR::DSL
 
-  before { stub(Dude::Bin).path { '/fixture/bin/dude' } }
+  before { stub(Dude::Env).bin { '/fixture/bin/dude' } }
 
   let(:home) { '/fixture/home/robin' }
   let(:one) { hooks(home, 'CLAUDE.md') }

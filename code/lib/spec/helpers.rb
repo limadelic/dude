@@ -4,6 +4,7 @@ require 'tmpdir'
 module Spec
   module Helpers
     def clock = Dude::Clock
+    def env = Dude::Env
     def files = Dude::Files
     def terminal = Dude::Terminal
 

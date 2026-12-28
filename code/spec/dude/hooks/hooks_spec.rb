@@ -49,7 +49,7 @@ describe Dude::Hooks do
         let(:sut) { described_class.new }
 
         before do
-          stub(Dude::Bin).path { '/x/dude' }
+          stub(Dude::Env).bin { '/x/dude' }
           stub(Dude::Local::Session).home { '/h' }
           stub(described_class::Groups).new('/x/dude') { groups }
           stub(Dude::Settings::SettingsFile).new('/h/settings.json') { file }
