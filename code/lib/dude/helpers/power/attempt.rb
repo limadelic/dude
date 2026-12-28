@@ -12,13 +12,13 @@ module Dude
         def self.call(name)
           yield
           true
-        rescue Dude::Dudes::Claude::Failed => e
+        rescue Dudes.failed => e
           Terminal.puts message(name, e)
           false
         end
 
         def self.message(name, error)
-          return error.message if error.is_a?(Dude::Dudes::Claude::Named)
+          return error.message if error.is_a?(Dudes.claude_named)
 
           "#{name}: #{error.message}"
         end

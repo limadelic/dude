@@ -13,7 +13,7 @@ module Dude
           @words = words
           @registry = registry
           @sources = Filters.sources
-          @terms = Dude::Grammar::Sentence.new(words).terms
+          @terms = Grammar.sentence(words).terms
           @kind = list_kind
         end
 
@@ -44,7 +44,7 @@ module Dude
         end
 
         def numbered?(kind)
-          Filters::SETS.key?(kind) && @sources[kind].respond_to?(:clear)
+          Filters.sets.key?(kind) && @sources[kind].respond_to?(:clear)
         end
 
         def source = @sources[@kind]

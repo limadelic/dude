@@ -11,12 +11,12 @@ module Dude
           @registry = registry
           @sources = sources
           @kind = kind
-          @terms = Dude::Grammar::Sentence.new(words).terms
+          @terms = Grammar.sentence(words).terms
         end
 
         def call
           rows = @terms.one? ? source.rows : picked
-          gone = Dudes::Lists::Known.new(@registry).hidden
+          gone = Dudes.known(@registry).hidden
           rows.reject { |row| gone.include?(row.first) }
         end
 

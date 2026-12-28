@@ -13,7 +13,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call

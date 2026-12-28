@@ -9,8 +9,8 @@ module Dude
       class DropStruck
         def initialize(words, registry)
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
-          @names = Dude::Dudes::Lists::Selector.new(@sentence.terms).dudes
+          @sentence = Grammar.sentence(words)
+          @names = Dudes.selector(@sentence.terms).dudes
         end
 
         def call
@@ -27,7 +27,7 @@ module Dude
             @sentence.words.empty? && (@names - hidden).empty?
         end
 
-        def hidden = Dude::Dudes::Lists::Known.new(@registry).hidden
+        def hidden = Dudes.known(@registry).hidden
 
         def drop(name)
           forks(name).each { |fork| roster.drop('dudes', fork) }
@@ -38,7 +38,7 @@ module Dude
           @registry.removed_rows.select { |_, row| row['parent'] == name }.keys
         end
 
-        def roster = Dude::Dudes::Roster.new
+        def roster = Dudes.roster
       end
     end
   end

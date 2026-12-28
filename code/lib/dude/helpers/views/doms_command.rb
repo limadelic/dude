@@ -16,7 +16,7 @@ module Dude
 
         def initialize(words, registry)
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def call
@@ -29,15 +29,15 @@ module Dude
         private
 
         def dom_list
-          store = Dude::Dom::Store.new(@registry)
+          store = Dom.store(@registry)
           dom_names.each { |name| store.verify!(name) }
-          Dude::Dom::List.new(
-            store, Dude::Dudes::Lists::List.new,
+          Dom.list(
+            store, Dudes.list,
             selection
           )
         end
 
-        def selection = Dude::Dom::Selection.new(@sentence.terms)
+        def selection = Dom.selection(@sentence.terms)
 
         def dom_names
           @sentence.terms.select { |term| term.kind == 'dom' }.map(&:name)

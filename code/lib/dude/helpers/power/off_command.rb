@@ -14,8 +14,8 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
-          @lists = Views::ListCommand.new(words, registry)
+          @sentence = Grammar.sentence(words)
+          @lists = Views.list_command(words, registry)
         end
 
         def call

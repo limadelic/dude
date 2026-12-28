@@ -12,7 +12,7 @@ module Dude
 
         def call
           starts = @targets.map { |name, id, folder| start(name, id, folder) }
-          revive = Dude::Dudes::Sleep::Revive.new(launches(starts))
+          revive = Dudes.revive(launches(starts))
           waits = revive.call
           starts.map { |start| settle(start, waits, revive.failed) }
         end
@@ -22,15 +22,15 @@ module Dude
         def start(name, id, folder)
           return [name, :failed, "#{name} has no session"] unless id
 
-          job = Dude::Dudes::Sleep::Wake.new(name, id, folder).call
+          job = Dudes.wake(name, id, folder).call
           [name, job ? :launched : :on, job]
-        rescue Dude::Dudes::Claude::Failed => e
+        rescue Dudes.failed => e
           [name, :failed, failure(name, e)]
         end
 
         def failure(name, error)
-          return error.message if error.is_a?(Dude::Dudes::Claude::NoState)
-          return error.message if error.is_a?(Dude::Dudes::Claude::Named)
+          return error.message if error.is_a?(Dudes.stateless)
+          return error.message if error.is_a?(Dudes.claude_named)
 
           "#{name}: #{error.message}"
         end
@@ -44,7 +44,7 @@ module Dude
           return [name, :failed, failed[name]] if failed.key?(name)
           return [name, status, value] unless waits.key?(name)
 
-          limit = Dude::Dudes::Sleep::Revive::LIMIT
+          limit = Dudes.limit
           text = "#{name}: not live after #{limit} s, state #{waits[name]}"
           [name, :failed, text]
         end

@@ -18,7 +18,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
         end
 
         def off
@@ -34,9 +34,9 @@ module Dude
 
         def targets(takeover: true)
           check
-          return Target::Targets.new(@words, @registry).call if takeover
+          return Target.targets(@words, @registry).call if takeover
 
-          Target::Targets.new(@words, @registry, takeover: false).call
+          Target.targets(@words, @registry, takeover: false).call
         end
 
         private
@@ -65,13 +65,13 @@ module Dude
           Terminal.puts "off: #{dude.name}" unless caller?(dude)
         end
 
-        def running?(dude) = Dude::Dudes::Sleep::Park.new(
+        def running?(dude) = Dudes.park(
           dude.name,
           dude.id
         ).live?
 
         def park(dude)
-          Dude::Dudes::Sleep::Park.new(dude.name, dude.id).call do
+          Dudes.park(dude.name, dude.id).call do
             announce(dude) if caller?(dude)
           end
         end
@@ -92,7 +92,7 @@ module Dude
         def start(dudes) = Relaunch.new(dudes.map { |dude| launch(dude) }).call
 
         def refusal(dude)
-          Dude::Dudes::Talk::Gate.check(dude.name, nil, @registry)
+          Dudes.gate_class.check(dude.name, nil, @registry)
         end
 
         def refused(dude, reason) = [dude.name, :failed, reason]
@@ -109,7 +109,7 @@ module Dude
         def caller?(dude) = dude.id == Env.session
 
         def folder(dude)
-          Dude::Dudes::Birth::StartFolder.of(dude.name, dude.dom, @registry)
+          Dudes.start_folder.of(dude.name, dude.dom, @registry)
         end
       end
     end

@@ -19,7 +19,7 @@ module Dude
           struck = DropStruck.new(@words, @registry).call
           return print_struck(struck) if struck
 
-          targets = Target::Targets.new(@words, @registry).call
+          targets = Target.targets(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
@@ -37,14 +37,14 @@ module Dude
         end
 
         def park(name, id)
-          Dude::Dudes::Sleep::Park.new(name, id, dead: true).call
-        rescue Dude::Dudes::Claude::Failed => e
-          mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
+          Dudes.park(name, id, dead: true).call
+        rescue Dudes.failed => e
+          mark(name, id) unless e.is_a?(Dudes.busy)
           raise
         end
 
         def mark(name, id)
-          Dude::Dudes::Roster.new.remove('dudes', name, id)
+          Dudes.roster.remove('dudes', name, id)
         end
 
         def run(targets)

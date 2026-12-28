@@ -28,7 +28,7 @@ module Dude
 
         def call
           refuse_all
-          Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
+          Dudes.aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
             .partition { |dude| dude.id == Env.session }
           others + mine
@@ -72,17 +72,17 @@ module Dude
         end
 
         def parked(name)
-          row = Dude::Dudes::Sleep::Parked.new.read.fetch(name)
+          row = Dudes.parked.read.fetch(name)
           MoveTarget.new(name, row['id'], nil)
         end
 
-        def agents = @agents ||= Dude::Loops::Agents.new.rows('--all')
+        def agents = @agents ||= Loops.agents.rows('--all')
 
         def lookup = @lookup ||= Lookup.new(agents)
 
         def assignment
-          @assignment ||= Dude::Dom::Assignment.new(
-            Dude::Dom::Store.new(@registry).load
+          @assignment ||= Dom.assignment(
+            Dom.store(@registry).load
           )
         end
       end

@@ -29,14 +29,14 @@ module Dude
         end
 
         def options
-          Dude::Grammar::Sentence.new(@words).terms.reject do |term|
+          Grammar.sentence(@words).terms.reject do |term|
             term.kind == 'dons'
           end
         end
 
         def list
-          Dude::Dudes::Lists::List.new(
-            Dude::Loops::Agents.new, Dude::Dom::Store.new(@registry), @registry
+          Dudes.list(
+            Loops.agents, Dom.store(@registry), @registry
           )
         end
       end

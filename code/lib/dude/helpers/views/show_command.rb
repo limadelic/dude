@@ -13,7 +13,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Grammar.sentence(words)
           @lists = ListCommand.new(words, registry)
         end
 
@@ -22,17 +22,17 @@ module Dude
           return @lists.list if @lists.listed?
 
           Selection.new(
-            @words, @registry, renderer: Dude::Dudes::Lists::List
+            @words, @registry, renderer: Dudes.list_class
           ).call
         end
 
         private
 
         def view?
-          view_term && Filters::VIEWS.key?(view_term.kind)
+          view_term && Filters.views.key?(view_term.kind)
         end
 
-        def view = Filters::VIEWS[view_term.kind]
+        def view = Filters.views[view_term.kind]
 
         def view_term = @sentence.list_term || single
 

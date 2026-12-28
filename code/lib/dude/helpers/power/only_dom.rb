@@ -15,13 +15,13 @@ module Dude
         end
 
         def row(registry)
-          Dude::Dom::Retirement.new(name, registry) if name
+          Dom.retirement(name, registry) if name
         end
 
         private
 
         def single_term
-          terms = Dude::Grammar::Sentence.new(@words).terms
+          terms = Grammar.sentence(@words).terms
           terms.first if terms.one? && !terms.first.minus?
         end
       end

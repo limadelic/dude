@@ -16,7 +16,7 @@ module Dude
         end
 
         def call
-          Dude::Dudes::Aside.takeover(@registry, @words)
+          Dudes.aside.takeover(@registry, @words)
           retired = @registry.retired
           targets = Pending.new(@words, retired, session_id).call
           unmark_all(targets, retired)
@@ -31,7 +31,7 @@ module Dude
         end
 
         def unmark(name)
-          Dude::Dudes::Roster.new.restore('dudes', name)
+          Dudes.roster.restore('dudes', name)
         end
 
         def report(results)

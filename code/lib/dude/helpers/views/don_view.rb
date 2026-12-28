@@ -13,13 +13,13 @@ module Dude
         end
 
         def call
-          Dude::Dom::Store.new(@registry).verify!(name)
-          Terminal.puts Dude::Dudes::Lists::List.new.dons(name)
+          Dom.store(@registry).verify!(name)
+          Terminal.puts Dudes.list.dons(name)
         end
 
         private
 
-        def name = Dude::Grammar::Sentence.new(@words).terms.first.name
+        def name = Grammar.sentence(@words).terms.first.name
       end
     end
   end

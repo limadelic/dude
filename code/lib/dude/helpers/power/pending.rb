@@ -34,7 +34,7 @@ module Dude
 
         def folder(name)
           dom = @retired.parentage.dom(name)
-          Dude::Dudes::Birth::StartFolder.of(name, dom, @retired)
+          Dudes.start_folder.of(name, dom, @retired)
         end
 
         def ordered(pairs)

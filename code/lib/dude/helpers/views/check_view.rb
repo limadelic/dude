@@ -12,14 +12,14 @@ module Dude
         end
 
         def call
-          report = Dude::Dudes::Checks::Report.new(name, @registry.roster)
+          report = Dudes.report(name, @registry.roster)
           Terminal.puts report.call
           Terminal.exit 1 unless report.ok?
         end
 
         private
 
-        def name = Dude::Grammar::Sentence.new(@words).terms.first.name
+        def name = Grammar.sentence(@words).terms.first.name
       end
     end
   end
