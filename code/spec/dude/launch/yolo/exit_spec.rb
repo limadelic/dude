@@ -6,17 +6,16 @@ describe Dude::Launch::Yolo, 'resume and exit' do
 
   let(:env) { { 'SHELL' => '/usr/bin/fish' } }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
-  let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
+  let(:sut) { described_class.new(env: env, files: files, sh: sh) }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
-    mock(files).join('/t', 'restart') { '/t/restart' }
+    mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
+    mock(File).join('/t', 'restart') { '/t/restart' }
   end
 
   def exit_status

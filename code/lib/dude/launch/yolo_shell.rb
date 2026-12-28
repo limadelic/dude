@@ -1,4 +1,5 @@
 require 'shellwords'
+require_relative '../files'
 
 module Dude
   module Launch
@@ -24,11 +25,11 @@ module Dude
         kind if RC.key?(kind) && usable?(path) && on_path?(kind)
       end
 
-      def usable?(path) = File.file?(path) && File.executable?(path)
+      def usable?(path) = Files.file?(path) && Files.executable?(path)
 
       def on_path?(kind)
         @env.fetch('PATH', '').split(':').any? do |dir|
-          File.executable?(File.join(dir, kind))
+          Files.executable?(File.join(dir, kind))
         end
       end
     end

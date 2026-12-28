@@ -2,6 +2,7 @@ require 'json'
 require 'time'
 require_relative '../clock'
 require_relative '../terminal'
+require_relative '../files'
 require_relative 'agents'
 require_relative 'nag_remove'
 
@@ -91,15 +92,16 @@ module Dude
       end
 
       def job_states
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+        Files.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
           state = read(path)
           [path, state] if state
         end
       end
 
       def read(path)
-        JSON.parse(File.read(path))
-      rescue JSON::ParserError, Errno::ENOENT
+        text = Files.found(path)
+        JSON.parse(text) if text
+      rescue JSON::ParserError
         nil
       end
 

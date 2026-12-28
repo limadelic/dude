@@ -1,4 +1,5 @@
 require_relative '../terminal'
+require_relative '../files'
 require_relative 'command'
 
 module Dude
@@ -8,11 +9,10 @@ module Dude
         Terminal.abort('transcript takes no name')
       end
 
-      def initialize(args = [], opts = {}, config = {}, files: File, dirs: Dir,
+      def initialize(args = [], opts = {}, config = {}, files: Files,
         scanner: -> { Dude::Transcript::Tally::Scanner.new })
         super(args, opts, config)
         @files = files
-        @dirs = dirs
         @scanner = scanner
       end
 
@@ -54,7 +54,7 @@ module Dude
 
       def save_scan(cache)
         scanner = @scanner.call
-        paths = @dirs.glob(@files.expand_path('~/.claude/projects/**/*.jsonl'))
+        paths = @files.glob(File.expand_path('~/.claude/projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
         Dude::Transcript::Tally::CacheStore.new.save(cache)
         Terminal.puts "scan complete"
@@ -65,7 +65,7 @@ module Dude
       end
 
       def drop_lock
-        lock_path = @files.expand_path('~/.claude/dude/usage_cache.json.lock')
+        lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
         @files.delete(lock_path) if @files.exist?(lock_path)
       end
     end

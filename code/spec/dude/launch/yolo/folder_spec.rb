@@ -6,7 +6,6 @@ describe Dude::Launch::Yolo, 'the private folder' do
 
   let(:env) { {} }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:sh) { Object.new }
   let(:folder) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
@@ -17,11 +16,11 @@ describe Dude::Launch::Yolo, 'the private folder' do
       'u have been restarted continue if needed'
     ]
   end
-  let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
+  let(:sut) { described_class.new(env: env, files: files, sh: sh) }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| in_folder(&block) }
-    mock(files).join('/t', 'restart') { '/t/restart' }
+    mock(files).mktmpdir('dude') { |&block| in_folder(&block) }
+    mock(File).join('/t', 'restart') { '/t/restart' }
     mock(folder).open.ordered
   end
 

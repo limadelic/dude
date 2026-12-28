@@ -9,6 +9,7 @@ require_relative '../../grammar/sentence'
 require_relative 'section_command'
 require_relative '../usage'
 require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Helpers
@@ -50,13 +51,13 @@ module Dude
           name = own.name
           path = own.path
           Terminal.abort Dude::Local::Block.missing(name) unless path &&
-            File.exist?(path)
+            Files.exist?(path)
 
           Terminal.print Dude::Local::Text.read(path)
         end
 
         def chain
-          files.uniq.select { |path| File.file?(path) }.each do |path|
+          files.uniq.select { |path| Files.file?(path) }.each do |path|
             Terminal.puts "Contents of #{path}:",
               Dude::Local::Text.read(path), ''
           end

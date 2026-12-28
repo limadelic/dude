@@ -1,10 +1,11 @@
 require_relative 'exit_code'
 require_relative '../shell'
+require_relative '../files'
 
 module Dude
   module Launch
     class Program
-      def initialize(path: ENV['PATH'], gems: Gem.bindir, files: File,
+      def initialize(path: ENV['PATH'], gems: Gem.bindir, files: Files,
         shell: Shell)
         @dirs = [*path.split(':'), gems]
         @files, @shell = files, shell

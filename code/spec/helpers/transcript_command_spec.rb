@@ -12,13 +12,12 @@ describe Dude::Helpers::TranscriptCommand do
   let(:store) { Object.new }
   let(:scanner) { Object.new }
   let(:files) { Object.new }
-  let(:dirs) { Object.new }
   let(:held) { false }
   let(:lock) { '/fixture/usage_cache.json.lock' }
   let(:jsonl) { '/fixture/**/*.jsonl' }
   let(:paths) { ['/fixture/a.jsonl'] }
   let(:windows) { ['5h', '7d'] }
-  let(:sut) { described_class.new(files:, dirs:, scanner: -> { scanner }) }
+  let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
   let(:done) { "scan complete\n" }
   let(:failed) { "scan error: Permission denied\n" }
   let(:name_error) { "transcript takes no name\n" }
@@ -54,9 +53,9 @@ describe Dude::Helpers::TranscriptCommand do
       stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
       stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
       mock(store).load(price) { cache }
-      mock(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      mock(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
-      mock(dirs).glob(jsonl) { paths }
+      mock(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
+      mock(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      mock(files).glob(jsonl) { paths }
       mock(files).exist?(lock) { held }
     end
 
@@ -117,45 +116,32 @@ describe Dude::Helpers::TranscriptCommand do
   end
 
   context 'with the default files' do
-    let(:sut) { described_class.new(dirs:, scanner: -> { scanner }) }
+    let(:sut) { described_class.new(scanner: -> { scanner }) }
 
     before do
       stub_store
       stub_scanner
       stub(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
       stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
-      stub(dirs).glob(jsonl) { paths }
+      mock(Dir).glob(jsonl) { paths }
       mock(File).exist?(lock) { false }
     end
 
     it('checks the lock with File') { scan }
-  end
-
-  context 'with the default dirs' do
-    let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
-
-    before do
-      stub_store
-      stub_scanner
-      stub(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
-      stub(files).exist?(lock) { false }
-      mock(Dir).glob(jsonl) { paths }
-    end
 
     it('globs the transcripts with Dir') { scan }
   end
 
   context 'with the default scanner' do
-    let(:sut) { described_class.new(files:, dirs:) }
+    let(:sut) { described_class.new(files:) }
 
     before do
       stub_store
       stub_scanner
-      stub(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
+      stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       stub(files).exist?(lock) { false }
-      stub(dirs).glob(jsonl) { paths }
+      stub(files).glob(jsonl) { paths }
       mock(Dude::Transcript::Tally::Scanner).new { scanner }
     end
 

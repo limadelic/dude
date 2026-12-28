@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Loops
@@ -24,8 +25,8 @@ module Dude
       end
 
       def clear(path)
-        state = JSON.parse(File.read(path))
-        File.write(path, JSON.pretty_generate(state.merge(FINISHED)))
+        state = JSON.parse(Files.read(path))
+        Files.write(path, JSON.pretty_generate(state.merge(FINISHED)))
       end
     end
   end

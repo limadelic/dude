@@ -6,6 +6,7 @@ require_relative '../../local/recap/seat'
 require_relative '../../local/gate/guard'
 require_relative '../../grammar/sentence_help'
 require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Helpers
@@ -49,7 +50,7 @@ module Dude
 
         def self.hook_data(text)
           data = JSON.parse(text)
-          data if File.directory?(data['cwd'])
+          data if Files.directory?(data['cwd'])
         end
 
         def self.show(data, home)

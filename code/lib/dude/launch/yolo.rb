@@ -2,6 +2,7 @@ require_relative '../shell'
 require_relative '../terminal'
 require_relative 'exit_code'
 require_relative 'yolo_shell'
+require_relative '../files'
 
 module Dude
   module Launch
@@ -10,18 +11,17 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: ENV, files: File, dirs: Dir, sh: Shell)
+      def initialize(env: ENV, files: Files, sh: Shell)
         @env = env
         @files = files
-        @dirs = dirs
         @sh = sh
         @shell = YoloShell.new(env)
       end
 
       def run
         unlock
-        code = @dirs.mktmpdir('dude') do |dir|
-          start(@files.join(dir, 'restart'))
+        code = @files.mktmpdir('dude') do |dir|
+          start(File.join(dir, 'restart'))
         end
         Terminal.exit code unless code.zero?
       end
@@ -44,7 +44,7 @@ module Dude
       end
 
       def keychain
-        @files.expand_path('~/Library/Keychains/login.keychain-db')
+        File.expand_path('~/Library/Keychains/login.keychain-db')
       end
 
       def agents

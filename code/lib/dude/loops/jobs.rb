@@ -1,11 +1,12 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Loops
     class Jobs
       def states
-        Dir.glob("#{claude}/jobs/*/state.json").map do |path|
-          [File.dirname(path), JSON.parse(File.read(path))]
+        Files.glob("#{claude}/jobs/*/state.json").map do |path|
+          [File.dirname(path), JSON.parse(Files.read(path))]
         end
       end
 
@@ -20,8 +21,8 @@ module Dude
       def claude = "#{Dir.home}/.claude"
 
       def lines(pattern)
-        path = Dir.glob(pattern).first
-        path ? File.foreach(path) : []
+        path = Files.glob(pattern).first
+        path ? Files.foreach(path) : []
       end
     end
   end

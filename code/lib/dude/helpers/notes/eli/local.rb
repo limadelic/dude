@@ -5,6 +5,7 @@ require_relative '../../../local/session'
 require_relative '../../../dudes/checks/eli_argv'
 require_relative '../../../eli'
 require_relative '../../../homes'
+require_relative '../../../files'
 
 module Dude
   module Helpers
@@ -25,7 +26,7 @@ module Dude
 
           private
 
-          def found?(path) = path && File.exist?(path)
+          def found?(path) = path && Files.exist?(path)
 
           def missing(name, path, session)
             return "no local at #{Dude::Homes.tilde(path)}" if path

@@ -4,6 +4,7 @@ require_relative '../usage'
 require_relative '../../homes'
 require_relative '../../grammar/section_name'
 require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Helpers
@@ -26,10 +27,10 @@ module Dude
         def plan_id = Dude::Grammar::Sentence.new(@words).words.first
 
         def show(owner, file)
-          return fail_file(file) unless File.file?(file)
+          return fail_file(file) unless Files.file?(file)
 
           Terminal.print "#{heading(owner)}\n" unless alone?
-          Terminal.print File.binread(file)
+          Terminal.print Files.binread(file)
         end
 
         def fail_file(file)
