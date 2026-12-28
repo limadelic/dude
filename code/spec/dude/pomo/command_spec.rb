@@ -37,18 +37,19 @@ describe Dude::Pomo::Command do
   context 'with an unknown word' do
     let(:error) { /pomo does not know gecko/ }
 
-    before { dont_allow(timer).on(anything, anything) }
+    before do
+      dont_allow(timer).on(anything, anything)
+      mock(terminal).abort(error) { raise SystemExit }
+    end
 
     def run
       sut.run(%w[gecko])
     end
 
     it('aborts with the error of the order') do
-      expect { run }.to output(error).to_stderr.and raise_error(SystemExit)
+      expect { run }.to raise_error(SystemExit)
     end
 
-    it('starts nothing') do
-      expect { run }.to output.to_stderr.and raise_error(SystemExit)
-    end
+    it('starts nothing') { expect { run }.to raise_error(SystemExit) }
   end
 end

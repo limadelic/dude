@@ -9,7 +9,7 @@ describe Ship do
   let(:gem) { '/x/duder-0.2.6.5.gem' }
   let(:install) { 'gem install --no-document /tmp/duder-0.2.6.5.gem' }
   let(:meta_cmd) { 'gem specification duder -v 0.2.6.5 metadata' }
-  let(:said) { "0.2.6.5 is on host\n" }
+  let(:said) { '0.2.6.5 is on host' }
   let(:shell) { Object.new }
   let(:builds) { Object.new }
   let(:package) { Object.new }
@@ -51,36 +51,46 @@ describe Ship do
   end
 
   context 'when the build is proved' do
-    it('prints the version') { expect { sut.call }.to output(said).to_stdout }
+    before { mock(terminal).puts(said) }
+
+    it('prints the version') { sut.call }
   end
 
   context 'when the build is recorded' do
-    before { mock(builds).record(sha, 5) }
+    before do
+      mock(builds).record(sha, 5)
+      mock(terminal).puts(said)
+    end
 
-    it('records the sha') { expect { sut.call }.to output(said).to_stdout }
+    it('records the sha') { sut.call }
   end
 
   context 'when the folder is made in a block' do
     before do
       mock(Dude::Files).mktmpdir { |&f| f ? f.call('/x') : raise('no block') }
+      mock(terminal).puts(said)
     end
 
-    it('yields the folder') { expect { sut.call }.to output(said).to_stdout }
+    it('yields the folder') { sut.call }
   end
 
   context 'when the gem is sent' do
     before do
       mock(shell).copy(gem) { nil }
       mock(shell).there('gem install', install) { '' }
+      mock(terminal).puts(said)
     end
 
-    it('copies the gem') { expect { sut.call }.to output(said).to_stdout }
+    it('copies the gem') { sut.call }
   end
 
   context 'when gh is asked for the run' do
-    before { mock(shell).run('green check', *green) { runs } }
+    before do
+      mock(shell).run('green check', *green) { runs }
+      mock(terminal).puts(said)
+    end
 
-    it('asks gh for the run') { expect { sut.call }.to output(said).to_stdout }
+    it('asks gh for the run') { sut.call }
   end
 
   context 'when the gate is closed' do

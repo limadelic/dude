@@ -9,8 +9,6 @@ describe Dude::Bar::Pieces do
   let(:valid) { true }
   let(:word) { 'on' }
   let(:sut) { described_class.new(state, switch) }
-  let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
-  let(:broken) { raise_error(SystemExit, 'bar.json is not valid JSON') }
 
   def tell(...)
     sut.public_send(...)
@@ -29,44 +27,47 @@ describe Dude::Bar::Pieces do
 
   describe '#set' do
     context 'with off' do
-      let(:said) { output("brain is off\n").to_stdout }
-
-      before { mock(state).set('context', false) }
+      before do
+        mock(state).set('context', false)
+        mock(terminal).puts('brain is off')
+      end
 
       it 'puts the piece off and says so by its own word' do
-        expect { tell(:set, 'context', 'off') }.to said
+        tell(:set, 'context', 'off')
       end
     end
 
     context 'with on' do
-      let(:said) { output("models is on\n").to_stdout }
-
-      before { mock(state).set('models', true) }
+      before do
+        mock(state).set('models', true)
+        mock(terminal).puts('models is on')
+      end
 
       it 'puts the piece on and says so' do
-        expect { tell(:set, 'models', 'on') }.to said
+        tell(:set, 'models', 'on')
       end
     end
   end
 
   describe '#sort' do
-    let(:list) { "bar #{word}\nmodels on\nbrain off\n" }
-
     before do
       mock(state).sort(%w[models context]) do
         stub(state).states { { 'models' => true, 'context' => false } }
       end
+      mock(terminal).puts("bar #{word}").ordered
+      mock(terminal).puts('models on').ordered
+      mock(terminal).puts('brain off').ordered
     end
 
     it 'sorts, then lists the bar and each piece in order' do
-      expect { tell(:sort, %w[models context]) }.to output(list).to_stdout
+      tell(:sort, %w[models context])
     end
 
     context 'with the bar off' do
       let(:word) { 'off' }
 
       it 'lists the bar as off' do
-        expect { tell(:sort, %w[models context]) }.to output(list).to_stdout
+        tell(:sort, %w[models context])
       end
     end
   end
@@ -77,15 +78,28 @@ describe Dude::Bar::Pieces do
       dont_allow(state).sort
     end
 
-    it('sets no unknown piece') { expect { sut.set('nope', 'on') }.to unknown }
-    it('sorts no unknown piece') { expect { sut.sort(%w[nope]) }.to unknown }
+    it('sets no unknown piece') do
+      expect_abort('no piece named nope') { sut.set('nope', 'on') }
+    end
+
+    it('sorts no unknown piece') do
+      expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+    end
 
     context 'when the state is broken' do
       let(:valid) { false }
 
-      it('sets no piece') { expect { sut.set('models', 'on') }.to broken }
-      it('sorts no piece') { expect { sut.sort([]) }.to broken }
-      it('names the piece first') { expect { sut.sort(%w[nope]) }.to unknown }
+      it('sets no piece') do
+        expect_abort('bar.json is not valid JSON') { sut.set('models', 'on') }
+      end
+
+      it('sorts no piece') do
+        expect_abort('bar.json is not valid JSON') { sut.sort([]) }
+      end
+
+      it('names the piece first') do
+        expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+      end
     end
   end
 end

@@ -7,13 +7,10 @@ module Dude
   module Helpers
     module Acts
       class Family
-        def initialize(
-          dom, registry, mover = Mover.new(dom, registry), out = Terminal.output
-        )
+        def initialize(dom, registry, mover = Mover.new(dom, registry))
           @dom = dom
           @registry = registry
           @mover = mover
-          @out = out
           @moved = []
         end
 
@@ -27,7 +24,7 @@ module Dude
 
         def move(dude)
           return if @moved.include?(dude.name)
-          return @out.puts("#{dude.name} is in #{@dom} already") if in?(dude)
+          return say_in(dude) if in?(dude)
 
           transfer(dude)
           forks(dude).each { |fork| move(fork) }
@@ -52,10 +49,13 @@ module Dude
 
         def in?(dude) = dude.dom == @dom
 
+        def say_in(dude) = Terminal.puts("#{dude.name} is in #{@dom} already")
+
         def transfer(dude)
           @moved << dude.name
           @mover.move(dude)
-          @out.puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
+          from = label(dude.dom)
+          Terminal.puts "moved #{dude.name}: #{from} → #{label(@dom)}"
         end
 
         def label(dom)

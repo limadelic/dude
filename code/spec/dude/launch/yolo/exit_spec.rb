@@ -81,11 +81,12 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   end
 
   context 'when claude cannot start' do
-    before { mock(sh).run(flag, *agents) { nil } }
-
-    it('prints a line when claude cannot start') do
-      expect { exit_status }.to output("command not found: claude\n").to_stderr
+    before do
+      mock(sh).run(flag, *agents) { nil }
+      mock(terminal).warn('command not found: claude')
     end
+
+    it('prints a line when claude cannot start') { exit_status }
 
     it('exits 127 when claude cannot start') do
       expect(exit_status).to eq 127
@@ -99,11 +100,12 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     end
 
     context 'when no restart is asked' do
-      before { mock(files).file?('/t/restart') { false } }
-
-      it('prints no line when claude fails') do
-        expect { exit_status }.not_to output.to_stderr
+      before do
+        mock(files).file?('/t/restart') { false }
+        dont_allow(terminal).warn
       end
+
+      it('prints no line when claude fails') { exit_status }
 
       it('exits with the status of claude when claude fails') do
         expect(exit_status).to eq 3

@@ -4,7 +4,6 @@ require_relative '../../lib/dude/status_line/runner'
 describe Dude::StatusLine::Runner do
   include RR::DSL
 
-  let(:line) { "🧠 🎭\n" }
   let(:bars) { Object.new }
   let(:bar) { Object.new }
   let(:sections) { Object.new }
@@ -17,7 +16,6 @@ describe Dude::StatusLine::Runner do
   let(:sut) do
     described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
   end
-  let(:printed) { screen_of { sut.run } }
 
   before do
     stub(bars).read { saved }
@@ -37,9 +35,13 @@ describe Dude::StatusLine::Runner do
     stub(account).subscription? { true }
   end
 
-  it('joins the pieces with a space') { expect(printed).to eq(line) }
+  context 'with the pieces on' do
+    before { mock(terminal).puts('🧠 🎭') }
 
-  it('ticks the context') { expect(printed).to end_with(line) }
+    it('joins the pieces with a space') { sut.run }
+
+    it('ticks the context') { sut.run }
+  end
 
   context 'when the bar is drawn without a tick' do
     before { mock(sections).new(input, 10, 10, {}) { builder } }
@@ -51,9 +53,10 @@ describe Dude::StatusLine::Runner do
     before do
       stub(bar).enabled { [] }
       stub(builder).build([]) { [] }
+      mock(terminal).puts('')
     end
 
-    it('draws an empty line') { expect(printed).to eq("\n") }
+    it('draws an empty line') { sut.run }
   end
 
   context 'when the json is empty' do
@@ -64,30 +67,30 @@ describe Dude::StatusLine::Runner do
     before do
       stub(sections).new({}, 0, 30, {}) { builder }
       stub(Dude::StatusLine::Account).new({}) { account }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('draws an empty session') { expect(printed).to end_with(line) }
+    it('draws an empty session') { sut.run }
   end
 
   context 'when the json does not parse' do
     let(:sut) do
       described_class.new('not json', bars: bars, bar: bar, sections: sections)
     end
+    let(:warning) do
+      "Error parsing JSON: unexpected token 'not' at line 1 column 1"
+    end
 
     before do
       stub(sections).new({}, 0, 30, {}) { builder }
       stub(Dude::StatusLine::Account).new({}) { account }
+      mock(terminal).puts('🧠 🎭')
+      mock(terminal).warn(warning)
     end
 
-    it('draws the bar with no session') do
-      expect { sut.run }.to output(line).to_stdout
-    end
+    it('draws the bar with no session') { sut.run }
 
-    let(:warning) do
-      "Error parsing JSON: unexpected token 'not' at line 1 column 1\n"
-    end
-
-    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
+    it('warns the error') { sut.run }
   end
 
   context 'with a window in the env' do
@@ -103,47 +106,54 @@ describe Dude::StatusLine::Runner do
       key = Dude::StatusLine::Tokens::Percentage::WINDOW
       stub(ENV).[](key) { '250000' }
       stub(sections).new(input, 59, 30, {}) { builder }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('sizes the context by the window') { expect(printed).to end_with(line) }
+    it('sizes the context by the window') { sut.run }
   end
 
   context 'with a 9% used percentage' do
     let(:input) { { 'context_window' => { 'used_percentage' => 9 } } }
 
-    before { mock(sections).new(input, 9, 30, {}) { builder } }
+    before do
+      mock(sections).new(input, 9, 30, {}) { builder }
+      mock(terminal).puts('🧠 🎭')
+    end
 
-    it('draws the 9% context') { expect(printed).to end_with(line) }
+    it('draws the 9% context') { sut.run }
   end
 
   context 'when a piece fails' do
-    before { stub(builder).build { raise 'boom' } }
-
-    let(:error) { "🧠 [ERROR: RuntimeError]\n" }
-    let(:warning) { "Error: boom\n" }
+    before do
+      stub(builder).build { raise 'boom' }
+      mock(terminal).warn('Error: boom')
+      mock(terminal).puts('🧠 [ERROR: RuntimeError]')
+    end
 
     it('rescues any standard error') { expect { sut.run }.not_to raise_error }
 
-    it('shows the error on the bar line') do
-      expect { sut.run }.to output(error).to_stdout
-    end
+    it('shows the error on the bar line') { sut.run }
 
-    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
+    it('warns the error') { sut.run }
   end
 
   context 'when the account is subscribed with models' do
-    before { mock(requests).tick { {} } }
+    before do
+      mock(requests).tick { {} }
+      mock(terminal).puts('🧠 🎭')
+    end
 
-    it('ticks the requests') { expect(printed).to end_with(line) }
+    it('ticks the requests') { sut.run }
   end
 
   context 'when the bar has no models' do
     before do
       stub(bar).enabled { %w[context usage] }
       dont_allow(requests).tick
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('counts without a tick') { expect(printed).to end_with(line) }
+    it('counts without a tick') { sut.run }
   end
 
   context 'when the bar is drawn with models' do
@@ -161,9 +171,10 @@ describe Dude::StatusLine::Runner do
     before do
       stub(account).subscription? { false }
       dont_allow(requests).tick
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('counts without a tick') { expect(printed).to end_with(line) }
+    it('counts without a tick') { sut.run }
   end
 
   context 'with a saved log for the session' do
@@ -176,15 +187,18 @@ describe Dude::StatusLine::Runner do
       mock(Dude::StatusLine::Tokens::Base).new(
         input, anything, { 'tokens' => 5 }
       ) { context }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('draws the saved context') { expect(printed).to end_with(line) }
+    it('draws the saved context') { sut.run }
   end
 
   context 'when the saved state is not a hash' do
     let(:saved) { ['log'] }
 
-    it('ignores the saved state') { expect(printed).to end_with(line) }
+    before { mock(terminal).puts('🧠 🎭') }
+
+    it('ignores the saved state') { sut.run }
   end
 
   context 'with a log given to the runner' do
@@ -200,9 +214,10 @@ describe Dude::StatusLine::Runner do
       mock(Dude::StatusLine::Tokens::Base).new(
         input, anything, { 'tokens' => 1 }
       ) { context }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('prefers the log given') { expect(printed).to end_with(line) }
+    it('prefers the log given') { sut.run }
   end
 
   context 'with the models saved for the session' do
@@ -210,9 +225,10 @@ describe Dude::StatusLine::Runner do
 
     before do
       mock(Dude::StatusLine::Requests).new(input, { 'x' => 1 }) { requests }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('starts with the saved models') { expect(printed).to end_with(line) }
+    it('starts with the saved models') { sut.run }
   end
 
   context 'with models given to the runner' do
@@ -226,9 +242,10 @@ describe Dude::StatusLine::Runner do
 
     before do
       mock(Dude::StatusLine::Requests).new(input, { 'y' => 2 }) { requests }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('prefers the models given') { expect(printed).to end_with(line) }
+    it('prefers the models given') { sut.run }
   end
 
   context 'when the default BarSnapshot is stubbed to read and save nil' do
@@ -239,9 +256,10 @@ describe Dude::StatusLine::Runner do
     before do
       stub(Dude::StatusLine::BarSnapshot).read { nil }
       stub(Dude::StatusLine::BarSnapshot).save { nil }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('draws the line with no snapshot') { expect(printed).to end_with(line) }
+    it('draws the line with no snapshot') { sut.run }
   end
 
   context 'when the default Dude::Bar::State is stubbed to enable usage' do
@@ -253,9 +271,10 @@ describe Dude::StatusLine::Runner do
       stub(Dude::Bar::State).new { bar }
       stub(bar).enabled { %w[usage] }
       mock(builder).build(%w[usage]) { %w[🧠 🎭] }
+      mock(terminal).puts('🧠 🎭')
     end
 
-    it('builds the pieces it enables') { expect(printed).to end_with(line) }
+    it('builds the pieces it enables') { sut.run }
   end
 
   context 'when the default SectionBuilder is stubbed to builder' do
@@ -263,16 +282,18 @@ describe Dude::StatusLine::Runner do
       described_class.new(input.to_json, bars: bars, bar: bar)
     end
 
-    before { stub(Dude::StatusLine::SectionBuilder).new { builder } }
+    before do
+      stub(Dude::StatusLine::SectionBuilder).new { builder }
+      mock(terminal).puts('🧠 🎭')
+    end
 
-    it('draws the line with that builder') { expect(printed).to end_with(line) }
+    it('draws the line with that builder') { sut.run }
   end
 end
 
 describe Dude::StatusLine::Runner, 'context build' do
   include RR::DSL
 
-  let(:line) { "🧠 🎭\n" }
   let(:input) { { 'context_window' => { 'used_percentage' => 10 } } }
   let(:bars) { Object.new }
   let(:bar) { Object.new }
@@ -282,7 +303,6 @@ describe Dude::StatusLine::Runner, 'context build' do
   let(:sut) do
     described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
   end
-  let(:printed) { screen_of { sut.run } }
 
   before do
     stub(bars).read { nil }
@@ -295,7 +315,8 @@ describe Dude::StatusLine::Runner, 'context build' do
     mock(Dude::StatusLine::Tokens::Base).new(
       input, anything, nil
     ) { context }
+    mock(terminal).puts('🧠 🎭')
   end
 
-  it('builds the context once') { expect(printed).to end_with(line) }
+  it('builds the context once') { sut.run }
 end

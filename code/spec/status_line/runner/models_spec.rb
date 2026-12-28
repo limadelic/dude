@@ -183,11 +183,12 @@ describe Dude::StatusLine::Runner, 'models' do
   context 'when the bar runs' do
     let(:state) { { 'counts' => { 'opus' => 1 } } }
 
-    before { mock(bars).save(session, json, nil, {}, models: state) }
-
-    it('saves the models state of the tick') do
-      expect { sut.run }.to output("🎭\n").to_stdout
+    before do
+      mock(bars).save(session, json, nil, {}, models: state)
+      mock(terminal).puts('🎭')
     end
+
+    it('saves the models state of the tick') { sut.run }
   end
 
   context 'when the bar runs with the models piece off' do
@@ -198,10 +199,9 @@ describe Dude::StatusLine::Runner, 'models' do
     before do
       stub(bar).enabled { %w[context] }
       mock(bars).save(session, json, nil, {}, models: state)
+      mock(terminal).puts('🎭')
     end
 
-    it('keeps the saved models state when the models piece is off') do
-      expect { sut.run }.to output("🎭\n").to_stdout
-    end
+    it('keeps the saved models state when the models piece is off') { sut.run }
   end
 end

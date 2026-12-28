@@ -4,12 +4,11 @@ require_relative '../../../../lib/dude/helpers/acts/family'
 describe Dude::Helpers::Acts::Family do
   include RR::DSL
 
-  let(:sut) { described_class.new('fig ⑂ feat', registry, mover, out) }
+  let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
   let(:registry) { Object.new }
   let(:mover) { Object.new }
-  let(:out) { StringIO.new }
   let(:heron) { Dude::Helpers::Target::MoveTarget.new('heron', 'h1', dom) }
-  let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
+  let(:line) { 'moved heron: dom/fig🔴 → dom/fig🔴⑂feat' }
   let(:doms) do
     {
       'fig' => { 'label' => '~/dom/fig🔴' },
@@ -36,23 +35,28 @@ describe Dude::Helpers::Acts::Family do
 
   describe 'a dude of a dom' do
     let(:dom) { 'fig' }
-
     let(:printed) { [] }
 
     before do
-      mock(mover).move(heron) { printed << out.string.dup }
+      mock(mover).move(heron) { printed << :moved }
+      mock(terminal).puts(line) { printed << :printed }
       sut.move(heron)
     end
 
-    it('prints nothing before the move') { expect(printed).to eq(['']) }
+    it('prints nothing before the move') { expect(printed.first).to be(:moved) }
 
-    it('prints both labels after the move') { expect(out.string).to eq(line) }
+    it('prints both labels after the move') do
+      expect(printed.last).to be(:printed)
+    end
   end
 
   describe 'the answer for a dude that moves' do
     let(:dom) { 'fig' }
 
-    before { stub(mover).move }
+    before do
+      stub(mover).move
+      stub(terminal).puts
+    end
 
     it('is true') { expect(sut.move(heron)).to be(true) }
   end
@@ -60,12 +64,10 @@ describe Dude::Helpers::Acts::Family do
   describe 'the print of a move' do
     let(:dom) { 'fig' }
     let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
-    let(:printer) { Object.new }
 
     before do
       stub(mover).move
-      mock(terminal).output { printer }
-      mock(printer).puts('moved heron: dom/fig🔴 → dom/fig🔴⑂feat')
+      mock(terminal).puts(line)
     end
 
     it('goes to stdout') { sut.move(heron) }
@@ -76,12 +78,10 @@ describe Dude::Helpers::Acts::Family do
 
     before do
       stub(mover).move
-      sut.move(heron)
+      mock(terminal).puts('moved heron: no dom → dom/fig🔴⑂feat')
     end
 
-    it 'shows no old label' do
-      expect(out.string).to eq("moved heron: no dom → dom/fig🔴⑂feat\n")
-    end
+    it('shows no old label') { sut.move(heron) }
   end
 
   describe 'a dude that is in the dom already' do
@@ -89,16 +89,16 @@ describe Dude::Helpers::Acts::Family do
 
     before do
       dont_allow(mover).move
-      sut.move(heron)
+      mock(terminal).puts('heron is in fig ⑂ feat already')
     end
 
-    it 'says so and moves nothing' do
-      expect(out.string).to eq("heron is in fig ⑂ feat already\n")
-    end
+    it('says so and moves nothing') { sut.move(heron) }
   end
 
   describe 'the answer for a dude that is in the dom already' do
     let(:dom) { 'fig ⑂ feat' }
+
+    before { mock(terminal).puts('heron is in fig ⑂ feat already') }
 
     it('is nil') { expect(sut.move(heron)).to be_nil }
   end

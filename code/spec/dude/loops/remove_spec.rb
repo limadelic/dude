@@ -21,10 +21,6 @@ describe Dude::Loops::Remove do
   let(:one) { [1] }
   let(:sent) { [] }
   let(:order) { %w[wren plum] }
-  let(:out) do
-    "“remove Every 10 minutes ping” → sent to wren\n" \
-    "“remove Every hour check” → sent to plum\n"
-  end
 
   def sender(name, kind)
     Object.new.tap do |object|
@@ -41,7 +37,7 @@ describe Dude::Loops::Remove do
 
   def sends(name, id, kind)
     text = "run CronDelete with id #{id}"
-    mock(message).new(name, text) { sender(name, kind) }
+    mock(message).new(name, text).ordered { sender(name, kind) }
   end
 
   def shown(name, text, kind)
@@ -52,49 +48,51 @@ describe Dude::Loops::Remove do
     mock(command).sent(name, text, kind) { shown(name, text, kind) }
   end
 
-  before { stub($stdout).puts }
+  def prints(name, text, kind)
+    mock(terminal).puts(shown(name, text, kind)).ordered
+  end
 
   describe 'rm 1 3' do
     let(:sending) { sut.call(pair) }
 
     before do
       yields('wren')
-      yields('plum')
       sends('wren', 'c0ffee42', :sent)
-      sends('plum', 'd3d3d3d3', :sent)
       says('wren', 'remove Every 10 minutes ping', :sent)
+      prints('wren', 'remove Every 10 minutes ping', :sent)
+      yields('plum')
+      sends('plum', 'd3d3d3d3', :sent)
       says('plum', 'remove Every hour check', :sent)
+      prints('plum', 'remove Every hour check', :sent)
     end
 
     it('sends in order') { expect { sending }.to change { sent }.to(order) }
-    it('prints in order') { expect { sut.call(pair) }.to output(out).to_stdout }
+    it('prints in order') { sut.call(pair) }
     it('returns true per row') { expect(sut.call(pair)).to eq([true, true]) }
   end
 
   describe 'rm 1 3 when wren fails' do
-    let(:out) { "“remove Every hour check” → sent to plum\n" }
-
     before do
       mock(attempt).call('wren') { false }
       yields('plum')
       sends('plum', 'd3d3d3d3', :sent)
       says('plum', 'remove Every hour check', :sent)
+      prints('plum', 'remove Every hour check', :sent)
     end
 
-    it('prints row') { expect { sut.call(pair) }.to output(out).to_stdout }
+    it('prints row') { sut.call(pair) }
     it('returns false for wren') { expect(sut.call(pair)).to eq([false, true]) }
   end
 
   describe 'rm 1 when the words to wren wait for a yes' do
-    let(:out) { "“remove Every 10 minutes ping” → held by wren\n" }
-
     before do
       yields('wren')
       sends('wren', 'c0ffee42', :held)
       says('wren', 'remove Every 10 minutes ping', :held)
+      prints('wren', 'remove Every 10 minutes ping', :held)
     end
 
-    it('prints held') { expect { sut.call(one) }.to output(out).to_stdout }
+    it('prints held') { sut.call(one) }
     it('returns true when held') { expect(sut.call(one)).to eq([true]) }
   end
 
@@ -102,16 +100,16 @@ describe Dude::Loops::Remove do
     let(:rows) do
       [['wren', 'Every 10 minutes', "ping pong\nmore", 'c0ffee42', 'one']]
     end
-    let(:out) { "“remove Every 10 minutes ping\n" }
 
     before do
       mock(line).width { 29 }
       yields('wren')
       sends('wren', 'c0ffee42', :sent)
       says('wren', 'remove Every 10 minutes ping pong', :sent)
+      mock(terminal).puts('“remove Every 10 minutes ping').ordered
     end
 
-    it('cuts to width') { expect { sut.call(one) }.to output(out).to_stdout }
+    it('cuts to width') { sut.call(one) }
   end
 
   describe 'rm 1 of a loop with a long multi-line prompt' do
@@ -119,16 +117,17 @@ describe Dude::Loops::Remove do
       prompt = "Check the build\nthe red tests to the human\nthen stop"
       [['wren', 'Every 10 minutes', prompt, 'c0ffee42', 'one']]
     end
-    let(:out) { "“remove Every 10 minutes Check the build” → sent to wren\n" }
+
+    let(:said) { 'remove Every 10 minutes Check the build' }
 
     before do
       yields('wren')
       sends('wren', 'c0ffee42', :sent)
-      says('wren', 'remove Every 10 minutes Check the build', :sent)
+      says('wren', said, :sent)
+      prints('wren', said, :sent)
     end
 
     it('sends only the cron id') { sut.call(one) }
-    it('prints first') { expect { sut.call(one) }.to output(out).to_stdout }
   end
 
   describe 'rm with a row that is not there' do

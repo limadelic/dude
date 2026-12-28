@@ -217,15 +217,12 @@ describe Dude::Loops::List do
         stub(remover).call([9]) do
           raise Dude::Loops::Remove::Error, 'no loop 9'
         end
+        mock(terminal).warn('no loop 9')
       end
 
       it('is false') { expect(sut.clear(picked, [9])).to be false }
 
-      let(:error) { "no loop 9\n" }
-
-      it 'prints the error' do
-        expect { sut.clear(picked, [9]) }.to output(error).to_stderr
-      end
+      it('prints the error') { sut.clear(picked, [9]) }
     end
   end
 end

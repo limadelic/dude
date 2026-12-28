@@ -1,24 +1,20 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/timer'
-require 'stringio'
 
 describe Dude::Pomo::Timer do
   include RR::DSL
 
   let(:calls) { [] }
-  let(:out) { StringIO.new }
   let(:phase) { Object.new }
   let(:ready) { Object.new }
   let(:state) { Object.new }
   let(:chain) { Object.new }
   let(:launcher) { Object.new }
   let(:running) { Object.new }
-  let(:shown) { "pomo started: 25 min (work)\n" }
-  let(:flagged) { "pomo started: 25 min (work) -sound -msg\n" }
+  let(:shown) { 'pomo started: 25 min (work)' }
+  let(:flagged) { 'pomo started: 25 min (work) -sound -msg' }
   let(:sut) do
-    described_class.new(
-      state: state, launcher: launcher, chain: chain, out: out
-    )
+    described_class.new(state: state, launcher: launcher, chain: chain)
   end
 
   before do
@@ -38,6 +34,8 @@ describe Dude::Pomo::Timer do
 
   describe '#on' do
     let(:flags) { [] }
+    let(:said) { shown }
+    let(:run) { sut.on(phase, flags) }
     let(:steps) do
       [
         :running,
@@ -49,16 +47,19 @@ describe Dude::Pomo::Timer do
       ]
     end
 
-    before { sut.on(phase, flags) }
+    before { mock(terminal).puts(said) }
 
-    it('runs the steps in order') { expect(calls).to eq(steps) }
+    it('runs the steps in order') do
+      expect { run }.to change { calls }.to(steps)
+    end
 
-    it('says the phase it starts') { expect(out.string).to eq(shown) }
+    it('says the phase it starts') { run }
 
     context 'with flags' do
       let(:flags) { ['-sound', '-msg'] }
+      let(:said) { flagged }
 
-      it('says the flags after the phase') { expect(out.string).to eq(flagged) }
+      it('says the flags after the phase') { run }
     end
   end
 end

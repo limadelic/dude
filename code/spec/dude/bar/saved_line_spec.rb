@@ -26,8 +26,7 @@ describe Dude::Bar::Show do
   end
   let(:kept) { { window: '150000', log: 'log.json', models: 'sonnet' } }
   let(:who) { 'this session' }
-  let(:shown) { "context dir\n" }
-  let(:brain) { "nothing to show for brain\n" }
+  let(:shown) { 'context dir' }
   let(:missing) { 'no bar yet for this session' }
 
   before do
@@ -41,8 +40,10 @@ describe Dude::Bar::Show do
   end
 
   describe '#run with no words' do
-    it 'prints the bar of the enabled pieces' do
-      expect { sut.run([]) }.to output(shown).to_stdout
+    context 'with blank input' do
+      before { mock(terminal).puts(shown) }
+
+      it('prints the bar of the enabled pieces') { sut.run([]) }
     end
 
     context 'with input that is not blank' do
@@ -61,12 +62,8 @@ describe Dude::Bar::Show do
     context 'with no bar saved for the session' do
       let(:saved) { nil }
 
-      before { $stderr = StringIO.new }
-
-      after { $stderr = STDERR }
-
       it 'aborts with no bar for this session' do
-        expect { sut.run([]) }.to raise_error(SystemExit, missing)
+        expect_abort(missing) { sut.run([]) }
       end
 
       context 'when the session is the dude' do
@@ -74,7 +71,7 @@ describe Dude::Bar::Show do
         let(:missing) { 'no bar yet for dude' }
 
         it 'aborts with no bar for dude' do
-          expect { sut.run([]) }.to raise_error(SystemExit, missing)
+          expect_abort(missing) { sut.run([]) }
         end
       end
     end
@@ -82,18 +79,22 @@ describe Dude::Bar::Show do
 
   describe '#run with a piece' do
     context 'when the piece draws a line' do
-      before { stub(drawn).draw(%w[dir]) { 'dir' } }
-
-      it 'prints the line of the piece' do
-        expect { sut.run(%w[dir]) }.to output("dir\n").to_stdout
+      before do
+        stub(drawn).draw(%w[dir]) { 'dir' }
+        mock(terminal).puts('dir')
       end
+
+      it('prints the line of the piece') { sut.run(%w[dir]) }
     end
 
     context 'when the piece draws nothing' do
-      before { stub(drawn).draw(%w[context]) { '' } }
+      before do
+        stub(drawn).draw(%w[context]) { '' }
+        mock(terminal).puts('nothing to show for brain')
+      end
 
-      it 'says nothing to show for the shown name of the piece' do
-        expect { sut.run(%w[context]) }.to output(brain).to_stdout
+      it('says nothing to show for the shown name of the piece') do
+        sut.run(%w[context])
       end
     end
   end
@@ -106,11 +107,12 @@ describe Dude::Bar::Show do
         )
       end
 
-      before { mock(Dude::StatusLine::BarSnapshot).read('sid') { saved } }
-
-      it 'reads the saved bar from the snapshot class' do
-        expect { sut.run([]) }.to output(shown).to_stdout
+      before do
+        mock(Dude::StatusLine::BarSnapshot).read('sid') { saved }
+        mock(terminal).puts(shown)
       end
+
+      it('reads the saved bar from the snapshot class') { sut.run([]) }
     end
 
     context 'when the runner is left out' do
@@ -120,11 +122,12 @@ describe Dude::Bar::Show do
         )
       end
 
-      before { mock(Dude::StatusLine::Runner).new(json, **kept) { drawn } }
-
-      it 'draws with the runner class' do
-        expect { sut.run([]) }.to output(shown).to_stdout
+      before do
+        mock(Dude::StatusLine::Runner).new(json, **kept) { drawn }
+        mock(terminal).puts(shown)
       end
+
+      it('draws with the runner class') { sut.run([]) }
     end
 
     context 'when the input is left out' do
@@ -134,11 +137,12 @@ describe Dude::Bar::Show do
         )
       end
 
-      before { mock(Dude::Bar::Input).new { input } }
-
-      it 'reads the input from the input class' do
-        expect { sut.run([]) }.to output(shown).to_stdout
+      before do
+        mock(Dude::Bar::Input).new { input }
+        mock(terminal).puts(shown)
       end
+
+      it('reads the input from the input class') { sut.run([]) }
     end
 
     context 'when the session is left out' do
@@ -146,11 +150,12 @@ describe Dude::Bar::Show do
         described_class.new(state, snapshot: bars, input: input, runner: runner)
       end
 
-      before { mock(Dude::Bar::Session).new { session } }
-
-      it 'reads the session from the session class' do
-        expect { sut.run([]) }.to output(shown).to_stdout
+      before do
+        mock(Dude::Bar::Session).new { session }
+        mock(terminal).puts(shown)
       end
+
+      it('reads the session from the session class') { sut.run([]) }
     end
   end
 end

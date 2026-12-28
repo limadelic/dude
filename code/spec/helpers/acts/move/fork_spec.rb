@@ -4,10 +4,9 @@ require_relative '../../../../lib/dude/helpers/acts/family'
 describe Dude::Helpers::Acts::Family do
   include RR::DSL
 
-  let(:sut) { described_class.new('plum', registry, mover, out) }
+  let(:sut) { described_class.new('plum', registry, mover) }
   let(:registry) { Object.new }
   let(:mover) { Object.new }
-  let(:out) { StringIO.new }
   let(:reed) { Dude::Helpers::Target::MoveTarget.new('reed', 'r1', 'fig') }
   let(:crow) { Dude::Helpers::Target::MoveTarget.new('crow', 'c1', 'fig') }
   let(:set) { [reed] }
@@ -25,27 +24,36 @@ describe Dude::Helpers::Acts::Family do
       'plum' => { 'label' => '~/dom/plum🎳' }
     }
   end
-  let(:lines) do
-    "moved reed: dom/fig🔴 → dom/plum🎳\nmoved crow: dom/fig🔴 → dom/plum🎳\n"
-  end
+  let(:reed_line) { 'moved reed: dom/fig🔴 → dom/plum🎳' }
+  let(:crow_line) { 'moved crow: dom/fig🔴 → dom/plum🎳' }
+  let(:run) { set.each { |dude| sut.move(dude) } }
 
   before do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     moved.each { |dude| mock(mover).move(dude).ordered }
-    set.each { |dude| sut.move(dude) }
   end
 
   describe 'a parent with a fork in its dom' do
-    it 'moves both with a line for each and leaves a fork of another dom' do
-      expect(out.string).to eq(lines)
+    before do
+      mock(terminal).puts(reed_line)
+      mock(terminal).puts(crow_line)
+    end
+
+    it('moves both with a line for each and leaves a fork of another dom') do
+      run
     end
   end
 
   describe 'a parent with a removed fork' do
     let(:roster) { super().tap { |rows| rows['crow']['removed'] = true } }
 
-    it('moves both with a line for each') { expect(out.string).to eq(lines) }
+    before do
+      mock(terminal).puts(reed_line)
+      mock(terminal).puts(crow_line)
+    end
+
+    it('moves both with a line for each') { run }
   end
 
   describe 'a parent with a fork that has no dom' do
@@ -54,15 +62,24 @@ describe Dude::Helpers::Acts::Family do
     let(:moved) { [reed, crow, target] }
     let(:target) { Dude::Helpers::Target::MoveTarget.new('tern', 't1', 'fig') }
 
-    it 'moves the fork too with a line for it' do
-      expect(out.string).to match(/^moved tern/)
+    before do
+      mock(terminal).puts(reed_line)
+      mock(terminal).puts(crow_line)
+      mock(terminal).puts('moved tern: dom/fig🔴 → dom/plum🎳')
     end
+
+    it('moves the fork too with a line for it') { run }
   end
 
   describe 'a parent and its fork in one set' do
     let(:set) { [reed, crow] }
 
-    it('moves each once with one line') { expect(out.string).to eq(lines) }
+    before do
+      mock(terminal).puts(reed_line)
+      mock(terminal).puts(crow_line)
+    end
+
+    it('moves each once with one line') { run }
   end
 
   describe 'a parent and its fork after a rename' do
@@ -78,9 +95,12 @@ describe Dude::Helpers::Acts::Family do
       }
     end
 
-    it 'moves the fork by its new name' do
-      expect(out.string).to match(/^moved pine ⑂ dew: /)
+    before do
+      mock(terminal).puts('moved pine: dom/fig🔴 → dom/plum🎳')
+      mock(terminal).puts('moved pine ⑂ dew: dom/fig🔴 → dom/plum🎳')
     end
+
+    it('moves the fork by its new name') { run }
   end
 
   describe 'a fork that is its own parent' do
@@ -89,8 +109,8 @@ describe Dude::Helpers::Acts::Family do
     end
     let(:moved) { [reed] }
 
-    it 'moves it once with one line' do
-      expect(out.string).to match(/\Amoved reed.*\n\z/)
-    end
+    before { mock(terminal).puts(reed_line) }
+
+    it('moves it once with one line') { run }
   end
 end

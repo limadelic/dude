@@ -11,12 +11,11 @@ module Dude
     class Timer
       def initialize(
         state: State.new, alert: Alert.new,
-        launcher: Launcher.new, out: Terminal.output,
+        launcher: Launcher.new,
         chain: Chain.new(alert: alert, state: state)
       )
         @state = state
         @launcher = launcher
-        @out = out
         @chain = chain
       end
 
@@ -24,7 +23,7 @@ module Dude
         Running.new(state: @state).stop
         @launcher.start { |ready| work(phase, ready) }
         line = "pomo started: #{phase.minutes} min (#{phase.label})"
-        @out.puts [line, *flags].join(' ')
+        Terminal.puts [line, *flags].join(' ')
       end
 
       private

@@ -31,7 +31,6 @@ describe Dude::StatusLine::PriceTable do
   let(:sut) { Dude::StatusLine::PriceTable.new }
   let(:opus) { 'claude-opus-4-6' }
   let(:unknown) { 'claude-unknown-model' }
-  let(:warning) { output(/Unknown model: #{unknown}/).to_stderr }
   let(:input_only) { { 'input_tokens' => 1_000_000 } }
   let(:both) { { 'input_tokens' => 1_000_000, 'output_tokens' => 1_000_000 } }
   let(:halves) { { 'input_tokens' => 500_000, 'output_tokens' => 500_000 } }
@@ -71,10 +70,15 @@ describe Dude::StatusLine::PriceTable do
 
     it('sums input and output') { expect(sut.cost(opus, both)).to eq(30.0) }
     it('sums all token types') { expect(sut.cost(opus, every)).to eq(36.75) }
-    it('uses opus for unknown') { expect(sut.cost(unknown, both)).to eq(30.0) }
-    it('logs the model id') { expect { sut.cost(unknown, {}) }.to warning }
     it('missing is zero') { expect(sut.cost(opus, input_only)).to eq(5.0) }
     it('handles empty usage') { expect(sut.cost(opus, {})).to eq(0.0) }
     it('prices fractions') { expect(sut.cost(opus, halves)).to eq(15.0) }
+
+    context 'with an unknown model' do
+      before { mock(terminal).warn("Unknown model: #{unknown}") }
+
+      it('uses opus for unknown') { expect(sut.cost(unknown, both)).to eq 30.0 }
+      it('logs the model id') { sut.cost(unknown, {}) }
+    end
   end
 end

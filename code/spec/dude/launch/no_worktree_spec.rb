@@ -6,21 +6,23 @@ describe Dude::Launch::NoWorktree do
 
   let(:sut) { described_class.new }
   let(:reason) do
-    "Worktrees are not allowed. Run the agent without isolation, " \
-      "in the dom folder on its branch.\n"
+    'Worktrees are not allowed. Run the agent without isolation, ' \
+      'in the dom folder on its branch.'
   end
 
-  def warned = output(reason).to_stderr
-
   context 'when the agent asks for a worktree' do
-    before { mock($stdin).read { '{"tool_input":{"isolation":"worktree"}}' } }
-
-    it 'warns the reason and exits' do
-      expect { sut.run }.to raise_error(SystemExit).and output(reason).to_stderr
+    before do
+      mock($stdin).read { '{"tool_input":{"isolation":"worktree"}}' }
+      mock(terminal).warn(reason)
+      mock(terminal).exit(2) { raise SystemExit.new(2) }
     end
 
-    it 'exits with status 2' do
-      expect { sut.run }.to raise_error(having_attributes(status: 2)).and warned
+    it('warns the reason and exits') do
+      expect { sut.run }.to raise_error(SystemExit)
+    end
+
+    it('exits with status 2') do
+      expect { sut.run }.to raise_error(having_attributes(status: 2))
     end
   end
 
@@ -37,11 +39,13 @@ describe Dude::Launch::NoWorktree do
       'empty input' => ''
     }.each do |kase, text|
       context "with #{kase}" do
-        before { mock($stdin).read { text } }
-
-        it "lets the agent go on with #{kase}" do
-          expect { sut.run }.to output('').to_stderr
+        before do
+          mock($stdin).read { text }
+          dont_allow(terminal).warn
+          dont_allow(terminal).exit
         end
+
+        it("lets the agent go on with #{kase}") { sut.run }
       end
     end
   end
