@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/resume_flags'
 
 describe Dude::Dudes::ResumeFlags do
-  include RR::DSL
-
   let(:home) { '/fixture/home/robin' }
   let(:known) { { 'robin' => { 'home' => home } } }
   let(:registry) do

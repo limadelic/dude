@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/choice'
 
 describe Dude::Dudes::Choice do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry, rows, dom, folder, homes) }
   let(:registry) { Object.new }
   let(:roster) { {} }

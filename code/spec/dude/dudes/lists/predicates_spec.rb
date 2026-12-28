@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/predicates'
 
 describe Dude::Dudes::Lists::Predicates do
-  include RR::DSL
-
   let(:parentage) { Object.new }
   let(:dons) { Object.new }
   let(:sut) { described_class.new(roster, dons, parentage) }

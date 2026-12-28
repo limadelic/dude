@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/rename'
 
 describe Dude::Dudes::Moves::Relocate::Rename do
-  include RR::DSL
-
   let(:sut) { described_class.new(home, names, shared, files) }
   let(:shared) { false }
   let(:files) { Object.new }

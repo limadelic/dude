@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/sleep/run/keep'
 
 describe Dude::Dudes::Sleep::Run::Keep do
-  include RR::DSL
-
   let(:sut) { described_class.new("#{dir}/state.json", state, files) }
   let(:dir) { '/fixture/.claude/jobs/1a2b3c4d' }
   let(:state) { Object.new }

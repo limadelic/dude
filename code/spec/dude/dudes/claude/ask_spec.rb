@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
 describe Dude::Dudes::Claude::Ask do
-  include RR::DSL
-
   let(:sut) { described_class.new(arguments, folder, refusal, shell) }
   let(:shell) { Object.new }
   let(:arguments) { ['--bg', '--name', 'robin'] }

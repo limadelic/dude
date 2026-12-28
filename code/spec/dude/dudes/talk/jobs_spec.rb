@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/jobs'
 
 describe Dude::Dudes::Talk::Jobs do
-  include RR::DSL
-
   before { stub(env).home.with_no_args { '/fixture/home' } }
 
   let(:id) { 'abcd1234' }

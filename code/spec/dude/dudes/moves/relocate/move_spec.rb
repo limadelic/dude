@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/move'
 
 describe Dude::Dudes::Moves::Relocate::Move do
-  include RR::DSL
-
   let(:old) { '/fig/.claude/silos/otter' }
   let(:new) { '/plum/.claude/dudes/otter' }
   let(:homes) { { old => new } }

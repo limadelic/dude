@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/message'
 
 describe Dude::Dudes::Talk::Message do
-  include RR::DSL
-
   let(:text) { 'run CronDelete with id c0ffee42' }
   let(:name) { 'wren' }
   let(:agents) { Object.new.tap { stub(_1).rows.with_no_args { rows } } }

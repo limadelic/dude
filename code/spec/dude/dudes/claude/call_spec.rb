@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
 describe Dude::Dudes::Claude::Call do
-  include RR::DSL
-
   let(:child) { Object.new }
   let(:folder) { '/fixture/dom/fig' }
   let(:unset) do

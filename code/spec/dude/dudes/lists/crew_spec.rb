@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/crew'
 
 describe Dude::Dudes::Lists::Crew do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry, struck, family) }
   let(:registry) { Object.new }
   let(:struck) { false }

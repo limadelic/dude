@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/aside'
 
 describe Dude::Dudes::Aside::Kit do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry, settings:) }
   let(:settings) { Object.new }
   let(:registry) { Object.new }

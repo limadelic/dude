@@ -3,8 +3,6 @@ require_relative '../../../../lib/dude/dudes/moves/rename'
 require_relative '../../../../lib/dude/helpers/target/move_target'
 
 describe Dude::Dudes::Moves::Rename do
-  include RR::DSL
-
   let(:sut) { described_class.new(dudes, new_name, registry, settings:) }
   let(:settings) { Object.new }
   let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig')] }

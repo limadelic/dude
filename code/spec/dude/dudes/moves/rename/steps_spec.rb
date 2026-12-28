@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/rename/steps'
 
 describe Dude::Dudes::Moves::Rename::Steps do
-  include RR::DSL
-
   let(:sut) { described_class.new(folder) }
   let(:folder) { Object.new }
   let(:parked) { Object.new }

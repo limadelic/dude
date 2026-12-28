@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/checks/eli_check'
 
 describe Dude::Dudes::Checks::EliCheck do
-  include RR::DSL
-
   let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'solo' } } }
   let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
   let(:locals) { Object.new }

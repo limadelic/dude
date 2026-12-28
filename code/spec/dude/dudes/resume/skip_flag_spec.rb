@@ -3,8 +3,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/skip_flag'
 
 describe Dude::Dudes::Resume::SkipFlag do
-  include RR::DSL
-
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:skip) { Dude::Dudes::Birth::Start::SKIP }
   let(:bypass) { 'bypassPermissions' }

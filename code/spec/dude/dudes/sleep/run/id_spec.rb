@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/sleep/run/id'
 
 describe Dude::Dudes::Sleep::Run::Id do
-  include RR::DSL
-
   let(:folder) { '/fixture/dom/fig' }
   let(:job) { '1a2b3c4d' }
   let(:argv) do

@@ -1,8 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/named'
 describe Dude::Dudes::Lists::Named do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:parentage) { Object.new }
   let(:rows) { {} }

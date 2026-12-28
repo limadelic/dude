@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/hold'
 
 describe Dude::Dudes::Talk::Hold do
-  include RR::DSL
-
   let(:jobs) { Object.new }
   let(:id) { 'live' }
   let(:state) { job_json(['--dangerously-skip-permissions']) }

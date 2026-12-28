@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/cores'
 
 describe Dude::Dudes::Roster::Cores do
-  include RR::DSL
-
   let(:locals) { Object.new }
   let(:dew) { { 'otter ⑂ dew' => { 'parent' => 'otter' } } }
   let(:old) { dew }

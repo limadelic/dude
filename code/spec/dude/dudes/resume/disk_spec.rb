@@ -3,8 +3,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/disk'
 
 describe Dude::Dudes::Resume::Disk do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:file) { File.expand_path(__FILE__) }
   let(:folder) { File.dirname(file) }

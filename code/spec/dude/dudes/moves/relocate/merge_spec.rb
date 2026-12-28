@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/merge'
 
 describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
-  include RR::DSL
-
   let(:notice) do
     'both had CLAUDE.local.md: the old one is CLAUDE.local.md.bak'
   end

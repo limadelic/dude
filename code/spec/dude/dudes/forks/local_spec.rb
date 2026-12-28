@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/local'
 
 describe Dude::Dudes::Forks::Local do
-  include RR::DSL
-
   let(:sut) { described_class.new('otter ⑂ kit') }
   let(:path) { '/fixture/home/CLAUDE.local.kit.md' }
   let(:resolved) { path }

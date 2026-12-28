@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
 describe Dude::Dudes::Claude::Start do
-  include RR::DSL
-
   let(:call) { Object.new }
   let(:ask) { Object.new }
   let(:question) { Object.new }

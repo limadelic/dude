@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/start'
 
 describe Dude::Dudes::Birth::Start do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, folder, home) }
   let(:name) { 'robin' }
   let(:folder) { '/fixture/dom/fig' }
@@ -99,8 +97,6 @@ describe Dude::Dudes::Birth::Start do
 end
 
 describe Dude::Dudes::Birth::Start, '.settings' do
-  include RR::DSL
-
   before { stub(Dude::Env).bin { '/fixture/bin/dude' } }
 
   let(:home) { '/fixture/home/robin' }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/transcript_wait'
 
 describe Dude::Dudes::Birth::TranscriptWait do
-  include RR::DSL
-
   let(:sut) { described_class.new(id, clock) }
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
   let(:file) { Object.new }

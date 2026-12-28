@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/dom'
 
 describe Dude::Dudes::Moves::Relocate::Dom do
-  include RR::DSL
-
   let(:sut) { described_class.new('wren', 'fig', 'plum', '/wren', files) }
   let(:files) { Object.new }
   let(:path) { '/wren/CLAUDE.md' }

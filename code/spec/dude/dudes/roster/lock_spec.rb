@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/lock'
 
 describe Dude::Dudes::Roster::Lock do
-  include RR::DSL
-
   let(:sut) { described_class.new('/fig/roster.json') }
   let(:folder) { Object.new }
   let(:work) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/checks/report'
 
 describe Dude::Dudes::Checks::Report do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, roster) }
   let(:lines) { sut.call }
   let(:state) { lines.first }

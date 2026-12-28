@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/checks/paths'
 
 describe Dude::Dudes::Checks::Paths do
-  include RR::DSL
-
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
   let(:resolved) { Object.new }

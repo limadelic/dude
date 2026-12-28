@@ -6,8 +6,6 @@ require_relative '../../../../lib/dude/dudes/lists/session_colors'
 backgrounds = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
 
 describe Dude::Dudes::Lists::List do
-  include RR::DSL
-
   let(:sut) do
     described_class.new(
       agents, store, registry, jobs, struck: struck, assignment: places

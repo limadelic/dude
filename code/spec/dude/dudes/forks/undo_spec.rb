@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/undo'
 
 describe Dude::Dudes::Forks::Undo do
-  include RR::DSL
-
   let(:sut) { described_class.new(*items) }
   let(:items) { [Object.new, Object.new] }
   let(:hush) { Dude::Dudes::Hush }

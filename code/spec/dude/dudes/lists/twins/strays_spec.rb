@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/lists/strays'
 
 describe Dude::Dudes::Lists::Strays do
-  include RR::DSL
-
   before { stub(files).realpath { |path| path.to_str } }
 
   def row(id, name = 'finch', cwd = '/fig')

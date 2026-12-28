@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/roster'
 
 describe Dude::Dudes::Roster do
-  include RR::DSL
-
   let(:sut) do
     described_class.new('/fig', store: store, cores: cores, lock: lock)
   end

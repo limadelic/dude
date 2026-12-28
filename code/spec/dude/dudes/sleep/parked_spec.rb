@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
 
 describe Dude::Dudes::Sleep::Parked do
-  include RR::DSL
-
   let(:sut) { described_class.new(path) }
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:home_off) { File.expand_path(described_class::DEFAULT_PATH) }

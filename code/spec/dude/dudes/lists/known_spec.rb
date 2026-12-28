@@ -2,8 +2,6 @@ require 'spec_helper'
 require 'dude/dudes/lists/known'
 
 describe Dude::Dudes::Lists::Known do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:parked_list) { Object.new }
   let(:agents) { Object.new }

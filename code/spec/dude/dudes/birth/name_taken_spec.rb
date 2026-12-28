@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/name_taken'
 
 describe Dude::Dudes::Birth::NameTaken do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, registry, live, parked) }
   let(:name) { 'wren' }
   let(:registry) { Object.new }
@@ -126,8 +124,6 @@ describe Dude::Dudes::Birth::NameTaken do
 end
 
 describe Dude::Dudes::Birth::NameTaken, 'with the default parked list' do
-  include RR::DSL
-
   let(:sut) { described_class.new('wren', registry, []) }
   let(:registry) { Object.new }
   let(:fallback) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/aside/number'
 
 describe Dude::Dudes::Aside::Number do
-  include RR::DSL
-
   let(:free) { described_class.new(registry, live, kit).free_name(name, held) }
   let(:registry) { Object.new }
   let(:live) { [{ 'name' => 'dude1' }] }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/gate'
 
 describe Dude::Dudes::Talk::Gate do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:sender) { 'dew' }
   let(:fork) { 'dew ⑂ work' }

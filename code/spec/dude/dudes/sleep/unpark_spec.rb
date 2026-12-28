@@ -4,8 +4,6 @@ require_relative '../../../../lib/dude/dudes/sleep/unpark'
 require_relative '../../../../lib/dude/dudes/resume/skip_flag'
 
 describe Dude::Dudes::Sleep::Unpark do
-  include RR::DSL
-
   let(:sut) do
     described_class.new('robin', parked, nil, registry, transcripts)
   end

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/bak'
 
 describe Dude::Dudes::Moves::Bak do
-  include RR::DSL
-
   describe '.free' do
     subject(:free) { described_class.free('plum') }
 

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/paint'
 
 describe Dude::Dudes::Paint do
-  include RR::DSL
-
   let(:sut) { described_class.new(session_id, color) }
   let(:session_id) { 'sid-1' }
   let(:color) { 'green' }

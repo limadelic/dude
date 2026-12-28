@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/keep'
 
 describe Dude::Dudes::Lists::Keep do
-  include RR::DSL
-
   let(:sut) { described_class.new([pine, owned]) }
   let(:pine) { Object.new }
   let(:owned) { Object.new }

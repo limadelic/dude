@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/lists/twins'
 
 describe Dude::Dudes::Lists::Twins do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:rows) { [] }
   let(:failed) { 'claude is not on PATH' }

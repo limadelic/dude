@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/session'
 
 describe Dude::Dudes::Forks::Session do
-  include RR::DSL
-
   let(:dude) { Object.new }
   let(:registry) { Object.new }
   let(:fresh) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/session_rename'
 
 describe Dude::Dudes::Moves::SessionRename do
-  include RR::DSL
-
   let(:sut) { described_class.new(id, new_name, homes, agents) }
   let(:id) { 'a1b2' }
   let(:old_name) { 'fig.wren' }

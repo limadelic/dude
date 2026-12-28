@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/address'
 
 describe Dude::Dudes::Address do
-  include RR::DSL
-
   let(:claude) { '/fixture/.claude' }
   let(:id) { '7ac22365-0d71-4ee9-b1ac-ee823b8fe09e' }
   let(:socket) { 'uds:/tmp/cc-socks/1689.sock' }

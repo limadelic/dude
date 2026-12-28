@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/row'
 
 describe Dude::Dudes::Forks::Row do
-  include RR::DSL
-
   let(:dude) { Object.new }
   let(:dom) { 'fig' }
   let(:sut) { described_class.new('otter ⑂ kit', dude, 'kit') }

@@ -3,8 +3,6 @@ require_relative '../../../../lib/dude/dudes/moves/mv_names'
 require_relative '../../../../lib/dude/helpers/target/move_target'
 
 describe Dude::Dudes::Moves::MvNames do
-  include RR::DSL
-
   let(:move) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig') }
   let(:dudes) { [move] }
   let(:new_name) { 'wren' }

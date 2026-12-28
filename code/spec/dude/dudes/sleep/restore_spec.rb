@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/restore'
 
 describe Dude::Dudes::Sleep::Restore do
-  include RR::DSL
-
   subject(:result) { sut.call }
 
   let(:sut) { described_class.new('robin', job, parked) }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/fresh_jobs'
 
 describe Dude::Dudes::FreshJobs do
-  include RR::DSL
-
   let(:sut) { described_class.new('robin', ['job0']) }
   let(:agents) { Object.new }
   let(:rows) do

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
 
 describe Dude::Dudes::Moves::MvNames do
-  include RR::DSL
-
   let(:home) { '/h' }
   let(:md) { '/h/CLAUDE.md' }
   let(:local) { '/h/CLAUDE.local.md' }

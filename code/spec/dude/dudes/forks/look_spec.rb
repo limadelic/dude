@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/look'
 
 describe Dude::Dudes::Forks::Look do
-  include RR::DSL
-
   let(:dude) { Object.new }
   let(:dom) { 'fig' }
   let(:job) { { color: 'blue' } }

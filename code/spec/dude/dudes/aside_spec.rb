@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/aside'
 
 describe Dude::Dudes::Aside do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:kit) { Object.new }
   let(:live) { [{ 'name' => 'dude', 'sessionId' => 'x9' }] }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/creation'
 
 describe Dude::Dudes::Birth::Creation do
-  include RR::DSL
-
   around do |example|
     example.run
   rescue SystemExit
@@ -488,8 +486,6 @@ describe Dude::Dudes::Birth::Creation do
 end
 
 describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do
-  include RR::DSL
-
   let(:sut) { described_class.new('robin', dom, registry, nil, kit) }
   let(:registry) { Object.new }
   let(:folder) { '/fixture/dom/fig' }

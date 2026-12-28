@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/hush'
 
 describe Dude::Dudes::Hush do
-  include RR::DSL
-
   let(:hush) { described_class }
 
   describe '.run' do

@@ -3,8 +3,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/transcript_mode'
 
 describe Dude::Dudes::Resume::TranscriptMode do
-  include RR::DSL
-
   let(:session) { '1f23195b-1111-4222-8333-444444444444' }
   let(:home) { '/fixture' }
   let(:pattern) { "#{home}/.claude/projects/*/#{session}.jsonl" }

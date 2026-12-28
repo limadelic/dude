@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/rename/known'
 
 describe Dude::Dudes::Moves::Rename::Known do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
   let(:retired) { Object.new }

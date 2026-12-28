@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/scratch'
 
 describe Dude::Dudes::Sleep::Scratch do
-  include RR::DSL
-
   let(:home) { '/h' }
   let(:base) { '/s' }
   let(:job) { '1a2b3c4d' }

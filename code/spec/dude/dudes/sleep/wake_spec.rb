@@ -5,8 +5,6 @@ require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 require_relative '../../../../lib/dude/job/find'
 
 describe Dude::Dudes::Sleep::Wake do
-  include RR::DSL
-
   let(:sut) { described_class.new(name, session, folder, parked, registry) }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:name) { 'robin' }

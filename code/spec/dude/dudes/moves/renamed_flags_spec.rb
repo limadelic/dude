@@ -5,8 +5,6 @@ require 'json'
 require 'shellwords'
 
 describe Dude::Dudes::Moves::RenamedFlags do
-  include RR::DSL
-
   let(:sut) { described_class.new('plum.dew', homes, agents) }
   let(:homes) { {} }
   let(:agents) { {} }

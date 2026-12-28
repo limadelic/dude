@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/store'
 
 describe Dude::Dudes::Roster::Store do
-  include RR::DSL
-
   let(:sut) { described_class.new(path) }
   let(:path) { '/fig/roster.json' }
   let(:data) { { 'dudes' => { 'oak⑂🦦' => {} }, 'doms' => {} } }

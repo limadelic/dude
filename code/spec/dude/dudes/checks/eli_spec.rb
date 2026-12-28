@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/checks/eli'
 
 describe Dude::Dudes::Checks::Eli do
-  include RR::DSL
-
   let(:sut) { described_class.new(argv) }
   let(:path) { '/fixture/nag/CLAUDE.local.md' }
   let(:argv) { %W[local #{path}] }

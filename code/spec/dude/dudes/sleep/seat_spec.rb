@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/seat'
 
 describe Dude::Dudes::Sleep::Seat do
-  include RR::DSL
-
   let(:sut) { described_class.new(path, store: store, lock: lock) }
   let(:path) { '/fixture/silos.json' }
   let(:store) { Object.new }

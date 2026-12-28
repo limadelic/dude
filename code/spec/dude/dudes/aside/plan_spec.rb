@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/aside/plan'
 
 describe Dude::Dudes::Aside::Plan do
-  include RR::DSL
-
   let(:plan) { described_class.new(registry, kit).call(words) }
   let(:registry) { Object.new }
   let(:kit) { Object.new }

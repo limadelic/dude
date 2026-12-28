@@ -2,8 +2,6 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/checks/eli_argv'
 
 describe Dude::Dudes::Checks::EliArgv do
-  include RR::DSL
-
   let(:sut) { described_class.new(roster) }
   let(:roster) { Object.new }
   let(:parentage) { Object.new }

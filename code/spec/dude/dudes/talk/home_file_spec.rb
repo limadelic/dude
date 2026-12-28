@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/home_file'
 
 describe Dude::Dudes::Talk::HomeFile do
-  include RR::DSL
-
   let(:home) { '/h/fig' }
   let(:path) { "#{home}/CLAUDE.md" }
   let(:registry) { '/h/roster.json' }

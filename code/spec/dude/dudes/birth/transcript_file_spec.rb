@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 
 describe Dude::Dudes::Birth::TranscriptFile do
-  include RR::DSL
-
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
   let(:sut) { described_class.new(id) }
   let(:home) { '/fixture/home' }

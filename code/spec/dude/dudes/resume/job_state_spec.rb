@@ -3,8 +3,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/job_state'
 
 describe Dude::Dudes::Resume::JobState do
-  include RR::DSL
-
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:home) { '/fixture' }
   let(:own_path) { "#{home}/.claude/jobs/1f23195b/state.json" }

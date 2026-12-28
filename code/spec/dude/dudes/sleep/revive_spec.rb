@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/revive'
 
 describe Dude::Dudes::Sleep::Revive do
-  include RR::DSL
-
   subject(:result) { sut.call }
 
   let(:sut) do

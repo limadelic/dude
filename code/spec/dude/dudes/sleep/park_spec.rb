@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/park'
 
 describe Dude::Dudes::Sleep::Park do
-  include RR::DSL
-
   let(:sut) do
     described_class.new('robin', session, parked, seat, dead: dead)
   end

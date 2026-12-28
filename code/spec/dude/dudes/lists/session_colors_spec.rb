@@ -35,8 +35,6 @@ RSpec::Matchers.define :be_readable do |limit|
 end
 
 describe Dude::Dudes::Lists::SessionColors do
-  include RR::DSL
-
   let(:sut) { described_class.new(jobs) }
   let(:jobs) { [job] }
   let(:job) do

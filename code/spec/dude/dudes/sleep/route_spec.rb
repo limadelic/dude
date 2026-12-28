@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require 'dude/dudes/sleep/route'
 
 describe Dude::Dudes::Sleep::Route do
-  include RR::DSL
-
   let(:agents) { Object.new }
   let(:session) { 'roster-session' }
   let(:sut) { described_class.new('walter', session, agents) }

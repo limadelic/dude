@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/start_folder'
 
 describe Dude::Dudes::Birth::StartFolder do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:roster) do
