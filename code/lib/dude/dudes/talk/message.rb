@@ -2,7 +2,6 @@ require_relative '../claude'
 require_relative '../../files'
 require_relative '../../loops/agents'
 require_relative 'hold'
-require_relative 'jobs'
 require_relative 'reply'
 
 module Dude
@@ -24,7 +23,6 @@ module Dude
           @name = name
           @text = text
           @agents = Loops.agents
-          @jobs = Jobs.new
         end
 
         def call
@@ -53,7 +51,7 @@ module Dude
         def held?(out)
           return false if Hold.bypass?(out)
 
-          Hold.new(@name, out, @agents.rows, @jobs).held?
+          Hold.new(@name, out, @agents.rows).held?
         rescue Claude.missing
           false
         end

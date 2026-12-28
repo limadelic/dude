@@ -5,8 +5,8 @@ module Dude
   module Dudes
     module Talk
       describe Hold do
-        let(:jobs) { Object.new }
         let(:id) { 'live' }
+        let(:path) { "/fixture/.claude/jobs/#{id}/state.json" }
         let(:state) { job_json(['--dangerously-skip-permissions']) }
         let(:rows) { [agent_row('live')] }
         let(:mode) { 'default' }
@@ -17,7 +17,7 @@ module Dude
           "#{line}\n"
         end
         let(:out) { init }
-        let(:sut) { described_class.new('donny', out, rows, jobs) }
+        let(:sut) { described_class.new('donny', out, rows) }
 
         def job_json(flags)
           JSON.generate(name: 'donny', respawnFlags: flags)
@@ -28,7 +28,8 @@ module Dude
         end
 
         context 'with the jobs given' do
-          before { mock(jobs).read(id) { state } }
+          before { stub(env).claude { '/fixture/.claude' } }
+          before { mock(files).text(path) { state } }
 
           it('holds when the dude has no prompts') do
             expect(sut.held?).to be true
@@ -124,7 +125,7 @@ module Dude
         end
 
         context 'without one live row' do
-          before { dont_allow(jobs).read }
+          before { dont_allow(files).text }
 
           context 'when there is no live row' do
             let(:rows) { [] }

@@ -8,8 +8,8 @@ module Dude
         let(:text) { 'run CronDelete with id c0ffee42' }
         let(:name) { 'wren' }
         let(:agents) { Object.new.tap { stub(_1).rows.with_no_args { rows } } }
-        let(:jobs) { Object.new }
         let(:sut) { described_class.new(name, text) }
+        let(:path) { '/fixture/.claude/jobs/abcd1234/state.json' }
         let(:outcome) { reply_lines }
         let(:rows) { [] }
         let(:live_row) do
@@ -83,7 +83,7 @@ module Dude
         describe 'call' do
           before do
             stub(Loops).agents.with_no_args { agents }
-            stub(Jobs).new.with_no_args { jobs }
+            stub(env).claude { '/fixture/.claude' }
             stub(Claude).run(*run_args) { outcome }
           end
 
@@ -100,7 +100,7 @@ module Dude
           context 'when no live row exists' do
             let(:outcome) { sender('default') }
 
-            before { dont_allow(jobs).read }
+            before { dont_allow(files).text }
 
             it('sends') { expect(sut.call).to eq(:sent) }
           end
@@ -109,7 +109,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { mock(jobs).read('abcd1234') { skip_state } }
+            before { mock(files).text(path) { skip_state } }
 
             it('holds the text') { expect(sut.call).to eq(:held) }
           end
@@ -118,7 +118,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { mock(jobs).read('abcd1234') { nil } }
+            before { mock(files).text(path) { nil } }
 
             it('sends the text') { expect(sut.call).to eq(:sent) }
           end
@@ -131,7 +131,7 @@ module Dude
               let(:outcome) { sender('default') }
               let(:rows) { ids.map { |id| live_row.merge('id' => id) } }
 
-              before { dont_allow(jobs).read }
+              before { dont_allow(files).text }
 
               it('sends the text') { expect(sut.call).to eq(:sent) }
             end
@@ -150,7 +150,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { stub(jobs).read('abcd1234') { plain_state } }
+            before { stub(files).text(path) { plain_state } }
 
             it('sends the text') { expect(sut.call).to eq(:sent) }
           end

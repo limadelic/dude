@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 require_relative '../sleep/run/row'
 
@@ -9,11 +10,10 @@ module Dude
         SKIP = '--dangerously-skip-permissions'
         MODE = '--permission-mode'
 
-        def initialize(name, out, rows, jobs)
+        def initialize(name, out, rows)
           @name = name
           @out = out
           @rows = rows
-          @jobs = jobs
         end
 
         def self.bypass?(out)
@@ -46,7 +46,7 @@ module Dude
         def state
           jobs = Sleep.row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
-          text = id && @jobs.read(id)
+          text = id && Files.text("#{Env.claude}/jobs/#{id}/state.json")
           text && self.class.parsed(text)
         end
 
