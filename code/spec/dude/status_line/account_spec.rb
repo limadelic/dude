@@ -5,15 +5,12 @@ describe Dude::StatusLine::Account do
   include RR::DSL
 
   let(:path) { File.expand_path('~/.claude.json') }
-  let(:file) { Object.new }
-  let(:files) { Dude::JsonFile }
+  let(:files) { Dude::Files }
   let(:session) { {} }
   let(:sut) { described_class.new(session, files: files) }
 
   def reads(data)
-    json = file
-    stub(files).new(path) { json }
-    stub(json).read { data }
+    stub(files).json(path) { data }
   end
 
   def file_has(account)
@@ -21,9 +18,7 @@ describe Dude::StatusLine::Account do
   end
 
   def broken_file(error = JSON::ParserError)
-    json = file
-    stub(files).new(path) { json }
-    stub(json).read { raise error, 'broken' }
+    stub(files).json(path) { raise error, 'broken' }
   end
 
   describe 'email' do

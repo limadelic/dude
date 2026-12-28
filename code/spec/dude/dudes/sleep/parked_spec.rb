@@ -5,7 +5,6 @@ describe Dude::Dudes::Sleep::Parked do
   include RR::DSL
 
   let(:sut) { described_class.new(path) }
-  let(:json) { Object.new }
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:home_off) { File.expand_path(described_class::DEFAULT_PATH) }
   let(:disk) { {} }
@@ -14,20 +13,19 @@ describe Dude::Dudes::Sleep::Parked do
   let(:oak) { { 'id' => 'o1', 'cwd' => '/oak' } }
 
   before do
-    stub(Dude::JsonFile).new(path) { json }
-    stub(json).read { disk }
-    stub(json).write { |data| disk.replace(data) }
+    stub(Dude::Files).json(path) { disk }
+    stub(Dude::Files).save(path, anything) { |_, data| disk.replace(data) }
   end
 
   describe '.new' do
-    before { mock(Dude::JsonFile).new(home_off) }
+    before { mock(Dude::Files).json(home_off) }
 
-    it('opens the off file in the home folder') { described_class.new }
+    it('opens the off file in the home folder') { described_class.new.read }
   end
 
   describe '#read' do
     context 'when there is no file' do
-      before { stub(json).read { nil } }
+      before { stub(Dude::Files).json(path) { nil } }
 
       it('reads a missing file as empty') { expect(sut.read).to eq({}) }
     end
@@ -43,14 +41,16 @@ describe Dude::Dudes::Sleep::Parked do
     before { disk.merge!('oak' => oak) }
 
     context 'with no flags' do
-      before { mock(json).write({ 'oak' => oak, 'fig' => fig }) }
+      before { mock(Dude::Files).save(path, { 'oak' => oak, 'fig' => fig }) }
 
       it('keeps the other rows') { sut.save('fig', 'f1', '/fig') }
     end
 
     context 'with flags' do
       before do
-        mock(json).write({ 'oak' => oak, 'fig' => fig.merge('flags' => flags) })
+        mock(Dude::Files).save(
+          path, { 'oak' => oak, 'fig' => fig.merge('flags' => flags) }
+        )
       end
 
       it('keeps the flags') { sut.save('fig', 'f1', '/fig', flags) }
@@ -60,7 +60,9 @@ describe Dude::Dudes::Sleep::Parked do
       let(:keep) { { 'job' => 'j1' } }
 
       before do
-        mock(json).write({ 'oak' => oak, 'fig' => fig.merge('job' => 'j1') })
+        mock(Dude::Files).save(
+          path, { 'oak' => oak, 'fig' => fig.merge('job' => 'j1') }
+        )
       end
 
       it('keeps the extra keys') { sut.save('fig', 'f1', '/fig', nil, keep) }
@@ -71,7 +73,7 @@ describe Dude::Dudes::Sleep::Parked do
     context 'when the file has the row' do
       before do
         disk.merge!('fig' => fig, 'oak' => oak)
-        mock(json).write({ 'oak' => oak })
+        mock(Dude::Files).save(path, { 'oak' => oak })
       end
 
       it('deletes the row') { sut.forget('fig') }
@@ -80,7 +82,7 @@ describe Dude::Dudes::Sleep::Parked do
     context 'when the row is not there' do
       before do
         disk.merge!('oak' => oak)
-        dont_allow(json).write
+        dont_allow(Dude::Files).save
       end
 
       it('writes nothing') { sut.forget('fig') }
@@ -90,7 +92,7 @@ describe Dude::Dudes::Sleep::Parked do
   describe '#delete' do
     before do
       disk.merge!('fig' => fig, 'oak' => oak)
-      mock(json).write({ 'oak' => oak })
+      mock(Dude::Files).save(path, { 'oak' => oak })
     end
 
     it('deletes only the named row') { sut.delete('fig') }
@@ -110,7 +112,7 @@ describe Dude::Dudes::Sleep::Parked do
     end
 
     context 'with a cwd outside the home' do
-      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => fig, 'oak' => oak }) }
 
       it('changes the key and keeps the cwd') { rename }
     end
@@ -119,7 +121,7 @@ describe Dude::Dudes::Sleep::Parked do
       let(:fig) { { 'id' => 'f1', 'cwd' => home } }
       let(:moved) { { 'id' => 'f1', 'cwd' => target } }
 
-      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => moved, 'oak' => oak }) }
 
       it('moves the cwd to the new home') { rename }
     end
@@ -138,7 +140,7 @@ describe Dude::Dudes::Sleep::Parked do
         }
       end
 
-      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => moved, 'oak' => oak }) }
 
       it('moves the label and keeps the origin') { rename }
     end
@@ -148,7 +150,7 @@ describe Dude::Dudes::Sleep::Parked do
       let(:fig) { { 'id' => 'f1', 'cwd' => home, 'label' => label } }
       let(:moved) { { 'id' => 'f1', 'cwd' => target, 'label' => label } }
 
-      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => moved, 'oak' => oak }) }
 
       it('keeps the display label') { rename }
     end
@@ -169,14 +171,14 @@ describe Dude::Dudes::Sleep::Parked do
 
       before do
         stub(File).identical?(home, home) { true }
-        mock(json).write({ 'wren' => moved, 'oak' => oak })
+        mock(Dude::Files).save(path, { 'wren' => moved, 'oak' => oak })
       end
 
       it('gives the row the renamed flags') { rename }
     end
 
     context 'with a row that has no flags' do
-      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => fig, 'oak' => oak }) }
 
       it('keeps the row without a flags key') { rename }
     end
@@ -184,7 +186,7 @@ describe Dude::Dudes::Sleep::Parked do
     context 'with a row that has no cwd' do
       let(:fig) { { 'id' => 'f1', 'cwd' => nil } }
 
-      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => fig, 'oak' => oak }) }
 
       it('keeps the null cwd') { rename }
     end
@@ -197,15 +199,15 @@ describe Dude::Dudes::Sleep::Parked do
         }
       end
 
-      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+      before { mock(Dude::Files).save(path, { 'wren' => fig, 'oak' => oak }) }
 
       it('keeps the row of the other dude') { rename }
     end
 
     context 'when there is no file' do
       before do
-        stub(json).read { nil }
-        dont_allow(json).write
+        stub(Dude::Files).json(path) { nil }
+        dont_allow(Dude::Files).save
       end
 
       it('writes nothing') { rename }

@@ -3,7 +3,7 @@ require 'shellwords'
 require_relative '../claude'
 require_relative '../sleep/run/id'
 require_relative '../../bin'
-require_relative '../../json_file'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -46,7 +46,7 @@ module Dude
         end
 
         def session(job)
-          stored = JsonFile.new(state(job)).read
+          stored = Files.json(state(job))
           raise Failed, Claude.no_state unless stored
 
           stored['sessionId']

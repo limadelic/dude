@@ -1,8 +1,8 @@
-require 'tempfile'
+require_relative 'files'
 
 module Dude
   module Shell
-    def self.folder?(path) = Dir.exist?(path)
+    def self.folder?(path) = Files.directory?(path)
 
     def self.capture2(*argv, chdir: '.')
       pipe(argv, chdir, nil)
@@ -13,7 +13,7 @@ module Dude
     end
 
     def self.capture3(*argv, chdir: '.')
-      Tempfile.create('claude') do |err|
+      Files.tempfile('claude') do |err|
         out, status = pipe(argv, chdir, err)
         err.rewind
         [out, err.read, status]

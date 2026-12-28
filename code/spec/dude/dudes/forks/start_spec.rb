@@ -13,7 +13,6 @@ describe Dude::Dudes::Forks::Start do
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
   let(:failed) { Dude::Dudes::Birth::Start::Failed }
-  let(:file) { Object.new }
   let(:stored) { { 'sessionId' => session } }
   let(:prompt) do
     'You are otter ⑂ kit now, a fork of otter. The open work stays with ' \
@@ -34,8 +33,7 @@ describe Dude::Dudes::Forks::Start do
     stub(parent).name { 'otter' }
     stub(Dir).home { user }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
-    stub(Dude::JsonFile).new(state) { file }
-    stub(file).read { stored }
+    stub(Dude::Files).json(state) { stored }
   end
 
   context 'when claude is run' do
@@ -56,7 +54,7 @@ describe Dude::Dudes::Forks::Start do
     end
 
     context 'when the state file is missing' do
-      before { stub(file).read { nil } }
+      before { stub(Dude::Files).json(state) { nil } }
 
       it 'raises that the job has no state' do
         expect { sut.call }.to raise_error(failed, 'the session did not start')

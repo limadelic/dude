@@ -12,7 +12,6 @@ describe Dude::Dudes::Birth::Start do
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
-  let(:file) { Object.new }
   let(:stored) { { 'sessionId' => session } }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:unset) do
@@ -39,8 +38,7 @@ describe Dude::Dudes::Birth::Start do
     stub(Dir).home { user }
     stub(Dude::Shell).folder?(folder) { true }
     stub(status).success? { ok }
-    stub(Dude::JsonFile).new(state) { file }
-    stub(file).read { stored }
+    stub(Dude::Files).json(state) { stored }
     mock(Dude::Shell).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end

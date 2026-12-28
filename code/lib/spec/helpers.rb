@@ -1,6 +1,11 @@
+require 'find'
+require 'tempfile'
+require 'tmpdir'
+
 module Spec
   module Helpers
     def clock = Dude::Clock
+    def files = Dude::Files
     def terminal = Dude::Terminal
 
     def strip(s)
