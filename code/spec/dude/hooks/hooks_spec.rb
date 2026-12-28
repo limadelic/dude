@@ -18,15 +18,15 @@ describe Dude::Hooks do
   def run(*words) = sut.run(words)
 
   it 'prints the usage for any other word' do
-    expect { run('nope') }.to raise_error(SystemExit, usage)
+    expect_abort(usage) { run('nope') }
   end
 
   it 'prints the usage with no word' do
-    expect { run }.to raise_error(SystemExit, usage)
+    expect_abort(usage) { run }
   end
 
   it 'prints the usage with two words' do
-    expect { run('on', 'off') }.to raise_error(SystemExit, usage)
+    expect_abort(usage) { run('on', 'off') }
   end
 
   describe 'on' do
@@ -38,10 +38,11 @@ describe Dude::Hooks do
       before do
         mock(file).write(other).ordered
         mock(record).add_hooks(data, other).ordered
+        mock(terminal).puts('hooks are on')
       end
 
       it 'writes them, records them and says on' do
-        expect { run('on') }.to output("hooks are on\n").to_stdout
+        run('on')
       end
 
       context 'with the defaults' do
@@ -56,7 +57,7 @@ describe Dude::Hooks do
         end
 
         it 'writes the settings of the home' do
-          expect { run('on') }.to output("hooks are on\n").to_stdout
+          run('on')
         end
       end
     end
@@ -67,10 +68,11 @@ describe Dude::Hooks do
       before do
         dont_allow(file).write
         dont_allow(record).add_hooks
+        mock(terminal).puts('hooks are on already')
       end
 
       it 'writes nothing and says on already' do
-        expect { run('on') }.to output("hooks are on already\n").to_stdout
+        run('on')
       end
     end
 
@@ -83,10 +85,11 @@ describe Dude::Hooks do
       before do
         dont_allow(file).write
         dont_allow(record).add_hooks
+        mock(terminal).puts('hooks are on already')
       end
 
       it 'changes no byte and says on already' do
-        expect { run('on') }.to output("hooks are on already\n").to_stdout
+        run('on')
       end
     end
   end
@@ -100,20 +103,24 @@ describe Dude::Hooks do
       before do
         mock(file).write(other).ordered
         mock(record).forget_hooks.ordered
+        mock(terminal).puts('hooks are off')
       end
 
       it 'writes the rest, forgets the record and says off' do
-        expect { run('off') }.to output("hooks are off\n").to_stdout
+        run('off')
       end
     end
 
     context 'with no hooks' do
       let(:left) { data }
 
-      before { mock(record).forget_hooks }
+      before do
+        mock(record).forget_hooks
+        mock(terminal).puts('hooks are off already')
+      end
 
       it 'writes nothing, forgets the record and says off already' do
-        expect { run('off') }.to output("hooks are off already\n").to_stdout
+        run('off')
       end
 
       context 'with empty settings' do
@@ -122,7 +129,7 @@ describe Dude::Hooks do
         before { dont_allow(file).write }
 
         it 'makes no file and says off already' do
-          expect { run('off') }.to output("hooks are off already\n").to_stdout
+          run('off')
         end
       end
 
@@ -132,7 +139,7 @@ describe Dude::Hooks do
         before { dont_allow(file).write }
 
         it 'changes no byte and says off already' do
-          expect { run('off') }.to output("hooks are off already\n").to_stdout
+          run('off')
         end
       end
     end
@@ -172,15 +179,15 @@ describe Dude::Hooks do
     end
 
     it 'stops on' do
-      expect { run('on') }.to raise_error(SystemExit, broken)
+      expect_abort(broken) { run('on') }
     end
 
     it 'stops off' do
-      expect { run('off') }.to raise_error(SystemExit, broken)
+      expect_abort(broken) { run('off') }
     end
 
     it 'stops on?' do
-      expect { sut.on? }.to raise_error(SystemExit, broken)
+      expect_abort(broken) { sut.on? }
     end
   end
 end

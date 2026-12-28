@@ -1,7 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/texts/local_file'
 require 'dude/grammar/section_name'
-require 'stringio'
 
 describe Dude::Texts::LocalFile do
   include RR::DSL
@@ -22,7 +21,6 @@ describe Dude::Texts::LocalFile do
   let(:failed) { "run this in a dude's session, with ! in front" }
 
   before do
-    $stderr = StringIO.new
     stub(input).read { typed }
     stub(Dude::Helpers::Registry).loaded { :registry }
     stub(Dude::Helpers::CallerLocal).new(:registry) { own }
@@ -31,8 +29,6 @@ describe Dude::Texts::LocalFile do
     stub(Dude::Grammar::SectionName).default { section }
     stub(Dude::Homes).tilde(anything) { |path| path.sub('/fixture', '~') }
   end
-
-  after { $stderr = STDERR }
 
   context 'with a session name' do
     let(:caller_name) { 'sprig' }
@@ -68,7 +64,7 @@ describe Dude::Texts::LocalFile do
     let(:msg) { 'No local for sprig: ask dude to add your row.' }
     let(:run) { sut.run(%w[todo]) }
 
-    it('aborts at the block') { expect { run }.to raise_error(SystemExit, msg) }
+    it('aborts at the block') { expect_abort(msg) { run } }
   end
 
   context 'in a plain shell' do
@@ -109,7 +105,7 @@ describe Dude::Texts::LocalFile do
     end
 
     it 'aborts with no local for dude' do
-      expect { sut.run(%w[todo]) }.to raise_error(SystemExit, message)
+      expect_abort(message) { sut.run(%w[todo]) }
     end
   end
 
@@ -119,7 +115,7 @@ describe Dude::Texts::LocalFile do
     before { dont_allow(Dude::Local::Resolver).path_of }
 
     it 'aborts with the session refusal' do
-      expect { sut.run(%w[todo]) }.to raise_error(SystemExit, failed)
+      expect_abort(failed) { sut.run(%w[todo]) }
     end
   end
 
@@ -127,7 +123,7 @@ describe Dude::Texts::LocalFile do
     before { dont_allow(Dude::Local::Resolver).path_of }
 
     it 'aborts with the session refusal in a plain shell' do
-      expect { sut.run([]) }.to raise_error(SystemExit, failed)
+      expect_abort(failed) { sut.run([]) }
     end
 
     context 'with a hook event name on the input' do
@@ -170,7 +166,7 @@ describe Dude::Texts::LocalFile do
       before { dont_allow(recap).recap }
 
       it 'aborts with the session refusal on a json that is no hook' do
-        expect { sut.run([]) }.to raise_error(SystemExit, failed)
+        expect_abort(failed) { sut.run([]) }
       end
     end
 
@@ -180,7 +176,7 @@ describe Dude::Texts::LocalFile do
       before { dont_allow(recap).recap }
 
       it 'aborts with the session refusal on text that is no json' do
-        expect { sut.run([]) }.to raise_error(SystemExit, failed)
+        expect_abort(failed) { sut.run([]) }
       end
     end
   end

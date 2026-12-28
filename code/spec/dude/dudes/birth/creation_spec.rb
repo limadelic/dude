@@ -33,10 +33,17 @@ describe Dude::Dudes::Birth::Creation do
   let(:row) do
     { 'id' => id, 'dom' => dom_name, 'type' => 'solo', 'home' => path }
   end
-  let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
-  let(:made) { output("made: robin\n").to_stdout }
 
-  def fails(text) = ended.and(output("#{text}\n").to_stdout)
+  def made(&action)
+    mock(terminal).puts('made: robin')
+    action.call
+  end
+
+  def exits(text, &action)
+    mock(terminal).puts(text)
+    mock(terminal).exit(1) { raise SystemExit }
+    expect { action.call }.to raise_error(SystemExit)
+  end
 
   before do
     stub(registry).removed { removed }
@@ -106,7 +113,7 @@ describe Dude::Dudes::Birth::Creation do
       dont_allow(kit).written?
     end
 
-    it('says why, exits 1 and undoes it') { expect { sut.call }.to fails(text) }
+    it('says why, exits 1 and undoes it') { exits(text) { sut.call } }
   end
 
   describe '#call' do
@@ -118,12 +125,12 @@ describe Dude::Dudes::Birth::Creation do
         places
       end
 
-      it('makes the dude and places it') { expect { sut.call }.to made }
+      it('makes the dude and places it') { made { sut.call } }
 
       context 'when the dom is a fork' do
         let(:dom_name) { 'fig ⑂ feat' }
 
-        it('places it in the fork') { expect { sut.call }.to made }
+        it('places it in the fork') { made { sut.call } }
       end
     end
 
@@ -138,7 +145,7 @@ describe Dude::Dudes::Birth::Creation do
           places
         end
 
-        it('makes the free name') { expect { sut.call }.to made }
+        it('makes the free name') { made { sut.call } }
       end
 
       context 'when the free name has a twin' do
@@ -151,7 +158,7 @@ describe Dude::Dudes::Birth::Creation do
           places
         end
 
-        it('sets its twin aside') { expect { sut.call }.to made }
+        it('sets its twin aside') { made { sut.call } }
       end
     end
 
@@ -162,7 +169,7 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(kit).paint
       end
 
-      it('paints nothing') { expect { sut.call }.to made }
+      it('paints nothing') { made { sut.call } }
     end
 
     context 'when the dude is not placed' do
@@ -172,7 +179,7 @@ describe Dude::Dudes::Birth::Creation do
         undoes
       end
 
-      it('says only why') { expect { sut.call }.to fails('no room') }
+      it('says only why') { exits('no room') { sut.call } }
     end
 
     context 'when the transcript does not come in time' do
@@ -185,7 +192,7 @@ describe Dude::Dudes::Birth::Creation do
         undoes
       end
 
-      it('undoes it') { expect { sut.call }.to fails(text) }
+      it('undoes it') { exits(text) { sut.call } }
     end
 
     context 'when the start fails' do
@@ -206,7 +213,6 @@ describe Dude::Dudes::Birth::Creation do
 
     context 'when the hush itself is stopped' do
       let(:hush) { Dude::Dudes::Hush }
-      let(:stopped) { raise_error(Interrupt).and(made) }
 
       def interrupted(hush)
         mock(hush).run do |&block|
@@ -218,13 +224,14 @@ describe Dude::Dudes::Birth::Creation do
       before do
         interrupted(hush)
         mock(hush).quiet
+        mock(terminal).puts('made: robin')
         fetches
         reserves
         launches
         places
       end
 
-      it('lets the stop out') { expect { sut.call }.to stopped }
+      it('lets the stop out') { expect { sut.call }.to raise_error(Interrupt) }
     end
 
     context 'when the step raises an error that is not of claude' do
@@ -276,7 +283,7 @@ describe Dude::Dudes::Birth::Creation do
           places
         end
 
-        it('paints it, then places it') { expect { sut.call }.to made }
+        it('paints it, then places it') { made { sut.call } }
       end
 
       context 'when the paint fails' do
@@ -288,7 +295,7 @@ describe Dude::Dudes::Birth::Creation do
           undoes
         end
 
-        it('undoes it') { expect { sut.call }.to fails(text) }
+        it('undoes it') { exits(text) { sut.call } }
       end
     end
 
@@ -304,14 +311,14 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(kit).add
       end
 
-      it('makes nothing') { expect { sut.call }.to fails(text) }
+      it('makes nothing') { exits(text) { sut.call } }
 
       context 'when a removed dude has the name too' do
         let(:removed) { ['robin'] }
 
         before { dont_allow(kit).aside }
 
-        it('leaves him there') { expect { sut.call }.to fails(text) }
+        it('leaves him there') { exits(text) { sut.call } }
       end
     end
 
@@ -330,7 +337,7 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(Dude::Dudes::Hush).quiet
       end
 
-      it('says it is there already') { expect { sut.call }.to fails(text) }
+      it('says it is there already') { exits(text) { sut.call } }
     end
 
     context 'when a removed dude has the name' do
@@ -342,7 +349,7 @@ describe Dude::Dudes::Birth::Creation do
         places
       end
 
-      it('sets him aside first') { expect { sut.call }.to made }
+      it('sets him aside first') { made { sut.call } }
     end
 
     context 'when a twin of the name is held' do
@@ -357,7 +364,7 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(kit).add
       end
 
-      it('says the twin is there') { expect { sut.call }.to fails(text) }
+      it('says the twin is there') { exits(text) { sut.call } }
     end
 
     context 'when a twin of the name is free' do
@@ -370,7 +377,7 @@ describe Dude::Dudes::Birth::Creation do
         places
       end
 
-      it('sets the twin aside first') { expect { sut.call }.to made }
+      it('sets the twin aside first') { made { sut.call } }
     end
 
     context 'when a removed dude comes before him' do
@@ -382,7 +389,7 @@ describe Dude::Dudes::Birth::Creation do
         places
       end
 
-      it('sets him aside first') { expect { sut.call }.to made }
+      it('sets him aside first') { made { sut.call } }
     end
 
     context 'when there is no dom' do
@@ -398,14 +405,14 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(kit).place
       end
 
-      it('makes it with no dom') { expect { sut.call }.to made }
+      it('makes it with no dom') { made { sut.call } }
 
       context 'when there is a color' do
         let(:color) { 'orange' }
 
         before { mock(kit).paint(id, 'orange') { true }.ordered }
 
-        it('paints the solo orange') { expect { sut.call }.to made }
+        it('paints the solo orange') { made { sut.call } }
       end
     end
   end
@@ -489,14 +496,14 @@ describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do
   let(:dom) { { 'name' => 'fig', 'path' => folder } }
   let(:kit) { Object.new }
   let(:choice) { Object.new }
-  let(:failed) { output("robin is there already\n").to_stdout }
-  let(:quits) { raise_error(SystemExit).and(failed) }
 
   before do
     mock(kit).choice(dom, folder) { choice }.once
     stub(choice).twin('robin') { nil }
     stub(choice).taken?('robin') { true }
+    mock(terminal).puts('robin is there already')
+    mock(terminal).exit(1) { raise SystemExit }
   end
 
-  it('makes one choice') { expect { sut.call }.to quits }
+  it('makes one choice') { expect { sut.call }.to raise_error(SystemExit) }
 end

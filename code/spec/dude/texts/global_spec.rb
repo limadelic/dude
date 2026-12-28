@@ -60,19 +60,30 @@ describe Dude::Texts::Global do
 
     before { stub(File).file?(path) { true } }
 
-    def prints(words) = expect { sut.run(words) }
-
     context 'when only read' do
       before do
         mock(File).binread(path) { text }
+        mock(terminal).print(text)
         dont_allow(File).write
         dont_allow(File).binwrite
         dont_allow(File).open
         dont_allow(Dir).mkdir
       end
 
-      it('never changes the file') { prints([]).to output(text).to_stdout }
-      it('puts nothing in home') { prints(%w[rules]).to output(text).to_stdout }
+      it('never changes the file') { sut.run([]) }
+    end
+
+    context 'when only read as a section' do
+      before do
+        mock(File).binread(path) { text }
+        mock(terminal).puts(text)
+        dont_allow(File).write
+        dont_allow(File).binwrite
+        dont_allow(File).open
+        dont_allow(Dir).mkdir
+      end
+
+      it('puts nothing in home') { sut.run(%w[rules]) }
     end
 
     context 'when read again after an edit' do

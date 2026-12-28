@@ -84,8 +84,10 @@ RSpec.describe Dude::Grammar::SentenceHelp do
     expect(described_class.text(%w[help cards])).to eq cards_line
   end
 
-  it 'prints the line of help' do
-    expect { app.start(%w[help ls]) }.to output("#{ls_line}\n").to_stdout
+  context 'with the help word' do
+    before { mock(terminal).puts(ls_line) }
+
+    it('prints the line of help') { app.start(%w[help ls]) }
   end
 
   it 'goes on to the next start' do

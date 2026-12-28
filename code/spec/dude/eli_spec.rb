@@ -6,23 +6,27 @@ describe Dude::Eli do
 
   let(:file) { '/fixture/plum/CLAUDE.local.md' }
   let(:argv) { ['local', 'gig', file] }
-  let(:eli) { Object.new }
+  let(:cli) { Object.new }
   let(:code) { 0 }
   let(:out) { '' }
   let(:err) { '' }
   let(:reply) do
-    $stdout.print out
+    terminal.output.print out
     $stderr.print err
     code
   end
 
-  before { stub(eli).lint(argv) { reply } }
+  before { require 'eli' }
+
+  def elint
+    stub(::Eli::CLI).new(argv) { cli }
+    stub(cli).run { reply }
+  end
 
   describe '.lint' do
     let(:cli) { Object.new }
     let(:lint) { described_class.lint(['pr', 'walter']) }
 
-    before { require 'eli' }
     before { mock(::Eli::CLI).new(['pr', 'walter']) { cli } }
     before { mock(cli).run { 1 } }
 
@@ -40,12 +44,16 @@ describe Dude::Eli do
   end
 
   describe '.local' do
-    let(:local) { described_class.local(argv, eli) }
+    let(:local) { described_class.local(argv) }
+
+    before { elint }
 
     context 'when elint prints hits' do
       let(:out) { "#{file}:3 plum/pit too ripe\n" }
 
-      it('prints them') { expect { local }.to output(out).to_stdout }
+      before { mock(terminal).print(out) }
+
+      it('prints them') { local }
     end
 
     context 'when elint prints an error' do
@@ -64,16 +72,21 @@ describe Dude::Eli do
       let(:out) { "/fixture/home/plum:3 plum/pit too ripe\n" }
       let(:short) { "~/plum:3 plum/pit too ripe\n" }
 
-      before { stub(Dude::Homes).tilde(out) { short } }
+      before do
+        stub(Dude::Homes).tilde(out) { short }
+        mock(terminal).print(short)
+      end
 
       it 'prints the home as a tilde' do
-        expect { local }.to output(short).to_stdout
+        local
       end
     end
   end
 
   describe '.check' do
-    let(:check) { described_class.check(argv, eli) }
+    let(:check) { described_class.check(argv) }
+
+    before { elint }
 
     it('returns no lines when elint exits 0') { expect(check).to eq([]) }
 

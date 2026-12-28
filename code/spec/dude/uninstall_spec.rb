@@ -10,8 +10,8 @@ describe Dude::Uninstall do
   let(:left) { [] }
   let(:fault) { nil }
   let(:folder) { '/f' }
-  let(:went) { "dude state went to #{folder}\n" }
-  let(:nothing) { "#{went}Nothing of dude stayed.\n" }
+  let(:went) { "dude state went to #{folder}" }
+  let(:line) { 'Nothing of dude stayed.' }
 
   before do
     stub(dirs).mktmpdir('dude_uninstall') { folder }
@@ -19,18 +19,20 @@ describe Dude::Uninstall do
       notes.concat(left)
       raise fault if fault
     end
+    mock(terminal).puts(went)
+    mock(terminal).puts(line)
   end
 
   it 'prints the folder and says nothing stayed' do
-    expect { sut.run }.to output(nothing).to_stdout
+    sut.run
   end
 
   context 'when files stay' do
     let(:left) { %w[a b a] }
-    let(:stayed) { "#{went}Stayed: a; b; your files and Claude Code\n" }
+    let(:line) { 'Stayed: a; b; your files and Claude Code' }
 
     it 'names each one time' do
-      expect { sut.run }.to output(stayed).to_stdout
+      sut.run
     end
   end
 
@@ -38,20 +40,22 @@ describe Dude::Uninstall do
     let(:left) { ['a'] }
     let(:fault) { IOError.new('boom') }
     let(:rest) { 'the rest (uninstall stopped)' }
-    let(:why) { "dude uninstall stopped: boom\n" }
-    let(:stayed) { "#{went}Stayed: a; #{rest}; your files and Claude Code\n" }
+    let(:line) { "Stayed: a; #{rest}; your files and Claude Code" }
 
-    before { dont_allow(Dude::Uninstall::Mover).move }
+    before do
+      dont_allow(Dude::Uninstall::Mover).move
+      mock(terminal).warn('dude uninstall stopped: boom')
+    end
 
     it 'keeps the notes so far and names the rest' do
-      expect { sut.run }.to output(stayed).to_stdout.and output.to_stderr
+      sut.run
     end
 
     it 'says why' do
-      expect { sut.run }.to output(why).to_stderr.and output.to_stdout
+      sut.run
     end
 
-    it('moves no file') { expect { sut.run }.to output(stayed).to_stdout }
+    it('moves no file') { sut.run }
   end
 
   describe '.run' do
@@ -63,7 +67,7 @@ describe Dude::Uninstall do
     end
 
     it 'takes the home of the session and the dom folder' do
-      expect { described_class.run }.to output(nothing).to_stdout
+      described_class.run
     end
   end
 end

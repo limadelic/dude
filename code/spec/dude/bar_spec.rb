@@ -13,10 +13,7 @@ describe Dude::Bar do
       state: state, switch: switch, pieces: pieces, show: show
     )
   end
-  let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
-  let(:refused) do
-    raise_error(SystemExit, usage).and output("#{usage}\n").to_stderr
-  end
+  let(:no_piece) { 'no piece named nope' }
   let(:usage) do
     "Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]\n" \
       'pieces: brain pomo usage models account'
@@ -31,21 +28,21 @@ describe Dude::Bar do
   before { stub(state).names { %w[context models] } }
 
   it 'prints the usage for three words' do
-    expect { sut.run(%w[models on off]) }.to refused
+    expect_abort(usage) { sut.run(%w[models on off]) }
   end
 
   it 'prints the usage for three words with a bad one' do
-    expect { sut.run(%w[nope on off]) }.to refused
+    expect_abort(usage) { sut.run(%w[nope on off]) }
   end
 
   it 'names a bad word after a switch' do
-    expect { sut.run(%w[on nope]) }.to unknown
+    expect_abort(no_piece) { sut.run(%w[on nope]) }
   end
 
-  it('names a bad word') { expect { sut.run(%w[nope]) }.to unknown }
+  it('names a bad word') { expect_abort(no_piece) { sut.run(%w[nope]) } }
 
   it 'names a bad word after a piece' do
-    expect { sut.run(%w[brain nope]) }.to unknown
+    expect_abort(no_piece) { sut.run(%w[brain nope]) }
   end
 
   context 'with a name' do
@@ -64,7 +61,7 @@ describe Dude::Bar do
 
   let(:bad_named) { sut.named('lark', 'nope') }
 
-  it('names a bad piece of a name') { expect { bad_named }.to unknown }
+  it('names a bad piece of a name') { expect_abort(no_piece) { bad_named } }
 
   context 'with two pieces in the order typed' do
     before { stub(show).run(%w[models context]) { :pieces } }
@@ -74,7 +71,7 @@ describe Dude::Bar do
 
   let(:among) { sut.run(%w[brain models nope]) }
 
-  it('names a bad word among pieces') { expect { among }.to unknown }
+  it('names a bad word among pieces') { expect_abort(no_piece) { among } }
 
   context 'with a word for each part' do
     before do

@@ -8,35 +8,37 @@ describe Dude::Minion do
   let(:rule) { Object.new }
   let(:launcher) { Object.new }
   let(:sut) { described_class.new('dune.sage', input, rule, launcher) }
-  let(:out) do
+  let(:json) do
     '{"hookSpecificOutput":{"hookEventName":"PreToolUse",' \
-      '"permissionDecision":"deny","permissionDecisionReason":"why"}}' + "\n"
+      '"permissionDecision":"deny","permissionDecisionReason":"why"}}'
   end
 
   def quiet(&)
     stub(input).read(&)
     stub(launcher).start
+    dont_allow(terminal).puts
+    dont_allow(terminal).warn
   end
 
   context 'when the input is broken JSON' do
     before { quiet { '{' } }
 
-    it('is quiet on stdout') { expect { sut.run }.not_to output.to_stdout }
-    it('is quiet on stderr') { expect { sut.run }.not_to output.to_stderr }
+    it('is quiet on stdout') { sut.run }
+    it('is quiet on stderr') { sut.run }
   end
 
   context 'when the input is empty' do
     before { quiet { '' } }
 
-    it('is quiet on stdout') { expect { sut.run }.not_to output.to_stdout }
-    it('is quiet on stderr') { expect { sut.run }.not_to output.to_stderr }
+    it('is quiet on stdout') { sut.run }
+    it('is quiet on stderr') { sut.run }
   end
 
   context 'when the input cannot be read' do
     before { quiet { raise IOError } }
 
-    it('is quiet on stdout') { expect { sut.run }.not_to output.to_stdout }
-    it('is quiet on stderr') { expect { sut.run }.not_to output.to_stderr }
+    it('is quiet on stdout') { sut.run }
+    it('is quiet on stderr') { sut.run }
   end
 
   context 'when the rule fails on a JSON array' do
@@ -45,8 +47,8 @@ describe Dude::Minion do
       quiet { '[]' }
     end
 
-    it('is quiet on stdout') { expect { sut.run }.not_to output.to_stdout }
-    it('is quiet on stderr') { expect { sut.run }.not_to output.to_stderr }
+    it('is quiet on stdout') { sut.run }
+    it('is quiet on stderr') { sut.run }
   end
 
   context 'with broken JSON' do
@@ -63,9 +65,10 @@ describe Dude::Minion do
       stub(input).read { '{"session_id":"sid"}' }
       mock(rule).reason({ 'session_id' => 'sid' }) { nil }
       mock(launcher).start
+      dont_allow(terminal).puts
     end
 
-    it('prints nothing') { expect { sut.run }.not_to output.to_stdout }
+    it('prints nothing') { sut.run }
   end
 
   context 'with a call and a reason' do
@@ -73,17 +76,18 @@ describe Dude::Minion do
       stub(input).read { '{"session_id":"sid"}' }
       mock(rule).reason({ 'session_id' => 'sid' }) { 'why' }
       mock(launcher).start
+      mock(terminal).puts(json)
     end
 
-    it('denies') { expect { sut.run }.to output(out).to_stdout }
+    it('denies') { sut.run }
   end
 
   context 'with a reason that must be flushed before the start' do
     before do
       stub(input).read { '{"session_id":"sid"}' }
       stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
-      stub($stdout).puts
-      mock($stdout).flush.ordered
+      stub(terminal).puts
+      mock(terminal).flush.ordered
       mock(launcher).start.ordered
     end
 
@@ -94,8 +98,8 @@ describe Dude::Minion do
     before do
       stub(input).read { '{"session_id":"sid"}' }
       stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
-      stub($stdout).flush
-      mock($stdout).puts(out.chomp).ordered
+      stub(terminal).flush
+      mock(terminal).puts(json).ordered
       mock(launcher).start.ordered
     end
 
@@ -107,9 +111,10 @@ describe Dude::Minion do
       stub(input).read { '{"session_id":"sid"}' }
       stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
       stub(launcher).start { raise IOError }
+      mock(terminal).puts(json)
     end
 
-    it('still denies') { expect { sut.run }.to output(out).to_stdout }
+    it('still denies') { sut.run }
   end
 
   context 'with the default input' do
@@ -125,9 +130,10 @@ describe Dude::Minion do
       stub($stdin).wait_readable(1) { true }
       stub($stdin).read { '{"session_id":"sid"}' }
       mock(rule).reason({ 'session_id' => 'sid' }) { 'why' }
+      mock(terminal).puts(json)
     end
 
-    it('denies from stdin') { expect { minion.run }.to output(out).to_stdout }
+    it('denies from stdin') { minion.run }
   end
 
   context 'with the default rule' do
@@ -141,8 +147,9 @@ describe Dude::Minion do
       stub(launcher).start
       stub(input).read { '{}' }
       stub(rule).reason({}) { 'why' }
+      mock(terminal).puts(json)
     end
 
-    it('denies the reason') { expect { minion.run }.to output(out).to_stdout }
+    it('denies the reason') { minion.run }
   end
 end

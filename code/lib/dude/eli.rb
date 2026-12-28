@@ -13,24 +13,24 @@ module Dude
       ::Eli::CLI.new(argv).run
     end
 
-    def self.local(argv, eli = self)
+    def self.local(argv)
       out = StringIO.new
-      code = Terminal.swap(out) { eli.lint(argv) }
+      code = Terminal.swap(out) { lint(argv) }
       Terminal.print Homes.tilde(out.string)
       code
     end
 
-    def self.check(argv, eli = self)
-      code, out, err = run(argv, eli)
+    def self.check(argv)
+      code, out, err = run(argv)
       return [] if code.zero?
 
       hits = Homes.tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
-    def self.run(argv, eli)
+    def self.run(argv)
       out, err = StringIO.new, StringIO.new
-      [Terminal.swap(out, err) { eli.lint(argv) }, out.string, err.string]
+      [Terminal.swap(out, err) { lint(argv) }, out.string, err.string]
     rescue StandardError => e
       [2, '', e.message]
     end
