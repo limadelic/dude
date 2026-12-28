@@ -14,8 +14,6 @@ module Dude
         let(:parked) { Object.new }
         let(:store) { Object.new }
         let(:assignment) { Object.new }
-        let(:aside) { Dudes.aside }
-        let(:move) { MoveTarget }
         let(:parentage) { Object.new }
         let(:doms) { { 'wren' => 'fig', 'dew' => 'fig', fork => 'fig' } }
         let(:names) { ['wren'] }
@@ -29,10 +27,10 @@ module Dude
         end
         let(:parked_rows) { {} }
         let(:fork) { 'wren ⑂ tern' }
-        let(:wanted) { [move.new('wren', 'w1', 'fig')] }
+        let(:wanted) { [MoveTarget.new('wren', 'w1', 'fig')] }
 
         before do
-          stub(env).session { session }
+          stub(Env).session { session }
           stub(Selection).new(words, registry) { selection }
           stub(selection).all_names.with_no_args { names }
           stub(Loops).agents.with_no_args { agents }
@@ -62,7 +60,7 @@ module Dude
           before do
             stub(registry).roster.with_no_args { roster }
             stub(registry).parentage.with_no_args { parentage }
-            stub(aside).takeover(registry, words)
+            stub(Dudes::Aside).takeover(registry, words)
             stub(agents).rows('--all') { agent_rows }
             stub(Dom).store(registry) { store }
             stub(store).load.with_no_args { [] }
@@ -86,7 +84,7 @@ module Dude
             let(:agent_rows) do
               [{ 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }]
             end
-            let(:wanted) { [move.new('wren', 'w9', 'fig')] }
+            let(:wanted) { [MoveTarget.new('wren', 'w9', 'fig')] }
 
             it('gives the id of the new session') do
               expect(found).to eq(wanted)
@@ -108,7 +106,7 @@ module Dude
                 { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }
               ]
             end
-            let(:wanted) { [move.new('wren', 'w9', 'fig')] }
+            let(:wanted) { [MoveTarget.new('wren', 'w9', 'fig')] }
 
             it('refuses nothing') { expect(found).to eq(wanted) }
           end
@@ -129,7 +127,7 @@ module Dude
               let(:agent_rows) do
                 [stopped, live]
               end
-              let(:wanted) { [move.new('heron', 'h1', 'plum')] }
+              let(:wanted) { [MoveTarget.new('heron', 'h1', 'plum')] }
 
               it('skips the stopped row') { expect(found).to eq(wanted) }
             end
@@ -137,7 +135,7 @@ module Dude
             context 'when the only row is stopped' do
               let(:live) { stopped }
               let(:agent_rows) { [live] }
-              let(:wanted) { [move.new('heron', 'h0', 'plum')] }
+              let(:wanted) { [MoveTarget.new('heron', 'h0', 'plum')] }
 
               it('gives the only stopped session') do
                 expect(found).to eq(wanted)
@@ -149,7 +147,7 @@ module Dude
               let(:agent_rows) do
                 [live, stopped.merge('sessionId' => 'h2')]
               end
-              let(:wanted) { [move.new('heron', 'h0', 'plum')] }
+              let(:wanted) { [MoveTarget.new('heron', 'h0', 'plum')] }
 
               it('gives the first stopped session') do
                 expect(found).to eq(wanted)
@@ -179,7 +177,7 @@ module Dude
                   live
                 ]
               end
-              let(:wanted) { [move.new('otter', 'o9', 'plum')] }
+              let(:wanted) { [MoveTarget.new('otter', 'o9', 'plum')] }
 
               it('gives only the live session') { expect(found).to eq(wanted) }
             end
@@ -194,7 +192,7 @@ module Dude
             end
             let(:names) { [fork] }
             let(:parked_rows) { { fork => { 'id' => 't1' } } }
-            let(:wanted) { [move.new(fork, 't1', 'fig')] }
+            let(:wanted) { [MoveTarget.new(fork, 't1', 'fig')] }
 
             it('gives the parked id of the fork') do
               expect(found).to eq(wanted)
@@ -204,7 +202,7 @@ module Dude
           context 'when the dude is parked and not live' do
             let(:names) { ['wick'] }
             let(:parked_rows) { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
-            let(:wanted) { [move.new('wick', 'p1', nil)] }
+            let(:wanted) { [MoveTarget.new('wick', 'p1', nil)] }
 
             it('gives the parked id and no dom') { expect(found).to eq(wanted) }
           end
@@ -285,7 +283,7 @@ module Dude
         describe 'refusal' do
           before do
             stub(agents).rows('--all') { agent_rows }
-            dont_allow(aside).takeover(registry, words)
+            dont_allow(Dudes::Aside).takeover(registry, words)
           end
 
           context 'when two running sessions have the name of a roster row' do
@@ -322,7 +320,7 @@ module Dude
             stub(registry).roster.with_no_args { roster }
             stub(registry).parentage.with_no_args { parentage }
             stub_doms
-            stub(aside).takeover(registry, words)
+            stub(Dudes::Aside).takeover(registry, words)
           end
 
           context 'when the dude has a roster row' do
@@ -333,7 +331,7 @@ module Dude
 
           context 'when the dude is live with no roster row' do
             let(:names) { ['heron'] }
-            let(:wanted) { [move.new('heron', 'h1', 'plum')] }
+            let(:wanted) { [MoveTarget.new('heron', 'h1', 'plum')] }
 
             before do
               stub(Dom).store(registry) { store }
@@ -355,7 +353,7 @@ module Dude
           context 'when takeover is on' do
             before do
               mock(agents).rows('--all') { agent_rows }.ordered
-              mock(aside).takeover(registry, words).ordered
+              mock(Dudes::Aside).takeover(registry, words).ordered
               mock(registry).roster.with_no_args { roster }.ordered
               stub(registry).parentage.with_no_args { parentage }
               stub_doms
@@ -370,7 +368,7 @@ module Dude
               stub(registry).roster.with_no_args { roster }
               stub(registry).parentage.with_no_args { parentage }
               stub_doms
-              dont_allow(aside).takeover
+              dont_allow(Dudes::Aside).takeover
             end
 
             it('sets nothing aside') { off.call }

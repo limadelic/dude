@@ -12,7 +12,7 @@ module Dude
       def at(time) = { 'timestamp' => "2026-01-02T#{time}:00.000Z" }
 
       def late(time, minutes = 5)
-        stub(clock).now { Time.iso8601("2026-01-02T#{time}:00Z") }
+        stub(Clock).now { Time.iso8601("2026-01-02T#{time}:00Z") }
         described_class.new(lines, minutes).late?
       end
 

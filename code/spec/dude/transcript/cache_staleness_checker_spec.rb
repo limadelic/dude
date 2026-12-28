@@ -14,12 +14,12 @@ module Dude
       let(:cache_text) { JSON.generate(files: tracked, windows: {}) }
 
       before do
-        stub(files).read(cache_path, encoding: 'UTF-8') { cache_text }
+        stub(Files).read(cache_path, encoding: 'UTF-8') { cache_text }
       end
 
       describe '#stale?' do
         context 'with a missing cache file' do
-          let(:cache_text) { raise files.gone }
+          let(:cache_text) { raise Files::Gone }
 
           it('is stale when the cache file is missing') do
             expect(sut).to be_stale
@@ -44,7 +44,7 @@ module Dude
           let(:tracked) { { file_path => [1000, 5000] } }
 
           before do
-            stub(files).stat(file_path) { stat }
+            stub(Files).stat(file_path) { stat }
             stub(stat).mtime { Time.at(2000) }
             stub(stat).size { 5000 }
           end
@@ -56,7 +56,7 @@ module Dude
           let(:tracked) { { file_path => [1000, 5000] } }
 
           before do
-            stub(files).stat(file_path) { stat }
+            stub(Files).stat(file_path) { stat }
             stub(stat).mtime { Time.at(1000) }
             stub(stat).size { 6000 }
           end
@@ -68,7 +68,7 @@ module Dude
           let(:tracked) { { file_path => [1000, 5000] } }
 
           before do
-            stub(files).stat(file_path) { stat }
+            stub(Files).stat(file_path) { stat }
             stub(stat).mtime { Time.at(1000) }
             stub(stat).size { 5000 }
           end
@@ -82,7 +82,7 @@ module Dude
           let(:tracked) { { file_path => [100.0, 5000] } }
 
           before do
-            stub(files).stat(file_path) { stat }
+            stub(Files).stat(file_path) { stat }
             stub(stat).mtime { Time.at(100) }
             stub(stat).size { 5000 }
           end
@@ -96,7 +96,7 @@ module Dude
           let(:tracked) { { file_path => [1000, 5000] } }
 
           before do
-            stub(files).seen(file_path) { nil }
+            stub(Files).seen(file_path) { nil }
           end
 
           it('is fresh when a tracked file is gone') do
@@ -108,7 +108,7 @@ module Dude
           let(:tracked) { { file_path => [1000, 5000] } }
 
           before do
-            stub(files).stat(file_path) { raise files.refused }
+            stub(Files).stat(file_path) { raise Files::Refused }
           end
 
           it('is stale when a file cannot be read') { expect(sut).to be_stale }

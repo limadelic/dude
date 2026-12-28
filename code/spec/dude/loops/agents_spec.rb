@@ -6,7 +6,6 @@ module Dude
   module Loops
     describe Agents do
       let(:sut) { described_class.new }
-      let(:missing) { claude_class.missing }
       let(:status) { Object.new }
 
       context 'when claude is not on the PATH' do
@@ -16,7 +15,9 @@ module Dude
           stub(Shell).capture2('claude', 'agents', '--json') { nil }
         end
 
-        it('raises Missing') { expect { go }.to raise_error(missing) }
+        it('raises Missing') do
+          expect { go }.to raise_error(Dudes::Claude::Missing)
+        end
       end
 
       context 'when claude prints text on two lines' do
@@ -31,7 +32,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(missing, 'oops more')
+          expect { go }.to raise_error(Dudes::Claude::Missing, 'oops more')
         end
       end
 
@@ -47,7 +48,9 @@ module Dude
           end
         end
 
-        it('raises Missing') { expect { go }.to raise_error(missing, text) }
+        it('raises Missing') do
+          expect { go }.to raise_error(Dudes::Claude::Missing, text)
+        end
       end
 
       context 'when a row has no pid or a null pid' do

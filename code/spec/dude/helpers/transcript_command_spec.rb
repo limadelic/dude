@@ -57,15 +57,15 @@ module Dude
           stub(Transcript).cache_store.with_no_args { store }
           mock(store).load(price) { cache }
           stub(Env).home { '/fixture' }
-          mock(files).glob(jsonl) { paths }
-          mock(files).exist?(lock) { held }
+          mock(Files).glob(jsonl) { paths }
+          mock(Files).exist?(lock) { held }
         end
 
         context 'when the scan finishes' do
           before do
             stub(scanner).scan(cache, paths, windows)
             stub(store).save(cache)
-            mock(terminal).puts(done)
+            mock(Terminal).puts(done)
           end
 
           it('prints scan complete') { scan }
@@ -73,13 +73,13 @@ module Dude
           context 'with a lock held' do
             let(:held) { true }
 
-            before { mock(files).delete(lock) }
+            before { mock(Files).delete(lock) }
 
             it('drops the lock') { scan }
           end
 
           context 'with no lock held' do
-            before { dont_allow(files).delete(lock) }
+            before { dont_allow(Files).delete(lock) }
 
             it('deletes nothing') { scan }
           end
@@ -89,7 +89,7 @@ module Dude
           before do
             mock(scanner).scan(cache, paths, windows)
             mock(store).save(cache)
-            mock(terminal).puts(done)
+            mock(Terminal).puts(done)
           end
 
           it('saves the cache that was scanned') { scan }
@@ -99,9 +99,9 @@ module Dude
 
         context 'when the scan fails on a file' do
           before do
-            mock(scanner).scan(cache, paths, windows) { raise files.refused }
+            mock(scanner).scan(cache, paths, windows) { raise Files::Refused }
             dont_allow(store).save(cache)
-            mock(terminal).puts(failed)
+            mock(Terminal).puts(failed)
           end
 
           it('prints the error') { scan }
@@ -113,7 +113,7 @@ module Dude
           before do
             mock(scanner).scan(cache, paths, windows) { raise Interrupt }
             dont_allow(store).save(cache)
-            mock(files).delete(lock)
+            mock(Files).delete(lock)
           end
 
           it('drops the lock') { expect { scan }.to raise_error(Interrupt) }
@@ -129,7 +129,7 @@ module Dude
           stub(Env).home { '/fixture' }
           mock(Files).glob(jsonl) { paths }
           mock(Files).exist?(lock) { false }
-          mock(terminal).puts(done)
+          mock(Terminal).puts(done)
         end
 
         it('checks the lock with File') { scan }
@@ -144,10 +144,10 @@ module Dude
           stub_store
           stub_scanner
           stub(Env).home { '/fixture' }
-          stub(files).exist?(lock) { false }
-          stub(files).glob(jsonl) { paths }
+          stub(Files).exist?(lock) { false }
+          stub(Files).glob(jsonl) { paths }
           mock(Transcript).scanner { scanner }
-          mock(terminal).puts(done)
+          mock(Terminal).puts(done)
         end
 
         it('scans with a Scanner') { scan }

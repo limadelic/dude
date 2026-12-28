@@ -12,7 +12,7 @@ module Dude
         let(:price_table) { Object.new }
         let(:sut) { described_class.new(path) }
 
-        before { stub(env).claude { '/home/user/.claude' } }
+        before { stub(Env).claude { '/home/user/.claude' } }
 
         describe '#load' do
           let(:loaded) { sut.load(price_table).to_h }
@@ -22,7 +22,7 @@ module Dude
 
             before do
               stub(Cache).new(price_table) { cache }
-              mock(files).read(path, encoding: 'UTF-8') { '{"files":{}}' }
+              mock(Files).read(path, encoding: 'UTF-8') { '{"files":{}}' }
               mock(cache).from_h({ 'files' => {} })
             end
 
@@ -30,7 +30,7 @@ module Dude
           end
 
           context 'when the file is missing' do
-            before { mock(files).text(path, encoding: 'UTF-8') { nil } }
+            before { mock(Files).text(path, encoding: 'UTF-8') { nil } }
 
             it('missing file gives a fresh cache') do
               expect(loaded).to eq fresh
@@ -38,14 +38,14 @@ module Dude
           end
 
           context 'when the JSON is invalid' do
-            before { mock(files).read(path, encoding: 'UTF-8') { '{ nope' } }
+            before { mock(Files).read(path, encoding: 'UTF-8') { '{ nope' } }
 
             it('bad JSON gives a fresh cache') { expect(loaded).to eq fresh }
           end
 
           context 'when the read raises' do
             before do
-              mock(files).read(path, encoding: 'UTF-8') { raise IOError }
+              mock(Files).read(path, encoding: 'UTF-8') { raise IOError }
             end
 
             it('raises the unknown read error') do
@@ -78,7 +78,7 @@ module Dude
           let(:loaded_cache) { sut.load(price_table) }
           let(:saved_state) { loaded_cache.file_state('/path/to/file') }
 
-          before { stub(files).read(path, encoding: 'UTF-8') { saved_json } }
+          before { stub(Files).read(path, encoding: 'UTF-8') { saved_json } }
 
           it('finds the Float mtime') { expect(saved_state).to eq [1.5, 5000] }
 
@@ -97,7 +97,7 @@ module Dude
 
           before do
             stub(cache).to_h { data }
-            mock(files).save(path, data)
+            mock(Files).save(path, data)
           end
 
           it('saves the cache data to the path') { sut.save(cache) }
@@ -113,7 +113,7 @@ module Dude
             let(:cache_file) { 'cache/usage_cache.json' }
             let(:store) { described_class.new(cache_file) }
 
-            before { mock(files).save(cache_file, data) }
+            before { mock(Files).save(cache_file, data) }
 
             it('keeps the relative path') { store.save(cache) }
           end
@@ -121,7 +121,7 @@ module Dude
           context 'with the default path' do
             let(:store) { described_class.new }
 
-            before { mock(files).save(home_file, data) }
+            before { mock(Files).save(home_file, data) }
 
             it('saves to the made-up file') { store.save(cache) }
           end

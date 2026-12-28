@@ -21,7 +21,7 @@ module Dude
       it('has no path') { expect(edit?(nil)).to be false }
 
       context 'when its own is on the disk' do
-        before { stub(files).realdirpath(own) { own } }
+        before { stub(Files).realdirpath(own) { own } }
 
         it('can edit its own') { expect(edit?(own)).to be true }
         it('can write its own') { expect(local?('Write', own)).to be true }
@@ -35,7 +35,7 @@ module Dude
         context 'when the path is another local' do
           let(:reef) { '/reef/CLAUDE.local.md' }
 
-          before { stub(files).realdirpath(reef) { reef } }
+          before { stub(Files).realdirpath(reef) { reef } }
 
           it('cannot edit another') { expect(edit?(reef)).to be false }
         end
@@ -43,13 +43,13 @@ module Dude
         context 'when the path has dots' do
           let(:dots) { '/reef/../dune/CLAUDE.local.md' }
 
-          before { mock(files).realdirpath(dots) { own } }
+          before { mock(Files).realdirpath(dots) { own } }
 
           it('is its own with dots') { expect(edit?(dots)).to be true }
         end
 
         context 'when it is a link to its own' do
-          before { mock(files).realdirpath('/in/x').twice { own } }
+          before { mock(Files).realdirpath('/in/x').twice { own } }
 
           it('is its own through a link') { expect(edit?('/in/x')).to be true }
         end
@@ -57,7 +57,7 @@ module Dude
         context 'when the path is relative' do
           let(:own) { File.expand_path('local.md') }
 
-          before { stub(files).realdirpath('local.md') { own } }
+          before { stub(Files).realdirpath('local.md') { own } }
 
           it('refuses a relative path') do
             expect(edit?('local.md')).to be false
@@ -67,7 +67,7 @@ module Dude
         context 'when only the expanded path is its own' do
           let(:dots) { '/dune/in/../CLAUDE.local.md' }
 
-          before { stub(files).realdirpath(dots) { '/reef/CLAUDE.local.md' } }
+          before { stub(Files).realdirpath(dots) { '/reef/CLAUDE.local.md' } }
 
           it('refuses a real path that differs') do
             expect(edit?(dots)).to be false
@@ -79,15 +79,15 @@ module Dude
           let(:expanded) { '/reef/CLAUDE.local.md' }
 
           before do
-            stub(files).realdirpath(dots) { own }
-            stub(files).realdirpath(expanded) { expanded }
+            stub(Files).realdirpath(dots) { own }
+            stub(Files).realdirpath(expanded) { expanded }
           end
 
           it('refuses a dotted link') { expect(edit?(dots)).to be false }
         end
 
         context 'when the typed path resolves to a file with another name' do
-          before { stub(files).realdirpath('/dune/x') { '/reef/x' } }
+          before { stub(Files).realdirpath('/dune/x') { '/reef/x' } }
 
           it('refuses another file name') do
             expect(edit?('/dune/x')).to be false
@@ -99,8 +99,8 @@ module Dude
         let(:own) { '/way/x' }
 
         before do
-          stub(files).realdirpath(own) { '/dune/x' }
-          stub(files).realdirpath('/dune/x') { '/dune/x' }
+          stub(Files).realdirpath(own) { '/dune/x' }
+          stub(Files).realdirpath('/dune/x') { '/dune/x' }
         end
 
         it('is its own through its link') do
@@ -111,7 +111,7 @@ module Dude
       context 'when it has no local' do
         let(:own) { nil }
 
-        before { stub(files).realdirpath(nil) { raise TypeError } }
+        before { stub(Files).realdirpath(nil) { raise TypeError } }
 
         it('has no own') { expect(edit?('/dune/x')).to be false }
       end

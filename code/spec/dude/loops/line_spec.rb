@@ -11,7 +11,7 @@ module Dude
       end
 
       describe '.fit in a terminal' do
-        before { stub(terminal).width { 4 } }
+        before { stub(Terminal).width { 4 } }
 
         it 'cuts the line to the width of the terminal' do
           expect(described_class.fit('ping pong')).to eq('ping')
@@ -34,7 +34,7 @@ module Dude
         let(:row) { '1  reef.kelp  Every 10 minutes  check the tide' }
         let(:cut) { '1  reef.kelp  Every 10 minutes' }
 
-        before { stub(terminal).width { 30 } }
+        before { stub(Terminal).width { 30 } }
 
         it('cuts a loop row') { expect(described_class.fit(row)).to eq(cut) }
       end
@@ -42,7 +42,7 @@ module Dude
       describe '.fit with no terminal' do
         let(:line) { 'ping pong ping pong' }
 
-        before { stub(terminal).width { nil } }
+        before { stub(Terminal).width { nil } }
 
         it 'leaves the line whole' do
           expect(described_class.fit(line)).to eq(line)

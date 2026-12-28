@@ -62,12 +62,12 @@ module Dude
       end
 
       def mock_usage
-        mock(terminal).warn(usage_text)
-        mock(terminal).exit(1) { raise SystemExit.new(1) }
+        mock(Terminal).warn(usage_text)
+        mock(Terminal).exit(1) { raise SystemExit.new(1) }
       end
 
       def mock_abort(message)
-        mock(terminal).abort(message) { raise SystemExit.new(1) }
+        mock(Terminal).abort(message) { raise SystemExit.new(1) }
       end
 
       describe '#tcr' do
@@ -101,7 +101,7 @@ module Dude
       end
 
       describe '#doms' do
-        before { mock(terminal).puts('alpha 2') }
+        before { mock(Terminal).puts('alpha 2') }
 
         it('prints the dom list') { cli(%w[doms]) }
       end
@@ -201,7 +201,7 @@ module Dude
         end
 
         context 'when the dudes are listed' do
-          before { mock(terminal).puts('alpha') }
+          before { mock(Terminal).puts('alpha') }
 
           it('prints the dude list') { cli(%w[ls]) }
         end
@@ -214,7 +214,7 @@ module Dude
       describe 'version' do
         before do
           stub(Env).version { '0.2.7' }
-          mock(terminal).puts('0.2.7')
+          mock(Terminal).puts('0.2.7')
         end
 
         it('prints only the number') { cli(%w[version]) }
@@ -235,7 +235,7 @@ module Dude
       end
 
       describe 'dom' do
-        before { mock(terminal).puts('alpha 2') }
+        before { mock(Terminal).puts('alpha 2') }
 
         it('lists the doms for a bare dom') { cli(%w[dom]) }
       end
@@ -268,7 +268,7 @@ module Dude
           stub(store).path_of { '/nowhere/zulu' }
           stub(Job).reader { jobs }
           stub(jobs).call { [] }
-          mock(terminal).puts(widgets)
+          mock(Terminal).puts(widgets)
         end
 
         it('prints only the rows that match the glob') do

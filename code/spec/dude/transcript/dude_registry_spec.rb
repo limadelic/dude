@@ -112,13 +112,13 @@ module Dude
 
         before do
           described_class.path = nil
-          stub(env).claude { '/fixture/.claude' }
+          stub(Env).claude { '/fixture/.claude' }
         end
 
         context 'when there is no roster file' do
           before do
-            stub(files).exist?(old_roster) { false }
-            stub(files).exist?(new_roster) { false }
+            stub(Files).exist?(old_roster) { false }
+            stub(Files).exist?(new_roster) { false }
           end
 
           it('is the state folder, no file') do
@@ -128,8 +128,8 @@ module Dude
 
         context 'when only the old file is there' do
           before do
-            stub(files).exist?(old_roster) { true }
-            stub(files).exist?(new_roster) { false }
+            stub(Files).exist?(old_roster) { true }
+            stub(Files).exist?(new_roster) { false }
           end
 
           it('is the old file') { expect(chosen).to eq(old_roster) }
@@ -137,8 +137,8 @@ module Dude
 
         context 'when both files are there' do
           before do
-            stub(files).exist?(old_roster) { true }
-            stub(files).exist?(new_roster) { true }
+            stub(Files).exist?(old_roster) { true }
+            stub(Files).exist?(new_roster) { true }
           end
 
           it('is the state folder, both files') do

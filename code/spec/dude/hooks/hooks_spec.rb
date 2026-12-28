@@ -39,7 +39,7 @@ module Dude
         before do
           mock(file).write(other).ordered
           mock(record).add_hooks(data, other).ordered
-          mock(terminal).puts('hooks are on')
+          mock(Terminal).puts('hooks are on')
         end
 
         it 'writes them, records them and says on' do
@@ -51,7 +51,7 @@ module Dude
 
           before do
             stub(Env).bin { '/x/dude' }
-            stub(env).claude { '/h' }
+            stub(Env).claude { '/h' }
             stub(Hooks::Groups).new('/x/dude') { groups }
             stub(Settings::SettingsFile).new('/h/settings.json') { file }
             stub(Settings::SettingsRecord).new { record }
@@ -69,7 +69,7 @@ module Dude
         before do
           dont_allow(file).write
           dont_allow(record).add_hooks
-          mock(terminal).puts('hooks are on already')
+          mock(Terminal).puts('hooks are on already')
         end
 
         it 'writes nothing and says on already' do
@@ -86,7 +86,7 @@ module Dude
         before do
           dont_allow(file).write
           dont_allow(record).add_hooks
-          mock(terminal).puts('hooks are on already')
+          mock(Terminal).puts('hooks are on already')
         end
 
         it 'changes no byte and says on already' do
@@ -104,7 +104,7 @@ module Dude
         before do
           mock(file).write(other).ordered
           mock(record).forget_hooks.ordered
-          mock(terminal).puts('hooks are off')
+          mock(Terminal).puts('hooks are off')
         end
 
         it 'writes the rest, forgets the record and says off' do
@@ -117,7 +117,7 @@ module Dude
 
         before do
           mock(record).forget_hooks
-          mock(terminal).puts('hooks are off already')
+          mock(Terminal).puts('hooks are off already')
         end
 
         it 'writes nothing, forgets the record and says off already' do

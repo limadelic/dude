@@ -9,14 +9,14 @@ module Dude
       let(:dir) { "#{home}/jobs/kelp" }
       let(:state) { { 'name' => 'kelp' } }
 
-      before { stub(env).home { '/home/robin' } }
+      before { stub(Env).home { '/home/robin' } }
 
       context 'with a job' do
         before do
-          stub(files).glob("#{home}/jobs/*/state.json") do
+          stub(Files).glob("#{home}/jobs/*/state.json") do
             ["#{dir}/state.json"]
           end
-          stub(files).read("#{dir}/state.json") { '{"name":"kelp"}' }
+          stub(Files).read("#{dir}/state.json") { '{"name":"kelp"}' }
         end
 
         it('pairs dir with state') { expect(jobs.states).to eq([[dir, state]]) }
@@ -27,8 +27,8 @@ module Dude
         let(:found) { jobs.carry(dir) }
 
         before do
-          stub(files).glob(path) { [path] }
-          stub(files).foreach(path) { ['line one'].each }
+          stub(Files).glob(path) { [path] }
+          stub(Files).foreach(path) { ['line one'].each }
         end
 
         it('has the lines of the parent') do
@@ -37,7 +37,7 @@ module Dude
       end
 
       context 'with no session id' do
-        before { dont_allow(files).glob }
+        before { dont_allow(Files).glob }
 
         it('has no lines') { expect(jobs.transcript(nil)).to eq([]) }
       end
@@ -48,15 +48,15 @@ module Dude
         let(:found) { jobs.transcript('s1') }
 
         before do
-          stub(files).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
-          stub(files).foreach(first) { ['first line'].each }
+          stub(Files).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
+          stub(Files).foreach(first) { ['first line'].each }
         end
 
         it('reads the first one') { expect(found.to_a).to eq(['first line']) }
       end
 
       context 'with no transcript for a session' do
-        before { stub(files).glob("#{home}/projects/*/s1.jsonl") { [] } }
+        before { stub(Files).glob("#{home}/projects/*/s1.jsonl") { [] } }
 
         it('has no lines') { expect(jobs.transcript('s1')).to eq([]) }
       end

@@ -11,32 +11,32 @@ module Dude
 
       describe '#read' do
         context 'when the file is missing' do
-          before { stub(files).text(path) { nil } }
+          before { stub(Files).text(path) { nil } }
 
           it('gives an empty roster') { expect(sut.read).to eq({}) }
         end
 
         context 'when the read fails' do
-          before { stub(files).text(path) { raise files.refused } }
+          before { stub(Files).text(path) { raise Files::Refused } }
 
           it('gives an empty roster') { expect(sut.read).to eq({}) }
         end
 
         context 'when the file is there' do
-          before { stub(files).text(path) { text } }
+          before { stub(Files).text(path) { text } }
 
           it('gives the data of the file') { expect(sut.read).to eq(data) }
         end
 
         context 'when the JSON is bad' do
-          before { stub(files).text(path) { '{' } }
+          before { stub(Files).text(path) { '{' } }
 
           it('gives an empty roster') { expect(sut.read).to eq({}) }
         end
 
         { 'an array' => '[]', 'null' => 'null' }.each do |kind, json|
           context "when the JSON is #{kind}" do
-            before { stub(files).text(path) { json } }
+            before { stub(Files).text(path) { json } }
 
             it('gives an empty roster') { expect(sut.read).to eq({}) }
           end

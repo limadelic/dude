@@ -13,9 +13,9 @@ module Dude
       let(:text) { sut.text(name) }
 
       before do
-        stub(files).exist? { |path| found.include?(path) }
-        stub(files).text(home) { 'of the home' }
-        stub(files).text(project) { 'of the project' }
+        stub(Files).exist? { |path| found.include?(path) }
+        stub(Files).text(home) { 'of the home' }
+        stub(Files).text(project) { 'of the project' }
       end
 
       it('is empty with no file') { expect(text).to eq '' }
@@ -50,7 +50,7 @@ module Dude
         let(:broken) { '/fixture/.claude/agents/broken.md' }
         let(:found) { [broken] }
 
-        before { stub(files).text(broken) { nil } }
+        before { stub(Files).text(broken) { nil } }
 
         it('is not known') { expect(text).to be_nil }
       end

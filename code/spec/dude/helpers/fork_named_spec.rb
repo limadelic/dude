@@ -44,7 +44,7 @@ module Dude
       end
 
       shared_examples 'a refused fork' do
-        before { dont_allow(terminal).puts }
+        before { dont_allow(Terminal).puts }
 
         it('fails with the fork line') { expect(refusal.message).to eq line }
         it('exits with status 1') { expect(refusal.status).to eq 1 }

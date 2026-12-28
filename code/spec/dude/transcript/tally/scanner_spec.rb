@@ -59,8 +59,8 @@ module Dude
         end
 
         before do
-          stub(clock).now { now }
-          stub(files).stat(file_path) { stat }
+          stub(Clock).now { now }
+          stub(Files).stat(file_path) { stat }
           stub(handle).read { content }
           stub(usage).parse(line_1) { parse_1&.dup }
           stub(usage).parse(line_2) { parse_2&.dup }
@@ -71,7 +71,7 @@ module Dude
         describe '#scan' do
           context 'with no cached state' do
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
               mock(cache).add('5h', first_record)
@@ -82,7 +82,7 @@ module Dude
 
           context 'with no cached state, second line' do
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', first_record)
               stub(cache).mark_file(file_path, mtime, file_size)
               mock(cache).add('5h', last_record)
@@ -95,7 +95,7 @@ module Dude
             let(:windows) { %w[5h week] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(cache).add('5h', first_record)
               mock(cache).add('week', first_record)
               stub(cache).add('5h', last_record)
@@ -110,7 +110,7 @@ module Dude
             let(:windows) { %w[week] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('week', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
               mock(cache).add('week', first_record)
@@ -123,7 +123,7 @@ module Dude
             let(:windows) { %w[week] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('week', first_record)
               stub(cache).mark_file(file_path, mtime, file_size)
               mock(cache).add('week', last_record)
@@ -134,7 +134,7 @@ module Dude
 
           context 'with no cached state, stored state' do
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               mock(cache).mark_file(file_path, 1000, file_size)
@@ -156,7 +156,7 @@ module Dude
           context 'when the cached mtime is current, no open' do
             let(:cached_state) { [1000, file_size] }
 
-            before { dont_allow(files).open(file_path, 'rb') }
+            before { dont_allow(Files).open(file_path, 'rb') }
 
             it('does not read the file') { scan }
           end
@@ -164,7 +164,7 @@ module Dude
           context 'when the file is older than seven days' do
             let(:now) { Time.at(mtime + 7 * 24 * 3600 + 1) }
 
-            before { dont_allow(files).open(file_path, 'rb') }
+            before { dont_allow(Files).open(file_path, 'rb') }
 
             it('does not open the file') { scan }
           end
@@ -176,7 +176,7 @@ module Dude
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
-              mock(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              mock(Files).open(file_path, 'rb') { |&block| block.call(handle) }
             end
 
             it('opens the file') { scan }
@@ -188,7 +188,7 @@ module Dude
             let(:content) { "#{line_2}\n" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(handle).seek(100)
               stub(cache).add('5h', last_record)
               mock(cache).mark_file(file_path, 1000, 100 + content.bytesize)
@@ -203,7 +203,7 @@ module Dude
             let(:cached_state) { [900, 100] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(handle).seek(100)
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
@@ -217,7 +217,7 @@ module Dude
             let(:cached_state) { [900.0, 5000] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
@@ -232,7 +232,7 @@ module Dude
             let(:cached_state) { [900.0, 5000] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               mock(cache).mark_file(file_path, mtime, file_size)
@@ -245,7 +245,7 @@ module Dude
             let(:cached_state) { [900.0, 5000] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               dont_allow(handle).seek
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
@@ -260,7 +260,7 @@ module Dude
             let(:parse_2) { nil }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               dont_allow(cache).add
               stub(cache).mark_file(file_path, mtime, file_size)
             end
@@ -273,7 +273,7 @@ module Dude
             let(:parse_1) { nil }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', last_record)
               mock(cache).mark_file(file_path, mtime, file_size)
             end
@@ -286,7 +286,7 @@ module Dude
             let(:content) { "#{line_2}\n" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(handle).seek(line_1.bytesize + 1)
               mock(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
@@ -300,7 +300,7 @@ module Dude
             let(:content) { '' }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(handle).seek(file_size)
             end
 
@@ -311,7 +311,7 @@ module Dude
             let(:file_content) { "#{line_1}\n\n#{line_2}\n" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               dont_allow(usage).parse('')
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
@@ -325,7 +325,7 @@ module Dude
             let(:file_content) { "\xA9\"}\n".b }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(usage).parse("\uFFFD\"}") { nil }
               stub(cache).mark_file(file_path, mtime, file_size)
             end
@@ -351,7 +351,7 @@ module Dude
             let(:sut) { described_class.new(extractor:) }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(TranscriptUsage).new { usage }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
@@ -365,7 +365,7 @@ module Dude
             let(:sut) { described_class.new(usage:) }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(SessionIdExtractor).new { extractor }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
@@ -380,8 +380,8 @@ module Dude
             let(:paths) { [missing_path, file_path] }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
-              stub(files).stat(missing_path) { raise files.gone }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).stat(missing_path) { raise Files::Gone }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               mock(cache).mark_file(file_path, mtime, file_size)
@@ -395,8 +395,8 @@ module Dude
             let(:paths) { [missing_path] }
 
             before do
-              stub(files).stat(missing_path) { raise files.gone }
-              dont_allow(files).open(missing_path, 'rb')
+              stub(Files).stat(missing_path) { raise Files::Gone }
+              dont_allow(Files).open(missing_path, 'rb')
             end
 
             it('does not open the missing file') { scan }
@@ -414,9 +414,9 @@ module Dude
             let(:handle_2) { Object.new }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
-              stub(files).stat(other_path) { stat_2 }
-              stub(files).open(other_path, 'rb') do |&block|
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).stat(other_path) { stat_2 }
+              stub(Files).open(other_path, 'rb') do |&block|
                 block.call(handle_2)
               end
               stub(handle_2).read { "#{line_1}\n" }
@@ -437,7 +437,7 @@ module Dude
             let(:content) { "\xA9\"}\n".b + line_2 + "\n" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(handle).seek(5)
               stub(usage).parse("\uFFFD\"}") { nil }
               mock(cache).add('5h', last_record)
@@ -454,7 +454,7 @@ module Dude
             let(:content) { "\xA9\"}\n".b + line_2 + "\n" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(handle).seek(5)
               stub(usage).parse("\uFFFD\"}") { nil }
               stub(cache).add('5h', last_record)
@@ -468,7 +468,7 @@ module Dude
             let(:file_content) { "#{line_1}\n#{line_2}" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', first_record)
               stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
               dont_allow(cache).add('5h', last_record)
@@ -481,7 +481,7 @@ module Dude
             let(:file_content) { "#{line_1}\n#{line_2}" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               mock(cache).add('5h', first_record)
               stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
             end
@@ -493,7 +493,7 @@ module Dude
             let(:file_content) { "#{line_1}\n#{line_2}" }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               stub(cache).add('5h', first_record)
               mock(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
             end
@@ -505,7 +505,7 @@ module Dude
             let(:file_content) { line_1 }
 
             before do
-              stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+              stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
               dont_allow(cache).mark_file
             end
 

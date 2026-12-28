@@ -7,7 +7,7 @@ module Dude
       def free?(path, cwd) = described_class.new(path, cwd).free?
 
       def free_on(path, cwd)
-        stub(files).realdirpath(File.expand_path(path, cwd)) { _1 }
+        stub(Files).realdirpath(File.expand_path(path, cwd)) { _1 }
         free?(path, cwd)
       end
 
@@ -57,7 +57,7 @@ module Dude
       end
 
       context 'when it is a link to a skill' do
-        before { stub(files).realdirpath('/x/s') { '/x/.claude/skills/s' } }
+        before { stub(Files).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
         it('allows a link to a skill') { expect(free?('/x/s', '/')).to be true }
       end
@@ -65,7 +65,7 @@ module Dude
       context 'when it is a CLAUDE.md that links to notes' do
         let(:claude) { '/x/CLAUDE.md' }
 
-        before { stub(files).realdirpath(claude) { '/x/notes.txt' } }
+        before { stub(Files).realdirpath(claude) { '/x/notes.txt' } }
 
         it('allows a linked CLAUDE.md') do
           expect(free?(claude, '/')).to be true
@@ -78,9 +78,9 @@ module Dude
         let(:dots) { '/x/.claude/plans/../../s.txt' }
 
         before do
-          stub(files).realdirpath('/x/CLAUDE.md') { raise files.gone }
-          stub(files).realdirpath('/x/notes.txt') { raise files.gone }
-          stub(files).realdirpath('/x/s.txt') { raise files.gone }
+          stub(Files).realdirpath('/x/CLAUDE.md') { raise Files::Gone }
+          stub(Files).realdirpath('/x/notes.txt') { raise Files::Gone }
+          stub(Files).realdirpath('/x/s.txt') { raise Files::Gone }
         end
 
         it('allows CLAUDE.md, no folder') do

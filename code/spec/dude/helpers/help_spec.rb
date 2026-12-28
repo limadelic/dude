@@ -5,7 +5,6 @@ module Dude
   module Helpers
     describe Cli, '.help' do
       let(:shell) { Object.new }
-      let(:cli) { Cli }
       let(:book_shell) { Object.new }
 
       before { stub(shell).say }
@@ -90,12 +89,10 @@ module Dude
       end
 
       describe 'the route of transcript help' do
-        let(:transcript) { TranscriptCommand }
-
-        before { mock(transcript).help(shell, true) }
+        before { mock(TranscriptCommand).help(shell, true) }
 
         it 'routes transcript help to help' do
-          cli.start(%w[transcript help], shell: shell)
+          Cli.start(%w[transcript help], shell: shell)
         end
       end
 

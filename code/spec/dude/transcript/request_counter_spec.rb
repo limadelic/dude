@@ -351,7 +351,7 @@ module Dude
 
         before do
           holds(disk, path, 0, [first])
-          stub(disk).size(agent) { raise files.gone }
+          stub(disk).size(agent) { raise Files::Gone }
         end
 
         it('drops that log') { expect(counts).to eq('opus' => 1) }
@@ -376,7 +376,7 @@ module Dude
         let(:got) { sut.advance(path, {}) }
 
         before do
-          stub(disk).size(path) { raise files.gone }
+          stub(disk).size(path) { raise Files::Gone }
           holds(disk, agent, 0, [first])
         end
 
