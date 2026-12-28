@@ -21,7 +21,7 @@ describe Dude::Helpers::Notes::Eli::Local do
     stub(Dude::Local::Resolver).path_of(name) { path }
     stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }
     stub(eli_argv).call(name, path) { argv }
-    stub(File).exist?(path) { true }
+    stub(files).exist?(path) { true }
   end
 
   describe '#call' do
@@ -41,7 +41,7 @@ describe Dude::Helpers::Notes::Eli::Local do
       let(:message) { 'no local at /fixture/wasp/CLAUDE.local.md' }
 
       before do
-        stub(File).exist?(path) { false }
+        stub(files).exist?(path) { false }
         mock(terminal).abort(message) { raise SystemExit.new(1, message) }
       end
 
@@ -84,7 +84,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
         before do
           stub(Dir).home { '/fixture' }
-          stub(File).exist?(path) { false }
+          stub(files).exist?(path) { false }
           mock(terminal).abort(message) { raise SystemExit.new(1, message) }
         end
 

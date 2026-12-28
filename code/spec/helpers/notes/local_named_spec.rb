@@ -51,7 +51,7 @@ describe Dude::Helpers::Notes::LocalNamed do
     end
 
     context 'when the local file is missing' do
-      before { stub(File).file?(path) { false } }
+      before { stub(files).file?(path) { false } }
 
       it 'aborts with where the local should be' do
         expect_abort("#{missing}\n") { sut.call }
@@ -60,8 +60,8 @@ describe Dude::Helpers::Notes::LocalNamed do
 
     context 'when the local file cannot be read' do
       before do
-        stub(File).file?(path) { true }
-        stub(File).binread(path) { raise Errno::EACCES }
+        stub(files).file?(path) { true }
+        stub(files).binread(path) { raise Errno::EACCES }
       end
 
       it 'aborts with the same words when unreadable' do
@@ -72,7 +72,7 @@ describe Dude::Helpers::Notes::LocalNamed do
     context 'when the local is under the home folder' do
       before do
         stub(Dir).home { '/fig' }
-        stub(File).file?(path) { false }
+        stub(files).file?(path) { false }
       end
 
       it 'shows the path of the missing local with a tilde' do

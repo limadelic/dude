@@ -65,7 +65,7 @@ describe Dude::Helpers::Notes::CatCommand do
 
       context 'and a local file' do
         before do
-          stub(File).exist?(local) { true }
+          stub(files).exist?(local) { true }
           mock(Dude::Local::Text).read(local) { text }
           mock(terminal).print(text)
         end
@@ -74,7 +74,7 @@ describe Dude::Helpers::Notes::CatCommand do
       end
 
       context 'and no local file' do
-        before { stub(File).exist?(local) { false } }
+        before { stub(files).exist?(local) { false } }
 
         it 'aborts with the ask for a row' do
           expect_abort(ask) { sut.call }
@@ -93,7 +93,7 @@ describe Dude::Helpers::Notes::CatCommand do
     context 'when the caller has no row' do
       let(:caller_name) { nil }
       let(:cwd) { '/home/fig/work/plot/bed' }
-      let(:files) do
+      let(:texts) do
         {
           '/home/fig/.claude/CLAUDE.md' => "Home rule\n",
           '/home/fig/.claude/CLAUDE.local.md' => "Home local\n",
@@ -105,8 +105,8 @@ describe Dude::Helpers::Notes::CatCommand do
       before do
         stub(Dir).home { '/home/fig' }
         stub(Dir).pwd { cwd }
-        stub(File).file? { |file| files.key?(file) }
-        stub(Dude::Local::Text).read { |file| files.fetch(file) }
+        stub(files).file? { |file| texts.key?(file) }
+        stub(Dude::Local::Text).read { |file| texts.fetch(file) }
       end
 
       context 'under the home folder' do
@@ -132,7 +132,7 @@ describe Dude::Helpers::Notes::CatCommand do
       end
 
       context 'with a file at the root' do
-        let(:files) { super().merge('/CLAUDE.md' => "Root rule\n") }
+        let(:texts) { super().merge('/CLAUDE.md' => "Root rule\n") }
 
         before do
           mock(terminal).puts(
@@ -173,7 +173,7 @@ describe Dude::Helpers::Notes::CatCommand do
       end
 
       context 'when no file exists' do
-        let(:files) { {} }
+        let(:texts) { {} }
 
         before { dont_allow(terminal).puts }
 
@@ -182,7 +182,7 @@ describe Dude::Helpers::Notes::CatCommand do
 
       context 'when the name of the caller has no row' do
         let(:caller_name) { 'moth' }
-        let(:files) { { '/home/fig/.claude/CLAUDE.md' => "Home rule\n" } }
+        let(:texts) { { '/home/fig/.claude/CLAUDE.md' => "Home rule\n" } }
 
         before do
           mock(terminal).puts(

@@ -23,8 +23,8 @@ describe Dude::Helpers::Notes::PlanCommand do
     stub(registry).roster { {} }
     stub(Dude::Helpers::Notes::PlanFile).new('lana', id) { file }
     stub(file).path { path }
-    stub(File).file?(path) { there }
-    stub(File).binread(path) { text }
+    stub(files).file?(path) { there }
+    stub(files).binread(path) { text }
   end
 
   def run = expect { sut.call }
@@ -104,8 +104,8 @@ describe Dude::Helpers::Notes::PlanCommand do
         stub(colors).tint('mars', nil) { 'MARS' }
         stub(Dude::Helpers::Notes::PlanFile).new('mars', id) { mars }
         stub(mars).path { mars_path }
-        stub(File).file?(mars_path) { true }
-        stub(File).binread(mars_path) { "# mars\n" }
+        stub(files).file?(mars_path) { true }
+        stub(files).binread(mars_path) { "# mars\n" }
       end
 
       context 'with a file for each' do
@@ -121,7 +121,7 @@ describe Dude::Helpers::Notes::PlanCommand do
 
       context 'with no file for one of them' do
         before do
-          stub(File).file?(mars_path) { false }
+          stub(files).file?(mars_path) { false }
           mock(terminal).print("LANA\n")
           mock(terminal).print("# how\n")
           mock(terminal).puts("no file at #{mars_path}")
