@@ -1,5 +1,5 @@
 require_relative '../grammar/default_name'
-require_relative '../helpers'
+require_relative '../helpers/registry'
 require_relative '../helpers/target/targets'
 
 module Dude
@@ -23,7 +23,8 @@ module Dude
       def dude = find(Grammar::DefaultName::TARGET)
 
       def find(words)
-        @targets.new(words, Helpers.registry, takeover: false).call.first
+        registry = Helpers::Registry.loaded
+        @targets.new(words, registry, takeover: false).call.first
       end
     end
   end

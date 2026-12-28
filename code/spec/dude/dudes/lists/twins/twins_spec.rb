@@ -13,7 +13,7 @@ describe Dude::Dudes::Lists::Twins do
     stub(File).realpath { |path| path }
     registry = Object.new
     stub(registry).doms { { 'fig' => { 'label' => label } } }
-    stub(Dude::Helpers).registry { registry }
+    stub(Dude::Helpers::Registry).loaded { registry }
     mock(Dude::Loops::Agents).new.mock!.rows('--all') { rows }
     stub(Dude::Job::Reader).new.stub!.call { [] }
   end

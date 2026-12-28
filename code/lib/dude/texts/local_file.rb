@@ -1,7 +1,7 @@
 require 'json'
 require_relative 'document'
 require_relative '../homes'
-require_relative '../helpers'
+require_relative '../helpers/registry'
 require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
@@ -39,7 +39,7 @@ module Dude
       end
 
       def path(words)
-        own = Helpers::CallerLocal.new(Helpers.registry)
+        own = Helpers::CallerLocal.new(Helpers::Registry.loaded)
         name = own.name || default_name(words)
         abort Local::Block::NO_SESSION unless name
         file = own.name ? own.path : Local::Resolver.path_of(name)

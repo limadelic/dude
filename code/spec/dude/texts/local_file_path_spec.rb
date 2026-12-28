@@ -24,7 +24,7 @@ describe Dude::Texts::LocalFile do
   before do
     $stderr = StringIO.new
     stub(input).read { typed }
-    stub(Dude::Helpers).registry { :registry }
+    stub(Dude::Helpers::Registry).loaded { :registry }
     stub(Dude::Helpers::CallerLocal).new(:registry) { own }
     stub(own).name { caller_name }
     stub(own).path { caller_path }

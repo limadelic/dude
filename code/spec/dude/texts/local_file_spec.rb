@@ -24,7 +24,7 @@ describe Dude::Texts::LocalFile do
   let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
   before do
-    stub(Dude::Helpers).registry { :registry }
+    stub(Dude::Helpers::Registry).loaded { :registry }
     stub(Dude::Helpers::CallerLocal).new(:registry) { own }
     stub(Dir).home { '/fixture/home' }
   end

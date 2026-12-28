@@ -30,7 +30,7 @@ describe Dude::Bar::Session do
 
     context 'with the id of a name' do
       before do
-        mock(Dude::Helpers).registry { registry }
+        mock(Dude::Helpers::Registry).loaded { registry }
         mock(targets)
           .new([Dude::Filters::NAMED, 'lark'], registry, takeover: false) do
             found
@@ -44,7 +44,7 @@ describe Dude::Bar::Session do
     context 'with a look for dude that takes no removed one over' do
       before do
         dont_allow(Dude::Dudes::Aside).takeover
-        mock(Dude::Helpers).registry { registry }
+        mock(Dude::Helpers::Registry).loaded { registry }
         mock(targets)
           .new(%w[@ dude], registry, takeover: false) { found }
         stub(found).call { dudes }
@@ -63,7 +63,7 @@ describe Dude::Bar::Session do
       let(:sut) { described_class.new(env: {}) }
 
       before do
-        mock(Dude::Helpers).registry { registry }
+        mock(Dude::Helpers::Registry).loaded { registry }
         mock(Dude::Helpers::Target::Targets)
           .new(%w[@ dude], registry, takeover: false) { found }
         stub(found).call { dudes }

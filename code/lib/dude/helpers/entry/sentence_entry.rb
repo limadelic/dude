@@ -7,6 +7,7 @@ require_relative '../../grammar/fork_last'
 require_relative 'sentence_command'
 require_relative '../usage'
 require_relative '../book_shell'
+require_relative '../registry'
 
 module Dude
   module Helpers
@@ -23,10 +24,10 @@ module Dude
         def start(args = ARGV, config = {})
           return usage if dashed?(args)
 
-          args = checked(args, Dude::Helpers.registry)
+          args = checked(args, Registry.loaded)
           return super unless Dude::Grammar::Sentence.starts?(args)
 
-          SentenceCommand.new(args, Dude::Helpers.registry).call
+          SentenceCommand.new(args, Registry.loaded).call
         end
 
         def checked(args, registry)

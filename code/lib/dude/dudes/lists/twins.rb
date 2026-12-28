@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../../helpers'
+require_relative '../../helpers/registry'
 require_relative '../../job/reader'
 require_relative '../../uninstall/real_path'
 require_relative '../../loops/agents'
@@ -24,7 +24,9 @@ module Dude
         private
 
         def doms
-          Helpers.registry.doms.values.map { |dom| folder(dom['label']) }
+          Helpers::Registry.loaded.doms.values.map do |dom|
+            folder(dom['label'])
+          end
         end
 
         def folder(label)

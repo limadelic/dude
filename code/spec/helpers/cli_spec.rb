@@ -33,7 +33,7 @@ describe Dude::Helpers::Cli do
   let(:live) { [] }
 
   before do
-    stub(Dude::Helpers).registry { registry }
+    stub(Dude::Helpers::Registry).loaded { registry }
     stub(registry).doms { {} }
     stub(registry).roster { roster }
     stub(registry).removed_rows { {} }
