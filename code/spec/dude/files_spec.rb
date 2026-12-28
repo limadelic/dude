@@ -168,6 +168,8 @@ describe Dude::Files do
 
     it('gives nil for broken JSON') { expect(sut.data('{')).to be_nil }
 
+    it('gives nil for JSON null') { expect(sut.data('null')).to be_nil }
+
     it('gives the parsed JSON') { expect(sut.data('{"a":1}')).to eq(data) }
   end
 

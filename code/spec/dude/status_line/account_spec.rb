@@ -51,7 +51,7 @@ module Dude
 
         context 'with a file that has bad encoding' do
           before do
-            stub(files).text(path, encoding: 'UTF-8') { raise EncodingError }
+            stub(files).text(path, encoding: 'UTF-8') { "\xFF{" }
           end
 
           it('is nil when the encoding is bad') { expect(email).to be_nil }

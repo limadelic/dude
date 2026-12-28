@@ -3,10 +3,10 @@ require_relative '../../../lib/dude/local/session'
 
 describe Dude::Local::Session do
   let(:sut) { described_class.new(id, claude) }
-  let(:id) { '7ac22365-0d71-4ee9-b1ac-ee823b8fe09e' }
+  let(:id) { '11111111-2222-3333-4444-555555555555' }
   let(:claude) { '/fixture/.claude' }
   let(:session_file) { "#{claude}/sessions/101.json" }
-  let(:job_file) { "#{claude}/jobs/7ac22365/state.json" }
+  let(:job_file) { "#{claude}/jobs/11111111/state.json" }
   let(:session_row) { { 'sessionId' => id, 'name' => 'silo' } }
   let(:job_row) { { 'name' => 'job' } }
   let(:files) { { session_file => session_row, job_file => job_row } }
@@ -14,7 +14,7 @@ describe Dude::Local::Session do
   before do
     stub(Dude::Files).glob("#{claude}/sessions/*.json") { [session_file] }
     stub(Dude::Files).read(anything) do |path|
-      next unless files.key?(path)
+      raise Errno::ENOENT unless files.key?(path)
 
       JSON.generate(files[path])
     end
@@ -88,7 +88,7 @@ describe Dude::Local::Session do
     end
 
     context 'when the session file cannot be read' do
-      before { stub(Dude::Files).read(session_file) { nil } }
+      before { stub(Dude::Files).read(session_file) { raise Errno::EACCES } }
 
       it 'takes the name of the job state' do
         expect(sut.name).to eq('job')
@@ -96,7 +96,7 @@ describe Dude::Local::Session do
     end
 
     context 'when the session file is a directory' do
-      before { stub(Dude::Files).read(session_file) { nil } }
+      before { stub(Dude::Files).read(session_file) { raise Errno::EISDIR } }
 
       it 'takes the name of the job state' do
         expect(sut.name).to eq('job')

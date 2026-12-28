@@ -5,7 +5,7 @@ module Dude
   module Dudes
     describe Address do
       let(:claude) { '/fixture/.claude' }
-      let(:id) { '7ac22365-0d71-4ee9-b1ac-ee823b8fe09e' }
+      let(:id) { '11111111-2222-3333-4444-555555555555' }
       let(:socket) { 'uds:/tmp/cc-socks/1689.sock' }
       let(:rows) { [{ 'sessionId' => id, 'messagingSocketPath' => socket }] }
       let(:lister) { Object.new }
