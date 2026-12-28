@@ -29,6 +29,9 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   let(:home_line) { 'dude home_file PATH  # Print a home file for the hook' }
   let(:rules_line) { 'dude [NAME] rules  # Print the rules of a dude' }
   let(:cards_line) { 'dude [NAME] cards  # Print the cards of a dude' }
+  let(:timeout_line) do
+    'dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion'
+  end
   let(:sut) { described_class }
   let(:rows) { sut.book_rows }
   let(:yolo_row) { ['dude yolo', '# Agent view with no permission prompts'] }
@@ -64,6 +67,10 @@ RSpec.describe Dude::Grammar::SentenceHelp do
 
   it 'gives the line of a command with an underscore' do
     expect(described_class.text(%w[help home_file])).to eq home_line
+  end
+
+  it 'gives the line of timeout' do
+    expect(described_class.text(%w[help timeout])).to eq timeout_line
   end
 
   it 'gives the line of a section word of the local' do

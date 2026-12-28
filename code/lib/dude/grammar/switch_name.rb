@@ -6,7 +6,6 @@ require_relative 'leading_name'
 require_relative 'group_name'
 require_relative '../dudes/aside'
 require_relative '../dudes/lists/known'
-require_relative '../dudes/paint'
 require_relative '../dudes/parentage'
 require_relative 'on_off_dude'
 require_relative 'value_group'
@@ -15,6 +14,7 @@ module Dude
   module Grammar
     class SwitchName
       WORDS = LeadingName::VERBS
+      GROUPS = ['mv', *ValueGroup::PATTERNS.keys]
       REMOVED = '-rm'
 
       def self.rewrite(args, registry, commands, typed, switches)
@@ -87,7 +87,7 @@ module Dude
       def group_at(at)
         word = words[at]
         before, after = words.take(at), words.drop(at + 1)
-        return group_of(word, before, after) if %w[mv color].include?(word)
+        return group_of(word, before, after) if GROUPS.include?(word)
 
         return unless [before, after].count(&:any?) == 1
 
@@ -97,7 +97,7 @@ module Dude
       def group_of(word, before, after)
         return mv_at(before, after) if word == 'mv'
 
-        ValueGroup.new(word, Dudes::Paint::COLOR).call(before, after)
+        ValueGroup.new(word, ValueGroup::PATTERNS[word]).call(before, after)
       end
 
       def mv_group(before, after)

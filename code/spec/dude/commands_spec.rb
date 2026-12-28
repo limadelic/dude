@@ -48,6 +48,10 @@ describe Dude::Commands do
     expect(table['mv']).to eq(Dude::Helpers::Acts::MoveCommand)
   end
 
+  it 'maps timeout to TimeoutCommand' do
+    expect(table['timeout']).to eq(Dude::Helpers::Acts::TimeoutCommand)
+  end
+
   it 'maps new to NewCommand' do
     expect(table['new']).to eq(Dude::Helpers::NewCommand)
   end

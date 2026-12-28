@@ -14,6 +14,14 @@ module Dude
         [@timeout.fetch('default', DEFAULT), 'default']
       end
 
+      def with(kind, name, minutes)
+        case kind
+        when :dude then @timeout.merge('dudes' => dudes.merge(name => minutes))
+        when :dom then @timeout.merge('doms' => doms.merge(name => minutes))
+        when :default then @timeout.merge('default' => minutes)
+        end
+      end
+
       private
 
       def dudes = @timeout.fetch('dudes', {})

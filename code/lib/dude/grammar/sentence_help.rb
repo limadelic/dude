@@ -27,6 +27,9 @@ module Dude
         '-rm' => ['[NAME] -rm', 'Bring a removed dude back'],
         'color' => ['[NAME] color [COLOR]', 'Show or set the color of a dude'],
         'mv' => ['NAME mv NEW', 'Give a dude a new name'],
+        'timeout' => [
+          '[NAME] timeout [MINUTES]', 'Show or set the time limit of a minion'
+        ],
         'new' => ['new [NAME] [color COLOR]', 'Make a dude in this folder'],
         'role' => ['FILTERS role', 'Print the role line of idols and cores'],
         'gig' => ['FILTERS gig', 'Print the gig line of solos'],

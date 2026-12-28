@@ -1,6 +1,13 @@
+require_relative '../dudes/paint'
+
 module Dude
   module Grammar
     class ValueGroup
+      PATTERNS = {
+        'color' => Dudes::Paint::COLOR,
+        'timeout' => /\A[1-9]\d*\z/
+      }
+
       def initialize(verb, pattern)
         @verb = verb
         @pattern = pattern

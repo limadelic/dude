@@ -64,6 +64,10 @@ describe Dude::Grammar::Sentence do
     ['new solo robin dom fig color gren', [], 'usage', []],
     ['mv robin dom fig color orange', [], 'usage', []],
     ['new dom fig robin color orange', [], 'usage', []],
+    ['dom fig color gren', [], 'usage', []],
+    ['dom fig timeout five', [], 'usage', []],
+    ['dom fig timeout 0', [], 'usage', []],
+    ['dom fig timeout five 5', ['dom fig'], 'message', %w[timeout five 5]],
     ['new dom zulu 🦓', [], 'new', ['dom', 'zulu', '🦓']],
     ['new dom fig ⑂ feat', [], 'new', ['dom', 'fig', '⑂', 'feat']],
     ['nags on it', ['nags'], 'message', %w[on it]],
@@ -309,7 +313,7 @@ describe Dude::Grammar::Sentence do
   describe '.verbs' do
     let(:sut) { described_class }
     let(:listed) do
-      'on off sort eli -rm rm color mv new role gig plan cat ' \
+      'on off sort eli -rm rm color mv timeout new role gig plan cat ' \
         'locals riley todo plans cards rules todos'
     end
 

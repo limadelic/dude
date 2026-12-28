@@ -29,4 +29,23 @@ describe Dude::Grammar::ValueGroup do
   }.each do |name, (before, after, expected)|
     it(name) { expect(group.call(before, after)).to eq(expected) }
   end
+
+  context 'with the timeout pattern' do
+    let(:timed) do
+      described_class.new('timeout', described_class::PATTERNS['timeout'])
+    end
+
+    {
+      'a name before takes a minute after' => [
+        %w[kiwi], %w[5], [%w[kiwi], 'timeout', %w[5]]
+      ],
+      'a name before takes a zero after' => [%w[kiwi], %w[0], nil],
+      'a minute alone has no name' => [[], %w[5], nil],
+      'a name and a minute after the verb' => [
+        [], %w[kiwi 5], [%w[kiwi], 'timeout', %w[5]]
+      ]
+    }.each do |name, (before, after, expected)|
+      it(name) { expect(timed.call(before, after)).to eq(expected) }
+    end
+  end
 end

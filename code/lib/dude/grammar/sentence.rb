@@ -1,5 +1,6 @@
 require_relative 'command_shapes'
 require_relative '../filters'
+require_relative 'one_value'
 
 module Dude
   module Grammar
@@ -87,7 +88,7 @@ module Dude
 
       def usage?(filters, rest)
         SHAPES.command?(filters[-1]) || rest[0].match?(MINUS) ||
-          SHAPES.tail_started?(rest)
+          SHAPES.tail_started?(rest) || OneValue.new(rest).usage?
       end
 
       def verb_first(words)

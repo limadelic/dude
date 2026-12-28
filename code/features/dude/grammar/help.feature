@@ -32,7 +32,7 @@ Feature: Help shows the commands and the words of a sentence
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv new role gig plan cat locals riley todo plans cards rules todos
+      Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat locals riley todo plans cards rules todos
       """
 
   Scenario Outline: Help of a word says in one line what it does
@@ -62,6 +62,7 @@ Feature: Help shows the commands and the words of a sentence
       | -rm    | dude [NAME] -rm  # Bring a removed dude back                                                           |
       | color  | dude [NAME] color [COLOR]  # Show or set the color of a dude                                           |
       | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |
+      | timeout | dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion                               |
       | new    | dude new [NAME] [color COLOR]  # Make a dude in this folder                                            |
       | role   | dude FILTERS role  # Print the role line of idols and cores                                            |
       | gig    | dude FILTERS gig  # Print the gig line of solos                                                        |

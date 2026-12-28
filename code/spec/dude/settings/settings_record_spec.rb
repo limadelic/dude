@@ -131,6 +131,37 @@ describe Dude::Settings::SettingsRecord do
     end
   end
 
+  describe 'the timeout of a minion' do
+    let(:timeout) { { 'default' => 7 } }
+    let(:kept) { { 'pictures' => ['walter'] } }
+
+    context 'with a timeout in the record' do
+      let(:record) { { 'timeout' => timeout } }
+
+      it('is read') { expect(sut.timeout).to eq timeout }
+    end
+
+    context 'with no timeout in the record' do
+      it('is nil') { expect(sut.timeout).to be_nil }
+    end
+
+    context 'with a timeout set' do
+      let(:record) { kept }
+
+      before { mock(store).write(kept.merge('timeout' => timeout)) }
+
+      it('keeps the rest') { sut.set_timeout(timeout) }
+    end
+
+    context 'with the timeout gone' do
+      let(:record) { kept.merge('timeout' => timeout) }
+
+      before { mock(store).write(kept) }
+
+      it('keeps the rest') { sut.set_timeout(nil) }
+    end
+  end
+
   describe '#forget_bar' do
     context 'when the status line is the only part' do
       let(:record) { { 'statusLine' => entry } }

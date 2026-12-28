@@ -131,6 +131,21 @@ describe Dude::Grammar::SwitchName do
     end
   end
 
+  context 'reads timeout as the name sentence' do
+    {
+      ['kiwi', 'timeout', '5'] => %w[@ kiwi timeout 5],
+      ['timeout', 'kiwi', '5'] => %w[@ kiwi timeout 5],
+      ['timeout', 'kiwi'] => %w[@ kiwi timeout],
+      ['timeout', '5'] => %w[timeout 5],
+      ['kiwi', 'timeout'] => %w[@ kiwi timeout],
+      ['timeout', 'kiwi', 'x'] => %w[timeout kiwi x],
+      ['kiwi', 'timeout', 'x'] => %w[kiwi timeout x],
+      ['kiwi', 'timeout', '5', '6'] => %w[kiwi timeout 5 6]
+    }.each do |args, expected|
+      it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
+    end
+  end
+
   context 'when -rm names a removed dude' do
     let(:removed) { { 'wren.egret' => {} } }
 

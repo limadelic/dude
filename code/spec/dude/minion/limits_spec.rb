@@ -43,4 +43,48 @@ describe Dude::Minion::Limits do
 
     it('is 5 minutes') { expect(limit).to eq [5, 'default'] }
   end
+
+  describe '#with' do
+    subject(:changed) { described_class.new(timeout).with(kind, name, 9) }
+
+    context 'with a dude of no time' do
+      let(:kind) { :dude }
+      let(:name) { 'crow' }
+      let(:expected) { timeout.merge('dudes' => { 'otter' => 3, 'crow' => 9 }) }
+
+      it('adds the time of the dude') { expect(changed).to eq expected }
+    end
+
+    context 'with a dude that has a time' do
+      let(:kind) { :dude }
+      let(:name) { 'otter' }
+      let(:expected) { timeout.merge('dudes' => { 'otter' => 9 }) }
+
+      it('replaces the time of the dude') { expect(changed).to eq expected }
+    end
+
+    context 'with a dom' do
+      let(:kind) { :dom }
+      let(:name) { 'plum' }
+      let(:expected) { timeout.merge('doms' => { 'fig' => 10, 'plum' => 9 }) }
+
+      it('adds the time of the dom') { expect(changed).to eq expected }
+    end
+
+    context 'with the default' do
+      let(:kind) { :default }
+      let(:name) { nil }
+      let(:expected) { timeout.merge('default' => 9) }
+
+      it('sets the default') { expect(changed).to eq expected }
+    end
+
+    context 'with no timeout' do
+      let(:timeout) { nil }
+      let(:kind) { :default }
+      let(:name) { nil }
+
+      it('is the default only') { expect(changed).to eq('default' => 9) }
+    end
+  end
 end

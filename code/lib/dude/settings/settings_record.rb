@@ -41,6 +41,10 @@ module Dude
 
       def forget_hooks = put('hooks', nil)
 
+      def timeout = current['timeout']
+
+      def set_timeout(value) = put('timeout', value)
+
       private
 
       def put(part, value)
