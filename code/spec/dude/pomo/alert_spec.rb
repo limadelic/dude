@@ -4,11 +4,11 @@ require 'dude/pomo/alert'
 describe Dude::Pomo::Alert do
   include RR::DSL
 
-  let(:pick) { Object.new }
-  let(:alert) { described_class.new(%w[-sound], pick: pick) }
+  let(:dice) { Object.new }
+  let(:alert) { described_class.new(%w[-sound], dice: dice) }
   let(:work) { phase('work') }
 
-  before { stub(pick).call { |texts| texts.first } }
+  before { stub(dice).pick { |texts| texts.first } }
 
   def phase(label)
     Object.new.tap { |obj| stub(obj).break? { label != 'work' } }

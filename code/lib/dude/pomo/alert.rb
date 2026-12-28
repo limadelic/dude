@@ -1,4 +1,5 @@
 require_relative '../shell'
+require_relative 'dice'
 
 module Dude
   module Pomo
@@ -16,10 +17,10 @@ module Dude
         'REST 😌', 'RECHARGE ⚡', 'CHILL 🧊', 'DECOMPRESS 🎈', 'RESET 🔄'
       ]
 
-      def initialize(flags = [], pick: ->(texts) { texts.sample })
+      def initialize(flags = [], dice: Dice)
         @sound = !flags.include?('-sound')
         @msg = !flags.include?('-msg')
-        @pick = pick
+        @dice = dice
       end
 
       def calls(phase)
@@ -41,7 +42,7 @@ module Dude
       end
 
       def body(phase)
-        "         TIME TO #{@pick.call(words(phase))}"
+        "         TIME TO #{@dice.pick(words(phase))}"
       end
 
       def words(phase)
