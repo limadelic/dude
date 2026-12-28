@@ -69,3 +69,14 @@ Feature: Dude types
     * > dude dom moss solo fern
       | moss |
       | fern |
+
+  Scenario: A solo name lists only that solo
+    * > dude solo fern
+      | moss |
+      | fern |
+
+  @roster:figforks
+  Scenario: Forks of a solo name list only that solo's forks
+    * > dude forks solo otter
+      | 🔴 fig |
+      | otter ⑂ feat |
