@@ -1,8 +1,5 @@
-@roster:removedfree
+@roster:removedfree @claude:trusts_fig
 Feature: The name of a removed dude is free, and the removed dude comes back
-
-  Background:
-    * > cd ~/fig
 
   Scenario: Rm dude, then new makes dude and sets the removed one aside as dude1
     * > dude rm dude
