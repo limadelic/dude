@@ -28,7 +28,7 @@ module Dude
           registry = Transcript.registry.tap(&:load),
           jobs = Job.reader,
           struck: false, parentage: Parentage.method(:new),
-          assignment: Dom.method(:assigner)
+          assignment: Dom.method(:assignment)
         )
           @agents = agents
           @store = store
