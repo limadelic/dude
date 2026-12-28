@@ -23,13 +23,13 @@ describe Dude::Uninstall::GitCheck do
   end
 
   context 'with git that tracks the file' do
-    before { mock(Open3).capture3(*args) { ["a.json\n", '', ok] } }
+    before { mock(Dude::Shell).capture3(*args) { ["a.json\n", '', ok] } }
 
     it('says the file is tracked') { expect(tracked).to be true }
   end
 
   context 'with git that does not track the file in a repo' do
-    before { mock(Open3).capture3(*args) { ['', '', ok] } }
+    before { mock(Dude::Shell).capture3(*args) { ['', '', ok] } }
 
     it('says the file is not tracked') { expect(tracked).to be false }
   end
@@ -37,7 +37,7 @@ describe Dude::Uninstall::GitCheck do
   context 'with no git repo above the file' do
     before do
       stand_up('/h/w/a.json')
-      mock(Open3).capture3(*args) { ['', 'fatal: not a repo', failed] }
+      mock(Dude::Shell).capture3(*args) { ['', 'fatal: not a repo', failed] }
     end
 
     it('says the file is not tracked') { expect(tracked).to be false }
@@ -46,7 +46,7 @@ describe Dude::Uninstall::GitCheck do
   context 'with a .git folder above the file' do
     before do
       stand_up('/h/w/a.json', '/h/w/.git')
-      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+      mock(Dude::Shell).capture3(*args) { ['', 'fatal', failed] }
     end
 
     it('says the file is tracked') { expect(tracked).to be true }
@@ -55,7 +55,7 @@ describe Dude::Uninstall::GitCheck do
   context 'with a .git file above the file, as a worktree has' do
     before do
       stand_up('/h/w/a.json', '/h/w/.git')
-      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+      mock(Dude::Shell).capture3(*args) { ['', 'fatal', failed] }
     end
 
     it('says the file is tracked') { expect(tracked).to be true }
@@ -67,7 +67,7 @@ describe Dude::Uninstall::GitCheck do
 
     before do
       stand_up('/h/w/gone/x.json', '/h/w/.git')
-      mock(Open3).capture3(*gone_args) { ['', 'cannot cd', failed] }
+      mock(Dude::Shell).capture3(*gone_args) { ['', 'cannot cd', failed] }
     end
 
     it('says the file is tracked') { expect(tracked).to be true }
@@ -80,20 +80,20 @@ describe Dude::Uninstall::GitCheck do
 
     before do
       stand_up(File.expand_path(path), "#{here}/.git")
-      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+      mock(Dude::Shell).capture3(*args) { ['', 'fatal', failed] }
     end
 
     it('checks from the folder it is in') { expect(tracked).to be true }
   end
 
   context 'with no git on the PATH' do
-    before { stub(Open3).capture3(*args) { raise Errno::ENOENT } }
+    before { stub(Dude::Shell).capture3(*args) { raise Errno::ENOENT } }
 
     it('says the file is tracked') { expect(tracked).to be true }
   end
 
   context 'when git cannot be run for lack of permission' do
-    before { stub(Open3).capture3(*args) { raise Errno::EACCES } }
+    before { stub(Dude::Shell).capture3(*args) { raise Errno::EACCES } }
 
     it('lets it through') { expect { tracked }.to raise_error(Errno::EACCES) }
   end
@@ -102,7 +102,7 @@ describe Dude::Uninstall::GitCheck do
     before do
       mock(File).exist?('/h/w/a.json/.git') { false }
       mock(File).exist?('/h/w/.git') { true }
-      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+      mock(Dude::Shell).capture3(*args) { ['', 'fatal', failed] }
     end
 
     it('reads the repo from the disk') { expect(tracked).to be true }

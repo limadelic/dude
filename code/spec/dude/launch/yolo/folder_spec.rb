@@ -47,7 +47,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
 
   context 'when claude runs in the private folder' do
     before do
-      mock(sh).system(flag, *agents) { true }.ordered
+      mock(sh).run(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { false }
       mock(folder).close.ordered
     end
@@ -63,10 +63,10 @@ describe Dude::Launch::Yolo, 'the private folder' do
 
   context 'when a resumed run runs in the private folder' do
     before do
-      mock(sh).system(flag, *agents) { true }.ordered
+      mock(sh).run(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').ordered
-      mock(sh).system(flag, *resume) { true }.ordered
+      mock(sh).run(flag, *resume) { true }.ordered
       mock(files).file?('/t/restart') { false }.ordered
       mock(folder).close.ordered
     end
@@ -82,7 +82,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
 
   context 'when claude cannot start in the private folder' do
     before do
-      mock(sh).system(flag, *agents) { nil }.ordered
+      mock(sh).run(flag, *agents) { nil }.ordered
       mock(folder).close.ordered
     end
 
@@ -98,7 +98,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
   context 'when claude fails in the private folder' do
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).system(flag, *agents) { false }.ordered
+      mock(sh).run(flag, *agents) { false }.ordered
       mock(files).file?('/t/restart') { false }
       mock(folder).close.ordered
     end

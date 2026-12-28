@@ -21,7 +21,7 @@ describe Dude::Dudes::Claude::Ask do
   before do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { listings.shift }
-    stub(shell).system(unset, 'claude', *arguments, chdir: folder) { answer }
+    stub(shell).run(unset, 'claude', *arguments, chdir: folder) { answer }
   end
 
   describe '#call' do
@@ -31,9 +31,9 @@ describe Dude::Dudes::Claude::Ask do
 
     context 'with no shell given' do
       let(:sut) { described_class.new(arguments, folder, refusal) }
-      let(:shell) { Kernel }
+      let(:shell) { Dude::Shell }
 
-      it('asks on the kernel') { expect(sut.call).to end_with('new1') }
+      it('asks on the shell') { expect(sut.call).to end_with('new1') }
     end
 
     context 'when the human says no' do

@@ -252,7 +252,7 @@ describe Dude::Uninstall::Steps::Bars do
     context 'with the default shell' do
       let(:sut) { described_class.new('/h', '/f', files:, dirs:, mover:) }
 
-      before { mock(Open3).capture3(*git) { raise Errno::ENOENT } }
+      before { mock(Dude::Shell).capture3(*git) { raise Errno::ENOENT } }
 
       it('stays for everything') { expect(sut.run).to eq [] }
     end

@@ -25,7 +25,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run(flag, *agents) { true }
     end
 
     it('takes ENV by default') do
@@ -33,17 +33,17 @@ describe Dude::Launch::Yolo, 'the defaults' do
     end
   end
 
-  context 'when Kernel is the default system' do
+  context 'when Shell is the default sh' do
     let(:yolo) { described_class.new(env: {}, files: files, dirs: dirs) }
 
     before do
       mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(Kernel).system(flag, *agents) { true }
+      mock(Dude::Shell).run(flag, *agents) { true }
     end
 
-    it('takes Kernel by default') do
+    it('takes Shell by default') do
       expect(exit_status(yolo)).to eq 0
     end
   end
@@ -55,7 +55,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       mock(File).join('/t', 'restart') { '/t/restart' }
       mock(File).file?('/t/restart') { false }
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run(flag, *agents) { true }
     end
 
     it('takes File by default') do
@@ -70,7 +70,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(Dir).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run(flag, *agents) { true }
     end
 
     it('takes Dir by default') do
@@ -110,8 +110,8 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   context 'over ssh' do
     before do
-      mock(sh).system('security', 'unlock-keychain', keychain) { true }.ordered
-      mock(sh).system(flag, *agents) { true }.ordered
+      mock(sh).run('security', 'unlock-keychain', keychain) { true }.ordered
+      mock(sh).run(flag, *agents) { true }.ordered
       stub(files).file?('/t/restart') { false }
     end
 
@@ -122,11 +122,11 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   context 'when the resume run starts over ssh' do
     before do
-      mock(sh).system('security', 'unlock-keychain', keychain) { true }
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run('security', 'unlock-keychain', keychain) { true }
+      mock(sh).run(flag, *agents) { true }
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').ordered
-      mock(sh).system(flag, *resume) {
+      mock(sh).run(flag, *resume) {
         env['KEYCHAIN_UNLOCKED'] == 'true'
       }.ordered
       mock(files).file?('/t/restart') { false }.ordered
@@ -139,8 +139,8 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   context 'when the unlock fails' do
     before do
-      mock(sh).system('security', 'unlock-keychain', keychain) { false }
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run('security', 'unlock-keychain', keychain) { false }
+      mock(sh).run(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 
@@ -151,8 +151,8 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   context 'when the unlock is not due' do
     before do
-      dont_allow(sh).system('security', anything, anything)
-      stub(sh).system(flag, *agents) { true }
+      dont_allow(sh).run('security', anything, anything)
+      stub(sh).run(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 
@@ -185,8 +185,8 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
     let(:env) { env_with('KEYCHAIN_UNLOCKED' => '') }
 
     before do
-      mock(sh).system('security', 'unlock-keychain', keychain) { true }
-      stub(sh).system(flag, *agents) { true }
+      mock(sh).run('security', 'unlock-keychain', keychain) { true }
+      stub(sh).run(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 

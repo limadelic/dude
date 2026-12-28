@@ -1,3 +1,4 @@
+require_relative '../shell'
 require_relative 'exit_code'
 require_relative 'yolo_shell'
 
@@ -8,7 +9,7 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: ENV, files: File, dirs: Dir, sh: Kernel)
+      def initialize(env: ENV, files: File, dirs: Dir, sh: Shell)
         @env = env
         @files = files
         @dirs = dirs
@@ -37,7 +38,7 @@ module Dude
         return if @env['SSH_CONNECTION'].to_s.empty?
         return unless @env['KEYCHAIN_UNLOCKED'].to_s.empty?
 
-        @sh.system('security', 'unlock-keychain', keychain)
+        @sh.run('security', 'unlock-keychain', keychain)
         @env['KEYCHAIN_UNLOCKED'] = 'true'
       end
 
@@ -46,7 +47,7 @@ module Dude
       end
 
       def agents
-        started = @sh.system(
+        started = @sh.run(
           { 'DUDE_RESTART' => @flag },
           'claude', 'agents', SKIP
         )
@@ -69,7 +70,7 @@ module Dude
 
       def resume
         @files.delete(@flag)
-        started = @sh.system(
+        started = @sh.run(
           { 'DUDE_RESTART' => @flag },
           *@shell.argv(RESUME)
         )

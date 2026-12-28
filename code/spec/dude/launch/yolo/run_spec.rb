@@ -30,7 +30,7 @@ describe Dude::Launch::Yolo, '#run' do
 
   context 'when claude starts' do
     before do
-      mock(sh).system(flag, *agents) { true }
+      mock(sh).run(flag, *agents) { true }
       mock(files).file?('/t/restart') { false }
     end
 
@@ -60,10 +60,10 @@ describe Dude::Launch::Yolo, '#run' do
 
   context 'when the flag is left by a run' do
     before do
-      mock(sh).system(flag, *agents) { true }.ordered
+      mock(sh).run(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').once.ordered
-      mock(sh).system(flag, *resume) { true }.ordered
+      mock(sh).run(flag, *resume) { true }.ordered
       mock(files).file?('/t/restart') { false }.ordered
     end
 

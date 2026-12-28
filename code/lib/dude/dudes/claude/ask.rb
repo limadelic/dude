@@ -1,4 +1,5 @@
 require_relative '../../loops/agents'
+require_relative '../../shell'
 
 module Dude
   module Dudes
@@ -12,7 +13,7 @@ module Dude
           input.tty? && output.tty?
         end
 
-        def initialize(arguments, chdir, refusal, shell = Kernel)
+        def initialize(arguments, chdir, refusal, shell = Shell)
           @arguments = arguments
           @chdir = chdir
           @refusal = refusal
@@ -21,7 +22,7 @@ module Dude
 
         def call
           before = ids
-          asked = @shell.system(UNSET, 'claude', *@arguments, chdir: @chdir)
+          asked = @shell.run(UNSET, 'claude', *@arguments, chdir: @chdir)
           raise Failed, @refusal unless asked
 
           "backgrounded · #{job(before)}"
