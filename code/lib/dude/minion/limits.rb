@@ -22,6 +22,12 @@ module Dude
         end
       end
 
+      def renamed(old, new)
+        return @timeout unless dudes.key?(old)
+
+        @timeout.merge('dudes' => dudes.except(old).merge(new => dudes[old]))
+      end
+
       private
 
       def dudes = @timeout.fetch('dudes', {})

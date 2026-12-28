@@ -44,6 +44,33 @@ describe Dude::Minion::Limits do
     it('is 5 minutes') { expect(limit).to eq [5, 'default'] }
   end
 
+  describe '#renamed' do
+    subject(:moved) { described_class.new(timeout).renamed('otter', 'crow') }
+
+    let(:expected) { timeout.merge('dudes' => { 'crow' => 3 }) }
+
+    it('moves the time of the dude') { expect(moved).to eq expected }
+
+    context 'with the new name set already' do
+      let(:timeout) { { 'dudes' => { 'otter' => 3, 'crow' => 9 } } }
+      let(:expected) { { 'dudes' => { 'crow' => 3 } } }
+
+      it('moves the time over') { expect(moved).to eq expected }
+    end
+
+    context 'with no time of the dude' do
+      let(:timeout) { { 'dudes' => { 'wren' => 4 } } }
+
+      it('is the same') { expect(moved).to eq timeout }
+    end
+
+    context 'with no timeout' do
+      let(:timeout) { nil }
+
+      it('is empty') { expect(moved).to eq({}) }
+    end
+  end
+
   describe '#with' do
     subject(:changed) { described_class.new(timeout).with(kind, name, 9) }
 

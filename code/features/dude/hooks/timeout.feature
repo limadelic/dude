@@ -37,6 +37,42 @@ Feature: The time of a minion
     * > dude timeout
       | 7 default |
 
+  Scenario: A rename moves the time of the dude
+    * > dude otter timeout 3
+      | 3 otter |
+    * > dude otter mv beaver
+      | otter is beaver now |
+    * > cat ~/.claude/dude/settings.json
+      """
+      {
+        "timeout": {
+          "dudes": {
+            "beaver": 3
+          }
+        }
+      }
+      """
+
+  @roster:walters
+  Scenario: The live walter keeps its time when the removed one is set aside
+    * > dude walter timeout 3
+      | 3 walter |
+    * > dude walter mv sage
+      """
+      walter is walter1 now
+      walter is sage now
+      """
+    * > cat ~/.claude/dude/settings.json
+      """
+      {
+        "timeout": {
+          "dudes": {
+            "sage": 3
+          }
+        }
+      }
+      """
+
   Scenario Outline: <words> is refused
     * > dude <words>
       | <line> |

@@ -10,8 +10,9 @@ module Dude
       class Kit
         Named = Struct.new(:name)
 
-        def initialize(registry)
+        def initialize(registry, settings: Settings::SettingsRecord.new)
           @registry = registry
+          @settings = settings
         end
 
         def live = Loops::Agents.new.rows('--all')
@@ -23,7 +24,9 @@ module Dude
         def there?(path) = File.exist?(path)
 
         def move(name, free)
-          rename = Moves::Rename.new([Named.new(name)], free, @registry)
+          rename = Moves::Rename.new(
+            [Named.new(name)], free, @registry, settings: @settings
+          )
           rename.shared_home?.tap { rename.call }
         end
 

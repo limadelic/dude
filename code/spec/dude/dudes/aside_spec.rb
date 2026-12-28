@@ -129,7 +129,7 @@ describe Dude::Dudes::Aside do
       let(:takeover) { described_class.takeover(registry, %w[dude]) }
 
       before do
-        stub(described_class::Kit).new(registry) { kit }
+        stub(described_class::Kit).new(registry, settings: nil) { kit }
         goes_aside('/fig/dude1')
       end
 

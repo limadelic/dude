@@ -1,4 +1,5 @@
 require_relative '../local/session'
+require_relative '../minion/limits'
 require_relative 'settings_file'
 
 module Dude
@@ -45,7 +46,21 @@ module Dude
 
       def set_timeout(value) = put('timeout', value)
 
+      def rename_dudes(names)
+        names.each do |old, new|
+          put('timeout', Minion::Limits.new(timeout).renamed(old, new))
+          put('pictures', rename_pics(old, new))
+        end
+      end
+
       private
+
+      def rename_pics(old, new)
+        list = Array(current['pictures'])
+        return list unless list.include?(old)
+
+        list.map { _1 == old ? new : _1 }.uniq
+      end
 
       def put(part, value)
         record = current

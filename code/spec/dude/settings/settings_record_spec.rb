@@ -162,6 +162,55 @@ describe Dude::Settings::SettingsRecord do
     end
   end
 
+  describe '#rename_dudes' do
+    let(:names) { { 'otter' => 'crow' } }
+    let(:others) { { 'pictures' => ['walter'], 'statusLine' => entry } }
+    let(:moved) { { 'timeout' => { 'dudes' => { 'crow' => 3 } } } }
+
+    context 'with the time of the dude' do
+      let(:record) { { 'timeout' => { 'dudes' => { 'otter' => 3 } } } }
+
+      before { mock(store).write(moved) }
+
+      it('moves it to the new name') { sut.rename_dudes(names) }
+    end
+
+    context 'with the dude in the pictures' do
+      let(:record) { { 'pictures' => ['otter', 'walter'] } }
+
+      before { mock(store).write({ 'pictures' => ['crow', 'walter'] }) }
+
+      it('moves it in place') { sut.rename_dudes(names) }
+    end
+
+    context 'when the new name has a time already' do
+      let(:dudes) { { 'otter' => 3, 'crow' => 9 } }
+      let(:record) { { 'timeout' => { 'dudes' => dudes } } }
+
+      before { mock(store).write(moved) }
+
+      it('keeps the moved time') { sut.rename_dudes(names) }
+    end
+
+    context 'with other entries' do
+      let(:timeout) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
+      let(:record) { others.merge('timeout' => timeout) }
+      let(:kept) { { 'default' => 7, 'dudes' => { 'crow' => 3 } } }
+
+      before { mock(store).write(others.merge('timeout' => kept)) }
+
+      it('keeps the rest') { sut.rename_dudes(names) }
+    end
+
+    context 'with nothing stored for the dude' do
+      let(:record) { { 'pictures' => ['walter'] } }
+
+      before { dont_allow(store).write }
+
+      it('writes nothing') { sut.rename_dudes(names) }
+    end
+  end
+
   describe '#forget_bar' do
     context 'when the status line is the only part' do
       let(:record) { { 'statusLine' => entry } }

@@ -3,15 +3,19 @@ require_relative 'rename/folder'
 require_relative 'rename/known'
 require_relative 'rename/plan'
 require_relative 'rename/steps'
+require_relative '../../settings/settings_record'
 
 module Dude
   module Dudes
     module Moves
       class Rename
-        def initialize(dudes, new_name, registry)
+        def initialize(
+          dudes, new_name, registry, settings: Settings::SettingsRecord.new
+        )
           @dudes = dudes
           @new = new_name
           @known = Known.new(registry)
+          @settings = settings
         end
 
         def call
@@ -28,10 +32,10 @@ module Dude
         end
 
         def write
-          ids = known_ids
           homes, agents = folder.homes, folder.agents
-          moves = Plan.new(family.names, ids, homes, agents).moves
+          moves = Plan.new(family.names, known_ids, homes, agents).moves
           Steps.new(folder).play(moves)
+          @settings&.rename_dudes(family.names)
           announce
         end
 
