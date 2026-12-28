@@ -49,13 +49,11 @@ describe Dude::Dudes::Sleep::Run::Row do
 
     context 'with two live jobs of the dude' do
       let(:busy) { Dude::Dudes::Claude::Busy }
+      let(:msg) { 'wren has 2 sessions: 7f1a2b31, 7f1a2b30' }
 
       before { fig['name'] = 'wren' }
 
-      it 'refuses and names both' do
-        expect { found }
-          .to raise_error(busy, 'wren has 2 sessions: 7f1a2b31, 7f1a2b30')
-      end
+      it('refuses, names both') { expect { found }.to raise_error(busy, msg) }
     end
 
     context 'with the session of a stopped job of a live dude' do
