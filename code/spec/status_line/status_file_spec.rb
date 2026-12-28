@@ -11,7 +11,7 @@ describe Dude::StatusLine::StatusFile do
   let(:text) { '{"base":10}' }
 
   describe '.load' do
-    before { stub(File).read(path, encoding: 'UTF-8') { text } }
+    before { stub(files).read(path, encoding: 'UTF-8') { text } }
 
     it 'returns the stored status' do
       expect(described_class.load(dir)).to eq('base' => 10)
@@ -19,7 +19,7 @@ describe Dude::StatusLine::StatusFile do
 
     context 'with no file' do
       before do
-        stub(File).read(path, encoding: 'UTF-8') { raise Errno::ENOENT }
+        stub(files).read(path, encoding: 'UTF-8') { raise Errno::ENOENT }
       end
 
       it 'returns an empty status' do
@@ -46,8 +46,8 @@ describe Dude::StatusLine::StatusFile do
 
   describe '.save writes the temp file' do
     before do
-      mock(File).write(temp, '{"base":10}')
-      stub(File).rename(anything, anything)
+      mock(files).write(temp, '{"base":10}')
+      stub(files).rename(anything, anything)
     end
 
     it 'writes the status as JSON to a temp file' do
@@ -57,8 +57,8 @@ describe Dude::StatusLine::StatusFile do
 
   describe '.save renames the temp file' do
     before do
-      mock(File).rename(temp, path)
-      stub(File).write(anything, anything)
+      mock(files).rename(temp, path)
+      stub(files).write(anything, anything)
     end
 
     it 'renames the temp file onto the status file' do

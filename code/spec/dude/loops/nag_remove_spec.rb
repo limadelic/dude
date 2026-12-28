@@ -16,7 +16,7 @@ describe Dude::Loops::NagRemove do
       'detail' => 'stuck', 'name' => 'sonos'
     }
   }
-  let(:files) {
+  let(:texts) {
     { path => JSON.generate(state), other => JSON.generate(state) }
   }
   let(:written) { {} }
@@ -25,8 +25,8 @@ describe Dude::Loops::NagRemove do
   let(:sut) { described_class.new(rows) }
 
   before do
-    stub(File).read { |file| files.fetch(file) }
-    stub(File).write { |file, text| written[file] = text }
+    stub(files).read { |file| texts.fetch(file) }
+    stub(files).write { |file, text| written[file] = text }
   end
 
   describe 'rm 1' do
@@ -54,7 +54,7 @@ describe Dude::Loops::NagRemove do
   describe 'no such nag' do
     let(:go) { sut.call(numbers) }
 
-    before { dont_allow(File).write }
+    before { dont_allow(files).write }
 
     context 'past the last row' do
       let(:numbers) { [1, 9] }
@@ -100,7 +100,7 @@ describe Dude::Loops::NagRemove do
     let(:two) { sut.call([1, 2]) }
     let(:twice) { sut.call([1, 1]) }
 
-    before { dont_allow(File).write(path, anything) }
+    before { dont_allow(files).write(path, anything) }
 
     it('prints the attach line, writes nothing') { expect(one).to eq(attach) }
     it('prints the attach line for two rows') { expect(two).to eq(attach) }

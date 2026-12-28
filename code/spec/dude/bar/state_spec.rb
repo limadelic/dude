@@ -6,7 +6,6 @@ describe Dude::Bar::State do
 
   let(:path) { '/h/dude/bar.json' }
   let(:dir) { '/h/dude' }
-  let(:files) { Object.new }
   let(:store) { Object.new }
   let(:sut) { described_class.new(path, files:, store:) }
   let(:data) { {} }
@@ -256,8 +255,8 @@ describe Dude::Bar::State do
       let(:sut) { described_class.new(path, store:) }
 
       before do
-        mock(File).exist?(path) { true }
-        mock(File).delete(path)
+        mock(files).exist?(path) { true }
+        mock(files).delete(path)
       end
 
       it('removes the file with File') { sut.forget }
@@ -267,7 +266,7 @@ describe Dude::Bar::State do
       let(:sut) { described_class.new(path, store:) }
 
       before do
-        mock(FileUtils).mkdir_p(dir)
+        mock(files).mkdir_p(dir)
         stub(store).write({ 'pieces' => { 'models' => false } })
       end
 

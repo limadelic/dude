@@ -12,7 +12,7 @@ describe Dude::StatusLine::RateFile do
   end
 
   describe '#read' do
-    before { mock(File).read(path) { '{"opus": {"input": 5}}' } }
+    before { mock(files).read(path) { '{"opus": {"input": 5}}' } }
 
     it('gives the rates of the file') { expect(read).to eq(data) }
   end

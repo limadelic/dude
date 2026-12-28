@@ -9,7 +9,7 @@ describe Dude::Loops::NagList do
   let(:home) { '/fixture/home' }
   let(:jobs) { "#{home}/.claude/jobs" }
   let(:now) { Time.utc(2026, 12, 16, 20) }
-  let(:files) { job }
+  let(:texts) { job }
   let(:all_rows) { [] }
   let(:updated) { '2026-12-16T19:00:00.000Z' }
   let(:started) { 1_797_444_536_150 }
@@ -21,12 +21,12 @@ describe Dude::Loops::NagList do
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob("#{jobs}/*/state.json") { |pattern|
-      files.keys.select { |file|
+    stub(files).glob("#{jobs}/*/state.json") { |pattern|
+      texts.keys.select { |file|
         File.fnmatch(pattern, file)
       }
     }
-    files.each { |path, text| stub(File).read(path) { text } }
+    texts.each { |path, text| stub(files).read(path) { text } }
     stub(clock).now { now }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { all_rows } if rows_stubbed
@@ -81,7 +81,7 @@ describe Dude::Loops::NagList do
   describe 'a job that is not blocked' do
     %w[done working].each do |state|
       context "when it is #{state}" do
-        let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'other', state:)) }
+        let(:texts) { job.merge(job(dir: 'b2c3d4e5', name: 'other', state:)) }
 
         it('leaves out the job') { expect(got).to eq(sonos) }
       end
@@ -89,7 +89,7 @@ describe Dude::Loops::NagList do
   end
 
   describe 'a job file that is not state.json' do
-    let(:files) do
+    let(:texts) do
       job.merge(
         "#{jobs}/b2c3d4e5/other.json" => JSON.generate(
           'state' => 'blocked', 'name' => 'other', 'updatedAt' => updated
@@ -102,7 +102,7 @@ describe Dude::Loops::NagList do
 
   describe 'a job with no name' do
     let(:all_rows) { [{ 'id' => 'a1b2c3d4', 'name' => 'nag' }] }
-    let(:files) { job(name: nil) }
+    let(:texts) { job(name: nil) }
 
     it('takes the name from claude agents') { expect(got).to eq(nag) }
   end
@@ -124,7 +124,7 @@ describe Dude::Loops::NagList do
     }
     let(:want) { ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls'] }
 
-    let(:files) do
+    let(:texts) do
       job(
         dir: 'a1b2c3d4', name: 'nag ⑂ plum', state: 'working',
         detail: 'Running plum Checks tick', needs: 'approve Bash: ls'
@@ -146,7 +146,7 @@ describe Dude::Loops::NagList do
     let(:want) { '1  nag ⑂ plum  1h  permission prompt: ' }
 
     before do
-      stub(File).read("#{jobs}/f0e1d2c3/state.json") { raise Errno::ENOENT }
+      stub(files).read("#{jobs}/f0e1d2c3/state.json") { raise Errno::ENOENT }
     end
 
     it('lists its prompt and no needs') { expect(got.first).to eq(want) }
@@ -161,13 +161,13 @@ describe Dude::Loops::NagList do
   end
 
   describe 'a job with bad JSON' do
-    let(:files) { job.merge("#{jobs}/bad/state.json" => '{') }
+    let(:texts) { job.merge("#{jobs}/bad/state.json" => '{') }
 
     it('is skipped') { expect(got).to eq(sonos) }
   end
 
   describe 'rows sorted by name' do
-    let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'alpha')) }
+    let(:texts) { job.merge(job(dir: 'b2c3d4e5', name: 'alpha')) }
 
     let(:names) { got.map { |line| line.split.first(2) } }
     let(:want) { [%w[1 alpha], %w[2 sonos]] }
@@ -187,7 +187,7 @@ describe Dude::Loops::NagList do
     let(:want) { ['1  sonos  1h  x: ', '2  sonos  1h  stuck'] }
 
     before do
-      stub(File).read("#{jobs}/00000000/state.json") { raise Errno::ENOENT }
+      stub(files).read("#{jobs}/00000000/state.json") { raise Errno::ENOENT }
     end
 
     it('orders them by path') { expect(got).to eq(want) }
@@ -239,7 +239,7 @@ describe Dude::Loops::NagList do
       [{ 'id' => 'a1b2c3d4', 'name' => 'sonos', 'startedAt' => started }]
     }
 
-    let(:files) { job(updated_at: nil) }
+    let(:texts) { job(updated_at: nil) }
 
     it('takes the age from the start') { expect(got).to eq(sonos) }
   end

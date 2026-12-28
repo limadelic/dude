@@ -13,8 +13,8 @@ describe Dude::Loops::Jobs do
 
   context 'with a job' do
     before do
-      stub(Dir).glob("#{home}/jobs/*/state.json") { ["#{dir}/state.json"] }
-      stub(File).read("#{dir}/state.json") { '{"name":"kelp"}' }
+      stub(files).glob("#{home}/jobs/*/state.json") { ["#{dir}/state.json"] }
+      stub(files).read("#{dir}/state.json") { '{"name":"kelp"}' }
     end
 
     it('pairs dir with state') { expect(jobs.states).to eq([[dir, state]]) }
@@ -25,15 +25,15 @@ describe Dude::Loops::Jobs do
     let(:found) { jobs.carry(dir) }
 
     before do
-      stub(Dir).glob(path) { [path] }
-      stub(File).foreach(path) { ['line one'].each }
+      stub(files).glob(path) { [path] }
+      stub(files).foreach(path) { ['line one'].each }
     end
 
     it('has the lines of the parent') { expect(found.to_a).to eq(['line one']) }
   end
 
   context 'with no session id' do
-    before { dont_allow(Dir).glob }
+    before { dont_allow(files).glob }
 
     it('has no lines') { expect(jobs.transcript(nil)).to eq([]) }
   end
@@ -44,15 +44,15 @@ describe Dude::Loops::Jobs do
     let(:found) { jobs.transcript('s1') }
 
     before do
-      stub(Dir).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
-      stub(File).foreach(first) { ['first line'].each }
+      stub(files).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
+      stub(files).foreach(first) { ['first line'].each }
     end
 
     it('reads the first one') { expect(found.to_a).to eq(['first line']) }
   end
 
   context 'with no transcript for a session' do
-    before { stub(Dir).glob("#{home}/projects/*/s1.jsonl") { [] } }
+    before { stub(files).glob("#{home}/projects/*/s1.jsonl") { [] } }
 
     it('has no lines') { expect(jobs.transcript('s1')).to eq([]) }
   end
