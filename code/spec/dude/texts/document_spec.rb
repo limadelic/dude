@@ -1,224 +1,230 @@
 require_relative '../../spec_helper'
 require 'dude/texts/document'
 
-describe Dude::Texts::Document do
-  let(:file) { '/fixture/CLAUDE.local.md' }
-  let(:exists) { true }
-  let(:content) { text }
-  let(:text) { "# Local\n\n## Riley\n\nkeep it\n\n## Todo\n\n- one\n" }
-  let(:riley) { "## Riley\n\nkeep it\n" }
-  let(:no_nope) { 'no section named nope' }
-  let(:cannot) { 'cannot read' }
-  let(:no_riley) { 'no section named riley' }
-  let(:sut) { described_class.new(file, 'no local', cannot) }
+module Dude
+  module Texts
+    describe Document do
+      let(:file) { '/fixture/CLAUDE.local.md' }
+      let(:exists) { true }
+      let(:content) { text }
+      let(:text) { "# Local\n\n## Riley\n\nkeep it\n\n## Todo\n\n- one\n" }
+      let(:riley) { "## Riley\n\nkeep it\n" }
+      let(:no_nope) { 'no section named nope' }
+      let(:cannot) { 'cannot read' }
+      let(:no_riley) { 'no section named riley' }
+      let(:sut) { described_class.new(file, 'no local', cannot) }
 
-  before do
-    stub(Dude::Files).file?(file) { exists }
-    stub(Dude::Files).binread(file) { content }
-  end
+      before do
+        stub(Files).file?(file) { exists }
+        stub(Files).binread(file) { content }
+      end
 
-  def exits(words, msg) = expect_abort(msg) { sut.run(words) }
+      def exits(words, msg) = expect_abort(msg) { sut.run(words) }
 
-  def found(words) = sut.found?(words)
+      def found(words) = sut.found?(words)
 
-  context 'with no words' do
-    before { mock(terminal).print(text) }
+      context 'with no words' do
+        before { mock(terminal).print(text) }
 
-    it('prints the whole local') { sut.run([]) }
-  end
+        it('prints the whole local') { sut.run([]) }
+      end
 
-  context 'with the riley section' do
-    before { mock(terminal).puts(riley) }
+      context 'with the riley section' do
+        before { mock(terminal).puts(riley) }
 
-    it('prints one section') { sut.run(%w[riley]) }
-    it('prints by part') { sut.run(%w[ril]) }
-    it('prints by a middle part') { sut.run(%w[ley]) }
-    it('prints in any case') { sut.run(%w[RILEY]) }
-  end
+        it('prints one section') { sut.run(%w[riley]) }
+        it('prints by part') { sut.run(%w[ril]) }
+        it('prints by a middle part') { sut.run(%w[ley]) }
+        it('prints in any case') { sut.run(%w[RILEY]) }
+      end
 
-  it('finds a section') { expect(found(%w[riley])).to be true }
+      it('finds a section') { expect(found(%w[riley])).to be true }
 
-  it('finds a part in any case') { expect(found(%w[RIL])).to be true }
+      it('finds a part in any case') { expect(found(%w[RIL])).to be true }
 
-  it('finds no missing section') { expect(found(%w[nope])).to be false }
+      it('finds no missing section') { expect(found(%w[nope])).to be false }
 
-  it('aborts') { exits(%w[nope], no_nope) }
+      it('aborts') { exits(%w[nope], no_nope) }
 
-  context 'with a title that is part of another' do
-    let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
-    let(:short) { "## Rule\n\nshort\n" }
+      context 'with a title that is part of another' do
+        let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
+        let(:short) { "## Rule\n\nshort\n" }
 
-    before { mock(terminal).puts(short) }
+        before { mock(terminal).puts(short) }
 
-    it('prints the exact') { sut.run(%w[rule]) }
-  end
+        it('prints the exact') { sut.run(%w[rule]) }
+      end
 
-  context 'with two sections that match' do
-    let(:text) { "## Rules\n\n## Rulers\n" }
-    let(:both) { 'more than one section named rule: Rules, Rulers' }
+      context 'with two sections that match' do
+        let(:text) { "## Rules\n\n## Rulers\n" }
+        let(:both) { 'more than one section named rule: Rules, Rulers' }
 
-    it('aborts on two') { exits(%w[rule], both) }
-    it('finds none of two') { expect(found(%w[rule])).to be false }
-  end
+        it('aborts on two') { exits(%w[rule], both) }
+        it('finds none of two') { expect(found(%w[rule])).to be false }
+      end
 
-  context 'with a section at the end and no newline' do
-    let(:text) { "# Local\n\n## Riley\n\nkeep it" }
+      context 'with a section at the end and no newline' do
+        let(:text) { "# Local\n\n## Riley\n\nkeep it" }
 
-    before { mock(terminal).puts("## Riley\n\nkeep it") }
+        before { mock(terminal).puts("## Riley\n\nkeep it") }
 
-    it('ends with newline') { sut.run(%w[riley]) }
-  end
+        it('ends with newline') { sut.run(%w[riley]) }
+      end
 
-  context 'with a heading inside a fence' do
-    let(:text) { "```\ncode\n## Riley\n```\n" }
+      context 'with a heading inside a fence' do
+        let(:text) { "```\ncode\n## Riley\n```\n" }
 
-    it('is not a section') { exits(%w[riley], no_riley) }
-  end
+        it('is not a section') { exits(%w[riley], no_riley) }
+      end
 
-  context 'with a section after a fence' do
-    let(:text) { "```\n## Todo\n```\n\n## Riley\n\nkeep it\n" }
+      context 'with a section after a fence' do
+        let(:text) { "```\n## Todo\n```\n\n## Riley\n\nkeep it\n" }
 
-    before { mock(terminal).puts(riley) }
+        before { mock(terminal).puts(riley) }
 
-    it('finds after a fence') { sut.run(%w[riley]) }
-  end
+        it('finds after a fence') { sut.run(%w[riley]) }
+      end
 
-  context 'with a fence mark inside a line' do
-    let(:text) { "x ```\n## Riley\n\nkeep it\n" }
+      context 'with a fence mark inside a line' do
+        let(:text) { "x ```\n## Riley\n\nkeep it\n" }
 
-    before { mock(terminal).puts(riley) }
+        before { mock(terminal).puts(riley) }
 
-    it('opens no fence') { sut.run(%w[riley]) }
-  end
+        it('opens no fence') { sut.run(%w[riley]) }
+      end
 
-  context 'with an indented fence' do
-    let(:text) { "  ```\n## Riley\n  ```\n\n## Todo\n" }
+      context 'with an indented fence' do
+        let(:text) { "  ```\n## Riley\n  ```\n\n## Todo\n" }
 
-    it('opens an indented fence') { exits(%w[riley], no_riley) }
-  end
+        it('opens an indented fence') { exits(%w[riley], no_riley) }
+      end
 
-  context 'with a tilde fence of three' do
-    let(:text) { "~~~\n## Riley\n~~~\n\n## Todo\n" }
+      context 'with a tilde fence of three' do
+        let(:text) { "~~~\n## Riley\n~~~\n\n## Todo\n" }
 
-    it('opens a tilde fence') { exits(%w[riley], no_riley) }
-  end
+        it('opens a tilde fence') { exits(%w[riley], no_riley) }
+      end
 
-  context 'with an indented fence closed by its mark' do
-    let(:text) { "  ```\n  code\n  ```\n\n## Riley\n\nkeep it\n" }
+      context 'with an indented fence closed by its mark' do
+        let(:text) { "  ```\n  code\n  ```\n\n## Riley\n\nkeep it\n" }
 
-    before { mock(terminal).puts(riley) }
+        before { mock(terminal).puts(riley) }
 
-    it('shows past a fence') { sut.run(%w[riley]) }
-  end
+        it('shows past a fence') { sut.run(%w[riley]) }
+      end
 
-  context 'with a line that ends in the mark' do
-    let(:text) { "```\nend ```\n## Riley\n\nkeep it\n```\n" }
+      context 'with a line that ends in the mark' do
+        let(:text) { "```\nend ```\n## Riley\n\nkeep it\n```\n" }
 
-    it('does not close on a mark at the end') { exits(%w[riley], no_riley) }
-  end
+        it('does not close on a mark at the end') { exits(%w[riley], no_riley) }
+      end
 
-  context 'with a longer closing mark' do
-    let(:text) { "```\ncode\n````\n\n## Riley\n\nkeep it\n" }
+      context 'with a longer closing mark' do
+        let(:text) { "```\ncode\n````\n\n## Riley\n\nkeep it\n" }
 
-    before { mock(terminal).puts(riley) }
+        before { mock(terminal).puts(riley) }
 
-    it('shows past long mark') { sut.run(%w[riley]) }
-  end
+        it('shows past long mark') { sut.run(%w[riley]) }
+      end
 
-  context 'with an emoji in a heading' do
-    let(:content) { "# 🌊 Riley\n\nkeep it\n".b }
-    let(:words) { ['🌊', 'Riley'] }
+      context 'with an emoji in a heading' do
+        let(:content) { "# 🌊 Riley\n\nkeep it\n".b }
+        let(:words) { ['🌊', 'Riley'] }
 
-    before { mock(terminal).puts(content) }
+        before { mock(terminal).puts(content) }
 
-    it('finds an emoji heading') { sut.run(words) }
-  end
+        it('finds an emoji heading') { sut.run(words) }
+      end
 
-  context 'with a bad byte in a title' do
-    let(:content) { "## Rule\xFF\n\n## Rules\n".b }
-    let(:bad) { "more than one section named rule: Rule\uFFFD, Rules" }
+      context 'with a bad byte in a title' do
+        let(:content) { "## Rule\xFF\n\n## Rules\n".b }
+        let(:bad) { "more than one section named rule: Rule\uFFFD, Rules" }
 
-    it('replaces a bad byte') { expect_abort(bad) { sut.run(%w[rule]) } }
-  end
+        it('replaces a bad byte') { expect_abort(bad) { sut.run(%w[rule]) } }
+      end
 
-  context 'with sub sections' do
-    let(:text) { "# Top\n\n## Sub\n\nbody\n\n# Other\n\nx\n" }
-    let(:top) { "# Top\n\n## Sub\n\nbody\n" }
+      context 'with sub sections' do
+        let(:text) { "# Top\n\n## Sub\n\nbody\n\n# Other\n\nx\n" }
+        let(:top) { "# Top\n\n## Sub\n\nbody\n" }
 
-    before { mock(terminal).puts(top) }
+        before { mock(terminal).puts(top) }
 
-    it('keeps the sub sections') { sut.run(%w[top]) }
-  end
+        it('keeps the sub sections') { sut.run(%w[top]) }
+      end
 
-  context 'with several words' do
-    let(:text) { "# Plan Mode\n\nx\n\n# Plan Notes\n\n# Mode Notes\n" }
-    let(:mode) { "# Plan Mode\n\nx\n" }
+      context 'with several words' do
+        let(:text) { "# Plan Mode\n\nx\n\n# Plan Notes\n\n# Mode Notes\n" }
+        let(:mode) { "# Plan Mode\n\nx\n" }
 
-    before { mock(terminal).puts(mode) }
+        before { mock(terminal).puts(mode) }
 
-    it('joins the words') { sut.run(%w[plan mode]) }
-  end
+        it('joins the words') { sut.run(%w[plan mode]) }
+      end
 
-  context 'with a bad byte' do
-    let(:content) { "# Bad\n\nBad byte: \xFF here.\n".b }
+      context 'with a bad byte' do
+        let(:content) { "# Bad\n\nBad byte: \xFF here.\n".b }
 
-    before { mock(terminal).puts(content) }
+        before { mock(terminal).puts(content) }
 
-    it('prints it as it is') { sut.run(%w[bad]) }
-  end
+        it('prints it as it is') { sut.run(%w[bad]) }
+      end
 
-  context 'with a bad byte and an emoji' do
-    let(:content) { "# Bad\n\nBad byte: \xFF here. 🌊\n".b }
+      context 'with a bad byte and an emoji' do
+        let(:content) { "# Bad\n\nBad byte: \xFF here. 🌊\n".b }
 
-    before { mock(terminal).print(content) }
+        before { mock(terminal).print(content) }
 
-    it('prints the whole file') { sut.run([]) }
-  end
+        it('prints the whole file') { sut.run([]) }
+      end
 
-  context 'with a fence inside a section' do
-    let(:text) { "# Fenced\n\n```\n# not a heading\n```\n\n# After\n" }
-    let(:fenced) { "# Fenced\n\n```\n# not a heading\n```\n" }
+      context 'with a fence inside a section' do
+        let(:text) { "# Fenced\n\n```\n# not a heading\n```\n\n# After\n" }
+        let(:fenced) { "# Fenced\n\n```\n# not a heading\n```\n" }
 
-    before { mock(terminal).puts(fenced) }
+        before { mock(terminal).puts(fenced) }
 
-    it('keeps the fence') { sut.run(%w[fenced]) }
-  end
+        it('keeps the fence') { sut.run(%w[fenced]) }
+      end
 
-  context 'with a fence closed by another mark' do
-    let(:text) { "```\n~~~\n```\n\n# After\n\n- later\n" }
-    let(:tail) { "# After\n\n- later\n" }
+      context 'with a fence closed by another mark' do
+        let(:text) { "```\n~~~\n```\n\n# After\n\n- later\n" }
+        let(:tail) { "# After\n\n- later\n" }
 
-    before { mock(terminal).puts(tail) }
+        before { mock(terminal).puts(tail) }
 
-    it('closes with same mark') { sut.run(%w[after]) }
-  end
+        it('closes with same mark') { sut.run(%w[after]) }
+      end
 
-  context 'with a fence closed by a shorter mark' do
-    let(:text) { "# Fenced\n\n````\n```\n# not a heading\n````\n\n# After\n" }
-    let(:fenced) { "# Fenced\n\n````\n```\n# not a heading\n````\n" }
+      context 'with a fence closed by a shorter mark' do
+        let(:text) do
+          "# Fenced\n\n````\n```\n# not a heading\n````\n\n# After\n"
+        end
+        let(:fenced) { "# Fenced\n\n````\n```\n# not a heading\n````\n" }
 
-    before { mock(terminal).puts(fenced) }
+        before { mock(terminal).puts(fenced) }
 
-    it('needs a long mark') { sut.run(%w[fenced]) }
-  end
+        it('needs a long mark') { sut.run(%w[fenced]) }
+      end
 
-  context 'with text after the closing mark' do
-    let(:text) { "```\n```ruby\n# not a heading\n```\n" }
-    let(:missing) { 'no section named not a heading' }
+      context 'with text after the closing mark' do
+        let(:text) { "```\n```ruby\n# not a heading\n```\n" }
+        let(:missing) { 'no section named not a heading' }
 
-    it('does not close the fence') { exits(%w[not a heading], missing) }
-  end
+        it('does not close the fence') { exits(%w[not a heading], missing) }
+      end
 
-  context 'with no file' do
-    let(:exists) { false }
+      context 'with no file' do
+        let(:exists) { false }
 
-    it('says missing') { exits([], 'no local') }
-    it('finds no riley') { expect(found(%w[riley])).to be false }
-  end
+        it('says missing') { exits([], 'no local') }
+        it('finds no riley') { expect(found(%w[riley])).to be false }
+      end
 
-  context 'with a file that cannot be read' do
-    let(:content) { raise Errno::EACCES }
+      context 'with a file that cannot be read' do
+        let(:content) { raise files.refused }
 
-    it('says unreadable') { exits([], cannot) }
+        it('says unreadable') { exits([], cannot) }
+      end
+    end
   end
 end

@@ -1,27 +1,35 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/state'
 
-describe Dude::Job::State do
-  let(:path) { '/fixture/state.json' }
-  let(:data) { { 'name' => 'robin' } }
-  let(:text) { JSON.generate(data) }
-  let(:parsed) { described_class.read(path) }
+module Dude
+  module Job
+    describe State do
+      let(:path) { '/fixture/state.json' }
+      let(:data) { { 'name' => 'robin' } }
+      let(:text) { JSON.generate(data) }
+      let(:parsed) { described_class.read(path) }
 
-  before { stub(files).read(path) { text } }
+      before { stub(files).read(path) { text } }
 
-  it('reads the json from the given files') { expect(parsed).to eq(data) }
+      it('reads the json from the given files') { expect(parsed).to eq(data) }
 
-  context 'by default' do
-    let(:parsed) { described_class.read(path) }
+      context 'by default' do
+        let(:parsed) { described_class.read(path) }
 
-    before { mock(Dude::Files).read(path) { text } }
+        before { mock(Files).read(path) { text } }
 
-    it('reads the json from the disk by default') { expect(parsed).to eq(data) }
-  end
+        it('reads the json from the disk by default') do
+          expect(parsed).to eq(data)
+        end
+      end
 
-  context 'when the file is empty' do
-    let(:text) { '' }
+      context 'when the file is empty' do
+        let(:text) { '' }
 
-    it('fails on empty') { expect { parsed }.to raise_error(JSON::ParserError) }
+        it('fails on empty') do
+          expect { parsed }.to raise_error(files.broken)
+        end
+      end
+    end
   end
 end

@@ -1,57 +1,65 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/jobs'
 
-describe Dude::Loops::Jobs do
-  let(:jobs) { described_class.new }
-  let(:home) { '/home/robin/.claude' }
-  let(:dir) { "#{home}/jobs/kelp" }
-  let(:state) { { 'name' => 'kelp' } }
+module Dude
+  module Loops
+    describe Jobs do
+      let(:jobs) { described_class.new }
+      let(:home) { '/home/robin/.claude' }
+      let(:dir) { "#{home}/jobs/kelp" }
+      let(:state) { { 'name' => 'kelp' } }
 
-  before { stub(env).home { '/home/robin' } }
+      before { stub(env).home { '/home/robin' } }
 
-  context 'with a job' do
-    before do
-      stub(files).glob("#{home}/jobs/*/state.json") { ["#{dir}/state.json"] }
-      stub(files).read("#{dir}/state.json") { '{"name":"kelp"}' }
+      context 'with a job' do
+        before do
+          stub(files).glob("#{home}/jobs/*/state.json") do
+            ["#{dir}/state.json"]
+          end
+          stub(files).read("#{dir}/state.json") { '{"name":"kelp"}' }
+        end
+
+        it('pairs dir with state') { expect(jobs.states).to eq([[dir, state]]) }
+      end
+
+      context 'with a parent transcript' do
+        let(:path) { "#{dir}/parent-transcript.jsonl" }
+        let(:found) { jobs.carry(dir) }
+
+        before do
+          stub(files).glob(path) { [path] }
+          stub(files).foreach(path) { ['line one'].each }
+        end
+
+        it('has the lines of the parent') do
+          expect(found.to_a).to eq(['line one'])
+        end
+      end
+
+      context 'with no session id' do
+        before { dont_allow(files).glob }
+
+        it('has no lines') { expect(jobs.transcript(nil)).to eq([]) }
+      end
+
+      context 'with two transcripts for a session' do
+        let(:first) { "#{home}/projects/a/s1.jsonl" }
+        let(:second) { "#{home}/projects/b/s1.jsonl" }
+        let(:found) { jobs.transcript('s1') }
+
+        before do
+          stub(files).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
+          stub(files).foreach(first) { ['first line'].each }
+        end
+
+        it('reads the first one') { expect(found.to_a).to eq(['first line']) }
+      end
+
+      context 'with no transcript for a session' do
+        before { stub(files).glob("#{home}/projects/*/s1.jsonl") { [] } }
+
+        it('has no lines') { expect(jobs.transcript('s1')).to eq([]) }
+      end
     end
-
-    it('pairs dir with state') { expect(jobs.states).to eq([[dir, state]]) }
-  end
-
-  context 'with a parent transcript' do
-    let(:path) { "#{dir}/parent-transcript.jsonl" }
-    let(:found) { jobs.carry(dir) }
-
-    before do
-      stub(files).glob(path) { [path] }
-      stub(files).foreach(path) { ['line one'].each }
-    end
-
-    it('has the lines of the parent') { expect(found.to_a).to eq(['line one']) }
-  end
-
-  context 'with no session id' do
-    before { dont_allow(files).glob }
-
-    it('has no lines') { expect(jobs.transcript(nil)).to eq([]) }
-  end
-
-  context 'with two transcripts for a session' do
-    let(:first) { "#{home}/projects/a/s1.jsonl" }
-    let(:second) { "#{home}/projects/b/s1.jsonl" }
-    let(:found) { jobs.transcript('s1') }
-
-    before do
-      stub(files).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
-      stub(files).foreach(first) { ['first line'].each }
-    end
-
-    it('reads the first one') { expect(found.to_a).to eq(['first line']) }
-  end
-
-  context 'with no transcript for a session' do
-    before { stub(files).glob("#{home}/projects/*/s1.jsonl") { [] } }
-
-    it('has no lines') { expect(jobs.transcript('s1')).to eq([]) }
   end
 end

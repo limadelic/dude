@@ -35,7 +35,10 @@ Eli/Colons:
     - spec/dude/helpers/**/*.rb
     - spec/dude/disk/**/*.rb
     - spec/dude/hooks/**/*.rb
+    - spec/dude/job/**/*.rb
+    - spec/dude/loops/**/*.rb
     - spec/dude/pomo/**/*.rb
+    - spec/dude/texts/**/*.rb
     - spec/helpers/book_shell_spec.rb
     - spec/helpers/caller_local_spec.rb
     - spec/helpers/cli_spec.rb

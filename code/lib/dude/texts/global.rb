@@ -15,10 +15,10 @@ module Dude
       def run(words)
         missing = 'no global CLAUDE.md'
         unreadable = 'cannot read the global CLAUDE.md'
-        Document.new(@path, missing, unreadable).run(words)
+        Texts.document(@path, missing, unreadable).run(words)
       end
 
-      def section?(words) = Document.new(@path, '', '').found?(words)
+      def section?(words) = Texts.document(@path, '', '').found?(words)
     end
   end
 end
