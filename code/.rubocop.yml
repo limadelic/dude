@@ -42,6 +42,7 @@ Eli/Colons:
     - spec/dude/texts/**/*.rb
     - spec/dude/minion/**/*.rb
     - spec/dude/settings/**/*.rb
+    - spec/dude/local/**/*.rb
     - spec/new_names_spec.rb
     - spec/open_check_spec.rb
     - spec/screen_text_spec.rb

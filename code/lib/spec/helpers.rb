@@ -23,6 +23,7 @@ module Spec
     def open_names = Spec.open_check.names
     def path_guard = Spec.path.guard
     def claude_class = Dude.dudes.claude
+    def status_file = Dude.status_line.status_file
     def dudes_module = Dude.dudes
 
     def strip(s)
