@@ -21,7 +21,7 @@ module Dude
         def restore(job)
           from = [parked, old_place].find { |dir| Files.directory?(dir) }
           move_back(job, from) if from
-        rescue Errno::EACCES
+        rescue Files.refused
           nil
         end
 
@@ -49,7 +49,7 @@ module Dude
         end
 
         def merge(from, target)
-          raise Errno::EACCES unless movable?(from, target)
+          raise Files.refused unless movable?(from, target)
 
           Files.children(from).each do |name|
             next if Files.exist?(File.join(target, name))

@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../../env'
+require_relative '../../files'
 require_relative '../../local/field'
 require_relative '../../minion/desk'
 require_relative '../../transcript/dude_registry'
@@ -22,7 +23,7 @@ module Dude
         def self.check(receiver, text, registry)
           sender = Minion.desk(nil).name(Env.session)
           new(sender, receiver, text, registry).reason
-        rescue JSON::ParserError
+        rescue Files.broken
           nil
         end
 

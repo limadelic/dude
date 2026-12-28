@@ -113,6 +113,18 @@ describe Dude::Files do
     end
   end
 
+  describe '.broken' do
+    it('gives the JSON parse error') { expect(sut.broken).to eq(error) }
+  end
+
+  describe '.refused' do
+    it('gives the access error') { expect(sut.refused).to eq(Errno::EACCES) }
+  end
+
+  describe '.gone' do
+    it('gives the missing file error') { expect(sut.gone).to eq(Errno::ENOENT) }
+  end
+
   describe '.directory?' do
     before { mock(Dir).exist?('/fixture') { true } }
 

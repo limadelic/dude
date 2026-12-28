@@ -64,7 +64,7 @@ describe Dude::Dudes::Resume::JobState do
   context 'when the job file cannot be read' do
     let(:id_found) { job_path }
 
-    before { stub(disk).read(job_path) { raise Errno::EACCES, job_path } }
+    before { stub(disk).read(job_path) { nil } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
@@ -119,7 +119,7 @@ describe Dude::Dudes::Resume::JobState do
   context 'when no job is found and the own job file cannot be read' do
     let(:present) { true }
 
-    before { stub(disk).read(own_path) { raise Errno::EACCES, own_path } }
+    before { stub(disk).read(own_path) { nil } }
 
     it('is broken when unreadable') { expect(sut.broken?).to be(true) }
   end

@@ -8,7 +8,7 @@ module Dude
       class Disk
         def file?(path) = Files.file?(path)
 
-        def read(path) = Files.read(path)
+        def read(path) = Files.text(path)
 
         def glob(pattern) = Files.glob(pattern)
 

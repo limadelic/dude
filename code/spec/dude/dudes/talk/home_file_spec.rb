@@ -24,7 +24,7 @@ describe Dude::Dudes::Talk::HomeFile do
     stub(files).exist?(path) { exists }
     stub(files).size(path) { text.bytesize }
     stub(files).read(path) { text }
-    stub(files).found(registry, encoding: Encoding::UTF_8) { roster }
+    stub(files).found(registry, encoding: 'UTF-8') { roster }
     lines.each { mock(terminal).puts(_1) }
   end
 

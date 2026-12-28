@@ -15,10 +15,8 @@ module Dude
       end
 
       def read
-        data = JSON.parse(text)
+        data = Files.data(text)
         data if data.is_a?(Hash)
-      rescue JSON::ParserError
-        nil
       end
 
       def write(data)

@@ -1,4 +1,4 @@
-require 'json'
+require_relative '../../files'
 require_relative '../sleep/run/row'
 
 module Dude
@@ -29,10 +29,8 @@ module Dude
         end
 
         def self.parsed(text)
-          data = JSON.parse(text)
+          data = Files.data(text)
           data if data.is_a?(Hash)
-        rescue JSON::ParserError
-          nil
         end
 
         def held?

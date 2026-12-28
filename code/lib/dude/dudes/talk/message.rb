@@ -1,5 +1,5 @@
-require 'json'
 require_relative '../claude'
+require_relative '../../files'
 require_relative '../../loops/agents'
 require_relative 'hold'
 require_relative 'jobs'
@@ -39,10 +39,11 @@ module Dude
         def reason(text)
           return text unless text.start_with?('{')
 
-          line = first(JSON.parse(text)['result'])
+          data = Files.data(text)
+          return NOT_ARRIVED unless data
+
+          line = first(data['result'])
           line.empty? ? NOT_ARRIVED : line
-        rescue JSON::ParserError
-          NOT_ARRIVED
         end
 
         def first(result)
@@ -59,8 +60,6 @@ module Dude
 
         def sent?(out)
           Reply.new(out, @name, @text).sent?
-        rescue JSON::ParserError
-          false
         end
 
         def arguments

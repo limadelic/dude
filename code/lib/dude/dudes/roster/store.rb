@@ -11,7 +11,7 @@ module Dude
         end
 
         def read
-          text = Files.found(@path, encoding: Encoding::UTF_8)
+          text = Files.found(@path, encoding: 'UTF-8')
           return { 'doms' => {}, 'dudes' => {} } unless text
 
           Shape.new(JSON.parse(text)).call

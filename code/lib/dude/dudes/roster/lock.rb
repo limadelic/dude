@@ -23,7 +23,7 @@ module Dude
         private
 
         def locked(folder)
-          folder.flock(File::LOCK_EX)
+          Files.lock(folder)
           yield
         end
       end

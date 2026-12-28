@@ -1,4 +1,5 @@
 require_relative '../../env'
+require_relative '../../files'
 require_relative '../claude'
 require_relative '../claude/no_state'
 require_relative 'run/keep'
@@ -28,9 +29,11 @@ module Dude
         end
 
         def restore_keys(row)
+          unless Files.exist?(state_path)
+            raise Claude.stateless, Claude.no_state
+          end
+
           Run.keep(state_path).restore(row)
-        rescue Errno::ENOENT
-          raise Claude.stateless, Claude.no_state
         end
 
         def state_path

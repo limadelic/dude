@@ -1,4 +1,3 @@
-require 'json'
 require_relative '../env'
 require_relative '../files'
 
@@ -31,10 +30,8 @@ module Dude
       end
 
       def match?(path)
-        text = Files.text(path)
-        !text.nil? && JSON.parse(text)[@key] == @value
-      rescue JSON::ParserError
-        false
+        data = Files.data(Files.text(path))
+        !data.nil? && data[@key] == @value
       end
     end
   end

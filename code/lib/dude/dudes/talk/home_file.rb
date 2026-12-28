@@ -53,7 +53,7 @@ module Dude
         end
 
         def rows
-          text = Files.found(@registry, encoding: Encoding::UTF_8)
+          text = Files.found(@registry, encoding: 'UTF-8')
           return {} unless text
 
           Roster.shape(JSON.parse(text)).call.fetch('dudes', {})

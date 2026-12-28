@@ -16,6 +16,7 @@ describe Dude::Dudes::Sleep::Restore do
   before do
     stub(env).home { '/fixture' }
     stub(parked).read { rows }
+    stub(Dude::Files).exist?(state_path) { true }
   end
 
   context 'when the state file is there' do
@@ -61,8 +62,8 @@ describe Dude::Dudes::Sleep::Restore do
     let(:message) { 'the session did not start' }
 
     before do
-      mock(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }
-      mock(keep).restore(row) { raise Errno::ENOENT, state_path }
+      stub(Dude::Files).exist?(state_path) { false }
+      dont_allow(Dude::Dudes::Sleep::Run::Keep).new
       dont_allow(parked).forget
     end
 

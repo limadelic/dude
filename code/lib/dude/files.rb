@@ -19,6 +19,10 @@ module Dude
     def_delegators :FileUtils, :mkdir_p, :mv, :cp
     def_delegator :Dir, :exist?, :directory?
 
+    def self.broken = JSON::ParserError
+    def self.refused = Errno::EACCES
+    def self.gone = Errno::ENOENT
+
     def self.mktmpdir(...)
       require 'tmpdir'
       Dir.mktmpdir(...)

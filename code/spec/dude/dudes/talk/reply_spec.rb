@@ -43,4 +43,10 @@ describe Dude::Dudes::Talk::Reply do
 
     it('is no send') { expect(sut.sent?).to be(false) }
   end
+
+  context 'with a stream that has a line that is not json' do
+    let(:out) { "#{reply_with(JSON.generate(success: true))}\nbroken" }
+
+    it('is no send') { expect(sut.sent?).to be(false) }
+  end
 end

@@ -1,6 +1,6 @@
-require 'json'
 require_relative 'disk'
 require_relative '../../env'
+require_relative '../../files'
 require_relative '../../job/find'
 
 module Dude
@@ -35,16 +35,11 @@ module Dude
         end
 
         def read_job(path)
-          path && JSON.parse(@disk.read(path))
-        rescue JSON::ParserError, SystemCallError
-          nil
+          Files.data(path && @disk.read(path))
         end
 
         def parsed?(path)
-          JSON.parse(@disk.read(path))
-          true
-        rescue JSON::ParserError, SystemCallError
-          false
+          !Files.data(@disk.read(path)).nil?
         end
       end
     end

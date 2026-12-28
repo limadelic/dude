@@ -1,4 +1,3 @@
-require 'json'
 require_relative '../env'
 require_relative '../files'
 
@@ -24,9 +23,7 @@ module Dude
       end
 
       def read(path)
-        JSON.parse(Files.read(path))
-      rescue JSON::ParserError
-        nil
+        Files.data(Files.read(path))
       end
 
       def job(dir, state)

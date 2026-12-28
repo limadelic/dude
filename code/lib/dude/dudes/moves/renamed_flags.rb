@@ -36,9 +36,10 @@ module Dude
         end
 
         def new_settings(text)
-          JSON.generate(moved(JSON.parse(text)))
-        rescue JSON::ParserError
-          text
+          data = Files.data(text)
+          return text unless data
+
+          JSON.generate(moved(data))
         end
 
         def moved(value)
