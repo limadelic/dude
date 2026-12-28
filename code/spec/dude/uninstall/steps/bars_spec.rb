@@ -195,8 +195,9 @@ module Dude
 
           context 'when git cannot run' do
             let(:answer) { nil }
+            let(:note) { ['dude/bars (cannot read)'] }
 
-            it('stays for everything') { expect(result).to eq [] }
+            it('names the bars folder') { expect(result).to eq note }
           end
 
           context 'when git cannot be run for lack of permission' do

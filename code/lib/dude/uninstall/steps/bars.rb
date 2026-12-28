@@ -64,7 +64,7 @@ module Dude
           out, _err, status = Shell.capture3(
             'git', '-C', @dir, 'ls-files', '--', '.'
           )
-          return unless status
+          raise Files.gone, 'git' unless status
           return out.lines.map(&:chomp) if status.success?
 
           outside? ? [] : nil
