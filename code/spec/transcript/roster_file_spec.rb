@@ -1,42 +1,46 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/roster_file'
 
-describe Dude::Transcript::RosterFile do
-  let(:path) { '/roster/silos.json' }
-  let(:sut) { described_class.new(path) }
-  let(:text) { '{"silos": {"alpha": {"id": "uuid-alpha"}}}' }
-  let(:data) { { 'silos' => { 'alpha' => { 'id' => 'uuid-alpha' } } } }
+module Dude
+  module Transcript
+    describe RosterFile do
+      let(:path) { '/roster/silos.json' }
+      let(:sut) { described_class.new(path) }
+      let(:text) { '{"silos": {"alpha": {"id": "uuid-alpha"}}}' }
+      let(:data) { { 'silos' => { 'alpha' => { 'id' => 'uuid-alpha' } } } }
 
-  describe '#read' do
-    context 'when the file is missing' do
-      before { stub(files).text(path) { nil } }
+      describe '#read' do
+        context 'when the file is missing' do
+          before { stub(files).text(path) { nil } }
 
-      it('gives an empty roster') { expect(sut.read).to eq({}) }
-    end
+          it('gives an empty roster') { expect(sut.read).to eq({}) }
+        end
 
-    context 'when the read fails' do
-      before { stub(files).text(path) { raise Errno::EACCES } }
+        context 'when the read fails' do
+          before { stub(files).text(path) { raise files.refused } }
 
-      it('gives an empty roster') { expect(sut.read).to eq({}) }
-    end
+          it('gives an empty roster') { expect(sut.read).to eq({}) }
+        end
 
-    context 'when the file is there' do
-      before { stub(files).text(path) { text } }
+        context 'when the file is there' do
+          before { stub(files).text(path) { text } }
 
-      it('gives the data of the file') { expect(sut.read).to eq(data) }
-    end
+          it('gives the data of the file') { expect(sut.read).to eq(data) }
+        end
 
-    context 'when the JSON is bad' do
-      before { stub(files).text(path) { '{' } }
+        context 'when the JSON is bad' do
+          before { stub(files).text(path) { '{' } }
 
-      it('gives an empty roster') { expect(sut.read).to eq({}) }
-    end
+          it('gives an empty roster') { expect(sut.read).to eq({}) }
+        end
 
-    { 'an array' => '[]', 'null' => 'null' }.each do |kind, json|
-      context "when the JSON is #{kind}" do
-        before { stub(files).text(path) { json } }
+        { 'an array' => '[]', 'null' => 'null' }.each do |kind, json|
+          context "when the JSON is #{kind}" do
+            before { stub(files).text(path) { json } }
 
-        it('gives an empty roster') { expect(sut.read).to eq({}) }
+            it('gives an empty roster') { expect(sut.read).to eq({}) }
+          end
+        end
       end
     end
   end

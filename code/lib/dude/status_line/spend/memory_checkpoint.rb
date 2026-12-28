@@ -1,6 +1,8 @@
 module Dude
   module StatusLine
     module Spend
+      def self.memory = MemoryCheckpoint
+
       class MemoryCheckpoint
         def initialize(data)
           @data = data

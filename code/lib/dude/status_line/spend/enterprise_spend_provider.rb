@@ -14,8 +14,8 @@ module Dude
       def self.enterprise = EnterpriseSpendProvider
 
       class EnterpriseSpendProvider
-        def initialize(cache: SpendCache.new,
-          checkpoint: DailyCheckpoint.new)
+        def initialize(cache: Spend.cache.new,
+          checkpoint: Spend.checkpoint.new)
           @cache, @checkpoint = cache, checkpoint
         end
 
@@ -60,7 +60,7 @@ module Dude
         def build_spend(usage)
           checkpoint = today_data(usage[:spend])
           today_spend = spent_today(usage[:spend], checkpoint)
-          EnterpriseSpend.new(
+          Spend.figures.new(
             usage[:spend], today_spend, checkpoint, usage[:limit]
           )
         end
@@ -69,7 +69,7 @@ module Dude
           data = @checkpoint.read
           today = Clock.today.to_s
           data = day_start(month_spend) if stale?(data, today)
-          MemoryCheckpoint.new(data)
+          Spend.memory.new(data)
         end
 
         def day_start(month_spend)
@@ -92,7 +92,7 @@ module Dude
 
         def fetch_usage(token)
           @cache.fetch do
-            AnthropicSpendClient.new(token).fetch
+            Spend.client.new(token).fetch
           end
         end
 

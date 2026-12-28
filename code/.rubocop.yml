@@ -28,6 +28,8 @@ Eli/Colons:
     - spec/dude/dudes/roster/**/*.rb
     - spec/dude/dudes/sleep/**/*.rb
     - spec/dude/dudes/talk/**/*.rb
+    - spec/transcript/**/*.rb
+    - spec/dude/status_line/*_spec.rb
     - spec/dude/dom/**/*.rb
     - spec/dude/grammar/**/*.rb
     - spec/dude/helpers/**/*.rb

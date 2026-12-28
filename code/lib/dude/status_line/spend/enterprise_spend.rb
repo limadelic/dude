@@ -6,6 +6,8 @@ require_relative '../rate_limit'
 module Dude
   module StatusLine
     module Spend
+      def self.figures = EnterpriseSpend
+
       class EnterpriseSpend
         include Format
         def initialize(month_spend, today_spend, checkpoint, limit,
@@ -64,7 +66,7 @@ module Dude
         end
 
         def saved
-          (@checkpoint || DailyCheckpoint.new).read
+          (@checkpoint || Spend.checkpoint.new).read
         end
 
         def fresh?(data)
