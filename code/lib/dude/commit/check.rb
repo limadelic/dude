@@ -1,14 +1,16 @@
-require 'open3'
+require_relative '../shell'
 
 module Dude
   module Commit
     class Check
+      include Shell
+
       def initialize(command)
         @command = command
       end
 
       def pass?
-        output, status = run
+        output, status = result
         code = status.exitstatus
         print output unless code == 0
         cannot_run unless [0, 1].include?(code)
@@ -17,8 +19,8 @@ module Dude
 
       private
 
-      def run
-        Open3.capture2e(*@command)
+      def result
+        capture2e(*@command)
       rescue Errno::ENOENT
         cannot_run
       end

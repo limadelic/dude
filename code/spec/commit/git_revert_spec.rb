@@ -8,7 +8,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb]) }
 
     before do
-      mock(Kernel).system('git', 'checkout', '--', 'lib/foo.rb') { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', 'lib/foo.rb') { true }
     end
 
     it('restores the file to HEAD') { sut.execute }
@@ -18,8 +18,8 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb lib/bar.rb]) }
 
     before do
-      mock(Kernel).system('git', 'checkout', '--', 'lib/foo.rb') { true }
-      mock(Kernel).system('git', 'checkout', '--', 'lib/bar.rb') { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', 'lib/foo.rb') { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', 'lib/bar.rb') { true }
     end
 
     it('restores both files to HEAD') { sut.execute }
@@ -29,7 +29,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[lib/latest.rb]) }
 
     before do
-      mock(Kernel).system('git', 'checkout', '--', 'lib/latest.rb') { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', 'lib/latest.rb') { true }
     end
 
     it('restores latest.rb, since it is no test') { sut.execute }
@@ -40,7 +40,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new([file]) }
 
     before do
-      mock(Kernel).system('git', 'checkout', '--', file) { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', file) { true }
     end
 
     it('restores walter_spec_helper.rb, since it is no test') { sut.execute }
@@ -52,7 +52,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     end
 
     before do
-      mock(Kernel).system('git', 'checkout', '--', 'lib/foo.rb') { true }
+      mock(Dude::Shell).run('git', 'checkout', '--', 'lib/foo.rb') { true }
     end
 
     it('leaves the test file out of the revert') { sut.execute }
@@ -64,7 +64,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     end
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('does not call git when only tests are given') { sut.execute }
@@ -74,7 +74,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[spec/foo_spec.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves foo_spec.rb on red') { sut.execute }
@@ -84,7 +84,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[test/foo_test.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves foo_test.rb on red') { sut.execute }
@@ -94,7 +94,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[spec/foo.spec.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves foo.spec.rb on red') { sut.execute }
@@ -104,7 +104,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[test/foo.test.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves foo.test.rb on red') { sut.execute }
@@ -114,7 +114,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[test/FooTest.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves FooTest.rb on red') { sut.execute }
@@ -124,7 +124,7 @@ describe Dude::Commit::GitRevert, '#execute' do
     let(:sut) { described_class.new(%w[test/FooTests.rb]) }
 
     before do
-      dont_allow(Kernel).system.with_any_args
+      dont_allow(Dude::Shell).run.with_any_args
     end
 
     it('leaves FooTests.rb on red') { sut.execute }

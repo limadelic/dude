@@ -32,7 +32,7 @@ describe Dude::Commit::Check, '#pass?' do
     let(:text) { "1 example, 0 failures\n" }
 
     before do
-      mock(Open3).capture2e(*command) { [text, status] }
+      mock(Dude::Shell).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 0 }
     end
 
@@ -42,7 +42,7 @@ describe Dude::Commit::Check, '#pass?' do
 
   context 'when the command exits 1' do
     before do
-      mock(Open3).capture2e(*command) { [text, status] }
+      mock(Dude::Shell).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 1 }
     end
 
@@ -51,7 +51,7 @@ describe Dude::Commit::Check, '#pass?' do
   end
 
   context 'when the command cannot start' do
-    before { mock(Open3).capture2e(*command) { raise Errno::ENOENT } }
+    before { mock(Dude::Shell).capture2e(*command) { raise Errno::ENOENT } }
 
     it('aborts on ENOENT') { expect { run }.to raise_error(SystemExit, failed) }
   end
@@ -60,7 +60,7 @@ describe Dude::Commit::Check, '#pass?' do
     let(:text) { "usage error\n" }
 
     before do
-      mock(Open3).capture2e(*command) { [text, status] }
+      mock(Dude::Shell).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 2 }
     end
 
@@ -74,7 +74,7 @@ describe Dude::Commit::Check, '#pass?' do
     let(:text) { "rspec: command not found\n" }
 
     before do
-      mock(Open3).capture2e(*command) { [text, status] }
+      mock(Dude::Shell).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 127 }
     end
 
@@ -88,7 +88,7 @@ describe Dude::Commit::Check, '#pass?' do
     let(:text) { "Terminated\n" }
 
     before do
-      mock(Open3).capture2e(*command) { [text, status] }
+      mock(Dude::Shell).capture2e(*command) { [text, status] }
       stub(status).exitstatus { nil }
     end
 

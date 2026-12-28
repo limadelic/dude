@@ -74,6 +74,35 @@ describe Dude::Shell do
     end
   end
 
+  describe '.capture2e' do
+    let(:status) { Object.new }
+    let(:captured) { sut.capture2e('sh') }
+
+    before do
+      stub(Process).last_status { status }
+      mock(IO).popen(
+        [{}, 'sh'], 'r', chdir: '.', in: File::NULL, err: [:child, :out]
+      ) { StringIO.new("out and err\n") }
+    end
+
+    it('joins err into out') { expect(captured.first).to eq "out and err\n" }
+    it('returns the status') { expect(captured.last).to be status }
+  end
+
+  describe '.run' do
+    before { mock(Kernel).system('sh', chdir: '.') { true } }
+
+    it('runs on the terminal') { expect(sut.run('sh')).to be true }
+  end
+
+  describe 'include Shell' do
+    let(:object) { Object.new.extend(described_class) }
+
+    before { mock(Kernel).system('sh', chdir: '.') { true } }
+
+    it('passes run on to Shell') { expect(object.send(:run, 'sh')).to be true }
+  end
+
   describe '.drain' do
     let(:io) { Object.new }
     let(:drain) { sut.drain(io) }

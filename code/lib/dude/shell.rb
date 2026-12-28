@@ -8,6 +8,10 @@ module Dude
       pipe(argv, chdir, nil)
     end
 
+    def self.capture2e(*argv, chdir: '.')
+      pipe(argv, chdir, [:child, :out])
+    end
+
     def self.capture3(*argv, chdir: '.')
       Tempfile.create('claude') do |err|
         out, status = pipe(argv, chdir, err)
@@ -19,6 +23,10 @@ module Dude
     def self.pipe(argv, chdir, err)
       io = IO.popen(command(argv), 'r', **options(chdir, err))
       [drain(io), Process.last_status]
+    end
+
+    def self.run(*argv, chdir: '.')
+      Kernel.system(*argv, chdir: chdir)
     end
 
     def self.command(argv)
@@ -34,5 +42,12 @@ module Dude
     def self.options(chdir, err)
       { chdir: chdir, in: File::NULL, **(err ? { err: err } : {}) }
     end
+
+    private
+
+    def capture2(...) = Shell.capture2(...)
+    def capture3(...) = Shell.capture3(...)
+    def capture2e(...) = Shell.capture2e(...)
+    def run(...) = Shell.run(...)
   end
 end

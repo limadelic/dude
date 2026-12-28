@@ -18,8 +18,8 @@ describe Dude::Commit::GitStageCommit, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb]) }
 
     before do
-      mock(Kernel).system('git', 'add', '--', 'lib/foo.rb') { true }.ordered
-      mock(Kernel).system(
+      mock(Dude::Shell).run('git', 'add', '--', 'lib/foo.rb') { true }.ordered
+      mock(Dude::Shell).run(
         'git', 'commit', '-m', 'TCR: foo.rb', '--', 'lib/foo.rb'
       ) { true }.ordered
     end
@@ -31,10 +31,10 @@ describe Dude::Commit::GitStageCommit, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb lib/bar.rb]) }
 
     before do
-      mock(Kernel).system(
+      mock(Dude::Shell).run(
         'git', 'add', '--', 'lib/foo.rb', 'lib/bar.rb'
       ) { true }.ordered
-      mock(Kernel).system(
+      mock(Dude::Shell).run(
         'git', 'commit', '-m', 'TCR: foo.rb, bar.rb', '--',
         'lib/foo.rb', 'lib/bar.rb'
       ) { true }.ordered
@@ -47,8 +47,8 @@ describe Dude::Commit::GitStageCommit, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb]) }
 
     before do
-      mock(Kernel).system('git', 'add', '--', 'lib/foo.rb') { false }
-      dont_allow(Kernel).system(
+      mock(Dude::Shell).run('git', 'add', '--', 'lib/foo.rb') { false }
+      dont_allow(Dude::Shell).run(
         'git', 'commit', '-m', 'TCR: foo.rb', '--', 'lib/foo.rb'
       )
     end
@@ -60,8 +60,8 @@ describe Dude::Commit::GitStageCommit, '#execute' do
     let(:sut) { described_class.new(%w[lib/foo.rb]) }
 
     before do
-      mock(Kernel).system('git', 'add', '--', 'lib/foo.rb') { true }.ordered
-      mock(Kernel).system(
+      mock(Dude::Shell).run('git', 'add', '--', 'lib/foo.rb') { true }.ordered
+      mock(Dude::Shell).run(
         'git', 'commit', '-m', 'TCR: foo.rb', '--', 'lib/foo.rb'
       ) { false }.ordered
     end
