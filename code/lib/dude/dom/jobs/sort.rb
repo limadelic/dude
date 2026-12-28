@@ -1,3 +1,4 @@
+require_relative '../../files'
 require_relative '../../job/reader'
 require_relative '../../transcript/dude_registry'
 require_relative '../don_name'
@@ -25,7 +26,7 @@ module Dude
 
         def number(jobs)
           jobs.each_with_index do |job, index|
-            File.write("#{job[:dir]}/order", (index + 1).to_s)
+            Files.write("#{job[:dir]}/order", (index + 1).to_s)
           end
         end
 

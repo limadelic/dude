@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 require_relative '../homes'
 require_relative '../shell'
 require_relative '../terminal'
@@ -40,7 +41,7 @@ module Dude
         Terminal.abort 'cannot run gh'
       end
 
-      def folder? = File.directory?(@folder)
+      def folder? = Files.directory?(@folder)
 
       def line(card)
         head = "- ##{card['number']}: #{card['title']}"

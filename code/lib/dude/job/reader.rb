@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Job
@@ -11,7 +12,7 @@ module Dude
       private
 
       def states
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json")
+        Files.glob("#{Dir.home}/.claude/jobs/*/state.json")
           .to_h { |path| [path, read(path)] }.compact
       end
 
@@ -20,7 +21,7 @@ module Dude
       end
 
       def read(path)
-        JSON.parse(File.read(path))
+        JSON.parse(Files.read(path))
       rescue JSON::ParserError
         nil
       end

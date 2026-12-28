@@ -51,7 +51,7 @@ describe Dude::Dom::Jobs::Move do
     stub(Dir).home { home }
     stub(Dir).glob { |pattern| glob(pattern) }
     stub(File).exist? { |path| files.key?(path) }
-    stub(File).directory? { |path| dirs.include?(path) }
+    stub(Dude::Files).directory? { |path| dirs.include?(path) }
     stub(File).symlink? { |path| links.include?(path) }
   end
 

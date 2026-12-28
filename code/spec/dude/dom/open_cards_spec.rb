@@ -13,7 +13,7 @@ describe Dude::Dom::OpenCards do
   let(:failed) { Object.new.tap { stub(_1).success?.with_no_args { false } } }
   let(:exists) { true }
 
-  before { stub(File).directory?(folder) { exists } }
+  before { stub(Dude::Files).directory?(folder) { exists } }
 
   def abort_of(message)
     expect_abort(message) { sut.call }

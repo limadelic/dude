@@ -1,5 +1,5 @@
 require 'json'
-require 'fileutils'
+require_relative '../../files'
 require_relative '../unknown'
 require_relative '../../transcript/dude_registry'
 require_relative '../../job/state_file'
@@ -36,12 +36,12 @@ module Dude
         end
 
         def session_id(state_path)
-          json = JSON.parse(File.read(state_path))
+          json = JSON.parse(Files.read(state_path))
           json['resumeSessionId'] || json['sessionId']
         end
 
         def moving?(label, id)
-          !File.exist?(transcript(label, id))
+          !Files.exist?(transcript(label, id))
         end
 
         def transcript(label, id)
@@ -84,15 +84,15 @@ module Dude
 
         def move(id, target)
           source = source_for(id)
-          FileUtils.mkdir_p(target)
+          Files.mkdir_p(target)
           relink(source, "#{target}/#{id}.jsonl")
           dir = "#{File.dirname(source)}/#{id}"
-          relink(dir, "#{target}/#{id}") if File.directory?(dir)
+          relink(dir, "#{target}/#{id}") if Files.directory?(dir)
         end
 
         def source_for(id)
-          source = Dir.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
-            !File.symlink?(path)
+          source = Files.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
+            !Files.symlink?(path)
           end
           raise Unknown, "no transcript for #{id}" unless source
 
@@ -100,8 +100,8 @@ module Dude
         end
 
         def relink(from, to)
-          FileUtils.mv(from, to)
-          File.symlink(to, from)
+          Files.mv(from, to)
+          Files.symlink(to, from)
         end
 
         def update(path, changes)
@@ -109,8 +109,8 @@ module Dude
         end
 
         def sessions(id)
-          Dir.glob("#{claude}/sessions/*.json").select do |path|
-            JSON.parse(File.read(path))['sessionId'] == id
+          Files.glob("#{claude}/sessions/*.json").select do |path|
+            JSON.parse(Files.read(path))['sessionId'] == id
           end
         end
       end

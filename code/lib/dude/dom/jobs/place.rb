@@ -1,3 +1,5 @@
+require_relative '../../files'
+
 module Dude
   module Dom
     module Jobs
@@ -19,7 +21,7 @@ module Dude
         private
 
         def roots(path)
-          File.exist?(path) ? [path, File.realpath(path)].uniq : [path]
+          Files.exist?(path) ? [path, Files.realpath(path)].uniq : [path]
         end
       end
     end

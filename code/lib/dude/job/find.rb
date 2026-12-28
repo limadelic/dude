@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Job
@@ -20,14 +21,15 @@ module Dude
       def call
         return unless @value
 
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").find do |path|
+        Files.glob("#{Dir.home}/.claude/jobs/*/state.json").find do |path|
           match?(path)
         end
       end
 
       def match?(path)
-        JSON.parse(File.read(path))[@key] == @value
-      rescue JSON::ParserError, SystemCallError
+        text = Files.text(path)
+        !text.nil? && JSON.parse(text)[@key] == @value
+      rescue JSON::ParserError
         false
       end
     end

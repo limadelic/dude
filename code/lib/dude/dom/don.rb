@@ -1,3 +1,4 @@
+require_relative '../files'
 require_relative '../local/text'
 
 module Dude
@@ -12,7 +13,7 @@ module Dude
 
       def name
         file = "#{@label}/CLAUDE.md"
-        return unless File.exist?(file)
+        return unless Files.exist?(file)
 
         text = Local::Text.read(file)
         text[ROW, 1] || text[HEADER, 1]
