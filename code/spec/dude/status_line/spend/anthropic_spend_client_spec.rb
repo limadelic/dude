@@ -7,12 +7,12 @@ module Dude
       class AnthropicSpendClient
         describe AnthropicSpendClient, '#fetch' do
           let(:http) { Object.new }
-          let(:port) { stub(http) }
+          let(:port) { mock(http) }
           let(:body) { { 'extra_usage' => usage } }
           let(:usage) { { 'used_credits' => 5000 } }
           let(:text) { JSON.generate(body) }
           let(:reply) { text }
-          let(:url) { API_URL }
+          let(:url) { cost_url }
           let(:headers) do
             {
               'Authorization' => 'Bearer test_token',
@@ -21,14 +21,13 @@ module Dude
               'User-Agent' => 'claude-code/latest'
             }
           end
-          let(:sut) { described_class.new('test_token') }
+          let(:sut) { described_class.new('test_token', http) }
           let(:result) { sut.fetch }
           let(:cost_url) { 'https://api.anthropic.com/api/oauth/usage' }
 
-          before { stub(Http).new.with_no_args { http } }
           before { port.get(URI(url), headers) { reply } }
 
-          it('asks the usage of Anthropic') { expect(url).to eq cost_url }
+          it('asks the usage of Anthropic') { sut.fetch }
 
           describe 'the spend' do
             it('spend is in dollars') { expect(result[:spend]).to eq 50.0 }
@@ -99,8 +98,6 @@ module Dude
           end
 
           describe 'no value' do
-            let(:port) { mock(http) }
-
             context 'when extra_usage is missing' do
               let(:body) { { 'data' => 'something' } }
 
