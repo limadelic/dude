@@ -15,6 +15,9 @@ Eli/Colons:
     - spec/path/**/*.rb
     - spec/ship/**/*.rb
     - spec/dude/uninstall/**/*.rb
+    - spec/dude/dudes/aside/**/*.rb
+    - spec/dude/dudes/birth/**/*.rb
+    - spec/dude/dudes/checks/**/*.rb
   Outside:
     - Eli
     - Cronex

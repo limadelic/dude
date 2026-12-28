@@ -1,61 +1,69 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/birth/start_folder'
 
-describe Dude::Dudes::Birth::StartFolder do
-  let(:registry) { Object.new }
-  let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
-  let(:roster) do
-    {
-      'finch' => { 'home' => '/fixture/loon/.claude/silos/finch' },
-      'wren' => { 'home' => '/fixture/loon/.claude/dudes/wren' }
-    }
-  end
+module Dude
+  module Dudes
+    module Birth
+      describe StartFolder do
+        let(:registry) { Object.new }
+        let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
+        let(:roster) do
+          {
+            'finch' => { 'home' => '/fixture/loon/.claude/silos/finch' },
+            'wren' => { 'home' => '/fixture/loon/.claude/dudes/wren' }
+          }
+        end
 
-  before do
-    stub(registry).doms { doms }
-    stub(registry).roster { roster }
-  end
+        before do
+          stub(registry).doms { doms }
+          stub(registry).roster { roster }
+        end
 
-  describe '.of' do
-    subject(:folder) { described_class.of(name, dom, registry) }
+        describe '.of' do
+          subject(:folder) { described_class.of(name, dom, registry) }
 
-    context 'when the dude has a dom' do
-      let(:name) { 'otter' }
-      let(:dom) { 'plum' }
+          context 'when the dude has a dom' do
+            let(:name) { 'otter' }
+            let(:dom) { 'plum' }
 
-      it('gives the path of the dom') { expect(folder).to eq('/fixture/plum') }
-    end
+            it('gives the path of the dom') do
+              expect(folder).to eq('/fixture/plum')
+            end
+          end
 
-    context 'when the dude has no dom and a silos home' do
-      let(:name) { 'finch' }
-      let(:dom) { nil }
+          context 'when the dude has no dom and a silos home' do
+            let(:name) { 'finch' }
+            let(:dom) { nil }
 
-      it('gives the folder above the dude folder') do
-        expect(folder).to eq('/fixture/loon')
+            it('gives the folder above the dude folder') do
+              expect(folder).to eq('/fixture/loon')
+            end
+          end
+
+          context 'when the dude has no dom and a dudes home' do
+            let(:name) { 'wren' }
+            let(:dom) { nil }
+
+            it('gives the folder above the dudes folder') do
+              expect(folder).to eq('/fixture/loon')
+            end
+          end
+
+          context 'when the dude has no dom and no home' do
+            let(:name) { 'moth' }
+            let(:dom) { nil }
+
+            it('gives nil') { expect(folder).to be_nil }
+          end
+
+          context 'when the dom is not in the registry' do
+            let(:name) { 'finch' }
+            let(:dom) { 'oak' }
+
+            it('gives nil') { expect(folder).to be_nil }
+          end
+        end
       end
-    end
-
-    context 'when the dude has no dom and a dudes home' do
-      let(:name) { 'wren' }
-      let(:dom) { nil }
-
-      it('gives the folder above the dudes folder') do
-        expect(folder).to eq('/fixture/loon')
-      end
-    end
-
-    context 'when the dude has no dom and no home' do
-      let(:name) { 'moth' }
-      let(:dom) { nil }
-
-      it('gives nil') { expect(folder).to be_nil }
-    end
-
-    context 'when the dom is not in the registry' do
-      let(:name) { 'finch' }
-      let(:dom) { 'oak' }
-
-      it('gives nil') { expect(folder).to be_nil }
     end
   end
 end
