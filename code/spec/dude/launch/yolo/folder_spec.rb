@@ -81,6 +81,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
   context 'when claude cannot start in the private folder' do
     before do
       mock(sh).run(flag, *agents) { nil }.ordered
+      mock(terminal).warn('command not found: claude')
       mock(folder).close.ordered
     end
 

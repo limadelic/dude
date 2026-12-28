@@ -20,7 +20,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
     let(:yolo) { described_class.new(files: files, sh: sh) }
 
     before do
-      mock(ENV)['SSH_CONNECTION'] { '' }
+      mock(env)['SSH_CONNECTION'] { '' }
       mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).file?('/t/restart') { false }
       mock(sh).run(flag, *agents) { true }

@@ -278,7 +278,7 @@ describe Dude::Bar::State do
       let(:data) { { 'pieces' => { 'models' => false } } }
 
       before do
-        stub(Dir).home { '/h' }
+        stub(env).home { '/h' }
         mock(Dude::Settings::SettingsFile)
           .new('/h/.claude/dude/bar.json') { store }
       end

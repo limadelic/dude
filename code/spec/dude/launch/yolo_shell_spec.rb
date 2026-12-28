@@ -9,8 +9,8 @@ describe Dude::Launch::YoloShell do
   let(:zsh_argv) { ['zsh', '-c', "source ~/.zshrc; #{line}"] }
   let(:fixtures) { File.expand_path('../../fixtures/yolo_shell', __dir__) }
   let(:bin) { "#{fixtures}/bin" }
-  let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => bin } }
-  let(:argv) { described_class.new(env).argv(line) }
+  let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => bin } }
+  let(:argv) { described_class.new(vars).argv(line) }
 
   context 'when SHELL is zsh' do
     it('sources the zshrc in zsh') do
@@ -23,7 +23,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is bash' do
-    let(:env) { { 'SHELL' => "#{bin}/bash", 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => "#{bin}/bash", 'PATH' => bin } }
 
     it('sources the bashrc in bash') do
       expect(argv).to eq ['bash', '-c', "source ~/.bashrc; #{line}"]
@@ -31,7 +31,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is fish' do
-    let(:env) { { 'SHELL' => "#{bin}/fish", 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => "#{bin}/fish", 'PATH' => bin } }
 
     it('starts claude directly in fish') do
       expect(argv).to eq direct
@@ -39,7 +39,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is not on the machine' do
-    let(:env) { { 'SHELL' => '/nonexistent/dude/zsh', 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => '/nonexistent/dude/zsh', 'PATH' => bin } }
 
     it('starts claude directly when SHELL is not on the machine') do
       expect(argv).to eq direct
@@ -47,7 +47,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is a folder, not a file' do
-    let(:env) { { 'SHELL' => "#{fixtures}/folder/zsh", 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => "#{fixtures}/folder/zsh", 'PATH' => bin } }
 
     it('starts claude directly when SHELL is a folder, not a file') do
       expect(argv).to eq direct
@@ -55,7 +55,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is not executable' do
-    let(:env) { { 'SHELL' => "#{fixtures}/plain/zsh", 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => "#{fixtures}/plain/zsh", 'PATH' => bin } }
 
     it('starts claude directly when SHELL is not executable') do
       expect(argv).to eq direct
@@ -63,7 +63,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is zsh but zsh on PATH is not executable' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => "#{fixtures}/plain" } }
+    let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => "#{fixtures}/plain" } }
 
     it('starts claude directly when zsh on PATH is not executable') do
       expect(argv).to eq direct
@@ -71,7 +71,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is empty' do
-    let(:env) { { 'SHELL' => '', 'PATH' => bin } }
+    let(:vars) { { 'SHELL' => '', 'PATH' => bin } }
 
     it('starts claude directly when SHELL is empty') do
       expect(argv).to eq direct
@@ -79,7 +79,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when SHELL is not set' do
-    let(:env) { { 'PATH' => bin } }
+    let(:vars) { { 'PATH' => bin } }
 
     it('starts claude directly when SHELL is not set') do
       expect(argv).to eq direct
@@ -87,7 +87,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when PATH is not set' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh" } }
+    let(:vars) { { 'SHELL' => "#{bin}/zsh" } }
 
     it('starts claude directly when PATH is not set') do
       expect(argv).to eq direct
@@ -95,7 +95,7 @@ describe Dude::Launch::YoloShell do
   end
 
   context 'when zsh is not in PATH' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => '/nonexistent/dude' } }
+    let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => '/nonexistent/dude' } }
 
     it('starts claude directly when zsh is not in PATH') do
       expect(argv).to eq direct
@@ -104,7 +104,7 @@ describe Dude::Launch::YoloShell do
 
   context 'when zsh is in the second entry of PATH' do
     let(:path) { "/nonexistent/dude:#{bin}" }
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => path } }
+    let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => path } }
 
     it('sources the zshrc when zsh is in the second entry of PATH') do
       expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
@@ -113,8 +113,8 @@ describe Dude::Launch::YoloShell do
 
   context 'when the env is the default ENV' do
     before do
-      stub(ENV)['SHELL'] { "#{bin}/zsh" }
-      stub(ENV).fetch('PATH', '') { bin }
+      stub(env)['SHELL'] { "#{bin}/zsh" }
+      stub(env).fetch('PATH', '') { bin }
     end
 
     it('takes ENV by default and finds zsh on its PATH') do

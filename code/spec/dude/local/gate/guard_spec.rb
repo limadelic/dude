@@ -152,7 +152,7 @@ describe Dude::Local::Gate::Guard do
     stub(Dude::Files).exist?(is_a(String)) { true }
     stub(Dude::Files).directory?(is_a(String)) { false }
     stub(Dude::Files).realpath(is_a(String)) { |path| path }
-    stub(Dir).home { '/fixture' }
+    stub(env).home { '/fixture' }
   end
 
   def run_tool(tool_name, tool_input)
