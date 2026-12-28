@@ -1,5 +1,7 @@
 module Spec
   module Helpers
+    def clock = Dude::Clock
+
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')
     end

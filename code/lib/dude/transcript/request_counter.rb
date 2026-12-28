@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../model_families'
+require_relative 'model_families'
 require_relative 'line_parser'
 require_relative 'log_disk'
 
@@ -109,7 +109,8 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        Dude::ModelFamilies::ALL.map(&:first).find { model.include?(_1) }
+        Dude::Transcript::ModelFamilies::ALL
+          .map(&:first).find { model.include?(_1) }
       end
 
       def totals(files)

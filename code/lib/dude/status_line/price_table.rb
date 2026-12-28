@@ -1,4 +1,4 @@
-require_relative '../model_families'
+require_relative '../transcript/model_families'
 require_relative 'rate_file'
 
 module Dude
@@ -17,7 +17,7 @@ module Dude
       private
 
       def model_family(model)
-        Dude::ModelFamilies::ALL
+        Dude::Transcript::ModelFamilies::ALL
           .find { |family_name, _emoji| model.include?(family_name) }
           &.[](0)
       end
