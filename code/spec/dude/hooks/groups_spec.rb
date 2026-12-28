@@ -16,11 +16,11 @@ describe Dude::Hooks::Groups do
   let(:old_group) do
     { 'matcher' => 'Bash|Edit|Write', 'timeout' => 5, 'hooks' => [old_line] }
   end
-  let(:events) { %w[PreToolUse PreCompact SessionStart] }
+  let(:events) { %w[PreToolUse PreCompact SessionStart UserPromptSubmit] }
   let(:bare) { { 'hooks' => [recap] } }
   let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
   let(:clear) { { 'matcher' => 'clear', 'hooks' => [recap] } }
-  let(:placed) { all_hooks([minion_group], [bare], [compact, clear]) }
+  let(:placed) { all_hooks([minion_group], [bare], [compact, clear], [bare]) }
 
   def all_hooks(*lists) = { 'hooks' => events.zip(lists).to_h }
 
@@ -83,6 +83,13 @@ describe Dude::Hooks::Groups do
             },
             {
               'matcher' => 'clear',
+              'hooks' => [
+                { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+              ]
+            }
+          ],
+          'UserPromptSubmit' => [
+            {
               'hooks' => [
                 { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
               ]
@@ -213,6 +220,10 @@ describe Dude::Hooks::Groups do
       expect(place('PreCompact', mine)).to eq([mine, bare])
     end
 
+    it 'adds the prompt recap after the line of the user' do
+      expect(place('UserPromptSubmit', mine)).to eq([mine, bare])
+    end
+
     it 'adds the compact recap after the line of the user' do
       expect(place('SessionStart', mine)).to eq([mine, compact, clear])
     end
@@ -301,7 +312,7 @@ describe Dude::Hooks::Groups do
       { 'hooks' => { 'PreToolUse' => [null_group], 'PreCompact' => nil } }
     end
     let(:mixed) { { 'hooks' => [minion, user] } }
-    let(:data) { all_hooks([mixed], [bare], [compact]) }
+    let(:data) { all_hooks([mixed], [bare], [compact], [bare]) }
 
     it 'takes out only ours and keeps the user hooks' do
       expect(sut.clear(data)).to eq(user_only)
