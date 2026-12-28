@@ -132,3 +132,14 @@ describe Dude::Pomo::Pomo do
     end
   end
 end
+
+describe 'a render' do
+  let(:state) { Object.new }
+  let(:red) { "\e[31m🍅 ███░░░░░░\e[0m" }
+  let(:sut) { Dude::Pomo::Pomo.new(state: state) }
+
+  before { stub(state).read { ['default', 1_001_020, 1] } }
+  before { mock(clock).now { Time.at(1_000_000) } }
+
+  it('reads the clock once') { expect(sut.to_s).to eq(red) }
+end

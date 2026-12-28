@@ -22,18 +22,19 @@ module Dude
 
       def to_s
         label, end_time = @state.read
-        return nil unless end_time&.> Clock.now.to_i
+        now = Clock.now.to_i
+        return nil unless end_time&.> now
         return paused_line if label == 'paused'
 
-        render_bar(label, end_time)
+        render_bar(label, end_time, now)
       end
 
       def paused_line = "#{COLORS[:red]}🍅 paused#{COLORS[:reset]}"
 
-      def render_bar(label, end_time)
+      def render_bar(label, end_time, now)
         total, icon, color_key = pomo_config(label)
         color = COLORS[color_key]
-        bar(pomo_pct(total, end_time), icon, color: color) rescue nil
+        bar(pomo_pct(total, end_time, now), icon, color: color) rescue nil
       end
 
       private
@@ -45,8 +46,8 @@ module Dude
         POMO_TYPES[key]
       end
 
-      def pomo_pct(total, end_time)
-        ((total - (end_time - Clock.now.to_i)) * 100 / total).round
+      def pomo_pct(total, end_time, now)
+        ((total - (end_time - now)) * 100 / total).round
       end
     end
   end
