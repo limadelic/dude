@@ -23,7 +23,7 @@ module Dude
 
       def check(named)
         bad = (named - @state.names).first
-        abort("failed: no piece named #{bad}") if bad
+        abort(State.no_piece(bad)) if bad
         abort('failed: bar.json is not valid JSON') unless @state.valid?
       end
 

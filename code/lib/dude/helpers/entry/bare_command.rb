@@ -14,7 +14,7 @@ module Dude
       class BareCommand
         SECTIONS = Local::Body.words.freeze
         WORDS = {
-          'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
+          'bar' => ->(tail) { tail.all? { Dude::Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'pomo' => lambda do |tail|

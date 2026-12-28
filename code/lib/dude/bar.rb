@@ -7,12 +7,15 @@ module Dude
   class Bar
     SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
-      Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]
+      Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]
       pieces: #{SHOWN.join(' ')}
     TEXT
     SWITCHES = %w[on off].freeze
     SORT = 'sort'
     WORDS = [*SHOWN, *SWITCHES, SORT].freeze
+
+    def self.piece?(word) = SHOWN.include?(State.shown(State.name_of(word)))
+    def self.word?(word) = piece?(word) || [*SWITCHES, SORT].include?(word)
 
     def initialize(
       state: State.new, switch: Switch.new(state),
@@ -28,7 +31,7 @@ module Dude
       dispatch(words.map { State.name_of(_1) })
     end
 
-    def named(name) = @show.named(name)
+    def named(name, *words) = @show.named(name, *names_of(words))
 
     private
 
@@ -43,12 +46,22 @@ module Dude
 
     def refuse(words)
       bad = (words - @state.names - SWITCHES).first
-      abort(bad && words.size < 3 ? "failed: no piece named #{bad}" : USAGE)
+      abort(USAGE) unless bad && named_bad?(words, bad)
+      abort(State.no_piece(bad))
     end
 
-    def show?(words)
-      words.empty? || (words.size == 1 && @state.names.include?(words.first))
+    def named_bad?(words, bad)
+      words.size < 3 || (words - [bad]).all? { @state.names.include?(_1) }
     end
+
+    def names_of(words)
+      names = words.map { State.name_of(_1) }
+      bad = (names - @state.names).first
+      abort(State.no_piece(bad)) if bad
+      names
+    end
+
+    def show?(words) = words.all? { @state.names.include?(_1) }
 
     def piece?(words) = words.size == 2 && SWITCHES.include?(words[1])
 

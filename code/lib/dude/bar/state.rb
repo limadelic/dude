@@ -21,6 +21,7 @@ module Dude
 
       def self.name_of(word) = ALIASES.fetch(word, word)
       def self.shown(name) = ALIASES.key(name) || name
+      def self.no_piece(name) = "failed: no piece named #{shown(name)}"
 
       def names
         stored = order_of(@file.read)

@@ -23,16 +23,17 @@ module Dude
       def run(words)
         return whole if words.empty?
 
-        piece(words.first)
+        piece(words)
       end
 
-      def named(name)
-        return puts("#{name} is off") unless live.include?(name)
+      def named(name, *names)
+        abort "failed: #{name} is off" unless live.include?(name)
 
         saved = @snapshot.read(@session.of(name))
         abort "failed: no bar yet for #{name}" unless saved
 
-        puts paint(with_sun(saved), @state.enabled)
+        drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
+        say(drawn, names)
       end
 
       private
@@ -46,9 +47,12 @@ module Dude
         puts draw(@state.enabled)
       end
 
-      def piece(name)
-        line = draw([name])
-        puts line.empty? ? "nothing to show for #{State.shown(name)}" : line
+      def piece(names) = say(draw(names), names)
+
+      def say(line, names)
+        return puts(line) unless names.any? && line.strip.empty?
+
+        puts "nothing to show for #{names.map { State.shown(_1) }.join(' ')}"
       end
 
       def draw(names)

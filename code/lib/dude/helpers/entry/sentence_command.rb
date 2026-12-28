@@ -48,12 +48,23 @@ module Dude
 
         def named_bar?
           @sentence.command == Commands::MESSAGE &&
-            @sentence.words == ['bar'] && single_name?
+            @sentence.words.first == 'bar' && single_name? && !bar_switch? &&
+            bar_tail?
+        end
+
+        def bar_tail?
+          tail = @sentence.words.drop(1)
+          tail.empty? || Dude::Bar.piece?(tail.first)
         end
 
         def named_bar
           name, = Selection.new(@words, @registry).dude_names
-          Dude::Bar.new.named(name)
+          Dude::Bar.new.named(name, *@sentence.words.drop(1))
+        end
+
+        def bar_switch?
+          tail = @sentence.words.drop(1)
+          (tail & [*Dude::Bar::SWITCHES, Dude::Bar::SORT]).any?
         end
 
         def refused?

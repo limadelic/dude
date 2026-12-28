@@ -26,13 +26,17 @@ Feature: dude NAME bar prints the saved bar of that dude
   Scenario: dude fox bar says an off dude is off
     * > dude fox bar
       """
-      fox is off
+      failed: fox is off
       """
 
   Scenario: dude owl bar says it has no bar yet
     * > dude owl bar
-      | failed: no bar yet for owl |
+      """
+      failed: no bar yet for owl
+      """
 
   Scenario: dude zed bar says no dude is named zed
     * > dude zed bar
-      | failed: no dude named zed |
+      """
+      failed: no dude named zed
+      """

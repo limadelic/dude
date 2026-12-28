@@ -13,6 +13,7 @@ describe Dude::Bar::Show do
   let(:line) { Object.new }
   let(:bar) { output("BAR\n").to_stdout }
   let(:none) { output("nothing to show for brain\n").to_stdout }
+  let(:none_pair) { output("nothing to show for models brain\n").to_stdout }
   let(:who) { 'this session' }
   let(:enabled) { %w[context models] }
   let(:sut) do
@@ -61,6 +62,14 @@ describe Dude::Bar::Show do
       it('says so') { expect { show('context') }.to none }
     end
 
+    context 'with nothing to show for two pieces' do
+      let(:pair) { show('models', 'context') }
+
+      before { stub(line).draw(%w[models context]) { ' ' } }
+
+      it('says so for both') { expect { pair }.to none_pair }
+    end
+
     context 'with no input' do
       before do
         stub(input).read { "\n" }
@@ -68,6 +77,14 @@ describe Dude::Bar::Show do
       end
 
       it('draws the enabled pieces as one draw') { expect { show }.to bar }
+    end
+
+    context 'with two pieces in the order typed' do
+      let(:typed_order) { show('models', 'context') }
+
+      before { stub(line).draw(%w[models context]) { 'BAR' } }
+
+      it('draws them in the order typed') { expect { typed_order }.to bar }
     end
   end
 
@@ -209,14 +226,12 @@ describe Dude::Bar::Show do
     end
 
     context 'with an off name' do
-      let(:off) { output("fox is off\n").to_stdout }
-
       before do
         dont_allow(session).of('fox')
         dont_allow(snapshot).read.with_any_args
       end
 
-      it('says it is off') { expect { named('fox') }.to off }
+      it('refuses it') { expect(named('fox')).to eq 'failed: fox is off' }
     end
 
     context 'with a live name that has no bar yet' do
@@ -257,6 +272,60 @@ describe Dude::Bar::Show do
       let(:lark) { nil }
 
       it('says whose bar') { expect(named).to eq 'failed: no bar yet for lark' }
+    end
+
+    context 'with a caller bar that has no rate limits' do
+      let(:saved) { saved_of('{}') }
+      let(:no_sun) do
+        '{"context_window":{"used_percentage":75},"rate_limits":null}'
+      end
+
+      before do
+        mock(runner)
+          .new(no_sun, window: 'win', log: 'log', models: 'mod') { line }
+      end
+
+      it('draws no sun without rate limits') { expect { named }.to bar }
+    end
+
+    context 'with pieces of the name in the order typed' do
+      let(:saved) { saved_of(caller_input) }
+
+      before do
+        mock(runner)
+          .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
+        stub(line).draw(%w[models context]) { 'BAR' }
+      end
+
+      it('draws them in the order typed') do
+        expect { sut.named('lark', 'models', 'context') }.to bar
+      end
+    end
+
+    context 'with a piece of the name that draws nothing' do
+      let(:saved) { saved_of(caller_input) }
+      let(:piece) { sut.named('lark', 'context') }
+
+      before do
+        mock(runner)
+          .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
+        stub(line).draw(%w[context]) { '' }
+      end
+
+      it('says nothing to show for the brain') { expect { piece }.to none }
+    end
+
+    context 'with pieces of the name that draw nothing but spaces' do
+      let(:saved) { saved_of(caller_input) }
+      let(:pair) { sut.named('lark', 'models', 'context') }
+
+      before do
+        mock(runner)
+          .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
+        stub(line).draw(%w[models context]) { ' ' }
+      end
+
+      it('says nothing to show for both') { expect { pair }.to none_pair }
     end
   end
 

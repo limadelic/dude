@@ -12,7 +12,7 @@ Feature: Help shows the commands and the words of a sentence
         dude [NAME] off                # Stop a dude and keep his session
         dude NAME mv NEW               # Give a dude a new name
         dude [NAME] rm                 # Stop a dude and strike it through in dude ls
-        dude bar [PIECE] [on|off]      # Print the bar or one piece: brain, usage or models; on and off switch it
+        dude bar [PIECE...] [on|off]   # Print the bar or pieces: brain, usage or models; on and off switch it
         dude global [SECTION]          # Print the global CLAUDE.md or one section of it
         dude local [SECTION]           # Print the local of this session or one section of it
         dude eli [global|local]        # Check a rules file for faults, by line
@@ -71,7 +71,7 @@ Feature: Help shows the commands and the words of a sentence
       | plans  | dude [NAME] plans  # Print the plans of a dude                                                         |
       | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
       | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
-      | bar    | dude bar [PIECE] [on\|off]  # Print the bar or one piece: brain, usage or models; on and off switch it |
+      | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, usage or models; on and off switch it |
       | global | dude global [SECTION]  # Print the global CLAUDE.md or one section of it                               |
       | local  | dude local [SECTION]  # Print the local of this session or one section of it                           |
       | hooks  | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json                                  |
@@ -89,7 +89,7 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of a sentence word and a command word prints both lines
     * > dude help bar on
       """
-      dude bar [PIECE] [on|off]  # Print the bar or one piece: brain, usage or models; on and off switch it
+      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, usage or models; on and off switch it
       dude [NAME] on  # Bring a dude back with his session
       """
 

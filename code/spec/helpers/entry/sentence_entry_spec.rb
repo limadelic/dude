@@ -18,17 +18,17 @@ describe Dude::Helpers::Cli, '.checked' do
 
   let(:registry) { Object.new }
   let(:args) { %w[bar lark] }
+  let(:roster) { { 'lark' => {} } }
   let(:named) { [Dude::Filters::NAMED, 'lark', 'bar'] }
   let(:sut) { described_class.checked(args, registry) }
 
-  before { stub(registry).roster { { 'lark' => {} } } }
+  before { stub(registry).roster { roster } }
 
   it('puts a dude name first after bar') { expect(sut).to eq named }
 
   context 'when a dude is named like a bar piece' do
     let(:args) { %w[bar usage] }
-
-    before { stub(registry).roster { { 'usage' => {} } } }
+    let(:roster) { { 'usage' => {} } }
 
     it('keeps the piece usage') { expect(sut).to eq %w[bar usage] }
   end
