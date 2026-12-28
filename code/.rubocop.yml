@@ -31,6 +31,8 @@ Eli/Colons:
     - spec/dude/helpers/**/*.rb
     - spec/helpers/book_shell_spec.rb
     - spec/helpers/caller_local_spec.rb
+    - spec/helpers/cli_spec.rb
+    - spec/helpers/command_spec.rb
     - spec/helpers/lookup_spec.rb
     - spec/helpers/new_command_spec.rb
     - spec/helpers/removed_forks_spec.rb

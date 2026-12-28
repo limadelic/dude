@@ -14,6 +14,7 @@ module Dude
   module Helpers
     module Entry
       def self.sentence = SentenceEntry
+      def self.command(...) = SentenceCommand.new(...)
 
       module SentenceEntry
         include Usage
@@ -33,7 +34,7 @@ module Dude
           args = checked(args, Registry.loaded)
           return super unless Grammar.the_sentence.starts?(args)
 
-          SentenceCommand.new(args, Registry.loaded).call
+          Entry.command(args, Registry.loaded).call
         end
 
         def checked(args, registry)
