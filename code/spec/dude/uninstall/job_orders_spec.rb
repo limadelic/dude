@@ -27,7 +27,7 @@ module Dude
       end
 
       def stand_state(state)
-        stub(files).read(state_path) { state }
+        stub(files).text(state_path) { state }
       end
 
       def stand_git
@@ -128,7 +128,7 @@ module Dude
           stand_dir
           stand_git
           mock(files).file?(order) { true }
-          mock(files).read(state_path) { own_state }
+          mock(files).text(state_path) { own_state }
           mock(Mover).move(order, target) { true }
         end
 

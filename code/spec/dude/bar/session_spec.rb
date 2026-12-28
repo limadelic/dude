@@ -47,7 +47,6 @@ module Dude
 
         context 'with a look for dude that takes no removed one over' do
           before do
-            dont_allow(Dudes).aside
             mock(Helpers).registry { loader }
             mock(loader).loaded { registry }
             mock(targets)

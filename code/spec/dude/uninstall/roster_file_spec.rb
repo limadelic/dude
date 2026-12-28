@@ -328,7 +328,7 @@ module Dude
 
         before do
           mock(store).write(left) do
-            raise SystemCallError, 'No space left on device'
+            raise SystemCallError.new('No space left on device', 28)
           end
           dont_allow(Mover).move(path, copy)
         end
