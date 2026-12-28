@@ -1,5 +1,7 @@
 module Dude
   module Transcript
+    def self.band(...) = Band.new(...)
+
     class Band
       YELLOW_THRESHOLD = 2
       RED_THRESHOLD = 3

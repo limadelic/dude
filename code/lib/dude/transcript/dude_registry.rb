@@ -6,6 +6,9 @@ require_relative 'roster_file'
 
 module Dude
   module Transcript
+    def self.registry(...) = DudeRegistry.new(...)
+    def self.the_registry = DudeRegistry
+
     class DudeRegistry
       ROSTER = '~/.claude/dude/roster.json'.freeze
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze

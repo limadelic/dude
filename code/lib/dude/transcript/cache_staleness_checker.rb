@@ -3,6 +3,8 @@ require_relative '../files'
 
 module Dude
   module Transcript
+    def self.staleness(...) = CacheStalenessChecker.new(...)
+
     class CacheStalenessChecker
       def initialize(cache_path)
         @cache_path = cache_path

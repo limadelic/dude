@@ -2,7 +2,11 @@ require_relative '../env'
 
 module Dude
   module StatusLine
+    def self.style = Format
+
     module Format
+      def self.colors = COLORS
+
       COLORS = {
         red: "\033[31m",
         green: "\033[32m",

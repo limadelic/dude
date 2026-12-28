@@ -6,7 +6,11 @@ require_relative '../../files'
 
 module Dude
   module Transcript
+    def self.scanner(...) = Tally.scanner(...)
+
     module Tally
+      def self.scanner(...) = Scanner.new(...)
+
       class Scanner
         MAX_AGE = 7 * 24 * 3600
 

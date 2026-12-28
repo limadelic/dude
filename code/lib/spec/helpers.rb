@@ -2,6 +2,8 @@ require 'tempfile'
 require 'tmpdir'
 
 module Spec
+  def self.helpers = Helpers
+
   module Helpers
     def clock = Dude::Clock
     def env = Dude::Env

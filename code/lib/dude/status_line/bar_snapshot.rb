@@ -4,8 +4,13 @@ require_relative '../files'
 
 module Dude
   module StatusLine
+    def self.bar_snapshot = BarSnapshot
+    def self.id(...) = BarSnapshot.id(...)
+
     class BarSnapshot
       ID = /\A[A-Za-z0-9-]+\z/
+
+      def self.id = ID
 
       def self.home = File.join(Env.claude, 'dude', 'bars')
 

@@ -5,6 +5,8 @@ require_relative 'log_disk'
 
 module Dude
   module Transcript
+    def self.requests(...) = RequestCounter.new(...)
+
     class RequestCounter
       include LineParser
 

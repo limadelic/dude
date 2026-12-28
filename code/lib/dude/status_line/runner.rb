@@ -11,6 +11,8 @@ require_relative '../bar/state'
 
 module Dude
   module StatusLine
+    def self.runner = Runner
+
     class Runner
       include Format
 

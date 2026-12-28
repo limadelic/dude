@@ -4,7 +4,11 @@ require_relative '../../files'
 
 module Dude
   module Transcript
+    def self.cache_store(...) = Tally.cache_store(...)
+
     module Tally
+      def self.cache_store(...) = CacheStore.new(...)
+
       class CacheStore
         DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
 

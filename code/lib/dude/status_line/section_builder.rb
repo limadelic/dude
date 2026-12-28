@@ -9,7 +9,11 @@ require_relative 'dude_list'
 
 module Dude
   module StatusLine
+    def self.pieces(...) = SectionBuilder.pieces(...)
+
     class SectionBuilder
+      def self.pieces = PIECES
+
       def initialize(session, context_pct, base_pct, counts,
         account: Account.new(session), sun: Bands::SunBand,
         week: Bands::WeekBand, list: DudeList,

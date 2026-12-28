@@ -4,8 +4,13 @@ require_relative '../format'
 module Dude
   module StatusLine
     module Tokens
+      def self.percentage(...) = Percentage.new(...)
+      def self.window(...) = Percentage.window(...)
+
       class Percentage
         include Format
+
+        def self.window = WINDOW
 
         WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
         DEFAULT_WINDOW = 200_000

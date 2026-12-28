@@ -3,6 +3,8 @@ require_relative 'log'
 module Dude
   module StatusLine
     module Tokens
+      def self.base(...) = Base.new(...)
+
       class Base
         attr_reader :state
 

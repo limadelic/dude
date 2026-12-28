@@ -4,6 +4,8 @@ require_relative '../files'
 
 module Dude
   module StatusLine
+    def self.status_file = StatusFile
+
     module StatusFile
       def self.load(dir)
         Files.json(path(dir)) || {}

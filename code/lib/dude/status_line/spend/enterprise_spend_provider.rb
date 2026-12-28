@@ -11,6 +11,8 @@ require_relative 'memory_checkpoint'
 module Dude
   module StatusLine
     module Spend
+      def self.enterprise = EnterpriseSpendProvider
+
       class EnterpriseSpendProvider
         def initialize(cache: SpendCache.new,
           checkpoint: DailyCheckpoint.new)
