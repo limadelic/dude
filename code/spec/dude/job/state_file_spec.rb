@@ -16,8 +16,8 @@ describe Dude::Job::StateFile do
   let(:parsed) { JSON.parse(saved) }
 
   before do
-    stub(File).read(path) { files[path] }
-    stub(File).write(anything, anything) { |file, text| files[file] = text }
+    stub(Dude::Files).read(path) { files[path] }
+    stub(Dude::Files).write(anything, anything) { |f, t| files[f] = t }
   end
 
   describe 'a pretty file' do
@@ -80,7 +80,7 @@ describe Dude::Job::StateFile do
   describe 'nothing changes' do
     let(:changes) { { 'cwd' => '/old' } }
 
-    before { dont_allow(File).write }
+    before { dont_allow(Dude::Files).write }
 
     it 'writes no file when nothing changes' do
       sut.merge(changes)
@@ -117,7 +117,7 @@ describe Dude::Job::StateFile do
   describe 'remove of a key that is not in the file' do
     let(:state) { { 'name' => 'fan', 'resumeSessionId' => nil } }
 
-    before { dont_allow(File).write }
+    before { dont_allow(Dude::Files).write }
 
     it 'writes no file when the key is missing' do
       sut.remove('color')

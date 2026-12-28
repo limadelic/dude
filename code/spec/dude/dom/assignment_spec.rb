@@ -9,7 +9,7 @@ describe Dude::Dom::Assignment do
   let(:beta) { { 'name' => 'beta', 'path' => '/home/user/dom/beta' } }
   let(:doms) { [alpha, beta] }
 
-  before { stub(File).realpath { |path| path } }
+  before { stub(files).realpath { |path| path } }
 
   describe '#dom_of' do
     def row(name, cwd = '/home/user/elsewhere')
@@ -91,7 +91,7 @@ describe Dude::Dom::Assignment do
 
     context 'when the cwd is a symlink' do
       before do
-        stub(File).realpath('/home/user/link/src') do
+        stub(files).realpath('/home/user/link/src') do
           '/home/user/dom/alpha/src'
         end
       end
@@ -103,7 +103,7 @@ describe Dude::Dom::Assignment do
 
     context 'when a dom path is a symlink' do
       before do
-        stub(File).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
+        stub(files).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
       end
 
       it 'resolves it to its real path' do
@@ -112,7 +112,7 @@ describe Dude::Dom::Assignment do
     end
 
     context 'when a path cannot be resolved' do
-      before { stub(File).realpath { raise Errno::ENOENT } }
+      before { stub(files).realpath { raise Errno::ENOENT } }
 
       it 'keeps the path and still matches its dom' do
         expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
@@ -120,7 +120,7 @@ describe Dude::Dom::Assignment do
     end
 
     context 'when a path fails to resolve with a system error' do
-      before { stub(File).realpath { raise Errno::ENOTDIR } }
+      before { stub(files).realpath { raise Errno::ENOTDIR } }
 
       it 'keeps the path and still matches its dom' do
         expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')

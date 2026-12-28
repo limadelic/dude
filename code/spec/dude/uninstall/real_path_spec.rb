@@ -7,8 +7,8 @@ describe Dude::Uninstall::RealPath do
   let(:real) { described_class }
 
   before do
-    stub(File).realpath('/link') { '/real' }
-    stub(File).realpath('/gone') { raise Errno::ENOENT }
+    stub(files).realpath('/link') { '/real' }
+    stub(files).realpath('/gone') { raise Errno::ENOENT }
   end
 
   it 'of gives the real path' do

@@ -17,8 +17,8 @@ describe Dude::Job::Find do
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob(glob) { names.map { |name| path(name) } }
-    jobs.each { |name, text| stub(File).read(path(name)) { text } }
+    stub(files).glob(glob) { names.map { |name| path(name) } }
+    jobs.each { |name, text| stub(files).text(path(name)) { text } }
   end
 
   def path(name)
@@ -81,7 +81,7 @@ describe Dude::Job::Find do
     let(:names) { ['a-gone', *jobs.keys] }
 
     before do
-      stub(File).read(path('a-gone')) { raise Errno::ENOENT, path('a-gone') }
+      stub(files).text(path('a-gone')) { nil }
     end
 
     it('finds the next job') { expect(sut.call).to eq(path('kent')) }

@@ -18,7 +18,7 @@ describe Dude::Uninstall::GitCheck do
   def stand_up(from, repo = nil)
     ascent(from).each do |dir|
       entry = File.join(dir, '.git')
-      stub(File).exist?(entry) { entry == repo }
+      stub(files).exist?(entry) { entry == repo }
     end
   end
 
@@ -98,10 +98,10 @@ describe Dude::Uninstall::GitCheck do
     it('lets it through') { expect { tracked }.to raise_error(Errno::EACCES) }
   end
 
-  context 'with the default File' do
+  context 'with the default Files' do
     before do
-      mock(File).exist?('/h/w/a.json/.git') { false }
-      mock(File).exist?('/h/w/.git') { true }
+      mock(files).exist?('/h/w/a.json/.git') { false }
+      mock(files).exist?('/h/w/.git') { true }
       mock(Dude::Shell).capture3(*args) { ['', 'fatal', failed] }
     end
 

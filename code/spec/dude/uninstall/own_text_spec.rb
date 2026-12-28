@@ -17,11 +17,11 @@ describe Dude::Uninstall::OwnText do
 
   before do
     stub(Dude::Dudes::Home).files('ann', dom) { files }
-    stub(Dir).children(home) { children }
+    stub(Dude::Files).children(home) { children }
     disk.each do |file, text|
-      stub(File).file?(path(file)) { regular.include?(file) }
-      stub(File).symlink?(path(file)) { links.include?(file) }
-      stub(File).binread(path(file)) { text.b }
+      stub(Dude::Files).file?(path(file)) { regular.include?(file) }
+      stub(Dude::Files).symlink?(path(file)) { links.include?(file) }
+      stub(Dude::Files).binread(path(file)) { text.b }
     end
   end
 

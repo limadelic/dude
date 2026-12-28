@@ -4,16 +4,16 @@ require 'dude/uninstall/leftover'
 describe Dude::Uninstall::Leftover do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', notes, dirs) }
+  let(:sut) { described_class.new('/h', notes, files) }
   let(:notes) { [] }
-  let(:dirs) { Object.new }
+  let(:files) { Object.new }
   let(:dudes) { %w[notes.json mine ann] }
   let(:tree) { { '/h/dudes' => dudes, '/h/silos' => ['old'] } }
   let(:left) { sut.run('ann' => {}) }
 
   before do
-    stub(dirs).directory? { tree.key?(_1) }
-    stub(dirs).children { tree.fetch(_1) }
+    stub(files).directory? { tree.key?(_1) }
+    stub(files).children { tree.fetch(_1) }
   end
 
   it 'names each file and folder that has no row, sorted' do
@@ -41,9 +41,9 @@ describe Dude::Uninstall::Leftover do
   end
 
   context 'with nothing on the disk' do
-    let(:sut) { described_class.new('/no/such', notes, dirs) }
+    let(:sut) { described_class.new('/no/such', notes, files) }
 
-    before { stub(dirs).directory? { false } }
+    before { stub(files).directory? { false } }
 
     it('names nothing') { expect(left).to eq([]) }
   end

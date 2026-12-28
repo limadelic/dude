@@ -21,7 +21,7 @@ describe Dude::Dom::Jobs::Place do
   describe '#of' do
     let(:sut) { described_class.new('/zoo🦁', '/zoo') }
 
-    before { stub(File).exist? { false } }
+    before { stub(files).exist? { false } }
 
     it('keeps the subfolder') { expect(sut.of('/zoo/sub')).to eq('/zoo🦁/sub') }
 

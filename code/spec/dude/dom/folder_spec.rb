@@ -32,8 +32,8 @@ describe Dude::Dom::Folder do
     describe '#link' do
       before do
         stub(Dir).home { '/h' }
-        stub(FileUtils).mkdir_p
-        mock(File).symlink('fig', '/h/dom/fig')
+        stub(Dude::Files).mkdir_p
+        mock(Dude::Files).symlink('fig', '/h/dom/fig')
       end
 
       it('makes the link on the disk') { sut.link([%w[fig fig]]) }
@@ -42,8 +42,8 @@ describe Dude::Dom::Folder do
     describe '#link of a fork' do
       before do
         stub(Dir).home { '/h' }
-        stub(FileUtils).mkdir_p
-        mock(File).symlink('fig', '/h/dom/fig ⑂ feat')
+        stub(Dude::Files).mkdir_p
+        mock(Dude::Files).symlink('fig', '/h/dom/fig ⑂ feat')
       end
 
       let(:fork) { 'fig ⑂ feat' }

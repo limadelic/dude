@@ -49,14 +49,14 @@ describe Dude::Dom::Jobs::Move do
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob { |pattern| glob(pattern) }
-    stub(File).exist? { |path| files.key?(path) }
+    stub(Dude::Files).glob { |pattern| glob(pattern) }
+    stub(Dude::Files).exist? { |path| files.key?(path) }
     stub(Dude::Files).directory? { |path| dirs.include?(path) }
-    stub(File).symlink? { |path| links.include?(path) }
+    stub(Dude::Files).symlink? { |path| links.include?(path) }
   end
 
   before do
-    stub(File).read { |path| files.fetch(path) }
+    stub(Dude::Files).read { |path| files.fetch(path) }
     stub(Dude::Transcript::DudeRegistry).new { registry }
     mock(registry).load.times(loads)
   end
@@ -90,14 +90,14 @@ describe Dude::Dom::Jobs::Move do
 
       before do
         stub(live_file).merge
-        mock(FileUtils).mkdir_p(target).ordered
-        mock(FileUtils).mv(source, linked).ordered
-        mock(File).symlink(linked, source).ordered
+        mock(Dude::Files).mkdir_p(target).ordered
+        mock(Dude::Files).mv(source, linked).ordered
+        mock(Dude::Files).symlink(linked, source).ordered
       end
 
       before do
-        mock(FileUtils).mv(source_dir, "#{target}/#{id}").ordered
-        mock(File).symlink("#{target}/#{id}", source_dir).ordered
+        mock(Dude::Files).mv(source_dir, "#{target}/#{id}").ordered
+        mock(Dude::Files).symlink("#{target}/#{id}", source_dir).ordered
         mock(job_file).merge(moved_state).ordered
       end
 
@@ -108,9 +108,9 @@ describe Dude::Dom::Jobs::Move do
       let(:dirs) { [source_dir] }
 
       before do
-        stub(FileUtils).mkdir_p
-        stub(FileUtils).mv
-        stub(File).symlink
+        stub(Dude::Files).mkdir_p
+        stub(Dude::Files).mv
+        stub(Dude::Files).symlink
       end
 
       describe 'the job state' do
@@ -144,8 +144,8 @@ describe Dude::Dom::Jobs::Move do
 
     describe 'moves the transcript' do
       before do
-        stub(FileUtils).mkdir_p
-        stub(File).symlink
+        stub(Dude::Files).mkdir_p
+        stub(Dude::Files).symlink
         stub(job_file).merge
         stub(live_file).merge
       end
@@ -154,7 +154,7 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/rec  🦁" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-rec  🦁" }
 
-        before { mock(FileUtils).mv(source, linked) }
+        before { mock(Dude::Files).mv(source, linked) }
 
         it('moves the transcript to the project dir of the label') { sut.call }
       end
@@ -163,7 +163,7 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/rec.one" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-rec-one" }
 
-        before { mock(FileUtils).mv(source, linked) }
+        before { mock(Dude::Files).mv(source, linked) }
 
         it('moves the transcript to the project dir with no dot') { sut.call }
       end
@@ -173,7 +173,7 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/fig ⑂ feat" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
 
-        before { mock(FileUtils).mv(source, linked) }
+        before { mock(Dude::Files).mv(source, linked) }
 
         it('moves the transcript to the project dir of the label') { sut.call }
       end
@@ -184,8 +184,8 @@ describe Dude::Dom::Jobs::Move do
         let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
 
         before do
-          mock(FileUtils).mv(source, linked)
-          dont_allow(FileUtils).mv(source_dir, "#{target}/#{id}")
+          mock(Dude::Files).mv(source, linked)
+          dont_allow(Dude::Files).mv(source_dir, "#{target}/#{id}")
         end
 
         it('moves no dir') { sut.call }
@@ -200,9 +200,9 @@ describe Dude::Dom::Jobs::Move do
     before do
       stub_files
       files[pine] = JSON.generate(state)
-      stub(FileUtils).mkdir_p
-      stub(FileUtils).mv
-      stub(File).symlink
+      stub(Dude::Files).mkdir_p
+      stub(Dude::Files).mv
+      stub(Dude::Files).symlink
       stub(job_file).merge
       stub(live_file).merge
       mock(Dude::Job::StateFile).new(pine) { job_file }
@@ -219,9 +219,9 @@ describe Dude::Dom::Jobs::Move do
       files[session_path] = JSON.generate(session.merge(live_session))
       stub(job_file).merge
       stub(live_file).merge
-      dont_allow(FileUtils).mkdir_p
-      dont_allow(FileUtils).mv
-      dont_allow(File).symlink
+      dont_allow(Dude::Files).mkdir_p
+      dont_allow(Dude::Files).mv
+      dont_allow(Dude::Files).symlink
     end
 
     it('moves nothing') { sut.call }
@@ -233,10 +233,10 @@ describe Dude::Dom::Jobs::Move do
       files[state_path] = JSON.pretty_generate(
         state.merge('sessionId' => 'old9', 'resumeSessionId' => id)
       )
-      stub(FileUtils).mkdir_p
-      stub(File).symlink
+      stub(Dude::Files).mkdir_p
+      stub(Dude::Files).symlink
       stub(live_file).merge
-      mock(FileUtils).mv(source, linked)
+      mock(Dude::Files).mv(source, linked)
       mock(job_file).merge(moved_state)
     end
 
@@ -255,11 +255,11 @@ describe Dude::Dom::Jobs::Move do
 
     before do
       stub_files
-      stub(FileUtils).mkdir_p(target)
-      stub(File).symlink(linked, source)
+      stub(Dude::Files).mkdir_p(target)
+      stub(Dude::Files).symlink(linked, source)
       stub(job_file).merge(placed_state)
       stub(live_file).merge(placed_live)
-      mock(FileUtils).mv(source, linked)
+      mock(Dude::Files).mv(source, linked)
     end
 
     it('moves the transcript to the place, not the dom label') { sut.call }
@@ -276,9 +276,9 @@ describe Dude::Dom::Jobs::Move do
       mock(Dude::Job::StateFile).new(session_path) { live_file }
       mock(Dude::Job::StateFile).new(more_path) { more_file }
       dont_allow(Dude::Job::StateFile).new(other_path)
-      stub(FileUtils).mkdir_p(target)
-      stub(FileUtils).mv(source, linked)
-      stub(File).symlink(linked, source)
+      stub(Dude::Files).mkdir_p(target)
+      stub(Dude::Files).mv(source, linked)
+      stub(Dude::Files).symlink(linked, source)
       stub(job_file).merge(moved_state)
       mock(live_file).merge(live_session)
       mock(more_file).merge(live_session)
@@ -289,9 +289,9 @@ describe Dude::Dom::Jobs::Move do
 
   describe 'check' do
     before do
-      dont_allow(FileUtils).mkdir_p
-      dont_allow(FileUtils).mv
-      dont_allow(File).symlink
+      dont_allow(Dude::Files).mkdir_p
+      dont_allow(Dude::Files).mv
+      dont_allow(Dude::Files).symlink
       dont_allow(Dude::Job::StateFile).new
     end
 

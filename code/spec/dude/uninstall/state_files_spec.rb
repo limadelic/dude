@@ -147,16 +147,16 @@ describe Dude::Uninstall::StateFiles do
     it('moves only the state files') { expect(result).to eq [] }
   end
 
-  context 'with the default File, GitCheck and Mover' do
+  context 'with the default Files, GitCheck and Mover' do
     context 'with a status file' do
       let(:sut) { described_class.new('/h', '/f') }
       let(:git_check) { Object.new }
 
       before do
         described_class::PATHS.each do |path|
-          stub(File).file?("/h/#{path}") { path == 'status.json' }
+          stub(Dude::Files).file?("/h/#{path}") { path == 'status.json' }
         end
-        stub(File).read('/h/status.json') { status_json }
+        stub(Dude::Files).read('/h/status.json') { status_json }
         mock(Dude::Uninstall::GitCheck).new { git_check }
         stub(git_check).tracked?('/h/status.json') { false }
         mock(Dude::Uninstall::Mover)

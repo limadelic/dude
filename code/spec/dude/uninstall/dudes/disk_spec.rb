@@ -82,7 +82,7 @@ describe Dude::Uninstall::Dudes::Disk do
   context 'with the default files' do
     let(:sut) { described_class.new('/h', '/f', mover) }
 
-    before { mock(File).symlink?('/h/dudes') { true } }
+    before { mock(Dude::Files).symlink?('/h/dudes') { true } }
 
     it('takes the link from File') { expect(sut.linked?).to be(true) }
   end
@@ -91,24 +91,24 @@ describe Dude::Uninstall::Dudes::Disk do
     let(:sut) { described_class.new('/h', '/f', mover) }
 
     before do
-      mock(Dir).exist?('/h/dudes') { true }
-      mock(Dir).empty?('/h/dudes') { true }
-      mock(Dir).rmdir('/h/dudes') { :gone }
+      mock(Dude::Files).directory?('/h/dudes') { true }
+      mock(Dude::Files).empty?('/h/dudes') { true }
+      mock(Dude::Files).rmdir('/h/dudes') { :gone }
     end
 
-    it('removes the folder with Dir') { expect(sut.tidy).to eq(:gone) }
+    it('removes the folder with Files') { expect(sut.tidy).to eq(:gone) }
   end
 
   context 'with the default files and no folder' do
     let(:sut) { described_class.new('/h', '/f', mover) }
 
     before do
-      mock(Dir).exist?('/h/dudes') { false }
-      stub(Dir).empty?('/h/dudes') { raise Errno::ENOENT }
-      dont_allow(Dir).rmdir
+      mock(Dude::Files).directory?('/h/dudes') { false }
+      stub(Dude::Files).empty?('/h/dudes') { raise Errno::ENOENT }
+      dont_allow(Dude::Files).rmdir
     end
 
-    it('removes nothing with Dir and no folder') do
+    it('removes nothing with Files and no folder') do
       expect(sut.tidy).to be_nil
     end
   end

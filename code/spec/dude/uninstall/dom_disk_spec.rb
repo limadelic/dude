@@ -7,52 +7,52 @@ describe Dude::Uninstall::DomDisk do
   let(:sut) { described_class.new }
 
   describe '#dir?' do
-    before { mock(Dir).exist?('/p') { true } }
+    before { mock(files).directory?('/p') { true } }
 
-    it('asks Dir if the path is a folder') { expect(sut.dir?('/p')).to be true }
+    it('asks Files if it is a folder') { expect(sut.dir?('/p')).to be true }
   end
 
   describe '#readable?' do
     before do
-      mock(File).readable?('/p') { true }
-      mock(File).executable?('/p') { true }
+      mock(files).readable?('/p') { true }
+      mock(files).executable?('/p') { true }
     end
 
     it('is readable') { expect(sut.readable?('/p')).to be true }
   end
 
   describe '#exist?' do
-    before { mock(File).exist?('/p') { true } }
+    before { mock(files).exist?('/p') { true } }
 
-    it('asks File if the path exists') { expect(sut.exist?('/p')).to be true }
+    it('asks Files if the path exists') { expect(sut.exist?('/p')).to be true }
   end
 
   describe '#link?' do
-    before { mock(File).symlink?('/p') { true } }
+    before { mock(files).symlink?('/p') { true } }
 
-    it('asks File if the path is a link') { expect(sut.link?('/p')).to be true }
+    it('asks Files if it is a link') { expect(sut.link?('/p')).to be true }
   end
 
   describe '#readlink' do
-    before { mock(File).readlink('/p') { '/t' } }
+    before { mock(files).readlink('/p') { '/t' } }
 
     it('reads the target of the link') { expect(sut.readlink('/p')).to eq '/t' }
   end
 
   describe '#children' do
-    before { mock(Dir).children('/p') { ['a'] } }
+    before { mock(files).children('/p') { ['a'] } }
 
     it('lists the names') { expect(sut.children('/p')).to eq ['a'] }
   end
 
   describe '#empty?' do
-    before { mock(Dir).empty?('/p') { true } }
+    before { mock(files).empty?('/p') { true } }
 
     it('is empty') { expect(sut.empty?('/p')).to be true }
   end
 
   describe '#rmdir' do
-    before { mock(Dir).rmdir('/p') }
+    before { mock(files).rmdir('/p') }
 
     it('removes the folder') { sut.rmdir('/p') }
   end

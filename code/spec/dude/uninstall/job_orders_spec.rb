@@ -19,15 +19,15 @@ describe Dude::Uninstall::JobOrders do
   let(:notes) { sut.run }
 
   def stand_dir
-    stub(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
+    stub(files).glob("#{home}/jobs/*/state.json") { [state_path] }
   end
 
   def stand_order
-    stub(File).file?(order) { present }
+    stub(files).file?(order) { present }
   end
 
   def stand_state(state)
-    stub(File).read(state_path) { state }
+    stub(files).read(state_path) { state }
   end
 
   def stand_git
@@ -73,7 +73,7 @@ describe Dude::Uninstall::JobOrders do
 
     context 'with a state that cannot be read' do
       before do
-        stub(File).read(state_path) { raise Errno::EACCES }
+        stub(files).read(state_path) { raise Errno::EACCES }
         dont_allow(Dude::Uninstall::Mover).move(order, target)
       end
 
@@ -119,24 +119,24 @@ describe Dude::Uninstall::JobOrders do
     end
   end
 
-  context 'with the default File' do
+  context 'with the default Files' do
     before do
       stand_dir
       stand_git
-      mock(File).file?(order) { true }
-      mock(File).read(state_path) { own_state }
+      mock(files).file?(order) { true }
+      mock(files).read(state_path) { own_state }
       mock(Dude::Uninstall::Mover).move(order, target) { true }
     end
 
-    it('checks the order via File, then moves it') { expect(notes).to eq [] }
+    it('checks the order via Files, then moves it') { expect(notes).to eq [] }
   end
 
-  context 'with the default Dir' do
+  context 'with the default Files for the order folder' do
     before do
       stand_order
       stand_state(own_state)
       stand_git
-      mock(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
+      mock(files).glob("#{home}/jobs/*/state.json") { [state_path] }
       mock(Dude::Uninstall::Mover).move(order, target) { true }
     end
 

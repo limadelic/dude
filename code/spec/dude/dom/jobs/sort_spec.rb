@@ -20,7 +20,7 @@ describe Dude::Dom::Jobs::Sort do
   let(:unknown) { Dude::Dom::Unknown }
 
   before do
-    stub(File).write { |path, text| files[path] = text }
+    stub(Dude::Files).write { |path, text| files[path] = text }
     mock(Dude::Transcript::DudeRegistry).new { registry }
     mock(registry).load
     mock(Dude::Dom::Jobs::Label).new(dom, registry) { labeler }
@@ -125,7 +125,7 @@ describe Dude::Dom::Jobs::Sort do
   describe 'dom with no label' do
     let(:label) { raise unknown, 'no label for zoo' }
 
-    before { dont_allow(File).write }
+    before { dont_allow(Dude::Files).write }
 
     it('raises a dom error') { expect { sut.call }.to raise_error(unknown) }
   end

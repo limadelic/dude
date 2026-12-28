@@ -10,7 +10,7 @@ describe Dude::Dom::Don do
   let(:text) { '' }
 
   before do
-    stub(File).exist?(file) { exists }
+    stub(files).exist?(file) { exists }
     stub(Dude::Local::Text).read(file) { text }
   end
 

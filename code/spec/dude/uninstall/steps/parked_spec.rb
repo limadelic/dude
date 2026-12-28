@@ -220,27 +220,32 @@ describe Dude::Uninstall::Steps::Parked do
   end
 
   context 'with the real objects of the defaults' do
-    context 'with a File that reads a file of the user' do
+    context 'with Files that read a file of the user' do
       let(:sut) { described_class.new('/h', '/f', names) }
 
       before do
-        mock(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
-        stub(Dir).exist?('/h/dude/off') { false }
+        mock(Dude::Files).read('/h/dude/off.json', encoding: 'UTF-8') do
+          '{"mine":1}'
+        end
+        stub(Dude::Files).directory?('/h/dude/off') { false }
         stub(Dude::Uninstall::GitCheck).new { git }
       end
 
       it('names nothing') { expect(result).to eq [] }
     end
 
-    context 'with a Dir that finds an empty off folder' do
+    context 'with Files that find an empty off folder' do
       let(:sut) { described_class.new('/h', '/f', names) }
 
       before do
-        stub(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
-        stub(Dir).exist?(off) { true }
-        stub(Dir).children(off) { [] }
-        stub(Dir).empty?(off) { true }
-        mock(Dir).rmdir(off)
+        stub(Dude::Files).read('/h/dude/off.json', encoding: 'UTF-8') do
+          '{"mine":1}'
+        end
+        stub(Dude::Files).directory?(off) { true }
+        stub(Dude::Files).symlink?(off) { false }
+        stub(Dude::Files).children(off) { [] }
+        stub(Dude::Files).empty?(off) { true }
+        mock(Dude::Files).rmdir(off)
       end
 
       it('removes it') { expect(result).to eq [] }

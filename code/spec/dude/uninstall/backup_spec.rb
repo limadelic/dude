@@ -14,7 +14,7 @@ describe Dude::Uninstall::Backup do
   end
 
   describe 'by default' do
-    before { mock(FileUtils).cp('/a', '/b') }
+    before { mock(Dude::Files).cp('/a', '/b') }
 
     it('copies with FileUtils') { described_class.new.copy('/a', '/b') }
   end

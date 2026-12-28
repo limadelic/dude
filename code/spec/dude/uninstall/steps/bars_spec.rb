@@ -235,7 +235,7 @@ describe Dude::Uninstall::Steps::Bars do
     context 'with the default files' do
       let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
 
-      before { mock(File).symlink?('/h/dude/bars') { true } }
+      before { mock(Dude::Files).symlink?('/h/dude/bars') { true } }
 
       it('does not touch it') { expect(sut.run).to eq [] }
     end
@@ -243,7 +243,10 @@ describe Dude::Uninstall::Steps::Bars do
     context 'with the default files and no folder' do
       let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
 
-      before { mock(Dir).exist?('/h/dude/bars') { false } }
+      before do
+        stub(Dude::Files).symlink?('/h/dude/bars') { false }
+        mock(Dude::Files).directory?('/h/dude/bars') { false }
+      end
 
       it('names nothing') { expect(sut.run).to eq [] }
     end

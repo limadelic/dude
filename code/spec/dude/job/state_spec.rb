@@ -17,7 +17,7 @@ describe Dude::Job::State do
   context 'by default' do
     let(:parsed) { described_class.read(path) }
 
-    before { mock(File).read(path) { text } }
+    before { mock(Dude::Files).read(path) { text } }
 
     it('reads the json from the disk by default') { expect(parsed).to eq(data) }
   end

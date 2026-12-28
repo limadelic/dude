@@ -50,8 +50,8 @@ describe Dude::Uninstall::RosterFile do
     let(:sut) { described_class.new('/h', '/f') }
 
     before do
-      mock(File).exist?(path) { true }
-      mock(File).read(path) { text }
+      mock(Dude::Files).exist?(path) { true }
+      mock(Dude::Files).read(path) { text }
     end
 
     it('has the rows') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
@@ -331,11 +331,11 @@ describe Dude::Uninstall::RosterFile do
     let(:sut) { described_class.new('/h', '/f', lock:) }
 
     before do
-      stub(File).exist?(path) { true }
-      stub(File).symlink?(path) { false }
-      stub(File).read(path) { text }
-      mock(FileUtils).mkdir_p('/f/dude')
-      mock(FileUtils).cp(path, copy)
+      stub(Dude::Files).exist?(path) { true }
+      stub(Dude::Files).symlink?(path) { false }
+      stub(Dude::Files).read(path) { text }
+      mock(Dude::Files).mkdir_p('/f/dude')
+      mock(Dude::Files).cp(path, copy)
     end
 
     it('copies the roster') { expect(sut.stop(['a'], [])).to be_nil }

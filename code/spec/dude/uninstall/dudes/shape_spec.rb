@@ -87,12 +87,12 @@ describe Dude::Uninstall::Dudes::Shape do
   end
 
   context 'with the real disk' do
-    let(:sut) { described_class.new(File) }
+    let(:sut) { described_class.new(Dude::Files) }
     let(:home) { '/no/such/.claude/dudes/ann' }
 
     before do
-      mock(File).symlink?(home) { false }
-      mock(File).directory?(home) { false }
+      mock(Dude::Files).symlink?(home) { false }
+      mock(Dude::Files).directory?(home) { false }
     end
 
     it('finds no folder') { expect(reason).to eq('not a folder') }

@@ -35,8 +35,8 @@ describe Dude::Dom::Store do
   before do
     stub(registry).load
     stub(registry).all_doms { dude_doms }
-    dont_allow(File).exist?
-    dont_allow(File).write
+    dont_allow(files).exist?
+    dont_allow(files).write
   end
 
   describe '.emoji' do

@@ -25,8 +25,8 @@ describe Dude::Job::Reader do
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob("#{home}/.claude/jobs/*/state.json") { files.keys }
-    files.each { |file, text| stub(File).read(file) { text } }
+    stub(Dude::Files).glob("#{home}/.claude/jobs/*/state.json") { files.keys }
+    files.each { |file, text| stub(Dude::Files).read(file) { text } }
   end
 
   def path(name)

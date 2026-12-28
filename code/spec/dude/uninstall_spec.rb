@@ -4,9 +4,9 @@ require 'dude/uninstall'
 describe Dude::Uninstall do
   include RR::DSL
 
-  let(:sut) { described_class.new(steps, dirs) }
+  let(:sut) { described_class.new(steps, files) }
   let(:steps) { Object.new }
-  let(:dirs) { Object.new }
+  let(:files) { Object.new }
   let(:left) { [] }
   let(:fault) { nil }
   let(:folder) { '/f' }
@@ -14,7 +14,7 @@ describe Dude::Uninstall do
   let(:line) { 'Nothing of dude stayed.' }
 
   before do
-    stub(dirs).mktmpdir('dude_uninstall') { folder }
+    stub(files).mktmpdir('dude_uninstall') { folder }
     stub(steps).run('/f', []) do |_, notes|
       notes.concat(left)
       raise fault if fault
@@ -62,7 +62,7 @@ describe Dude::Uninstall do
     before do
       stub(Dir).home { '/u' }
       stub(Dude::Local::Session).home { '/h' }
-      stub(Dir).mktmpdir('dude_uninstall') { '/f' }
+      stub(Dude::Files).mktmpdir('dude_uninstall') { '/f' }
       stub(Dude::Uninstall::Steps).new('/h', '/u/dom') { steps }
     end
 
