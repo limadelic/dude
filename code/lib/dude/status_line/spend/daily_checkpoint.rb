@@ -27,9 +27,7 @@ module Dude
         private
 
         def read_all
-          JSON.parse(Files.found(@path) || '{}')
-        rescue JSON::ParserError
-          {}
+          Files.data(Files.found(@path)) || {}
         end
 
         def update_data(data, spent, date, month_spend_at_day_start,

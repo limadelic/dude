@@ -20,8 +20,6 @@ module Dude
           cache = Cache.new(price_table)
           cache.from_h(read)
           cache
-        rescue JSON::ParserError, SystemCallError
-          Cache.new(price_table)
         end
 
         def save(cache)
@@ -31,7 +29,7 @@ module Dude
         private
 
         def read
-          JSON.parse(Files.read(@path, encoding: Encoding::UTF_8))
+          Files.data(Files.text(@path, encoding: 'UTF-8')) || {}
         end
       end
     end

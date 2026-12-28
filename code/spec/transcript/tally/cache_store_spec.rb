@@ -17,7 +17,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
       before do
         stub(Dude::Transcript::Tally::Cache).new(price_table) { cache }
-        mock(files).read(path, encoding: Encoding::UTF_8) { '{"files":{}}' }
+        mock(files).read(path, encoding: 'UTF-8') { '{"files":{}}' }
         mock(cache).from_h({ 'files' => {} })
       end
 
@@ -25,24 +25,20 @@ describe Dude::Transcript::Tally::CacheStore do
     end
 
     context 'when the file is missing' do
-      before do
-        mock(files).read(path, encoding: Encoding::UTF_8) do
-          raise Errno::ENOENT
-        end
-      end
+      before { mock(files).text(path, encoding: 'UTF-8') { nil } }
 
       it('missing file gives a fresh cache') { expect(loaded).to eq fresh }
     end
 
     context 'when the JSON is invalid' do
-      before { mock(files).read(path, encoding: Encoding::UTF_8) { '{ nope' } }
+      before { mock(files).read(path, encoding: 'UTF-8') { '{ nope' } }
 
       it('bad JSON gives a fresh cache') { expect(loaded).to eq fresh }
     end
 
     context 'when the read raises' do
       before do
-        mock(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
+        mock(files).read(path, encoding: 'UTF-8') { raise IOError }
       end
 
       it('raises the unknown read error') do
@@ -56,7 +52,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
       before do
         stub(Dude::Transcript::Tally::Cache).new(price_table) { cache }
-        mock(Dude::Files).read(home_file, encoding: Encoding::UTF_8) do
+        mock(Dude::Files).read(home_file, encoding: 'UTF-8') do
           '{"files":{}}'
         end
         mock(cache).from_h({ 'files' => {} })
@@ -73,7 +69,7 @@ describe Dude::Transcript::Tally::CacheStore do
     let(:loaded_cache) { sut.load(price_table) }
     let(:saved_state) { loaded_cache.file_state('/path/to/file') }
 
-    before { stub(files).read(path, encoding: Encoding::UTF_8) { saved_json } }
+    before { stub(files).read(path, encoding: 'UTF-8') { saved_json } }
 
     it('finds the Float mtime') { expect(saved_state).to eq [1.5, 5000] }
 

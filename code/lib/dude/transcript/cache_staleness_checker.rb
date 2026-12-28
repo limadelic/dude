@@ -21,7 +21,7 @@ module Dude
       private
 
       def changed?
-        text = Files.read(@cache_path, encoding: Encoding::UTF_8)
+        text = Files.read(@cache_path, encoding: 'UTF-8')
         cache_data = JSON.parse(text)
         cache_data['files'].any? do |file_path, (mtime, offset)|
           file_changed?(file_path, mtime, offset)
@@ -29,10 +29,10 @@ module Dude
       end
 
       def file_changed?(file_path, cached_mtime, cached_offset)
-        stat = Files.stat(file_path)
+        stat = Files.seen(file_path)
+        return false unless stat
+
         stat.mtime.to_i != cached_mtime || stat.size > cached_offset
-      rescue Errno::ENOENT
-        false
       end
     end
   end

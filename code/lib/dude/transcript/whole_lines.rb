@@ -19,7 +19,7 @@ module Dude
           pos += line.bytesize
           break unless line.end_with?("\n")
 
-          yield line.force_encoding(Encoding::UTF_8)
+          yield line.force_encoding('UTF-8')
         end
       end
     end

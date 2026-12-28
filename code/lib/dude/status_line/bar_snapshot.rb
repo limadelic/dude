@@ -40,9 +40,9 @@ module Dude
       def self.read(id, dir = home)
         return unless id.is_a?(String) && ID.match?(id)
 
-        Files.json(File.join(dir, "#{id}.json"))
-      rescue JSON::ParserError, SystemCallError
-        nil
+        Files.data(
+          Files.text(File.join(dir, "#{id}.json"), encoding: 'UTF-8')
+        )
       end
     end
   end

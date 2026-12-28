@@ -1,12 +1,10 @@
-require 'json'
+require_relative '../files'
 
 module Dude
   module Transcript
     module LineParser
       def parse_line(line)
-        JSON.parse(line.scrub.strip)
-      rescue JSON::ParserError
-        nil
+        Files.data(line.scrub.strip)
       end
     end
   end

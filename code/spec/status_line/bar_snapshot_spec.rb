@@ -77,32 +77,35 @@ end
 
 describe Dude::StatusLine::BarSnapshot, '.read' do
   let(:read) { described_class.read('abc-123', '/bars') }
+  let(:file) { '/bars/abc-123.json' }
+
+  def text_is(text)
+    stub(files).text(file, encoding: 'UTF-8') { text }
+  end
 
   context 'with a saved session' do
     context 'when the file has the snapshot' do
       let(:data) { { 'input' => '{}' } }
 
-      before { stub(files).json('/bars/abc-123.json') { data } }
+      before { text_is(JSON.generate(data)) }
 
       it('reads the saved snapshot') { expect(read).to eq(data) }
     end
 
     context 'when the file is not there' do
-      before { stub(files).json('/bars/abc-123.json') { nil } }
+      before { text_is(nil) }
 
       it('reads nothing') { expect(read).to be_nil }
     end
 
     context 'when the file is broken' do
-      before do
-        stub(files).json('/bars/abc-123.json') { raise JSON::ParserError }
-      end
+      before { text_is('{ nope') }
 
       it('reads nothing') { expect(read).to be_nil }
     end
 
     context 'when the file cannot be read' do
-      before { stub(files).json('/bars/abc-123.json') { raise Errno::EACCES } }
+      before { text_is(nil) }
 
       it('reads nothing') { expect(read).to be_nil }
     end
@@ -110,7 +113,9 @@ describe Dude::StatusLine::BarSnapshot, '.read' do
 
   context 'with no files given' do
     before do
-      stub(Dude::Files).json('/bars/abc-123.json') { { 'input' => '{}' } }
+      stub(Dude::Files).text(file, encoding: 'UTF-8') do
+        JSON.generate('input' => '{}')
+      end
     end
 
     let(:read) { described_class.read('abc-123', '/bars') }
@@ -121,7 +126,7 @@ describe Dude::StatusLine::BarSnapshot, '.read' do
   context 'with an invalid id' do
     let(:read) { described_class.read('../x', '/bars') }
 
-    before { dont_allow(files).json }
+    before { dont_allow(files).text }
 
     it('reads nothing') { expect(read).to be_nil }
   end

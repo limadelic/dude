@@ -47,10 +47,8 @@ module Dude
       end
 
       def mode_of(line)
-        row = JSON.parse(line)
+        row = Files.data(line)
         row['permissionMode'] if row.is_a?(Hash)
-      rescue JSON::ParserError
-        nil
       end
     end
   end

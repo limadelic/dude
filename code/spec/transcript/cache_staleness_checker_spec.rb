@@ -12,7 +12,7 @@ describe Dude::Transcript::CacheStalenessChecker do
   let(:cache_text) { JSON.generate(files: tracked, windows: {}) }
 
   before do
-    stub(files).read(cache_path, encoding: Encoding::UTF_8) { cache_text }
+    stub(files).read(cache_path, encoding: 'UTF-8') { cache_text }
   end
 
   describe '#stale?' do
@@ -84,7 +84,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { raise Errno::ENOENT }
+        stub(files).seen(file_path) { nil }
       end
 
       it('is fresh when a tracked file is gone') { expect(sut).not_to be_stale }
@@ -105,7 +105,7 @@ describe Dude::Transcript::CacheStalenessChecker do
     let(:sut) { described_class.new(cache_path) }
 
     before do
-      mock(Dude::Files).read(cache_path, encoding: Encoding::UTF_8) do
+      mock(Dude::Files).read(cache_path, encoding: 'UTF-8') do
         cache_text
       end
     end

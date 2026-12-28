@@ -6,17 +6,19 @@ describe Dude::StatusLine::Account do
   let(:session) { {} }
   let(:sut) { described_class.new(session) }
 
+  def text_is(text)
+    stub(files).text(path, encoding: 'UTF-8') { text }
+  end
+
   def reads(data)
-    stub(files).json(path) { data }
+    text_is(data && JSON.generate(data))
   end
 
   def file_has(account)
     reads('oauthAccount' => account)
   end
 
-  def broken_file(error = JSON::ParserError)
-    stub(files).json(path) { raise error, 'broken' }
-  end
+  def broken_file = text_is('{ nope')
 
   describe 'email' do
     let(:email) { sut.email }
@@ -46,13 +48,15 @@ describe Dude::StatusLine::Account do
     end
 
     context 'with a file that has bad encoding' do
-      before { broken_file(EncodingError) }
+      before do
+        stub(files).text(path, encoding: 'UTF-8') { raise EncodingError }
+      end
 
       it('is nil when the encoding is bad') { expect(email).to be_nil }
     end
 
     context 'with a file that cannot be read' do
-      before { broken_file(SystemCallError) }
+      before { text_is(nil) }
 
       it('is nil when the file cannot be read') { expect(email).to be_nil }
     end

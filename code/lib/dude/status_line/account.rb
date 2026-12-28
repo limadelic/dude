@@ -39,8 +39,10 @@ module Dude
       end
 
       def read_json
-        Files.json(File.join(Env.home, '.claude.json'))
-      rescue JSON::ParserError, SystemCallError, EncodingError
+        Files.data(
+          Files.text(File.join(Env.home, '.claude.json'), encoding: 'UTF-8')
+        )
+      rescue EncodingError
         nil
       end
     end
