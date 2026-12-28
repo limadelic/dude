@@ -12,7 +12,7 @@ module Dude
       class PlanCommand < SectionCommand
         include Usage
 
-        SHAPES = [[/./], []]
+        def self.shapes = [[/./], []]
 
         def call
           return usage unless plan_id

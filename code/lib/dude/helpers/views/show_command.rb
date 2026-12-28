@@ -8,7 +8,7 @@ module Dude
   module Helpers
     module Views
       class ShowCommand
-        SHAPES = []
+        def self.shapes = []
 
         def initialize(words, registry)
           @words = words

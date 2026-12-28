@@ -17,7 +17,7 @@ module Dude
       class MessageCommand
         include Usage
 
-        SHAPES = []
+        def self.shapes = []
 
         def self.sent(name, text, kind)
           "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"

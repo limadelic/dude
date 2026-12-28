@@ -4,8 +4,8 @@ module Dude
   module Helpers
     module Notes
       class GigCommand < LineCommand
-        KEY = 'gig'
-        KINDS = %w[solo]
+        def key = 'gig'
+        def kinds = %w[solo]
       end
     end
   end

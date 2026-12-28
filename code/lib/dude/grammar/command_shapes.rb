@@ -62,7 +62,7 @@ module Dude
       def shapes(word)
         return [] unless @commands.key?(word)
 
-        @commands[word]::SHAPES
+        @commands[word].shapes
       end
 
       def tail_size(words, used)
@@ -74,9 +74,9 @@ module Dude
 
       def tail_of(name, head)
         klass = @commands[name]
-        return unless klass.const_defined?(:TAIL)
+        return unless klass.respond_to?(:tail)
 
-        klass::TAIL[head]
+        klass.tail[head]
       end
 
       def fit(shape, words)

@@ -15,6 +15,8 @@ module Dude
           [:name, 'dom', :name], [:name], []
         ]
 
+        def self.shapes = SHAPES
+
         def initialize(
           words, registry, crew = Crew.new(registry, Kit.new(words))
         )

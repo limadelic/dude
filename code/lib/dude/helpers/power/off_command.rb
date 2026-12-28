@@ -9,7 +9,7 @@ module Dude
       class OffCommand
         include Usage
 
-        SHAPES = [[]]
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words

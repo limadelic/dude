@@ -5,7 +5,7 @@ module Dude
   module Helpers
     module Entry
       class MinionSentence
-        SHAPES = [[:name], []]
+        def self.shapes = [[:name], []]
 
         def initialize(words, _registry)
           @sentence = Grammar.sentence(words)

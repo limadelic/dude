@@ -19,6 +19,8 @@ module Dude
 
         SHAPES = [[Dudes.color], []]
 
+        def self.shapes = SHAPES
+
         def initialize(words, registry)
           @words = words
           @registry = registry

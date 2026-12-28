@@ -21,6 +21,8 @@ module Dude
         FILES = %w[CLAUDE.md CLAUDE.local.md]
         SHAPES = [[Set.new(Local.body_class.words)], []]
 
+        def self.shapes = SHAPES
+
         def initialize(words, registry)
           @words = words.drop(1)
           @registry = registry

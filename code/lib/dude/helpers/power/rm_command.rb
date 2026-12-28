@@ -9,7 +9,7 @@ module Dude
       class RmCommand
         include Usage
 
-        SHAPES = [[:numbers]]
+        def self.shapes = [[:numbers]]
         NUMBER = ->(word) { Integer(word, exception: false) || word }
 
         def initialize(words, registry)

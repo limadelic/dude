@@ -14,8 +14,8 @@ module Dude
         class Command
           include Usage
 
-          SHAPES = [['global'], ['pr'], ['local'], []]
-          TAIL = { 'local' => [:name] }
+          def self.shapes = [['global'], ['pr'], ['local'], []]
+          def self.tail = { 'local' => [:name] }
 
           def initialize(words, registry)
             @words = words

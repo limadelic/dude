@@ -52,7 +52,7 @@ module Dude
       end
 
       def old_minion?(event, group, entry)
-        hook = Hooks::OLD_MINION
+        hook = Hooks.old_minion
         event == hook.event && group['matcher'] == hook.matcher &&
           hook.ours?(entry)
       end

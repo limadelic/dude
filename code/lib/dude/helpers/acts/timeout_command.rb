@@ -17,6 +17,8 @@ module Dude
         SHAPES = [[Grammar.patterns['timeout']], []]
         KINDS = { Filters.named => :dude, 'dom' => :dom }
 
+        def self.shapes = SHAPES
+
         def initialize(words, registry, record = Settings.record)
           @sentence = Grammar.sentence(words)
           @registry = registry

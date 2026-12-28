@@ -9,7 +9,7 @@ module Dude
   module Helpers
     module Notes
       class LineCommand
-        SHAPES = [[]]
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
@@ -38,7 +38,7 @@ module Dude
         def parentage = @registry.parentage
 
         def line(owner)
-          text = Local.field(path_of(owner), self.class::KEY).text
+          text = Local.field(path_of(owner), key).text
           return unless text && kind?(owner)
 
           "#{owner}  #{text}"
@@ -50,7 +50,7 @@ module Dude
           Local.the_resolver.parent_path(owner)
         end
 
-        def kind?(owner) = self.class::KINDS.include?(parentage.kind(owner))
+        def kind?(owner) = kinds.include?(parentage.kind(owner))
       end
     end
   end

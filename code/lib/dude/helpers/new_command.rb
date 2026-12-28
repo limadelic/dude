@@ -31,6 +31,9 @@ module Dude
         COLORED if head == 'solo' || NAME.match?(head)
       end
 
+      def self.shapes = SHAPES
+      def self.tail = TAIL
+
       def initialize(words, registry)
         @words = words
         @registry = registry
