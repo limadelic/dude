@@ -20,17 +20,16 @@ module Dude
       end
 
       def hold
-        Files.open(@path, File::RDWR | File::CREAT) do |file|
-          yield if file.flock(File::LOCK_EX | File::LOCK_NB)
+        Files.open_lock(@path) do |file|
+          yield if Files.try_lock(file)
         end
       end
 
       private
 
       def due?
-        Clock.now - Files.mtime(@path) >= HOUR
-      rescue Errno::ENOENT
-        true
+        stat = Files.seen(@path)
+        !stat || Clock.now - stat.mtime >= HOUR
       end
     end
   end

@@ -1,4 +1,4 @@
-require 'json'
+require_relative '../files'
 require_relative '../shell'
 
 module Dude
@@ -8,10 +8,8 @@ module Dude
         out, _err, status = Shell.capture3(
           'claude', 'agents', '--all', '--json'
         )
-        rows = JSON.parse(out) if status&.success?
+        rows = Files.data(out) if status&.success?
         rows if rows.is_a?(Array)
-      rescue JSON::ParserError
-        nil
       end
     end
   end

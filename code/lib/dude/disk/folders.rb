@@ -25,10 +25,8 @@ module Dude
       private
 
       def inside(dir)
-        paths = Files.children(dir).map { |name| File.join(dir, name) }
+        paths = Files.entries(dir).map { |name| File.join(dir, name) }
         paths.select { |path| Files.directory?(path) && !Files.symlink?(path) }
-      rescue Errno::ENOENT
-        []
       end
     end
   end

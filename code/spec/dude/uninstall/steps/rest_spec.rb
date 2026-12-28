@@ -21,8 +21,7 @@ describe Dude::Uninstall::Steps::Rest do
     let(:rest) { sut.run(notes) }
 
     before do
-      stub(files)
-        .glob('**/*', File::FNM_DOTMATCH, base: '/h/dude') { found }
+      stub(files).all('/h/dude/**/*') { found.map { "/h/dude/#{_1}" } }
       stub(files).file? { %w[/h/dude/bars /h/dude/off].none?(_1) }
       dont_allow(Dude::Uninstall::Mover).move
     end

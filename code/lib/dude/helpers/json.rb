@@ -7,7 +7,7 @@ module Dude
 
     module Json
       def read_json(path)
-        text = Files.text(path, encoding: Encoding::UTF_8)
+        text = Files.text(path, encoding: 'UTF-8')
         JSON.parse(text) if text
       rescue StandardError
         nil

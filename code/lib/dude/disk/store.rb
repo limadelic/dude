@@ -31,9 +31,7 @@ module Dude
       def path(name) = File.join(@dir, name)
 
       def read(name)
-        JSON.parse(Files.found(path(name)) || '{}')
-      rescue JSON::ParserError
-        {}
+        Files.data(Files.found(path(name))) || {}
       end
 
       def logged

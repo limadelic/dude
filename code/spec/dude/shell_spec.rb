@@ -154,6 +154,16 @@ describe Dude::Shell do
     it('gives the pid') { expect(sut.launch('sh', chdir: '.')).to eq 7 }
   end
 
+  describe '.launch_quiet' do
+    let(:streams) { { in: File::NULL, out: File::NULL, err: File::NULL } }
+
+    before { mock(Process).spawn('sh', **streams, pgroup: true) { 7 } }
+
+    it('gives the pid, with the streams to null') do
+      expect(sut.launch_quiet('sh', pgroup: true)).to eq 7
+    end
+  end
+
   describe '.wait' do
     let(:status) { Object.new }
 

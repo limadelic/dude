@@ -23,7 +23,8 @@ module Dude
         private
 
         def found
-          Files.glob('**/*', File::FNM_DOTMATCH, base: @top).sort
+          Files.all(File.join(@top, '**/*'))
+            .map { _1.delete_prefix("#{@top}/") }.sort
             .select { Files.file?(File.join(@top, _1)) }
             .reject { _1.start_with?('off/') }
             .map { "dude/#{_1}" }

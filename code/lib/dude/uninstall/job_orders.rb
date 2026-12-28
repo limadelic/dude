@@ -1,4 +1,3 @@
-require 'json'
 require_relative '../files'
 require_relative 'git_check'
 require_relative 'mover'
@@ -24,9 +23,8 @@ module Dude
       def states = Files.glob(File.join(@home, 'jobs', '*', 'state.json'))
 
       def session(state)
-        JSON.parse(Files.read(state))['sessionId']
-      rescue JSON::ParserError, TypeError, SystemCallError
-        nil
+        data = Files.data(Files.text(state))
+        data['sessionId'] if data.is_a?(Hash)
       end
 
       def move(job)

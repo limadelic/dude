@@ -103,11 +103,9 @@ module Dude
 
         data = Dudes.shape(parsed).call
         data if valid?(data)
-      rescue JSON::ParserError, SystemCallError
-        nil
       end
 
-      def parsed = JSON.parse(Files.read(@path))
+      def parsed = Files.data(Files.text(@path))
 
       def valid?(data)
         data.is_a?(Hash) && %w[dudes doms].all? do |key|

@@ -36,6 +36,10 @@ module Dude
 
     def self.launch(...) = Process.spawn(...)
 
+    def self.launch_quiet(*argv, **options)
+      launch(*argv, in: File::NULL, out: File::NULL, err: File::NULL, **options)
+    end
+
     def self.wait(pid) = Process.wait2(pid).last
 
     def self.kill(signal, pid) = Process.kill(signal, pid)

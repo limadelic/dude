@@ -1,4 +1,3 @@
-require 'json'
 require_relative '../../files'
 require_relative '../git_check'
 require_relative '../mover'
@@ -30,9 +29,7 @@ module Dude
         def tracked? = @git.tracked?(off_json)
 
         def read
-          JSON.parse(Files.read(off_json, encoding: 'UTF-8'))
-        rescue JSON::ParserError, SystemCallError
-          nil
+          Files.data(Files.text(off_json, encoding: 'UTF-8'))
         end
 
         def off_json = File.join(@dude, 'off.json')
