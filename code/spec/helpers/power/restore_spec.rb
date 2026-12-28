@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/restore'
 
 describe Dude::Helpers::Power::Restore do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom plum] }
   let(:registry) { Object.new }

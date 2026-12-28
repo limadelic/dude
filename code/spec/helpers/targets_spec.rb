@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/target/targets'
 
 describe Dude::Helpers::Target::Targets do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ wren mv plum] }
   let(:session) { nil }

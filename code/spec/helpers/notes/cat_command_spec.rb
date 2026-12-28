@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/notes/cat_command'
 require_relative '../../../lib/dude/helpers/notes/section_command'
 
 describe Dude::Helpers::Notes::CatCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(%w[cat], registry) }
   let(:registry) { Object.new }
   let(:session) { Object.new }

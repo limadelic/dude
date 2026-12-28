@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/attempt'
 
 describe Dude::Helpers::Power::Attempt do
-  include RR::DSL
-
   let(:sut) { described_class }
   let(:line) { 'otter has no session' }
 

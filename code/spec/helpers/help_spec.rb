@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 
 describe Dude::Helpers::Cli, '.help' do
-  include RR::DSL
-
   let(:shell) { Object.new }
   let(:cli) { Dude::Helpers::Cli }
   let(:book_shell) { Object.new }

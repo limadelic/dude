@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/notes/gig_command'
 
 describe Dude::Helpers::Notes::GigCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[solos gig] }
   let(:registry) { Object.new }

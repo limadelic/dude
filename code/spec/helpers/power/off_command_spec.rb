@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/power/off_command'
 require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Power::OffCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom fig off] }
   let(:registry) { Object.new }

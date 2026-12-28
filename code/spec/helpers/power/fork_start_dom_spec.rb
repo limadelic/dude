@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/pending'
 
 describe Dude::Helpers::Power::Pending do
-  include RR::DSL
-
   let(:roster) do
     {
       'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' },

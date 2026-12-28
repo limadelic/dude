@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/views/check_view'
 
 describe Dude::Helpers::Views::CheckView do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ fig.finch] }
   let(:registry) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/notes/eli/native'
 
 describe Dude::Helpers::Notes::Eli::Native do
-  include RR::DSL
-
   let(:eli) { Object.new }
   let(:sut) { described_class.new('pr', eli) }
 

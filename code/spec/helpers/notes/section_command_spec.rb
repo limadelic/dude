@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/notes/section_command'
 require_relative '../../../lib/dude/helpers/notes/caller_section'
 
 describe Dude::Helpers::Notes::SectionCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[ls todo] }
   let(:registry) { Object.new }

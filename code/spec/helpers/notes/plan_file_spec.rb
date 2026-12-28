@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/notes/plan_file'
 
 describe Dude::Helpers::Notes::PlanFile do
-  include RR::DSL
-
   let(:sut) { described_class.new('lana', 'matrix') }
   let(:plans) { ["- matrix: /data/plans/matrix.md\n"] }
   let(:body) { Object.new }

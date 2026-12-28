@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/book_shell'
 
 describe Dude::Helpers::BookShell, '.print_table' do
-  include RR::DSL
-
   let(:shell) { Object.new }
   let(:sut) { described_class.new(shell) }
   let(:opts) { { indent: 2, truncate: false } }

@@ -6,8 +6,6 @@ require_relative '../../lib/dude/launch/guide'
 require_relative '../../lib/dude/launch/yolo'
 
 describe Dude::Helpers::Cli do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:tcr_instance) { Object.new }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }

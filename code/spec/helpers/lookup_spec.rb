@@ -4,8 +4,6 @@ require_relative '../../lib/dude/job/find'
 require_relative '../../lib/dude/job/state'
 
 describe Dude::Helpers::Lookup do
-  include RR::DSL
-
   let(:sut) { described_class.new(rows) }
   let(:parked) { Object.new }
   let(:roster_id) { '11111111-2222-3333-4444-555555555555' }

@@ -5,8 +5,6 @@ require_relative '../../lib/dude/loops/list'
 require_relative '../../lib/dude/dudes/lists/colored'
 
 describe Dude::Helpers::Selection do
-  include RR::DSL
-
   let(:sut) { described_class.new(*args, renderer: renderer) }
   let(:args) { [words, registry, sources] }
   let(:words) { %w[dom rec forks] }

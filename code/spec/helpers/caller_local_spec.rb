@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/caller_local'
 
 describe Dude::Helpers::CallerLocal do
-  include RR::DSL
-
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
   let(:parentage) { Object.new }

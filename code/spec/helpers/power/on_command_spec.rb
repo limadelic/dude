@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/power/on_command'
 require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Power::OnCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom fig on] }
   let(:registry) { Object.new }

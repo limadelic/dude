@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/acts/timeout_command'
 
 describe Dude::Helpers::Acts::TimeoutCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry, record) }
   let(:run) { sut.call }
   let(:registry) { Object.new }

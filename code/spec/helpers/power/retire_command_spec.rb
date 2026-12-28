@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/retire_command'
 
 describe Dude::Helpers::Power::RetireCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ otter] }
   let(:registry) { Object.new }

@@ -58,8 +58,6 @@ SAMPLES = {
 }
 
 describe Dude::Helpers::Entry::SentenceCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }

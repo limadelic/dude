@@ -5,8 +5,6 @@ require_relative '../../../lib/dude/helpers/views/check_view'
 require_relative '../../../lib/dude/helpers/views/don_view'
 
 describe Dude::Helpers::Views::ShowCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[ls] }
   let(:registry) { Object.new }

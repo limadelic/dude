@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/notes/line_command'
 require_relative '../../../lib/dude/helpers/notes/gig_command'
 
 describe Dude::Helpers::Notes::LineCommand do
-  include RR::DSL
-
   let(:sut_class) { Dude::Helpers::Notes::GigCommand }
   let(:sut) { sut_class.new(words, registry) }
   let(:words) { %w[ls gig] }

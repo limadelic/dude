@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/switch_command'
 
 describe Dude::Helpers::Power::SwitchCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ otter off] }
   let(:registry) { Object.new }

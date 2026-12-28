@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/notes/local_named'
 
 describe Dude::Helpers::Notes::LocalNamed do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ ox local] }
   let(:registry) { Object.new }

@@ -3,8 +3,6 @@ require_relative '../../../../lib/dude/helpers/acts/mover'
 require_relative '../../../../lib/dude/helpers/target/move_target'
 
 describe Dude::Helpers::Acts::Mover do
-  include RR::DSL
-
   let(:sut) { described_class.new('plum', registry, **roles) }
   let(:roles) { { jobs: jobs, roster: roster, homes: homes } }
   let(:registry) { Object.new }

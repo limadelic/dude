@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/views/don_view'
 require_relative '../../../lib/dude/refusal'
 
 describe Dude::Helpers::Views::DonView do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[don alpha] }
   let(:registry) { Object.new }

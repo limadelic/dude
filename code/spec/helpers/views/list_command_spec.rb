@@ -4,8 +4,6 @@ require_relative '../../../lib/dude/loops/nag_list'
 require_relative '../../../lib/dude/loops/list'
 
 describe Dude::Helpers::Views::ListCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom bay nags] }
   let(:registry) { Object.new }

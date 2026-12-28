@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/acts/family'
 
 describe Dude::Helpers::Acts::Family do
-  include RR::DSL
-
   let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
   let(:registry) { Object.new }
   let(:mover) { Object.new }

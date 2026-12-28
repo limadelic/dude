@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/sets'
 
 describe Dude::Helpers::Sets do
-  include RR::DSL
-
   let(:sut) { described_class.new(sources, registry) }
   let(:sources) { { 'nags' => nags, 'color' => colored } }
   let(:nags) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/entry/minion_sentence'
 
 describe Dude::Helpers::Entry::MinionSentence do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, nil) }
 
   context 'when the name is dune.sage' do

@@ -4,8 +4,6 @@ require_relative '../../lib/dude/helpers/command'
 require_relative '../../lib/dude/helpers/transcript_command'
 
 describe Dude::Helpers::Command do
-  include RR::DSL
-
   let(:cli) { Dude::Helpers::Cli }
 
   describe 'a command that takes no name' do

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/notes/eli/command'
 
 describe Dude::Helpers::Notes::Eli::Command do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:run) { expect { sut.call } }
   let(:words) { %w[ls eli] }

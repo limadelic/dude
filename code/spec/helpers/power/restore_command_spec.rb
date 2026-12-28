@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/power/restore_command'
 require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Power::RestoreCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ otter -rm] }
   let(:registry) { Object.new }
@@ -26,8 +24,6 @@ describe Dude::Helpers::Power::RestoreCommand do
 end
 
 describe Dude::Helpers::Power::RestoreCommand, 'when the set is everybody' do
-  include RR::DSL
-
   let(:sut) { described_class.new(%w[-rm ls], Object.new) }
 
   before { dont_allow(Dude::Helpers::Power::Restore).new }

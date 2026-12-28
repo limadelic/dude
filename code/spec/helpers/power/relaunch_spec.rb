@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/relaunch'
 
 describe Dude::Helpers::Power::Relaunch do
-  include RR::DSL
-
   let(:sut) { described_class.new(targets) }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:folder) { '/fixture/dom/fig' }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/pending'
 
 describe Dude::Helpers::Power::Pending do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, retired, caller_id) }
   let(:words) { %w[otter] }
   let(:picked) { words }

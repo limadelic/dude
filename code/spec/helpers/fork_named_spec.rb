@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/new_command'
 
 describe Dude::Helpers::NewCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:registry) { Object.new }
   let(:parentage) { Object.new }

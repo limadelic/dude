@@ -14,8 +14,6 @@ OAK_SILOS = {
 }
 
 describe Dude::Transcript::DudeRegistry do
-  include RR::DSL
-
   let(:silos) { OAK_SILOS }
   let(:registry) do
     Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
@@ -31,8 +29,6 @@ describe Dude::Transcript::DudeRegistry do
 end
 
 describe Dude::Dudes::Roster do
-  include RR::DSL
-
   let(:data) do
     {
       'dudes' => {
@@ -65,8 +61,6 @@ describe Dude::Dudes::Roster do
 end
 
 describe Dude::Dudes::Lists::List do
-  include RR::DSL
-
   let(:agents) { Object.new }
   let(:jobs) { Object.new }
   let(:store) { Object.new }
@@ -130,8 +124,6 @@ describe Dude::Dudes::Lists::List do
 end
 
 describe Dude::Helpers::CallerLocal do
-  include RR::DSL
-
   let(:silos) { OAK_SILOS }
   let(:registry) do
     Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
@@ -153,8 +145,6 @@ describe Dude::Helpers::CallerLocal do
 end
 
 describe Dude::Helpers::Target::KnownTarget do
-  include RR::DSL
-
   let(:silos) { OAK_SILOS }
   let(:registry) do
     Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)

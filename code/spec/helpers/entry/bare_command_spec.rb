@@ -3,8 +3,6 @@ require 'dude/helpers/entry/bare_command'
 require 'dude/helpers/cli'
 
 describe Dude::Helpers::Entry::BareCommand do
-  include RR::DSL
-
   let(:global) { Object.new }
   let(:unset) do
     described_class.new(sentence(%w[global shortcuts], ['@ dew'], 'message'))

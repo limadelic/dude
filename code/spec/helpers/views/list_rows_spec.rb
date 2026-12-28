@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/views/list_rows'
 
 describe Dude::Helpers::Views::ListRows do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry, sources, kind) }
   let(:words) { %w[dom bay nags] }
   let(:kind) { 'nags' }

@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/power/rm_command'
 require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Power::RmCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ otter rm] }
   let(:registry) { Object.new }

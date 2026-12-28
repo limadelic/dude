@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/cli'
 
 describe Dude::Helpers::Cli, '.help' do
-  include RR::DSL
-
   let(:shell) { Thor::Shell::Basic.new }
   let(:help) { described_class.help(shell) }
 
@@ -18,8 +16,6 @@ describe Dude::Helpers::Cli, '.help' do
 end
 
 describe Dude::Helpers::Cli, '.checked' do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:args) { %w[bar lark] }
   let(:roster) { { 'lark' => {} } }

@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/acts/message_command'
 require_relative '../../../lib/dude/terminal'
 
 describe Dude::Helpers::Acts::MessageCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom elm please push your work] }
   let(:text) { 'please push your work' }

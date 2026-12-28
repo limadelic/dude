@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/acts/sort_command'
 require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Acts::SortCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[ls sort] }
   let(:registry) { Object.new }

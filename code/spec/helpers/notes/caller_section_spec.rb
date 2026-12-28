@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/notes/caller_section'
 
 describe Dude::Helpers::Notes::CallerSection do
-  include RR::DSL
-
   let(:sut) { described_class.new(%w[todo], registry) }
   let(:registry) { Object.new }
   let(:selection) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/cli'
 
 describe Dude::Helpers::Notes::RecapCommand do
-  include RR::DSL
-
   let(:home) { '/fixture' }
   let(:stdin) { Object.new }
   let(:sut) { described_class.new(home:) }

@@ -5,8 +5,6 @@ require_relative '../../lib/dude/transcript/tally/scanner'
 require_relative '../../lib/dude/status_line/price_table'
 
 describe Dude::Helpers::TranscriptCommand do
-  include RR::DSL
-
   let(:price) { Object.new }
   let(:cache) { Object.new }
   let(:store) { Object.new }

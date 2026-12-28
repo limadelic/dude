@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/only_dom'
 
 describe Dude::Helpers::Power::OnlyDom do
-  include RR::DSL
-
   let(:sut) { described_class.new(words) }
 
   describe '#name' do

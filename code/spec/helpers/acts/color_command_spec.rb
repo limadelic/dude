@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/helpers/acts/color_command'
 require_relative '../../../lib/dude/terminal'
 
 describe Dude::Helpers::Acts::ColorCommand do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:run) { sut.call }
   let(:words) { %w[idol fig.finch color green] }

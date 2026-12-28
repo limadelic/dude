@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/drop_struck'
 
 describe Dude::Helpers::Power::DropStruck do
-  include RR::DSL
-
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ walter rm] }
   let(:registry) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/acts/kit'
 
 describe Dude::Helpers::Acts::Kit do
-  include RR::DSL
-
   let(:sut) { described_class.new(['wren']) }
   let(:job) { Object.new }
 
