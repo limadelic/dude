@@ -7,26 +7,22 @@ describe Dude::Dudes::Sleep::Revive do
   subject(:result) { sut.call }
 
   let(:sut) do
-    described_class.new(
-      launches, parked: parked, agents: agents, clock: clock, sleeper: sleeper
-    )
+    described_class.new(launches, parked: parked, agents: agents, clock: clock)
   end
   let(:launches) { { 'robin' => job } }
   let(:job) { '1a2b3c4d' }
   let(:parked) { Object.new }
   let(:agents) { Object.new }
-  let(:clock) { Object.new }
-  let(:sleeper) { Object.new }
   let(:restore) { Object.new }
   let(:live) { [{ 'id' => job, 'pid' => 4242 }] }
   let(:idle) { [{ 'id' => job, 'state' => 'idle' }] }
 
   context 'when the session comes up at the third look' do
     before do
-      stub(clock).call { 0.0 }
+      stub(clock).now { Time.at(0) }
       mock(agents).rows { [] }.times(2)
       mock(agents).rows { live }
-      mock(sleeper).call(0.5).times(2)
+      mock(clock).pause(0.5).times(2)
       mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
       mock(restore).call
     end
@@ -41,7 +37,7 @@ describe Dude::Dudes::Sleep::Revive do
     end
 
     before do
-      mock(clock).call { 0.0 }
+      mock(clock).now { Time.at(0) }
       mock(agents).rows { live }
       mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
       mock(restore).call { raise Dude::Dudes::Claude::NoState, no_state }
@@ -54,7 +50,7 @@ describe Dude::Dudes::Sleep::Revive do
     context 'when the next run starts' do
       subject(:next_failed) do
         failed
-        described_class.new({}, parked:, agents:, clock:, sleeper:).failed
+        described_class.new({}, parked:, agents:, clock:).failed
       end
 
       it('starts with no failed dude') { expect(next_failed).to eq({}) }
@@ -74,7 +70,7 @@ describe Dude::Dudes::Sleep::Revive do
     let(:wren) { Object.new }
 
     before do
-      mock(clock).call { 0.0 }
+      mock(clock).now { Time.at(0) }
       mock(agents).rows { live }
       mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
       mock(restore).call { raise Dude::Dudes::Claude::NoState, no_state }
@@ -92,12 +88,12 @@ describe Dude::Dudes::Sleep::Revive do
     let(:states) { { 'robin' => 'idle' } }
 
     before do
-      mock(clock).call { 0.0 }
-      mock(clock).call { 59.5 }
-      mock(clock).call { 60.0 }
+      mock(clock).now { Time.at(0) }
+      mock(clock).now { Time.at(59.5) }
+      mock(clock).now { Time.at(60) }
       mock(agents).rows { [{ 'id' => job }] }.times(2)
       stub(agents).rows('--all') { idle }
-      mock(sleeper).call(0.5)
+      mock(clock).pause(0.5)
       dont_allow(Dude::Dudes::Sleep::Restore).new
     end
 
@@ -111,7 +107,7 @@ describe Dude::Dudes::Sleep::Revive do
     end
   end
 
-  context 'when parked, agents and clock are not given' do
+  context 'when parked and agents are not given' do
     let(:sut) { described_class.new(launches) }
 
     before do
@@ -126,10 +122,10 @@ describe Dude::Dudes::Sleep::Revive do
   end
 
   context 'when no clock is given' do
-    let(:sut) { described_class.new(launches, parked:, agents:, sleeper:) }
+    let(:sut) { described_class.new(launches, parked:, agents:) }
 
     before do
-      mock(Time).now { Time.at(0) }
+      mock(Dude::Clock).now { Time.at(0) }
       mock(agents).rows { live }
       mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
       mock(restore).call
@@ -138,14 +134,14 @@ describe Dude::Dudes::Sleep::Revive do
     it('reads the time now as the clock') { expect(result).to eq({}) }
   end
 
-  context 'when no sleeper is given' do
-    let(:sut) { described_class.new(launches, parked:, agents:, clock:) }
+  context 'when no clock is given and the first look is empty' do
+    let(:sut) { described_class.new(launches, parked:, agents:) }
 
     before do
-      stub(clock).call { 0.0 }
+      stub(Dude::Clock).now { Time.at(0) }
       mock(agents).rows { [] }
       mock(agents).rows { live }
-      mock(Kernel).sleep(0.5)
+      mock(Dude::Clock).pause(0.5)
       mock(Dude::Dudes::Sleep::Restore).new('robin', job, parked) { restore }
       mock(restore).call
     end

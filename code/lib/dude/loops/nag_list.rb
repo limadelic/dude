@@ -1,5 +1,6 @@
 require 'json'
 require 'time'
+require_relative '../clock'
 require_relative 'agents'
 require_relative 'nag_remove'
 
@@ -63,7 +64,7 @@ module Dude
       end
 
       def age(state, row)
-        seconds = Time.now - since(state, row)
+        seconds = Clock.now - since(state, row)
         return "#{(seconds / DAY).to_i}d" if seconds >= DAY
         return "#{(seconds / HOUR).to_i}h" if seconds >= HOUR
 

@@ -1,5 +1,6 @@
 require_relative '../../loops/agents'
 require_relative '../claude'
+require_relative '../../clock'
 require_relative 'parked'
 require_relative 'restore'
 
@@ -12,13 +13,12 @@ module Dude
 
         def initialize(
           launches, parked: Parked.new, agents: Loops::Agents.new,
-          clock: -> { Time.now.to_f }, sleeper: ->(step) { Kernel.sleep step }
+          clock: Clock
         )
           @launches = launches
           @parked = parked
           @agents = agents
           @clock = clock
-          @sleeper = sleeper
         end
 
         def failed = @failed ||= {}
@@ -26,7 +26,7 @@ module Dude
         def call
           return {} if @launches.empty?
 
-          waiting = poll(@launches, @clock.call + LIMIT)
+          waiting = poll(@launches, @clock.now.to_f + LIMIT)
           gone = @launches.keys - waiting.keys
           gone.each { |name| revive(name, @launches[name]) }
           waiting.to_h { |name, job| [name, state(job)] }
@@ -36,9 +36,9 @@ module Dude
 
         def poll(waiting, deadline)
           waiting = look(waiting)
-          return waiting if waiting.empty? || @clock.call >= deadline
+          return waiting if waiting.empty? || @clock.now.to_f >= deadline
 
-          @sleeper.call(STEP)
+          @clock.pause(STEP)
           poll(waiting, deadline)
         end
 

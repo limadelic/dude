@@ -6,7 +6,6 @@ describe Dude::Dudes::Birth::TranscriptWait do
 
   let(:sut) { described_class.new(id, clock) }
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
-  let(:clock) { Object.new }
   let(:file) { Object.new }
   let(:step) { 0.1 }
 
@@ -20,7 +19,7 @@ describe Dude::Dudes::Birth::TranscriptWait do
     context 'when the file is there at once' do
       let(:answers) { [true] }
 
-      before { dont_allow(clock).sleep }
+      before { dont_allow(clock).pause }
 
       it('returns true') { expect(sut.call).to be true }
       it('looks once') { sut.call }
@@ -30,7 +29,7 @@ describe Dude::Dudes::Birth::TranscriptWait do
     context 'when the file is there on a later look' do
       let(:answers) { [false, true] }
 
-      before { mock(clock).sleep(step) }
+      before { mock(clock).pause(step) }
 
       it('returns true') { expect(sut.call).to be true }
       it('looks twice') { sut.call }
@@ -38,7 +37,7 @@ describe Dude::Dudes::Birth::TranscriptWait do
     end
 
     context 'when it takes all 100 looks' do
-      before { mock(clock).sleep(step).times(99) }
+      before { mock(clock).pause(step).times(99) }
 
       context 'when the file is never there' do
         let(:answers) { [false] * 100 }
@@ -58,9 +57,9 @@ describe Dude::Dudes::Birth::TranscriptWait do
       let(:sut) { described_class.new(id) }
       let(:answers) { [false, true] }
 
-      before { mock(Kernel).sleep(step) }
+      before { mock(Dude::Clock).pause(step) }
 
-      it('sleeps on the kernel between looks') { expect(sut.call).to be true }
+      it('pauses on the clock between looks') { expect(sut.call).to be true }
     end
   end
 end

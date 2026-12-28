@@ -27,7 +27,7 @@ describe Dude::Loops::NagList do
       }
     }
     files.each { |path, text| stub(File).read(path) { text } }
-    stub(Time).now { now }
+    stub(clock).now { now }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { all_rows } if rows_stubbed
   end

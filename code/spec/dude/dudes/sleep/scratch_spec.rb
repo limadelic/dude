@@ -50,7 +50,7 @@ describe Dude::Dudes::Sleep::Scratch do
     let(:result) { sut.park }
     let(:aside) { '/s/1a2b3c4d.1700000000' }
 
-    before { stub(Time).now { Time.at(1700000000) } }
+    before { stub(clock).now { Time.at(1700000000) } }
     before { stub(files).join(base, '1a2b3c4d.1700000000') { aside } }
 
     def filled_tmp

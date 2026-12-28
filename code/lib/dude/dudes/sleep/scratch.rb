@@ -1,4 +1,5 @@
 require 'fileutils'
+require_relative '../../clock'
 
 module Dude
   module Dudes
@@ -34,7 +35,7 @@ module Dude
         end
 
         def aside
-          @files.join(@base, "#{@job}.#{Time.now.to_i}")
+          @files.join(@base, "#{@job}.#{Clock.now.to_i}")
         end
 
         def move_back(job, from)
