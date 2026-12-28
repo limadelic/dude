@@ -366,11 +366,8 @@ module Dude
       describe 'the default path' do
         let(:sut) { described_class.new }
 
-        let(:session) { Object.new }
-
         before do
-          stub(Local).the_session { session }
-          mock(session).home { '/h' }
+          mock(env).claude { '/h' }
         end
 
         it('keeps the record under the home') { sut.forget_bar }

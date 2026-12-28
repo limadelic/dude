@@ -14,7 +14,7 @@ module Dude
     def self.desk(...) = Desk.new(...)
 
     class Desk
-      def initialize(asked, home = Local.the_session.home)
+      def initialize(asked, home = Env.claude)
         @asked = asked
         @home = home
       end

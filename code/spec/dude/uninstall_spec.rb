@@ -58,12 +58,9 @@ module Dude
       end
 
       describe '.run' do
-        let(:session) { Object.new }
-
         before do
           stub(env).home { '/u' }
-          stub(Local).the_session { session }
-          stub(session).home { '/h' }
+          stub(env).claude { '/h' }
           stub(Steps).new('/h', '/u/dom') { steps }
         end
 

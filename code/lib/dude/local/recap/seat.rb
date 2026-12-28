@@ -9,7 +9,7 @@ module Dude
       def self.seat(...) = Seat.new(...)
 
       class Seat
-        def initialize(id, claude: Session.home, roster: Dudes.roster)
+        def initialize(id, claude: Env.claude, roster: Dudes.roster)
           @id = id
           @claude = claude
           @roster = roster

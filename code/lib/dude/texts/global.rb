@@ -1,4 +1,4 @@
-require_relative '../local/session'
+require_relative '../env'
 require_relative 'document'
 
 module Dude
@@ -8,7 +8,7 @@ module Dude
     class Global
       FILE = 'CLAUDE.md'
 
-      def initialize(path = File.join(Local.the_session.home, FILE))
+      def initialize(path = File.join(Env.claude, FILE))
         @path = path
       end
 

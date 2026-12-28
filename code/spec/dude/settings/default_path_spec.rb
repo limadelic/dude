@@ -7,11 +7,8 @@ module Dude
       let(:file) { Object.new }
       let(:bar) { { 'command' => 'dude bar' } }
 
-      let(:session) { Object.new }
-
       before do
-        stub(Local).the_session { session }
-        stub(session).home { '/h' }
+        stub(env).claude { '/h' }
         stub(SettingsFile).new('/h/dude/settings.json') { file }
         stub(file).read { {} }
         mock(file).write({ 'statusLine' => bar })

@@ -67,7 +67,7 @@ module Dude
         end
 
         def files
-          [Local.the_session.home, *folders].flat_map do |dir|
+          [Env.claude, *folders].flat_map do |dir|
             FILES.map { |file| File.join(dir, file) }
           end
         end

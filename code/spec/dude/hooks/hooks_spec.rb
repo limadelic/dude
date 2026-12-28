@@ -49,12 +49,10 @@ module Dude
 
           context 'with the defaults' do
             let(:sut) { described_class.new }
-            let(:session) { Object.new }
 
             before do
               stub(Env).bin { '/x/dude' }
-              stub(Local).the_session { session }
-              stub(session).home { '/h' }
+              stub(env).claude { '/h' }
               stub(Groups).new('/x/dude') { groups }
               stub(Settings).file('/h/settings.json') { file }
               stub(Settings).record { record }

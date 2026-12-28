@@ -23,7 +23,7 @@ module Dude
           stub(registry).roster { roster }
           stub(Local).the_session { sessions }
           stub(sessions).current { session }
-          stub(sessions).home { '/home/fig/.claude' }
+          stub(env).claude { '/home/fig/.claude' }
           stub(session).name { caller_name }
         end
 

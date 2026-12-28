@@ -7,7 +7,7 @@ module Dude
     class Address
       REF = / \[[^\]]*\]\z/
 
-      def self.call(to) = new(to, Local.the_session.home).call
+      def self.call(to) = new(to, Env.claude).call
 
       def initialize(to, claude)
         @to = to

@@ -1,5 +1,5 @@
 require_relative '../files'
-require_relative '../local/session'
+require_relative '../env'
 require_relative '../settings/settings_file'
 require_relative '../status_line/section_builder'
 
@@ -9,7 +9,7 @@ module Dude
 
     class State
       def initialize(
-        path = File.join(Local.the_session.home, 'dude', 'bar.json'),
+        path = File.join(Env.claude, 'dude', 'bar.json'),
         store: Settings.file(path)
       )
         @path = path

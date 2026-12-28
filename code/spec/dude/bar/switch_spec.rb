@@ -158,11 +158,8 @@ module Dude
           described_class.new(state, command: command, record: record)
         end
 
-        let(:local) { Object.new }
-
         before do
-          mock(Local).the_session { local }
-          stub(local).home { '/made/up/.claude' }
+          mock(env).claude { '/made/up/.claude' }
           mock(Settings).file('/made/up/.claude/settings.json') { file }
         end
 

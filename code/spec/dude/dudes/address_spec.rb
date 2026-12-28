@@ -10,12 +10,10 @@ module Dude
       let(:rows) { [{ 'sessionId' => id, 'messagingSocketPath' => socket }] }
       let(:lister) { Object.new }
       let(:named) { Object.new }
-      let(:the_session) { Object.new }
       let(:label) { 'dune' }
 
       before do
-        stub(Local).the_session { the_session }
-        stub(the_session).home { claude }
+        stub(env).claude { claude }
         stub(Local).session(nil, claude) { lister }
         stub(lister).rows { rows }
         stub(Local).session(id, claude) { named }

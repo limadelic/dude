@@ -1,7 +1,6 @@
 require_relative 'env'
 require_relative 'files'
 require_relative 'terminal'
-require_relative 'local/session'
 require_relative 'uninstall/steps'
 
 module Dude
@@ -11,7 +10,7 @@ module Dude
     NOTHING = 'Nothing of dude stayed.'.freeze
 
     def self.run
-      new(Steps.new(Local.the_session.home, File.join(Env.home, 'dom'))).run
+      new(Steps.new(Env.claude, File.join(Env.home, 'dom'))).run
     end
 
     def initialize(steps)

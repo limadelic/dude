@@ -7,9 +7,7 @@ module Dude
     def self.the_session = Session
 
     class Session
-      def self.home = Env.claude
-
-      def self.current = new(Env.session, home)
+      def self.current = new(Env.session, Env.claude)
 
       def initialize(id, claude)
         @id = id.to_s

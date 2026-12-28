@@ -1,5 +1,4 @@
 require_relative 'terminal'
-require_relative 'local/session'
 require_relative 'settings/settings_file'
 require_relative 'env'
 require_relative 'settings/settings_record'
@@ -16,7 +15,7 @@ module Dude
     include Wiring
 
     def initialize(
-      path: File.join(Local.the_session.home, 'settings.json'),
+      path: File.join(Env.claude, 'settings.json'),
       record: Settings.record,
       groups: Groups.new(Env.bin),
       file: Settings.file(path)

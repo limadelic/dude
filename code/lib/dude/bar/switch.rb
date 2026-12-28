@@ -1,6 +1,5 @@
 require_relative '../terminal'
 require_relative '../env'
-require_relative '../local/session'
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative 'entry'
@@ -9,7 +8,7 @@ module Dude
   class Bar
     class Switch
       def self.file
-        path = File.join(Local.the_session.home, 'settings.json')
+        path = File.join(Env.claude, 'settings.json')
         Settings.file(path)
       end
 
