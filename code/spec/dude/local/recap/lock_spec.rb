@@ -142,7 +142,7 @@ module Dude
             end
           end
 
-          context 'when flock raises ENOLCK' do
+          context 'when the lock cannot be taken' do
             before do
               stub(files).mkdir_p('/h')
               stub(files).open_lock(path) { file }
@@ -150,18 +150,7 @@ module Dude
               stub(file).close
             end
 
-            it('runs the block after ENOLCK') { expect(outcome).to eq(:ok) }
-          end
-
-          context 'when flock raises EOPNOTSUPP' do
-            before do
-              stub(files).mkdir_p('/h')
-              stub(files).open_lock(path) { file }
-              stub(files).lock_within(file, 0.2)
-              stub(file).close
-            end
-
-            it('runs the block after EOPNOTSUPP') { expect(outcome).to eq(:ok) }
+            it('runs the block') { expect(outcome).to eq(:ok) }
           end
 
           context 'when the block raises' do
