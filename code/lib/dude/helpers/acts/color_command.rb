@@ -2,6 +2,7 @@ require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/paint'
+require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
 require_relative '../selection'
@@ -39,7 +40,7 @@ module Dude
 
         def show_dude
           dude = default_dude
-          abort "no dude named #{Dude::Grammar::Name::DEFAULT}" unless dude
+          abort no_dude unless dude
           job = Dude::Dudes::Paint.job_of(dude.id)
           abort Power::Attempt.line(dude.name) unless job
 
@@ -51,6 +52,8 @@ module Dude
             Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
           ).call.first
         end
+
+        def no_dude = "failed: no dude named #{Dude::Grammar::Name::DEFAULT}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?
@@ -71,7 +74,7 @@ module Dude
         def own
           id = ENV['CLAUDE_CODE_SESSION_ID']
           job = Dude::Dudes::Paint.job_of(id)
-          abort 'failed: no session' unless job
+          abort Dude::Local::Block::NO_SESSION unless job
 
           @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
         end

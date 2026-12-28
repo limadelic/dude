@@ -23,6 +23,12 @@ describe Dude::Transcript::DudeRegistry do
 
   describe '#load' do
     it('loads the dudes') { expect(reg.roster.keys).to eq(names) }
+
+    context 'with the dudes key' do
+      let(:data) { { 'dudes' => { 'alpha' => {} } } }
+
+      it('loads the dudes') { expect(reg.roster.keys).to eq(%w[alpha]) }
+    end
   end
 
   describe '#dude_id' do

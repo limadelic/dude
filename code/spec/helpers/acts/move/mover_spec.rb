@@ -30,7 +30,7 @@ describe Dude::Helpers::Acts::Mover do
     shared_examples 'a move with a row' do
       before do
         mock(job).call.ordered
-        mock(roster).move('silos', 'wren', 'plum').ordered
+        mock(roster).move('dudes', 'wren', 'plum').ordered
         mock(homes).move(wren, 'plum').ordered
       end
 

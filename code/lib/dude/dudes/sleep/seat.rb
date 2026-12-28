@@ -10,8 +10,8 @@ module Dude
           return if name.include?(Dom::Assignment::FORK)
 
           dom = Dom::Assignment.new(doms).dom_of(row)
-          write('silos', [name]) do |data|
-            data['silos'][name] ||= {
+          write('dudes', [name]) do |data|
+            data['dudes'][name] ||= {
               'id' => id, 'type' => 'solo', 'dom' => dom
             }.compact
           end

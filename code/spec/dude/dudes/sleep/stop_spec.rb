@@ -125,8 +125,8 @@ describe Dude::Dudes::Sleep::Stop do
     context 'when the live session has no job' do
       let(:row) { { 'name' => 'robin', 'sessionId' => session, 'pid' => 4242 } }
 
-      it('raises no job before it stops') do
-        expect { sut.call }.to raise_error(failed, 'no job')
+      it('raises no session before it stops') do
+        expect { sut.call }.to raise_error(failed, 'no session')
       end
     end
   end

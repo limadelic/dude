@@ -1,14 +1,16 @@
 require_relative '../sleep/parked'
+require_relative '../../dom/store'
+require_relative '../../job/find'
 
 module Dude
   module Dudes
     module Lists
       class SessionColors
         BACKGROUNDS = {
-          'red' => '48;2;255;110;110', 'green' => '42',
-          'yellow' => '48;2;255;215;0', 'blue' => '48;2;95;175;255',
-          'purple' => '45', 'cyan' => '46', 'orange' => '48;5;208',
-          'pink' => '48;5;205'
+          'red' => '48;2;240;71;71', 'green' => '48;2;22;163;74',
+          'yellow' => '48;2;202;138;4', 'blue' => '48;2;106;155;204',
+          'purple' => '48;2;133;127;189', 'cyan' => '48;2;8;145;178',
+          'orange' => '48;2;217;119;87', 'pink' => '48;5;205'
         }
 
         def initialize(jobs, parked = Sleep::Parked.new)
@@ -28,14 +30,14 @@ module Dude
         end
 
         def roster_line(name, data, live)
-          return paint(name, pid_id(live)) if live && !data['removed']
+          return paint(name, live['sessionId']) if live && !data['removed']
           return paint(name, data['id']) if off?(name, data)
 
-          paint(name, data['id'], '9')
+          paint(name, data['id'], Dom::Store::REMOVED)
         end
 
         def live(row)
-          return paint(row['name'], nil) unless pid?(row)
+          return paint(row['name'], row['sessionId']) unless pid?(row)
 
           paint(row['name'], row['sessionId'], '1')
         end
@@ -52,28 +54,20 @@ module Dude
 
         def pid?(live) = live['pid']
 
-        def pid_id(live)
-          pid?(live) ? live['sessionId'] : nil
-        end
-
         def off?(name, data)
           !data['removed'] && @parked.read.key?(name)
         end
 
         def background(session_id)
           code = BACKGROUNDS[color(session_id)]
-          "30;#{code}" if code
+          "38;2;0;0;0;#{code}" if code
         end
 
         def color(session_id)
           return unless session_id
 
-          name = @jobs.find { |item| matches?(item, session_id) }&.dig(:color)
+          name = Dude::Job::Find.among(@jobs, session_id)&.dig(:color)
           name if BACKGROUNDS.key?(name)
-        end
-
-        def matches?(job, session_id)
-          [job[:sessionId], job[:resumeSessionId]].include?(session_id)
         end
       end
     end

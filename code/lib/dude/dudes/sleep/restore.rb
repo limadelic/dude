@@ -29,7 +29,7 @@ module Dude
         def restore_keys(row)
           Run::Keep.new(state_path).restore(row)
         rescue Errno::ENOENT
-          raise Claude::NoState, Claude.no_state(@job)
+          raise Claude::NoState, Claude.no_state
         end
 
         def state_path

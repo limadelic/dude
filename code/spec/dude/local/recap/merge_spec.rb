@@ -61,6 +61,14 @@ describe Dude::Local::Recap::Merge do
       expect(sut.rows.join).not_to include(same[:text])
     end
 
+    context 'when the boundary has a time too' do
+      before { dont_allow(Dude::Local::Recap::Boundary).new }
+
+      it 'takes the marker time first' do
+        expect(sut.rows).to eq([first_row, second_row])
+      end
+    end
+
     context 'when there is no transcript' do
       let(:transcript) { nil }
 
@@ -68,6 +76,33 @@ describe Dude::Local::Recap::Merge do
 
       it 'gives no rows' do
         expect(sut.rows).to eq([])
+      end
+    end
+  end
+
+  describe '#rows when the marker has no time' do
+    let(:boundary) { Object.new }
+    let(:same_row) { "- paint the boat\n" }
+
+    before do
+      stub(marker).time { nil }
+      stub(words).call { list }
+      stub(Dude::Local::Recap::Boundary).new(transcript) { boundary }
+    end
+
+    context 'when there is a compaction' do
+      before { stub(boundary).time { Time.parse(first[:time]) } }
+
+      it 'gives the words after the compaction' do
+        expect(sut.rows).to eq([second_row])
+      end
+    end
+
+    context 'when there is no compaction' do
+      before { stub(boundary).time { nil } }
+
+      it 'gives every word' do
+        expect(sut.rows).to eq([same_row, first_row, second_row])
       end
     end
   end

@@ -35,7 +35,7 @@ describe Dude::Dudes::Roster do
 
   let(:data) do
     {
-      'silos' => {
+      'dudes' => {
         'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' },
         'oak ⑂ fig' => {
           'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig',
@@ -47,7 +47,7 @@ describe Dude::Dudes::Roster do
   end
   let(:store) { Object.new }
   let(:sut) { described_class.new('roster.json', store: store) }
-  let(:row) { data.dig('silos', 'oak ⑂ fig') }
+  let(:row) { data.dig('dudes', 'oak ⑂ fig') }
   let(:want) do
     {
       'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig',
@@ -58,7 +58,7 @@ describe Dude::Dudes::Roster do
   before do
     stub(store).read { data }
     mock(store).save(data)
-    sut.move('silos', 'oak ⑂ fig', 'fig')
+    sut.move('dudes', 'oak ⑂ fig', 'fig')
   end
 
   it('moves a removed fork, keeps its fields') { expect(row).to eq(want) }

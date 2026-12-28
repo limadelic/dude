@@ -12,7 +12,7 @@ World(MeSession)
 HOME_ROSTERS = %w[
   plain twobars
   folders stops checked moving retired switched sorting renaming locals
-  roled whoami named byname freenew removedfree
+  roled whoami named byname freenew removedfree clearseat
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do

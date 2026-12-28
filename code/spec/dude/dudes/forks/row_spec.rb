@@ -17,19 +17,19 @@ describe Dude::Dudes::Forks::Row do
   end
 
   context 'when the fork is held' do
-    before { mock(writer).add('silos', 'otter ⑂ kit', row) }
+    before { mock(writer).add('dudes', 'otter ⑂ kit', row) }
 
     it('adds the row with no id') { sut.hold }
   end
 
   context 'when the fork is seated' do
-    before { mock(writer).add('silos', 'otter ⑂ kit', row.merge('id' => 'k9')) }
+    before { mock(writer).add('dudes', 'otter ⑂ kit', row.merge('id' => 'k9')) }
 
     it('adds the row with the id of the fork') { sut.seat('k9') }
   end
 
   context 'when the fork is dropped' do
-    before { mock(writer).drop('silos', 'otter ⑂ kit') }
+    before { mock(writer).drop('dudes', 'otter ⑂ kit') }
 
     it('drops the row') { sut.drop }
   end
@@ -37,7 +37,7 @@ describe Dude::Dudes::Forks::Row do
   context 'when the parent has no dom' do
     let(:dom) { nil }
 
-    before { mock(writer).add('silos', 'otter ⑂ kit', row.except('dom')) }
+    before { mock(writer).add('dudes', 'otter ⑂ kit', row.except('dom')) }
 
     it('adds the row with no dom key') { sut.hold }
   end

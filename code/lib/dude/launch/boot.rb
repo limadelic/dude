@@ -21,8 +21,10 @@ module Dude
 
       def start(cli)
         cli.start(words)
-      rescue Dudes::Claude::Missing, Refusal => e
+      rescue Refusal => e
         @shell.abort e.message
+      rescue Dudes::Claude::Missing => e
+        @shell.abort "failed: #{e.message}"
       end
 
       def words = @argv.map { |arg| arg.dup.force_encoding(Encoding::UTF_8) }

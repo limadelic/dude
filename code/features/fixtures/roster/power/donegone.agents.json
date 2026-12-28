@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7e7e7e7e",
+    "name": "wren",
+    "state": "done",
+    "status": "idle",
+    "pid": null,
+    "sessionId": "7e7e7e7e-2000-4000-8000-000000003001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/wren"
+  }
+]

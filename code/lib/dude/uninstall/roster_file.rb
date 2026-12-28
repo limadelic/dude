@@ -1,5 +1,6 @@
 require_relative '../settings/settings_file'
 require_relative '../dudes/roster/lock'
+require_relative '../dudes/roster/shape'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -19,7 +20,7 @@ module Dude
         @lock = lock
       end
 
-      def rows = section('silos')
+      def rows = section('dudes')
 
       def doms = section('doms').to_h.select { _2.is_a?(Hash) }
 
@@ -56,9 +57,9 @@ module Dude
       end
 
       def emptied?(gone, leaving, data)
-        data.fetch('silos', {}).keys.all? { gone.include?(_1) } &&
+        data.fetch('dudes', {}).keys.all? { gone.include?(_1) } &&
           data.fetch('doms', {}).keys.all? { leaving.include?(_1) } &&
-          data.except('silos', 'doms').values.all? { empty_list?(_1) }
+          data.except('dudes', 'doms').values.all? { empty_list?(_1) }
       end
 
       def empty_list?(value)
@@ -78,9 +79,9 @@ module Dude
       end
 
       def pruned(data, gone, leaving)
-        dudes = data.fetch('silos', {}).except(*gone)
+        dudes = data.fetch('dudes', {}).except(*gone)
         doms = data.fetch('doms', {}).except(*leaving)
-        data.merge('silos' => dudes, 'doms' => doms)
+        data.merge('dudes' => dudes, 'doms' => doms)
       end
 
       def store(data)
@@ -101,14 +102,16 @@ module Dude
       def read
         return {} unless @files.exist?(@path)
 
-        data = JSON.parse(@files.read(@path))
+        data = Dude::Dudes::Roster::Shape.new(parsed).call
         data if valid?(data)
       rescue JSON::ParserError, SystemCallError
         nil
       end
 
+      def parsed = JSON.parse(@files.read(@path))
+
       def valid?(data)
-        data.is_a?(Hash) && %w[silos doms].all? do |key|
+        data.is_a?(Hash) && %w[dudes doms].all? do |key|
           data.fetch(key, {}).is_a?(Hash)
         end
       end

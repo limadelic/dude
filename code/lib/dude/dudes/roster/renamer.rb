@@ -10,7 +10,7 @@ module Dude
         end
 
         def call(data)
-          data['silos'] = dudes(data['silos'])
+          data['dudes'] = dudes(data['dudes'])
           data['doms'].each_value { |row| swap(row, 'don', @names) }
         end
 

@@ -6,6 +6,7 @@ module Dude
   module Dom
     class Store
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
+      REMOVED = '2;9'
 
       def self.emoji(dom)
         dom['emoji'] || dom['label'].to_s.scan(EMOJI).join
@@ -22,7 +23,7 @@ module Dude
       end
 
       def self.struck(dom, text)
-        dom['removed'] ? "\e[9m#{text}\e[0m" : text
+        dom['removed'] ? "\e[#{REMOVED}m#{text}\e[0m" : text
       end
 
       def self.order(names)

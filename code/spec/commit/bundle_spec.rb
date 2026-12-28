@@ -1,0 +1,39 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/commit/bundle'
+
+describe Dude::Commit::Bundle, '#prefix' do
+  include RR::DSL
+
+  let(:folder) { Object.new }
+  let(:sut) { described_class.new }
+
+  before { mock(Pathname).pwd { folder } }
+
+  def dir(found)
+    file = Object.new
+    stub(file).file? { found }
+    dir = Object.new
+    stub(dir).join('Gemfile') { file }
+    dir
+  end
+
+  context 'with a Gemfile here' do
+    before { mock(folder).ascend { [dir(true)] } }
+
+    it('prefixes bundle exec') { expect(sut.prefix).to eq %w[bundle exec] }
+  end
+
+  context 'with a Gemfile above' do
+    before { mock(folder).ascend { [dir(false), dir(true)] } }
+
+    it('prefixes bundle exec from a Gemfile above') do
+      expect(sut.prefix).to eq %w[bundle exec]
+    end
+  end
+
+  context 'with no Gemfile' do
+    before { mock(folder).ascend { [dir(false), dir(false)] } }
+
+    it('prefixes nothing') { expect(sut.prefix).to eq [] }
+  end
+end

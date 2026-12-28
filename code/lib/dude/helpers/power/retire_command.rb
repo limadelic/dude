@@ -2,6 +2,7 @@ require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
 require_relative 'only_dom'
+require_relative 'drop_struck'
 require_relative '../target/targets'
 
 module Dude
@@ -14,12 +15,19 @@ module Dude
         end
 
         def remove
+          struck = DropStruck.new(@words, @registry).call
+          return print_struck(struck) if struck
+
           targets = Target::Targets.new(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
 
         private
+
+        def print_struck(names)
+          names.each { |name| puts "removed: #{name}" }
+        end
 
         def remove_dude(name, id)
           park(name, id)
@@ -35,7 +43,7 @@ module Dude
         end
 
         def mark(name, id)
-          Dude::Dudes::Roster.new.remove('silos', name, id)
+          Dude::Dudes::Roster.new.remove('dudes', name, id)
         end
 
         def run(targets)

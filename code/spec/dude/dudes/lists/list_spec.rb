@@ -110,7 +110,7 @@ describe Dude::Dudes::Lists::List do
 
   describe '#call' do
     let(:otters) { sut.call.split("\n").grep(/otter/) }
-    let(:struck_otter) { "  \e[9motter\e[0m" }
+    let(:struck_otter) { "  \e[2;9motter\e[0m" }
     let(:pair) { ['  otter', struck_otter] }
     let(:text) { sut.call }
     let(:rows) { text.split("\n") }
@@ -122,7 +122,7 @@ describe Dude::Dudes::Lists::List do
     context 'when a roster dude is not live' do
       let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
 
-      it('shows it struck') { expect(rows).to include("  \e[9mbeta.two\e[0m") }
+      it('strikes beta') { expect(rows).to include("  \e[2;9mbeta.two\e[0m") }
     end
 
     context 'when a roster dude is off and not live' do
@@ -147,7 +147,7 @@ describe Dude::Dudes::Lists::List do
       end
       let(:live) { [] }
       let(:shown) do
-        "🐶 alpha\n  \e[9malpha.one\e[0m\n❔ no dom\n  \e[9mfinch\e[0m"
+        "🐶 alpha\n  \e[2;9malpha.one\e[0m\n❔ no dom\n  \e[2;9mfinch\e[0m"
       end
 
       it('prints it last') { expect(sut.call).to eq(shown) }
@@ -166,7 +166,7 @@ describe Dude::Dudes::Lists::List do
       end
       let(:live) { [] }
       let(:shown) do
-        "🦚 plum\n  \e[9motter\e[0m\n❔ no dom\n  \e[9mfinch\e[0m"
+        "🦚 plum\n  \e[2;9motter\e[0m\n❔ no dom\n  \e[2;9mfinch\e[0m"
       end
 
       it('prints known dom, then no dom') { expect(sut.call).to eq(shown) }
@@ -231,7 +231,7 @@ describe Dude::Dudes::Lists::List do
         [
           '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork', '🎳 beta',
           "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
-          "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+          "  \e[2;9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
         ].join("\n")
       end
 
@@ -268,7 +268,7 @@ describe Dude::Dudes::Lists::List do
         )
       end
 
-      let(:echo) { "  \e[9mecho ⑂ x\e[0m" }
+      let(:echo) { "  \e[2;9mecho ⑂ x\e[0m" }
 
       it('drops the gone fork') { expect(rows).not_to include(echo) }
 
@@ -277,7 +277,7 @@ describe Dude::Dudes::Lists::List do
         let(:forks) { sut.call(forks: true) }
 
         it('shows it in forks') { expect(forks).to include(echo) }
-        it('keeps cores') { expect(rows).to include("  \e[9mbeta.two\e[0m") }
+        it('keeps cores') { expect(rows).to include("  \e[2;9mbeta.two\e[0m") }
       end
     end
 
@@ -379,7 +379,7 @@ describe Dude::Dudes::Lists::List do
     end
     let(:dom_of) { super().merge('alpha.solo' => 'alpha') }
 
-    let(:struck_two) { "  \e[9mbeta.two\e[0m" }
+    let(:struck_two) { "  \e[2;9mbeta.two\e[0m" }
     let(:bold_one) { "  \e[1mbeta.one\e[0m" }
 
     it('drops a core') { expect(lines).not_to include('  alpha.one') }
@@ -399,7 +399,7 @@ describe Dude::Dudes::Lists::List do
     end
 
     context 'when a roster solo is not live' do
-      let(:struck_solo) { "  \e[9malpha.solo\e[0m" }
+      let(:struck_solo) { "  \e[2;9malpha.solo\e[0m" }
 
       it('shows it struck') { expect(lines).to include(struck_solo) }
     end
@@ -412,7 +412,7 @@ describe Dude::Dudes::Lists::List do
 
     let(:lines) { sut.call.split("\n") }
 
-    it('shows it struck') { expect(lines).to include("  \e[9mwren\e[0m") }
+    it('shows it struck') { expect(lines).to include("  \e[2;9mwren\e[0m") }
 
     context 'when it is off' do
       let(:parked_rows) { { 'wren' => { 'id' => 'w1', 'cwd' => '/w' } } }
@@ -426,7 +426,7 @@ describe Dude::Dudes::Lists::List do
       end
       let(:removed_rows) { roster }
 
-      it('shows it struck') { expect(lines).to include("  \e[9mwren\e[0m") }
+      it('shows it struck') { expect(lines).to include("  \e[2;9mwren\e[0m") }
     end
   end
 
@@ -444,7 +444,7 @@ describe Dude::Dudes::Lists::List do
         { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
       end
 
-      let(:pair) { ["  \e[1mdude\e[0m", "  \e[9mdude1\e[0m"] }
+      let(:pair) { ["  \e[1mdude\e[0m", "  \e[2;9mdude1\e[0m"] }
 
       it('prints dude, then struck dude1') { expect(lines).to eq(pair) }
     end
@@ -457,7 +457,7 @@ describe Dude::Dudes::Lists::List do
         { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
       end
 
-      let(:pair) { ["  \e[9mdude1\e[0m", "  \e[1mdude2\e[0m"] }
+      let(:pair) { ["  \e[2;9mdude1\e[0m", "  \e[1mdude2\e[0m"] }
 
       it('prints dude1 first, then dude2') { expect(lines).to eq(pair) }
     end
@@ -487,7 +487,7 @@ describe Dude::Dudes::Lists::List do
 
     context 'when a roster fork is not live' do
       let(:live) { [] }
-      let(:gone) { "  \e[9malpha.one ⑂ fork\e[0m" }
+      let(:gone) { "  \e[2;9malpha.one ⑂ fork\e[0m" }
 
       it('drops the gone fork') { expect(lines).not_to include(gone) }
     end
@@ -497,7 +497,7 @@ describe Dude::Dudes::Lists::List do
     let(:lines) { sut.call('core').split("\n") }
 
     it('keeps the live core') { expect(lines).to include('  alpha.one') }
-    it('keeps struck core') { expect(lines).to include("  \e[9mbeta.two\e[0m") }
+    it('keeps core') { expect(lines).to include("  \e[2;9mbeta.two\e[0m") }
     it('drops untyped') { expect(lines).not_to include("  \e[1mbeta.one\e[0m") }
     it('keeps fork of core') { expect(lines).to include('  alpha.one ⑂ fork') }
     it('drops bold') { expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m") }
@@ -578,10 +578,10 @@ describe Dude::Dudes::Lists::List do
     let(:beta) do
       [
         '🎳 beta', "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
-        "  \e[9mbeta.two\e[0m"
+        "  \e[2;9mbeta.two\e[0m"
       ]
     end
-    let(:two) { ['beta.two', "  \e[9mbeta.two\e[0m"] }
+    let(:two) { ['beta.two', "  \e[2;9mbeta.two\e[0m"] }
 
     let(:alpha_text) { sut.call(dom: 'alpha') }
     let(:beta_text) { sut.call(dom: 'beta') }
@@ -610,7 +610,7 @@ describe Dude::Dudes::Lists::List do
       let(:struck) { true }
       let(:forks) { sut.call(forks: true, dom: 'alpha') }
 
-      let(:gone_fork) { "  \e[9malpha ⑂ gone\e[0m" }
+      let(:gone_fork) { "  \e[2;9malpha ⑂ gone\e[0m" }
 
       it('keeps the gone fork') { expect(forks).to include(gone_fork) }
       it('drops the other dom') { expect(forks).not_to include('beta ⑂ gone') }
@@ -678,9 +678,11 @@ describe Dude::Dudes::Lists::List do
     end
     let(:lines) { sut.call.split("\n") }
 
-    let(:one) { "  \e[30;#{backgrounds['green']}mrec.one\e[0m" }
-    let(:gone) { "  \e[30;#{backgrounds['purple']}m\e[9mrec.gone\e[0m" }
-    let(:fresh) { "  \e[30;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
+    let(:one) { "  \e[38;2;0;0;0;#{backgrounds['green']}mrec.one\e[0m" }
+    let(:gone) do
+      "  \e[38;2;0;0;0;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m"
+    end
+    let(:fresh) { "  \e[38;2;0;0;0;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
 
     it('paints a live row') { expect(lines).to include(one) }
     it('strikes a gone row') { expect(lines).to include(gone) }
@@ -899,7 +901,7 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe '#dons' do
-    let(:alpha_don) { "🐶 \e[9malpha\e[0m" }
+    let(:alpha_don) { "🐶 \e[2;9malpha\e[0m" }
     let(:minus) { sut.dons('alpha', minus: [{ dom: 'alpha' }]) }
 
     it('prints only that dom') { expect(sut.dons('alpha')).to eq(alpha_don) }
@@ -907,7 +909,7 @@ describe Dude::Dudes::Lists::List do
 
     context 'when the don is a live fork' do
       let(:marks) { { 'alpha' => { 'don' => 'alpha.one ⑂ fork' } } }
-      let(:others) { "🎳 \e[9mbeta\e[0m\n🌊 \e[9mdelta\e[0m" }
+      let(:others) { "🎳 \e[2;9mbeta\e[0m\n🌊 \e[2;9mdelta\e[0m" }
 
       let(:shown) { sut.dons(minus: [{ forks: true }]) }
 
@@ -917,7 +919,7 @@ describe Dude::Dudes::Lists::List do
     context 'when the roster marks another dude as the don' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
 
-      let(:marked) { "🎳 \e[9mbeta.two\e[0m" }
+      let(:marked) { "🎳 \e[2;9mbeta.two\e[0m" }
 
       it('prints the marked dude') { expect(sut.dons('beta')).to eq(marked) }
     end
@@ -926,7 +928,7 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [{ 'name' => 'beta', 'sessionId' => 's1', 'pid' => 4001 }] }
       let(:job_list) { [{ color: 'green', sessionId: 's1' }] }
 
-      let(:green) { "🎳 \e[30;#{backgrounds['green']}mbeta\e[0m" }
+      let(:green) { "🎳 \e[38;2;0;0;0;#{backgrounds['green']}mbeta\e[0m" }
 
       it('prints it on its color') { expect(sut.dons('beta')).to eq(green) }
     end
@@ -963,9 +965,9 @@ describe Dude::Dudes::Lists::List do
           }
         }
       end
-      let(:shown) { "🦚 plum\n  \e[9moak ⑂ fig\e[0m" }
+      let(:shown) { "🦚 plum\n  \e[2;9moak ⑂ fig\e[0m" }
 
-      it('strikes it') { expect(listed).to eq(shown) }
+      it('strikes the fork row') { expect(listed).to eq(shown) }
     end
   end
 
@@ -975,9 +977,9 @@ describe Dude::Dudes::Lists::List do
     let(:rows) { sut.call.split("\n") }
     let(:plain_text) do
       [
-        '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork', "  \e[9motter\e[0m",
+        '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork', "  \e[2;9motter\e[0m",
         '🎳 beta', "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
-        "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+        "  \e[2;9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
       ].join("\n")
     end
     let(:removed_rows) do
@@ -995,13 +997,13 @@ describe Dude::Dudes::Lists::List do
       let(:struck_text) do
         [
           '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork',
-          "  \e[9m#{kit}\e[0m", "  \e[9motter\e[0m", '🎳 beta',
+          "  \e[2;9m#{kit}\e[0m", "  \e[2;9motter\e[0m", '🎳 beta',
           "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
-          "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+          "  \e[2;9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
         ].join("\n")
       end
       let(:fork_text) do
-        ['🐶 alpha', '  alpha.one ⑂ fork', "  \e[9m#{kit}\e[0m"].join("\n")
+        ['🐶 alpha', '  alpha.one ⑂ fork', "  \e[2;9m#{kit}\e[0m"].join("\n")
       end
 
       it('strikes the removed dude') { expect(sut.call).to eq(struck_text) }
@@ -1020,7 +1022,7 @@ describe Dude::Dudes::Lists::List do
         end
 
         let(:dom_forks) { sut.call(forks: true, dom: 'alpha') }
-        let(:shown) { "🐶 alpha\n  alpha.one ⑂ fork\n  \e[9m#{kit}\e[0m" }
+        let(:shown) { "🐶 alpha\n  alpha.one ⑂ fork\n  \e[2;9m#{kit}\e[0m" }
 
         it('shows it under its parent') { expect(dom_forks).to eq(shown) }
       end
@@ -1037,7 +1039,7 @@ describe Dude::Dudes::Lists::List do
 
         let(:listed) { sut.call(forks: true) }
         let(:shown) do
-          "🐶 alpha\n  alpha.one ⑂ fork\n❔ no dom\n  \e[9m#{kit}\e[0m"
+          "🐶 alpha\n  alpha.one ⑂ fork\n❔ no dom\n  \e[2;9m#{kit}\e[0m"
         end
 
         it('shows it under no dom') { expect(listed).to eq(shown) }
@@ -1053,7 +1055,7 @@ describe Dude::Dudes::Lists::List do
       end
 
       it('prints the dom label') { expect(rows).to include('🐦 gull') }
-      it('prints it struck') { expect(rows).to include("  \e[9mkite\e[0m") }
+      it('prints it struck') { expect(rows).to include("  \e[2;9mkite\e[0m") }
     end
 
     it('leaves out the fork') { expect(sut.call).not_to include('heron ⑂ kit') }
@@ -1066,10 +1068,10 @@ describe Dude::Dudes::Lists::List do
       context 'when struck' do
         let(:struck) { true }
 
-        it('prints it struck') { expect(rows).to include("  \e[9motter\e[0m") }
+        it('live row struck') { expect(rows).to include("  \e[2;9motter\e[0m") }
       end
 
-      it('shows it struck') { expect(rows).to include("  \e[9motter\e[0m") }
+      it('strikes the otter') { expect(rows).to include("  \e[2;9motter\e[0m") }
     end
   end
 end

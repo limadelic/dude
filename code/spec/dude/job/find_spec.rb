@@ -86,4 +86,76 @@ describe Dude::Job::Find do
 
     it('finds the next job') { expect(sut.call).to eq(path('kent')) }
   end
+
+  describe '.session' do
+    let(:found) { described_class.session(id) }
+    let(:jobs) do
+      {
+        'a-resume' => '{"resumeSessionId":"sid-2"}',
+        'nag' => '{"name":"nag","sessionId":"sid-1"}',
+        'kent' => '{"name":"kent","sessionId":"sid-2"}',
+        'elle' => '{"name":"elle","resumeSessionId":"sid-3"}'
+      }
+    end
+
+    context 'by session id' do
+      let(:id) { 'sid-1' }
+
+      it('finds the job by session id') { expect(found).to eq(path('nag')) }
+    end
+
+    context 'by resume session id' do
+      let(:id) { 'sid-3' }
+
+      it('finds the job by resume id') { expect(found).to eq(path('elle')) }
+    end
+
+    context 'when two jobs fit' do
+      let(:id) { 'sid-2' }
+
+      it('prefers the session id match') { expect(found).to eq(path('kent')) }
+    end
+
+    context 'when no job has the session' do
+      let(:id) { 'sid-9' }
+
+      it('finds no job for an unknown session') { expect(found).to be_nil }
+    end
+  end
+
+  describe '.among' do
+    let(:found) { described_class.among(list, id) }
+    let(:nag) { { name: 'nag', sessionId: 'sid-1' } }
+    let(:elle) do
+      { name: 'elle', sessionId: 'sid-3', resumeSessionId: 'sid-4' }
+    end
+    let(:kent) { { name: 'kent', sessionId: 'sid-2' } }
+    let(:list) { [nag, elle, kent] }
+
+    context 'by session id' do
+      let(:id) { 'sid-1' }
+
+      it('finds the job by session id') { expect(found).to eq(nag) }
+    end
+
+    context 'by resume session id' do
+      let(:id) { 'sid-4' }
+
+      it('finds the job by resume id') { expect(found).to eq(elle) }
+    end
+
+    context 'when a session id comes later than a resume id' do
+      let(:later) { { name: 'dan', sessionId: 'sid-4' } }
+      let(:list) { [elle, later] }
+      let(:id) { 'sid-4' }
+
+      it('prefers the session id match') { expect(found).to eq(later) }
+    end
+
+    context 'when no job has the id' do
+      let(:id) { 'sid-9' }
+
+      it('finds no job for an unknown id') { expect(found).to be_nil }
+    end
+  end
 end

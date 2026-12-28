@@ -34,7 +34,7 @@ module Dude
         end
 
         def job_path
-          Dude::Job::Find.new('sessionId', @id).call
+          Dude::Job::Find.session(@id)
         end
 
         def job_fields(json)

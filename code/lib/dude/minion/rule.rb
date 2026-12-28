@@ -5,8 +5,9 @@ require_relative 'refusal'
 module Dude
   class Minion
     class Rule
-      TIME_UP = 'time is up: report what is done and ' \
-                'what is left, then stop'.freeze
+      TIME_UP = 'time is up: stop now, report what is done and ' \
+                'what is left. Tell the dude: BABY STEPS, cut the job ' \
+                'smaller and send a new minion'
 
       def initialize(desk)
         @desk = desk
@@ -17,13 +18,14 @@ module Dude
         return unless name
         return refusal(data, name) unless data.key?('agent_id')
 
-        TIME_UP if late?(data)
+        TIME_UP if late?(data, name)
       end
 
       private
 
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)
+        return if picture_read?(data, name)
         return agent_reason(data) if data['tool_name'] == 'Agent'
 
         Refusal.new(data['tool_name']).reason
@@ -38,15 +40,20 @@ module Dude
           @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).free?
       end
 
+      def picture_read?(data, name)
+        data['tool_name'] == 'Read' && @desk.pictures.include?(name) &&
+          @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).picture?
+      end
+
       def agent_reason(data)
         Agent.new(data['tool_input'], @desk.definitions(data['cwd'])).reason
       end
 
-      def late?(data)
+      def late?(data, name)
         return false if Refusal.new(data['tool_name']).free?
 
         log = @desk.log(data.fetch('transcript_path'), data['agent_id'])
-        Clock.new(log).late?
+        Clock.new(log, @desk.limit(name)).late?
       end
     end
   end

@@ -9,6 +9,7 @@ require_relative '../../../lib/dude/helpers/notes/eli/command'
 require_relative '../../../lib/dude/helpers/power/restore_command'
 require_relative '../../../lib/dude/helpers/acts/color_command'
 require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../lib/dude/helpers/acts/timeout_command'
 require_relative '../../../lib/dude/helpers/new_command'
 require_relative '../../../lib/dude/helpers/views/show_command'
 require_relative '../../../lib/dude/helpers/acts/message_command'
@@ -27,6 +28,7 @@ ROUTES = {
   'rm' => Dude::Helpers::Power::RmCommand,
   'color' => Dude::Helpers::Acts::ColorCommand,
   'mv' => Dude::Helpers::Acts::MoveCommand,
+  'timeout' => Dude::Helpers::Acts::TimeoutCommand,
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::Views::ShowCommand,
   'message' => Dude::Helpers::Acts::MessageCommand,
@@ -154,15 +156,23 @@ describe Dude::Helpers::Entry::SentenceCommand do
 
     {
       'a command word after a name' =>
-        [%w[@ dew help], 'help takes no name'],
+        [%w[@ dew help], 'failed: help takes no name'],
       'a lone command word after a name' =>
-        [%w[@ dew tcr], 'tcr takes no name'],
+        [%w[@ dew tcr], 'failed: tcr takes no name'],
       'a lone command word after a set' =>
-        [%w[loops recap], 'recap takes no name'],
+        [%w[loops recap], 'failed: recap takes no name'],
       'a lone bar after a set' =>
-        [%w[loops bar], 'bar takes no name'],
+        [%w[loops bar], 'failed: bar takes one name'],
       'bar with a known word after a set' =>
-        [%w[loops bar brain], 'bar takes no name']
+        [%w[loops bar brain], 'failed: bar takes one name'],
+      'bar with a switch after a name' =>
+        [%w[@ lark bar off], 'failed: bar off takes no name'],
+      'bar with a known word and a switch after a name' =>
+        [%w[@ lark bar brain off], 'failed: bar brain off takes no name'],
+      'bar with the name of a piece and a switch after a name' =>
+        [%w[@ lark bar context off], 'failed: bar context off takes no name'],
+      'bar after a set and a name' =>
+        [%w[loops @ lark bar], 'failed: bar takes one name']
     }.each do |name, (sentence, text)|
       context "when #{name}" do
         let(:words) { sentence }
@@ -193,7 +203,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
     context 'when the sort of a dom is unknown' do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
-      let(:error) { 'dom error: no label for zoo' }
+      let(:error) { 'failed: no label for zoo' }
 
       before do
         stub(actions['sort']).new(words, registry) { sort }
@@ -228,12 +238,65 @@ describe Dude::Helpers::Entry::SentenceCommand do
     end
   end
 
+  describe 'bar of a name' do
+    let(:bar) { Object.new }
+    let(:selection) { Object.new }
+    let(:words) { %w[@ lark bar] }
+    let(:pieces) { [] }
+
+    before do
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).dude_names { %w[lark] }
+      mock(Dude::Bar).new { bar }
+      mock(bar).named('lark', *pieces)
+      guard
+    end
+
+    it('shows the bar of the name') { sut.call }
+
+    context 'with pieces' do
+      let(:words) { %w[@ lark bar brain models] }
+      let(:pieces) { %w[brain models] }
+
+      it('shows the pieces of the name') { sut.call }
+    end
+
+    context 'with the name of a piece' do
+      let(:words) { %w[@ lark bar context models] }
+      let(:pieces) { %w[context models] }
+
+      it('shows the pieces by their name') { sut.call }
+    end
+
+    context 'with a piece and a word that is no piece' do
+      let(:words) { %w[@ lark bar brain foo] }
+      let(:pieces) { %w[brain foo] }
+
+      it('passes the word that is no piece to the bar') { sut.call }
+    end
+  end
+
+  describe 'bar words that are a message' do
+    let(:words) { %w[@ dew bar is closed] }
+    let(:command) { Object.new }
+    let(:message) { Dude::Helpers::Acts::MessageCommand }
+
+    before do
+      dont_allow(Dude::Bar).new
+      guard(message)
+      mock(message).new(words, registry) { command }
+      mock(command).call
+    end
+
+    it('sends the words as a message') { sut.call }
+  end
+
   describe 'local of a name' do
     let(:local) { Object.new }
 
     {
       'after a name' => %w[@ walter local],
-      'after a name beside a filter' => %w[@ walter cores local]
+      'after a name beside a filter' => %w[@ walter solos local]
     }.each do |name, sentence|
       context "when local comes #{name}" do
         let(:words) { sentence }

@@ -1,5 +1,6 @@
 require_relative 'command_shapes'
 require_relative '../filters'
+require_relative 'one_value'
 
 module Dude
   module Grammar
@@ -7,9 +8,9 @@ module Dude
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
-        'ls' => false, 'cores' => false, 'solos' => false, 'idols' => false,
+        'ls' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
-        Filters::NAMED => true, 'core' => true, 'solo' => true, 'idol' => true,
+        Filters::NAMED => true, 'solo' => true, 'idol' => true,
         'fork' => true, 'dom' => true, 'don' => true
       }
 
@@ -87,7 +88,7 @@ module Dude
 
       def usage?(filters, rest)
         SHAPES.command?(filters[-1]) || rest[0].match?(MINUS) ||
-          SHAPES.tail_started?(rest)
+          SHAPES.tail_started?(rest) || OneValue.new(rest).usage?
       end
 
       def verb_first(words)

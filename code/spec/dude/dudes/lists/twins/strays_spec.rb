@@ -84,4 +84,13 @@ describe Dude::Dudes::Lists::Strays do
       expect(strays(rows, jobs).map { _1['cwd'] }).to eq ['/gone']
     end
   end
+
+  context 'with a job that has the session as its resume session' do
+    let(:rows) { [row('one', 'finch', '/away')] }
+    let(:jobs) { [{ sessionId: 'old', resumeSessionId: 'one', cwd: '/fig' }] }
+
+    it 'takes the folder of the job found by its resume session' do
+      expect(strays(rows, jobs)).to eq []
+    end
+  end
 end

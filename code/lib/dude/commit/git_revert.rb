@@ -1,13 +1,24 @@
 module Dude
   module Commit
     class GitRevert
-      def initialize(files, shell: Kernel)
+      TEST_NAME = /(_spec|_test|\.spec|\.test|Test|Tests)\z/
+
+      def initialize(files)
         @files = files
-        @shell = shell
       end
 
       def execute
-        @files.each { |f| @shell.system("git checkout #{f}") }
+        sources.each { |f| Kernel.system('git', 'checkout', '--', f) }
+      end
+
+      private
+
+      def sources
+        @files.reject { |f| test?(f) }
+      end
+
+      def test?(file)
+        TEST_NAME.match?(File.basename(file, File.extname(file)))
       end
     end
   end

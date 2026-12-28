@@ -11,7 +11,7 @@ describe Dude::Transcript::Tally::CacheStore do
   let(:home_file) { "#{Spec::Home.dir}/.claude/dude/usage_cache.json" }
   let(:home_folder) { "#{Spec::Home.dir}/.claude/dude" }
   let(:json) { '{"files":{},"windows":{}}' }
-  let(:fresh) { { files: {}, windows: {} } }
+  let(:fresh) { { version: 2, files: {}, windows: {} } }
   let(:files) { Object.new }
   let(:tools) { Object.new }
   let(:price_table) { Object.new }
@@ -53,7 +53,9 @@ describe Dude::Transcript::Tally::CacheStore do
         mock(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
       end
 
-      it('read error gives a fresh cache') { expect(loaded).to eq fresh }
+      it('raises the unknown read error') do
+        expect { loaded }.to raise_error(IOError)
+      end
     end
 
     context 'with the default files' do
@@ -72,7 +74,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
   describe 'the real load' do
     let(:saved_json) do
-      '{"files":{"/path/to/file":[1.5,5000]},"windows":{}}'
+      '{"version":2,"files":{"/path/to/file":[1.5,5000]},"windows":{}}'
     end
     let(:loaded_cache) { sut.load(price_table) }
     let(:saved_state) { loaded_cache.file_state('/path/to/file') }
@@ -80,6 +82,12 @@ describe Dude::Transcript::Tally::CacheStore do
     before { stub(files).read(path, encoding: Encoding::UTF_8) { saved_json } }
 
     it('finds the Float mtime') { expect(saved_state).to eq [1.5, 5000] }
+
+    context 'without the version mark' do
+      let(:saved_json) { '{"files":{"/path/to/file":[1.5,5000]},"windows":{}}' }
+
+      it('gives no file state') { expect(saved_state).to be_nil }
+    end
   end
 
   describe '#save' do

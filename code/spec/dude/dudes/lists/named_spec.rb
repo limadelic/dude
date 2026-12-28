@@ -80,7 +80,7 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a type set' do
-    let(:terms) { [term('cores')] }
+    let(:terms) { [term('solos')] }
     let(:rows) { { 'oak' => {}, 'oak ⑂ live' => {} } }
 
     it('does not refuse a type filter') { expect(refusal).to eq nil }

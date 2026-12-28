@@ -12,8 +12,9 @@ describe Dude::Helpers::Acts::ColorCommand do
   let(:selection) { Object.new }
   let(:calls) { [] }
   let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
-  let(:green) { "  \e[30;42mgreen\e[0m\n" }
+  let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m\n" }
   let(:lost) { "failed: no session: lark\n" }
+  let(:refusal) { "failed: run this in a dude's session, with ! in front\n" }
   let(:order) { [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]] }
   let(:paints) { { 'l1' => true, 'f1' => true } }
   let(:dudes) do
@@ -89,7 +90,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:job) { nil }
 
       it 'aborts with no session' do
-        expect_abort("failed: no session\n") { run }
+        expect_abort(refusal) { run }
       end
     end
   end
@@ -235,9 +236,10 @@ describe Dude::Helpers::Acts::ColorCommand do
 
     context 'with no dude in the set' do
       let(:here) { [] }
+      let(:default) { Dude::Grammar::Name::DEFAULT }
 
       it 'aborts with no dude named the default' do
-        expect_abort("no dude named #{Dude::Grammar::Name::DEFAULT}\n") { run }
+        expect_abort("failed: no dude named #{default}\n") { run }
       end
     end
   end
@@ -265,7 +267,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       before { stub(Dude::Dudes::Paint).job_of(nil) { nil } }
 
       it 'aborts with no session' do
-        expect_abort("failed: no session\n") { run }
+        expect_abort(refusal) { run }
       end
     end
   end

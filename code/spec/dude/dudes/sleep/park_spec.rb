@@ -43,8 +43,6 @@ describe Dude::Dudes::Sleep::Park do
   let(:parked) { Object.new }
   let(:seat) { Object.new }
   let(:agents) { Object.new }
-  let(:by_session) { Object.new }
-  let(:by_resume) { Object.new }
   let(:scratch_job) { Object.new }
   let(:keeper) { Object.new }
   let(:claude) { Dude::Dudes::Claude }
@@ -55,10 +53,7 @@ describe Dude::Dudes::Sleep::Park do
     stub(agents).rows.with_no_args { live }
     stub(agents).rows('--all') { all }
     stub(Dude::Job::State).read(state_path) { state_file }
-    stub(Dude::Job::Find).new('sessionId', session) { by_session }
-    stub(by_session).call { found }
-    stub(Dude::Job::Find).new('resumeSessionId', session) { by_resume }
-    stub(by_resume).call { resumed }
+    stub(Dude::Job::Find).session(session) { found || resumed }
     stub(Dude::Dudes::Sleep::Scratch).new(job) { scratch_job }
     stub(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keeper }
     stub(keeper).snapshot(state_file) { snapshot }
@@ -244,8 +239,7 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     before do
-      stub(Dude::Job::Find).new('sessionId', later) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Job::Find).session(later) { found || resumed }
       park_all(id: later)
     end
 
@@ -262,7 +256,9 @@ describe Dude::Dudes::Sleep::Park do
 
     it('raises that it is busy') { expect(error).to be_a(busy) }
 
-    it('says it is busy') { expect(error.message).to eq('busy') }
+    let(:words) { 'busy, try again when the work is done' }
+
+    it('says it is busy') { expect(error.message).to eq(words) }
   end
 
   context 'when the dude is busy and has a block' do
@@ -294,7 +290,9 @@ describe Dude::Dudes::Sleep::Park do
       dont_allow(claude).run
     end
 
-    it('says busy for a live sub') { expect(error.message).to eq('busy') }
+    let(:words) { 'busy, try again when the work is done' }
+
+    it('says busy for a live sub') { expect(error.message).to eq(words) }
   end
 
   context 'when the job has only other kinds in flight' do
@@ -335,8 +333,7 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.except('pid'), stopped_row] }
 
     before do
-      stub(Dude::Job::Find).new('sessionId', later) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Job::Find).session(later) { found || resumed }
       stub(Dude::Dudes::Sleep::Scratch).new(session[0, 8]) { scratch_job }
       mock(parked).save(
         'robin', later, cwd, nil, { 'job' => session[0, 8] }
@@ -367,6 +364,42 @@ describe Dude::Dudes::Sleep::Park do
     before { park_all }
 
     it('parks a live session that is done') { expect(result).to be(true) }
+  end
+
+  context 'when the session is done and has no pid' do
+    let(:live) { [] }
+    let(:all) { [row.except('pid').merge('state' => 'done')] }
+
+    before do
+      dont_allow(claude).run('stop', job)
+      remove_only(all.first)
+    end
+
+    it('parks a done session without a stop') { expect(result).to be(true) }
+  end
+
+  context 'when two done sessions with no pid share the name' do
+    let(:live) { [] }
+    let(:other) do
+      row.except('pid').merge(
+        'sessionId' => later, 'id' => '9e8d7c6b', 'state' => 'done'
+      )
+    end
+    let(:all) { [other, row.except('pid').merge('state' => 'done')] }
+
+    before do
+      dont_allow(claude).run('stop', job)
+      remove_only(all.last)
+    end
+
+    it('parks the done session of this id') { expect(result).to be(true) }
+  end
+
+  context 'when asked if a done session with no pid is live' do
+    let(:live) { [] }
+    let(:all) { [row.except('pid').merge('state' => 'done')] }
+
+    it('is live') { expect(sut.live?).to be(true) }
   end
 
   context 'when asked if the session is live' do
@@ -474,14 +507,16 @@ describe Dude::Dudes::Sleep::Park do
       dont_allow(claude).run
     end
 
-    it('raises that it has no job') { expect(caught).to eq([failed, 'no job']) }
+    it('raises that it has no session') do
+      expect(caught).to eq([failed, 'no session'])
+    end
 
     context 'with a block' do
       let(:result) { sut.call { yielded.call } }
 
       before { dont_allow(yielded).call }
 
-      it('raises before it yields') { expect(error.message).to eq('no job') }
+      it('raises before yield') { expect(error.message).to eq('no session') }
     end
   end
 

@@ -25,7 +25,9 @@ describe Dude::Grammar::LeadingName do
     %w[kiwi on] => %w[kiwi on],
     %w[ls bogus] => %w[ls bogus],
     %w[otter ⑂ kiwi] => ['@', 'otter', '⑂', 'kiwi'],
-    %w[otter on eli] => ['@', 'otter', 'on', 'eli']
+    %w[otter on eli] => ['@', 'otter', 'on', 'eli'],
+    %w[otter timeout 5] => %w[otter timeout 5],
+    %w[dom fig timeout 5] => %w[dom fig timeout 5]
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
       it 'puts the @ before each name' do

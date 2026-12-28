@@ -18,6 +18,7 @@ describe Dude::Minion::Rule do
     stub(desk).name('sid') { name }
     stub(desk).own('reed') { own }
     stub(own).local? { false }
+    stub(desk).pictures { [] }
   end
 
   it('sends the minion') { expect(reason).to eq 'send the minion' }
@@ -63,6 +64,45 @@ describe Dude::Minion::Rule do
     end
   end
 
+  context 'with a Read of a picture' do
+    let(:tool) { 'Read' }
+    let(:pic) { Object.new }
+    let(:input) { { 'file_path' => 'x.png' } }
+    let(:pictures) { ['reed'] }
+    let(:picture) { true }
+
+    before do
+      data['cwd'] = '/work'
+      stub(desk).pictures { pictures }
+      stub(desk).path('x.png', '/work') { pic }
+      stub(pic).free? { false }
+      stub(pic).picture? { picture }
+    end
+
+    it('is silent for a dude of the pictures') { expect(reason).to be_nil }
+
+    context 'with a dude that is not of the pictures' do
+      let(:pictures) { ['hare'] }
+
+      it('asks for less') { expect(reason).to match(/only what you need/) }
+    end
+
+    context 'with a file that is no picture' do
+      let(:picture) { false }
+
+      it('asks for less') { expect(reason).to match(/only what you need/) }
+    end
+  end
+
+  context 'with a Bash of a picture' do
+    let(:tool) { 'Bash' }
+    let(:input) { { 'command' => 'cat x.png' } }
+
+    before { stub(desk).pictures { ['reed'] } }
+
+    it('sends the minion') { expect(reason).to eq 'send the minion' }
+  end
+
   context 'with an Agent' do
     let(:tool) { 'Agent' }
     let(:definitions) { Object.new }
@@ -94,12 +134,29 @@ describe Dude::Minion::Rule do
     let(:row) { '{"timestamp":"2020-01-01T00:00:00Z"}' }
     let(:log) { [row] }
 
+    let(:limit) { 5 }
+
     before do
       data.merge!('agent_id' => 'a1', 'transcript_path' => '/t.jsonl')
       stub(desk).log('/t.jsonl', 'a1') { log }
+      stub(desk).limit('reed') { limit }
     end
 
-    it('stops an old one') { expect(reason).to match(/\Atime is up: report/) }
+    it('stops an old one') { expect(reason).to match(/\Atime is up: stop now/) }
+
+    context 'with a limit of 1 minute' do
+      let(:limit) { 1 }
+      let(:row) { %({"timestamp":"#{(Time.now - 120).iso8601}"}) }
+
+      it('stops a minion past it') { expect(reason).to match(/\Atime is up/) }
+    end
+
+    context 'with a limit of 10 minutes' do
+      let(:limit) { 10 }
+      let(:row) { %({"timestamp":"#{(Time.now - 120).iso8601}"}) }
+
+      it('is silent within it') { expect(reason).to be_nil }
+    end
 
     context 'with SendMessage' do
       let(:tool) { 'SendMessage' }

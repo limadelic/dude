@@ -62,7 +62,7 @@ module Dude
         def verify(id)
           return if @transcripts.new(id).exist?
 
-          raise Claude::Failed, "no transcript #{id}"
+          raise Claude::Failed, 'no session to bring back'
         end
       end
     end

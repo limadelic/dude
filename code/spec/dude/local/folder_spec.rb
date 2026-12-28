@@ -40,6 +40,17 @@ describe Dude::Local::Folder do
       end
     end
 
+    context 'when the dom path starts with a tilde' do
+      let(:dom_path) { '~/bay' }
+      let(:existing) { ['/fixture/home/bay/CLAUDE.local.md'] }
+
+      before { stub(Dir).home { '/fixture/home' } }
+
+      it 'takes the expanded dom path' do
+        expect(sut.path).to eq('/fixture/home/bay')
+      end
+    end
+
     context 'when the local is in the home but not the dom path' do
       let(:existing) { ['/fixture/bay/CLAUDE.local.md'] }
 

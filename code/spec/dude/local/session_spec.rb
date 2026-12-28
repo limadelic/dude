@@ -33,6 +33,20 @@ describe Dude::Local::Session do
     end
   end
 
+  describe '#live?' do
+    it 'is true when a session file holds this session id' do
+      expect(sut.live?).to be true
+    end
+
+    context 'when no session file holds this session id' do
+      let(:session_row) { { 'sessionId' => 'other' } }
+
+      it 'is false' do
+        expect(sut.live?).to be false
+      end
+    end
+  end
+
   describe '#name' do
     it 'takes the name of the session file with this session id' do
       expect(sut.name).to eq('silo')

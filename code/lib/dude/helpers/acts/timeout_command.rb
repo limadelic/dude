@@ -1,0 +1,85 @@
+require_relative '../../dom/store'
+require_relative '../../filters'
+require_relative '../../grammar/sentence'
+require_relative '../../grammar/value_group'
+require_relative '../../minion/limits'
+require_relative '../../refusal'
+require_relative '../../settings/settings_record'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Acts
+      class TimeoutCommand
+        include Usage
+
+        SHAPES = [[Dude::Grammar::ValueGroup::PATTERNS['timeout']], []]
+        KINDS = { Dude::Filters::NAMED => :dude, 'dom' => :dom }
+
+        def initialize(words, registry, record = Settings::SettingsRecord.new)
+          @sentence = Dude::Grammar::Sentence.new(words)
+          @registry = registry
+          @record = record
+        end
+
+        def call
+          kind, name = target
+          return usage unless kind
+
+          verify(kind, name)
+          puts line(Minion::Limits.new(timeout_now(kind, name)), kind, name)
+        end
+
+        private
+
+        def target
+          terms = @sentence.terms
+          return [:default, nil] if terms.empty?
+
+          kind = KINDS[terms.first.kind] if terms.size == 1
+          [kind, terms.first.name]
+        end
+
+        def minutes = @sentence.words.first&.to_i
+
+        def verify(kind, name)
+          case kind
+          when :dude then check_dude(name)
+          when :dom then Dom::Store.new(@registry).verify!(name)
+          end
+        end
+
+        def check_dude(name)
+          raise Refusal, "no dude named #{name}" unless dude?(name)
+        end
+
+        def dude?(name)
+          @registry.load
+          @registry.known.include?(name)
+        end
+
+        def timeout_now(kind, name)
+          return @record.timeout unless minutes
+
+          limits = Minion::Limits.new(@record.timeout)
+          timeout = limits.with(kind, name, minutes)
+          @record.set_timeout(timeout)
+          timeout
+        end
+
+        def line(limits, kind, name)
+          time, source = limits.of(*place(kind, name))
+          "#{time} #{source}"
+        end
+
+        def place(kind, name)
+          case kind
+          when :dude then [name, @registry.parentage.dom(name)]
+          when :dom then [nil, name]
+          else [nil, nil]
+          end
+        end
+      end
+    end
+  end
+end

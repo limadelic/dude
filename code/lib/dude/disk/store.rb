@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../dudes/roster/shape'
 
 module Dude
   module Disk
@@ -11,7 +12,9 @@ module Dude
 
       def state = read('disk.json')
 
-      def dudes = read('roster.json').fetch('silos', {})
+      def dudes
+        Dudes::Roster::Shape.new(read('roster.json')).call.fetch('dudes', {})
+      end
 
       def save(state) = replace('disk.json', JSON.pretty_generate(state))
 

@@ -32,7 +32,7 @@ describe Dude::StatusLine::Models do
 
         it('shows only the current model') { expect(sut.to_s).to eq('🎭') }
 
-        it('is enterprise') { expect(sut).to be_enterprise }
+        it('has no plan') { expect(sut).to be_no_plan }
       end
     end
 

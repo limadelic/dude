@@ -10,6 +10,8 @@ module Dude
 
       def name
         found = @session.name
+        return unless found
+
         found if @asked ? found == @asked : dude?(found)
       end
 

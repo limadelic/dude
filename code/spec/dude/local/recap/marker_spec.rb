@@ -10,7 +10,6 @@ describe Dude::Local::Recap::Marker do
   let(:temp) { "/zorb/session.clean.json.#{Process.pid}.tmp" }
   let(:merged) { '2035-01-05T12:00:00.000Z' }
   let(:stamp) { '2035-01-07T12:00:00.000Z' }
-  let(:default) { '2026-12-19T19:16:12.262Z' }
   let(:newest) { Time.new(2035, 1, 7, 13, 0, 0, '+01:00') }
   let(:text) { JSON.generate('merged' => merged, 'id-1' => 'ship') }
   let(:written) { [] }
@@ -30,40 +29,40 @@ describe Dude::Local::Recap::Marker do
     context 'when the cache file has no merged key' do
       let(:text) { JSON.generate('id-1' => 'ship') }
 
-      it 'uses the default time' do
-        expect(sut.time).to eq(Time.parse(default))
+      it 'gives no time' do
+        expect(sut.time).to be_nil
       end
     end
 
     context 'when the cache file is missing' do
       let(:text) { raise Errno::ENOENT }
 
-      it 'uses the default time' do
-        expect(sut.time).to eq(Time.parse(default))
+      it 'gives no time' do
+        expect(sut.time).to be_nil
       end
     end
 
     context 'when the cache file is not JSON' do
       let(:text) { 'soon' }
 
-      it 'uses the default time' do
-        expect(sut.time).to eq(Time.parse(default))
+      it 'gives no time' do
+        expect(sut.time).to be_nil
       end
     end
 
     context 'when the merged value is not a time' do
       let(:text) { JSON.generate('merged' => 'soon') }
 
-      it 'uses the default time' do
-        expect(sut.time).to eq(Time.parse(default))
+      it 'gives no time' do
+        expect(sut.time).to be_nil
       end
     end
 
     context 'when the merged value is a number' do
       let(:text) { JSON.generate('merged' => 5) }
 
-      it 'uses the default time' do
-        expect(sut.time).to eq(Time.parse(default))
+      it 'gives no time' do
+        expect(sut.time).to be_nil
       end
     end
   end

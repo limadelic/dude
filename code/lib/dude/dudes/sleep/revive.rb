@@ -57,7 +57,7 @@ module Dude
 
         def state(job)
           row = @agents.rows('--all').find { |found| found['id'] == job }
-          row ? row['state'] : 'no job'
+          row ? row['state'] : 'no session'
         end
       end
     end

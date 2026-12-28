@@ -13,6 +13,7 @@ module Dude
       'rm' => 'helpers/power/rm_command',
       'color' => 'helpers/acts/color_command',
       'mv' => 'helpers/acts/move_command',
+      'timeout' => 'helpers/acts/timeout_command',
       'new' => 'helpers/new_command', 'list' => 'helpers/views/show_command',
       'message' => 'helpers/acts/message_command',
       'role' => 'helpers/notes/role_command',

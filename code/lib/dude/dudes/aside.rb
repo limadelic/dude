@@ -6,7 +6,7 @@ require_relative 'aside/plan'
 module Dude
   module Dudes
     class Aside
-      def self.takeover(registry, words, kit = Kit.new(registry))
+      def self.takeover(registry, words, kit = Kit.new(registry, settings: nil))
         plan(registry, words, kit).each do |name, free|
           new(name, registry, kit).call(free)
         end

@@ -7,6 +7,8 @@ describe Dude::StatusLine::SectionBuilder do
 
   before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
+  it('marks enterprise with a donkey') { expect(office_mark).to eq '🫏' }
+
   let(:colors) { Dude::StatusLine::Format::COLORS }
   let(:model) { { 'id' => 'claude-opus-4-8' } }
   let(:reset_hour) { Time.now.to_i + 3600 }
@@ -22,6 +24,8 @@ describe Dude::StatusLine::SectionBuilder do
     }
   end
   let(:subscribed) { true }
+  let(:enterprise) { false }
+  let(:office_mark) { described_class::ENTERPRISE_MARK }
   let(:mark) { '🐹' }
   let(:sun_value) { nil }
   let(:week_value) { nil }
@@ -57,7 +61,10 @@ describe Dude::StatusLine::SectionBuilder do
   let(:models_piece) { Object.new.tap { |m| stub(m).to_s { models_text } } }
   let(:band) { Object.new.tap { |b| stub(b).call { mark } } }
   let(:account) do
-    Object.new.tap { |a| stub(a).subscription? { subscribed } }
+    Object.new.tap do |a|
+      stub(a).subscription? { subscribed }
+      stub(a).enterprise? { enterprise }
+    end
   end
   let(:sun) { Object.new }
   let(:week) { Object.new }
@@ -282,20 +289,29 @@ describe Dude::StatusLine::SectionBuilder do
 
     context 'on enterprise' do
       let(:subscribed) { false }
+      let(:enterprise) { true }
       let(:mark) { '🐰' }
       let(:session) do
         { 'context_window' => { 'used_percentage' => 41 }, 'model' => model }
       end
       let(:pinned) do
-        [bar(:yellow, brain, 4), day_bar, month_bar, models_text, mark]
+        [
+          bar(:yellow, brain, 4),
+          office_mark,
+          day_bar,
+          month_bar,
+          models_text,
+          mark
+        ]
       end
 
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
 
       context 'with no spend from the provider' do
         let(:bars) { nil }
+        let(:marked) { [office_mark, nil, nil] }
 
-        it('shows no spend bars') { expect(pieces).to eq([nil, nil]) }
+        it('shows only the mark') { expect(pieces).to eq(marked) }
       end
     end
   end
@@ -389,9 +405,11 @@ describe Dude::StatusLine::SectionBuilder do
 
     context 'with no spend provider on enterprise' do
       let(:subscribed) { false }
+      let(:enterprise) { true }
       let(:without) { deps.except(:spend) }
       let(:bars_pieces) do
         [
+          office_mark,
           day_bar,
           month_bar
         ]

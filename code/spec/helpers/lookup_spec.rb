@@ -1,5 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/lookup'
+require_relative '../../lib/dude/job/find'
+require_relative '../../lib/dude/job/state'
 
 describe Dude::Helpers::Lookup do
   include RR::DSL
@@ -11,7 +13,6 @@ describe Dude::Helpers::Lookup do
 
   before do
     stub(Dude::Dudes::Sleep::Parked).new { parked }
-    stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
   end
 
   describe '#id' do
@@ -29,8 +30,23 @@ describe Dude::Helpers::Lookup do
       end
     end
 
+    context 'when a live and a dead session have the name' do
+      let(:rows) do
+        [
+          { 'name' => 'wren', 'sessionId' => 'w8' },
+          { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }
+        ]
+      end
+
+      it 'gives the live session' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w9'
+      end
+    end
+
     context 'when the dude is not live' do
       let(:rows) { [] }
+
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
 
       it 'gives the id of off.json before the roster id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'o1'
@@ -40,6 +56,8 @@ describe Dude::Helpers::Lookup do
     context 'when the roster row has no id and the dude is not live' do
       let(:rows) { [] }
 
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
+
       it 'gives the id of off.json' do
         expect(sut.id('wren', {})).to eq 'o1'
       end
@@ -48,15 +66,50 @@ describe Dude::Helpers::Lookup do
     context 'when off.json has no id and the dude is not live' do
       let(:rows) { [] }
 
-      before { stub(parked).read { {} } }
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session(anything) { nil }
+      end
 
       it 'gives the roster id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w1'
       end
     end
 
+    context 'when the job of the row has a resume session' do
+      let(:rows) { [] }
+
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+        stub(Dude::Job::State).read('/jobs/w1/state.json') do
+          { 'resumeSessionId' => 'w2' }
+        end
+      end
+
+      it 'gives the resume session of the job' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w2'
+      end
+    end
+
+    context 'when the job of the row has no resume session' do
+      let(:rows) { [] }
+
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+        stub(Dude::Job::State).read('/jobs/w1/state.json') { {} }
+      end
+
+      it 'gives the id of the row' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w1'
+      end
+    end
+
     context 'when a dead row has the name' do
       let(:rows) { [{ 'name' => 'wren', 'sessionId' => 'w9' }] }
+
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
 
       it 'gives the off.json id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'o1'
@@ -65,6 +118,11 @@ describe Dude::Helpers::Lookup do
 
     context 'when one stopped session has the name and no id is known' do
       let(:rows) { [{ 'name' => 'fern', 'sessionId' => 'f9' }] }
+
+      before do
+        stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
+        stub(Dude::Job::Find).session(anything) { nil }
+      end
 
       it 'gives the stopped session id' do
         expect(sut.id('fern', {})).to eq 'f9'
@@ -77,6 +135,11 @@ describe Dude::Helpers::Lookup do
           { 'name' => 'fern', 'sessionId' => 'f8' },
           { 'name' => 'fern', 'sessionId' => 'f9' }
         ]
+      end
+
+      before do
+        stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
+        stub(Dude::Job::Find).session(anything) { nil }
       end
 
       it 'gives nothing' do

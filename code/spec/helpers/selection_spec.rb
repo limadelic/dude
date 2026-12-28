@@ -300,8 +300,11 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when the forks of a core are given' do
-      let(:words) { %w[core sun.one forks] }
+    context 'when the forks of a solo are given' do
+      let(:words) { %w[solo sun.one forks] }
+      let(:roster_rows) do
+        super().merge('sun.one' => { 'type' => 'solo' })
+      end
 
       before do
         dont_allow(renderer)
@@ -309,12 +312,12 @@ describe Dude::Helpers::Selection do
         mock(renderer).new(anything, store, registry, struck: true) do
           dude_list
         end
-        mock(dude_list).call('core', forks: true, named: 'sun.one') do
+        mock(dude_list).call('solo', forks: true, named: 'sun.one') do
           'oak ⑂ thorn'
         end
       end
 
-      it 'prints the gone forks of the core struck' do
+      it 'prints the gone forks of the solo struck' do
         expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
       end
     end
@@ -713,10 +716,10 @@ describe Dude::Helpers::Selection do
 
   describe 'with minus filters' do
     context 'when a minus type is given' do
-      let(:words) { %w[ls -cores] }
+      let(:words) { %w[ls -solos] }
 
       before do
-        minus = [{ type: 'core', forks: false, sets: [] }]
+        minus = [{ type: 'solo', forks: false, sets: [] }]
         mock(dude_list).call(nil, forks: false, minus: minus) do
           'elm.wren'
         end
@@ -728,7 +731,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the minus filters take out every row' do
-      let(:words) { %w[cores -cores] }
+      let(:words) { %w[solos -solos] }
 
       it 'prints 0 dudes' do
         expect { sut.call }.to output("0 dudes\n").to_stdout

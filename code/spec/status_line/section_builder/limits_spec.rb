@@ -22,6 +22,8 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
   let(:week) { Object.new }
   let(:spend) { Object.new }
   let(:band) { Object.new }
+  let(:enterprise) { false }
+  let(:office) { described_class::ENTERPRISE_MARK }
   let(:paint) { Dude::StatusLine::Format::COLORS }
 
   def bar(color, emoji, filled)
@@ -31,6 +33,7 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
 
   before do
     stub(account).subscription? { true }
+    stub(account).enterprise? { enterprise }
     stub(sun).new(session) { band }
     stub(week).new(session) { band }
     stub(band).call { nil }
@@ -40,6 +43,12 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
 
   it('has a green sun') { expect(usage[0]).to eq(bar(:green, '🌞', 4)) }
   it('then a green moon') { expect(usage[1]).to eq(bar(:green, '🌛', 1)) }
+
+  context 'on enterprise with a window' do
+    let(:enterprise) { true }
+
+    it('has the mark before the bars') { expect(usage[0]).to eq(office) }
+  end
 
   context 'when the use runs ahead of the clock' do
     before { [hours, days].each { |use| use['used_percentage'] = 99 } }

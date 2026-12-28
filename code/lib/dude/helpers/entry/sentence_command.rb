@@ -6,6 +6,8 @@ require_relative '../../dom/unknown'
 require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
+require_relative '../selection'
+require_relative '../../bar'
 require_relative '../usage'
 
 module Dude
@@ -21,10 +23,10 @@ module Dude
         end
 
         def call
+          return named_bar if named_bar?
           return abort(refusal) if bare.refused? && !named_local?
-          return usage if refused?
 
-          run
+          refused? ? usage : run
         rescue Dude::Dom::Unknown => e
           abort e.message
         end
@@ -33,14 +35,36 @@ module Dude
 
         def refusal
           return Grammar::SentenceHelp.line(bare.word) if bare.unknown_word?
+          return 'failed: bar takes one name' if set_bar?
 
-          "#{bare.word} takes no name"
+          "failed: #{phrase} takes no name"
         end
 
         def named_local?
           @sentence.command == Commands::MESSAGE &&
             @sentence.words == ['local'] &&
             @sentence.terms.any? { _1.kind == Filters::NAMED }
+        end
+
+        def named_bar?
+          @sentence.command == Commands::MESSAGE &&
+            @sentence.words.first == 'bar' && single_name? && !bar_switch? &&
+            bar_tail?
+        end
+
+        def bar_tail?
+          tail = @sentence.words.drop(1)
+          tail.empty? || Dude::Bar.piece?(tail.first)
+        end
+
+        def named_bar
+          name, = Selection.new(@words, @registry).dude_names
+          Dude::Bar.new.named(name, *@sentence.words.drop(1))
+        end
+
+        def bar_switch?
+          tail = @sentence.words.drop(1)
+          (tail & [*Dude::Bar::SWITCHES, Dude::Bar::SORT]).any?
         end
 
         def refused?
@@ -50,6 +74,13 @@ module Dude
         private
 
         def bare = @bare ||= BareCommand.new(@sentence)
+
+        def set_bar? = bare.word == 'bar' && !single_name?
+
+        def single_name? =
+          @sentence.terms.map(&:kind) == [Filters::NAMED]
+
+        def phrase = bare.word == 'bar' ? @sentence.words.join(' ') : bare.word
 
         def unknown? = !Commands::COMMANDS.key?(@sentence.command)
 

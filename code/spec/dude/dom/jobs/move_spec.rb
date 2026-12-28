@@ -227,6 +227,22 @@ describe Dude::Dom::Jobs::Move do
     it('moves nothing') { sut.call }
   end
 
+  describe 'a cleared job' do
+    before do
+      stub_files
+      files[state_path] = JSON.pretty_generate(
+        state.merge('sessionId' => 'old9', 'resumeSessionId' => id)
+      )
+      stub(FileUtils).mkdir_p
+      stub(File).symlink
+      stub(live_file).merge
+      mock(FileUtils).mv(source, linked)
+      mock(job_file).merge(moved_state)
+    end
+
+    it('moves the log of the session of now, not the first one') { sut.call }
+  end
+
   describe 'with a place' do
     let(:place) { "#{label}/den" }
     let(:placed_state) do
@@ -299,14 +315,14 @@ describe Dude::Dom::Jobs::Move do
 
     context 'with no transcript' do
       let(:transcripts) { [] }
-      let(:text) { 'dom error: no transcript for a1b2' }
+      let(:text) { 'failed: no transcript for a1b2' }
 
       it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
 
       context 'when it is the fork d1' do
         let(:name) { 'rec ⑂ dew' }
         let(:id) { 'd1' }
-        let(:text) { 'dom error: no transcript for d1' }
+        let(:text) { 'failed: no transcript for d1' }
 
         it('names the fork, writes nothing') { expect { sut.check }.to unknown }
       end
@@ -315,7 +331,7 @@ describe Dude::Dom::Jobs::Move do
 
   describe 'unknown job name' do
     let(:name) { 'nobody' }
-    let(:text) { 'dom error: no job named nobody' }
+    let(:text) { 'failed: no dude named nobody' }
 
     before do
       files[state_path] = JSON.generate(state.merge('name' => 'other'))

@@ -1,0 +1,74 @@
+{
+  "silos": {
+    "otter": {
+      "id": "7f1a2b3c-0b01-4000-8000-000000000b01",
+      "emoji": "🦦",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "ibis": {
+      "id": "7f1a2b3c-0b02-4000-8000-000000000b02",
+      "emoji": "🪶",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "reed": {
+      "id": "7f1a2b3c-0b03-4000-8000-000000000b03",
+      "emoji": "🌾",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "crow": {
+      "id": "7f1a2b3c-0b04-4000-8000-000000000b04",
+      "emoji": "🐦",
+      "dom": "plum",
+      "type": "solo"
+    },
+    "otter ⑂ feat": {
+      "id": "7f1a2b3c-0b05-4000-8000-000000000b05",
+      "emoji": "🍀",
+      "dom": "fig",
+      "parent": "otter",
+      "fork": "feat"
+    },
+    "reed ⑂ feat": {
+      "id": "7f1a2b3c-0b06-4000-8000-000000000b06",
+      "emoji": "🌱",
+      "dom": "fig ⑂ feat",
+      "parent": "reed",
+      "fork": "feat"
+    },
+    "ibis ⑂ reed": {
+      "id": "7f1a2b3c-0b07-4000-8000-000000000b07",
+      "emoji": "🌿",
+      "dom": "fig",
+      "parent": "ibis",
+      "fork": "reed"
+    },
+    "crow ⑂ feat": {
+      "id": "7f1a2b3c-0b08-4000-8000-000000000b08",
+      "emoji": "🍂",
+      "dom": "fig ⑂ feat",
+      "parent": "crow",
+      "fork": "feat"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "~/dom/fig  🔴",
+      "path": "~/fig",
+      "don": "otter"
+    },
+    "plum": {
+      "label": "~/dom/plum  🎳",
+      "path": "~/plum",
+      "don": "crow"
+    },
+    "fig ⑂ feat": {
+      "label": "~/dom/fig ⑂ feat",
+      "parent": "fig",
+      "path": "~/figfeat",
+      "don": "reed ⑂ feat"
+    }
+  }
+}

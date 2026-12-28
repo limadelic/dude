@@ -139,4 +139,20 @@ describe Dude::StatusLine::Account do
       it('is not a subscription when null') { expect(subscribed).to be false }
     end
   end
+
+  describe 'enterprise?' do
+    let(:enterprise) { sut.enterprise? }
+
+    context 'without rate_limits and an enterprise organization' do
+      before { file_has('organizationType' => 'claude_enterprise') }
+
+      it('is enterprise') { expect(enterprise).to be true }
+    end
+
+    context 'without rate_limits and a Max organization' do
+      before { file_has('organizationType' => 'claude_max') }
+
+      it('is not enterprise for Max') { expect(enterprise).to be false }
+    end
+  end
 end

@@ -23,7 +23,9 @@ module Dude
       HOOKS = [
         Hook.new('PreToolUse', nil, 'minion', %w[*]),
         RECAP,
-        Hook.new('SessionStart', 'compact', 'recap', %w[compact])
+        Hook.new('SessionStart', 'compact', 'recap', %w[compact]),
+        Hook.new('SessionStart', 'clear', 'recap', %w[clear]),
+        Hook.new('UserPromptSubmit', nil, 'recap', nil)
       ]
     end
   end

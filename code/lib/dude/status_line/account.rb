@@ -4,6 +4,7 @@ module Dude
   module StatusLine
     class Account
       SUBSCRIPTIONS = %w[claude_max claude_pro]
+      ENTERPRISE = 'claude_enterprise'
 
       def initialize(session, files: JsonFile)
         @session = session
@@ -14,6 +15,10 @@ module Dude
         return true if @session['rate_limits']
 
         SUBSCRIPTIONS.include?(org_type)
+      end
+
+      def enterprise?
+        org_type == ENTERPRISE
       end
 
       def email

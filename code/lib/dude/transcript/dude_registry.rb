@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dudes/parentage'
+require_relative '../dudes/roster/shape'
 require_relative 'roster_file'
 
 module Dude
@@ -88,8 +89,9 @@ module Dude
 
       private
 
-      def assign(data)
-        @all = data.dig('silos') || {}
+      def assign(raw)
+        data = Dudes::Roster::Shape.new(raw).call
+        @all = data.dig('dudes') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed_rows = views(@all)
         @doms = @all_doms.reject { |_, row| row['removed'] }

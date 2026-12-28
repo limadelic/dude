@@ -41,29 +41,33 @@ module Dude
         end
 
         def corpse
-          return unless @dead
+          return unless @dead && @session
 
-          @corpse = gone
-        end
-
-        def stopped
-          stopped = @agents.rows('--all').select do |row|
-            row['state'] == 'stopped'
-          end
-          Run::Row.find(stopped, @session, @name)
-        end
-
-        def gone
-          return unless @session
-
-          @agents.rows('--all').find do |row|
+          @corpse = @agents.rows('--all').find do |row|
             !row['pid'] && row['sessionId'] == @session
           end
         end
 
+        def stopped
+          return unless @session
+
+          halted.find { |row| row['sessionId'] == @session } || by_id
+        end
+
+        def by_id
+          halted.find do |row|
+            row['name'] == @name && row['id'] == @session[0, 8]
+          end
+        end
+
+        def halted
+          @agents.rows('--all').select do |row|
+            %w[stopped done].include?(row['state'])
+          end
+        end
+
         def job_path(row)
-          Job::Find.new('sessionId', row['sessionId']).call ||
-            Job::Find.new('resumeSessionId', row['sessionId']).call
+          Job::Find.session(row['sessionId'])
         end
 
         def busy?(row, job)
@@ -95,8 +99,10 @@ module Dude
         end
 
         def check(row, job)
-          raise Claude::Failed, 'no job' unless row['id']
-          raise Claude::Busy, 'busy' if busy?(row, job)
+          raise Claude::Failed, 'no session' unless row['id']
+          return unless busy?(row, job)
+
+          raise Claude::Busy, 'busy, try again when the work is done'
         end
 
         def remove(row)
@@ -108,7 +114,8 @@ module Dude
         end
 
         def halted?(row)
-          row['state'] == 'stopped' || row.equal?(@corpse)
+          row['state'] == 'stopped' || row.equal?(@corpse) ||
+            (row['state'] == 'done' && !row['pid'])
         end
 
         def move(job)

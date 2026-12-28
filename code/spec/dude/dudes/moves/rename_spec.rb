@@ -5,7 +5,8 @@ require_relative '../../../../lib/dude/helpers/target/move_target'
 describe Dude::Dudes::Moves::Rename do
   include RR::DSL
 
-  let(:sut) { described_class.new(dudes, new_name, registry) }
+  let(:sut) { described_class.new(dudes, new_name, registry, settings:) }
+  let(:settings) { Object.new }
   let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig')] }
   let(:new_name) { 'wren' }
   let(:registry) { Object.new }
@@ -124,16 +125,32 @@ describe Dude::Dudes::Moves::Rename do
     end
 
     context 'when the rename is free' do
-      before { mock(steps).play(moves) { puts 'moved' } }
+      before do
+        mock(steps).play(moves) { puts 'moved' }
+        stub(settings).rename_dudes(names)
+      end
 
       it('plays the moves, then prints the lines') do
+        expect(&act).to output(said).to_stdout
+      end
+    end
+
+    context 'with no settings to move' do
+      let(:settings) { nil }
+
+      before { mock(steps).play(moves) { puts 'moved' } }
+
+      it('plays the moves and prints the lines') do
         expect(&act).to output(said).to_stdout
       end
     end
   end
 
   describe '#write' do
-    before { stub(steps).play(moves) { puts 'moved' } }
+    before do
+      stub(steps).play(moves) { puts 'moved' }
+      mock(settings).rename_dudes(names)
+    end
 
     it('plays the moves, then prints the lines') do
       expect { sut.write }.to output(said).to_stdout

@@ -47,7 +47,7 @@ describe Dude::Dudes::Sleep::Revive do
       mock(restore).call { raise Dude::Dudes::Claude::NoState, no_state }
     end
 
-    let(:no_state) { "no state for job #{job}" }
+    let(:no_state) { 'the session did not start' }
 
     it('fails the dude') { expect(failed).to eq('robin' => no_state) }
 
@@ -82,7 +82,7 @@ describe Dude::Dudes::Sleep::Revive do
       mock(wren).call
     end
 
-    let(:no_state) { "no state for job #{job}" }
+    let(:no_state) { 'the session did not start' }
     let(:expected) { { 'robin' => no_state } }
 
     it('fails only the one with no state') { expect(failed).to eq(expected) }
@@ -105,7 +105,7 @@ describe Dude::Dudes::Sleep::Revive do
 
     context 'when two dudes are launched' do
       let(:launches) { { 'robin' => job, 'wren' => '5e6f7a8b' } }
-      let(:states) { { 'robin' => 'idle', 'wren' => 'no job' } }
+      let(:states) { { 'robin' => 'idle', 'wren' => 'no session' } }
 
       it('returns the state of each') { expect(result).to eq(states) }
     end

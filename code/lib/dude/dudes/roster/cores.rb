@@ -12,7 +12,7 @@ module Dude
           before = parents(data[group], names)
           yield
           cores = before | parents(data[group], names)
-          cores.each { |core| @locals.new(core, data['silos']).call }
+          cores.each { |core| @locals.new(core, data['dudes']).call }
         end
 
         private

@@ -1,0 +1,64 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/recap/seat'
+
+describe Dude::Local::Recap::Seat do
+  include RR::DSL
+
+  let(:sut) { described_class.new('new', claude: '/fig', roster: roster) }
+  let(:roster) { Object.new }
+  let(:current) { Object.new }
+  let(:previous) { Object.new }
+  let(:row) { { 'id' => 'old' } }
+
+  before do
+    stub(Dude::Local::Session).new('new', '/fig') { current }
+    stub(Dude::Local::Session).new('old', '/fig') { previous }
+    stub(current).name { 'silo' }
+    stub(roster).row('dudes', 'silo') { row }
+  end
+
+  describe '#call' do
+    after { sut.call }
+
+    context 'when the session is not live' do
+      before { stub(previous).live? { false } }
+
+      context 'when the row has the id of a session that is gone' do
+        it('sets the id') { mock(roster).reseat('dudes', 'silo', 'new') }
+      end
+
+      context 'when the row has the id of this session' do
+        let(:row) { { 'id' => 'new' } }
+
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
+
+      context 'when the row is removed' do
+        let(:row) { { 'id' => 'old', 'removed' => true } }
+
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
+
+      context 'when there is no row' do
+        let(:row) { nil }
+
+        before { dont_allow(roster).reseat.with_any_args }
+
+        it('changes nothing') { sut.call }
+      end
+    end
+
+    context 'when the row has the id of a session that is live' do
+      before do
+        stub(previous).live? { true }
+        dont_allow(roster).reseat.with_any_args
+      end
+
+      it('changes nothing') { sut.call }
+    end
+  end
+end

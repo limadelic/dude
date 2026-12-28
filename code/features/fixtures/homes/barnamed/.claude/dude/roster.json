@@ -1,0 +1,46 @@
+{
+  "silos": {
+    "lark": {
+      "id": "7f1a2b3c-0401-4000-8000-000000000401",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/lark"
+    },
+    "lark ⑂ sprig": {
+      "id": "7f1a2b3c-0402-4000-8000-000000000402",
+      "emoji": "🌿",
+      "dom": "fig",
+      "fork": "sprig",
+      "parent": "lark"
+    },
+    "fox": {
+      "id": "7f1a2b3c-0406-4000-8000-000000000406",
+      "emoji": "🦊",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/fox"
+    },
+    "owl": {
+      "id": "7f1a2b3c-0407-4000-8000-000000000407",
+      "emoji": "🦉",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/owl"
+    },
+    "dude": {
+      "id": "7f1a2b3c-0500-4000-8000-000000000500",
+      "emoji": "🎳",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/dude"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "fig",
+      "path": "$HOME/fig",
+      "don": "fig"
+    }
+  }
+}

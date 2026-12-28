@@ -1,6 +1,7 @@
 require 'fileutils'
 require 'json'
 require 'tmpdir'
+require_relative 'shape'
 
 module Dude
   module Dudes
@@ -11,9 +12,9 @@ module Dude
         end
 
         def read
-          JSON.load_file(@path)
+          Shape.new(JSON.load_file(@path)).call
         rescue Errno::ENOENT
-          { 'doms' => {}, 'silos' => {} }
+          { 'doms' => {}, 'dudes' => {} }
         end
 
         def save(data)

@@ -26,8 +26,8 @@ module Dude
 
         def caller_name
           name = own.name
-          abort 'failed: no session' unless name
-          abort Dude::Local::Block.missing(name) unless own.path
+          abort Dude::Local::Block::NO_SESSION unless name
+          abort "failed: #{Dude::Local::Block.missing(name)}" unless own.path
 
           name
         end

@@ -1,5 +1,7 @@
+require 'json'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
+require_relative '../loops/agents'
 require_relative 'input'
 require_relative 'session'
 require_relative 'state'
@@ -21,10 +23,22 @@ module Dude
       def run(words)
         return whole if words.empty?
 
-        piece(words.first)
+        piece(words)
+      end
+
+      def named(name, *names)
+        abort "failed: #{name} is off" unless live.include?(name)
+
+        saved = @snapshot.read(@session.of(name))
+        abort "failed: no bar yet for #{name}" unless saved
+
+        drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
+        say(drawn, names)
       end
 
       private
+
+      def live = Loops::Agents.new.rows.map { |row| row['name'] }
 
       def whole
         input = @input.read
@@ -33,19 +47,35 @@ module Dude
         puts draw(@state.enabled)
       end
 
-      def piece(name)
-        line = draw([name])
-        puts line.empty? ? "nothing to show for #{State.shown(name)}" : line
+      def piece(names) = say(draw(names), names)
+
+      def say(line, names)
+        return puts(line) unless names.any? && line.strip.empty?
+
+        puts "nothing to show for #{names.map { State.shown(_1) }.join(' ')}"
       end
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        abort "no bar yet for #{@session.who}" unless saved
+        abort "failed: no bar yet for #{@session.who}" unless saved
 
+        paint(saved, names)
+      end
+
+      def paint(saved, names)
         @runner.new(
           saved['input'], window: saved['window'],
           log: saved['log'], models: saved['models']
         ).draw(names)
+      end
+
+      def with_sun(saved)
+        own = @snapshot.read(@session.id)
+        return saved unless own
+
+        input = JSON.parse(saved['input'])
+        input['rate_limits'] = JSON.parse(own['input'])['rate_limits']
+        saved.merge('input' => JSON.generate(input))
       end
     end
   end

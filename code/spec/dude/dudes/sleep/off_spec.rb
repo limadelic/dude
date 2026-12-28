@@ -14,7 +14,7 @@ describe Dude::Dudes::Sleep::Park, 'of a live dude beside a removed one' do
   before do
     stub(Dude::Loops::Agents).new { helper }
     stub(helper).rows { [gone, live] }
-    stub(Dude::Job::Find).new(anything, 'x9') { helper }
+    stub(Dude::Job::Find).session('x9') { nil }
     stub(helper).call
     stub(Dude::Dudes::Sleep::Scratch).new('j9') { helper }
     stub(helper).park

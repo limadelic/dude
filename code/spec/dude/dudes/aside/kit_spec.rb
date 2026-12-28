@@ -4,7 +4,8 @@ require_relative '../../../../lib/dude/dudes/aside'
 describe Dude::Dudes::Aside::Kit do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry) }
+  let(:sut) { described_class.new(registry, settings:) }
+  let(:settings) { Object.new }
   let(:registry) { Object.new }
   let(:helper) { Object.new }
 
@@ -39,7 +40,9 @@ describe Dude::Dudes::Aside::Kit do
     let(:move) { sut.move('dude', 'fig') }
 
     before do
-      stub(Dude::Dudes::Moves::Rename).new(dudes, 'fig', registry) { helper }
+      stub(Dude::Dudes::Moves::Rename).new(dudes, 'fig', registry, settings:) do
+        helper
+      end
       mock(helper).shared_home? { true }.ordered
       mock(helper).call.ordered
     end

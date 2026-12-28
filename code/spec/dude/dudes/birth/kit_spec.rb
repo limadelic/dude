@@ -89,10 +89,21 @@ describe Dude::Dudes::Birth::Kit do
     it('moves, then sorts the dom') { sut.place('fig', 'robin') }
   end
 
+  describe '#claim' do
+    before do
+      mock(Dude::Dudes::Roster).new { role }
+      mock(role).claim('dudes', 'robin', { 'id' => 'r1' }) { true }
+    end
+
+    it('claims the name in the dudes') do
+      expect(sut.claim('robin', { 'id' => 'r1' })).to be(true)
+    end
+  end
+
   describe '#drop' do
     before do
       mock(Dude::Dudes::Roster).new { role }
-      mock(role).drop('silos', 'robin')
+      mock(role).drop('dudes', 'robin')
     end
 
     it('drops the name from the live rows') { sut.drop('robin') }

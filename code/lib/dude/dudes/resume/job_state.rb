@@ -26,8 +26,7 @@ module Dude
         private
 
         def job_path
-          @finder.new('sessionId', @session).call ||
-            @finder.new('resumeSessionId', @session).call
+          @finder.session(@session)
         end
 
         def own_path

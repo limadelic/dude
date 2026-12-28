@@ -31,9 +31,11 @@ module Dude
 
         def start(name, folder, path) = Start.new(name, folder, path).call
 
-        def add(name, row) = Roster.new.add('silos', name, row)
+        def add(name, row) = Roster.new.add('dudes', name, row)
 
-        def drop(name) = Roster.new.drop('silos', name)
+        def claim(name, row) = Roster.new.claim('dudes', name, row)
+
+        def drop(name) = Roster.new.drop('dudes', name)
 
         def written?(id) = TranscriptWait.new(id).call
 

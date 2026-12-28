@@ -17,8 +17,8 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   let(:yolo_line) { 'dude yolo  # Agent view with no permission prompts' }
   let(:guide_line) { 'dude guide  # Open the guide of the book' }
   let(:bar_line) do
-    'dude bar [PIECE] [on|off]  # ' \
-      'Print the bar or one piece: brain, usage or models; ' \
+    'dude bar [PIECE...] [on|off]  # ' \
+      'Print the bar or pieces: brain, usage or models; ' \
       'on and off switch it'
   end
   let(:trans_line) { 'dude transcript  # Manage transcripts' }
@@ -29,6 +29,13 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   let(:home_line) { 'dude home_file PATH  # Print a home file for the hook' }
   let(:rules_line) { 'dude [NAME] rules  # Print the rules of a dude' }
   let(:cards_line) { 'dude [NAME] cards  # Print the cards of a dude' }
+  let(:timeout_line) do
+    'dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion'
+  end
+  let(:sut) { described_class }
+  let(:rows) { sut.book_rows }
+  let(:yolo_row) { ['dude yolo', '# Agent view with no permission prompts'] }
+  let(:doms_row) { ['dude doms', '# List doms: emoji, name, row count'] }
 
   it 'gives the usage and the description in one line' do
     expect(described_class.text(%w[help ls])).to eq ls_line
@@ -62,6 +69,10 @@ RSpec.describe Dude::Grammar::SentenceHelp do
     expect(described_class.text(%w[help home_file])).to eq home_line
   end
 
+  it 'gives the line of timeout' do
+    expect(described_class.text(%w[help timeout])).to eq timeout_line
+  end
+
   it 'gives the line of a section word of the local' do
     expect(described_class.text(%w[help rules])).to eq rules_line
   end
@@ -93,4 +104,10 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   it 'gives nothing when help is not the first word' do
     expect(described_class.text(%w[ls help])).to be_nil
   end
+
+  it('has a row for each book word') { expect(rows.size).to eq sut::BOOK.size }
+  it('starts the book rows with yolo') { expect(rows.first).to eq yolo_row }
+  it('ends with recap') { expect(rows.last.first).to eq 'dude recap' }
+  it('takes yolo as a book row') { expect(sut.book?(yolo_row)).to be(true) }
+  it('leaves out doms') { expect(sut.book?(doms_row)).to be(false) }
 end

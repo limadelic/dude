@@ -81,8 +81,8 @@ module Dude
         "Print the local of this session or one section of it"
       def local(*words) = Dude::Texts::LocalFile.new.run(words)
 
-      desc "bar [PIECE] [on|off]",
-        "Print the bar or one piece: brain, usage or models; " \
+      desc "bar [PIECE...] [on|off]",
+        "Print the bar or pieces: brain, usage or models; " \
         "on and off switch it"
       def bar(*words) = Dude::Bar.new.run(words)
       map 'status_line' => :bar

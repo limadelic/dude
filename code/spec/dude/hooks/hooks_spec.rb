@@ -11,7 +11,7 @@ describe Dude::Hooks do
   let(:data) { { 'theme' => 'dark' } }
   let(:other) { { 'theme' => 'dark', 'hooks' => {} } }
   let(:usage) { 'Usage: dude hooks [on|off]' }
-  let(:broken) { 'settings.json is not valid JSON' }
+  let(:broken) { 'failed: settings.json is not valid JSON' }
 
   before { stub(file).read { data } }
 

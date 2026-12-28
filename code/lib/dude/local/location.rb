@@ -10,6 +10,7 @@ module Dude
       end
 
       def real(path)
+        path = expanded(path)
         return File.realpath(path) if File.exist?(path)
 
         dir = File.dirname(path)

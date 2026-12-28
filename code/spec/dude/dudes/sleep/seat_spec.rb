@@ -12,13 +12,13 @@ describe Dude::Dudes::Sleep::Seat do
   let(:doms) { [] }
   let(:data) do
     {
-      'silos' => { 'fig' => { 'id' => 'f1' }, 'oak' => { 'id' => 'o1' } },
+      'dudes' => { 'fig' => { 'id' => 'f1' }, 'oak' => { 'id' => 'o1' } },
       'doms' => {}
     }
   end
   let(:saved) { {} }
-  let(:silos) { saved.fetch('silos') }
-  let(:oak2) { silos['oak2'] }
+  let(:dudes) { saved.fetch('dudes') }
+  let(:oak2) { dudes['oak2'] }
 
   before do
     stub(store).read { data }
@@ -39,7 +39,7 @@ describe Dude::Dudes::Sleep::Seat do
       end
 
       it('keeps the other rows as they were') do
-        expect(silos.keys).to eq(%w[fig oak oak2])
+        expect(dudes.keys).to eq(%w[fig oak oak2])
       end
     end
 
@@ -50,7 +50,7 @@ describe Dude::Dudes::Sleep::Seat do
       end
 
       it('keeps the row that is there') do
-        expect(silos['oak']).to eq('id' => 'o1')
+        expect(dudes['oak']).to eq('id' => 'o1')
       end
     end
 
@@ -101,7 +101,7 @@ describe Dude::Dudes::Sleep::Seat do
       end
 
       before do
-        mock(cores).follow(data, 'silos', ['oak2'])
+        mock(cores).follow(data, 'dudes', ['oak2'])
       end
 
       it('follows the name') { sut.call('oak2', 'o2') }

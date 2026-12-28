@@ -1,14 +1,31 @@
 module Dude
   module Commit
     class GitStageCommit
-      def initialize(files, shell: Kernel)
+      def initialize(files)
         @files = files
-        @shell = shell
       end
 
       def execute
-        @files.each { |f| @shell.system("git add #{f}") }
-        @shell.system("git commit -m \"TCR: auto-commit\" 2>&1")
+        fail_commit unless stage
+        fail_commit unless commit
+      end
+
+      private
+
+      def stage
+        Kernel.system('git', 'add', '--', *@files)
+      end
+
+      def commit
+        Kernel.system('git', 'commit', '-m', "TCR: #{names}", '--', *@files)
+      end
+
+      def names
+        @files.map { |f| File.basename(f) }.join(', ')
+      end
+
+      def fail_commit
+        abort "failed: cannot commit #{names}"
       end
     end
   end

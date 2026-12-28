@@ -24,7 +24,7 @@ module Dude
 
             @merge.new(old, new).call
             repoint
-            @roster.rehome('silos', group, new)
+            @roster.rehome('dudes', group, new)
           end
 
           private

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7d3e9a10",
+    "name": "lark",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6201,
+    "sessionId": "7d3e9a10-4000-4000-8000-000000000002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/lark"
+  }
+]

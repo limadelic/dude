@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../../transcript/dude_registry'
+require_relative '../roster/shape'
 
 module Dude
   module Dudes
@@ -51,8 +52,8 @@ module Dude
         end
 
         def rows
-          JSON.parse(@files.read(@registry, encoding: Encoding::UTF_8))
-            .fetch('silos', {})
+          data = JSON.parse(@files.read(@registry, encoding: Encoding::UTF_8))
+          Roster::Shape.new(data).call.fetch('dudes', {})
         rescue Errno::ENOENT
           {}
         end

@@ -27,8 +27,8 @@ describe Dude::Dudes::Roster::Renamer do
       'dew' => { 'label' => '💧⑂' }
     }
   end
-  let(:data) { { 'silos' => dudes, 'doms' => doms } }
-  let(:renamed) { data['silos'] }
+  let(:data) { { 'dudes' => dudes, 'doms' => doms } }
+  let(:renamed) { data['dudes'] }
   let(:fork) { renamed['wren ⑂ dew'] }
   let(:rows) do
     [

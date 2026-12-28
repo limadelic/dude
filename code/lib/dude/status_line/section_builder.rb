@@ -20,6 +20,8 @@ module Dude
         @list, @spend = list, spend
       end
 
+      ENTERPRISE_MARK = '🫏'
+
       PIECES = {
         'context' => :context,
         'pomo' => :pomo,
@@ -35,11 +37,19 @@ module Dude
       private
 
       def usage
+        [*office_mark, *bars]
+      end
+
+      def bars
         if @account.subscription?
           [five_hours, dude_list, seven_days]
         else
           [daily_bar, monthly_bar]
         end
+      end
+
+      def office_mark
+        ENTERPRISE_MARK if @account.enterprise?
       end
 
       def context

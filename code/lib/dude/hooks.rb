@@ -32,7 +32,7 @@ module Dude
 
     private
 
-    def read = @file.read || abort('settings.json is not valid JSON')
+    def read = @file.read || abort('failed: settings.json is not valid JSON')
 
     def on
       data = read

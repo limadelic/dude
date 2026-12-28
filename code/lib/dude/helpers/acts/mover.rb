@@ -33,7 +33,7 @@ module Dude
         def set_row(name)
           return unless @registry.roster.key?(name)
 
-          @roster.move('silos', name, @dom)
+          @roster.move('dudes', name, @dom)
         end
       end
     end

@@ -153,11 +153,12 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the session has no transcript' do
     let(:exists) { false }
+    let(:text) { 'no session to bring back' }
 
     before { dont_allow(Dude::Launch::Child).capture3 }
 
-    it('raises that there is no transcript and runs nothing') do
-      expect { sut.call }.to raise_error(failed, "no transcript #{session}")
+    it('raises that the dude has no session to bring back') do
+      expect { sut.call }.to raise_error(failed, text)
     end
   end
 
@@ -406,10 +407,9 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the job of the session has the skip flag' do
     let(:job_path) { '/fixture/jobs/1a2b3c4d/state.json' }
-    let(:found) { Object.new.tap { |hit| stub(hit).call { job_path } } }
 
     before do
-      stub(Dude::Job::Find).new('sessionId', session) { found }
+      stub(Dude::Job::Find).session(session) { job_path }
       stub(File).read(job_path) do
         JSON.generate('respawnFlags' => [skip])
       end

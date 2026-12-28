@@ -1,4 +1,5 @@
 require_relative '../../spec_helper'
+require 'json'
 require_relative '../../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::Tally::Cache do
@@ -208,6 +209,7 @@ describe Dude::Transcript::Tally::Cache do
     it('dumps window start') { expect(window_data[:start]).to eq(start) }
     it('dumps the cost') { expect(window_data[:costs]).to eq(session => 1.5) }
     it('dumps seen ids') { expect(window_data[:seen_ids]).to eq(['msg-1']) }
+    it('dumps the version mark') { expect(dump[:version]).to eq(2) }
 
     context 'when the dumped files are changed' do
       before { sut.to_h[:files].clear }
@@ -256,7 +258,8 @@ describe Dude::Transcript::Tally::Cache do
     end
     let(:hash_data) do
       files = { file_path => file_state }
-      JSON.parse(JSON.generate(files:, windows: { window => json_window }))
+      windows = { window => json_window }
+      JSON.parse(JSON.generate(version: 2, files:, windows:))
     end
 
     before { sut.from_h(hash_data) }
@@ -267,10 +270,21 @@ describe Dude::Transcript::Tally::Cache do
     it('loads seen ids') { expect(seen).to be true }
 
     context 'with empty hash' do
-      let(:hash_data) { JSON.parse(JSON.generate(files: {}, windows: {})) }
+      let(:hash_data) do
+        JSON.parse(JSON.generate(version: 2, files: {}, windows: {}))
+      end
 
       it('loads no file state') { expect(stored).to be_nil }
       it('loads no cost') { expect(cost).to eq(0) }
+    end
+
+    context 'without the version mark' do
+      let(:hash_data) do
+        files = { file_path => file_state }
+        JSON.parse(JSON.generate(files:, windows: {}))
+      end
+
+      it('loads no file state') { expect(stored).to be_nil }
     end
   end
 
@@ -279,7 +293,7 @@ describe Dude::Transcript::Tally::Cache do
     let(:seven) { { costs: { 'walter' => 3, 'maude' => 4 } } }
     let(:ids) { sut.session_ids }
     let(:windows) { { '5h' => five, '7d' => seven } }
-    let(:text) { JSON.generate(files: {}, windows: windows) }
+    let(:text) { JSON.generate(version: 2, files: {}, windows: windows) }
 
     before { sut.from_h(JSON.parse(text)) }
 

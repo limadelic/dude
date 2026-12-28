@@ -3,8 +3,10 @@ require_relative '../../grammar/sentence'
 require_relative '../../refusal'
 require_relative '../../grammar/section_name'
 require_relative '../../grammar/switch_name'
+require_relative '../../grammar/fork_last'
 require_relative 'sentence_command'
 require_relative '../usage'
+require_relative '../book_shell'
 
 module Dude
   module Helpers
@@ -78,11 +80,21 @@ module Dude
         end
 
         def rewrite(args, registry)
-          swap(args) ||
+          args = Dude::Grammar::ForkLast.call(args)
+          swap(args) || bar_name(args, registry) ||
             Dude::Grammar::SectionName.new(args, registry).call ||
             Dude::Grammar::SwitchName.rewrite(
               args, registry, commands.keys, typed, switches
             )
+        end
+
+        def bar_name(args, registry)
+          word, *rest = args
+          name = rest.join(' ')
+          return unless word == 'bar' && registry.roster.key?(name)
+          return if Dude::Bar::WORDS.include?(name)
+
+          [Filters::NAMED, name, word]
         end
 
         def swap(args)
@@ -113,7 +125,7 @@ module Dude
         end
 
         def help(shell, subcommand = false)
-          super
+          super(BookShell.new(shell), subcommand)
           shell.say "Sentence: dude FILTERS [COMMAND]"
           shell.say "Sentence filters: #{Dude::Grammar::Sentence.filter_words}"
           shell.say "Sentence commands: #{Dude::Grammar::Sentence.verbs}"

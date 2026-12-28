@@ -62,6 +62,64 @@ describe Dude::Minion::Desk do
     end
   end
 
+  describe '#pictures' do
+    let(:file) { Object.new }
+    let(:read) { { 'pictures' => ['walter'] } }
+
+    before do
+      stub(Dude::Settings::SettingsFile).new('/h/dude/settings.json') { file }
+      stub(file).read { read }
+    end
+
+    it('has the dudes of the list') { expect(sut.pictures).to eq ['walter'] }
+
+    context 'with no settings' do
+      let(:read) { nil }
+
+      it('has no dude') { expect(sut.pictures).to eq [] }
+    end
+
+    context 'with no pictures key' do
+      let(:read) { {} }
+
+      it('has no dude') { expect(sut.pictures).to eq [] }
+    end
+  end
+
+  describe '#limit' do
+    let(:file) { Object.new }
+    let(:roster) { Object.new }
+    let(:timeout) {
+      { 'default' => 7, 'dudes' => { 'otter' => 3 }, 'doms' => { 'fig' => 10 } }
+    }
+    let(:read) { { 'timeout' => timeout } }
+    let(:parents) { Object.new }
+    let(:doms) {
+      { 'otter' => 'fig', 'hare' => 'fig', 'crow' => nil, 'otter ⑂ x' => 'fig' }
+    }
+
+    before do
+      stub(Dude::Settings::SettingsFile).new('/h/dude/settings.json') { file }
+      stub(file).read { read }
+      stub(Dude::Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
+      mock(roster).load
+      stub(roster).parentage { parents }
+      stub(parents).dom { |name| doms[name] }
+    end
+
+    it('is the time of the dude') { expect(sut.limit('otter')).to eq 3 }
+
+    it('is the dom time for hare') { expect(sut.limit('hare')).to eq 10 }
+    it('is the dom time for a fork') { expect(sut.limit('otter ⑂ x')).to eq 10 }
+    it('is the default for crow') { expect(sut.limit('crow')).to eq 7 }
+
+    context 'with no settings' do
+      let(:read) { nil }
+
+      it('is 5 minutes') { expect(sut.limit('crow')).to eq 5 }
+    end
+  end
+
   describe 'the objects of a call' do
     before do
       stub(Dude::Minion::Own).new('reed') { :own }

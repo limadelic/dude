@@ -9,11 +9,11 @@ describe Dude::Dudes::Roster::Cores do
   let(:old) { dew }
   let(:new) { dew }
   let(:names) { ['otter ⑂ dew'] }
-  let(:data) { { 'silos' => old, 'doms' => {} } }
+  let(:data) { { 'dudes' => old, 'doms' => {} } }
 
   after do
-    described_class.new(locals).follow(data, 'silos', names) do
-      data['silos'] = new
+    described_class.new(locals).follow(data, 'dudes', names) do
+      data['dudes'] = new
     end
   end
 

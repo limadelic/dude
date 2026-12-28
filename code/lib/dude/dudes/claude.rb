@@ -15,7 +15,7 @@ module Dude
 
       def self.start(...) = Start.new.run(...)
 
-      def self.no_state(job) = "no state for job #{job}"
+      def self.no_state = 'the session did not start'
     end
   end
 end

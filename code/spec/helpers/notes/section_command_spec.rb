@@ -66,7 +66,7 @@ describe Dude::Helpers::Notes::SectionCommand do
       let(:names) { ['wren'] }
       let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
       let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
-      let(:lines) { "\e[30;42mwren\e[0m\n- water\n" }
+      let(:lines) { "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n- water\n" }
 
       it 'paints the name line in the color of that dude' do
         expect { sut.call }.to output(lines).to_stdout
@@ -84,7 +84,7 @@ describe Dude::Helpers::Notes::SectionCommand do
         }
       end
       let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
-      let(:lines) { "\e[30;42mwren ⑂ sprig\e[0m\n- call\n" }
+      let(:lines) { "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n" }
 
       it 'paints the name line of the fork in its color' do
         expect { sut.call }.to output(lines).to_stdout

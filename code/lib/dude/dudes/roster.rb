@@ -21,6 +21,14 @@ module Dude
         write(group, [name]) { |data| data[group][name] = row }
       end
 
+      def row(group, name)
+        @store.read.dig(group, name)
+      end
+
+      def claim(group, name, row)
+        @lock.hold { claim_locked(group, name, row) }
+      end
+
       def remove(group, name, id = nil)
         write(group, [name]) do |data|
           data[group][name] ||= Parentage.row(name, id)
@@ -29,7 +37,7 @@ module Dude
       end
 
       def drop(group, name)
-        return unless row?(group, name)
+        return unless row(group, name)
 
         @lock.hold { drop_locked(group, name) }
       end
@@ -42,9 +50,9 @@ module Dude
       end
 
       def mark_was(name, was)
-        write('silos', [name]) do |data|
-          row = data['silos'].delete(name)
-          data['silos'][name] = row.merge('was' => was)
+        write('dudes', [name]) do |data|
+          row = data['dudes'].delete(name)
+          data['dudes'][name] = row.merge('was' => was)
         end
       end
 
@@ -59,6 +67,10 @@ module Dude
         end
       end
 
+      def reseat(group, name, id)
+        write(group, [name]) { |data| data[group][name]['id'] = id }
+      end
+
       def rehome(group, names, home)
         write(group, names) do |data|
           names.each { |name| data[group][name]['home'] = home }
@@ -66,22 +78,25 @@ module Dude
       end
 
       def rename(names, homes)
-        write('silos', [*names.keys, *names.values]) do |data|
+        write('dudes', [*names.keys, *names.values]) do |data|
           Renamer.new(names, homes).call(data)
         end
       end
 
       private
 
+      def claim_locked(group, name, row)
+        return false if row(group, name)
+
+        change(group, [name]) { |data| data[group][name] = row }
+        true
+      end
+
       def drop_locked(group, name)
-        return unless row?(group, name)
+        return unless row(group, name)
         return @store.discard if only_row?(group, name)
 
         change(group, [name]) { |data| data[group].delete(name) }
-      end
-
-      def row?(group, name)
-        @store.read.dig(group, name)
       end
 
       def only_row?(group, name)

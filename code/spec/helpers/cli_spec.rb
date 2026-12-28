@@ -14,7 +14,12 @@ describe Dude::Helpers::Cli do
   let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
   let(:usage) { output("Usage: dude FILTERS [COMMAND]\n").to_stderr }
   let(:usage_start) { output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr }
-  let(:pomo_error) { output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr }
+  let(:pomo_unknown) do
+    output(
+      "failed: pomo does not know extra\n" \
+      "Usage: dude pomo [work|break|long break] [-sound] [-msg]\n"
+    ).to_stderr
+  end
   let(:widgets) { "zulu\n  alpha.widget\n  beta.widget\n" }
   let(:no_bogus) { "failed: no dude named bogus\n" }
   let(:keys) { described_class.commands.keys }
@@ -93,7 +98,7 @@ describe Dude::Helpers::Cli do
 
   describe 'Thor usage errors' do
     it('exits 1 with no deprecation warning') do
-      start(%w[pomo extra]).to raise_error(quit).and pomo_error
+      start(%w[pomo extra]).to raise_error(quit).and pomo_unknown
     end
 
     [

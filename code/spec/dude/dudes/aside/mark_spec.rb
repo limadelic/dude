@@ -11,10 +11,10 @@ describe Dude::Dudes::Roster, '#mark_was of a removed dude' do
   let(:cores) { Object.new }
   let(:lock) { Object.new }
   let(:row) { { 'id' => 'd1', 'removed' => true } }
-  let(:marked) { { 'silos' => { 'dude1' => row.merge('was' => 'dude') } } }
+  let(:marked) { { 'dudes' => { 'dude1' => row.merge('was' => 'dude') } } }
 
   before do
-    stub(store).read { { 'silos' => { 'dude1' => row } } }
+    stub(store).read { { 'dudes' => { 'dude1' => row } } }
     stub(lock).hold { |&work| work.call }
     stub(cores).follow { |*_, &work| work.call }
     mock(store).save(marked)

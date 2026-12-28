@@ -59,7 +59,7 @@ describe Dude::Dudes::Forks::Start do
       before { stub(file).read { nil } }
 
       it 'raises that the job has no state' do
-        expect { sut.call }.to raise_error(failed, 'no state for job 1a2b3c4d')
+        expect { sut.call }.to raise_error(failed, 'the session did not start')
       end
     end
   end

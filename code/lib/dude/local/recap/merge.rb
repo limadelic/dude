@@ -1,3 +1,4 @@
+require_relative 'boundary'
 require_relative 'lock'
 require_relative 'marker'
 require_relative 'words'
@@ -36,10 +37,10 @@ module Dude
         def read
           return [] unless @transcript
 
-          since = marker.time
+          since = marker.time || Boundary.new(@transcript).time
           Words.new(@transcript).call.map do |word|
             word.merge(at: Time.parse(word[:time]))
-          end.select { |word| word[:at] > since }
+          end.select { |word| since.nil? || word[:at] > since }
         end
 
         def marker

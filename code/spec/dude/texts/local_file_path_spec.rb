@@ -17,9 +17,9 @@ describe Dude::Texts::LocalFile do
   let(:caller_path) { nil }
   let(:section) { 'dude' }
   let(:file) { '/fixture/dude/CLAUDE.local.md' }
-  let(:missing) { 'no local at ~/dude/CLAUDE.local.md' }
-  let(:unreadable) { 'cannot read ~/dude/CLAUDE.local.md' }
-  let(:failed) { 'failed: no session' }
+  let(:missing) { 'failed: no local at ~/dude/CLAUDE.local.md' }
+  let(:unreadable) { 'failed: cannot read ~/dude/CLAUDE.local.md' }
+  let(:failed) { "failed: run this in a dude's session, with ! in front" }
 
   before do
     $stderr = StringIO.new
@@ -38,8 +38,8 @@ describe Dude::Texts::LocalFile do
     let(:caller_name) { 'sprig' }
     let(:caller_path) { file }
     let(:file) { '/fixture/sprig/CLAUDE.local.md' }
-    let(:missing) { 'no local at ~/sprig/CLAUDE.local.md' }
-    let(:unreadable) { 'cannot read ~/sprig/CLAUDE.local.md' }
+    let(:missing) { 'failed: no local at ~/sprig/CLAUDE.local.md' }
+    let(:unreadable) { 'failed: cannot read ~/sprig/CLAUDE.local.md' }
 
     before do
       dont_allow(Dude::Local::Resolver).path_of
@@ -65,7 +65,7 @@ describe Dude::Texts::LocalFile do
   context 'with a session name and no local path' do
     let(:caller_name) { 'sprig' }
     let(:caller_path) { nil }
-    let(:msg) { 'No local for sprig: ask dude to add your row.' }
+    let(:msg) { 'failed: No local for sprig: ask dude to add your row.' }
     let(:run) { sut.run(%w[todo]) }
 
     it('aborts at the block') { expect { run }.to raise_error(SystemExit, msg) }
@@ -86,8 +86,8 @@ describe Dude::Texts::LocalFile do
   context 'in a plain shell of the moss section' do
     let(:section) { 'moss' }
     let(:file) { '/fixture/moss/CLAUDE.local.md' }
-    let(:missing) { 'no local at ~/moss/CLAUDE.local.md' }
-    let(:unreadable) { 'cannot read ~/moss/CLAUDE.local.md' }
+    let(:missing) { 'failed: no local at ~/moss/CLAUDE.local.md' }
+    let(:unreadable) { 'failed: cannot read ~/moss/CLAUDE.local.md' }
 
     before do
       stub(Dude::Local::Resolver).path_of('moss') { file }
@@ -101,7 +101,7 @@ describe Dude::Texts::LocalFile do
   end
 
   context 'in a plain shell with no local for dude' do
-    let(:message) { 'No local for dude: ask dude to add your row.' }
+    let(:message) { 'failed: No local for dude: ask dude to add your row.' }
 
     before do
       stub(Dude::Local::Resolver).path_of('dude') { nil }
@@ -118,7 +118,7 @@ describe Dude::Texts::LocalFile do
 
     before { dont_allow(Dude::Local::Resolver).path_of }
 
-    it 'aborts with failed: no session' do
+    it 'aborts with the session refusal' do
       expect { sut.run(%w[todo]) }.to raise_error(SystemExit, failed)
     end
   end
@@ -126,7 +126,7 @@ describe Dude::Texts::LocalFile do
   describe '#run with no words' do
     before { dont_allow(Dude::Local::Resolver).path_of }
 
-    it 'aborts with failed: no session in a plain shell' do
+    it 'aborts with the session refusal in a plain shell' do
       expect { sut.run([]) }.to raise_error(SystemExit, failed)
     end
 
@@ -169,7 +169,7 @@ describe Dude::Texts::LocalFile do
 
       before { dont_allow(recap).recap }
 
-      it 'aborts with failed: no session on a json that is no hook' do
+      it 'aborts with the session refusal on a json that is no hook' do
         expect { sut.run([]) }.to raise_error(SystemExit, failed)
       end
     end
@@ -179,7 +179,7 @@ describe Dude::Texts::LocalFile do
 
       before { dont_allow(recap).recap }
 
-      it 'aborts with failed: no session on text that is no json' do
+      it 'aborts with the session refusal on text that is no json' do
         expect { sut.run([]) }.to raise_error(SystemExit, failed)
       end
     end

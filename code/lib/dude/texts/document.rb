@@ -42,10 +42,10 @@ module Dude
       end
 
       def fail_with(query, found)
-        return abort("no section named #{query}") if found.empty?
+        return abort("failed: no section named #{query}") if found.empty?
 
         titles = found.map(&:title).join(', ')
-        abort "more than one section named #{query}: #{titles}"
+        abort "failed: more than one section named #{query}: #{titles}"
       end
 
       def pick(heads, wanted)

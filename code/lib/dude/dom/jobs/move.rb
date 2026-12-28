@@ -36,7 +36,8 @@ module Dude
         end
 
         def session_id(state_path)
-          JSON.parse(File.read(state_path))['sessionId']
+          json = JSON.parse(File.read(state_path))
+          json['resumeSessionId'] || json['sessionId']
         end
 
         def moving?(label, id)
@@ -76,7 +77,7 @@ module Dude
           return path if path
           raise Unknown, "failed: #{@name} is off" if roster.key?(@name)
 
-          raise Unknown, "dom error: no job named #{@name}"
+          raise Unknown, "failed: no dude named #{@name}"
         end
 
         def roster = Transcript::DudeRegistry.new.tap(&:load).roster
@@ -93,7 +94,7 @@ module Dude
           source = Dir.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
             !File.symlink?(path)
           end
-          raise Unknown, "dom error: no transcript for #{id}" unless source
+          raise Unknown, "failed: no transcript for #{id}" unless source
 
           source
         end
