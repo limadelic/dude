@@ -6,6 +6,8 @@ describe Dude::Minion::Rule do
 
   let(:desk) { Object.new }
   let(:own) { Object.new }
+  let(:gate) { Object.new }
+  let(:talk_reason) { nil }
   let(:name) { 'reed' }
   let(:tool) { 'Bash' }
   let(:input) { {} }
@@ -19,6 +21,9 @@ describe Dude::Minion::Rule do
     stub(desk).own('reed') { own }
     stub(own).local? { false }
     stub(desk).pictures { [] }
+    stub(Dude::Dudes::Address).call('dune.sage') { 'dune.sage' }
+    stub(Dude::Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
+    stub(gate).reason { talk_reason }
   end
 
   it('sends the minion') { expect(reason).to eq 'send the minion' }
@@ -31,8 +36,21 @@ describe Dude::Minion::Rule do
 
   context 'with SendMessage' do
     let(:tool) { 'SendMessage' }
+    let(:input) { { 'to' => 'dune.sage', 'message' => 'hi' } }
 
-    it('is silent') { expect(reason).to be_nil }
+    it('is silent when the talk passes') { expect(reason).to be_nil }
+
+    context 'with content and no message' do
+      let(:input) { { 'to' => 'dune.sage', 'content' => 'hi' } }
+
+      it('reads the content') { expect(reason).to be_nil }
+    end
+
+    context 'when the talk is refused' do
+      let(:talk_reason) { 'only dew talks to sage, send it to dew' }
+
+      it('fails the talk') { expect(reason).to eq "failed: #{talk_reason}" }
+    end
   end
 
   context 'with its own local' do
@@ -160,8 +178,15 @@ describe Dude::Minion::Rule do
 
     context 'with SendMessage' do
       let(:tool) { 'SendMessage' }
+      let(:input) { { 'to' => 'dune.sage', 'message' => 'hi' } }
 
       it('is silent') { expect(reason).to be_nil }
+
+      context 'when the talk is refused' do
+        let(:talk_reason) { 'only dew talks to sage, send it to dew' }
+
+        it('fails the talk') { expect(reason).to eq "failed: #{talk_reason}" }
+      end
     end
 
     context 'with StructuredOutput' do

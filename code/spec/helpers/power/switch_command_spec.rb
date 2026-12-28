@@ -147,6 +147,7 @@ describe Dude::Helpers::Power::SwitchCommand do
     let(:words) { %w[@ otter on] }
 
     before do
+      stub(Dude::Dudes::Talk::Gate).check.with_any_args { nil }
       stub(starts).of('otter', 'plum', registry) { folder }
       stub(revive).failed { failed }
       mock(revive).call { revived }
@@ -229,6 +230,33 @@ describe Dude::Helpers::Power::SwitchCommand do
       end
 
       it('prints the failure, waits for the rest') { run_on.to exit_with }
+    end
+
+    context 'when the gate refuses the dude' do
+      let(:reason) { 'only dew talks to otter, send it to dew' }
+      let(:text) { "failed: #{reason}\n" }
+
+      before do
+        stub(Dude::Dudes::Talk::Gate).check('otter', nil, registry) { reason }
+        dont_allow(wakes).new
+        mock(revives).new({}) { revive }.ordered
+      end
+
+      it('prints the refusal and wakes nothing') { run_on.to exit_with }
+    end
+
+    context 'when the gate refuses one of two dudes' do
+      let(:dudes) { [gull, otter] }
+      let(:reason) { 'only dew talks to gull, send it to dew' }
+      let(:text) { "failed: #{reason}\non: otter\n" }
+
+      before do
+        stub(Dude::Dudes::Talk::Gate).check('gull', nil, registry) { reason }
+        dont_allow(wakes).new('gull', 'g1', folder)
+        launch({ 'otter' => 'job1' })
+      end
+
+      it('prints the refusal and wakes the rest') { run_on.to exit_with }
     end
   end
 end

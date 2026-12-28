@@ -1,6 +1,7 @@
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
+require_relative '../../dudes/talk/gate'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative '../target/targets'
@@ -23,7 +24,7 @@ module Dude
         end
 
         def on
-          results = Relaunch.new(targets.map { |dude| launch(dude) }).call
+          results = launches(targets)
           results.each { |result| puts line(result) }
           exit 1 if results.any? { |_name, status, _value| status == :failed }
         end
@@ -74,6 +75,22 @@ module Dude
           puts "off: #{dude.name}"
           $stdout.flush
         end
+
+        def launches(dudes)
+          checks = dudes.map { |dude| [dude, refusal(dude)] }
+          started = start(checks.reject(&:last).map(&:first))
+          checks.map do |dude, reason|
+            reason ? refused(dude, reason) : started.shift
+          end
+        end
+
+        def start(dudes) = Relaunch.new(dudes.map { |dude| launch(dude) }).call
+
+        def refusal(dude)
+          Dude::Dudes::Talk::Gate.check(dude.name, nil, @registry)
+        end
+
+        def refused(dude, reason) = [dude.name, :failed, reason]
 
         def launch(dude) = [dude.name, dude.id, folder(dude)]
 

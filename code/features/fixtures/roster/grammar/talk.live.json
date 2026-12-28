@@ -1,0 +1,18 @@
+[
+  {
+    "id": "7f1a2b30",
+    "name": "dune.sage",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5030,
+    "cwd": "$HOME/dune"
+  },
+  {
+    "id": "7f1a2b31",
+    "name": "dune.reed",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5031,
+    "cwd": "$HOME/reed"
+  }
+]

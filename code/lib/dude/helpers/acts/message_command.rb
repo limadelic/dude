@@ -1,5 +1,6 @@
 require_relative '../../loops/agents'
 require_relative '../../grammar/sentence'
+require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
 require_relative '../power/attempt'
 require_relative '../target/targets'
@@ -52,10 +53,26 @@ module Dude
         def deliver(dude)
           return puts("#{dude.name} is off") unless live.include?(dude.name)
 
+          reason = refusal(dude)
+          return refused(reason) if reason
+
+          send_to(dude.name)
+        end
+
+        def send_to(name)
           kind = nil
-          sent = Power::Attempt.call(dude.name) { kind = send_text(dude.name) }
-          puts self.class.sent(dude.name, @text, kind) if sent
+          sent = Power::Attempt.call(name) { kind = send_text(name) }
+          puts self.class.sent(name, @text, kind) if sent
           sent
+        end
+
+        def refusal(dude)
+          Dude::Dudes::Talk::Gate.check(dude.name, @text, @registry)
+        end
+
+        def refused(reason)
+          puts "failed: #{reason}"
+          false
         end
 
         def send_text(name)

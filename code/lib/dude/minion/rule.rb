@@ -1,6 +1,8 @@
 require_relative 'agent'
 require_relative 'clock'
 require_relative 'refusal'
+require_relative '../dudes/address'
+require_relative '../dudes/talk/gate'
 
 module Dude
   class Minion
@@ -16,12 +18,28 @@ module Dude
       def reason(data)
         name = @desk.name(data['session_id'])
         return unless name
+
+        talk(data, name) || dude_reason(data, name)
+      end
+
+      private
+
+      def talk(data, name)
+        return unless data['tool_name'] == 'SendMessage'
+
+        input = data['tool_input']
+        to = Dudes::Address.call(input['to'])
+        reason = Dudes::Talk::Gate.new(name, to, text(input)).reason
+        "failed: #{reason}" if reason
+      end
+
+      def text(input) = input['message'] || input['content']
+
+      def dude_reason(data, name)
         return refusal(data, name) unless data.key?('agent_id')
 
         TIME_UP if late?(data, name)
       end
-
-      private
 
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)

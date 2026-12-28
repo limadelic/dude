@@ -12,6 +12,7 @@ describe Dude::Helpers::Acts::MessageCommand do
   let(:agents) { Object.new }
   let(:fern) { Object.new }
   let(:reed) { Object.new }
+  let(:gate) { Dude::Dudes::Talk::Gate }
   let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
   let(:dudes) do
     [
@@ -60,6 +61,7 @@ describe Dude::Helpers::Acts::MessageCommand do
     stub(reed).call { :sent }
     stub(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }
     stub(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
+    stub(gate).check.with_any_args { nil }
   end
 
   describe '#call' do
@@ -89,6 +91,21 @@ describe Dude::Helpers::Acts::MessageCommand do
       before { stub(fern).call { :held } }
 
       it('says held by and exits 0') { says(held_sent) }
+    end
+
+    context 'when the gate refuses a dude' do
+      let(:reason) { 'only elm talks to fern' }
+      let(:refused) { "failed: #{reason}\n" }
+      let(:refused_exit) do
+        raise_error(quit).and output("#{refused}#{reed_sent}").to_stdout
+      end
+
+      before do
+        stub(gate).check('elm.fern', text, registry) { reason }
+        dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
+      end
+
+      it('says why, sends the rest and exits 1') { run.to refused_exit }
     end
 
     context 'when no dude is live' do

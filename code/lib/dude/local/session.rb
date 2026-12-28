@@ -18,6 +18,10 @@ module Dude
 
       def live? = !session_row.nil?
 
+      def rows
+        Dir.glob("#{@claude}/sessions/*.json").map { |path| read(path) }.compact
+      end
+
       private
 
       def session_name
@@ -37,9 +41,7 @@ module Dude
       end
 
       def session_row
-        Dir.glob("#{@claude}/sessions/*.json")
-          .map { |path| read(path) }
-          .find { |row| row && row['sessionId'] == @id }
+        rows.find { |row| row['sessionId'] == @id }
       end
 
       def job_state

@@ -1,0 +1,31 @@
+{
+  "silos": {
+    "dew": {
+      "id": "7f1a2b3c-0401-4000-8000-000000000401",
+      "emoji": "🪵",
+      "dom": "dune",
+      "home": "$HOME/dew"
+    },
+    "kid": {
+      "id": "7f1a2b3c-0402-4000-8000-000000000402",
+      "emoji": "🪵",
+      "dom": "dune",
+      "home": "$HOME/kid"
+    },
+    "dune.sage": {
+      "id": "7f1a2b3c-0403-4000-8000-000000000403",
+      "emoji": "🪵",
+      "dom": "dune",
+      "home": "$HOME/dune"
+    },
+    "dune.reed": {
+      "id": "7f1a2b3c-0404-4000-8000-000000000404",
+      "emoji": "🪵",
+      "dom": "dune",
+      "home": "$HOME/reed"
+    }
+  },
+  "doms": {
+    "dune": { "path": "$HOME/dune" }
+  }
+}

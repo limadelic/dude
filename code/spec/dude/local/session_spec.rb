@@ -33,6 +33,16 @@ describe Dude::Local::Session do
     end
   end
 
+  describe '#rows' do
+    it('takes the session files') { expect(sut.rows).to eq([session_row]) }
+
+    context 'when a session file is not an object' do
+      let(:session_row) { [] }
+
+      it('takes no rows') { expect(sut.rows).to eq([]) }
+    end
+  end
+
   describe '#live?' do
     it 'is true when a session file holds this session id' do
       expect(sut.live?).to be true
