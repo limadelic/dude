@@ -1,6 +1,7 @@
 require 'forwardable'
 require 'json'
 require 'fileutils'
+require_relative 'clock'
 
 module Dude
   def self.files = Files
@@ -54,6 +55,46 @@ module Dude
     def self.save(path, data)
       mkdir_p(File.dirname(path))
       replace(path, JSON.generate(data))
+    end
+
+    def self.data(text)
+      JSON.parse(text) if text
+    rescue JSON::ParserError
+      nil
+    end
+
+    def self.entries(dir)
+      children(dir)
+    rescue Errno::ENOENT
+      []
+    end
+
+    def self.seen(path)
+      stat(path)
+    rescue Errno::ENOENT
+      nil
+    end
+
+    def self.all(pattern)
+      Dir.glob(pattern, File::FNM_DOTMATCH)
+    end
+
+    def self.open_lock(path, &)
+      open(path, File::RDWR | File::CREAT, &)
+    end
+
+    def self.lock(file)
+      file.flock(File::LOCK_EX)
+    end
+
+    def self.try_lock(file)
+      file.flock(File::LOCK_EX | File::LOCK_NB)
+    end
+
+    def self.lock_within(file, secs)
+      Clock.timeout(secs) { file.flock(File::LOCK_EX) }
+    rescue Timeout::Error, SystemCallError
+      nil
     end
   end
 end

@@ -150,4 +150,132 @@ describe Dude::Files do
 
     it('gives the call to FileUtils') { sut.mv('/a', '/b') }
   end
+
+  describe '.data' do
+    it('gives nil for no text') { expect(sut.data(nil)).to be_nil }
+
+    it('gives nil for broken JSON') { expect(sut.data('{')).to be_nil }
+
+    it('gives the parsed JSON') { expect(sut.data('{"a":1}')).to eq(data) }
+  end
+
+  describe '.entries' do
+    context 'when there is no folder' do
+      before { stub(Dir).children('/fixture') { raise Errno::ENOENT } }
+
+      it('gives no names') { expect(sut.entries('/fixture')).to eq([]) }
+    end
+
+    context 'when the folder is there' do
+      before { stub(Dir).children('/fixture') { ['a'] } }
+
+      it('gives the names') { expect(sut.entries('/fixture')).to eq(['a']) }
+    end
+  end
+
+  describe '.seen' do
+    context 'when there is no file' do
+      before { stub(File).stat('/fixture/a') { raise Errno::ENOENT } }
+
+      it('gives nil') { expect(sut.seen('/fixture/a')).to be_nil }
+    end
+
+    context 'when the file is there' do
+      before { stub(File).stat('/fixture/a') { :stat } }
+
+      it('gives the stat') { expect(sut.seen('/fixture/a')).to eq(:stat) }
+    end
+  end
+
+  describe '.all' do
+    before { mock(Dir).glob('*', File::FNM_DOTMATCH) { ['.a'] } }
+
+    it('gives the hidden files too') { expect(sut.all('*')).to eq(['.a']) }
+  end
+
+  describe '.open_lock' do
+    let(:lock) { '/a.lock' }
+    let(:flags) { File::RDWR | File::CREAT }
+
+    context 'without a block' do
+      before { mock(File).open(lock, flags) { :file } }
+
+      it('opens for update') { expect(sut.open_lock(lock)).to eq(:file) }
+    end
+
+    context 'with a block' do
+      before { stub(File).open(lock, flags) { |*, &block| block.call(:io) } }
+
+      it('yields the file') { expect(sut.open_lock(lock, &:itself)).to eq(:io) }
+    end
+
+    context 'when the file cannot be opened' do
+      before { stub(File).open(lock, flags) { raise Errno::ENOENT } }
+
+      it('raises') do
+        expect { sut.open_lock(lock) }.to raise_error(Errno::ENOENT)
+      end
+    end
+  end
+
+  describe '.lock' do
+    let(:file) { Object.new }
+
+    context 'when the lock is free' do
+      before { mock(file).flock(File::LOCK_EX) { 0 } }
+
+      it('takes the lock') { sut.lock(file) }
+    end
+
+    context 'when flock fails' do
+      before { stub(file).flock(File::LOCK_EX) { raise Errno::ENOLCK } }
+
+      it('raises') { expect { sut.lock(file) }.to raise_error(Errno::ENOLCK) }
+    end
+  end
+
+  describe '.try_lock' do
+    let(:file) { Object.new }
+    let(:flags) { File::LOCK_EX | File::LOCK_NB }
+
+    context 'when the lock is free' do
+      before { stub(file).flock(flags) { 0 } }
+
+      it('takes the lock') { expect(sut.try_lock(file)).to eq(0) }
+    end
+
+    context 'when the lock is held' do
+      before { stub(file).flock(flags) { false } }
+
+      it('gives false') { expect(sut.try_lock(file)).to be false }
+    end
+  end
+
+  describe '.lock_within' do
+    let(:file) { Object.new }
+
+    context 'when the lock is free' do
+      before do
+        mock(Dude::Clock).timeout(2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+      end
+
+      it('takes the lock in time') { expect(sut.lock_within(file, 2)).to eq(0) }
+    end
+
+    context 'when the time runs out' do
+      before { stub(Dude::Clock).timeout(2) { raise Timeout::Error } }
+
+      it('gives nil') { expect(sut.lock_within(file, 2)).to be_nil }
+    end
+
+    context 'when flock fails' do
+      before do
+        stub(Dude::Clock).timeout(2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { raise Errno::ENOLCK }
+      end
+
+      it('gives nil') { expect(sut.lock_within(file, 2)).to be_nil }
+    end
+  end
 end
