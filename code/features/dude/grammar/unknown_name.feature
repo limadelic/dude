@@ -39,3 +39,14 @@ Feature: A name that is no dude, with a command, says so
       | help xyz             | Usage: dude FILTERS [COMMAND] |
       | local riley          | failed: No local for dude: ask dude to add your row. |
       | nobody "hello there" | Usage: dude FILTERS [COMMAND] |
+
+  @roster:stops
+  Scenario: A name that is no dude before hooks says so
+    * > dude walter hooks on
+      | failed: no dude named walter |
+    * > ls -A ~/.claude
+      """
+      dude
+      projects
+      sessions
+      """
