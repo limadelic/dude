@@ -177,7 +177,7 @@ describe Dude::Dudes::Birth::Creation do
 
     context 'when the transcript does not come in time' do
       let(:written) { false }
-      let(:text) { 'no transcript for robin' }
+      let(:text) { 'the session did not start' }
 
       before do
         starts

@@ -176,8 +176,10 @@ describe Dude::Helpers::Power::RetireCommand do
       end
 
       context 'when the park of the dude is busy' do
+        let(:busy) { 'busy, try again when the work is done' }
+
         before do
-          stub(park).call { raise Dude::Dudes::Claude::Busy, 'busy' }
+          stub(park).call { raise Dude::Dudes::Claude::Busy, busy }
           dont_allow(writer).remove
         end
 
@@ -186,7 +188,7 @@ describe Dude::Helpers::Power::RetireCommand do
         end
 
         it 'prints the failure' do
-          expect { exit_status }.to output("failed: otter: busy\n").to_stdout
+          expect { exit_status }.to output("failed: otter: #{busy}\n").to_stdout
         end
 
         it 'exits 1' do

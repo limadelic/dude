@@ -72,7 +72,7 @@ describe Dude::Dudes::Birth::Start do
 
   context 'when the state file is missing' do
     let(:stored) { nil }
-    let(:text) { 'no state for job 1a2b3c4d' }
+    let(:text) { 'the session did not start' }
 
     it('raises for no state') { expect { start }.to raise_error(failed, text) }
   end

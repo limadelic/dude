@@ -94,8 +94,10 @@ module Dude
         end
 
         def check(row, job)
-          raise Claude::Failed, 'no job' unless row['id']
-          raise Claude::Busy, 'busy' if busy?(row, job)
+          raise Claude::Failed, 'no session' unless row['id']
+          return unless busy?(row, job)
+
+          raise Claude::Busy, 'busy, try again when the work is done'
         end
 
         def remove(row)

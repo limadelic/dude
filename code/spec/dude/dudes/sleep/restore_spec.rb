@@ -60,7 +60,7 @@ describe Dude::Dudes::Sleep::Restore do
 
   context 'when the job has no state file, and the row stays' do
     let(:error) { Dude::Dudes::Claude::NoState }
-    let(:message) { "no state for job #{job}" }
+    let(:message) { 'the session did not start' }
 
     before do
       mock(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }

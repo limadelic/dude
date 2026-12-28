@@ -153,11 +153,12 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the session has no transcript' do
     let(:exists) { false }
+    let(:text) { 'no session to bring back' }
 
     before { dont_allow(Dude::Launch::Child).capture3 }
 
-    it('raises that there is no transcript and runs nothing') do
-      expect { sut.call }.to raise_error(failed, "no transcript #{session}")
+    it('raises that the dude has no session to bring back') do
+      expect { sut.call }.to raise_error(failed, text)
     end
   end
 

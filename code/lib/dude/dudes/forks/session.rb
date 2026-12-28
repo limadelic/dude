@@ -26,7 +26,7 @@ module Dude
         def wait(id)
           return if Birth::TranscriptWait.new(id).call
 
-          raise Claude::Failed, "no transcript for #{@name}"
+          raise Claude::Failed, 'the session did not start'
         end
 
         def drop = @jobs.drop

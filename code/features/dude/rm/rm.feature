@@ -56,7 +56,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude otter -rm
-      | failed: otter: not live after 60 s, state no job |
+      | failed: otter: not live after 60 s, state no session |
     * > dude ls otter
       """
       🎳 plum
@@ -66,7 +66,7 @@ Feature: Rm takes dudes out, and -rm brings them back
   @roster:busy
   Scenario: Rm does not take out a busy dude
     * > dude heron rm
-      | failed: heron: busy |
+      | failed: heron: busy, try again when the work is done |
     * > dude dom plum
       """
       🎳 plum

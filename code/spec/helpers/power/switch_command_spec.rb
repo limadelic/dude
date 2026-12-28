@@ -170,8 +170,8 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the job of the dude has no state' do
-      let(:failed) { { 'otter' => 'no state for job job1' } }
-      let(:text) { "failed: no state for job job1\n" }
+      let(:failed) { { 'otter' => 'the session did not start' } }
+      let(:text) { "failed: the session did not start\n" }
 
       before { launch({ 'otter' => 'job1' }) }
 

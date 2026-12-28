@@ -24,7 +24,7 @@ describe Dude::Helpers::Power::Relaunch do
   context 'when the second on finds a live session with no state' do
     let(:targets) { [['robin', session, folder]] }
     let(:live) { [{ 'name' => 'robin', 'id' => job }] }
-    let(:expected) { [['robin', :failed, "no state for job #{job}"]] }
+    let(:expected) { [['robin', :failed, 'the session did not start']] }
 
     before do
       stub(parked).read do
@@ -46,7 +46,7 @@ describe Dude::Helpers::Power::Relaunch do
     let(:revive) { Object.new }
     let(:settled) do
       [
-        ['robin', :failed, "no state for job #{job}"],
+        ['robin', :failed, 'the session did not start'],
         ['wren', :launched, 'job2']
       ]
     end
@@ -69,7 +69,7 @@ describe Dude::Helpers::Power::Relaunch do
         revive
       end
       stub(revive).call { {} }
-      stub(revive).failed { { 'robin' => "no state for job #{job}" } }
+      stub(revive).failed { { 'robin' => 'the session did not start' } }
     end
 
     it('settles both dudes') { expect(sut.call).to eq settled }
@@ -97,14 +97,14 @@ describe Dude::Helpers::Power::Relaunch do
     let(:revive) { Object.new }
     let(:limit) { Dude::Dudes::Sleep::Revive::LIMIT }
     let(:expected) do
-      [['otter', :failed, "otter: not live after #{limit} s, state no job"]]
+      [['otter', :failed, "otter: not live after #{limit} s, state no session"]]
     end
 
     before do
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
       stub(wake).call { job }
       stub(Dude::Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
-      stub(revive).call { { 'otter' => 'no job' } }
+      stub(revive).call { { 'otter' => 'no session' } }
       stub(revive).failed { {} }
     end
 

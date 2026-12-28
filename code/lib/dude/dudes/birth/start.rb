@@ -47,7 +47,7 @@ module Dude
 
         def session(job)
           stored = JsonFile.new(state(job)).read
-          raise Failed, Claude.no_state(job) unless stored
+          raise Failed, Claude.no_state unless stored
 
           stored['sessionId']
         end

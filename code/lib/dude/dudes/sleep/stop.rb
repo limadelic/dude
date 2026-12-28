@@ -14,7 +14,7 @@ module Dude
         def call
           row = live
           return unless row
-          raise Claude::Failed, 'no job' unless row['id']
+          raise Claude::Failed, 'no session' unless row['id']
 
           yield if block_given?
           Claude.run('stop', row['id'])

@@ -65,7 +65,7 @@ module Dude
 
         def finish
           written = @kit.written?(@id)
-          raise Start::Failed, "no transcript for #{@name}" unless written
+          raise Start::Failed, 'the session did not start' unless written
 
           paint if @color
           place

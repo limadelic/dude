@@ -12,7 +12,7 @@ describe Dude::Dudes::Forks::Session do
   let(:waiter) { Object.new }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:no_own) { 'otter ⑂ kit got no own session' }
-  let(:no_log) { 'no transcript for otter ⑂ kit' }
+  let(:no_log) { 'the session did not start' }
   let(:sut) { described_class.new('otter ⑂ kit', dude, registry) }
 
   before do

@@ -42,7 +42,7 @@ Feature: On and off start and stop dudes
 
   Scenario: Off does not stop a busy dude
     * > dude heron off
-      | failed: heron: busy |
+      | failed: heron: busy, try again when the work is done |
 
   Scenario: On after off wakes the dude again
     * > dude otter off
