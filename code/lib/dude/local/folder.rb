@@ -2,6 +2,7 @@ require_relative '../dudes/parentage'
 require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
 require_relative '../homes'
+require_relative 'location'
 
 module Dude
   module Local
@@ -37,8 +38,13 @@ module Dude
 
       def folders(owner)
         row = roster[owner]
-        dom = doms.dig(row['dom'], 'path')
+        dom = expanded_dom(row['dom'])
         [*order(owner, row, dom)].compact
+      end
+
+      def expanded_dom(name)
+        path = doms.dig(name, 'path')
+        Location.new(nil).expand(path) if path
       end
 
       def order(owner, row, dom)

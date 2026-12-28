@@ -26,3 +26,10 @@ Feature: A plain name is a dude
   Scenario: A new fork with the name last takes that dude
     * > dude new fork kit otter
       | made: otter ⑂ kit |
+
+  @roster:forklocal
+  Scenario: A new fork writes its local file with its name
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      | # otter ⑂ kit |

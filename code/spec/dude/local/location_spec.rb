@@ -54,6 +54,12 @@ describe Dude::Local::Location do
       end
     end
 
+    let(:home_local) { "#{home}/kent/CLAUDE.local.md" }
+
+    it 'takes a tilde path under the home first' do
+      expect(sut.real('~/kent/CLAUDE.local.md')).to eq(home_local)
+    end
+
     context 'when the file is missing in a real directory' do
       before do
         stub(File).directory?('/fixture/kent') { true }
