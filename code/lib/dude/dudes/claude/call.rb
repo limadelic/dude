@@ -2,7 +2,7 @@ module Dude
   module Dudes
     class Claude
       class Call
-        def initialize(child = Launch::Child)
+        def initialize(child = Shell)
           @child = child
         end
 

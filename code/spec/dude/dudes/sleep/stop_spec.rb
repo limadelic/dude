@@ -28,7 +28,7 @@ describe Dude::Dudes::Sleep::Stop do
   def run = sut.call { seen << :yield }
 
   before do
-    mock(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
+    mock(Dude::Shell).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), status]
     end
     stub(status).success? { ok }
@@ -36,8 +36,8 @@ describe Dude::Dudes::Sleep::Stop do
 
   context 'when the session is live' do
     before do
-      mock(Dude::Launch::Child).folder?('.') { true }
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).folder?('.') { true }
+      mock(Dude::Shell).capture3(
         unset, 'claude', 'stop', job, chdir: '.'
       ) do
         seen << :stop
@@ -86,15 +86,15 @@ describe Dude::Dudes::Sleep::Stop do
     let(:text) { 'no folder .' }
 
     before do
-      mock(Dude::Launch::Child).folder?('.') { false }
-      dont_allow(Dude::Launch::Child).capture3
+      mock(Dude::Shell).folder?('.') { false }
+      dont_allow(Dude::Shell).capture3
     end
 
     it('raises no folder') { expect { sut.call }.to raise_error(failed, text) }
   end
 
   context 'when nothing runs' do
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     context 'when the session is not live' do
       let(:live) { [] }

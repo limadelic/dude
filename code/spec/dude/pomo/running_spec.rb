@@ -11,7 +11,7 @@ describe Dude::Pomo::Running do
 
   before do
     stub(state).locked_pid { pid }
-    stub(Dude::Launch::Child).capture2 { [ps_out, nil] }
+    stub(Dude::Shell).capture2 { [ps_out, nil] }
   end
 
   [
@@ -53,7 +53,7 @@ describe Dude::Pomo::Running do
     context "with #{no_pid.inspect} in the lock" do
       let(:pid) { no_pid }
 
-      before { dont_allow(Dude::Launch::Child).capture2 }
+      before { dont_allow(Dude::Shell).capture2 }
 
       it('asks nothing') { sut.stop }
     end

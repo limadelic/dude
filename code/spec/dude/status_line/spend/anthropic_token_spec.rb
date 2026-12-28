@@ -1,5 +1,5 @@
 require_relative '../../../spec_helper'
-require 'dude/launch/child'
+require 'dude/shell'
 require 'dude/status_line/spend/anthropic_token'
 
 describe Dude::StatusLine::Spend::AnthropicToken do
@@ -116,7 +116,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
     context 'with the credentials file of the home' do
       before do
         mock(File).read(home) { json }
-        stub(Dude::Launch::Child).capture3 { ['', '', status] }
+        stub(Dude::Shell).capture3 { ['', '', status] }
       end
 
       it('home folder file token') { expect(token).to eq 'file_token' }
@@ -126,7 +126,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       before do
         mock(File).read(home) { raise Errno::ENOENT }
         stub(status).success? { true }
-        mock(Dude::Launch::Child).capture3(*keychain) do
+        mock(Dude::Shell).capture3(*keychain) do
           [keychain_out, '', status]
         end
       end

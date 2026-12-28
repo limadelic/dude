@@ -45,7 +45,7 @@ describe Dude::Pomo::Alert do
 
   context 'with the sound to the child' do
     before do
-      mock(Dude::Launch::Child)
+      mock(Dude::Shell)
         .capture2('afplay', '/System/Library/Sounds/Glass.aiff')
     end
 

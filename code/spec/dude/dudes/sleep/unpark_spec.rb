@@ -50,14 +50,14 @@ describe Dude::Dudes::Sleep::Unpark do
   before do
     stub(Dude::Bin).path { bin }
     stub(Dude::Dudes::Resume::SkipFlag).new(session) { skip_flag }
-    stub(Dude::Launch::Child).folder?(cwd) { exists }
-    stub(Dude::Launch::Child).capture3 { [out, err, status] }
+    stub(Dude::Shell).folder?(cwd) { exists }
+    stub(Dude::Shell).capture3 { [out, err, status] }
     stub(File).file? { |file| disk.include?(file) }
   end
 
   context 'when the saved row has no flags' do
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: cwd
       ) { [out, err, status] }
@@ -70,7 +70,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:skips) { [skip] }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -85,7 +85,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -105,7 +105,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--settings', 'saved.json', chdir: cwd
       ) { [out, err, status] }
@@ -144,7 +144,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:text) { 'robin has no session to bring back' }
 
     before do
-      dont_allow(Dude::Launch::Child).capture3
+      dont_allow(Dude::Shell).capture3
       dont_allow(parked).forget
     end
 
@@ -157,7 +157,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:exists) { false }
 
     before do
-      dont_allow(Dude::Launch::Child).capture3
+      dont_allow(Dude::Shell).capture3
       dont_allow(parked).forget
     end
 
@@ -177,7 +177,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--add-dir', cwd, '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -196,7 +196,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -216,7 +216,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -230,7 +230,7 @@ describe Dude::Dudes::Sleep::Unpark do
 
     context 'when the saved flags have no settings' do
       before do
-        mock(Dude::Launch::Child).capture3(
+        mock(Dude::Shell).capture3(
           unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
           '--settings', settings, chdir: cwd
         ) { [out, err, status] }
@@ -250,7 +250,7 @@ describe Dude::Dudes::Sleep::Unpark do
       end
 
       before do
-        mock(Dude::Launch::Child).capture3(
+        mock(Dude::Shell).capture3(
           unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
           '--settings', settings, '--model', 'opus', chdir: cwd
         ) { [out, err, status] }
@@ -266,7 +266,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -283,8 +283,8 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      stub(Dude::Launch::Child).folder?('/fixture/elsewhere') { true }
-      mock(Dude::Launch::Child).capture3(
+      stub(Dude::Shell).folder?('/fixture/elsewhere') { true }
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: '/fixture/elsewhere'
       ) { [out, err, status] }
@@ -298,7 +298,7 @@ describe Dude::Dudes::Sleep::Unpark do
 
     before do
       mock(Dude::Dudes::ResumeFlags).loaded { registry }
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: cwd
       ) { [out, err, status] }
@@ -310,7 +310,7 @@ describe Dude::Dudes::Sleep::Unpark do
   context 'when the dude has no row' do
     let(:rows) { {} }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('runs nothing and returns nil') { expect(sut.call).to be_nil }
   end
@@ -335,7 +335,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name=robin', '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -356,7 +356,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         "--settings=#{settings}", '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -376,7 +376,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', '--settings', settings, chdir: cwd
       ) { [out, err, status] }
@@ -399,7 +399,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', both, chdir: cwd
       ) { [out, err, status] }
@@ -412,7 +412,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:skips) { [skip] }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -428,7 +428,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: cwd
       ) { [out, err, status] }
@@ -443,7 +443,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -463,7 +463,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -483,7 +483,7 @@ describe Dude::Dudes::Sleep::Unpark do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--permission-mode', 'bypassPermissions', chdir: cwd
       ) { [out, err, status] }

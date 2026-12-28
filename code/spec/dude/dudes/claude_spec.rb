@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/dudes/claude'
 describe Dude::Dudes::Claude do
   include RR::DSL
 
-  let(:child) { Dude::Launch::Child }
+  let(:child) { Dude::Shell }
   let(:ask) { described_class::Ask }
   let(:arguments) { ['--bg', '--name', 'robin'] }
   let(:command) { [described_class::UNSET, 'claude', *arguments] }

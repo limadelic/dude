@@ -12,7 +12,7 @@ describe Dude::Loops::Agents do
     let(:go) { sut.rows }
 
     before do
-      stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
+      stub(Dude::Shell).capture2('claude', 'agents', '--json') do
         raise Errno::ENOENT, 'claude'
       end
     end
@@ -24,7 +24,7 @@ describe Dude::Loops::Agents do
     let(:go) { sut.rows('--all') }
 
     before do
-      stub(Dude::Launch::Child).capture2(
+      stub(Dude::Shell).capture2(
         'claude', 'agents', '--all', '--json'
       ) do
         ["oops\nmore\n", status]
@@ -39,7 +39,7 @@ describe Dude::Loops::Agents do
     let(:text) { 'claude agents failed' }
 
     before do
-      stub(Dude::Launch::Child).capture2(
+      stub(Dude::Shell).capture2(
         'claude', 'agents', '--all', '--json'
       ) do
         ['', status]
@@ -63,10 +63,10 @@ describe Dude::Loops::Agents do
     let(:all) { sut.rows('--all') }
 
     before do
-      stub(Dude::Launch::Child).capture2(
+      stub(Dude::Shell).capture2(
         'claude', 'agents', '--json'
       ) { [out, status] }
-      stub(Dude::Launch::Child).capture2(
+      stub(Dude::Shell).capture2(
         'claude', 'agents', '--all', '--json'
       ) { [out, status] }
     end

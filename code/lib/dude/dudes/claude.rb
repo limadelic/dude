@@ -5,7 +5,7 @@ require_relative 'claude/missing'
 require_relative 'claude/ask'
 require_relative 'claude/call'
 require_relative 'claude/start'
-require_relative '../launch/child'
+require_relative '../shell'
 
 module Dude
   module Dudes

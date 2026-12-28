@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../../launch/child'
+require_relative '../../shell'
 
 module Dude
   module StatusLine
@@ -10,7 +10,7 @@ module Dude
         def initialize(
           path: File.expand_path('~/.claude/.credentials.json'),
           file: File,
-          shell: Dude::Launch::Child
+          shell: Dude::Shell
         )
           @path = path
           @file = file

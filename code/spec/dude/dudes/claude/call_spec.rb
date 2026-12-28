@@ -44,8 +44,8 @@ describe Dude::Dudes::Claude::Call do
     let(:sut) { described_class.new }
 
     before do
-      mock(Dude::Launch::Child).folder?(folder) { true }
-      mock(Dude::Launch::Child).capture3(*command, chdir: folder) do
+      mock(Dude::Shell).folder?(folder) { true }
+      mock(Dude::Shell).capture3(*command, chdir: folder) do
         [out, err, status]
       end
     end

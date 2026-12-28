@@ -37,11 +37,11 @@ describe Dude::Dudes::Birth::Start do
   before do
     stub(Dude::Bin).path { '/fixture/bin/dude' }
     stub(Dir).home { user }
-    stub(Dude::Launch::Child).folder?(folder) { true }
+    stub(Dude::Shell).folder?(folder) { true }
     stub(status).success? { ok }
     stub(Dude::JsonFile).new(state) { file }
     stub(file).read { stored }
-    mock(Dude::Launch::Child).capture3(unset, *argv, chdir: folder) do
+    mock(Dude::Shell).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
   end

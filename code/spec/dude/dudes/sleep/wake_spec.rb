@@ -61,13 +61,13 @@ describe Dude::Dudes::Sleep::Wake do
     stub(Dude::Dudes::Birth::TranscriptFile).new(session) { transcript }
     stub(Dir).exist? { |path| !gone.include?(path) }
     stub(Dude::Bin).path { bin }
-    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
+    stub(Dude::Shell).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
     end
-    stub(Dude::Launch::Child).capture2('claude', 'agents', '--all', '--json') do
+    stub(Dude::Shell).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(all), '', status]
     end
-    stub(Dude::Launch::Child).capture3 { [out, err, status] }
+    stub(Dude::Shell).capture3 { [out, err, status] }
     stub(File).file? { |path| disk.include?(path) }
     stub(Dude::Job::Find).new(anything, anything) { no_job }
   end
@@ -75,7 +75,7 @@ describe Dude::Dudes::Sleep::Wake do
   context 'when the session is live' do
     let(:live) { [row] }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('does nothing') { sut.call }
   end
@@ -134,7 +134,7 @@ describe Dude::Dudes::Sleep::Wake do
   context 'when the session is not live and has no folder' do
     let(:folder) { nil }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises that there is no folder and runs nothing') do
       expect { sut.call }.to raise_error(failed, 'no folder')
@@ -144,7 +144,7 @@ describe Dude::Dudes::Sleep::Wake do
   context 'when the folder is gone' do
     let(:gone) { [folder] }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises that the folder is gone and runs nothing') do
       expect { sut.call }.to raise_error(failed, "no folder #{folder}")
@@ -155,7 +155,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:exists) { false }
     let(:text) { 'robin has no session to bring back' }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises that the dude has no session to bring back') do
       expect { sut.call }.to raise_error(failed, text)
@@ -166,7 +166,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:all) { [row] }
     let(:gone) { [cwd] }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises that the job folder is gone and runs nothing') do
       expect { sut.call }.to raise_error(failed, "no folder #{cwd}")
@@ -204,7 +204,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:exists) { false }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', 'respawn', job, chdir: cwd
       ) { [out, err, status] }
     end
@@ -216,7 +216,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:folder) { '~/plum' }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings,
         chdir: File.expand_path('~/plum')
       ) { [out, err, status] }
@@ -236,7 +236,7 @@ describe Dude::Dudes::Sleep::Wake do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -254,7 +254,7 @@ describe Dude::Dudes::Sleep::Wake do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(*start, chdir: folder) do
+      mock(Dude::Shell).capture3(*start, chdir: folder) do
         [out, err, status]
       end
     end
@@ -268,7 +268,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:known) { { 'dude2' => { 'home' => home } } }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -280,7 +280,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:all) { [row] }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         unset, 'claude', 'respawn', job, chdir: cwd
       ) { [out, err, status] }
     end
@@ -314,7 +314,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     let(:message) { 'robin has 2 sessions: aaaa1111, bbbb2222' }
 
-    before { dont_allow(Dude::Launch::Child).capture3 }
+    before { dont_allow(Dude::Shell).capture3 }
 
     it('raises the ids of both and runs nothing') do
       expect { sut.call }.to raise_error(failed, message)
@@ -325,7 +325,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:all) { [row.except('id')] }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -335,7 +335,7 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the session is not known' do
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -347,7 +347,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:known) { {} }
 
     before do
-      mock(Dude::Launch::Child).capture3(*start, chdir: folder) do
+      mock(Dude::Shell).capture3(*start, chdir: folder) do
         [out, err, status]
       end
     end
@@ -361,7 +361,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:disk) { [] }
 
     before do
-      mock(Dude::Launch::Child).capture3(*start, chdir: folder) do
+      mock(Dude::Shell).capture3(*start, chdir: folder) do
         [out, err, status]
       end
     end
@@ -378,7 +378,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:rows) { { 'robin' => parked_row } }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -395,7 +395,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:rows) { { 'robin' => parked_row } }
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
     end
@@ -413,7 +413,7 @@ describe Dude::Dudes::Sleep::Wake do
       stub(File).read(job_path) do
         JSON.generate('respawnFlags' => [skip])
       end
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
     end
@@ -433,7 +433,7 @@ describe Dude::Dudes::Sleep::Wake do
       stub(Dir).glob(pattern) { [jsonl] }
       stub(File).mtime(jsonl) { Time.at(0) }
       stub(Dude::Transcript::PermissionMode).new(jsonl) { reader }
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
     end
@@ -472,7 +472,7 @@ describe Dude::Dudes::Sleep::Wake do
     end
 
     before do
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', both, chdir: folder
       ) { [out, err, status] }
     end
@@ -488,7 +488,7 @@ describe Dude::Dudes::Sleep::Wake do
     before do
       mock(Dude::Dudes::Sleep::Parked).new { parked }
       mock(Dude::Dudes::ResumeFlags).loaded { registry }
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -501,7 +501,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       mock(Dude::Dudes::ResumeFlags).loaded { registry }
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
@@ -516,7 +516,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       dont_allow(Dude::Dudes::ResumeFlags).loaded
-      mock(Dude::Launch::Child).capture3(
+      mock(Dude::Shell).capture3(
         *start, '--model', 'opus', '--settings', settings, chdir: folder
       ) { [out, err, status] }
     end
