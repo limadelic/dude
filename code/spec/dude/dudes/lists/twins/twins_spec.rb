@@ -35,41 +35,51 @@ describe Dude::Dudes::Lists::Twins do
 
   def twin = { name: 'finch', sessions: [session('one'), session('two')] }
 
-  def json(twins, strays) = JSON.pretty_generate(twins:, strays:) + "\n"
+  def json(twins, strays) = JSON.pretty_generate(twins:, strays:)
 
-  it 'prints no twins and no strays with no sessions' do
-    expect { sut.run }.to output(json([], [])).to_stdout
+  def status
+    sut.run
+  rescue SystemExit
+    nil
+  end
+
+  context 'with no sessions' do
+    before { mock(terminal).puts(json([], [])) }
+
+    it('prints no twins and no strays with no sessions') { sut.run }
   end
 
   context 'with two sessions of one name' do
     let(:rows) { [row('one'), row('two')] }
 
-    it 'prints the twin with both sessions' do
-      expect { sut.run }.to output(json([twin], [])).to_stdout
-    end
+    before { mock(terminal).puts(json([twin], [])) }
+
+    it('prints the twin with both sessions') { sut.run }
   end
 
   context 'with one session in two rows' do
     let(:rows) { [row('one'), row('one')] }
 
-    it('is empty') { expect { sut.run }.to output(json([], [])).to_stdout }
+    before { mock(terminal).puts(json([], [])) }
+
+    it('is empty') { sut.run }
   end
 
   context 'with a session out of each dom' do
     let(:rows) { [row('one', 'finch', '/away')] }
 
-    it 'prints the stray as JSON' do
-      expect { sut.run }.to output(json([], [stray('one', '/away')])).to_stdout
-    end
+    before { mock(terminal).puts(json([], [stray('one', '/away')])) }
+
+    it('prints the stray as JSON') { sut.run }
   end
 
   context 'with a dom labelled under the home' do
     let(:label) { '~/dom/fig' }
     let(:rows) { [row('one', 'finch', "#{Spec::Home.dir}/dom/fig")] }
 
-    it 'has no stray for a session in that dom' do
-      expect { sut.run }.to output(json([], [])).to_stdout
-    end
+    before { mock(terminal).puts(json([], [])) }
+
+    it('has no stray for a session in that dom') { sut.run }
   end
 
   context 'with a dom whose label is a link' do
@@ -79,42 +89,31 @@ describe Dude::Dudes::Lists::Twins do
     before do
       stub(File).realpath('/link') { '/real' }
       stub(File).realpath('/real') { '/real' }
+      mock(terminal).puts(json([], []))
     end
 
-    it 'has no stray for a session in the real folder' do
-      expect { sut.run }.to output(json([], [])).to_stdout
-    end
+    it('has no stray for a session in the real folder') { sut.run }
   end
 
   context 'with a dom whose folder is gone' do
     let(:label) { '/gone' }
     let(:rows) { [row('one', 'finch', '/gone')] }
 
-    before { stub(File).realpath('/gone') { raise Errno::ENOENT } }
-
-    it 'still has no stray for a session in that dom' do
-      expect { sut.run }.to output(json([], [])).to_stdout
+    before do
+      stub(File).realpath('/gone') { raise Errno::ENOENT }
+      mock(terminal).puts(json([], []))
     end
+
+    it('still has no stray for a session in that dom') { sut.run }
   end
 
   context 'without claude' do
     let(:rows) { raise Dude::Dudes::Claude::Missing }
 
-    before { $stderr = StringIO.new }
-    after { $stderr = STDERR }
+    before { mock(terminal).abort(failed) { raise SystemExit } }
 
-    def quiet_run
-      sut.run
-    rescue SystemExit
-      nil
-    end
+    it('exits 1 when claude is missing') { status }
 
-    it 'exits 1 when claude is missing' do
-      expect { sut.run }.to raise_error(having_attributes(status: 1))
-    end
-
-    it 'says on stderr when claude is missing' do
-      expect { quiet_run }.to output("#{failed}\n").to_stderr
-    end
+    it('says on stderr when claude is missing') { status }
   end
 end

@@ -8,13 +8,12 @@ describe Dude::Dudes::Moves::MvNames do
   let(:home) { '/h' }
   let(:md) { '/h/CLAUDE.md' }
   let(:local) { '/h/CLAUDE.local.md' }
-  let(:left) { "left: #{md}\n" }
+  let(:left) { "left: #{md}" }
   let(:texts) { { md => "You are otter.\n", local => "# otter\n" } }
   let(:unreadable) { nil }
   let(:new_name) { 'wren' }
   let(:sut) { described_class.new(home, 'otter', new_name, files:) }
   let(:none) { described_class.new(nil, 'otter', 'wren', files:) }
-  let(:printed) { output(left).to_stdout }
 
   before do
     [md, local].each do |path|
@@ -98,25 +97,32 @@ describe Dude::Dudes::Moves::MvNames do
     before do
       mock(files).write(md, "You are wren.\n") { raise Errno::EACCES, md }
       mock(files).write(local, "# wren\n")
+      mock(terminal).puts(left)
     end
 
-    it('prints a file it can not write') { expect { sut.call }.to printed }
+    it('prints a file it can not write') { sut.call }
   end
 
   context 'with a file it can not read' do
     let(:unreadable) { md }
 
-    before { mock(files).write(local, "# wren\n") }
+    before do
+      mock(files).write(local, "# wren\n")
+      mock(terminal).puts(left)
+    end
 
-    it('prints a file it can not read') { expect { sut.call }.to printed }
+    it('prints a file it can not read') { sut.call }
   end
 
   context 'with a file that is not UTF-8' do
     let(:texts) { { md => "You are otter.\n\xE9\n", local => "# otter\n" } }
 
-    before { mock(files).write(local, "# wren\n") }
+    before do
+      mock(files).write(local, "# wren\n")
+      mock(terminal).puts(left)
+    end
 
-    it('keeps a file that is not UTF-8') { expect { sut.call }.to printed }
+    it('keeps a file that is not UTF-8') { sut.call }
   end
 
   context 'with a name that is not ASCII' do

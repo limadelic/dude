@@ -19,6 +19,12 @@ describe Dude::Dom::ForkCreation do
     stub(retired).doms { doms }
   end
 
+  def status
+    sut.call
+  rescue SystemExit
+    nil
+  end
+
   describe '#call' do
     context 'when the name is free' do
       let(:doms) { {} }
@@ -36,27 +42,30 @@ describe Dude::Dom::ForkCreation do
         before do
           mock(folder).link([['fig', 'fig ⑂ feat']]).ordered
           mock(roster).add('doms', 'fig ⑂ feat', row).ordered
+          stub(terminal).puts
         end
 
         it('links to the parent, then adds the row') { sut.call }
       end
 
-      it 'prints the made fork with no icon' do
-        expect { sut.call }.to output("made: fig ⑂ feat\n").to_stdout
+      describe 'the print' do
+        before { mock(terminal).puts('made: fig ⑂ feat') }
+
+        it('prints the made fork with no icon') { sut.call }
       end
     end
 
     context 'when the name is there already' do
       let(:doms) { { 'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' } } }
-      let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
-      let(:said) { output("fig ⑂ feat is there already\n").to_stdout }
 
       before do
         dont_allow(folder).link
         dont_allow(roster).add
+        mock(terminal).puts('fig ⑂ feat is there already')
+        mock(terminal).exit(1) { raise SystemExit }
       end
 
-      it('says that it is there') { expect { sut.call }.to ended.and(said) }
+      it('says that it is there') { status }
     end
 
     context 'with no roster given' do
@@ -67,6 +76,7 @@ describe Dude::Dom::ForkCreation do
       before do
         stub(folder).link
         stub(default).add
+        stub(terminal).puts
         mock(Dude::Dudes::Roster).new { default }
       end
 

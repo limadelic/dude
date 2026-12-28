@@ -5,14 +5,11 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
   include RR::DSL
 
   let(:files) { Object.new }
-  let(:out) { StringIO.new }
   let(:notice) do
-    "both had CLAUDE.local.md: the old one is CLAUDE.local.md.bak\n"
+    'both had CLAUDE.local.md: the old one is CLAUDE.local.md.bak'
   end
-  let(:sut) { described_class.new('fig', 'dude/plum', files:) }
 
-  before { $stdout = out }
-  after { $stdout = STDOUT }
+  let(:sut) { described_class.new('fig', 'dude/plum', files:) }
 
   context 'when both homes have the local' do
     before do
@@ -29,11 +26,12 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
         'fig/CLAUDE.local.md', 'dude/plum/CLAUDE.local.md'
       ).ordered
       mock(files).rmdir('fig')
+      mock(terminal).puts(notice)
     end
 
     it('keeps the old local as a bak and moves the new one in') { sut.call }
     it('removes the old folder once it is empty') { sut.call }
-    it('names the old one') { expect { sut.call }.to output(notice).to_stdout }
+    it('names the old one') { sut.call }
   end
 
   context 'when both homes have a folder and only the old one has a file' do
@@ -75,6 +73,7 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
       dont_allow(files).rmdir('fig/skills')
       mock(files).mv('fig/skills', 'dude/plum/skills.bak')
       mock(files).rmdir('fig')
+      mock(terminal).puts('both had skills: the old one is skills.bak')
     end
 
     it('moves the link aside and leaves its target alone') { sut.call }

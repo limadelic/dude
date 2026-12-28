@@ -10,9 +10,7 @@ module Dude
           'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
         }.freeze
 
-        def self.terminal?(input = Terminal.input, output = Terminal.output)
-          input.tty? && output.tty?
-        end
+        def self.terminal? = Terminal.input.tty? && Terminal.output.tty?
 
         def initialize(arguments, chdir, refusal, shell = Shell)
           @arguments = arguments

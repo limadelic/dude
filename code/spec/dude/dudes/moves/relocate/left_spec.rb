@@ -14,18 +14,22 @@ describe Dude::Dudes::Moves::Relocate::Dom do
   end
 
   describe 'a CLAUDE.md that cannot be written' do
-    before { stub(files).binwrite { raise Errno::EACCES } }
-
-    it 'says that it is left and raises nothing' do
-      expect { sut.call }.to output("left: #{path}\n").to_stdout
+    before do
+      stub(files).binwrite { raise Errno::EACCES }
+      mock(terminal).puts("left: #{path}")
     end
+
+    it('says that it is left and raises nothing') { sut.call }
   end
 
   describe 'a CLAUDE.md that can be written' do
     let(:text) { "You are wren, a solo of plum.\nkeep" }
 
-    before { mock(files).binwrite(path, text.b) }
+    before do
+      mock(files).binwrite(path, text.b)
+      dont_allow(terminal).puts
+    end
 
-    it('prints nothing') { expect { sut.call }.not_to output.to_stdout }
+    it('prints nothing') { sut.call }
   end
 end

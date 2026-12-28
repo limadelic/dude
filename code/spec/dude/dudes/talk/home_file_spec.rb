@@ -15,7 +15,7 @@ describe Dude::Dudes::Talk::HomeFile do
   let(:text) { "You are fig.\n" }
   let(:exists) { true }
   let(:label) { "Your CLAUDE.md: #{path}" }
-  let(:shown) { "#{label}\n#{text}" }
+  let(:lines) { [label, text] }
   let(:pointer) { "Read #{path} now, all of it, before you do anything else." }
   let(:stranger) do
     "not a dude of this machine: #{home}; " \
@@ -28,17 +28,16 @@ describe Dude::Dudes::Talk::HomeFile do
     stub(files).size(path) { text.bytesize }
     stub(files).read(path) { text }
     stub(files).found(registry, encoding: Encoding::UTF_8) { roster }
+    lines.each { mock(terminal).puts(_1) }
   end
 
-  def prints(out) = expect { sut.call }.to output(out).to_stdout
-
   context 'when the folder is the home of a roster row' do
-    it('prints the path line, then the file') { prints(shown) }
+    it('prints the path line, then the file') { sut.call }
 
     context 'when the home of the row ends in a slash' do
       let(:rows) { { 'fig' => { 'home' => "#{home}/" } } }
 
-      it('prints the path line, then the file') { prints(shown) }
+      it('prints the path line, then the file') { sut.call }
     end
 
     context 'when the path has a dot folder' do
@@ -46,21 +45,20 @@ describe Dude::Dudes::Talk::HomeFile do
         described_class.new("#{home}/./CLAUDE.md", registry, files:)
       end
 
-      it('prints the path line, then the file') { prints(shown) }
+      it('prints the path line, then the file') { sut.call }
     end
 
     context 'when the file is over 10000 bytes' do
       let(:text) { 'x' * 10_001 }
-      let(:shown) { "#{label}\n#{pointer}\n" }
+      let(:lines) { [label, pointer] }
 
-      it('prints the path line, then a pointer') { prints(shown) }
+      it('prints the path line, then a pointer') { sut.call }
     end
 
     context 'when the file is exactly 10000 bytes' do
       let(:text) { 'x' * 10_000 }
-      let(:shown) { "#{label}\n#{text}\n" }
 
-      it('prints the path line, then the whole file') { prints(shown) }
+      it('prints the path line, then the whole file') { sut.call }
     end
 
     context 'when the file is the local of the dude' do
@@ -71,7 +69,7 @@ describe Dude::Dudes::Talk::HomeFile do
           'and in no other CLAUDE.local.md.'
       end
 
-      it('prints the local line with its rule, then the file') { prints(shown) }
+      it('prints the local line with its rule, then the file') { sut.call }
     end
 
     context 'with the default registry' do
@@ -79,7 +77,7 @@ describe Dude::Dudes::Talk::HomeFile do
 
       before { mock(Dude::Transcript::DudeRegistry).path { registry } }
 
-      it('reads the roster of the registry') { prints(shown) }
+      it('reads the roster of the registry') { sut.call }
     end
   end
 
@@ -87,46 +85,56 @@ describe Dude::Dudes::Talk::HomeFile do
     let(:fork) { { 'fork' => 'w' } }
     let(:rows) { { 'fig ⑂ w' => fork, 'fig' => { 'home' => home } } }
 
-    it('prints the path line, then the file') { prints(shown) }
+    it('prints the path line, then the file') { sut.call }
   end
 
   context 'when the folder is not the home of any row' do
     let(:rows) do
       { 'ann' => { 'home' => '/h/ann' }, 'fig' => { 'home' => '/h/other' } }
     end
+    let(:lines) { [stranger] }
 
-    it('prints the stranger line, not the file') { prints("#{stranger}\n") }
+    it('prints the stranger line, not the file') { sut.call }
   end
 
   context 'when the roster has the dudes key' do
     let(:roster) { JSON.generate('dudes' => rows) }
 
-    it('prints the path line, then the file') { prints(shown) }
+    it('prints the path line, then the file') { sut.call }
   end
 
   context 'when the roster has no dudes' do
     let(:roster) { '{}' }
+    let(:lines) { [stranger] }
 
-    it('prints the stranger line') { prints("#{stranger}\n") }
+    it('prints the stranger line') { sut.call }
   end
 
   context 'when the roster is missing' do
     let(:roster) { nil }
+    let(:lines) { [stranger] }
 
-    it('prints the stranger line') { prints("#{stranger}\n") }
+    it('prints the stranger line') { sut.call }
   end
 
   context 'when the file is missing' do
     let(:exists) { false }
+    let(:lines) { [] }
 
-    it('prints nothing') { prints('') }
+    before { dont_allow(terminal).puts }
+
+    it('prints nothing') { sut.call }
   end
 
   context 'with the default files' do
     let(:sut) { described_class.new(path, registry) }
+    let(:lines) { [] }
 
-    before { mock(File).exist?(path) { false } }
+    before do
+      mock(File).exist?(path) { false }
+      dont_allow(terminal).puts
+    end
 
-    it('prints nothing') { prints('') }
+    it('prints nothing') { sut.call }
   end
 end

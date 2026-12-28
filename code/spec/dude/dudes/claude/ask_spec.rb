@@ -82,44 +82,45 @@ describe Dude::Dudes::Claude::Ask do
     let(:output) { Object.new }
     let(:typed) { true }
     let(:shown) { true }
-    let(:terminal) { described_class.terminal?(input, output) }
+    let(:tty) { described_class.terminal? }
 
     before do
+      stub(terminal).input { input }
+      stub(terminal).output { output }
       stub(input).tty? { typed }
       stub(output).tty? { shown }
     end
 
-    it('is true with two terminals') { expect(terminal).to be(true) }
+    it('is true with two terminals') { expect(tty).to be(true) }
 
     context 'when stdout is a pipe' do
       let(:shown) { false }
 
-      it('is false') { expect(terminal).to be(false) }
+      it('is false') { expect(tty).to be(false) }
     end
 
     context 'when stdin is a pipe' do
       let(:typed) { false }
 
-      it('is false') { expect(terminal).to be(false) }
+      it('is false') { expect(tty).to be(false) }
     end
 
     context 'with no streams given' do
       let(:input) { $stdin }
       let(:output) { $stdout }
-      let(:terminal) { described_class.terminal? }
 
-      it('looks at stdin and stdout') { expect(terminal).to be(true) }
+      it('looks at stdin and stdout') { expect(tty).to be(true) }
 
       context 'when only stdout is a terminal' do
         let(:typed) { false }
 
-        it('is false') { expect(terminal).to be(false) }
+        it('is false') { expect(tty).to be(false) }
       end
 
       context 'when only stdin is a terminal' do
         let(:shown) { false }
 
-        it('is false') { expect(terminal).to be(false) }
+        it('is false') { expect(tty).to be(false) }
       end
     end
   end

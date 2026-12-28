@@ -10,11 +10,16 @@ describe Dude::Dudes::Forks::Creation do
   let(:session) { Object.new }
   let(:look) { Object.new }
   let(:undo) { Object.new }
-  let(:exited) { an_instance_of(SystemExit).and(having_attributes(status: 1)) }
 
   before do
     stub(Dude::Dudes::Hush).run { |&work| work.call }
     stub(Dude::Dudes::Forks::Undo).new(row, local, session) { undo }
+  end
+
+  def status
+    sut.call
+  rescue SystemExit
+    nil
   end
 
   context 'when the steps are done' do
@@ -30,24 +35,17 @@ describe Dude::Dudes::Forks::Creation do
       mock(row).seat('k9').ordered
       mock(session).wait('k9').ordered
       mock(look).call('k9').ordered
-      mock($stdout).puts('made: otter ⑂ kit').ordered
+      mock(terminal).puts('made: otter ⑂ kit').ordered
+      dont_allow(terminal).warn
     end
 
-    it 'runs the steps in their order' do
-      sut.call
-    end
+    it('runs the steps in their order') { sut.call }
 
-    it 'runs the steps in a hush' do
-      sut.call
-    end
+    it('runs the steps in a hush') { sut.call }
 
-    it 'returns true' do
-      expect(sut.call).to be true
-    end
+    it('returns true') { expect(sut.call).to be true }
 
-    it 'prints nothing to stderr' do
-      expect { sut.call }.not_to output.to_stderr
-    end
+    it('prints nothing to stderr') { sut.call }
   end
 
   context 'when a step fails' do
@@ -55,8 +53,10 @@ describe Dude::Dudes::Forks::Creation do
 
     before { stub(undo).call { error } }
 
-    it 'prints the failed line' do
-      expect { sut.call }.to output("otter ⑂ kit: no paint\n").to_stderr
+    describe 'the failed line' do
+      before { mock(terminal).warn('otter ⑂ kit: no paint') }
+
+      it('prints the failed line') { sut.call }
     end
 
     context 'with a quiet screen' do
@@ -70,11 +70,12 @@ describe Dude::Dudes::Forks::Creation do
     context 'when it was stopped by a signal' do
       let(:error) { SignalException.new('TERM') }
 
-      before { mock(Warning).warn("interrupted\n", category: nil) }
-
-      it 'prints the interrupted line and exits 1' do
-        expect { sut.call }.to raise_error(exited)
+      before do
+        mock(terminal).warn('interrupted')
+        mock(terminal).exit(1) { raise SystemExit }
       end
+
+      it('prints the interrupted line and exits 1') { status }
     end
   end
 
@@ -113,7 +114,7 @@ describe Dude::Dudes::Forks::Creation do
       mock(row).seat('k9').ordered
       mock(session).wait('k9').ordered
       mock(look).call('k9').ordered
-      mock($stdout).puts('made: otter ⑂ kit').ordered
+      mock(terminal).puts('made: otter ⑂ kit').ordered
     end
 
     it 'makes the fork from its parts and the look' do

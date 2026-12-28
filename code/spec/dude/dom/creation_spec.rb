@@ -12,18 +12,26 @@ describe Dude::Dom::Creation do
   let(:doms) { {} }
   let(:folder) { Object.new }
   let(:roster) { Object.new }
-  let(:said) { output("made: 🦓 zulu\n").to_stdout }
 
   before do
     stub(registry).retired { retired }
     stub(retired).doms { doms }
   end
 
+  def status
+    sut.call
+  rescue SystemExit
+    nil
+  end
+
   shared_examples 'a made dom' do |bare, full|
     let(:links) { [['/fixture/here', bare], [bare, full]] }
     let(:row) { { 'label' => "~/dom/#{full}", 'path' => '/fixture/here' } }
 
-    before { stub(folder).path { '/fixture/here' } }
+    before do
+      stub(folder).path { '/fixture/here' }
+      stub(terminal).puts
+    end
 
     describe 'the links' do
       before do
@@ -62,9 +70,10 @@ describe Dude::Dom::Creation do
         stub(folder).path { '/fixture/here' }
         stub(folder).link(links)
         stub(roster).add('doms', 'zulu', row)
+        mock(terminal).puts('made: 🦓 zulu')
       end
 
-      it('prints the made dom') { expect { sut.call }.to said }
+      it('prints the made dom') { sut.call }
     end
 
     context 'when the roster is the default one' do
@@ -76,6 +85,7 @@ describe Dude::Dom::Creation do
         stub(Dude::Dudes::Roster).new.with_no_args { roster }
         stub(folder).path { '/fixture/here' }
         stub(folder).link(links)
+        stub(terminal).puts
         mock(roster).add('doms', 'zulu', row)
       end
 
@@ -84,15 +94,15 @@ describe Dude::Dom::Creation do
 
     context 'when the roster has the dom' do
       let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu' } } }
-      let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
-      let(:said) { output("zulu is there already\n").to_stdout }
 
       before do
         dont_allow(folder).link
         dont_allow(roster).add
+        mock(terminal).puts('zulu is there already')
+        mock(terminal).exit(1) { raise SystemExit }
       end
 
-      it('says that it is there') { expect { sut.call }.to ended.and(said) }
+      it('says that it is there') { status }
     end
   end
 end

@@ -127,11 +127,13 @@ describe Dude::Dudes::Moves::Relocate::Dom do
 
   context 'with a CLAUDE.md that cannot be read' do
     let(:text) { raise Errno::EACCES }
-    let(:left) { "left: #{path}\n" }
 
-    before { dont_allow(files).binwrite }
+    before do
+      dont_allow(files).binwrite
+      mock(terminal).puts("left: #{path}")
+    end
 
-    it('prints the path') { expect { move }.to output(left).to_stdout }
+    it('prints the path') { move }
   end
 
   context 'with no newline at the end of the file' do

@@ -16,11 +16,12 @@ describe Dude::Dom::Retirement do
   end
 
   describe '#remove' do
-    before { mock(roster).remove('doms', 'zulu') }
-
-    it 'marks the dom, then prints it' do
-      expect { sut.remove }.to output("removed: 🦓 zulu\n").to_stdout
+    before do
+      mock(roster).remove('doms', 'zulu')
+      mock(terminal).puts('removed: 🦓 zulu')
     end
+
+    it('marks the dom, then prints it') { sut.remove }
   end
 
   describe '#restore' do
@@ -29,19 +30,21 @@ describe Dude::Dom::Retirement do
         { 'zulu' => { 'label' => '~/dom/zulu🦓', 'removed' => true } }
       end
 
-      before { mock(roster).restore('doms', 'zulu') }
-
-      it 'unmarks the dom, then prints it' do
-        expect { sut.restore }.to output("back: 🦓 zulu\n").to_stdout
+      before do
+        mock(roster).restore('doms', 'zulu')
+        mock(terminal).puts('back: 🦓 zulu')
       end
+
+      it('unmarks the dom, then prints it') { sut.restore }
     end
 
     context 'when the dom is not marked' do
-      before { dont_allow(roster).restore }
-
-      it 'prints nothing' do
-        expect { sut.restore }.not_to output.to_stdout
+      before do
+        dont_allow(roster).restore
+        dont_allow(terminal).puts
       end
+
+      it('prints nothing') { sut.restore }
     end
   end
 
@@ -55,19 +58,21 @@ describe Dude::Dom::Retirement do
     end
 
     describe '#remove' do
-      before { mock(roster).remove('doms', 'fig ⑂ feat') }
-
-      it 'prints the removed fork with no icon' do
-        expect { sut.remove }.to output("removed: fig ⑂ feat\n").to_stdout
+      before do
+        mock(roster).remove('doms', 'fig ⑂ feat')
+        mock(terminal).puts('removed: fig ⑂ feat')
       end
+
+      it('prints the removed fork with no icon') { sut.remove }
     end
 
     describe '#restore' do
-      before { mock(roster).restore('doms', 'fig ⑂ feat') }
-
-      it 'prints the restored fork with no icon' do
-        expect { sut.restore }.to output("back: fig ⑂ feat\n").to_stdout
+      before do
+        mock(roster).restore('doms', 'fig ⑂ feat')
+        mock(terminal).puts('back: fig ⑂ feat')
       end
+
+      it('prints the restored fork with no icon') { sut.restore }
     end
   end
 end

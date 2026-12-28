@@ -29,8 +29,7 @@ describe Dude::Dudes::Moves::Rename do
   let(:blocked) { false }
   let(:shared) { false }
   let(:taken_name) { 'wren' }
-  let(:failure) { "#{taken_name} is there already\n" }
-  let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
+  let(:failure) { "#{taken_name} is there already" }
   let(:moves) do
     [
       [:park, names, homes, agents],
@@ -40,9 +39,7 @@ describe Dude::Dudes::Moves::Rename do
       [:folder]
     ]
   end
-  let(:said) { "moved\notter is wren now\notter ⑂ dew is wren ⑂ dew now\n" }
   let(:act) { sut.method(action) }
-  let(:refusal) { raise_error(quit).and output(failure).to_stdout }
 
   before do
     stub(Dude::Dudes::Moves::Rename::Known).new(registry) { known }
@@ -59,10 +56,20 @@ describe Dude::Dudes::Moves::Rename do
     stub(Dude::Dudes::Moves::Rename::Steps).new(folder) { steps }
   end
 
-  shared_examples 'a refusal' do
-    before { dont_allow(steps).play }
+  def status
+    act.call
+  rescue SystemExit
+    nil
+  end
 
-    it('prints the text and exits 1') { expect(&act).to refusal }
+  shared_examples 'a refusal' do
+    before do
+      dont_allow(steps).play
+      mock(terminal).puts(failure)
+      mock(terminal).exit(1) { raise SystemExit }
+    end
+
+    it('prints the text and exits 1') { status }
   end
 
   describe '#check' do
@@ -75,14 +82,14 @@ describe Dude::Dudes::Moves::Rename do
           Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
-      let(:failure) { "one name for 2 dudes\n" }
+      let(:failure) { 'one name for 2 dudes' }
 
       it_behaves_like 'a refusal'
     end
 
     context 'with no dude' do
       let(:dudes) { [] }
-      let(:failure) { "one name for 0 dudes\n" }
+      let(:failure) { 'one name for 0 dudes' }
 
       it_behaves_like 'a refusal'
     end
@@ -126,35 +133,40 @@ describe Dude::Dudes::Moves::Rename do
 
     context 'when the rename is free' do
       before do
-        mock(steps).play(moves) { puts 'moved' }
+        mock(steps).play(moves) { terminal.puts('moved') }
         stub(settings).rename_dudes(names)
+        mock(terminal).puts('moved')
+        mock(terminal).puts('otter is wren now')
+        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
       end
 
-      it('plays the moves, then prints the lines') do
-        expect(&act).to output(said).to_stdout
-      end
+      it('plays the moves, then prints the lines') { act.call }
     end
 
     context 'with no settings to move' do
       let(:settings) { nil }
 
-      before { mock(steps).play(moves) { puts 'moved' } }
-
-      it('plays the moves and prints the lines') do
-        expect(&act).to output(said).to_stdout
+      before do
+        mock(steps).play(moves) { terminal.puts('moved') }
+        mock(terminal).puts('moved')
+        mock(terminal).puts('otter is wren now')
+        mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
       end
+
+      it('plays the moves and prints the lines') { act.call }
     end
   end
 
   describe '#write' do
     before do
-      stub(steps).play(moves) { puts 'moved' }
+      stub(steps).play(moves) { terminal.puts('moved') }
       mock(settings).rename_dudes(names)
+      mock(terminal).puts('moved')
+      mock(terminal).puts('otter is wren now')
+      mock(terminal).puts('otter ⑂ dew is wren ⑂ dew now')
     end
 
-    it('plays the moves, then prints the lines') do
-      expect { sut.write }.to output(said).to_stdout
-    end
+    it('plays the moves, then prints the lines') { sut.write }
   end
 
   describe '#shared_home?' do

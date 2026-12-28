@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/store'
+require_relative '../../../lib/dude/terminal'
 
 describe Dude::Dom::Store do
   include RR::DSL
@@ -247,8 +248,10 @@ describe Dude::Dom::Store do
       end
     end
 
-    it 'returns quietly for an open dom' do
-      expect { sut.open!('alpha') }.to output('').to_stderr
+    context 'when the dom is open' do
+      before { dont_allow(terminal).warn }
+
+      it('returns quietly for an open dom') { sut.open!('alpha') }
     end
   end
 
@@ -261,8 +264,10 @@ describe Dude::Dom::Store do
       expect { sut.verify!('x') }.to raise_error(Dude::Refusal, unknown)
     end
 
-    it 'returns quietly for a known dom' do
-      expect { sut.verify!('alpha') }.to output('').to_stderr
+    context 'when the dom is known' do
+      before { dont_allow(terminal).warn }
+
+      it('returns quietly for a known dom') { sut.verify!('alpha') }
     end
   end
 end
