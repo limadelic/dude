@@ -31,7 +31,7 @@ module Dude
       BUILT_IN.merge(words.to_h { [_1, SECTION] }) { |_, built, _| built }
     end
 
-    COMMANDS = Table.new(paths(Local::Body.words), ['minion'])
+    COMMANDS = Table.new(paths(Local.body_class.words), ['minion'])
     LIST = 'list'
     MESSAGE = 'message'
   end

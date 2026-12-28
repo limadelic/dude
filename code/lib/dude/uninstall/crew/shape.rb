@@ -28,7 +28,7 @@ module Dude
         end
 
         def own?(name, home, rows)
-          dom = Dude::Dudes::Parentage.new(rows).dom(name)
+          dom = Dudes.parentage(rows).dom(name)
           @texts.new(home, name, dom).dude?
         end
       end

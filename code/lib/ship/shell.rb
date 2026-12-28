@@ -13,7 +13,7 @@ class Ship
     end
 
     def run(step, *command, **options)
-      check(step, Dude::Shell.capture2e(*command, **options))
+      check(step, Dude.shell.capture2e(*command, **options))
     end
 
     def there(step, command) = check(step, ssh(command))
@@ -26,14 +26,14 @@ class Ship
 
     def ssh(command)
       line = "zsh -lic #{Shellwords.escape(command)}"
-      Dude::Shell.capture2e('ssh', '-n', *LINK, @host, line)
+      Dude.shell.capture2e('ssh', '-n', *LINK, @host, line)
     end
 
     def check(step, result)
       output, status = result
       return output if status.success?
 
-      Dude::Terminal.abort "#{step} failed, exit #{status.exitstatus}\n" \
+      Dude.terminal.abort "#{step} failed, exit #{status.exitstatus}\n" \
         "#{output}"
     end
   end

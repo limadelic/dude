@@ -8,8 +8,8 @@ require_relative 'minion/rule'
 module Dude
   class Minion
     def initialize(
-      name, input = Dude::Bar::Input.new, rule = Rule.new(Desk.new(name)),
-      launcher = Disk::Launcher.new
+      name, input = Bar.input, rule = Rule.new(Desk.new(name)),
+      launcher = Disk.launcher
     )
       @input = input
       @rule = rule

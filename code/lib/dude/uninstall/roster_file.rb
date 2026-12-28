@@ -12,7 +12,7 @@ module Dude
 
       def initialize(
         home, folder,
-        lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
+        lock: Dudes.lock(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
@@ -84,7 +84,7 @@ module Dude
       end
 
       def store(data)
-        Settings::SettingsFile.new(@path).write(data)
+        Settings.file(@path).write(data)
         []
       end
 
@@ -101,7 +101,7 @@ module Dude
       def read
         return {} unless Files.exist?(@path)
 
-        data = Dude::Dudes::Roster::Shape.new(parsed).call
+        data = Dudes.shape(parsed).call
         data if valid?(data)
       rescue JSON::ParserError, SystemCallError
         nil

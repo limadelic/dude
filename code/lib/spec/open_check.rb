@@ -11,7 +11,7 @@ module Spec
 
     def self.paths(env, flags, names)
       probe = "command -v #{names.join(' ')}"
-      out = Path::Host.shell(env, 'zsh', *flags, probe)
+      out = Path.host.shell(env, 'zsh', *flags, probe)
       out.lines(chomp: true)
     end
 

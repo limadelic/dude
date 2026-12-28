@@ -14,8 +14,8 @@ module Dude
         'edited or not recorded'.freeze
 
       def initialize(path, record_path, folder,
-        file: Settings::SettingsFile.new(path), backup: Backup.new,
-        record: Settings::SettingsFile.new(record_path))
+        file: Settings.file(path), backup: Backup.new,
+        record: Settings.file(record_path))
         @path = path
         @folder = folder
         @file = file
@@ -37,7 +37,7 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = own_hooks & Settings::SettingsRecord.hook_lines(data)
+        hooks = own_hooks & Settings.record_class.hook_lines(data)
         status_left?(data) || hooks.any?
       end
 
@@ -57,7 +57,7 @@ module Dude
 
       def clean(data)
         data = data.except('statusLine') if own_status?(data)
-        Settings::RecordedHooks.new(own_hooks).strip(data)
+        Settings.hooks(own_hooks).strip(data)
       end
 
       def own_hooks = @record.fetch('hooks', [])
@@ -84,7 +84,7 @@ module Dude
       end
 
       def hooks_note(data)
-        lines = Settings::SettingsRecord.hook_lines(data)
+        lines = Settings.record_class.hook_lines(data)
         HOOKS if lines.any? { dude?(_1['command']) }
       end
 

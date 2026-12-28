@@ -43,7 +43,7 @@ module Dude
       end
 
       def keep_reason(path, from)
-        return GitCheck::REASON if @git.tracked?(from)
+        return GitCheck.reason if @git.tracked?(from)
 
         'not written by dude' if KEYS[path] && !dude_json?(from, KEYS[path])
       end

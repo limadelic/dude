@@ -37,9 +37,9 @@ class Ship
     end
 
     def stamp(path, number)
-      text = Dude::Files.read(path)
+      text = Dude.files.read(path)
       version = "#{text[VERSION, 2]}.#{number}"
-      Dude::Files.write(path, meta(text, version))
+      Dude.files.write(path, meta(text, version))
       version
     end
 

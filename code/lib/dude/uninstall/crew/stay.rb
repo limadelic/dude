@@ -18,7 +18,7 @@ module Dude
         def reason(name, home, rows)
           @shape.reason(name, home, rows) ||
             @jobs.reason(name, home, rows[name]['id']) ||
-            (GitCheck::REASON if @git.tracked?(home))
+            (GitCheck.reason if @git.tracked?(home))
         end
       end
     end

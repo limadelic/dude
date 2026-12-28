@@ -20,7 +20,7 @@ class Ship
     send_gem
     prove
     record
-    Dude::Terminal.puts "#{@version} is on #{@host}"
+    Dude.terminal.puts "#{@version} is on #{@host}"
   end
 
   private
@@ -34,12 +34,12 @@ class Ship
   def number = @number ||= @builds.number(commit)
 
   def gate
-    Dude::Terminal.abort "#{commit} has no green CI" unless green?
-    Dude::Terminal.abort "#{@host} does not answer" unless @shell.answers?
+    Dude.terminal.abort "#{commit} has no green CI" unless green?
+    Dude.terminal.abort "#{@host} does not answer" unless @shell.answers?
   end
 
   def send_gem
-    Dude::Files.mktmpdir do |folder|
+    Dude.files.mktmpdir do |folder|
       gem, @version = package.build(folder, number)
       install(gem)
     end
@@ -68,7 +68,7 @@ class Ship
     spec = @shell.there(
       'gem metadata', "gem specification duder -v #{@version} metadata"
     )
-    Dude::Terminal.abort "#{@host} has another build" \
+    Dude.terminal.abort "#{@host} has another build" \
       unless spec.include?(commit)
     prove_shown
   end
@@ -77,6 +77,6 @@ class Ship
     output = @shell.there('dude version', 'dude version')
     return if output.lines.map(&:strip).include?(@version)
 
-    Dude::Terminal.abort "#{@host} does not show #{@version}\n#{output}"
+    Dude.terminal.abort "#{@host} does not show #{@version}\n#{output}"
   end
 end

@@ -11,7 +11,7 @@ module Dude
       end
 
       def dude?
-        files = ::Dude::Dudes::Home.files(@name, @dom)
+        files = Dudes.home.files(@name, @dom)
         Files.children(@home).sort == files.keys.sort &&
           files.all? { |file, text| written?(file, text) }
       end

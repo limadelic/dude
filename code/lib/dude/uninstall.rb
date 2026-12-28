@@ -9,7 +9,7 @@ module Dude
     NOTHING = 'Nothing of dude stayed.'.freeze
 
     def self.run
-      new(Steps.new(Local::Session.home, File.join(Env.home, 'dom'))).run
+      new(Steps.new(Local.the_session.home, File.join(Env.home, 'dom'))).run
     end
 
     def initialize(steps)

@@ -9,7 +9,7 @@ class Ship
     def record(commit, number)
       return if known(commit)
 
-      Dude::Files.write(@path, "#{number} #{commit}\n", mode: 'a')
+      Dude.files.write(@path, "#{number} #{commit}\n", mode: 'a')
     end
 
     private
@@ -17,9 +17,9 @@ class Ship
     def known(commit) = rows.map(&:split).to_h(&:reverse)[commit]
 
     def rows
-      return [] unless Dude::Files.exist?(@path)
+      return [] unless Dude.files.exist?(@path)
 
-      Dude::Files.readlines(@path, chomp: true)
+      Dude.files.readlines(@path, chomp: true)
     end
   end
 end

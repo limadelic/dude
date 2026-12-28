@@ -10,7 +10,7 @@ module Dude
       class Bars
         SHAPES = [
           %w[input window], %w[input window log],
-          StatusLine::BarSnapshot.snapshot({}, {}, {}, {}).keys
+          StatusLine.bar_snapshot.snapshot({}, {}, {}, {}).keys
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
@@ -50,7 +50,7 @@ module Dude
         end
 
         def ours?(id)
-          StatusLine::BarSnapshot::ID.match?(id)
+          StatusLine.id.match?(id)
         end
 
         def shape?(path)

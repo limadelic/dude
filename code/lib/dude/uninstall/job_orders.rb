@@ -34,7 +34,7 @@ module Dude
         return unless Files.file?(order)
 
         rel = "jobs/#{File.basename(job)}/order"
-        return "#{rel} (#{GitCheck::REASON})" if @git.tracked?(order)
+        return "#{rel} (#{GitCheck.reason})" if @git.tracked?(order)
 
         "#{rel} (cannot move)" unless Mover.move(order, File.join(@folder, rel))
       end

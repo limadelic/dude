@@ -5,10 +5,10 @@ module Spec
   def self.helpers = Helpers
 
   module Helpers
-    def clock = Dude::Clock
-    def env = Dude::Env
-    def files = Dude::Files
-    def terminal = Dude::Terminal
+    def clock = Dude.clock
+    def env = Dude.env
+    def files = Dude.files
+    def terminal = Dude.terminal
 
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')
@@ -20,7 +20,7 @@ module Spec
     end
 
     def must_refuse(message, &action)
-      expect { action.call }.to raise_error(Dude::Refusal, message.chomp)
+      expect { action.call }.to raise_error(Dude.refusal, message.chomp)
     end
 
     def screen_of
@@ -33,5 +33,5 @@ module Spec
 end
 
 RSpec.configure do |config|
-  config.include Spec::Helpers
+  config.include Spec.helpers
 end
