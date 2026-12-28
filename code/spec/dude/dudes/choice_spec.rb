@@ -106,10 +106,9 @@ module Dude
 
         context 'when only a removed dude has the name' do
           let(:removed) { ['robin'] }
-          let(:aside) { Aside }
           let(:held) { Object.new }
 
-          before { mock(aside).taken?('robin', registry, rows, home) { held } }
+          before { mock(Aside).taken?('robin', registry, rows, home) { held } }
 
           it('is what the aside says of his folder') do
             expect(taken).to be(held)

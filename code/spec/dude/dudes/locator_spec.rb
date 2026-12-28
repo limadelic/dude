@@ -12,10 +12,10 @@ module Dude
       let(:folders) { [] }
 
       before do
-        stub(env).home { user }
-        stub(files).exist?(anything) { false }
-        stub(files).directory?(anything) { false }
-        folders.each { |path| stub(files).directory?(path) { true } }
+        stub(Env).home { user }
+        stub(Files).exist?(anything) { false }
+        stub(Files).directory?(anything) { false }
+        folders.each { |path| stub(Files).directory?(path) { true } }
       end
 
       describe '#found' do
@@ -33,7 +33,7 @@ module Dude
           let(:base) { 'plum.kano' }
           let(:want) { "#{dudes}/plum.kano" }
 
-          before { stub(files).exist?("#{want}/CLAUDE.local.md") { true } }
+          before { stub(Files).exist?("#{want}/CLAUDE.local.md") { true } }
 
           it('takes the base home') { expect(sut.found).to eq(want) }
         end
@@ -42,7 +42,7 @@ module Dude
           let(:base) { 'plum.kano' }
           let(:want) { "#{dudes}/kano" }
 
-          before { stub(files).exist?("#{want}/CLAUDE.local.md") { true } }
+          before { stub(Files).exist?("#{want}/CLAUDE.local.md") { true } }
 
           it('takes the role home') { expect(sut.found).to eq(want) }
         end
@@ -141,15 +141,15 @@ module Dude
 
         context 'when the folder beside the home has a local' do
           before do
-            stub(files).exist?("#{beside}/CLAUDE.local.md") { true }
-            stub(files).exist?("#{inside}/CLAUDE.local.md") { true }
+            stub(Files).exist?("#{beside}/CLAUDE.local.md") { true }
+            stub(Files).exist?("#{inside}/CLAUDE.local.md") { true }
           end
 
           it('takes the beside folder') { expect(sut.owner).to eq(beside) }
         end
 
         context 'when only the base home has a local' do
-          before { stub(files).exist?("#{inside}/CLAUDE.local.md") { true } }
+          before { stub(Files).exist?("#{inside}/CLAUDE.local.md") { true } }
 
           it('takes the base home') { expect(sut.owner).to eq(inside) }
         end

@@ -11,7 +11,6 @@ module Dude
         let(:sut) do
           described_class.new(name, session, folder, parked, registry)
         end
-        let(:failed) { Claude.failed }
         let(:name) { 'robin' }
         let(:rows) { {} }
         let(:parked) do
@@ -73,7 +72,7 @@ module Dude
           stub(Birth).log_file(session) { transcript }
           stub(Birth).log_class { log_class }
           stub(log_class).new(session) { transcript }
-          stub(files).directory? { |path| !gone.include?(path) }
+          stub(Files).directory? { |path| !gone.include?(path) }
           stub(Env).bin { bin }
           stub(Shell).capture2('claude', 'agents', '--json') do
             [JSON.generate(live), '', status]
@@ -82,7 +81,7 @@ module Dude
             [JSON.generate(all), '', status]
           end
           stub(Shell).capture3 { [out, err, status] }
-          stub(files).file? { |path| disk.include?(path) }
+          stub(Files).file? { |path| disk.include?(path) }
           stub(Job).find(anything, anything) { no_job }
           stub(Job).find_class { finder }
           stub(finder).session(anything) { nil }
@@ -115,8 +114,8 @@ module Dude
           let(:keep) { Object.new }
 
           before do
-            stub(env).home { '/fixture' }
-            stub(files).exist?(
+            stub(Env).home { '/fixture' }
+            stub(Files).exist?(
               '/fixture/.claude/jobs/1a2b3c4d/state.json'
             ) { true }
             mock(Run)
@@ -140,8 +139,8 @@ module Dude
           let(:scratch) { Object.new }
 
           before do
-            stub(env).home { '/fixture' }
-            stub(files).exist?(
+            stub(Env).home { '/fixture' }
+            stub(Files).exist?(
               '/fixture/.claude/jobs/1a2b3c4d/state.json'
             ) { true }
             stub(Run).keep(anything) { keep }
@@ -161,17 +160,18 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that there is no folder and runs nothing') do
-            expect { sut.call }.to raise_error(failed, 'no folder')
+            expect { sut.call }.to raise_error(Claude::Failed, 'no folder')
           end
         end
 
         context 'when the folder is gone' do
           let(:gone) { [folder] }
+          let(:text) { "no folder #{folder}" }
 
           before { dont_allow(Shell).capture3 }
 
           it('raises that the folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(failed, "no folder #{folder}")
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -182,18 +182,19 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the dude has no session to bring back') do
-            expect { sut.call }.to raise_error(failed, text)
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
         context 'when the job folder of a stopped session is gone' do
           let(:all) { [row] }
           let(:gone) { [cwd] }
+          let(:text) { "no folder #{cwd}" }
 
           before { dont_allow(Shell).capture3 }
 
           it('raises that the job folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(failed, "no folder #{cwd}")
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -202,9 +203,7 @@ module Dude
 
           before { mock(Claude).start('respawn', job, chdir: cwd) }
 
-          it('respawns the job once') do
-            expect(sut.call).to eq(job)
-          end
+          it('respawns the job once') { expect(sut.call).to eq(job) }
         end
 
         context 'when an old job of the same name is beside the own session' do
@@ -279,9 +278,7 @@ module Dude
           end
 
           before do
-            mock(Shell).capture3(*start, chdir: folder) do
-              [out, err, status]
-            end
+            mock(Shell).capture3(*start, chdir: folder) { [out, err, status] }
           end
 
           it('resumes the fork under its full name with no settings') do
@@ -325,9 +322,10 @@ module Dude
 
         context 'when claude prints no job id on resume' do
           let(:out) { "no job\n" }
+          let(:text) { 'claude gave no job id' }
 
           it('raises that claude gave no job id') do
-            expect { sut.call }.to raise_error(failed, 'claude gave no job id')
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -350,7 +348,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises the ids of both and runs nothing') do
-            expect { sut.call }.to raise_error(failed, message)
+            expect { sut.call }.to raise_error(Claude::Failed, message)
           end
         end
 
@@ -380,9 +378,7 @@ module Dude
           let(:known) { {} }
 
           before do
-            mock(Shell).capture3(*start, chdir: folder) do
-              [out, err, status]
-            end
+            mock(Shell).capture3(*start, chdir: folder) { [out, err, status] }
           end
 
           it('resumes the session with no settings and no skip flag') do
@@ -394,9 +390,7 @@ module Dude
           let(:disk) { [] }
 
           before do
-            mock(Shell).capture3(*start, chdir: folder) do
-              [out, err, status]
-            end
+            mock(Shell).capture3(*start, chdir: folder) { [out, err, status] }
           end
 
           it('resumes the session with no settings and no skip flag') do
@@ -443,7 +437,7 @@ module Dude
 
           before do
             stub(finder).session(session) { job_path }
-            stub(files).read(job_path) do
+            stub(Files).read(job_path) do
               JSON.generate('respawnFlags' => [skip])
             end
             mock(Shell).capture3(
@@ -462,9 +456,9 @@ module Dude
           let(:pattern) { "/fixture/.claude/projects/*/#{session}.jsonl" }
 
           before do
-            stub(env).home { '/fixture' }
-            stub(files).glob(pattern) { [jsonl] }
-            stub(files).mtime(jsonl) { Time.at(0) }
+            stub(Env).home { '/fixture' }
+            stub(Files).glob(pattern) { [jsonl] }
+            stub(Files).mtime(jsonl) { Time.at(0) }
             stub(Transcript).permission { permission }
             stub(permission).new(jsonl) { reader }
             mock(Shell).capture3(
@@ -480,7 +474,7 @@ module Dude
           let(:err) { "starting\nno room ⑂🦦\n" }
 
           it('raises the last line that claude printed') do
-            expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
+            expect { sut.call }.to raise_error(Claude::Failed, 'no room ⑂🦦')
           end
         end
 

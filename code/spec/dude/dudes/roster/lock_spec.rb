@@ -10,9 +10,9 @@ module Dude
         let(:work) { Object.new }
 
         before do
-          mock(files).mkdir_p('/fig').ordered
-          mock(files).open('/fig') { folder }.ordered
-          mock(files).lock(folder).ordered
+          mock(Files).mkdir_p('/fig').ordered
+          mock(Files).open('/fig') { folder }.ordered
+          mock(Files).lock(folder).ordered
         end
 
         context 'when the work is done' do

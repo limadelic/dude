@@ -20,15 +20,15 @@ module Dude
         let(:sut) { described_class.new(session, finder: finder) }
 
         before do
-          stub(env).home.with_no_args { home }
+          stub(Env).home.with_no_args { home }
           stub(finder).session(session) { id_found || resume_found }
-          stub(files).file?(own_path) { present }
+          stub(Files).file?(own_path) { present }
         end
 
         context 'when the job has respawn flags' do
           let(:id_found) { job_path }
 
-          before { stub(files).text(job_path) { json } }
+          before { stub(Files).text(job_path) { json } }
 
           it('gives the flags of the job') { expect(sut.flags).to eq(flags) }
         end
@@ -37,7 +37,7 @@ module Dude
           let(:id_found) { job_path }
           let(:json) { '{}' }
 
-          before { stub(files).text(job_path) { json } }
+          before { stub(Files).text(job_path) { json } }
 
           it('gives no flags') { expect(sut.flags).to be_nil }
         end
@@ -46,7 +46,7 @@ module Dude
           let(:id_found) { job_path }
           let(:json) { '{"respawnFlags":null}' }
 
-          before { stub(files).text(job_path) { json } }
+          before { stub(Files).text(job_path) { json } }
 
           it('gives an empty list') { expect(sut.flags).to eq([]) }
         end
@@ -55,7 +55,7 @@ module Dude
           let(:id_found) { job_path }
           let(:json) { '{ broken' }
 
-          before { stub(files).text(job_path) { json } }
+          before { stub(Files).text(job_path) { json } }
 
           it('gives no flags') { expect(sut.flags).to be_nil }
         end
@@ -63,7 +63,7 @@ module Dude
         context 'when the job file cannot be read' do
           let(:id_found) { job_path }
 
-          before { stub(files).text(job_path) { nil } }
+          before { stub(Files).text(job_path) { nil } }
 
           it('gives no flags') { expect(sut.flags).to be_nil }
         end
@@ -72,7 +72,7 @@ module Dude
           let(:resume_found) { resume_path }
           let(:flags) { ['--permission-mode', 'plan'] }
 
-          before { stub(files).text(resume_path) { json } }
+          before { stub(Files).text(resume_path) { json } }
 
           it('gives the flags of the resume job') do
             expect(sut.flags).to eq(flags)
@@ -87,8 +87,8 @@ module Dude
           end
 
           before do
-            stub(files).text(job_path) { json }
-            stub(files).text(resume_path) { resume_json }
+            stub(Files).text(job_path) { json }
+            stub(Files).text(resume_path) { resume_json }
           end
 
           it('takes the own job flags first') { expect(sut.flags).to eq(flags) }
@@ -102,7 +102,7 @@ module Dude
           let(:present) { true }
           let(:json) { '{ broken' }
 
-          before { stub(files).text(own_path) { json } }
+          before { stub(Files).text(own_path) { json } }
 
           it('is broken') { expect(sut.broken?).to be(true) }
         end
@@ -110,7 +110,7 @@ module Dude
         context 'when no job is found and the own job file is fine' do
           let(:present) { true }
 
-          before { stub(files).text(own_path) { json } }
+          before { stub(Files).text(own_path) { json } }
 
           it('is not broken') { expect(sut.broken?).to be(false) }
         end
@@ -122,7 +122,7 @@ module Dude
         context 'when no job is found and the own job file cannot be read' do
           let(:present) { true }
 
-          before { stub(files).text(own_path) { nil } }
+          before { stub(Files).text(own_path) { nil } }
 
           it('is broken when unreadable') { expect(sut.broken?).to be(true) }
         end
@@ -141,7 +141,7 @@ module Dude
           before do
             stub(Job).find_class { finder }
             mock(finder).session(session) { job_path }
-            stub(files).text(job_path) { json }
+            stub(Files).text(job_path) { json }
           end
 
           it('finds the job with Job::Find') do

@@ -20,10 +20,10 @@ module Dude
 
         context 'when the session comes up at the third look' do
           before do
-            stub(clock).now { Time.at(0) }
+            stub(Clock).now { Time.at(0) }
             mock(agents).rows { [] }.times(2)
             mock(agents).rows { live }
-            mock(clock).pause(0.5).times(2)
+            mock(Clock).pause(0.5).times(2)
             mock(Restore).new('robin', job, parked) { restore }
             mock(restore).call
           end
@@ -38,10 +38,10 @@ module Dude
           end
 
           before do
-            mock(clock).now { Time.at(0) }
+            mock(Clock).now { Time.at(0) }
             mock(agents).rows { live }
             mock(Restore).new('robin', job, parked) { restore }
-            mock(restore).call { raise claude_class.failed, no_state }
+            mock(restore).call { raise Claude.failed, no_state }
           end
 
           let(:no_state) { 'the session did not start' }
@@ -74,10 +74,10 @@ module Dude
           let(:wren) { Object.new }
 
           before do
-            mock(clock).now { Time.at(0) }
+            mock(Clock).now { Time.at(0) }
             mock(agents).rows { live }
             mock(Restore).new('robin', job, parked) { restore }
-            mock(restore).call { raise claude_class.failed, no_state }
+            mock(restore).call { raise Claude.failed, no_state }
             mock(Restore).new('wren', '5e6f7a8b', parked) { wren }
             mock(wren).call
           end
@@ -94,12 +94,12 @@ module Dude
           let(:states) { { 'robin' => 'idle' } }
 
           before do
-            mock(clock).now { Time.at(0) }
-            mock(clock).now { Time.at(59.5) }
-            mock(clock).now { Time.at(60) }
+            mock(Clock).now { Time.at(0) }
+            mock(Clock).now { Time.at(59.5) }
+            mock(Clock).now { Time.at(60) }
             mock(agents).rows { [{ 'id' => job }] }.times(2)
             stub(agents).rows('--all') { idle }
-            mock(clock).pause(0.5)
+            mock(Clock).pause(0.5)
             dont_allow(Restore).new
           end
 

@@ -24,7 +24,6 @@ module Dude
         let(:out) { "stopped #{job}\n" }
         let(:seen) { [] }
         let(:order) { %i[yield stop] }
-        let(:failed) { Claude.failed }
 
         def run = sut.call { seen << :yield }
 
@@ -86,7 +85,7 @@ module Dude
             let(:err) { "starting\nno room ⑂🦦\n" }
 
             it('raises the last line claude printed') do
-              expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
+              expect { sut.call }.to raise_error(Claude::Failed, 'no room ⑂🦦')
             end
           end
         end
@@ -100,7 +99,7 @@ module Dude
           end
 
           it('raises no folder') do
-            expect { sut.call }.to raise_error(failed, text)
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -139,9 +138,10 @@ module Dude
             let(:row) do
               { 'name' => 'robin', 'sessionId' => session, 'pid' => 4242 }
             end
+            let(:text) { 'robin has no session' }
 
             it('raises no session before it stops') do
-              expect { sut.call }.to raise_error(failed, 'robin has no session')
+              expect { sut.call }.to raise_error(Claude::Failed, text)
             end
           end
         end

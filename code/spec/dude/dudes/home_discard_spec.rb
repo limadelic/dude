@@ -15,9 +15,7 @@ module Dude
       describe 'defaults' do
         let(:plain) { described_class.new(folder, nil, 'walter') }
 
-        before do
-          mock(Homes).existing(folder, 'walter') { path }
-        end
+        before { mock(Homes).existing(folder, 'walter') { path } }
 
         it('finds the home on the disk') { expect(plain.path).to eq(path) }
       end
@@ -34,16 +32,16 @@ module Dude
 
         before do
           stub(Homes).existing(folder, 'walter') { path }
-          stub(files).exist?(path) { home_there }
-          stub(files).exist?(claude_dir) { claude_there }
-          stub(files).exist?(claude_md) { md_there }
-          stub(files).exist?(local_md) { local_there }
-          stub(files).directory?(dudes) { parent_there }
-          stub(files).empty?(dudes) { parent_empty }
-          stub(files).empty?(claude_dir) { claude_empty }
-          stub(files).mkdir_p(path)
-          stub(files).write(claude_md, anything)
-          stub(files).write(local_md, anything)
+          stub(Files).exist?(path) { home_there }
+          stub(Files).exist?(claude_dir) { claude_there }
+          stub(Files).exist?(claude_md) { md_there }
+          stub(Files).exist?(local_md) { local_there }
+          stub(Files).directory?(dudes) { parent_there }
+          stub(Files).empty?(dudes) { parent_empty }
+          stub(Files).empty?(claude_dir) { claude_empty }
+          stub(Files).mkdir_p(path)
+          stub(Files).write(claude_md, anything)
+          stub(Files).write(local_md, anything)
         end
 
         context 'when the command never made the home' do
@@ -51,7 +49,7 @@ module Dude
           let(:md_there) { true }
           let(:local_there) { true }
 
-          before { dont_allow(files).delete }
+          before { dont_allow(Files).delete }
 
           it('does nothing when the command made no home') { sut.discard }
         end
@@ -62,10 +60,10 @@ module Dude
           let(:local_there) { true }
 
           before do
-            dont_allow(files).write
+            dont_allow(Files).write
             sut.make
-            dont_allow(files).mv
-            dont_allow(files).delete
+            dont_allow(Files).mv
+            dont_allow(Files).delete
           end
 
           it('keeps both files of another dude') { sut.discard }
@@ -77,9 +75,9 @@ module Dude
 
           before do
             sut.make
-            dont_allow(files).mv
-            mock(files).delete(local_md)
-            dont_allow(files).delete(claude_md)
+            dont_allow(Files).mv
+            mock(Files).delete(local_md)
+            dont_allow(Files).delete(claude_md)
           end
 
           it('takes only the new local file') { sut.discard }
@@ -87,13 +85,13 @@ module Dude
 
         context 'when the write puts the home on disk' do
           before do
-            stub(files).write(claude_md, anything) do
-              stub(files).exist?(path) { true }
+            stub(Files).write(claude_md, anything) do
+              stub(Files).exist?(path) { true }
             end
-            stub(files).mktmpdir { tmp }
-            stub(files).rmdir(anything)
+            stub(Files).mktmpdir { tmp }
+            stub(Files).rmdir(anything)
             sut.make
-            mock(files).mv(path, tmp)
+            mock(Files).mv(path, tmp)
           end
 
           it('takes the home it made away') { sut.discard }
@@ -102,26 +100,26 @@ module Dude
         context 'when the command made the home' do
           before do
             sut.make
-            stub(files).exist?(path) { true }
-            stub(files).mv(anything, anything)
-            stub(files).mktmpdir { tmp }
-            stub(files).rmdir(anything)
+            stub(Files).exist?(path) { true }
+            stub(Files).mv(anything, anything)
+            stub(Files).mktmpdir { tmp }
+            stub(Files).rmdir(anything)
           end
 
           context 'with nothing there before' do
-            before { mock(files).mv(path, tmp) }
+            before { mock(Files).mv(path, tmp) }
 
             it('takes the home to a temp folder') { sut.discard }
           end
 
           context 'when the dudes folder is empty' do
-            before { mock(files).rmdir(dudes) }
+            before { mock(Files).rmdir(dudes) }
 
             it('removes the dudes folder') { sut.discard }
           end
 
           context 'when the .claude folder is empty' do
-            before { mock(files).rmdir(claude_dir) }
+            before { mock(Files).rmdir(claude_dir) }
 
             it('removes the .claude folder') { sut.discard }
           end
@@ -129,7 +127,7 @@ module Dude
           context 'when the dudes folder was there before' do
             let(:parent_there) { true }
 
-            before { dont_allow(files).rmdir(dudes) }
+            before { dont_allow(Files).rmdir(dudes) }
 
             it('keeps the dudes folder') { sut.discard }
           end
@@ -137,7 +135,7 @@ module Dude
           context 'when the .claude folder was there before' do
             let(:claude_there) { true }
 
-            before { dont_allow(files).rmdir(claude_dir) }
+            before { dont_allow(Files).rmdir(claude_dir) }
 
             it('keeps the .claude folder') { sut.discard }
           end
@@ -145,7 +143,7 @@ module Dude
           context 'when the dudes folder holds more' do
             let(:parent_empty) { false }
 
-            before { dont_allow(files).rmdir(dudes) }
+            before { dont_allow(Files).rmdir(dudes) }
 
             it('keeps a dudes folder that holds more') { sut.discard }
           end
@@ -153,15 +151,15 @@ module Dude
           context 'when the .claude folder holds more' do
             let(:claude_empty) { false }
 
-            before { dont_allow(files).rmdir(claude_dir) }
+            before { dont_allow(Files).rmdir(claude_dir) }
 
             it('keeps a .claude folder that holds more') { sut.discard }
           end
 
           context 'when the home is gone' do
             before do
-              stub(files).exist?(path) { false }
-              dont_allow(files).mv
+              stub(Files).exist?(path) { false }
+              dont_allow(Files).mv
             end
 
             it('does nothing when the home is gone') { sut.discard }

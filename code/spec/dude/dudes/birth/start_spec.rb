@@ -14,7 +14,6 @@ module Dude
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
         let(:stored) { { 'sessionId' => session } }
-        let(:failed) { Claude.failed }
         let(:unset) do
           {
             'ANTHROPIC_MODEL' => nil,
@@ -36,7 +35,7 @@ module Dude
 
         before do
           stub(Env).bin { '/fixture/bin/dude' }
-          stub(env).home { user }
+          stub(Env).home { user }
           stub(Files).directory?(folder) { true }
           stub(status).success? { ok }
           stub(Files).json(state) { stored }
@@ -74,16 +73,15 @@ module Dude
           let(:text) { 'the session did not start' }
 
           it('raises for no state') do
-            expect { start }.to raise_error(failed, text)
+            expect { start }.to raise_error(Claude::Failed, text)
           end
         end
 
         context 'when the state file is broken' do
-          let(:stored) { raise files.broken }
-          let(:parse) { files.broken }
+          let(:stored) { raise Files::Broken }
 
           it('raises the parse error') do
-            expect { start }.to raise_error(parse)
+            expect { start }.to raise_error(Files::Broken)
           end
         end
 
@@ -93,7 +91,7 @@ module Dude
           let(:text) { 'no room' }
 
           it('raises the last line') do
-            expect { start }.to raise_error(failed, text)
+            expect { start }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -102,7 +100,7 @@ module Dude
           let(:text) { 'claude gave no job id' }
 
           it('raises for no job id') do
-            expect { start }.to raise_error(failed, text)
+            expect { start }.to raise_error(Claude::Failed, text)
           end
         end
       end

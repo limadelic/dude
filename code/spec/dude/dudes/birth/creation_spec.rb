@@ -5,8 +5,6 @@ module Dude
   module Dudes
     module Birth
       describe Creation do
-        def self.files = Files
-
         around do |example|
           example.run
         rescue SystemExit
@@ -38,13 +36,13 @@ module Dude
         end
 
         def made(&action)
-          mock(terminal).puts('made: robin')
+          mock(Terminal).puts('made: robin')
           action.call
         end
 
         def exits(text, &action)
-          mock(terminal).puts(text)
-          mock(terminal).exit(1) { raise SystemExit }
+          mock(Terminal).puts(text)
+          mock(Terminal).exit(1) { raise SystemExit }
           expect { action.call }.to raise_error(SystemExit)
         end
 
@@ -215,8 +213,6 @@ module Dude
           end
 
           context 'when the hush itself is stopped' do
-            let(:hush) { Hush }
-
             def interrupted(hush)
               mock(hush).run do |&block|
                 block.call
@@ -225,9 +221,9 @@ module Dude
             end
 
             before do
-              interrupted(hush)
-              mock(hush).quiet
-              mock(terminal).puts('made: robin')
+              interrupted(Hush)
+              mock(Hush).quiet
+              mock(Terminal).puts('made: robin')
               fetches
               reserves
               launches
@@ -241,15 +237,15 @@ module Dude
 
           context 'when the step raises an error that is not of claude' do
             it_behaves_like 'a failed start', 'unexpected token',
-              files.broken, 'unexpected token'
+              Files::Broken, 'unexpected token'
           end
 
           context 'when claude is not on the path' do
-            let(:missing) { Claude.missing }
+            before { breaks([Claude::Missing]) }
 
-            before { breaks([missing]) }
-
-            it('undoes it') { expect { sut.call }.to raise_error(missing) }
+            it('undoes it') do
+              expect { sut.call }.to raise_error(Claude::Missing)
+            end
           end
 
           context 'when the row does not go away in the undo' do
@@ -410,7 +406,7 @@ module Dude
             let(:row) { { 'id' => id, 'type' => 'solo', 'home' => path } }
 
             before do
-              stub(env).here { walter }
+              stub(Env).here { walter }
               stub(Homes).start(walter) { '/plum' }
               starts
               dont_allow(kit).place
@@ -447,7 +443,7 @@ module Dude
             let(:dom) { nil }
 
             before do
-              stub(env).here { '/plum/.claude/dudes/walter' }
+              stub(Env).here { '/plum/.claude/dudes/walter' }
               mock(Homes).start('/plum/.claude/dudes/walter') { '/plum' }
             end
 
@@ -522,8 +518,8 @@ module Dude
           mock(kit).choice(dom, folder) { choice }.once
           stub(choice).twin('robin') { nil }
           stub(choice).taken?('robin') { true }
-          mock(terminal).puts('robin is there already')
-          mock(terminal).exit(1) { raise SystemExit }
+          mock(Terminal).puts('robin is there already')
+          mock(Terminal).exit(1) { raise SystemExit }
         end
 
         it('makes one choice') do

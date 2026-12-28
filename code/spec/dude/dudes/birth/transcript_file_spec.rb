@@ -11,8 +11,8 @@ module Dude
         let(:found) { [] }
 
         before do
-          stub(env).home { home }
-          stub(files).glob("#{home}/.claude/projects/*/#{id}.jsonl") { found }
+          stub(Env).home { home }
+          stub(Files).glob("#{home}/.claude/projects/*/#{id}.jsonl") { found }
         end
 
         describe '#exist?' do

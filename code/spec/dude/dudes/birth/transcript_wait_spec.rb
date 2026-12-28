@@ -20,7 +20,7 @@ module Dude
           context 'when the file is there at once' do
             let(:answers) { [true] }
 
-            before { dont_allow(clock).pause }
+            before { dont_allow(Clock).pause }
 
             it('returns true') { expect(sut.call).to be true }
             it('looks once') { sut.call }
@@ -30,7 +30,7 @@ module Dude
           context 'when the file is there on a later look' do
             let(:answers) { [false, true] }
 
-            before { mock(clock).pause(step) }
+            before { mock(Clock).pause(step) }
 
             it('returns true') { expect(sut.call).to be true }
             it('looks twice') { sut.call }
@@ -38,7 +38,7 @@ module Dude
           end
 
           context 'when it takes all 100 looks' do
-            before { mock(clock).pause(step).times(99) }
+            before { mock(Clock).pause(step).times(99) }
 
             context 'when the file is never there' do
               let(:answers) { [false] * 100 }

@@ -8,8 +8,6 @@ module Dude
         let(:sut) { described_class.new('robin', agents, claude) }
         let(:agents) { Object.new }
         let(:claude) { Object.new }
-        let(:missing) { Claude.missing }
-        let(:failed) { Claude.failed }
         let(:old) { [{ 'id' => 'job1', 'name' => 'robin' }] }
         let(:fresh) { [{ 'id' => 'job9', 'name' => 'robin' }] }
 
@@ -55,7 +53,7 @@ module Dude
             context 'when claude fails on the stop' do
               before do
                 listed_after
-                stops(claude, failed)
+                stops(claude, Claude::Failed)
               end
 
               it('removes the job after a failed stop') { sut.drop }
@@ -64,14 +62,16 @@ module Dude
             context 'when claude is gone on the stop' do
               before do
                 listed_after
-                stops(claude, missing)
+                stops(claude, Claude::Missing)
               end
 
               it('returns the removed job') { expect(sut.drop).to eq(%w[job9]) }
             end
 
             context 'when the list is gone' do
-              before { mock(agents).rows('--all') { raise(missing) }.ordered }
+              before do
+                mock(agents).rows('--all') { raise(Claude::Missing) }.ordered
+              end
 
               it('stops nothing once the list is gone') do
                 expect(sut.drop).to eq([])

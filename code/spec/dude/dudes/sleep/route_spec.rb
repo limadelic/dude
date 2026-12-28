@@ -62,11 +62,10 @@ module Dude
 
           context 'when two rows have the name and none the session' do
             let(:all_rows) { [job, job.merge('id' => 's2')] }
-            let(:err) { Claude.failed }
             let(:ids) { 'walter has 2 sessions: s1, s2' }
 
             it('raises both ids') do
-              expect { sut.stopped }.to raise_error(err, ids)
+              expect { sut.stopped }.to raise_error(Claude::Failed, ids)
             end
           end
 

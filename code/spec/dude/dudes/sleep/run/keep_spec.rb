@@ -27,8 +27,8 @@ module Dude
             let(:order) { '6' }
 
             before do
-              stub(files).exist?("#{dir}/order") { there }
-              stub(files).read("#{dir}/order") { order }
+              stub(Files).exist?("#{dir}/order") { there }
+              stub(Files).read("#{dir}/order") { order }
             end
 
             it 'keeps the color, the cwd as label, the origin and the order' do
@@ -57,7 +57,7 @@ module Dude
             context 'with all it kept' do
               before do
                 mock(state).merge(job).ordered
-                mock(files).write("#{dir}/order", '6').ordered
+                mock(Files).write("#{dir}/order", '6').ordered
               end
 
               it('merges the job, then writes the order') { sut.restore(row) }

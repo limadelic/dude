@@ -27,14 +27,12 @@ module Dude
 
       before do
         names.each do |name|
-          stub(files).file?("#{home}/#{name}") { present.include?(name) }
+          stub(Files).file?("#{home}/#{name}") { present.include?(name) }
         end
       end
 
       context 'when both files are there' do
-        before do
-          mock(Birth.start).settings(home, names) { hook_json }
-        end
+        before { mock(Birth.start).settings(home, names) { hook_json } }
 
         it('gives both hooks') { expect(settings_run).to eq(hooked) }
       end
@@ -42,9 +40,7 @@ module Dude
       context 'when only the local file is there' do
         let(:present) { local_only }
 
-        before do
-          mock(Birth.start).settings(home, local_only) { hook_json }
-        end
+        before { mock(Birth.start).settings(home, local_only) { hook_json } }
 
         it('gives the local hook') { expect(settings_run).to eq(hooked) }
       end
@@ -66,9 +62,7 @@ module Dude
       end
 
       context 'when the settings and the skip flag are there' do
-        before do
-          mock(Birth.start).settings(home, names) { hook_json }
-        end
+        before { mock(Birth.start).settings(home, names) { hook_json } }
 
         it('gives settings, then skip') { expect(flags_run).to eq(hooked_skip) }
       end
@@ -84,9 +78,7 @@ module Dude
       context 'when the skip flag is not there' do
         let(:word_list) { [] }
 
-        before do
-          mock(Birth.start).settings(home, names) { hook_json }
-        end
+        before { mock(Birth.start).settings(home, names) { hook_json } }
 
         it('gives the settings') { expect(flags_run).to eq(hooked) }
       end
@@ -134,9 +126,7 @@ module Dude
         let(:hook) { 'settings with the hook of CLAUDE.md' }
         let(:settings) { described_class.settings('robin ⑂ kit', registry) }
 
-        before do
-          stub(Birth.start).settings(home, ['CLAUDE.md']) { hook }
-        end
+        before { stub(Birth.start).settings(home, ['CLAUDE.md']) { hook } }
 
         it 'gives the settings with the hook of the parent CLAUDE.md only' do
           expect(settings).to eq(['--settings', hook])

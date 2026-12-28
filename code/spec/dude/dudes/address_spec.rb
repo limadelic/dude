@@ -13,7 +13,7 @@ module Dude
       let(:label) { 'dune' }
 
       before do
-        stub(env).claude { claude }
+        stub(Env).claude { claude }
         stub(Local).session(nil, claude) { lister }
         stub(lister).rows { rows }
         stub(Local).session(id, claude) { named }

@@ -4,10 +4,8 @@ require_relative '../../../lib/dude/dudes/hush'
 module Dude
   module Dudes
     describe Hush do
-      let(:hush) { described_class }
-
       describe '.run' do
-        def run_failing = hush.run { raise 'x' }
+        def run_failing = Hush.run { raise 'x' }
 
         context 'when the old handlers are DEFAULT' do
           before do
@@ -20,7 +18,7 @@ module Dude
           end
 
           it('returns the value of the block') do
-            expect(hush.run { 1 }).to eq(1)
+            expect(Hush.run { 1 }).to eq(1)
           end
           it('lets the error out') do
             expect { run_failing }.to raise_error('x')
@@ -39,7 +37,7 @@ module Dude
             mock(Shell).trap('INT', handler)
           end
 
-          it('gives back the same proc') { hush.run {} }
+          it('gives back the same proc') { Hush.run {} }
         end
 
         context 'when the old handlers are IGNORE' do
@@ -52,7 +50,7 @@ module Dude
             mock(Shell).trap('INT', 'IGNORE').times(2)
           end
 
-          it('keeps IGNORE after the run') { hush.run {} }
+          it('keeps IGNORE after the run') { Hush.run {} }
         end
       end
 
@@ -62,7 +60,7 @@ module Dude
           mock(Shell).trap('HUP', 'IGNORE')
         end
 
-        it('ignored stays ignored') { expect(hush.set('HUP')).to eq('IGNORE') }
+        it('ignored stays ignored') { expect(Hush.set('HUP')).to eq('IGNORE') }
       end
 
       describe '.set handler' do
@@ -75,7 +73,7 @@ module Dude
           end
 
           it('fires its own INT as Interrupt') do
-            expect { hush.set('INT') }.to raise_error(Interrupt, 'INT')
+            expect { Hush.set('INT') }.to raise_error(Interrupt, 'INT')
           end
         end
 
@@ -87,7 +85,7 @@ module Dude
             mock(Shell).trap('INT') {}
           end
 
-          def term_set = hush.set('TERM')
+          def term_set = Hush.set('TERM')
 
           it('fires its own TERM, not INT') do
             expect { term_set }.to raise_error(SignalException, 'SIGTERM')
@@ -103,7 +101,7 @@ module Dude
           end
 
           it('fires its own HUP, not TERM') do
-            expect { hush.set('HUP') }.to raise_error(SignalException, 'SIGHUP')
+            expect { Hush.set('HUP') }.to raise_error(SignalException, 'SIGHUP')
           end
         end
       end
@@ -116,7 +114,7 @@ module Dude
         end
 
         it('ignores a second signal') do
-          expect(hush.quiet).to eq(%w[HUP TERM INT])
+          expect(Hush.quiet).to eq(%w[HUP TERM INT])
         end
       end
 
@@ -127,24 +125,23 @@ module Dude
           mock(Shell).trap('INT') {}
         end
 
-        def int_fire = hush.fire('INT')
-        def term_fire = hush.fire('TERM')
+        def int_fire = Hush.fire('INT')
+        def term_fire = Hush.fire('TERM')
 
         it('raises Interrupt') { expect { int_fire }.to raise_error(Interrupt) }
         it('raises TERM') { expect { term_fire }.to raise_error('SIGTERM') }
       end
 
       describe '.each' do
-        let(:files) { Files }
         let(:first) { Object.new }
         let(:last) { Object.new }
 
         before do
           mock(first).drop { raise IOError }
-          mock(last).drop { raise files.refused }
+          mock(last).drop { raise Files::Refused }
         end
 
-        def drop_all = hush.each([first, last], &:drop)
+        def drop_all = Hush.each([first, last], &:drop)
 
         it('raises the first error') do
           expect { drop_all }.to raise_error(IOError)
@@ -156,7 +153,7 @@ module Dude
 
         before { mock(ok).drop { 'done' } }
 
-        it('raises nothing') { expect(hush.each([ok], &:drop)).to be_nil }
+        it('raises nothing') { expect(Hush.each([ok], &:drop)).to be_nil }
       end
     end
   end

@@ -16,8 +16,6 @@ module Dude
           e
         end
         let(:dead) { false }
-        let(:failed) { Claude.failed }
-        let(:busy) { Claude.busy }
         let(:finder) { Object.new }
         let(:job_state) { Object.new }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
@@ -48,7 +46,6 @@ module Dude
         let(:agents) { Object.new }
         let(:scratch_job) { Object.new }
         let(:keeper) { Object.new }
-        let(:claude) { Claude }
         let(:yielded) { Object.new }
 
         before do
@@ -66,7 +63,7 @@ module Dude
 
         def park_all(id: session, flags: nil, kept: {}, seated: live.first)
           saved(id, flags, kept)
-          mock(claude).run('stop', job).ordered
+          mock(Claude).run('stop', job).ordered
           removed(seated)
         end
 
@@ -83,7 +80,7 @@ module Dude
 
         def removed(seated)
           mock(scratch_job).park.ordered
-          mock(claude).run('rm', job).ordered
+          mock(Claude).run('rm', job).ordered
           mock(seat).call('robin', session, seated).ordered
         end
 
@@ -214,12 +211,12 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(claude).run('stop', job).ordered
-            mock(scratch_job).park.ordered { raise files.refused, 'off' }
-            dont_allow(claude).run('rm', job)
+            mock(Claude).run('stop', job).ordered
+            mock(scratch_job).park.ordered { raise Files::Refused, 'off' }
+            dont_allow(Claude).run('rm', job)
           end
 
-          it('raises a failure') { expect(error).to be_a(failed) }
+          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
 
           it('says the move failed') { expect(error.message).to eq(denied) }
         end
@@ -229,9 +226,9 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(claude).run('stop', job).ordered
+            mock(Claude).run('stop', job).ordered
             mock(scratch_job).park.ordered
-            mock(claude).run('rm', job).ordered { raise failed, 'gone' }
+            mock(Claude).run('rm', job).ordered { raise Claude::Failed, 'gone' }
             dont_allow(seat).call
           end
 
@@ -239,7 +236,7 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('raises a failure') { expect(error).to be_a(failed) }
+          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
         end
 
         context 'when the stop fails' do
@@ -247,7 +244,9 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(claude).run('stop', job).ordered { raise failed, 'gone' }
+            mock(Claude).run('stop', job).ordered do
+              raise Claude::Failed, 'gone'
+            end
             dont_allow(scratch_job).park
             dont_allow(seat).call
           end
@@ -256,14 +255,12 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('writes no seat row') { expect(error).to be_a(failed) }
+          it('writes no seat row') { expect(error).to be_a(Claude::Failed) }
         end
 
         context 'when the session changed and the job id is the same' do
           let(:session) { '1a2b3c4d-1111-4222-8333-444455556666' }
-          let(:live) do
-            [row.merge('sessionId' => later)]
-          end
+          let(:live) { [row.merge('sessionId' => later)] }
 
           before do
             stub(finder).session(later) { found || resumed }
@@ -278,10 +275,10 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(claude).run
+            dont_allow(Claude).run
           end
 
-          it('raises that it is busy') { expect(error).to be_a(busy) }
+          it('raises that it is busy') { expect(error).to be_a(Claude::Busy) }
 
           let(:words) { 'robin is busy, try again when the work is done' }
 
@@ -297,7 +294,7 @@ module Dude
             dont_allow(parked).save
           end
 
-          it('raises before it yields') { expect(error).to be_a(busy) }
+          it('raises before it yields') { expect(error).to be_a(Claude::Busy) }
         end
 
         context 'when the dude is busy and has no seat row' do
@@ -305,7 +302,7 @@ module Dude
 
           before { dont_allow(seat).call }
 
-          it('writes no seat row') { expect(error).to be_a(busy) }
+          it('writes no seat row') { expect(error).to be_a(Claude::Busy) }
         end
 
         context 'when the job has a sub that still runs' do
@@ -314,7 +311,7 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(claude).run
+            dont_allow(Claude).run
           end
 
           let(:words) { 'robin is busy, try again when the work is done' }
@@ -370,7 +367,7 @@ module Dude
               'robin', later, cwd, nil, { 'job' => session[0, 8] }
             ).ordered
             mock(scratch_job).park.ordered
-            mock(claude).run('rm', session[0, 8]).ordered
+            mock(Claude).run('rm', session[0, 8]).ordered
             mock(seat).call('robin', session, stopped_row).ordered
           end
 
@@ -382,7 +379,7 @@ module Dude
           let(:all) { [row.merge('state' => 'stopped')] }
 
           before do
-            dont_allow(claude).run('stop', job)
+            dont_allow(Claude).run('stop', job)
             remove_only(all.first)
           end
 
@@ -404,7 +401,7 @@ module Dude
           let(:all) { [row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(claude).run('stop', job)
+            dont_allow(Claude).run('stop', job)
             remove_only(all.first)
           end
 
@@ -423,7 +420,7 @@ module Dude
           let(:all) { [other, row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(claude).run('stop', job)
+            dont_allow(Claude).run('stop', job)
             remove_only(all.last)
           end
 
@@ -492,7 +489,7 @@ module Dude
         context 'when there is no row to stop or remove' do
           let(:live) { [] }
 
-          before { dont_allow(claude).run }
+          before { dont_allow(Claude).run }
 
           it('runs no claude') { expect(result).to be_nil }
         end
@@ -539,7 +536,7 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(claude).run
+            dont_allow(Claude).run
           end
 
           it('raises that it has no session') do
@@ -572,9 +569,7 @@ module Dude
         end
 
         context 'when dead is not passed and the row has no pid' do
-          let(:sut) do
-            described_class.new('robin', session, parked, seat)
-          end
+          let(:sut) { described_class.new('robin', session, parked, seat) }
           let(:live) { [] }
           let(:all) { [row.except('pid').merge('state' => 'idle')] }
 

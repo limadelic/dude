@@ -10,7 +10,6 @@ module Dude
         let(:sut) do
           described_class.new('robin', parked, nil, registry, transcripts)
         end
-        let(:failed) { Claude.failed }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:cwd) { '/fixture/dom/robin' }
         let(:home) { '/fixture/home/robin' }
@@ -53,9 +52,9 @@ module Dude
         before do
           stub(Env).bin { bin }
           stub(Resume).skip_flag(session) { skip_flag }
-          stub(files).directory?(cwd) { exists }
+          stub(Files).directory?(cwd) { exists }
           stub(Shell).capture3 { [out, err, status] }
-          stub(files).file? { |file| disk.include?(file) }
+          stub(Files).file? { |file| disk.include?(file) }
         end
 
         context 'when the saved row has no flags' do
@@ -129,9 +128,10 @@ module Dude
 
         context 'when claude prints no job id' do
           let(:out) { "no job\n" }
+          let(:text) { 'claude gave no job id' }
 
           it('raises that claude gave no job id') do
-            expect { sut.call }.to raise_error(failed, 'claude gave no job id')
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -142,7 +142,7 @@ module Dude
           before { dont_allow(parked).forget }
 
           it('raises the last line') do
-            expect { sut.call }.to raise_error(failed, 'no room')
+            expect { sut.call }.to raise_error(Claude::Failed, 'no room')
           end
         end
 
@@ -156,12 +156,13 @@ module Dude
           end
 
           it('raises that the dude has no session to bring back') do
-            expect { sut.call }.to raise_error(failed, text)
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
         context 'when the folder of the row is gone' do
           let(:exists) { false }
+          let(:text) { "no folder #{cwd}" }
 
           before do
             dont_allow(Shell).capture3
@@ -169,7 +170,7 @@ module Dude
           end
 
           it('raises that there is no folder') do
-            expect { sut.call }.to raise_error(failed, "no folder #{cwd}")
+            expect { sut.call }.to raise_error(Claude::Failed, text)
           end
         end
 
@@ -294,7 +295,7 @@ module Dude
           end
 
           before do
-            stub(files).directory?('/fixture/elsewhere') { true }
+            stub(Files).directory?('/fixture/elsewhere') { true }
             mock(Shell).capture3(
               unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
               chdir: '/fixture/elsewhere'

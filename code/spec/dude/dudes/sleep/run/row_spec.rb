@@ -60,13 +60,12 @@ module Dude
             end
 
             context 'with two live jobs of the dude' do
-              let(:busy) { Claude.busy }
               let(:msg) { 'wren has 2 sessions: 7f1a2b31, 7f1a2b30' }
 
               before { fig['name'] = 'wren' }
 
               it('refuses, names both') do
-                expect { found }.to raise_error(busy, msg)
+                expect { found }.to raise_error(Claude::Busy, msg)
               end
             end
 

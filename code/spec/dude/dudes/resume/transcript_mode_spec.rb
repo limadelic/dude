@@ -18,15 +18,15 @@ module Dude
         let(:sut) { described_class.new(session, permission: permission) }
 
         before do
-          stub(env).home.with_no_args { home }
-          stub(files).glob(pattern) { transcripts }
+          stub(Env).home.with_no_args { home }
+          stub(Files).glob(pattern) { transcripts }
         end
 
         context 'when the transcript is there' do
           let(:transcripts) { [older] }
 
           before do
-            stub(files).mtime(older) { Time.at(0) }
+            stub(Files).mtime(older) { Time.at(0) }
             stub(permission).new(older) { reader }
           end
 
@@ -40,8 +40,8 @@ module Dude
           let(:mode) { 'default' }
 
           before do
-            stub(files).mtime(older) { Time.at(1) }
-            stub(files).mtime(newer) { Time.at(2) }
+            stub(Files).mtime(older) { Time.at(1) }
+            stub(Files).mtime(newer) { Time.at(2) }
             stub(permission).new(newer) { reader }
           end
 
@@ -53,8 +53,8 @@ module Dude
           let(:mode) { 'default' }
 
           before do
-            stub(files).mtime(older) { raise files.gone }
-            stub(files).mtime(newer) { Time.at(1) }
+            stub(Files).mtime(older) { raise Files::Gone }
+            stub(Files).mtime(newer) { Time.at(1) }
             stub(permission).new(newer) { reader }
           end
 
@@ -66,7 +66,7 @@ module Dude
           let(:mode) { nil }
 
           before do
-            stub(files).mtime(older) { raise files.gone }
+            stub(Files).mtime(older) { raise Files::Gone }
             stub(permission).new(older) { reader }
           end
 
@@ -84,7 +84,7 @@ module Dude
           let(:no_reader) { described_class.new(session) }
 
           before do
-            stub(files).mtime(older) { Time.at(0) }
+            stub(Files).mtime(older) { Time.at(0) }
             stub(Transcript).permission { permission }
             mock(permission).new(older) { reader }
           end
