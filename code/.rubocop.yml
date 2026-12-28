@@ -30,7 +30,7 @@ Eli/RealObject:
   Ours: Dude
   Values:
     - Dude::Helpers::Target::MoveTarget
-    - Dude::Grammar::Sentence::Filter
+    - Dude::Filters::Filter
 
 Eli/FewFiles:
   Skip:

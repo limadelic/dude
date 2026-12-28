@@ -1,12 +1,21 @@
 require_relative 'table'
 
 module Dude
+  def self.filters = Filters
+
   module Filters
     def self.named = NAMED
     def self.sets = SETS
     def self.views = VIEWS
+    def self.filter(...) = Filter.new(...)
 
     NAMED = '@'
+
+    Filter = Struct.new(:kind, :name, :minus) do
+      def minus? = minus
+
+      def plain = self.class.new(kind, name, false)
+    end
 
     SETS = Table.new(
       'nags' => 'loops/nag_list',

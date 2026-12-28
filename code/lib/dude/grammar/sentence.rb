@@ -23,12 +23,6 @@ module Dude
 
       MINUS = /\A-(?!-|h\z)/
       LIST_ONLY = %w[doms dons]
-      Filter = Struct.new(:kind, :name, :minus) do
-        def minus? = minus
-
-        def plain = self.class.new(kind, name, false)
-      end
-
       attr_reader :filters, :command, :words, :terms
 
       def self.starts?(words)
@@ -69,7 +63,7 @@ module Dude
 
       def term(text)
         kind, name = text.delete_prefix('-').split(' ', 2)
-        Filter.new(kind, name, text.start_with?('-'))
+        Filters.filter(kind, name, text.start_with?('-'))
       end
 
       def read(words)

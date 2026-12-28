@@ -3,7 +3,7 @@ require_relative '../../../lib/dude/grammar/default_name'
 
 describe Dude::Grammar::DefaultName do
   let(:sut) { described_class }
-  let(:solo) { Dude::Grammar::Sentence::Filter.new('solo', 'dune', false) }
+  let(:solo) { filter_of('solo', 'dune', false) }
 
   def sentence(command, words: [], terms: [])
     double = Object.new

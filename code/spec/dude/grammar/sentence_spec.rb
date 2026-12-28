@@ -282,11 +282,11 @@ describe Dude::Grammar::Sentence do
     end
 
     [
-      ['solos', described_class::Filter.new('solos', nil, false)],
-      ['idol kent', described_class::Filter.new('idol', 'kent', false)],
-      ['solo fern', described_class::Filter.new('solo', 'fern', false)],
-      ['don rec', described_class::Filter.new('don', 'rec', false)],
-      ['-idol kent', described_class::Filter.new('idol', 'kent', true)]
+      ['solos', Dude.filters.filter('solos', nil, false)],
+      ['idol kent', Dude.filters.filter('idol', 'kent', false)],
+      ['solo fern', Dude.filters.filter('solo', 'fern', false)],
+      ['don rec', Dude.filters.filter('don', 'rec', false)],
+      ['-idol kent', Dude.filters.filter('idol', 'kent', true)]
     ].each do |text, term|
       it("reads #{text} as its filter") { expect(filter(text)).to eq(term) }
     end

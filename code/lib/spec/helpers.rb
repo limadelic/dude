@@ -8,6 +8,7 @@ module Spec
     def clock = Dude.clock
     def env = Dude.env
     def files = Dude.files
+    def filter_of(...) = Dude.filters.filter(...)
     def terminal = Dude.terminal
 
     def strip(s)

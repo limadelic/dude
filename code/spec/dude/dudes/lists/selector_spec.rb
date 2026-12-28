@@ -11,7 +11,7 @@ describe Dude::Dudes::Lists::Selector do
   let(:minus_words) { sut.minus.map(&:filters) }
 
   def term(kind, name = nil, minus = false)
-    Dude::Grammar::Sentence::Filter.new(kind, name, minus)
+    filter_of(kind, name, minus)
   end
 
   def minus(kind, name = nil) = term(kind, name, true)

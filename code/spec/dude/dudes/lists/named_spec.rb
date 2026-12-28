@@ -12,7 +12,7 @@ describe Dude::Dudes::Lists::Named do
   end
 
   def term(kind, name = nil)
-    Dude::Grammar::Sentence::Filter.new(kind, name, false)
+    filter_of(kind, name, false)
   end
 
   def refusal = described_class.new(terms, registry).refuse
