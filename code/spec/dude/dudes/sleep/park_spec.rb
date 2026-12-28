@@ -480,7 +480,7 @@ describe Dude::Dudes::Sleep::Park do
 
       before { dont_allow(yielded).call }
 
-      it('raises before it yields') { expect(error.message).to eq('no session') }
+      it('raises before yield') { expect(error.message).to eq('no session') }
     end
   end
 
