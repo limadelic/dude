@@ -11,7 +11,6 @@ module Dude
         let(:session) { Object.new }
         let(:sessions) { Object.new }
         let(:resolver) { Object.new }
-        let(:command) { SectionCommand }
         let(:caller_name) { 'wren' }
         let(:roster) { { 'wren' => { 'dom' => 'fig', 'type' => 'solo' } } }
         let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
@@ -23,7 +22,7 @@ module Dude
           stub(registry).roster { roster }
           stub(Local).the_session { sessions }
           stub(sessions).current { session }
-          stub(env).claude { '/home/fig/.claude' }
+          stub(Env).claude { '/home/fig/.claude' }
           stub(session).name { caller_name }
         end
 
@@ -33,7 +32,7 @@ module Dude
             let(:section) { Object.new }
 
             before do
-              stub(command).new(['todo'], registry) { section }
+              stub(SectionCommand).new(['todo'], registry) { section }
               mock(section).call
             end
 
@@ -45,7 +44,7 @@ module Dude
               let(:sut) { described_class.new(%w[cat todo @ wren], registry) }
 
               before do
-                mock(command).new(%w[todo @ wren], registry) { section }
+                mock(SectionCommand).new(%w[todo @ wren], registry) { section }
               end
 
               it 'passes the filter words on to the section verb' do
@@ -58,8 +57,8 @@ module Dude
             let(:sut) { described_class.new(%w[cat dom fig], registry) }
 
             before do
-              mock(terminal).warn('Usage: dude FILTERS [COMMAND]')
-              mock(terminal).exit(1) { raise SystemExit }
+              mock(Terminal).warn('Usage: dude FILTERS [COMMAND]')
+              mock(Terminal).exit(1) { raise SystemExit }
             end
 
             it 'warns the usage in one line and exits with 1' do
@@ -75,16 +74,16 @@ module Dude
 
             context 'and a local file' do
               before do
-                stub(files).exist?(local) { true }
+                stub(Files).exist?(local) { true }
                 mock(Local.text).read(local) { text }
-                mock(terminal).print(text)
+                mock(Terminal).print(text)
               end
 
               it('prints the whole local of the caller') { sut.call }
             end
 
             context 'and no local file' do
-              before { stub(files).exist?(local) { false } }
+              before { stub(Files).exist?(local) { false } }
 
               it 'aborts with the ask for a row' do
                 expect_abort(ask) { sut.call }
@@ -113,26 +112,26 @@ module Dude
             end
 
             before do
-              stub(env).home { '/home/fig' }
-              stub(env).here { cwd }
-              stub(files).file? { |file| texts.key?(file) }
+              stub(Env).home { '/home/fig' }
+              stub(Env).here { cwd }
+              stub(Files).file? { |file| texts.key?(file) }
               stub(Local.text).read { |file| texts.fetch(file) }
             end
 
             context 'under the home folder' do
               before do
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.local.md:',
                   "Home local\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/work/CLAUDE.local.md:',
                   "Work local\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/work/plot/bed/CLAUDE.md:',
                   "Bed rule\n", ''
                 ).ordered
@@ -149,22 +148,22 @@ module Dude
               let(:texts) { super().merge('/CLAUDE.md' => "Root rule\n") }
 
               before do
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.local.md:',
                   "Home local\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /CLAUDE.md:', "Root rule\n", ''
                 )
                   .ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/work/CLAUDE.local.md:',
                   "Work local\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/work/plot/bed/CLAUDE.md:',
                   "Bed rule\n", ''
                 ).ordered
@@ -179,10 +178,10 @@ module Dude
               let(:cwd) { '/home/fig/.claude' }
 
               before do
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
                 ).ordered
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.local.md:',
                   "Home local\n", ''
                 ).ordered
@@ -194,7 +193,7 @@ module Dude
             context 'when no file exists' do
               let(:texts) { {} }
 
-              before { dont_allow(terminal).puts }
+              before { dont_allow(Terminal).puts }
 
               it('prints nothing and does not exit') { sut.call }
             end
@@ -204,7 +203,7 @@ module Dude
               let(:texts) { { '/home/fig/.claude/CLAUDE.md' => "Home rule\n" } }
 
               before do
-                mock(terminal).puts(
+                mock(Terminal).puts(
                   'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
                 )
               end

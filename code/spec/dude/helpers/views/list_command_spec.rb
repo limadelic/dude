@@ -76,7 +76,7 @@ module Dude
           context 'when nags is a filter' do
             before do
               mock(nags).call([nag_row]) { ['1  bay.reed  1h  stuck'] }
-              mock(terminal).puts(['1  bay.reed  1h  stuck'])
+              mock(Terminal).puts(['1  bay.reed  1h  stuck'])
             end
 
             it('prints the nags') { sut.list }
@@ -90,7 +90,7 @@ module Dude
               mock(nags).call([nag_row, other_nag]) {
                 ['1  bay.reed', '2  moss.pike']
               }
-              mock(terminal).puts(['1  bay.reed', '2  moss.pike'])
+              mock(Terminal).puts(['1  bay.reed', '2  moss.pike'])
             end
 
             it('prints every nag') { sut.list }
@@ -103,7 +103,7 @@ module Dude
             before do
               stub(registry).removed { ['moss.pike'] }
               mock(nags).call([nag_row]) { ['1  bay.reed'] }
-              mock(terminal).puts(['1  bay.reed'])
+              mock(Terminal).puts(['1  bay.reed'])
             end
 
             it('prints kept nags') { sut.list }
@@ -116,7 +116,7 @@ module Dude
             before do
               stub(registry).removed { ['bay.reed'] }
               mock(loops).call([other_loop]) { ['1  moss.pike'] }
-              mock(terminal).puts(['1  moss.pike'])
+              mock(Terminal).puts(['1  moss.pike'])
             end
 
             it('prints kept loop') { sut.list }
@@ -127,7 +127,7 @@ module Dude
 
             before do
               mock(loops).call([loop_row]) { ['1  bay.reed  Every hour  beat'] }
-              mock(terminal).puts(['1  bay.reed  Every hour  beat'])
+              mock(Terminal).puts(['1  bay.reed  Every hour  beat'])
             end
 
             it('prints loops') { sut.list }
@@ -214,7 +214,7 @@ module Dude
               mock(nags).call([nag_row, other_nag]) {
                 ['1  bay.reed', '2  moss.pike']
               }
-              mock(terminal).puts(['1  bay.reed', '2  moss.pike'])
+              mock(Terminal).puts(['1  bay.reed', '2  moss.pike'])
             end
 
             it('lists both nags') { sut.list }
@@ -242,7 +242,7 @@ module Dude
             before do
               stub(agents).rows { old_session }
               mock(nags).call([other_nag]) { ['1  moss.pike'] }
-              mock(terminal).puts(['1  moss.pike'])
+              mock(Terminal).puts(['1  moss.pike'])
             end
 
             it('lists other nag') { sut.list }

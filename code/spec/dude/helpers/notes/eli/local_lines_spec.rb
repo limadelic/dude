@@ -30,7 +30,7 @@ module Dude
             stub(resolver).path_of(name) { path }
             stub(Dudes).eli_argv(roster) { eli_argv }
             stub(eli_argv).call(name, path) { argv }
-            stub(files).exist?(path) { true }
+            stub(Files).exist?(path) { true }
           end
 
           describe '#call' do
@@ -50,8 +50,8 @@ module Dude
               let(:message) { 'no local at /fixture/wasp/CLAUDE.local.md' }
 
               before do
-                stub(files).exist?(path) { false }
-                mock(terminal).abort(message) do
+                stub(Files).exist?(path) { false }
+                mock(Terminal).abort(message) do
                   raise SystemExit.new(1, message)
                 end
               end
@@ -70,7 +70,7 @@ module Dude
               before do
                 stub(Local).block_class { block_class }
                 stub(block_class).missing(name) { 'No local: ask dude.' }
-                mock(terminal).abort(message) do
+                mock(Terminal).abort(message) do
                   raise SystemExit.new(1, message)
                 end
               end
@@ -99,9 +99,9 @@ module Dude
                 let(:message) { 'no local at ~/fig/CLAUDE.local.md' }
 
                 before do
-                  stub(env).home { '/fixture' }
-                  stub(files).exist?(path) { false }
-                  mock(terminal).abort(message) do
+                  stub(Env).home { '/fixture' }
+                  stub(Files).exist?(path) { false }
+                  mock(Terminal).abort(message) do
                     raise SystemExit.new(1, message)
                   end
                 end
@@ -120,7 +120,7 @@ module Dude
                 let(:message) { 'no dude named dude' }
 
                 before do
-                  mock(terminal).abort(message) do
+                  mock(Terminal).abort(message) do
                     raise SystemExit.new(1, message)
                   end
                 end

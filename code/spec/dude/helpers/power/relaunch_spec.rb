@@ -15,7 +15,7 @@ module Dude
 
         before do
           stub(Dudes).parked { parked }
-          stub(env).home { '/fixture' }
+          stub(Env).home { '/fixture' }
           stub(status).success? { true }
           stub(Shell).capture2('claude', 'agents', '--json') do
             [JSON.generate(live.map { |row| row.merge('pid' => 4242) }), status]
@@ -120,11 +120,10 @@ module Dude
           let(:wake) { Object.new }
           let(:revive) { Object.new }
           let(:expected) { [['otter', :failed, 'otter: no room']] }
-          let(:failed) { claude_class.failed }
 
           before do
             stub(Dudes).wake('otter', session, folder) { wake }
-            stub(wake).call { raise failed, 'no room' }
+            stub(wake).call { raise Dudes::Claude::Failed, 'no room' }
             stub(Dudes).revive({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
@@ -147,7 +146,7 @@ module Dude
             stub(Dudes).revive({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
-            dont_allow(claude_class).run
+            dont_allow(Dudes::Claude).run
           end
 
           it('reports the dude as on') { expect(sut.call).to eq expected }

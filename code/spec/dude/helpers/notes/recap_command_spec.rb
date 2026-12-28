@@ -9,7 +9,7 @@ module Dude
         let(:stdin) { Object.new }
         let(:sut) { described_class.new }
 
-        before { stub(env).claude { "#{home}/.claude" } }
+        before { stub(Env).claude { "#{home}/.claude" } }
         let(:tty) { false }
         let(:line) { Object.new }
         let(:guard) { Object.new }
@@ -28,7 +28,7 @@ module Dude
 
         before do
           stub(stdin).tty? { tty }
-          stub(terminal).input { stdin }
+          stub(Terminal).input { stdin }
         end
 
         def cli(argv) = described_class.start(argv)
@@ -64,7 +64,7 @@ module Dude
             stub(stdin).read { input }
             stub(Local).guard(anything, anything) { guard }
             stub(guard).refusal { refusal }
-            dont_allow(terminal).warn
+            dont_allow(Terminal).warn
           end
 
           it('does not block') { expect(status).to eq(0) }
@@ -100,7 +100,7 @@ module Dude
                 stub(stdin).read { input }
                 stub(Local).block(anything, anything) { raise error }
                 stub(Local).guard(anything, anything) { raise error }
-                dont_allow(terminal).puts
+                dont_allow(Terminal).puts
               end
 
               it('prints nothing') { run }
@@ -123,7 +123,7 @@ module Dude
             stub(stdin).read { input }
             mock(Local).guard(data, '/fixture/.claude') { guard }
             stub(guard).refusal { cannot }
-            mock(terminal).warn(cannot)
+            mock(Terminal).warn(cannot)
           end
 
           it('blocks a write with status 2') { expect(status).to eq(2) }
@@ -138,7 +138,7 @@ module Dude
             stub(stdin).read { input }
             mock(Local).guard(data, '/fixture/.claude') { guard }
             stub(guard).refusal { nil }
-            dont_allow(terminal).warn
+            dont_allow(Terminal).warn
           end
 
           it('allows the call with status 0') { expect(status).to eq(0) }
@@ -160,7 +160,7 @@ module Dude
               stub(line).call { local }
               mock(Local).seat('sid', claude: '/fixture/.claude') { seat }
               mock(seat).call
-              mock(terminal).puts(local)
+              mock(Terminal).puts(local)
             end
 
             it('prints the line') { run }
@@ -172,7 +172,7 @@ module Dude
               stub(Local).line(anything, anything) { line }
               stub(line).call { nil }
               stub(seat).call
-              dont_allow(terminal).puts
+              dont_allow(Terminal).puts
             end
 
             it('prints nothing') { run }
@@ -185,7 +185,7 @@ module Dude
               stub(Local).block(anything, anything) { block }
               stub(Local).line(anything, anything) { line }
               stub(line).call { local }
-              dont_allow(terminal).puts
+              dont_allow(Terminal).puts
             end
 
             it('prints nothing') { run }
@@ -196,7 +196,7 @@ module Dude
               stub(Local).block(anything, anything) { block }
               stub(Local).line(anything, anything) { line }
               stub(line).call { raise 'boom' }
-              dont_allow(terminal).puts
+              dont_allow(Terminal).puts
             end
 
             it('prints nothing') { run }
@@ -210,7 +210,7 @@ module Dude
             before do
               mock(Local).guard(data, '/fixture/.claude') { guard }
               stub(guard).refusal { nil }
-              dont_allow(terminal).warn
+              dont_allow(Terminal).warn
             end
 
             it('prints nothing') { status }
@@ -223,7 +223,7 @@ module Dude
             before do
               mock(Local).guard(data, '/fixture/.claude') { guard }
               stub(guard).refusal { refusal }
-              mock(terminal).warn(refusal)
+              mock(Terminal).warn(refusal)
             end
 
             it('exits with status 2') { expect(status).to eq(2) }
@@ -248,7 +248,7 @@ module Dude
               before do
                 stub(Local).guard(anything, anything) { guard }
                 stub(guard).refusal { refusal }
-                dont_allow(terminal).warn
+                dont_allow(Terminal).warn
               end
 
               it('exits without a refusal') { expect(status).to eq(0) }
@@ -265,7 +265,7 @@ module Dude
             mock(Local).block(data, '/fixture/.claude') { block }
             mock(Local).line(data, block) { line }
             stub(line).call { local }
-            mock(terminal).puts(local)
+            mock(Terminal).puts(local)
           end
 
           it('uses the user home') { run }
@@ -279,7 +279,7 @@ module Dude
             mock(Local).block(data, '/fixture/.claude') { block }
             mock(Local).line(data, block) { line }
             stub(line).call { local }
-            mock(terminal).puts(local)
+            mock(Terminal).puts(local)
           end
 
           it('reads the pipe') { run }
@@ -293,7 +293,7 @@ module Dude
               mock(Local).block(data, '/fixture/.claude') { block }
               mock(Local).line(data, block) { line }
               stub(line).call { local }
-              mock(terminal).puts(local)
+              mock(Terminal).puts(local)
             end
 
             it('uses the user home') { run }

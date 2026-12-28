@@ -18,7 +18,6 @@ module Dude
         let(:gull) { Target.move_target('gull', 'g1', 'plum') }
         let(:gull_park) { Object.new }
         let(:fork) { 'otter ⑂ fig' }
-        let(:failed) { claude_class.failed }
 
         def remove
           sut.remove
@@ -43,7 +42,7 @@ module Dude
             before do
               stub(struck).call { ['walter'] }
               dont_allow(Target).targets
-              mock(terminal).puts('removed: walter')
+              mock(Terminal).puts('removed: walter')
             end
 
             it 'prints the struck dude and takes nothing more out' do
@@ -63,7 +62,7 @@ module Dude
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 mock(park).call.ordered
                 mock(writer).remove('dudes', 'otter', 'o1').ordered
-                mock(terminal).puts('removed: otter').ordered
+                mock(Terminal).puts('removed: otter').ordered
               end
 
               it 'parks the dude, then marks it, then prints it' do
@@ -77,7 +76,7 @@ module Dude
                 mock(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call
                 stub(writer).remove
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'parks the dude dead' do
@@ -91,7 +90,7 @@ module Dude
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call
                 mock(writer).remove('dudes', 'otter', 'o1')
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'marks the dude by its own id and prints it' do
@@ -105,7 +104,7 @@ module Dude
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call { nil }
                 mock(writer).remove('dudes', 'otter', 'o1')
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'marks the dude and prints it' do
@@ -124,7 +123,7 @@ module Dude
                 mock(Dudes).park(kit, nil, dead: true) { park }
                 stub(park).call
                 mock(writer).remove('dudes', kit, nil)
-                mock(terminal).puts('removed: otter ⑂ kit')
+                mock(Terminal).puts('removed: otter ⑂ kit')
               end
 
               it 'marks the fork removed and prints it' do
@@ -139,7 +138,7 @@ module Dude
                 stub(park).call
                 stub(writer).remove
                 stub(registry).doms { {} }
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'removes the dude' do
@@ -153,7 +152,7 @@ module Dude
               before do
                 stub(targets).call { dudes }
                 dont_allow(writer).remove
-                dont_allow(terminal).puts
+                dont_allow(Terminal).puts
               end
 
               it 'prints nothing' do
@@ -170,7 +169,7 @@ module Dude
                 stub(registry).roster { { fork => { 'id' => 'd1' } } }
                 dont_allow(Dudes).park(fork, anything, anything)
                 dont_allow(writer).remove('dudes', fork, anything)
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'parks and marks only the named dude' do
@@ -184,14 +183,14 @@ module Dude
               before do
                 stub(targets).call { dudes }
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
-                stub(park).call { raise failed, 'no room' }
+                stub(park).call { raise Dudes::Claude::Failed, 'no room' }
                 stub(Dudes).park('gull', 'g1', dead: true) do
                   gull_park
                 end
                 stub(gull_park).call
                 stub(writer).remove
-                mock(terminal).puts('otter: no room').ordered
-                mock(terminal).puts('removed: gull').ordered
+                mock(Terminal).puts('otter: no room').ordered
+                mock(Terminal).puts('removed: gull').ordered
               end
 
               context 'when it marks the failed dude' do
@@ -217,14 +216,13 @@ module Dude
 
             context 'when the park of the dude is busy' do
               let(:busy) { 'otter is busy, try again when the work is done' }
-              let(:busy_error) { claude_class.busy }
 
               before do
                 stub(targets).call { dudes }
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
-                stub(park).call { raise busy_error, busy }
+                stub(park).call { raise Dudes::Claude::Busy, busy }
                 dont_allow(writer).remove
-                mock(terminal).puts(busy)
+                mock(Terminal).puts(busy)
               end
 
               it 'does not mark the dude' do
@@ -256,7 +254,7 @@ module Dude
                   mock(retirement).remove.ordered
                   mock(park).call.ordered
                   mock(writer).remove('dudes', 'otter', 'o1').ordered
-                  mock(terminal).puts('removed: otter').ordered
+                  mock(Terminal).puts('removed: otter').ordered
                 end
 
                 it 'marks the dom before the dudes' do
@@ -269,7 +267,7 @@ module Dude
 
                 before do
                   mock(retirement).remove
-                  dont_allow(terminal).puts
+                  dont_allow(Terminal).puts
                 end
 
                 it 'marks the dom only' do
@@ -287,7 +285,7 @@ module Dude
                 stub(park).call
                 dont_allow(Dom).retirement
                 mock(writer).remove('dudes', 'otter', 'o1')
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'removes the dude and leaves the dom row as it is' do
@@ -304,7 +302,7 @@ module Dude
                 stub(park).call
                 dont_allow(Dom).retirement
                 mock(writer).remove('dudes', 'otter', 'o1')
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'removes the dude and leaves the dom row as it is' do
@@ -321,7 +319,7 @@ module Dude
                 stub(park).call
                 dont_allow(Dom).retirement
                 mock(writer).remove('dudes', 'otter', 'o1')
-                mock(terminal).puts('removed: otter')
+                mock(Terminal).puts('removed: otter')
               end
 
               it 'removes the dude and leaves the dom row as it is' do

@@ -54,9 +54,9 @@ module Dude
         describe '#call' do
           context 'with a solo, its fork and a core' do
             before do
-              mock(terminal).puts("wren\n- water\n").ordered
-              mock(terminal).puts("wren ⑂ sprig\n- call\n").ordered
-              mock(terminal).puts("oak\n- rake\n").ordered
+              mock(Terminal).puts("wren\n- water\n").ordered
+              mock(Terminal).puts("wren ⑂ sprig\n- call\n").ordered
+              mock(Terminal).puts("oak\n- rake\n").ordered
             end
 
             it('prints the name and the section lines of each dude') do
@@ -68,7 +68,7 @@ module Dude
             let(:words) { %w[@ wren ⑂ sprig todo] }
             let(:names) { ['wren ⑂ sprig'] }
 
-            before { mock(terminal).puts("wren ⑂ sprig\n- call\n") }
+            before { mock(Terminal).puts("wren ⑂ sprig\n- call\n") }
 
             it 'prints the name and the section lines of the fork itself' do
               sut.call
@@ -82,7 +82,7 @@ module Dude
             let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
             before do
-              mock(terminal).puts(
+              mock(Terminal).puts(
                 "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n- water\n"
               )
             end
@@ -103,7 +103,7 @@ module Dude
             let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
 
             before do
-              mock(terminal).puts(
+              mock(Terminal).puts(
                 "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n"
               )
             end
@@ -117,7 +117,7 @@ module Dude
             let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
             let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
 
-            before { mock(terminal).puts("wren\n- water\n") }
+            before { mock(Terminal).puts("wren\n- water\n") }
 
             it('prints the name line plain, with no escape codes') { sut.call }
           end
@@ -127,7 +127,7 @@ module Dude
             let(:names) { ['wren'] }
             let(:sections) { { ['wren.md', 'rules'] => ["- rule\n"] } }
 
-            before { mock(terminal).puts("wren\n- rule\n") }
+            before { mock(Terminal).puts("wren\n- rule\n") }
 
             it('prints the lines of the rules section') { sut.call }
           end
@@ -136,7 +136,7 @@ module Dude
             let(:names) { ['wren'] }
             let(:sections) { { ['wren.md', 'todo'] => [] } }
 
-            before { mock(terminal).puts('no todos') }
+            before { mock(Terminal).puts('no todos') }
 
             it('says no todos in one line') { sut.call }
           end
@@ -146,7 +146,7 @@ module Dude
             let(:names) { ['wren'] }
             let(:sections) { { ['wren.md', 'todo'] => [] } }
 
-            before { mock(terminal).puts("wren\nno todos") }
+            before { mock(Terminal).puts("wren\nno todos") }
 
             it('prints the name above no todos') { sut.call }
           end
@@ -156,7 +156,7 @@ module Dude
             let(:names) { ['wren'] }
             let(:sections) { { ['wren.md', 'rules'] => [] } }
 
-            before { mock(terminal).puts('no rules') }
+            before { mock(Terminal).puts('no rules') }
 
             it('says no rules in one line') { sut.call }
           end

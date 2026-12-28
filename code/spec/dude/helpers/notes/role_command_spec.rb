@@ -43,8 +43,8 @@ module Dude
         describe '#call' do
           context 'with an idol and a core' do
             before do
-              mock(terminal).puts('benito  walks the dogs').ordered
-              mock(terminal).puts('oak  runs the oak core').ordered
+              mock(Terminal).puts('benito  walks the dogs').ordered
+              mock(Terminal).puts('oak  runs the oak core').ordered
             end
 
             it('prints the role line of an idol and a core') { sut.call }
@@ -53,7 +53,7 @@ module Dude
           context 'when only a solo is in the set' do
             let(:names) { ['lark'] }
 
-            before { dont_allow(terminal).puts }
+            before { dont_allow(Terminal).puts }
 
             it('prints nothing for a solo alone') { sut.call }
           end

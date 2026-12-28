@@ -13,7 +13,6 @@ module Dude
         let(:write) { Object.new }
         let(:path) { '/fig/ox/CLAUDE.local.md' }
         let(:fig) { '/fig/fig/CLAUDE.local.md' }
-        let(:refusal) { Refusal }
         let(:riley) { 'only the human writes the riley' }
         let(:own_only) { "you can only write your own local: #{path}" }
         let(:missing) { 'No local for fig: ask dude to add your row.' }
@@ -33,7 +32,7 @@ module Dude
             let(:words) { %w[edit riley is down] }
 
             it('refuses riley') do
-              expect { run }.to raise_error(refusal, riley)
+              expect { run }.to raise_error(Refusal, riley)
             end
           end
 
@@ -41,7 +40,7 @@ module Dude
             let(:words) { %w[edit riley: is down] }
 
             it('refuses riley:') do
-              expect { run }.to raise_error(refusal, riley)
+              expect { run }.to raise_error(Refusal, riley)
             end
           end
 
@@ -49,7 +48,7 @@ module Dude
             let(:words) { %w[edit Riley: is down] }
 
             it('refuses Riley:') do
-              expect { run }.to raise_error(refusal, riley)
+              expect { run }.to raise_error(Refusal, riley)
             end
           end
 
@@ -57,7 +56,7 @@ module Dude
             let(:words) { %w[edit riley off] }
 
             it('refuses the cut') do
-              expect { run }.to raise_error(refusal, riley)
+              expect { run }.to raise_error(Refusal, riley)
             end
           end
         end
@@ -131,7 +130,7 @@ module Dude
             dont_allow(Local).key_edit
           end
 
-          it('refuses') { expect { run }.to raise_error(refusal, own_only) }
+          it('refuses') { expect { run }.to raise_error(Refusal, own_only) }
         end
 
         context 'when a plain shell names another dude' do
@@ -162,7 +161,7 @@ module Dude
             dont_allow(Local).key_edit
           end
 
-          it('says missing') { expect { run }.to raise_error(refusal, missing) }
+          it('says missing') { expect { run }.to raise_error(Refusal, missing) }
         end
 
         context 'when the name has no path' do
@@ -177,7 +176,7 @@ module Dude
             dont_allow(Local).key_edit
           end
 
-          it('says missing') { expect { run }.to raise_error(refusal, missing) }
+          it('says missing') { expect { run }.to raise_error(Refusal, missing) }
         end
 
         context 'when the named dude is unknown' do
@@ -190,7 +189,7 @@ module Dude
           end
 
           it('refuses ghost') do
-            expect { run }.to raise_error(refusal, unknown)
+            expect { run }.to raise_error(Refusal, unknown)
           end
         end
 

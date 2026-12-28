@@ -55,7 +55,7 @@ module Dude
           end
 
           context 'when the local file is missing' do
-            before { stub(files).file?(path) { false } }
+            before { stub(Files).file?(path) { false } }
 
             it 'aborts with where the local should be' do
               expect_abort("#{missing}\n") { sut.call }
@@ -64,8 +64,8 @@ module Dude
 
           context 'when the local file cannot be read' do
             before do
-              stub(files).file?(path) { true }
-              stub(files).binread(path) { raise files.refused }
+              stub(Files).file?(path) { true }
+              stub(Files).binread(path) { raise Files::Refused }
             end
 
             it 'aborts with the same words when unreadable' do
@@ -75,8 +75,8 @@ module Dude
 
           context 'when the local is under the home folder' do
             before do
-              stub(env).home { '/fig' }
-              stub(files).file?(path) { false }
+              stub(Env).home { '/fig' }
+              stub(Files).file?(path) { false }
             end
 
             it 'shows the path of the missing local with a tilde' do

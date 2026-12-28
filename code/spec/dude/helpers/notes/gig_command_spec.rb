@@ -39,7 +39,7 @@ module Dude
 
         describe '#call' do
           context 'with a solo' do
-            before { mock(terminal).puts('wren  tends the wren yard') }
+            before { mock(Terminal).puts('wren  tends the wren yard') }
 
             it('prints the gig line of a solo') { sut.call }
           end
@@ -47,7 +47,7 @@ module Dude
           context 'when only a core is in the set' do
             let(:names) { ['oak'] }
 
-            before { dont_allow(terminal).puts }
+            before { dont_allow(Terminal).puts }
 
             it('prints nothing for a core alone') { sut.call }
           end

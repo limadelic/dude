@@ -24,7 +24,6 @@ module Dude
         let(:revived) { {} }
         let(:failed) { {} }
         let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
-        let(:oops) { claude_class.failed }
         let(:starts) { Object.new }
         let(:gate) { Object.new }
 
@@ -39,7 +38,7 @@ module Dude
         end
 
         before do
-          stub(env).session { caller_id }
+          stub(Env).session { caller_id }
           stub(Target).targets(words, registry) { targets }
           stub(targets).call { dudes }
           stub(Dudes).start_folder { starts }
@@ -85,7 +84,7 @@ module Dude
           context 'when the dude is live' do
             before do
               mock(parked).call { |&block| block.call }
-              mock(terminal).puts('off: otter')
+              mock(Terminal).puts('off: otter')
             end
 
             it('stops the dude and prints it') { sut.off }
@@ -96,7 +95,7 @@ module Dude
 
             before do
               dont_allow(parked).call
-              mock(terminal).puts('otter is off already')
+              mock(Terminal).puts('otter is off already')
             end
 
             it('says it is off already') { sut.off }
@@ -107,10 +106,10 @@ module Dude
 
             before do
               mock(parked).call { |&block| block.call }.ordered
-              mock(terminal).puts('off: otter').ordered
+              mock(Terminal).puts('off: otter').ordered
               mock(gull_parked).call { |&block| block.call }.ordered
-              mock(terminal).puts('off: gull').ordered
-              mock(terminal).flush.ordered
+              mock(Terminal).puts('off: gull').ordered
+              mock(Terminal).flush.ordered
             end
 
             it('prints the caller line and flushes before its stop') { sut.off }
@@ -122,7 +121,7 @@ module Dude
 
             before do
               dont_allow(gull_parked).call
-              mock(terminal).puts('gull is off already')
+              mock(Terminal).puts('gull is off already')
             end
 
             it('says it is off already, as for any other dude') { sut.off }
@@ -133,8 +132,8 @@ module Dude
             let(:gull_parked) { failing }
 
             before do
-              stub(failing).call { raise oops, 'no job' }
-              mock(terminal).puts('gull: no job')
+              stub(failing).call { raise Dudes::Claude::Failed, 'no job' }
+              mock(Terminal).puts('gull: no job')
             end
 
             it('prints only the failure and exits 1') do
@@ -147,10 +146,12 @@ module Dude
             let(:gull_parked) { failing }
 
             before do
-              mock(failing).call { raise oops, 'no room' }.ordered
-              mock(terminal).puts('gull: no room').ordered
+              mock(failing).call do
+                raise Dudes::Claude::Failed, 'no room'
+              end.ordered
+              mock(Terminal).puts('gull: no room').ordered
               mock(parked).call { |&block| block.call }.ordered
-              mock(terminal).puts('off: otter').ordered
+              mock(Terminal).puts('off: otter').ordered
             end
 
             it('prints the failure and stops the rest') do
@@ -173,7 +174,7 @@ module Dude
           context 'when the dude is off' do
             before do
               launch({ 'otter' => 'job1' })
-              mock(terminal).puts('on: otter')
+              mock(Terminal).puts('on: otter')
             end
 
             it('wakes the dude, waits and prints it') { sut.on }
@@ -184,7 +185,7 @@ module Dude
 
             before do
               launch({})
-              mock(terminal).puts('otter is on already')
+              mock(Terminal).puts('otter is on already')
             end
 
             it('says it is on already and waits for nothing') { sut.on }
@@ -195,7 +196,7 @@ module Dude
 
             before do
               launch({ 'otter' => 'job1' })
-              mock(terminal).puts('the session did not start')
+              mock(Terminal).puts('the session did not start')
             end
 
             it('prints only the failure line and exits 1') do
@@ -208,7 +209,7 @@ module Dude
 
             before do
               launch({ 'otter' => 'job1' })
-              mock(terminal).puts('otter: not live after 60 s, state idle')
+              mock(Terminal).puts('otter: not live after 60 s, state idle')
             end
 
             it('prints the state of the dude and exits 1') do
@@ -224,7 +225,7 @@ module Dude
             before do
               dont_allow(Dudes).wake
               mock(Dudes).revive({}) { revive }.ordered
-              mock(terminal).puts('otter has no session')
+              mock(Terminal).puts('otter has no session')
             end
 
             it('names the dude with no session and exits 1') do
@@ -240,9 +241,9 @@ module Dude
             before do
               stub(starts).of('otter', nil, registry) { nil }
               stub(Dudes).wake('otter', 's1', nil) { failing }
-              stub(failing).call { raise oops, 'no folder' }
+              stub(failing).call { raise Dudes::Claude::Failed, 'no folder' }
               mock(Dudes).revive({}) { revive }.ordered
-              mock(terminal).puts('otter: no folder')
+              mock(Terminal).puts('otter: no folder')
             end
 
             it('prints the failure and exits 1') { run_on.to raise_error(quit) }
@@ -254,10 +255,10 @@ module Dude
             before do
               stub(starts).of('gull', 'plum', registry) { folder }
               stub(Dudes).wake('gull', 'g1', folder) { failing }
-              stub(failing).call { raise oops, 'no room' }
+              stub(failing).call { raise Dudes::Claude::Failed, 'no room' }
               launch({ 'otter' => 'job1' })
-              mock(terminal).puts('gull: no room').ordered
-              mock(terminal).puts('on: otter').ordered
+              mock(Terminal).puts('gull: no room').ordered
+              mock(Terminal).puts('on: otter').ordered
             end
 
             it('prints the failure, waits for the rest') do
@@ -272,7 +273,7 @@ module Dude
               stub(gate).check('otter', nil, registry) { reason }
               dont_allow(Dudes).wake
               mock(Dudes).revive({}) { revive }.ordered
-              mock(terminal).puts(reason)
+              mock(Terminal).puts(reason)
             end
 
             it('prints the refusal and wakes nothing') do
@@ -288,8 +289,8 @@ module Dude
               stub(gate).check('gull', nil, registry) { reason }
               dont_allow(Dudes).wake('gull', 'g1', folder)
               launch({ 'otter' => 'job1' })
-              mock(terminal).puts(reason).ordered
-              mock(terminal).puts('on: otter').ordered
+              mock(Terminal).puts(reason).ordered
+              mock(Terminal).puts('on: otter').ordered
             end
 
             it('prints the refusal and wakes the rest') do

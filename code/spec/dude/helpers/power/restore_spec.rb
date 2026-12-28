@@ -18,7 +18,7 @@ module Dude
         let(:results) { [['otter', :ok, nil]] }
 
         before do
-          stub(env).session { 'g1' }
+          stub(Env).session { 'g1' }
           mock(Dudes).aside { aside }.ordered
           mock(aside).takeover(registry, words).ordered
           mock(registry).retired { retired }.ordered
@@ -50,7 +50,7 @@ module Dude
             end
 
             context 'when a dude is back in the dom' do
-              before { mock(terminal).puts('back: otter') }
+              before { mock(Terminal).puts('back: otter') }
 
               it('unmarks the dude and prints its line') { sut.call }
             end
@@ -59,7 +59,7 @@ module Dude
               let(:targets) { [] }
               let(:results) { [] }
 
-              before { dont_allow(terminal).puts }
+              before { dont_allow(Terminal).puts }
 
               it('restores the dom and prints nothing') { sut.call }
             end
@@ -72,8 +72,8 @@ module Dude
               end
 
               before do
-                mock(terminal).puts('otter: boom').ordered
-                mock(terminal).puts('back: gull').ordered
+                mock(Terminal).puts('otter: boom').ordered
+                mock(Terminal).puts('back: gull').ordered
               end
 
               it('prints both lines') { quiet }
@@ -90,7 +90,7 @@ module Dude
             before do
               dont_allow(Dom).retirement
               mock_unmarks
-              mock(terminal).puts('back: otter')
+              mock(Terminal).puts('back: otter')
             end
 
             it('restores the dude only and prints its line') { sut.call }

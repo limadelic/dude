@@ -11,7 +11,6 @@ module Dude
         let(:registry) { Object.new }
         let(:store) { Object.new }
         let(:dude_list) { Object.new }
-        let(:refusal) { Refusal }
         let(:failure) { 'unknown dom: zulu' }
 
         before do
@@ -23,13 +22,13 @@ module Dude
 
         def quiet
           sut.call
-        rescue refusal
+        rescue Refusal
           nil
         end
 
         describe '#call' do
           context 'when the dom is known' do
-            before { mock(terminal).puts('plum') }
+            before { mock(Terminal).puts('plum') }
 
             it('prints the don') { sut.call }
           end
@@ -38,12 +37,12 @@ module Dude
             let(:words) { %w[don zulu] }
 
             before do
-              stub(store).verify!('zulu') { raise refusal, 'unknown dom: zulu' }
-              dont_allow(terminal).puts
+              stub(store).verify!('zulu') { raise Refusal, 'unknown dom: zulu' }
+              dont_allow(Terminal).puts
             end
 
             it('aborts') do
-              expect { sut.call }.to raise_error(refusal, failure)
+              expect { sut.call }.to raise_error(Refusal, failure)
             end
 
             it('prints no row') { quiet }

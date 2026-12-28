@@ -43,7 +43,7 @@ module Dude
 
         describe '#call' do
           context 'with no color' do
-            before { mock(terminal).puts("wren ⑂ sprig\n- call\n") }
+            before { mock(Terminal).puts("wren ⑂ sprig\n- call\n") }
 
             it('prints the caller and its section lines') { sut.call }
           end
@@ -52,8 +52,8 @@ module Dude
             let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
             before do
-              stub(env).session { 'sid' }
-              mock(terminal).puts(painted)
+              stub(Env).session { 'sid' }
+              mock(Terminal).puts(painted)
             end
 
             it('paints the name line in the caller color') { sut.call }

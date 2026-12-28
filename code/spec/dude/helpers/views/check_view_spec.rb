@@ -31,7 +31,7 @@ module Dude
 
         describe '#call' do
           context 'when the checks are ok' do
-            before { mock(terminal).puts(lines) }
+            before { mock(Terminal).puts(lines) }
 
             it('prints the check') { sut.call }
           end
@@ -42,7 +42,7 @@ module Dude
             before do
               stub(report).call { [bad] }
               stub(report).ok? { false }
-              mock(terminal).puts([bad])
+              mock(Terminal).puts([bad])
             end
 
             it('prints the bad line') { run }
