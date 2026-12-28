@@ -11,7 +11,7 @@ module Dude
 
         def initialize(
           path: File.join(Env.claude, '.credentials.json'),
-          shell: Dude::Shell
+          shell: Shell
         )
           @path = path
           @shell = shell

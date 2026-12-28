@@ -29,7 +29,7 @@ module Dude
         def read
           Text.read!(@path)
         rescue SystemCallError
-          raise Dude::Refusal, "cannot read #{Homes.tilde(@path)}"
+          raise Refusal, "cannot read #{Homes.tilde(@path)}"
         end
       end
     end

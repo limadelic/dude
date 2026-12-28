@@ -29,7 +29,7 @@ module Dude
           def found?(path) = path && Files.exist?(path)
 
           def missing(name, path, session)
-            return "no local at #{Dude::Homes.tilde(path)}" if path
+            return "no local at #{Homes.tilde(path)}" if path
             return Dude::Local::Block.missing(name) if session
 
             "no dude named #{name}"

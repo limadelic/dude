@@ -4,7 +4,7 @@ require_relative 'format'
 module Dude
   module StatusLine
     class DudeList
-      include Dude::StatusLine::Format
+      include Format
       COLORS = Dude::StatusLine::Format::COLORS
 
       def initialize(dude_usage, registry)

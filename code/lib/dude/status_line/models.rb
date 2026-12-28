@@ -5,7 +5,7 @@ require_relative '../transcript/model_families'
 module Dude
   module StatusLine
     class Models
-      include Dude::StatusLine::Format
+      include Format
 
       def initialize(session, counts, account = Account.new(session))
         @session = session

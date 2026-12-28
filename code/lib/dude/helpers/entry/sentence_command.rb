@@ -63,12 +63,12 @@ module Dude
 
         def bar_tail?
           tail = @sentence.words.drop(1)
-          tail.empty? || Dude::Bar.piece?(tail.first)
+          tail.empty? || Bar.piece?(tail.first)
         end
 
         def named_bar
           name, = Selection.new(@words, @registry).dude_names
-          Dude::Bar.new.named(name, *@sentence.words.drop(1))
+          Bar.new.named(name, *@sentence.words.drop(1))
         end
 
         def bar_switch?

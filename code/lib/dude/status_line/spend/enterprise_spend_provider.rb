@@ -58,7 +58,7 @@ module Dude
         def build_spend(usage)
           checkpoint = today_data(usage[:spend])
           today_spend = spent_today(usage[:spend], checkpoint)
-          Dude::StatusLine::Spend::EnterpriseSpend.new(
+          EnterpriseSpend.new(
             usage[:spend], today_spend, checkpoint, usage[:limit]
           )
         end
@@ -85,12 +85,12 @@ module Dude
         end
 
         def token_value
-          Dude::StatusLine::Spend::AnthropicToken.fetch
+          AnthropicToken.fetch
         end
 
         def fetch_usage(token)
           @cache.fetch do
-            Dude::StatusLine::Spend::AnthropicSpendClient.new(token).fetch
+            AnthropicSpendClient.new(token).fetch
           end
         end
 

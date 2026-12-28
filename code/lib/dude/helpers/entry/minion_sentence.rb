@@ -11,7 +11,7 @@ module Dude
           @sentence = Dude::Grammar::Sentence.new(words)
         end
 
-        def call = Dude::Minion.new(name).run
+        def call = Minion.new(name).run
 
         private
 

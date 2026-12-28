@@ -4,7 +4,7 @@ require_relative '../clock'
 module Dude
   module StatusLine
     class RateLimit
-      include Dude::StatusLine::Format
+      include Format
       COLORS = Dude::StatusLine::Format::COLORS
 
       def initialize(used_pct:, resets_at:, window_len:, emoji:, band: nil,

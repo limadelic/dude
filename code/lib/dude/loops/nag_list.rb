@@ -123,7 +123,7 @@ module Dude
       end
 
       def all_rows
-        @all_rows ||= Loops::Agents.new.rows('--all')
+        @all_rows ||= Agents.new.rows('--all')
       end
     end
   end

@@ -108,7 +108,7 @@ module Dude
 
         def numbered?(set)
           Dude::Filters::SETS.key?(set) &&
-            Dude::Filters.sources[set].respond_to?(:clear)
+            Filters.sources[set].respond_to?(:clear)
         end
 
         def named?(word)

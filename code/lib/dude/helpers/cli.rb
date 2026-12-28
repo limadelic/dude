@@ -69,7 +69,7 @@ module Dude
       end
 
       desc "version", "Print the version of dude"
-      def version = Terminal.puts(Dude::Env.version)
+      def version = Terminal.puts(Env.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
       def hdd = Dude::Disk::Hdd.new.run
@@ -86,11 +86,11 @@ module Dude
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \
         "on and off switch it"
-      def bar(*words) = Dude::Bar.new.run(words)
+      def bar(*words) = Bar.new.run(words)
       map 'status_line' => :bar
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
-      def hooks(*words) = Dude::Hooks.new.run(words)
+      def hooks(*words) = Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
       def twins = Dude::Dudes::Lists::Twins.new.run

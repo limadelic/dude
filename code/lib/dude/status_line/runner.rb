@@ -12,7 +12,7 @@ require_relative '../bar/state'
 module Dude
   module StatusLine
     class Runner
-      include Dude::StatusLine::Format
+      include Format
 
       def initialize(json_input,
         window: Env[Tokens::Percentage::WINDOW], log: nil, models: nil,
@@ -55,7 +55,7 @@ module Dude
       end
 
       def subscribed?
-        Dude::StatusLine::Account.new(@session).subscription?
+        Account.new(@session).subscription?
       end
 
       def context

@@ -12,7 +12,7 @@ module Dude
 
         def refuse
           name = forks.first
-          raise Dude::Refusal, "#{name} is a fork" if name
+          raise Refusal, "#{name} is a fork" if name
         end
 
         private

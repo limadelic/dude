@@ -24,11 +24,11 @@ module Dude
         end
 
         def call
-          raise Dude::Refusal, RILEY if key.downcase == 'riley'
+          raise Refusal, RILEY if key.downcase == 'riley'
 
           check_name
           Terminal.abort Local::Block::NO_SESSION unless name
-          raise Dude::Refusal, refusal if refused?
+          raise Refusal, refusal if refused?
 
           Local::Key::KeyEdit.new(path, key, value).call
         end
@@ -40,7 +40,7 @@ module Dude
         def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
         def check_name
-          raise Dude::Refusal, "no dude named #{named_word}" if named? && !name
+          raise Refusal, "no dude named #{named_word}" if named? && !name
         end
 
         def key = @sentence.words[1].delete_suffix(':')
@@ -66,7 +66,7 @@ module Dude
           found = Local::Resolver.path_of(name)
           return found if found && Local::Text.exist?(found)
 
-          raise Dude::Refusal, Local::Block.missing(name)
+          raise Refusal, Local::Block.missing(name)
         end
       end
     end

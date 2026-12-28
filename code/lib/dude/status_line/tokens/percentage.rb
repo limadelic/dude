@@ -5,7 +5,7 @@ module Dude
   module StatusLine
     module Tokens
       class Percentage
-        include Dude::StatusLine::Format
+        include Format
 
         WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
         DEFAULT_WINDOW = 200_000

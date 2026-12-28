@@ -46,7 +46,7 @@ module Dude
       ]
 
       def start(args = Terminal.args, config = {})
-        text = Dude::Grammar::SentenceHelp.text(args)
+        text = SentenceHelp.text(args)
         text ? Terminal.puts(text) : super
       end
 

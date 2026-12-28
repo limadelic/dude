@@ -7,7 +7,7 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpend
-        include Dude::StatusLine::Format
+        include Format
         def initialize(month_spend, today_spend, checkpoint, limit,
           rates: RateLimit, clock: Clock)
           @month_spend, @today_spend, @limit = month_spend, today_spend, limit

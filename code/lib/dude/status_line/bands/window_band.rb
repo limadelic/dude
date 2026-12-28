@@ -75,7 +75,7 @@ module Dude
         end
 
         def price_table
-          @price_table ||= Dude::StatusLine::PriceTable.new
+          @price_table ||= PriceTable.new
         end
 
         def dude_map

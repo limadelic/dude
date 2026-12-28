@@ -5,7 +5,7 @@ module Dude
   class Uninstall
     module Live
       def self.rows
-        out, _err, status = Dude::Shell.capture3(
+        out, _err, status = Shell.capture3(
           'claude', 'agents', '--all', '--json'
         )
         rows = JSON.parse(out) if status.success?

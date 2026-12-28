@@ -29,7 +29,7 @@ module Dude
         def unended? = @lines.any? && !@lines.last.end_with?("\n")
 
         def cut
-          raise Dude::Refusal, "No line for #{@key} to cut" unless found?
+          raise Refusal, "No line for #{@key} to cut" unless found?
 
           @lines.reject { |line| line.match?(@prefix) }.join
         end

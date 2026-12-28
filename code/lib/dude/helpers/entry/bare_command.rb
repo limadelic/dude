@@ -14,7 +14,7 @@ module Dude
       class BareCommand
         SECTIONS = Local::Body.words.freeze
         WORDS = {
-          'bar' => ->(tail) { tail.all? { Dude::Bar.word?(_1) } },
+          'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'pomo' => lambda do |tail|
@@ -79,7 +79,7 @@ module Dude
         end
 
         def parameters
-          Dude::Helpers::Cli.instance_method(command.tr('-', '_')).parameters
+          Cli.instance_method(command.tr('-', '_')).parameters
         end
 
         def rest?(params)
@@ -90,8 +90,8 @@ module Dude
           return false if Dude::Grammar::Sentence::FILTERS.key?(word)
 
           Commands::COMMANDS.key?(word) ||
-            Dude::Helpers::Cli.all_commands.key?(word) ||
-            Dude::Helpers::Cli.map.key?(word)
+            Cli.all_commands.key?(word) ||
+            Cli.map.key?(word)
         end
       end
     end
