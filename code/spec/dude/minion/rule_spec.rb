@@ -132,7 +132,7 @@ module Dude
       before do
         data['cwd'] = '/work'
         stub(desk).definitions('/work') { definitions }
-        mock(definitions).text('scout').at_least(1) { text }
+        mock(definitions).text('scout') { text }
       end
 
       it('is silent with a file on haiku') { expect(reason).to be_nil }

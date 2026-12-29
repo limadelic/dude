@@ -71,9 +71,9 @@ module Dude
       end
 
       def agent_reason(data, name)
-        definitions = @desk.definitions(data['cwd'])
-        Agent.new(data['tool_input'], definitions).reason ||
-          Owner.new(data['tool_input'], name, definitions).reason
+        input = data['tool_input']
+        text = @desk.definitions(data['cwd']).text(input['subagent_type'])
+        Agent.new(input, text).reason || Owner.new(input, name, text).reason
       end
 
       def late?(data, name)

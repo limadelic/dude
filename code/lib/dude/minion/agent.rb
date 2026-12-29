@@ -7,9 +7,9 @@ module Dude
       FORK = 'send a haiku minion, not a fork'
       MODEL = 'send the minion with model haiku'
 
-      def initialize(input, definitions)
+      def initialize(input, text)
         @input = input
-        @definitions = definitions
+        @text = text
       end
 
       def reason
@@ -23,8 +23,7 @@ module Dude
       private
 
       def model
-        text = @definitions.text(@input['subagent_type'])
-        Model.new(@input['model'], text)
+        Model.new(@input['model'], @text)
       end
     end
   end

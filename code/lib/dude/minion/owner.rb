@@ -4,10 +4,10 @@ module Dude
       LINE = /^- (@[\w.]+):/
       FIRST = /\Aowner:\s*@?(.+?)\s*$/
 
-      def initialize(input, name, definitions)
+      def initialize(input, name, text)
         @input = input
         @name = name
-        @definitions = definitions
+        @text = text
       end
 
       def reason
@@ -23,11 +23,7 @@ module Dude
       def asks = "open the prompt with owner: NAME, one of #{owners.join(', ')}"
 
       def owners
-        @owners ||= text.scan(LINE).flatten
-      end
-
-      def text
-        @definitions.text(@input['subagent_type']).to_s
+        @owners ||= @text.to_s.scan(LINE).flatten
       end
 
       def owner

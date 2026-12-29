@@ -3,14 +3,11 @@ require_relative '../../../lib/dude/minion'
 
 module Dude
   describe Minion::Owner do
-    let(:definitions) { Object.new }
     let(:text) { "- @code: write code\n- @gito: git and PRs\n" }
     let(:prompt) { "owner: code\nwrite it" }
     let(:name) { 'code' }
     let(:input) { { 'subagent_type' => 'steward', 'prompt' => prompt } }
-    let(:reason) { described_class.new(input, name, definitions).reason }
-
-    before { stub(definitions).text('steward') { text } }
+    let(:reason) { described_class.new(input, name, text).reason }
 
     context 'with no owner lines' do
       let(:text) { "---\nmodel: haiku\n---\n" }
