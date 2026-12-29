@@ -142,6 +142,34 @@ module Dude
           end
         end
 
+        context 'with a dude and forks' do
+          let(:dudes) { ['oak'] }
+          let(:forks) { true }
+
+          before do
+            stub(parentage).fork?(sprout) { true }
+            stub(parentage).fork?('oak') { false }
+            stub(parentage).fork?(live) { true }
+            stub(parentage).named?(sprout, 'oak', true) { true }
+            stub(parentage).named?(live, 'oak', true) { false }
+          end
+
+          it('keeps the fork') { expect(kept?(sprout, 'oak')).to be true }
+          it('leaves out the dude') { expect(kept?('oak', 'oak')).to be false }
+          it('leaves out a fork of another dude') do
+            expect(kept?(live, 'pine')).to be false
+          end
+        end
+
+        context 'with a fork name and forks' do
+          let(:dudes) { [sprout] }
+          let(:forks) { true }
+
+          before { stub(parentage).fork?(sprout) { true } }
+
+          it('keeps the named fork') { expect(kept?(sprout, 'oak')).to be true }
+        end
+
         context 'with a fork suffix as a group' do
           let(:groups) { ['sprout'] }
 

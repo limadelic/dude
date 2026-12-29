@@ -37,7 +37,7 @@ module Dude
           [
             (of_kind(type) if type),
             (of_forks if forks),
-            (of_dudes(dudes) unless dudes.empty?),
+            (of_dudes(dudes, forks) unless dudes.empty?),
             (of_groups(groups) unless groups.empty?),
             (of_name(named, forks) if named),
             (of_family(dom, groups) if dom)
@@ -69,8 +69,11 @@ module Dude
           ->(name, _owner) { @parentage.fork?(name) }
         end
 
-        def of_dudes(dudes)
-          ->(name, _owner) { dudes.include?(name) }
+        def of_dudes(dudes, forks)
+          lambda do |name, _owner|
+            dudes.include?(name) ||
+              forks && dudes.any? { |dude| @parentage.named?(name, dude, true) }
+          end
         end
 
         def of_name(named, forks)

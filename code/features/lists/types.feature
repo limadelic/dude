@@ -79,6 +79,14 @@ Feature: Dude types
       """
 
   @roster:figforks
+  Scenario: Forks of a dude list only that dude's forks
+    * > dude otter forks
+      """
+      🔴 fig
+        otter ⑂ feat
+      """
+
+  @roster:figforks
   Scenario: Forks of a solo name list only that solo's forks
     * > dude forks solo otter
       """
