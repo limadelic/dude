@@ -2,9 +2,7 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'rake'
-gem 'elint',
-  git: 'https://github.com/limadelic/eli.git',
-  ref: '9ee80fc42ed8110b8a96c8082f33cc4293cfffcc'
+gem 'elint', '0.0.3'
 gem 'rubocop', '1.92.2'
 
 group :test do
