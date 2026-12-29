@@ -219,6 +219,22 @@ module Dude
           it('prints 0 dudes') { sut.call }
         end
 
+        context 'when there are no dudes at all' do
+          let(:words) { %w[ls] }
+          let(:roster_rows) { {} }
+          let(:yes) { Object.new }
+
+          before do
+            stub(registry).known { [] }
+            stub(agents).rows('--all') { [] }
+            stub(Settings::Yes).new { yes }
+            stub(yes).yes? { true }
+            mock(Terminal).puts(Dudes::Nobody::TEXT)
+          end
+
+          it('says to make one') { sut.call }
+        end
+
         context 'when a dude is named exactly' do
           let(:words) { %w[@ nag] }
           let(:listing) { 'silo ⑂ nag' }

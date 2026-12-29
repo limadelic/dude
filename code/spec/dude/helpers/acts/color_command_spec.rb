@@ -245,8 +245,8 @@ module Dude
           context 'with no dude in the set' do
             let(:here) { [] }
 
-            it 'aborts with no dude named the default' do
-              expect_abort("no dude named #{Grammar::Name::DEFAULT}\n") { run }
+            it('refuses with no dude named the default') do
+              must_refuse("no dude named #{Grammar::Name::DEFAULT}") { run }
             end
           end
         end

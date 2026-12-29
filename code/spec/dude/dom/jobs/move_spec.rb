@@ -361,6 +361,7 @@ module Dude
         describe 'unknown job name' do
           let(:name) { 'nobody' }
           let(:text) { 'no dude named nobody' }
+          let(:unknown) { raise_error(Dudes::NoDude, text) }
 
           before do
             files[state_path] = JSON.generate(state.merge('name' => 'other'))

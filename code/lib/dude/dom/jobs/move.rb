@@ -2,6 +2,7 @@ require 'json'
 require_relative '../../env'
 require_relative '../../files'
 require_relative '../unknown'
+require_relative '../../dudes/no_dude'
 require_relative '../../transcript/dude_registry'
 require_relative '../../job/state_file'
 require_relative '../../job/find'
@@ -11,6 +12,7 @@ module Dude
   module Dom
     module Jobs
       class Move
+        NoDude = Dudes::NoDude
         include Job
         DudeRegistry = Transcript::DudeRegistry
 
@@ -81,7 +83,7 @@ module Dude
           return path if path
           raise Unknown, "#{@name} is off" if roster.key?(@name)
 
-          raise Unknown, "no dude named #{@name}"
+          raise NoDude, "no dude named #{@name}"
         end
 
         def roster = DudeRegistry.new.tap(&:load).roster

@@ -3,8 +3,9 @@ require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
 require_relative '../dudes/lists/exact'
-require_relative '../refusal'
+require_relative '../dudes/no_dude'
 require_relative '../dudes/lists/known'
+require_relative '../dudes/nobody'
 require_relative '../dudes/lists/list'
 require_relative '../dudes/sleep/parked'
 require_relative '../grammar/sentence'
@@ -16,6 +17,7 @@ module Dude
   module Helpers
     class Selection
       include Grammar
+      include Dudes
       include Dudes::Lists
       NAMED = Filters::NAMED
       Agents = Loops::Agents
@@ -61,7 +63,7 @@ module Dude
 
       def check_hidden
         gone = @selector.dudes & hidden
-        raise Refusal, "no dude named #{gone.first}" if gone.any?
+        raise NoDude, "no dude named #{gone.first}" if gone.any?
       end
 
       def dude_names(every: false)
@@ -104,18 +106,21 @@ module Dude
         (dudes - known_dudes).first
       end
 
-      def known_dudes
-        @known_dudes ||= Known.new(@registry).names
-      end
+      def known_dudes = @known_dudes ||= Known.new(@registry).names
 
-      def parked_names
-        Parked.new.read.keys
-      end
+      def parked_names = Parked.new.read.keys
 
       def rows
         text = @selector.contradictory? ? '' : listing
-        text.empty? && @selector.filtered? && !@selector.dom ? '0 dudes' : text
+        return text unless text.empty?
+        return nobody.text if unfiltered? && nobody.none?
+
+        @selector.filtered? && !@selector.dom ? '0 dudes' : text
       end
+
+      def unfiltered? = !@selector.filtered? && !@selector.dom
+
+      def nobody = Nobody.new(Known.new(@registry))
 
       def listing
         dude_list.call(@selector.type, forks: @selector.forks?, **options)

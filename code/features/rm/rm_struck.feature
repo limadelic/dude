@@ -7,6 +7,7 @@ Feature: Rm takes a removed dude out of ls for good
     * > dude walter rm
       | removed: walter |
     * > dude ls
+      | no dudes yet, start with: dude yolo |
     * > ls ~/lane/.claude/dudes/walter
       | notes.md |
 
@@ -47,7 +48,7 @@ Feature: Rm takes a removed dude out of ls for good
     * > dude walter rm
       | removed: walter |
     * > dude walter rm
-      | no dude named walter |
+      | no dudes yet, start with: dude yolo |
 
   @roster:retired
   Scenario: A second rm takes a struck dude out of ls for good

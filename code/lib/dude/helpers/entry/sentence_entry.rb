@@ -2,7 +2,7 @@ require_relative '../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
-require_relative '../../refusal'
+require_relative '../../dudes/no_dude'
 require_relative '../../grammar/section_name'
 require_relative '../../grammar/switch_name'
 require_relative '../../grammar/fork_last'
@@ -16,6 +16,7 @@ module Dude
   module Helpers
     module Entry
       module SentenceEntry
+        NoDude = Dudes::NoDude
         include Usage
         include Grammar
         include Filters
@@ -51,7 +52,7 @@ module Dude
 
         def check_named(args, registry)
           name = unnamed(args, registry)
-          raise Refusal, "no dude named #{name}" if name
+          raise NoDude, "no dude named #{name}" if name
         end
 
         def unnamed(args, registry)

@@ -4,7 +4,7 @@ require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/value_group'
 require_relative '../../minion/limits'
-require_relative '../../refusal'
+require_relative '../../dudes/no_dude'
 require_relative '../../settings/settings_record'
 require_relative '../usage'
 
@@ -12,6 +12,7 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
+        NoDude = Dudes::NoDude
         include Settings
         include Usage
         NAMED = Filters::NAMED
@@ -60,7 +61,7 @@ module Dude
         end
 
         def check_dude(name)
-          raise Refusal, "no dude named #{name}" unless dude?(name)
+          raise NoDude, "no dude named #{name}" unless dude?(name)
         end
 
         def dude?(name)

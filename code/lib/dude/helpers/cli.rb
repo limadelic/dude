@@ -1,8 +1,12 @@
 require 'thor'
 require 'json'
 require_relative '../terminal'
+require_relative '../dudes/no_dude'
 require_relative '../dom/list'
 require_relative '../dudes/lists/list'
+require_relative '../dudes/lists/known'
+require_relative '../dudes/nobody'
+require_relative 'registry'
 require_relative '../grammar/sentence'
 require_relative '../grammar/sentence_help'
 require_relative 'notes/recap_command'
@@ -40,7 +44,20 @@ module Dude
       TEXT = Usage::TEXT
       List = Dom::List
       Twins = Dudes::Lists::Twins
+      Known = Dudes::Lists::Known
+      Nobody = Dudes::Nobody
+      NoDude = Dudes::NoDude
+      Loaded = Registry::LOADED
       PomoCommand = Pomo::Command
+
+      def self.start(*)
+        super
+      rescue NoDude
+        nobody = Nobody.new(Known.new(Loaded))
+        raise Refusal, nobody.text if nobody.none?
+
+        raise
+      end
 
       def self.exit_on_failure? = true
 

@@ -1,5 +1,6 @@
 require_relative '../../env'
 require_relative '../../terminal'
+require_relative '../../dudes/no_dude'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
@@ -15,6 +16,7 @@ module Dude
   module Helpers
     module Acts
       class ColorCommand
+        NoDude = Dudes::NoDude
         include Usage
         SessionColors = Dudes::Lists::SessionColors
         Paint = Dudes::Paint
@@ -53,7 +55,8 @@ module Dude
 
         def show_dude
           dude = default_dude
-          Terminal.abort no_dude unless dude
+          raise NoDude, no_dude unless dude
+
           job = Paint.job_of(dude.id)
           Terminal.abort Attempt.line(dude.name) unless job
 

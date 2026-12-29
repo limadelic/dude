@@ -1,10 +1,11 @@
 require_relative 'command_shapes'
 require_relative 'sentence'
-require_relative '../refusal'
+require_relative '../dudes/no_dude'
 
 module Dude
   module Grammar
     class GroupName
+      NoDude = Dudes::NoDude
       NUMBER = CommandShapes::NUMBER
       MINUS = Sentence::MINUS
 
@@ -32,8 +33,9 @@ module Dude
         found = @names.select { |name| name.end_with?(".#{word}", "⑂ #{word}") }
         return found.first if found.one?
 
-        message = "more than one dude named #{word}: #{found.join(', ')}"
-        raise Refusal, (found.empty? ? "no dude named #{word}" : message)
+        raise NoDude, "no dude named #{word}" if found.empty?
+
+        raise Refusal, "more than one dude named #{word}: #{found.join(', ')}"
       end
     end
   end

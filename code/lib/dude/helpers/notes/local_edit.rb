@@ -5,7 +5,7 @@ require_relative '../../local/block'
 require_relative '../../homes'
 require_relative '../../local/resolver'
 require_relative '../../files'
-require_relative '../../refusal'
+require_relative '../../dudes/no_dude'
 require_relative '../caller_local'
 require_relative '../selection'
 require_relative '../../terminal'
@@ -14,6 +14,7 @@ module Dude
   module Helpers
     module Notes
       class LocalEdit
+        NoDude = Dudes::NoDude
         include Grammar
         include Local
         NAMED = Filters::NAMED
@@ -47,7 +48,7 @@ module Dude
         def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
         def check_name
-          raise Refusal, "no dude named #{named_word}" if named? && !name
+          raise NoDude, "no dude named #{named_word}" if named? && !name
         end
 
         def key = @sentence.words[1].delete_suffix(':')

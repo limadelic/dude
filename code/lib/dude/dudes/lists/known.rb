@@ -28,8 +28,10 @@ module Dude
           names - hidden
         end
 
+        def removed = @registry.removed
+
         def hidden
-          @registry.removed.select do |name|
+          removed.select do |name|
             rows = agents.select { |row| row['name'] == name }
             rows.all? { |row| Aside.hidden?(@registry, agents, row) }
           end

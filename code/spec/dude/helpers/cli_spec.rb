@@ -167,6 +167,38 @@ module Dude
         end
       end
 
+      describe 'a NoDude from a command' do
+        let(:known) { Object.new }
+        let(:yes) { Object.new }
+
+        let(:yolo) { Dudes::Nobody::YOLO }
+        let(:named) { 'no dude named walter' }
+        let(:error) { Dudes::NoDude }
+        let(:run_on) { described_class.start(%w[on]) }
+
+        before do
+          stub(Entry::SentenceCommand).new { raise Dudes::NoDude, named }
+          stub(Dudes::Lists::Known).new(Registry::LOADED) { known }
+        end
+
+        context 'when there is no dude at all' do
+          before do
+            stub(known).names { [] }
+            stub(known).removed { [] }
+            stub(Settings::Yes).new { yes }
+            stub(yes).yes? { false }
+          end
+
+          it('says yolo') { expect { run_on }.to raise_error(Refusal, yolo) }
+        end
+
+        context 'when a dude is named' do
+          before { stub(known).names { ['walter'] } }
+
+          it('raises it') { expect { run_on }.to raise_error(error, named) }
+        end
+      end
+
       describe 'a command word that is no name' do
         before { dont_allow(Dudes::Lists::Known).new }
 
@@ -201,8 +233,8 @@ module Dude
           it('prints the dude list') { cli(%w[ls]) }
         end
 
-        it('names the word that is no dude') do
-          must_refuse(no_bogus) { cli(%w[ls bogus]) }
+        it('says to start with yolo when there is no dude at all') do
+          must_refuse("#{Dudes::Nobody::YOLO}\n") { cli(%w[ls bogus]) }
         end
       end
 
