@@ -38,7 +38,7 @@ module Dude
 
         before do
           stub(Env).session { caller_id }
-          stub(Target::Targets).new(words, registry) { targets }
+          stub(Target::Targets).new.with_any_args { targets }
           stub(targets).call { dudes }
           stub(Selection).new(words, registry) { selection }
           stub(selection).gone_named? { false }
@@ -59,15 +59,6 @@ module Dude
 
           it('refuses on and launches nothing') do
             run_on.to raise_error(SystemExit)
-          end
-        end
-
-        context 'when off has no filter' do
-          let(:words) { %w[off] }
-          let(:refusal) { raise_error(Refusal, 'off needs a name') }
-
-          it('refuses with the name needed') do
-            expect { sut.targets }.to refusal
           end
         end
 

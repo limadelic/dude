@@ -224,6 +224,26 @@ module Dude
             end
           end
 
+          context 'when every dude is set and the caller is one of them' do
+            let(:sut) { described_class.new(words, registry, leave_out: true) }
+            let(:words) { %w[all off] }
+            let(:names) { %w[wren dew] }
+            let(:session) { 'w1' }
+            let(:roster) { pair }
+
+            it('leaves the caller out') { expect(called).to eq(%w[dew]) }
+          end
+
+          context 'when a set is narrowed and the caller is in it' do
+            let(:sut) { described_class.new(words, registry, leave_out: true) }
+            let(:words) { %w[wren dew off] }
+            let(:names) { %w[wren dew] }
+            let(:session) { 'w1' }
+            let(:roster) { pair }
+
+            it('keeps the caller') { expect(called).to eq(%w[dew wren]) }
+          end
+
           context 'when the set is empty' do
             let(:names) { [] }
             let(:wanted) { [] }

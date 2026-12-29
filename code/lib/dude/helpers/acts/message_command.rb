@@ -35,7 +35,7 @@ module Dude
           return usage if @sentence.terms.empty?
           return needs_one(@sentence.terms) if too_wide?
 
-          deliver_to Targets.new(@words, @registry).call
+          deliver_to Targets.new(@words, @registry, leave_out: true).call
         end
 
         def deliver_to(dudes)

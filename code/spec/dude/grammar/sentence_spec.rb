@@ -111,6 +111,7 @@ module Dude
         ['@ otter move fig', ['@ otter'], 'message', %w[move fig]],
         ['ls don fig', ['ls', 'don fig'], 'list', []],
         ['dom on', ['dom on'], 'list', []],
+        ['all off', ['all'], 'off', []],
         ['doms', ['doms'], 'list', []],
         ['forks doms', ['forks', 'doms'], 'list', []],
         ['doms fork feat', ['doms', 'fork feat'], 'list', []],
@@ -300,7 +301,7 @@ module Dude
       describe '.filter_words' do
         let(:sut) { described_class }
         let(:listed) do
-          'doms dons ls solos idols forks nags loops color ' \
+          'all doms dons ls solos idols forks nags loops color ' \
         'NAME solo NAME idol NAME fork NAME dom NAME don NAME'
         end
 

@@ -6,6 +6,7 @@ require_relative '../../dudes/aside'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/sleep/parked'
 require_relative '../../refusal'
+require_relative '../../grammar/sentence'
 require_relative 'known_target'
 require_relative '../lookup'
 require_relative 'move_target'
@@ -19,11 +20,13 @@ module Dude
         Agents = Loops::Agents
         Parked = Dudes::Sleep::Parked
         Aside = Dudes::Aside
+        Sentence = Grammar::Sentence
 
-        def initialize(words, registry, takeover: true)
+        def initialize(words, registry, takeover: true, leave_out: false)
           @words = words
           @registry = registry
           @takeover = takeover
+          @leave_out = leave_out
         end
 
         def call
@@ -31,10 +34,14 @@ module Dude
           Aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
             .partition { |dude| dude.id == Env.session }
-          others + mine
+          (others + mine).reject { |dude| leave_out?(dude) }
         end
 
         private
+
+        def leave_out?(dude)
+          @leave_out && dude.id == Env.session && Sentence.every?(@words)
+        end
 
         def names = Selection.new(@words, @registry).all_names
 

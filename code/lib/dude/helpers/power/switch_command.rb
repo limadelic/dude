@@ -41,25 +41,19 @@ module Dude
           Terminal.exit 1 if failed
         end
 
-        def targets(takeover: true)
+        def targets(takeover: true, leave_out: false)
           check
-          return Targets.new(@words, @registry).call if takeover
-
-          Targets.new(@words, @registry, takeover: false).call
+          Targets.new(@words, @registry, takeover:, leave_out:).call
         end
 
         private
 
         def removed? = Selection.new(@words, @registry).gone_named?
 
-        def check
-          needs_one(@sentence.terms)
-          empty = @sentence.terms.empty?
-          needs_name('off') if empty && @sentence.command == 'off'
-        end
+        def check = needs_one(@sentence.terms)
 
         def run
-          results = targets.map do |dude|
+          results = targets(leave_out: true).map do |dude|
             Attempt.call(dude.name) { yield dude }
           end
           Terminal.exit 1 if results.include?(false)

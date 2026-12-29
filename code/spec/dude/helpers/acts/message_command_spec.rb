@@ -45,7 +45,9 @@ module Dude
         end
 
         before do
-          stub(Target::Targets).new(words, registry) { targets }
+          stub(Target::Targets).new(words, registry, leave_out: true) do
+            targets
+          end
           stub(targets).call { dudes }
           stub(Loops::Agents).new { agents }
           stub(agents).rows.with_no_args { live }

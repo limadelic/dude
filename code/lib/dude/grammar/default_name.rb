@@ -1,5 +1,6 @@
 require_relative '../env'
 require_relative '../filters'
+require_relative '../local/session'
 require_relative 'name'
 require_relative 'sentence'
 require_relative '../dudes/paint'
@@ -10,15 +11,20 @@ module Dude
       COLOR = Dudes::Paint::COLOR
       NAMED = Filters::NAMED
       DEFAULT = Name::DEFAULT
+      Session = Local::Session
 
-      ANYWHERE = %w[on -rm]
+      ANYWHERE = %w[on off -rm]
       TARGET = [NAMED, DEFAULT]
 
       def self.words(sentence, words)
         return words unless names?(sentence)
 
-        [*words, *TARGET]
+        [*words, *target]
       end
+
+      def self.target = shell? ? TARGET : [NAMED, own_name]
+
+      def self.own_name = Session.current.name || DEFAULT
 
       def self.names?(sentence)
         return false if sentence.terms.any?
@@ -31,7 +37,7 @@ module Dude
         case sentence.command
         when 'color' then sentence.words.any?
         when 'mv' then sentence.words.size == 1
-        when 'off', 'rm' then sentence.words.empty?
+        when 'rm' then sentence.words.empty?
         end
       end
 

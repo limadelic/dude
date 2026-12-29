@@ -57,14 +57,6 @@ module Dude
             it('turns the set off past a dom with a minus filter') { sut.call }
           end
 
-          context 'when off has no filter' do
-            let(:words) { %w[off] }
-
-            before { stub(switch).off { raise Refusal, 'off needs a name' } }
-
-            it_behaves_like 'the name needed', 'off'
-          end
-
           context 'when off is given to color' do
             let(:words) { %w[color off] }
 

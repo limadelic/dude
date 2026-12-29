@@ -49,6 +49,8 @@ module Dude
       end
 
       def all_names(every: false)
+        return Known.new(@registry).dudes if @sentence.every?
+
         check_hidden
         (listed(every) | (@selector.dudes & parked_names)) - hidden
       end

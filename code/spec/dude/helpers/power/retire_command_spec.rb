@@ -38,6 +38,17 @@ module Dude
         end
 
         describe '#remove' do
+          context 'when the set is every dude' do
+            let(:words) { %w[all] }
+            let(:refusal) { 'rm takes one dude at a time: name one' }
+
+            before { dont_allow(Target::Targets).new }
+
+            it 'refuses it and takes nothing out' do
+              expect { sut.remove }.to raise_error(Refusal, refusal)
+            end
+          end
+
           context 'when the struck dudes are all taken out' do
             before do
               stub(struck).call { ['walter'] }

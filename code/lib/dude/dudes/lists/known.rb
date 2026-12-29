@@ -28,6 +28,8 @@ module Dude
           names - hidden
         end
 
+        def dudes = @registry.roster.reject { |_, row| row['fork'] }.keys
+
         def removed = @registry.removed
 
         def hidden

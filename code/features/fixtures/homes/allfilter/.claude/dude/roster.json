@@ -1,0 +1,47 @@
+{
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  },
+  "silos": {
+    "otter": {
+      "id": "7f1a2b30-4000-4000-8000-000000004001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/otter"
+    },
+    "heron": {
+      "id": "7f1a2b31-4000-4000-8000-000000004002",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "wren": {
+      "id": "7f1a2b32-4000-4000-8000-000000004003",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/wren"
+    },
+    "hawk": {
+      "id": "7f1a2b33-4000-4000-8000-000000004004",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/hawk",
+      "removed": true
+    },
+    "otter ⑂ kite": {
+      "id": "7f1a2b34-4000-4000-8000-000000004005",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "kite",
+      "parent": "otter",
+      "home": "$HOME/plum/.claude/silos/otter"
+    }
+  }
+}

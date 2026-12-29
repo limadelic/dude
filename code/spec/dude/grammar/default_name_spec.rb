@@ -29,6 +29,19 @@ module Dude
 
           it('adds the target') { expect(got).to eq(%w[a @ dude]) }
         end
+
+        context 'in a session with off and no words' do
+          let(:own) { Object.new }
+          let(:got) { sut.words(sentence('off'), %w[a]) }
+
+          before do
+            session('sid')
+            stub(own).name { 'otter' }
+            stub(Local::Session).current { own }
+          end
+
+          it('adds the own dude') { expect(got).to eq(%w[a @ otter]) }
+        end
       end
 
       describe '.names?' do
@@ -75,7 +88,7 @@ module Dude
 
           let(:got) { sut.names?(sentence('off')) }
 
-          it('does not name') { expect(got).to be(false) }
+          it('names') { expect(got).to be(true) }
         end
 
         context 'in a shell with a command no rule covers' do
@@ -116,8 +129,8 @@ module Dude
           it('does not name') { expect(got).to be(false) }
         end
 
-        context 'with off and a word' do
-          let(:got) { sut.shell_names?(sentence('off', words: %w[x])) }
+        context 'with rm and a word' do
+          let(:got) { sut.shell_names?(sentence('rm', words: %w[x])) }
 
           it('does not name') { expect(got).to be(false) }
         end

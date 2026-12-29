@@ -458,6 +458,14 @@ module Dude
           end
         end
 
+        context 'when every dude is named' do
+          let(:words) { %w[all off] }
+
+          it 'is the roster dudes, with no fork' do
+            expect(sut.all_names).to eq(['sun.one'])
+          end
+        end
+
         context 'when a minus solo is known only to the registry rows' do
           let(:words) { %w[dom rec -solo heron] }
 

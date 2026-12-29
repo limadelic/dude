@@ -98,6 +98,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | robin* | Usage: dude FILTERS [COMMAND] |
       | idol   | idol is a command, use @idol  |
       | off    | off is a command, use @off    |
+      | all    | all is a command, use @all    |
 
   @roster:freenew @dude:wren
   Scenario: A name whose old home is on disk with no roster row is taken

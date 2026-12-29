@@ -10,7 +10,7 @@ module Dude
 
       SHAPES = CommandShapes.new
       FILTERS = {
-        'doms' => false, 'dons' => false,
+        'all' => false, 'doms' => false, 'dons' => false,
         'ls' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
         NAMED => true, 'solo' => true, 'idol' => true,
@@ -54,6 +54,10 @@ module Dude
       def list_term = terms.find { |term| LIST_ONLY.include?(term.kind) }
 
       def list_only? = !list_term.nil?
+
+      def every? = terms.any? { |term| term.kind == 'all' }
+
+      def self.every?(words) = new(words).every?
 
       private
 
