@@ -36,6 +36,8 @@ module Dude
 
         def folder = @dom ? StartFolder.dom_folder(@dom) : Homes.start(Env.here)
 
+        def home_folder = @dom ? @dom['path'] : folder
+
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 
         private
@@ -46,7 +48,7 @@ module Dude
           @kit.aside(choice.twin(@name)) if choice.twin(@name)
         end
 
-        def choice = @choice ||= @kit.choice(@dom, folder)
+        def choice = @choice ||= @kit.choice(@dom, home_folder)
 
         def removed?(name) = @registry.removed.include?(name)
 
@@ -114,7 +116,7 @@ module Dude
 
         def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-        def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
+        def home = @home ||= Home.new(home_folder, @dom&.dig('name'), @name)
 
         def refuse = failed("#{@name} is there already")
 

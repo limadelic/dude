@@ -474,6 +474,21 @@ module Dude
           end
         end
 
+        describe '#home' do
+          context 'when the dom has a label' do
+            let(:dom) do
+              {
+                'name' => dom_name, 'path' => folder,
+                'label' => '~/dom/fig  🔴'
+              }
+            end
+
+            before { mock(Home).new(folder, dom_name, 'robin') { home } }
+
+            it('is below the path') { expect(sut.send(:home)).to be(home) }
+          end
+        end
+
         describe 'the default kit' do
           let(:bare) { described_class.new(name, dom, registry, color) }
 
