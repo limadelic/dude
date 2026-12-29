@@ -6,6 +6,7 @@ module Dude
     module Key
       class KeyLine
         TODO = 'Todo'
+        RILEY = 'Riley'
         LEVEL = '##'
         DEPTH = '#{1,2}'
 
@@ -43,8 +44,9 @@ module Dude
         end
 
         def inserted
-          section = Section.new(@lines, TODO, LEVEL, DEPTH)
-          return [*@lines, "\n", "## #{TODO}\n", entry] unless section.start
+          name = @key == 'riley' ? RILEY : TODO
+          section = Section.new(@lines, name, LEVEL, DEPTH)
+          return [*@lines, "\n", "## #{name}\n", entry] unless section.start
 
           filled = section.body.reject { |i| @lines[i].strip.empty? }.last
           @lines.dup.insert(filled ? filled + 1 : section.start + 1, entry)

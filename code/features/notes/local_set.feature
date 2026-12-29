@@ -92,17 +92,63 @@ Feature: Set writes or cuts a key line in the local of a dude
     * > dude otter set dew is down
 
   @roster:whoami @dude:sprig
-  Scenario: The riley is refused for a caller
-    * > dude set riley is down
+  Scenario: The riley is replaced where it stands like any other key
+    * > dude set riley write the sheet
+    * > dude set riley bake the bread
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
-      only the human writes the riley
+      # sprig
+
+      ## Riley
+
+      - keep the sprouts in the light
+      - riley: bake the bread
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
       """
 
   @roster:whoami @dude:sprig
-  Scenario: The riley is refused for a cut too
+  Scenario: The riley is not cut, the refusal says what to type
     * > dude set riley off
       """
-      only the human writes the riley
+      the riley is not cut, change it with: dude set riley WORDS
+      """
+
+  @roster:reader
+  Scenario: A named dude with no Riley section gets one with the riley
+    * > dude new walter
+      | made: walter |
+    * > dude walter set riley write the sheet
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Riley
+      - riley: write the sheet
+      """
+
+  @roster:reader
+  Scenario: A named dude replaces its riley
+    * > dude new walter
+      | made: walter |
+    * > dude walter set riley write the sheet
+    * > dude walter set riley bake the bread
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Riley
+      - riley: bake the bread
       """
 
   @roster:plainlocal

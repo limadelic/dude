@@ -13,7 +13,9 @@ module Dude
         let(:write) { Object.new }
         let(:path) { '/fig/ox/CLAUDE.local.md' }
         let(:fig) { '/fig/fig/CLAUDE.local.md' }
-        let(:riley) { 'only the human writes the riley' }
+        let(:cut_riley) do
+          'the riley is not cut, change it with: dude set riley WORDS'
+        end
         let(:own_only) { "you can only write your own local: #{path}" }
         let(:unknown) { 'no dude named ghost' }
         let(:start) do
@@ -23,38 +25,38 @@ module Dude
         context 'when the key is the riley' do
           before do
             stub(own).name { 'ox' }
-            dont_allow(Local::Key::KeySet).new
+            stub(Local::Resolver).path_of('ox') { path }
+            stub(Files).exist?(path) { true }
           end
 
-          context 'as riley' do
+          context 'with words' do
             let(:words) { %w[set riley is down] }
 
-            it('refuses riley') do
-              expect { run }.to raise_error(Refusal, riley)
+            before do
+              mock(Local::Key::KeySet).new(path, 'riley', 'is down') { write }
+              mock(write).call
             end
-          end
 
-          context 'with a colon' do
-            let(:words) { %w[set riley: is down] }
-
-            it('refuses riley:') do
-              expect { run }.to raise_error(Refusal, riley)
-            end
-          end
-
-          context 'in capitals' do
-            let(:words) { %w[set Riley: is down] }
-
-            it('refuses Riley:') do
-              expect { run }.to raise_error(Refusal, riley)
-            end
+            it('writes the riley') { run }
           end
 
           context 'when it is cut' do
             let(:words) { %w[set riley off] }
 
+            before { dont_allow(Local::Key::KeySet).new }
+
             it('refuses the cut') do
-              expect { run }.to raise_error(Refusal, riley)
+              expect { run }.to raise_error(Refusal, cut_riley)
+            end
+          end
+
+          context 'in capitals when it is cut' do
+            let(:words) { %w[set Riley off] }
+
+            before { dont_allow(Local::Key::KeySet).new }
+
+            it('refuses the cut') do
+              expect { run }.to raise_error(Refusal, cut_riley)
             end
           end
         end

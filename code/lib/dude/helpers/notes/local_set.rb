@@ -24,7 +24,7 @@ module Dude
         NO_FOLDER = Block::NO_FOLDER
         ROOT = Resolver::ROOT
 
-        RILEY = 'only the human writes the riley'
+        RILEY_CUT = 'the riley is not cut, change it with: dude set riley WORDS'
 
         def initialize(words, registry, own: CallerLocal.new(registry))
           @words = words
@@ -34,7 +34,7 @@ module Dude
         end
 
         def call
-          raise Refusal, RILEY if key.downcase == 'riley'
+          raise Refusal, RILEY_CUT if key.downcase == 'riley' && cut?
 
           check_name
           raise Refusal, refusal if refused?
