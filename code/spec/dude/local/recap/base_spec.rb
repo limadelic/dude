@@ -25,7 +25,7 @@ module Dude
           it('removes only that base') { base.forget }
 
           context 'when no file is given' do
-            let(:file) { status_file }
+            let(:file) { StatusLine::StatusFile }
             let(:base) { described_class.new(session) }
 
             it('removes it in the status file') { base.forget }

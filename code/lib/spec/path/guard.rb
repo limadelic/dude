@@ -4,11 +4,7 @@ require_relative 'marks'
 require_relative 'scan'
 
 module Spec
-  def self.path = Path
-
   module Path
-    def self.guard = Guard
-
     class Guard
       NAMES = %w[open claude security xdg-open]
       FALSE = "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n"

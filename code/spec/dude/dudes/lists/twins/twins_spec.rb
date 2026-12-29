@@ -78,7 +78,7 @@ module Dude
 
         context 'with a dom labelled under the home' do
           let(:label) { '~/dom/fig' }
-          let(:rows) { [row('one', 'finch', "#{Spec.home.dir}/dom/fig")] }
+          let(:rows) { [row('one', 'finch', "#{Spec::Home.dir}/dom/fig")] }
 
           before { mock(Terminal).puts(json([], [])) }
 

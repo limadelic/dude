@@ -120,7 +120,7 @@ module Dude
           end
 
           it 'gives the full path under the home' do
-            expect(sut.load.first['path']).to eq("#{Spec.home.dir}/fig/alpha")
+            expect(sut.load.first['path']).to eq("#{Spec::Home.dir}/fig/alpha")
           end
         end
 

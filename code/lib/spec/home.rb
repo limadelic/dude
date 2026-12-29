@@ -2,8 +2,6 @@ require 'fileutils'
 require 'tmpdir'
 
 module Spec
-  def self.home = Home
-
   class Home
     class << self
       attr_reader :dir

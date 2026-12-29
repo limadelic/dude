@@ -287,11 +287,11 @@ module Dude
         end
 
         [
-          ['solos', filter_of('solos', nil, false)],
-          ['idol kent', filter_of('idol', 'kent', false)],
-          ['solo fern', filter_of('solo', 'fern', false)],
-          ['don rec', filter_of('don', 'rec', false)],
-          ['-idol kent', filter_of('idol', 'kent', true)]
+          ['solos', Filters::Filter.new('solos', nil, false)],
+          ['idol kent', Filters::Filter.new('idol', 'kent', false)],
+          ['solo fern', Filters::Filter.new('solo', 'fern', false)],
+          ['don rec', Filters::Filter.new('don', 'rec', false)],
+          ['-idol kent', Filters::Filter.new('idol', 'kent', true)]
         ].each do |text, term|
           it("reads #{text} as its filter") { expect(filter(text)).to eq(term) }
         end
