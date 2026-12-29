@@ -20,7 +20,7 @@ module Dude
         def call
           Aside.takeover(@registry, @words)
           retired = @registry.retired
-          targets = Pending.new(@words, retired, session_id).call
+          targets = Pending.new(@words, retired, Env.session).call
           unmark_all(targets, retired)
           report(Relaunch.new(targets).call)
         end
@@ -46,10 +46,6 @@ module Dude
           return value if status == :failed
 
           "back: #{name}"
-        end
-
-        def session_id
-          Env.session
         end
       end
     end

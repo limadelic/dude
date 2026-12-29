@@ -15,32 +15,30 @@ module Dude
         end
 
         def fetch
-          return read_cache if cache_fresh?
+          return saved if cache_fresh?
 
           usage = yield || last_good
           write_cache(usage)
           usage
         end
 
-        def saved = read_cache
+        def saved
+          cached = JSON.parse(Files.read(@cache_path))
+          { spend: cached['spend'], limit: cached['limit'] }
+        rescue StandardError
+          nil
+        end
 
         private
 
         def last_good
-          read_cache || { spend: nil, limit: nil }
+          saved || { spend: nil, limit: nil }
         end
 
         def cache_fresh?
           cache_age < TTL_SECONDS
         rescue StandardError
           false
-        end
-
-        def read_cache
-          cached = JSON.parse(Files.read(@cache_path))
-          { spend: cached['spend'], limit: cached['limit'] }
-        rescue StandardError
-          nil
         end
 
         def write_cache(usage)

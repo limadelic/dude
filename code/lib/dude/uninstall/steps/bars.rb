@@ -50,11 +50,7 @@ module Dude
         def own?(name, from, tracked)
           return false if tracked.include?(name) || !Files.lstat(from).file?
 
-          ours?(name[FILE, 1]) && shape?(from)
-        end
-
-        def ours?(id)
-          ID.match?(id)
+          ID.match?(name[FILE, 1]) && shape?(from)
         end
 
         def shape?(path)

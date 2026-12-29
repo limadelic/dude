@@ -49,14 +49,12 @@ module Dude
           Object.new.tap { |object| stub(object).call { ok } }
         end
 
-        def shown
+        def status
           run
           0
         rescue SystemExit => error
           error.status
         end
-
-        def status = shown
 
         describe 'without a filter' do
           let(:words) { %w[color] }
@@ -141,7 +139,7 @@ module Dude
               mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end
 
-            it('names the dude') { shown }
+            it('names the dude') { status }
 
             it 'exits 1' do
               expect(status).to eq 1
