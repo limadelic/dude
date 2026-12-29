@@ -14,18 +14,29 @@ module Dude
       def start
         return unless due?
 
-        Files.mkdir_p(File.dirname(@path))
+        make
         Files.write(@path, '')
         yield
       end
 
       def hold
-        Files.open_lock(@path) do |file|
+        open_file do |file|
           yield if Files.try_lock(file)
         end
       end
 
+      def wait
+        open_file { |file| Files.lock(file) }
+      end
+
       private
+
+      def open_file(&)
+        make
+        Files.open_lock(@path, &)
+      end
+
+      def make = Files.mkdir_p(File.dirname(@path))
 
       def due?
         stat = Files.seen(@path)

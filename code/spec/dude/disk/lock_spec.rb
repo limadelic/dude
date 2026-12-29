@@ -41,6 +41,7 @@ module Dude
         let(:free) { 0 }
 
         before do
+          mock(Files).mkdir_p('/dew')
           stub(Files).open_lock('/dew/disk.lock') do |*, &block|
             block.call(file)
           end
@@ -54,6 +55,20 @@ module Dude
 
           it('does not run') { expect(lock.hold { :on }).to be_nil }
         end
+      end
+
+      describe 'wait' do
+        let(:file) { Object.new }
+
+        before do
+          mock(Files).mkdir_p('/dew')
+          stub(Files).open_lock('/dew/disk.lock') do |*, &block|
+            block.call(file)
+          end
+          mock(Files).lock(file)
+        end
+
+        it('waits for the lock') { lock.wait }
       end
     end
   end

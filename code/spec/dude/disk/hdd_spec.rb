@@ -6,7 +6,10 @@ module Dude
     describe Hdd do
       let(:launcher) { Object.new }
       let(:measured) { Object.new }
-      let(:run) { described_class.new(measured, launcher).run }
+      let(:measure) { Object.new }
+      let(:lock) { Object.new }
+      let(:loaded) { Object.new }
+      let(:run) { described_class.new(measured, launcher, measure, lock).run }
 
       before { mock(launcher).start }
 
@@ -22,9 +25,16 @@ module Dude
       context 'with none' do
         let(:measured) { nil }
 
-        before { mock(Terminal).puts('no measurement yet') }
+        before do
+          mock(lock).wait
+          mock(Measured).load { nil }
+          mock(measure).call
+          mock(Measured).load { loaded }
+          stub(Report).new(loaded) { 'free  116 GB' }
+          mock(Terminal).puts('free  116 GB')
+        end
 
-        it('says so') { run }
+        it('waits, measures, then prints it') { run }
       end
     end
   end
