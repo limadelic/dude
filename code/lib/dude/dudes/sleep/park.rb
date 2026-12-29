@@ -70,7 +70,8 @@ module Dude
         end
 
         def busy?(row, job)
-          row['status'] == 'busy' || local_agent?(job)
+          row['status'] == 'busy' ||
+            (row['status'] != 'waiting' && local_agent?(job))
         end
 
         def local_agent?(job)

@@ -315,6 +315,16 @@ module Dude
           it('says busy for a live sub') { expect(error.message).to eq(words) }
         end
 
+        context 'when the dude waits on a prompt of its sub' do
+          let(:found) { state_path }
+          let(:state_file) { { 'inFlight' => { 'kinds' => ['local_agent'] } } }
+          let(:live) { [row.merge('status' => 'waiting')] }
+
+          before { park_all }
+
+          it('parks a waiting dude') { expect(result).to be(true) }
+        end
+
         context 'when the job has only other kinds in flight' do
           let(:found) { state_path }
           let(:state_file) do
