@@ -22,7 +22,6 @@ module Dude
       let(:keys) { described_class.commands.keys }
       let(:command_list) { keys + described_class.map.keys }
       let(:help_text) { /Sentence: dude FILTERS \[COMMAND\]/ }
-      let(:registry) { Registry::LOADED }
       let(:roster) { {} }
       let(:dom_list) { Object.new }
       let(:parked) { Object.new }
@@ -30,11 +29,11 @@ module Dude
       let(:live) { [] }
 
       before do
-        stub(registry).doms { {} }
-        stub(registry).roster { roster }
-        stub(registry).removed_rows { {} }
-        stub(registry).known { [] }
-        stub(registry).removed { [] }
+        stub(Registry::LOADED).doms { {} }
+        stub(Registry::LOADED).roster { roster }
+        stub(Registry::LOADED).removed_rows { {} }
+        stub(Registry::LOADED).known { [] }
+        stub(Registry::LOADED).removed { [] }
         stub(Dom::List).new { dom_list }
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes::Sleep::Parked).new { parked }
@@ -256,9 +255,9 @@ module Dude
         end
 
         before do
-          stub(registry).all_doms { {} }
-          stub(registry).plain_roster { roster }
-          stub(registry).parentage { parentage }
+          stub(Registry::LOADED).all_doms { {} }
+          stub(Registry::LOADED).plain_roster { roster }
+          stub(Registry::LOADED).parentage { parentage }
           stub(Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }
           stub(store).path_of { '/nowhere/zulu' }

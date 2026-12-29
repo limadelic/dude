@@ -190,7 +190,11 @@ module Dude
 
             context 'when no lock is given' do
               let(:sut) { described_class.new(transcript) }
-              let(:locks) { Lock }
+
+              before do
+                stub(Lock).key(local) { '/locks/zorb.lock' }
+                stub(Lock).new('/locks/zorb.lock') { lock }
+              end
 
               it 'takes the Lock class when no lock is given' do
                 expect(saved).to eq([first_row, second_row])

@@ -4,7 +4,6 @@ require 'dude/bar'
 module Dude
   describe Bar::Session do
     let(:targets) { Object.new }
-    let(:registry) { Helpers::Registry::LOADED }
     let(:sut) { described_class.new(targets: targets) }
 
     context 'in a session' do
@@ -32,7 +31,7 @@ module Dude
       context 'with the id of a name' do
         before do
           mock(targets)
-            .new(['@', 'lark'], registry, takeover: false) do
+            .new(['@', 'lark'], Helpers::Registry::LOADED, takeover: false) do
               found
             end
           stub(found).call { [target('lark')] }
@@ -44,7 +43,9 @@ module Dude
       context 'with a look for dude that takes no removed one over' do
         before do
           mock(targets)
-            .new(%w[@ dude], registry, takeover: false) { found }
+            .new(%w[@ dude], Helpers::Registry::LOADED, takeover: false) do
+              found
+            end
           stub(found).call { dudes }
         end
 
@@ -64,7 +65,9 @@ module Dude
 
         before do
           mock(Helpers::Target::Targets)
-            .new(%w[@ dude], registry, takeover: false) { found }
+            .new(%w[@ dude], Helpers::Registry::LOADED, takeover: false) do
+              found
+            end
           stub(found).call { dudes }
         end
 

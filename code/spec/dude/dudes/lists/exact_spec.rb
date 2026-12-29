@@ -23,12 +23,12 @@ module Dude
         end
         let(:names) { roster.keys + ['oak ⑂ bloom'] }
 
-        def verify(name)
-          sut.verify!(type, name)
+        def verify(name, kind = type)
+          sut.verify!(kind, name)
         end
 
-        def refusal(name)
-          verify(name)
+        def refusal(name, kind = type)
+          verify(name, kind)
         rescue SystemExit => e
           e
         end
@@ -152,12 +152,11 @@ module Dude
         end
 
         describe 'a dude' do
-          let(:type) { Filters::NAMED }
-
           context 'an unknown name' do
             let(:text) { 'no dude named gecko' }
+            let(:refused) { refusal('gecko', Filters::NAMED) }
 
-            it('aborts') { expect(refusal('gecko').message).to eq text }
+            it('aborts') { expect(refused.message).to eq text }
           end
         end
       end

@@ -6,26 +6,24 @@ module Dude
   module Local
     module Recap
       describe Base do
-        let(:file) { Object.new }
         let(:session) { 'sid' }
-        let(:base) { described_class.new(session, file) }
+        let(:base) { described_class.new(session, StatusLine::StatusFile) }
         let(:status) do
           { 'base' => { 'sid' => 10, 'other' => 20 }, 'color' => 'green' }
         end
         let(:kept) { { 'base' => { 'other' => 20 }, 'color' => 'green' } }
 
         before do
-          stub(file).home { '/fig' }
-          stub(file).load('/fig') { status }
+          stub(StatusLine::StatusFile).home { '/fig' }
+          stub(StatusLine::StatusFile).load('/fig') { status }
         end
 
         context 'when the session has a base' do
-          before { mock(file).save('/fig', kept) }
+          before { mock(StatusLine::StatusFile).save('/fig', kept) }
 
           it('removes only that base') { base.forget }
 
           context 'when no file is given' do
-            let(:file) { StatusLine::StatusFile }
             let(:base) { described_class.new(session) }
 
             it('removes it in the status file') { base.forget }
@@ -33,7 +31,7 @@ module Dude
         end
 
         context 'when there is nothing to forget' do
-          before { dont_allow(file).save }
+          before { dont_allow(StatusLine::StatusFile).save }
 
           context 'when the session has no base' do
             let(:session) { 'new' }

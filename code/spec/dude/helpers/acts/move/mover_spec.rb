@@ -8,12 +8,13 @@ module Dude
     module Acts
       describe Mover do
         let(:sut) { described_class.new('plum', registry, **roles) }
-        let(:roles) { { jobs: jobs, roster: roster, homes: homes } }
+        let(:roles) do
+          { jobs: jobs, roster: roster, homes: Dudes::Moves::Relocate::Dom }
+        end
         let(:registry) { Object.new }
         let(:jobs) { Object.new }
         let(:job) { Object.new }
         let(:roster) { Object.new }
-        let(:homes) { Object.new }
         let(:wren) { Target::MoveTarget.new('wren', 'w1', 'fig') }
         let(:rows) { { 'wren' => { 'id' => 'w1' } } }
 
@@ -33,7 +34,7 @@ module Dude
             before do
               mock(job).call.ordered
               mock(roster).move('dudes', 'wren', 'plum').ordered
-              mock(homes).move(wren, 'plum').ordered
+              mock(Dudes::Moves::Relocate::Dom).move(wren, 'plum').ordered
             end
 
             it('moves the job, the row, then the home') { sut.move(wren) }
@@ -43,7 +44,6 @@ module Dude
 
           context 'with the roles of a real move' do
             let(:roles) { {} }
-            let(:homes) { Dudes::Moves::Relocate::Dom }
 
             before do
               stub(Dom::Jobs::Move).new('plum', 'wren') { job }
@@ -58,7 +58,7 @@ module Dude
 
             before do
               mock(job).call.ordered
-              mock(homes).move(wren, 'plum').ordered
+              mock(Dudes::Moves::Relocate::Dom).move(wren, 'plum').ordered
               dont_allow(roster).move
             end
 
