@@ -15,6 +15,12 @@ module Dude
         stub(Files).realpath(anything) { |path| path }
       end
 
+      describe '#ancestors' do
+        it 'takes the folders from the root down to the cwd' do
+          expect(sut.ancestors).to eq %w[/ /fixture /fixture/silo]
+        end
+      end
+
       describe '#expand' do
         it 'takes a relative path under the cwd' do
           expect(sut.expand('CLAUDE.local.md')).to eq("#{cwd}/CLAUDE.local.md")

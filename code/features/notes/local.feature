@@ -53,23 +53,35 @@ Feature: Local prints the local of this session, or one section of it
       | no section named nothing |
 
   @roster:plainlocal
-  Scenario: Local with no words in a plain shell fails with no session
+  Scenario: Local with no words in a plain shell with no local above says how to start one
     * > dude local
-      | run this in a dude's session, with ! in front |
+      | no local here or above, start one with: dude edit KEY WORDS |
 
-  @roster:plainlocal
-  Scenario: Local with todo in a plain shell prints the todo of dude
-    * > dude local todo
+  @roster:plum
+  Scenario Outline: With no dude in context the nearest local up the folders is the one
+    * > cd <stand>
+    * > dude local
       """
-      ## Todo
+      <shown>
+      - water the sprouts
+      """
 
-      - water the beans
-      """
+    Examples:
+      | stand       | shown                       |
+      | ~/plum      | ~/plum/CLAUDE.local.md      |
+      | ~/plum/figs | ~/plum/CLAUDE.local.md      |
+      | ~/plum/wren | ~/plum/wren/CLAUDE.local.md |
+
+  @roster:sprigless @dude:sprig
+  Scenario: In its session a dude has its own local in any folder
+    * > cd ~/work/plot/bed
+    * > dude local
+      | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
   @roster:none
-  Scenario: Local with no dude in a plain shell says to start with yolo
+  Scenario: Local with no dude and no local above says how to start one
     * > dude local
-      | no dudes yet, start with: dude yolo |
+      | no local here or above, start one with: dude edit KEY WORDS |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so

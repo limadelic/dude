@@ -1,4 +1,3 @@
-require 'pathname'
 require 'set'
 require_relative '../../env'
 require_relative '../../local/block'
@@ -84,7 +83,7 @@ module Dude
           end
         end
 
-        def folders = Pathname.new(Env.here).ascend.map(&:to_s).reverse
+        def folders = Location.new(Env.here).ancestors
       end
     end
   end

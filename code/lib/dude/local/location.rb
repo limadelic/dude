@@ -1,3 +1,4 @@
+require 'pathname'
 require_relative '../env'
 require_relative '../files'
 
@@ -7,6 +8,8 @@ module Dude
       def initialize(cwd)
         @cwd = cwd
       end
+
+      def ancestors = Pathname.new(@cwd).ascend.map(&:to_s).reverse
 
       def expand(path)
         File.expand_path(expanded(path), @cwd)

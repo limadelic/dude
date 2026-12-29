@@ -20,8 +20,9 @@ module Dude
       let(:cannot_file) { 'cannot read /fixture/dude/CLAUDE.local.md' }
       let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
       let(:unread) { 'cannot read /elsewhere/walter/CLAUDE.local.md' }
-      let(:none) { "run this in a dude's session, with ! in front" }
-      let(:unnamed) { 'No local for dude: ask dude to add your row.' }
+      let(:failed) do
+        'no local here or above, start one with: dude edit KEY WORDS'
+      end
 
       before do
         stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
@@ -40,8 +41,6 @@ module Dude
         before do
           stub(own).name { 'dude' }
           stub(own).path { file }
-          dont_allow(Grammar::SectionName).default
-          dont_allow(Local::Resolver).path_of
         end
 
         context 'with hook JSON on input and no words' do
@@ -150,71 +149,119 @@ module Dude
         end
       end
 
-      context 'with no session name' do
+      context 'with no session name and no local above' do
         before do
           stub(own).name { nil }
+          stub(own).path { nil }
           stub(input).read { '' }
-          dont_allow(Grammar::SectionName).default
-          dont_allow(Local::Resolver).path_of
         end
 
-        it('refuses') { run_with([]).to raise_error(Dudes::NoDude, none) }
+        it('exits with the command that starts a local') do
+          exits(%w[riley], failed)
+        end
       end
 
-      context 'with a name that has no local' do
+      context 'with no session name and a folder local' do
         before do
           stub(own).name { nil }
-          stub(Grammar::SectionName).default { 'dude' }
-          stub(Local::Resolver).path_of('dude') { nil }
+          stub(own).path { home_file }
           dont_allow(input).read
+          mock(Terminal).puts('~/lanes/walter/CLAUDE.local.md')
+          mock(Document).new(home_file, no_local, cannot_read) { document }
+          mock(document).run(['riley']) { 'riley' }
         end
 
-        it('exits with the row message') { exits(%w[riley], unnamed) }
-      end
-
-      context 'with a local under the home that does not exist' do
-        let(:file) { home_file }
-
-        before do
-          stub(own).name { nil }
-          stub(Grammar::SectionName).default { 'dude' }
-          stub(Local::Resolver).path_of('dude') { file }
-          dont_allow(input).read
-          mock(Document).new(file, no_local, cannot_read) { document }
-          mock(document).run(['riley'])
+        it('prints the path and then the section') do
+          expect(runs(%w[riley])).to eq('riley')
         end
-
-        it('names the missing local with the home as ~') { runs(%w[riley]) }
       end
 
-      context 'with a local under the home that cannot be read' do
-        let(:file) { home_file }
-
-        before do
-          stub(own).name { nil }
-          stub(Grammar::SectionName).default { 'dude' }
-          stub(Local::Resolver).path_of('dude') { file }
-          dont_allow(input).read
-          mock(Document).new(file, no_local, cannot_read) { document }
-          mock(document).run(['riley'])
-        end
-
-        it('names the unreadable local with the home as ~') { runs(%w[riley]) }
-      end
-
-      context 'with a local outside the home that does not exist' do
+      context 'with a folder local outside the home' do
         let(:file) { '/elsewhere/walter/CLAUDE.local.md' }
 
         before do
           stub(own).name { nil }
-          stub(Grammar::SectionName).default { 'dude' }
-          stub(Local::Resolver).path_of('dude') { file }
+          stub(own).path { file }
           dont_allow(input).read
+          mock(Terminal).puts('/elsewhere/walter/CLAUDE.local.md')
           mock(Document).new(file, no_elsewhere, unread) { document }
           mock(document).run(['riley'])
         end
 
         it('names the missing local with its whole path') { runs(%w[riley]) }
+      end
+
+      describe '#run with no words and no session' do
+        before do
+          stub(own).name { nil }
+          stub(own).path { nil }
+          stub(input).read { '' }
+        end
+
+        it 'exits with the command that starts a local' do
+          exits([], failed)
+        end
+
+        context 'with a hook event name on the input' do
+          before do
+            stub(input).read { hook }
+            dont_allow(Document).new
+            mock(Helpers::Notes::RecapCommand).recap(hook) { 'recapped' }
+          end
+
+          it 'recaps a hook event on the input' do
+            expect(runs([], sut)).to eq('recapped')
+          end
+        end
+
+        context 'with a cwd on the input' do
+          before do
+            stub(input).read { cwd_hook }
+            dont_allow(Document).new
+            mock(Helpers::Notes::RecapCommand).recap(cwd_hook) { 'recapped' }
+          end
+
+          it 'recaps the payload with a cwd' do
+            expect(runs([], sut)).to eq('recapped')
+          end
+        end
+
+        context 'with the input class left out' do
+          let(:sut) { described_class.new }
+
+          before do
+            mock(Bar::Input).new { input }
+            stub(input).read { hook }
+            dont_allow(Document).new
+            mock(Helpers::Notes::RecapCommand).recap(hook) { 'recapped' }
+          end
+
+          it 'reads the input from the input class' do
+            expect(runs([], sut)).to eq('recapped')
+          end
+        end
+
+        context 'with a json that is no hook' do
+          before do
+            stub(input).read { '{"name":"x"}' }
+            dont_allow(Helpers::Notes::RecapCommand).recap
+          end
+
+          it 'exits on a json that is no hook' do
+            exits([], failed)
+          end
+        end
+
+        context 'with text that is no json' do
+          before do
+            stub(input).read { 'todo' }
+            dont_allow(Helpers::Notes::RecapCommand).recap
+          end
+
+          it 'exits on text that is no json' do
+            exits([], failed)
+          end
+        end
       end
     end
   end

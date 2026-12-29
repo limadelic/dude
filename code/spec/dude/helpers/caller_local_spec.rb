@@ -71,6 +71,30 @@ module Dude
 
           it('is nil') { expect(sut.path).to be_nil }
         end
+
+        context 'when there is no name' do
+          before do
+            stub(session).name { nil }
+            stub(Env).here { '/fixture/plum/figs' }
+            stub(Files).file?(anything) { |file| file == plum }
+          end
+
+          let(:plum) { '/fixture/plum/CLAUDE.local.md' }
+
+          it('is the nearest local up the folders') do
+            expect(sut.path).to eq plum
+          end
+        end
+
+        context 'when there is no name and no local above' do
+          before do
+            stub(session).name { nil }
+            stub(Env).here { '/fixture/plum' }
+            stub(Files).file?(anything) { false }
+          end
+
+          it('is nil') { expect(sut.path).to be_nil }
+        end
       end
     end
   end

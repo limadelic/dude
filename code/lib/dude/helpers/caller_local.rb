@@ -1,4 +1,7 @@
+require_relative '../env'
+require_relative '../files'
 require_relative '../local/resolver'
+require_relative '../local/location'
 require_relative '../local/session'
 require_relative '../dudes/parentage'
 
@@ -6,6 +9,8 @@ module Dude
   module Helpers
     class CallerLocal
       include Local
+
+      Root = Resolver::ROOT
 
       def initialize(registry)
         @registry = registry
@@ -17,7 +22,20 @@ module Dude
 
       def dom = @registry.parentage.dom(name)
 
-      def path = row? && Resolver.path_of(name)
+      def path
+        return nearest unless name
+
+        row? && Resolver.path_of(name)
+      end
+
+      private
+
+      def nearest
+        Location.new(Env.here).ancestors.reverse
+          .reject { |dir| dir == '/' }
+          .map { |dir| File.join(dir, Root) }
+          .find { |file| Files.file?(file) }
+      end
     end
   end
 end

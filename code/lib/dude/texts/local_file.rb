@@ -6,19 +6,17 @@ require_relative '../helpers/registry'
 require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
-require_relative '../grammar/section_name'
 require_relative '../bar/input'
-require_relative '../local/resolver'
 
 module Dude
   module Texts
     class LocalFile
       include Helpers
-      include Grammar
       include Local
       LOADED = Helpers::Registry::LOADED
       Input = Bar::Input
       RecapCommand = Helpers::Notes::RecapCommand
+      NO_FOLDER = 'no local here or above, start one with: dude edit KEY WORDS'
 
       def initialize(input = Input.new)
         @input = input
@@ -28,16 +26,28 @@ module Dude
         text = words.empty? ? @input.read : ''
         return RecapCommand.recap(text) if hook?(text)
 
-        print_local(words)
+        own.name ? print_own(words) : print_folder(words)
       end
 
       private
 
-      def print_local(words)
-        file = path(words)
+      def own = @own ||= CallerLocal.new(LOADED)
+
+      def print_own(words)
+        file = own.path || Terminal.abort(Block.missing(own.name))
+        document(file).run(words)
+      end
+
+      def print_folder(words)
+        file = own.path || Terminal.abort(NO_FOLDER)
+        Terminal.puts Homes.tilde(file)
+        document(file).run(words)
+      end
+
+      def document(file)
         missing = "no local at #{Homes.tilde(file)}"
         unreadable = "cannot read #{Homes.tilde(file)}"
-        Document.new(file, missing, unreadable).run(words)
+        Document.new(file, missing, unreadable)
       end
 
       def hook?(text)
@@ -45,18 +55,6 @@ module Dude
         data.is_a?(Hash) && (data.key?('hook_event_name') || data.key?('cwd'))
       rescue StandardError
         false
-      end
-
-      def path(words)
-        own = CallerLocal.new(LOADED)
-        name = own.name || default_name(words)
-        Block.no_session unless name
-        file = own.name ? own.path : Resolver.path_of(name)
-        file || Terminal.abort(Block.missing(name))
-      end
-
-      def default_name(words)
-        SectionName.default unless words.empty?
       end
     end
   end
