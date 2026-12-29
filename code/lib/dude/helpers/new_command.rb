@@ -10,7 +10,7 @@ require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
-require_relative 'own_fork'
+require_relative 'entry/own_fork'
 require_relative 'selection'
 require_relative 'target/targets'
 require_relative 'usage'
@@ -22,6 +22,7 @@ module Dude
       include Dom
       include Grammar
       Targets = Helpers::Target::Targets
+      OwnFork = Entry::OwnFork
       Creation = Dudes::Birth::Creation
       DomCreation = Dom::Creation
       Named = Dudes::Lists::Named
