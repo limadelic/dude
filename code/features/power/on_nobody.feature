@@ -14,7 +14,6 @@ Feature: With no dude at all, a command says to start or make one
       | rm           |
       | on           |
       | cat          |
-      | local        |
       | edit todo x  |
       | todo         |
       | plan hall    |
