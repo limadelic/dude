@@ -4,8 +4,6 @@ require 'tmpdir'
 
 module Spec
   module Path
-    def self.host = Host
-
     module Host
       def self.mktmpdir(prefix)
         Dir.mktmpdir(prefix)

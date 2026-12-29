@@ -12,9 +12,8 @@ module Dude
   module Dudes
     module Birth
       class Kit
+        include Dom::Jobs
         Agents = Loops::Agents
-        Move = Dom::Jobs::Move
-        Sort = Dom::Jobs::Sort
 
         def initialize(registry)
           @registry = registry

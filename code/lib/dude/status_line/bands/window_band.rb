@@ -14,7 +14,7 @@ module Dude
         CacheStore = Tally::CacheStore
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: CacheStalenessChecker.new(Tally.cache_path))
+          staleness: CacheStalenessChecker.new(CacheStore.cache_path))
           @session = session_data
           @window = window
           @cache = cache

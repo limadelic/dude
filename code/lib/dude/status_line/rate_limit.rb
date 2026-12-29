@@ -5,7 +5,6 @@ module Dude
   module StatusLine
     class RateLimit
       include Format
-      COLORS = Format::COLORS
 
       def initialize(used_pct:, resets_at:, window_len:, emoji:, band: nil)
         @used_pct = used_pct

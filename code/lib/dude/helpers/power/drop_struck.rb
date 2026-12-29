@@ -8,8 +8,7 @@ module Dude
     module Power
       class DropStruck
         include Grammar
-        Lists = Dudes::Lists
-        include Lists
+        include Dudes::Lists
         Roster = Dudes::Roster
 
         def initialize(words, registry)

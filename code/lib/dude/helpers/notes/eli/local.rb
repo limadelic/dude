@@ -12,9 +12,7 @@ module Dude
     module Notes
       module Eli
         class Local
-          Session = Dude::Local::Session
-          Resolver = Dude::Local::Resolver
-          Block = Dude::Local::Block
+          include Dude::Local
           EliArgv = Dudes::Checks::EliArgv
           DudeEli = Dude::Eli
 

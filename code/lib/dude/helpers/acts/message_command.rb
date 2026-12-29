@@ -13,8 +13,7 @@ module Dude
       class MessageCommand
         include Usage
         include Grammar
-        Talk = Dudes::Talk
-        include Talk
+        include Dudes::Talk
         Agents = Loops::Agents
         Attempt = Power::Attempt
         Targets = Helpers::Target::Targets

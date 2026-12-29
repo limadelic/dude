@@ -10,9 +10,8 @@ require_relative 'state'
 module Dude
   class Bar
     class Show
+      include StatusLine
       Agents = Loops::Agents
-      BarSnapshot = StatusLine::BarSnapshot
-      Runner = StatusLine::Runner
 
       def initialize(
         state, snapshot: BarSnapshot,

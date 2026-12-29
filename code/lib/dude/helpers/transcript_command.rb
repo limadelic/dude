@@ -10,8 +10,7 @@ module Dude
   module Helpers
     class TranscriptCommand < Command
       include StatusLine
-      Scanner = Transcript::Tally::Scanner
-      CacheStore = Transcript::Tally::CacheStore
+      include Transcript::Tally
 
       def self.handle_no_command_error(*)
         Terminal.abort('transcript takes no name')

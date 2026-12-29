@@ -13,10 +13,9 @@ module Dude
   module StatusLine
     class Runner
       include Format
+      include Tokens
       State = Bar::State
-      Base = Tokens::Base
-      Percentage = Tokens::Percentage
-      WINDOW = Tokens::Percentage::WINDOW
+      WINDOW = Percentage::WINDOW
 
       def initialize(json_input,
         window: Env[WINDOW], log: nil, models: nil,

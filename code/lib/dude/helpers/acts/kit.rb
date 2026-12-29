@@ -11,8 +11,7 @@ module Dude
   module Helpers
     module Acts
       class Kit
-        Moves = Dudes::Moves
-        include Moves
+        include Dudes::Moves
         Targets = Helpers::Target::Targets
         DudeRegistry = Transcript::DudeRegistry
         Sort = Dom::Jobs::Sort

@@ -19,12 +19,11 @@ module Dude
     class NewCommand
       include Usage
       include Dom
+      include Grammar
       Targets = Helpers::Target::Targets
       Creation = Dudes::Birth::Creation
       DomCreation = Dom::Creation
       Named = Dudes::Lists::Named
-      Sentence = Grammar::Sentence
-      DefaultName = Grammar::DefaultName
       SINGLE = Grammar::Name::SINGLE
       COLOR = Dudes::Paint::COLOR
 

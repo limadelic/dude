@@ -39,11 +39,8 @@ module Spec
 
       def go = OpenCheck.run(dirs, env, flags)
 
-      let(:host) { Object.new }
-
       before do
-        stub(Path).host { host }
-        mock(host).shell(env, 'zsh', *flags, probe) { found }
+        mock(Path::Host).shell(env, 'zsh', *flags, probe) { found }
       end
 
       it('pairs each default name with its path') { expect(go).to eq pairs }

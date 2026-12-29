@@ -6,7 +6,6 @@ module Dude
     class DudeList
       include Format
       Band = Transcript::Band
-      COLORS = Format::COLORS
 
       def initialize(dude_usage, registry)
         @dude_usage = dude_usage

@@ -3,8 +3,7 @@ require_relative 'dude/shell'
 require_relative 'dude/terminal'
 
 class NewNames
-  Shell = Dude::Shell
-  Terminal = Dude::Terminal
+  include Dude
   BASE = '586c0bcf55b5be57e351d350057674efe7648a48'
   NAME = /\AMethod (\S+) /
 

@@ -15,8 +15,7 @@ module Dude
       class RecapCommand < Command
         include Grammar
         include Local
-        Line = Local::Recap::Line
-        Seat = Local::Recap::Seat
+        include Local::Recap
         Guard = Local::Gate::Guard
 
         default_task :line

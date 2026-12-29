@@ -6,8 +6,7 @@ require_relative 'ship/package'
 require_relative 'dude/terminal'
 
 class Ship
-  Files = Dude::Files
-  Terminal = Dude::Terminal
+  include Dude
   REPO = 'limadelic/dude'
 
   def initialize(ref, host, builds)

@@ -6,8 +6,7 @@ module Dude
   module Helpers
     module Power
       class Relaunch
-        Sleep = Dudes::Sleep
-        include Sleep
+        include Dudes::Sleep
         Failed = Dudes::Claude::Failed
         NoState = Dudes::Claude::NoState
         Named = Dudes::Claude::Named

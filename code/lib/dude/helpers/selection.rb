@@ -15,10 +15,9 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
-      NAMED = Filters::NAMED
       include Grammar
-      Lists = Dudes::Lists
-      include Lists
+      include Dudes::Lists
+      NAMED = Filters::NAMED
       Agents = Loops::Agents
       Parked = Dudes::Sleep::Parked
       Store = Dom::Store

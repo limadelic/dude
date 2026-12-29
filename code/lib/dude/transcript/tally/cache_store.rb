@@ -6,11 +6,11 @@ require_relative '../../files'
 module Dude
   module Transcript
     module Tally
-      def self.cache_path = File.join(Env.claude, 'dude', 'usage_cache.json')
-
       class CacheStore
+        def self.cache_path = File.join(Env.claude, 'dude', 'usage_cache.json')
+
         def initialize(path = nil)
-          @path = path || Tally.cache_path
+          @path = path || CacheStore.cache_path
         end
 
         def load(price_table)
