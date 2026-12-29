@@ -20,6 +20,8 @@ module Dude
       def self.the_targets = Targets
 
       class Targets
+        include Dom
+
         def initialize(words, registry, takeover: true)
           @words = words
           @registry = registry
@@ -81,8 +83,8 @@ module Dude
         def lookup = @lookup ||= Lookup.new(agents)
 
         def assignment
-          @assignment ||= Dom.assignment(
-            Dom.store(@registry).load
+          @assignment ||= Assignment.new(
+            Store.new(@registry).load
           )
         end
       end

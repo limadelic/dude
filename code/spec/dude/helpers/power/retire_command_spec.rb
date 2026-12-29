@@ -243,7 +243,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dom).retirement('plum', registry) { retirement }
+                stub(Dom::Retirement).new('plum', registry) { retirement }
               end
 
               context 'when the dom has dudes' do
@@ -283,7 +283,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom).retirement
+                dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -300,7 +300,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom).retirement
+                dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -317,7 +317,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes).park('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom).retirement
+                dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -333,7 +333,7 @@ module Dude
               before do
                 stub(targets).call { raise Refusal, 'unknown dom: gecko' }
                 dont_allow(writer).remove
-                dont_allow(Dom).retirement
+                dont_allow(Dom::Retirement).new
               end
 
               it 'marks nothing and goes up' do

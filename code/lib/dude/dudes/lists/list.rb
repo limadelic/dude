@@ -20,17 +20,19 @@ module Dude
       def self.list_class = List
 
       class List
+        include Dom
+
         Rank = Dom::Jobs::Rank
 
         EVERY = Keep.new([])
 
         def initialize(
           agents = Loops.agents,
-          store = Dom.store,
+          store = Store.new,
           registry = Transcript.registry.tap(&:load),
           jobs = Job.reader,
           struck: false, parentage: Parentage.method(:new),
-          assignment: Dom.method(:assignment)
+          assignment: Assignment.method(:new)
         )
           @agents = agents
           @store = store
@@ -99,12 +101,12 @@ module Dude
           rostered = @crew.rows(kept, rows, @known).keys
             .filter_map { |name| @crew.dom_of(name, @known) }
           names = doms.map { |d| d['name'] }
-          Dom.store_class.order(rostered | (names & placed.keys))
+          Store.order(rostered | (names & placed.keys))
         end
 
         def dom_block(dom, rows, placed, kept)
           lines = dom_lines(dom, rows, placed, kept)
-          header = Dom.store_class.header(dom, dom['name'])
+          header = Store.header(dom, dom['name'])
           lines.empty? ? [] : [[header, lines]]
         end
 

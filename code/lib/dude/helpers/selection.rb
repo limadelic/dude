@@ -16,6 +16,7 @@ module Dude
   module Helpers
     class Selection
       include Grammar
+      Store = Dom::Store
 
       def initialize(words, registry, sources = Filters.sources,
         renderer: Dudes.list_class)
@@ -70,7 +71,7 @@ module Dude
       end
 
       def check_names
-        store = Dom.store(@registry)
+        store = Store.new(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         check_known
@@ -122,7 +123,7 @@ module Dude
       def named_struck? = @selector.forks? || @selector.dudes.any?
 
       def dude_list(struck = named_struck?)
-        store = Dom.store
+        store = Store.new
         @renderer.new(
           Loops.agents, store, @registry,
           struck: struck

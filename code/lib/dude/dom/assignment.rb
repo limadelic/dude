@@ -2,12 +2,7 @@ require_relative '../files'
 
 module Dude
   module Dom
-    def self.assignment(...) = Assignment.new(...)
-    def self.fork_mark = Assignment.fork_mark
-
     class Assignment
-      def self.fork_mark = FORK
-
       FORK = ' ⑂ '
 
       def initialize(doms)

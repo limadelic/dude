@@ -6,6 +6,7 @@ module Dude
     module Power
       class OnlyDom
         include Grammar
+        Retirement = Dom::Retirement
 
         def initialize(words)
           @words = words
@@ -17,7 +18,7 @@ module Dude
         end
 
         def row(registry)
-          Dom.retirement(name, registry) if name
+          Retirement.new(name, registry) if name
         end
 
         private

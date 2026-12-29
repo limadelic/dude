@@ -3,8 +3,6 @@ require_relative '../local/text'
 
 module Dude
   module Dom
-    def self.don(...) = Don.new(...)
-
     class Don
       ROW = %r{^\|\s*@(\S+)\s*\|\s*don\s*\|}
       HEADER = /^Don:\s*@(\S+)/

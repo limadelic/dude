@@ -13,13 +13,15 @@ module Dude
   module Helpers
     module Acts
       class Kit
+        Store = Dom::Store
+
         Sort = Dom::Jobs::Sort
 
         def initialize(words)
           @words = words
         end
 
-        def store(registry) = Dom.store(registry)
+        def store(registry) = Store.new(registry)
 
         def dudes(registry)
           Target.targets(@words, registry, takeover: false).call

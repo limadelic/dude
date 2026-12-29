@@ -20,7 +20,7 @@ module Dude
         context 'when the agents are left out' do
           before do
             mock(Loops).agents { agents }
-            mock(Dom).store { store }
+            mock(Dom::Store).new { store }
             mock(Job).reader { jobs }
           end
 
@@ -29,7 +29,7 @@ module Dude
 
         context 'when the store is left out' do
           before do
-            mock(Dom).store { store }
+            mock(Dom::Store).new { store }
             mock(Job).reader { jobs }
           end
 

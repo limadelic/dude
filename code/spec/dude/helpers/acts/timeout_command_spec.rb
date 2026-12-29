@@ -65,7 +65,7 @@ module Dude
           let(:line) { '10 dom fig' }
 
           before do
-            stub(Dom).store(registry) { store }
+            stub(Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
             dont_allow(record).set_timeout(anything)
             mock(Terminal).puts(line)
@@ -79,7 +79,7 @@ module Dude
           let(:line) { '10 dom fig' }
 
           before do
-            stub(Dom).store(registry) { store }
+            stub(Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
             mock(record).set_timeout({ 'doms' => { 'fig' => 10 } })
             mock(Terminal).puts(line)
@@ -197,7 +197,7 @@ module Dude
           let(:words) { %w[dom gecko timeout 5] }
 
           before do
-            stub(Dom).store(registry) { store }
+            stub(Dom::Store).new(registry) { store }
             stub(store).verify!('gecko') { raise Refusal, 'unknown dom: gecko' }
             dont_allow(record).set_timeout(anything)
           end

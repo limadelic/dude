@@ -2,8 +2,6 @@ require_relative 'creation'
 
 module Dude
   module Dom
-    def self.fork_maker(...) = ForkCreation.new(...)
-
     class ForkCreation < Creation
       def initialize(name, registry, *)
         super(name, Store.icon(name, registry.doms), registry, *)

@@ -86,9 +86,9 @@ module Dude
           mock(agents).rows('--all') { live }
           stub(places).call(doms) { assignment }
           stub(assignment).dom_of { |row| dom_of[row['name']] }
-          stub(Dom).store(registry) { store }
+          stub(Dom::Store).new(registry) { store }
           doms.each { |dom| stub(store).path_of(dom) { '/fixture/zoo' } }
-          stub(Dom).don('/fixture/zoo') { don }
+          stub(Dom::Don).new('/fixture/zoo') { don }
           stub(don).name.with_no_args { don_name }
         end
 

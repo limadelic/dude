@@ -12,6 +12,9 @@ module Dude
       class DomsCommand
         include Usage
         include Grammar
+        include Dom
+
+        DomSelection = Dom::Selection
 
         DOM_WORDS = %w[forks fork dom]
 
@@ -30,15 +33,15 @@ module Dude
         private
 
         def dom_list
-          store = Dom.store(@registry)
+          store = Store.new(@registry)
           dom_names.each { |name| store.verify!(name) }
-          Dom.list(
+          List.new(
             store, Dudes.list,
             selection
           )
         end
 
-        def selection = Dom.selection(@sentence.terms)
+        def selection = DomSelection.new(@sentence.terms)
 
         def dom_names
           @sentence.terms.select { |term| term.kind == 'dom' }.map(&:name)

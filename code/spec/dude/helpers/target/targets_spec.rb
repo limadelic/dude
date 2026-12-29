@@ -62,7 +62,7 @@ module Dude
             stub(registry).parentage.with_no_args { parentage }
             stub(Dudes::Aside).takeover(registry, words)
             stub(agents).rows('--all') { agent_rows }
-            stub(Dom).store(registry) { store }
+            stub(Dom::Store).new(registry) { store }
             stub(store).load.with_no_args { [] }
             stub_doms
           end
@@ -119,7 +119,7 @@ module Dude
             end
 
             before do
-              stub(Dom).assignment([]) { assignment }
+              stub(Dom::Assignment).new([]) { assignment }
               stub(assignment).dom_of(live) { 'plum' }
             end
 
@@ -334,10 +334,10 @@ module Dude
             let(:wanted) { [MoveTarget.new('heron', 'h1', 'plum')] }
 
             before do
-              stub(Dom).store(registry) { store }
+              stub(Dom::Store).new(registry) { store }
               stub(store).load.with_no_args { [] }
               mock(agents).rows('--all') { agent_rows }.ordered
-              mock(Dom).assignment([]) { assignment }.ordered
+              mock(Dom::Assignment).new([]) { assignment }.ordered
               mock(assignment).dom_of(agent_rows.first) { 'plum' }.ordered
             end
 

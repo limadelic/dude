@@ -24,7 +24,7 @@ module Dude
         before do
           stub(store).read { data }
           stub(lock).hold { |&work| work.call }
-          stub(Dom).assignment(doms) { assignment }
+          stub(Dom::Assignment).new(doms) { assignment }
           stub(assignment).dom_of({}) { nil }
         end
 
@@ -86,7 +86,7 @@ module Dude
 
             before do
               stub(dom_store).load { doms }
-              mock(Dom).store { dom_store }
+              mock(Dom::Store).new { dom_store }
               stub(store).save { |written| saved.merge!(written) }
               sut.call('oak2', 'o2')
             end

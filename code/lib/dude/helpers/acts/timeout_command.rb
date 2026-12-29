@@ -14,6 +14,7 @@ module Dude
       class TimeoutCommand
         include Settings
         include Usage
+        Store = Dom::Store
 
         Sentence = Grammar::Sentence
         PATTERNS = Grammar::ValueGroup::PATTERNS
@@ -53,7 +54,7 @@ module Dude
         def verify(kind, name)
           case kind
           when :dude then check_dude(name)
-          when :dom then Dom.store(@registry).verify!(name)
+          when :dom then Store.new(@registry).verify!(name)
           end
         end
 

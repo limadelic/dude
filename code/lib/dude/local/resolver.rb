@@ -16,6 +16,8 @@ module Dude
     def self.root = Resolver.root
 
     class Resolver
+      Don = Dom::Don
+
       def self.fork_mark = FORK
       def self.root = ROOT
 
@@ -90,7 +92,7 @@ module Dude
       def don_local
         return if fork || base.empty? || listed?
 
-        File.join(home, ROOT) if Dom.don(home).name == base
+        File.join(home, ROOT) if Don.new(home).name == base
       end
 
       def owner

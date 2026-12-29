@@ -4,13 +4,7 @@ require_relative 'branch'
 
 module Dude
   module Dom
-    def self.removed = Store.removed
-    def self.store(...) = Store.new(...)
-    def self.store_class = Store
-
     class Store
-      def self.removed = REMOVED
-
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
       REMOVED = '2;9'
 

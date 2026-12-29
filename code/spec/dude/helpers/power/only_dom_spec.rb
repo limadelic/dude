@@ -67,7 +67,7 @@ module Dude
           context 'when a dom is named' do
             let(:words) { %w[dom plum] }
 
-            before { mock(Dom).retirement('plum', 'reg') { row } }
+            before { mock(Dom::Retirement).new('plum', 'reg') { row } }
 
             it('is the dom row') { expect(sut.row('reg')).to be row }
           end
@@ -75,7 +75,7 @@ module Dude
           context 'when a dude is named' do
             let(:words) { %w[@ otter] }
 
-            before { dont_allow(Dom).retirement }
+            before { dont_allow(Dom::Retirement).new }
 
             it('is nil') { expect(sut.row('reg')).to be_nil }
           end

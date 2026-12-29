@@ -4,8 +4,6 @@ require_relative '../terminal'
 
 module Dude
   module Dom
-    def self.cards(...) = Cards.new(...)
-
     class Cards
       def initialize(name, registry)
         @name = name

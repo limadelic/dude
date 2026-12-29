@@ -5,8 +5,6 @@ require_relative '../terminal'
 
 module Dude
   module Dom
-    def self.creation(...) = Creation.new(...)
-
     class Creation
       def initialize(
         name, emoji, registry, folder = Folder.new, roster = Dudes.roster

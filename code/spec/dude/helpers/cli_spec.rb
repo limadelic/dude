@@ -36,7 +36,7 @@ module Dude
         stub(registry).removed_rows { {} }
         stub(registry).known { [] }
         stub(registry).removed { [] }
-        stub(Dom).list { dom_list }
+        stub(Dom::List).new { dom_list }
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes).parked { parked }
         stub(parked).read { {} }
@@ -263,7 +263,7 @@ module Dude
           stub(registry).all_doms { {} }
           stub(registry).plain_roster { roster }
           stub(registry).parentage { parentage }
-          stub(Dom).store { store }
+          stub(Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }
           stub(store).path_of { '/nowhere/zulu' }
           stub(Job).reader { jobs }

@@ -3,8 +3,6 @@ require_relative 'store'
 
 module Dude
   module Dom
-    def self.don_name(...) = DonName.new(...)
-
     class DonName
       def initialize(name, registry)
         @name = name
@@ -26,10 +24,10 @@ module Dude
       end
 
       def claimed_don
-        store = Dom.store(@registry)
+        store = Store.new(@registry)
         dom = store.load.find { |entry| entry['name'] == @name }
         path = store.path_of(dom) if dom
-        Dom.don(path).name if path
+        Don.new(path).name if path
       end
     end
   end

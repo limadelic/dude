@@ -19,6 +19,7 @@ module Dude
       class SentenceCommand
         include Usage
         include Grammar
+        include Dom
 
         def initialize(words, registry)
           @words = words
@@ -31,7 +32,7 @@ module Dude
           return Terminal.abort(refusal) if bare.refused? && !named_local?
 
           refused? ? usage : run
-        rescue Dom.unknown => e
+        rescue Unknown => e
           Terminal.abort e.message
         end
 
@@ -96,7 +97,7 @@ module Dude
 
         def run
           return Notes.local_named(@words, @registry).call if named_local?
-          return Dom.cards(dom_name, @registry).call if dom_cards?
+          return Cards.new(dom_name, @registry).call if dom_cards?
           return Notes.local_edit(@words, @registry).call if edit?
 
           Commands.commands[@sentence.command].new(words, @registry).call

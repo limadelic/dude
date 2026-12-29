@@ -34,6 +34,7 @@ module Dude
       include Disk
       include Texts
       include Launch
+      List = Dom::List
 
       PomoCommand = Pomo::Command
 
@@ -46,7 +47,7 @@ module Dude
 
       desc "doms", "List doms: emoji, name, row count"
       def doms
-        Terminal.puts Dom.list.call
+        Terminal.puts List.new.call
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true

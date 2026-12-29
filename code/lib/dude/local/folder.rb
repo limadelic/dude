@@ -8,6 +8,8 @@ require_relative 'location'
 module Dude
   module Local
     class Folder
+      DonName = Dom::DonName
+
       ROOT = 'CLAUDE.local.md'
 
       def initialize(name, registry = nil, known: false)
@@ -65,7 +67,7 @@ module Dude
       def don?(owner, row)
         return false unless row['dom']
 
-        Dom.don_name(row['dom'], registry).call == owner
+        DonName.new(row['dom'], registry).call == owner
       end
 
       def dude(dom, name)

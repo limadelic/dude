@@ -26,7 +26,7 @@ module Dude
       let(:otter) { Target::MoveTarget.new('otter', 'o1', 'fig') }
 
       before do
-        stub(Dom).store(registry) { store }
+        stub(Dom::Store).new(registry) { store }
         stub(store).load { doms }
         stub(Loops).agents { agents }
         stub(agents).rows('--all') { live }
@@ -64,8 +64,8 @@ module Dude
           mock(Terminal).warn(Usage::TEXT)
           mock(Terminal).exit(1) { raise SystemExit.new(1) }
           dont_allow(Dudes).creation
-          dont_allow(Dom).creation
-          dont_allow(Dom).fork_maker
+          dont_allow(Dom::Creation).new
+          dont_allow(Dom::ForkCreation).new
         end
 
         it('prints the usage') { run_sut }
@@ -184,7 +184,7 @@ module Dude
         let(:words) { %w[new dom zulu 🦓] }
         let(:zulu) { Object.new }
 
-        before { stub(Dom).creation('zulu', '🦓', registry) { zulu } }
+        before { stub(Dom::Creation).new('zulu', '🦓', registry) { zulu } }
 
         context 'when the dom is made' do
           before { mock(zulu).call }
@@ -209,7 +209,7 @@ module Dude
 
         before do
           stub(store).open!('fig')
-          stub(Dom).fork_maker(feat, registry) { fork }
+          stub(Dom::ForkCreation).new(feat, registry) { fork }
         end
 
         context 'when the fork is made' do
@@ -221,7 +221,7 @@ module Dude
         context 'when no plain dom is made' do
           before do
             stub(fork).call
-            dont_allow(Dom).creation
+            dont_allow(Dom::Creation).new
           end
 
           it('makes no plain dom') { run_sut }
@@ -234,7 +234,7 @@ module Dude
 
         before do
           stub(store).open!('fig')
-          stub(Dom).fork_maker('fig ⑂ feat', registry) { fork }
+          stub(Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
           mock(fork).call
         end
 
@@ -244,7 +244,7 @@ module Dude
       context 'when the fork has an unknown dom' do
         let(:words) { %w[new dom gecko ⑂ feat] }
 
-        before { dont_allow(Dom).fork_maker }
+        before { dont_allow(Dom::ForkCreation).new }
 
         it_behaves_like 'an unknown dom'
       end

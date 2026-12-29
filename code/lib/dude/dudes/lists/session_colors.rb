@@ -14,6 +14,8 @@ module Dude
       def self.backgrounds = SessionColors.backgrounds
 
       class SessionColors
+        REMOVED = Dom::Store::REMOVED
+
         BACKGROUNDS = {
           'red' => '48;2;240;71;71', 'green' => '48;2;22;163;74',
           'yellow' => '48;2;202;138;4', 'blue' => '48;2;106;155;204',
@@ -43,7 +45,7 @@ module Dude
           return paint(name, live['sessionId']) if live && !data['removed']
           return paint(name, data['id']) if off?(name, data)
 
-          paint(name, data['id'], Dom.removed)
+          paint(name, data['id'], REMOVED)
         end
 
         def live(row)

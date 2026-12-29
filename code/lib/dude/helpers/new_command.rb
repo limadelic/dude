@@ -18,6 +18,7 @@ module Dude
   module Helpers
     class NewCommand
       include Usage
+      include Dom
 
       Sentence = Grammar::Sentence
       DefaultName = Grammar::DefaultName
@@ -63,12 +64,12 @@ module Dude
         return fork_dom if FORK.match?(dom_words)
         return usage unless PLAIN.match?(dom_words)
 
-        Dom.creation(*dom_words.split(' '), @registry).call
+        Creation.new(*dom_words.split(' '), @registry).call
       end
 
       def fork_dom
-        store.open!(Dom.store_class.parent(dom_words))
-        Dom.fork_maker(dom_words, @registry).call
+        store.open!(Store.parent(dom_words))
+        ForkCreation.new(dom_words, @registry).call
       end
 
       def dom_words = @sentence.words.drop(1).join(' ')
@@ -133,7 +134,7 @@ module Dude
 
       def dom = store.load.find { |entry| entry['name'] == dom_name }
 
-      def store = Dom.store(@registry)
+      def store = Store.new(@registry)
     end
   end
 end

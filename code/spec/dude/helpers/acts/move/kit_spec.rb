@@ -41,7 +41,7 @@ module Dude
         end
 
         describe '#store' do
-          before { mock(Dom).store(:rows) { :store } }
+          before { mock(Dom::Store).new(:rows) { :store } }
 
           it('is the store of the roster') do
             expect(sut.store(:rows)).to eq(:store)

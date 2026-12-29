@@ -2,8 +2,6 @@ require_relative '../dudes/parentage'
 
 module Dude
   module Dom
-    def self.branch = Branch
-
     class Branch
       MARK = Dudes.mark
 
