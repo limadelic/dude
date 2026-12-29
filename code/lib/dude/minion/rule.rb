@@ -1,5 +1,7 @@
 require_relative 'agent'
 require_relative 'refusal'
+require_relative 'own'
+require_relative 'path'
 require_relative 'stint'
 require_relative '../dudes/address'
 require_relative '../dudes/talk/gate'
@@ -9,6 +11,8 @@ module Dude
     class Rule
       Address = Dudes::Address
       Gate = Dudes::Talk::Gate
+      Own = Minion::Own
+      Path = Minion::Path
 
       TIME_UP = 'time is up: stop now, report what is done and ' \
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
@@ -52,17 +56,17 @@ module Dude
       end
 
       def own?(data, name)
-        @desk.own(name).local?(data['tool_name'], data['tool_input'])
+        Own.new(name).local?(data['tool_name'], data['tool_input'])
       end
 
       def free_read?(data)
         data['tool_name'] == 'Read' &&
-          @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).free?
+          Path.new(data.dig('tool_input', 'file_path'), data['cwd']).free?
       end
 
       def picture_read?(data, name)
         data['tool_name'] == 'Read' && @desk.pictures.include?(name) &&
-          @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).picture?
+          Path.new(data.dig('tool_input', 'file_path'), data['cwd']).picture?
       end
 
       def agent_reason(data)

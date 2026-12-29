@@ -25,22 +25,6 @@ module Dude
           end
         end
 
-        describe '#home' do
-          before { stub(Home).new('/fig', 'fig', 'robin') { role } }
-
-          it 'is the home of the name in the dom' do
-            expect(sut.home('/fig', 'fig', 'robin')).to be(role)
-          end
-        end
-
-        describe '#jobs' do
-          before { stub(Jobs).new('robin') { role } }
-
-          it('are the jobs of the name') do
-            expect(sut.jobs('robin')).to be(role)
-          end
-        end
-
         describe '#start' do
           before do
             stub(Start).new('robin', '/fig', '/home') { role }

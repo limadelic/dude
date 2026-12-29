@@ -138,8 +138,6 @@ module Dude
         stub(Minion::Definitions).new('/h', '/w') { :agents }
       end
 
-      it('has the own local') { expect(sut.own('reed')).to eq :own }
-      it('has the path') { expect(sut.path('x', '/w')).to eq :path }
       it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
     end
   end

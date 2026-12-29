@@ -20,7 +20,7 @@ module Dude
         stub(kit).taken?(anything, live) do |number, _live|
           taken.include?(number)
         end
-        stub(kit).there? { |path| path == '/fig/dude1' }
+        stub(Files).exist? { |path| path == '/fig/dude1' }
       end
 
       describe '#free_name' do
@@ -48,6 +48,12 @@ module Dude
           let(:row) { { 'home' => '/fig/dude' } }
 
           it('gives the next one') { expect(free).to eq('dude2') }
+
+          context 'when it asks for the path' do
+            before { mock(Files).exist?('/fig/dude1') { true } }
+
+            it('asks for the path') { expect(free).to eq('dude2') }
+          end
         end
 
         context 'when the name ends in a number of two digits' do

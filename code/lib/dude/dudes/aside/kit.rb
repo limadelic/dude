@@ -3,7 +3,6 @@ require_relative '../birth/name_taken'
 require_relative '../moves/mv_names'
 require_relative '../moves/rename'
 require_relative '../roster'
-require_relative '../../files'
 require_relative '../../settings/settings_record'
 
 module Dude
@@ -28,16 +27,12 @@ module Dude
           NameTaken.new(name, @registry, live).call
         end
 
-        def there?(path) = Files.exist?(path)
-
         def move(name, free)
           rename = Rename.new(
             [Named.new(name)], free, @registry, settings: @settings
           )
           rename.shared_home?.tap { rename.call }
         end
-
-        def home(name) = MvNames.removed_home(name)
 
         def retitle(home, name, free)
           MvNames.new(home, name, free).call

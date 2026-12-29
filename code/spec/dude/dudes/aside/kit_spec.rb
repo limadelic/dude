@@ -31,12 +31,6 @@ module Dude
         end
       end
 
-      describe '#there?' do
-        before { mock(Files).exist?('/fig') { true } }
-
-        it('asks for the path') { expect(sut.there?('/fig')).to be(true) }
-      end
-
       describe '#move' do
         let(:dudes) { [Aside::Kit::Named.new('dude')] }
         let(:move) { sut.move('dude', 'fig') }
@@ -51,16 +45,6 @@ module Dude
 
         it('renames him, tells of a shared home') do
           expect(move).to be(true)
-        end
-      end
-
-      describe '#home' do
-        before do
-          stub(Moves::MvNames).removed_home('dude') { '/fig/dude' }
-        end
-
-        it('gives the removed home') do
-          expect(sut.home('dude')).to eq('/fig/dude')
         end
       end
 

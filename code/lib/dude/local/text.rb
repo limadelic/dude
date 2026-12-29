@@ -3,8 +3,6 @@ require_relative '../files'
 module Dude
   module Local
     class Text
-      def self.exist?(file) = Files.exist?(file)
-
       def self.read(file) = clean(Files.text(file) || '')
 
       def self.read!(file) = clean(Files.read(file))

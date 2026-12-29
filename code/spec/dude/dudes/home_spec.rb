@@ -48,12 +48,6 @@ module Dude
         end
       end
 
-      describe '.there?' do
-        before { mock(Files).exist?(path) { true } }
-
-        it('sees the home') { expect(described_class.there?(path)).to be(true) }
-      end
-
       describe 'make' do
         context 'with the folder' do
           before do

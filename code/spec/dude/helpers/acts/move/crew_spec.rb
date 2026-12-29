@@ -15,11 +15,20 @@ module Dude
         let(:pine) { Target::MoveTarget.new('pine', 'w1', 'fig') }
 
         before do
-          stub(kit).family('plum', :old) { family }
-          stub(kit).store(:old) { store }
+          stub(Family).new('plum', :old) { family }
+          stub(Dom::Store).new(:old) { store }
         end
 
         describe '#known?' do
+          context 'when it is the roster store' do
+            before do
+              mock(Dom::Store).new(:old) { store }
+              stub(store).known?('plum') { true }
+            end
+
+            it('is the roster store') { expect(sut.known?('plum')).to be(true) }
+          end
+
           context 'when the dom is known' do
             before { mock(store).known?('plum') { true } }
 
@@ -99,7 +108,7 @@ module Dude
             stub(kit).aside(:old) { aside }
             mock(kit).free!([wren], 'wren1', :old)
             dont_allow(kit).takeover
-            dont_allow(kit).rename
+            dont_allow(Dudes::Moves::MvNames).rename
             dont_allow(kit).unfork
             dont_allow(kit).rehome
             dont_allow(kit).sort
@@ -124,10 +133,12 @@ module Dude
         describe '#rename' do
           before do
             dont_allow(Terminal).puts
-            mock(kit).rename([wren], 'pine', :old) { :done }
+            mock(Dudes::Moves::MvNames).rename([wren], 'pine', :old) { :done }
           end
 
           it('prints nothing') { sut.rename([wren], 'pine') }
+
+          it('renames') { expect(sut.rename([wren], 'pine')).to eq(:done) }
         end
 
         describe '#check' do
@@ -154,7 +165,7 @@ module Dude
 
           context 'when it moves after the rename' do
             before do
-              mock(kit).family('plum', :new) { family }
+              mock(Family).new('plum', :new) { family }
               mock(family).move(pine)
             end
 

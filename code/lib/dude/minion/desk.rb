@@ -5,8 +5,6 @@ require_relative '../settings/settings_file'
 require_relative '../transcript/dude_registry'
 require_relative 'definitions'
 require_relative 'limits'
-require_relative 'own'
-require_relative 'path'
 require_relative 'target'
 
 module Dude
@@ -26,10 +24,6 @@ module Dude
         session = Session.new(id, @home)
         Target.new(@asked, session, roster, parked).name
       end
-
-      def own(name) = Own.new(name)
-
-      def path(path, cwd) = Path.new(path, cwd)
 
       def definitions(cwd) = Definitions.new(@home, cwd)
 

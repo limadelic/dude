@@ -6,12 +6,11 @@ module Dude
     describe Block do
       let(:path) { '/dew/CLAUDE.local.md' }
       let(:resolver) { Object.new }
-      let(:text) { Object.new }
       let(:tidy) { Object.new }
       let(:block) do
         described_class.new(
           {}, '/fig',
-          resolver: resolver, text: text, tidy: tidy
+          resolver: resolver, tidy: tidy
         )
       end
 
@@ -19,7 +18,7 @@ module Dude
         stub(resolver).root { '/dew' }
         stub(resolver).fork { nil }
         stub(resolver).path { path }
-        stub(text).exist?(path) { true }
+        stub(Files).exist?(path) { true }
       end
 
       context 'when there is an order to tidy' do
@@ -58,7 +57,7 @@ module Dude
         before do
           stub(resolver).name { name }
           stub(resolver).dude_dir { nil }
-          stub(text).exist?(path) { false }
+          stub(Files).exist?(path) { false }
         end
 
         it('asks for the row') { expect(block.header).to eq(missing) }

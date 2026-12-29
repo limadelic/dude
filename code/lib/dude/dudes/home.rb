@@ -10,8 +10,6 @@ module Dude
         @new = {}
       end
 
-      def self.there?(path) = Files.exist?(path)
-
       def path
         Homes.existing(@folder, @name)
       end

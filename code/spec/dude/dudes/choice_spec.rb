@@ -22,7 +22,7 @@ module Dude
         stub(registry).removed_rows { {} }
         stub(homes).new(folder, 'fig', 'robin') { home }
         stub(home).path { "#{folder}/robin" }
-        stub(homes).there?("#{folder}/robin") { there }
+        stub(Files).exist?("#{folder}/robin") { there }
       end
 
       describe '#free' do

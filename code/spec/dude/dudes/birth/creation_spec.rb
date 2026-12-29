@@ -59,8 +59,8 @@ module Dude
         end
 
         def fetches
-          mock(kit).jobs('robin') { jobs }
-          mock(kit).home(folder, dom_name, 'robin') { home }
+          mock(Jobs).new('robin') { jobs }
+          mock(Home).new(folder, dom_name, 'robin') { home }
         end
 
         def begins
@@ -312,7 +312,7 @@ module Dude
 
             before do
               stub(Hush).quiet
-              dont_allow(kit).jobs
+              dont_allow(Jobs).new
               dont_allow(home).make
               dont_allow(kit).start
               dont_allow(kit).add
@@ -334,9 +334,9 @@ module Dude
 
             before do
               mock(Hush).run { |&block| block.call }
-              mock(kit).home(folder, dom_name, 'robin') { home }
+              mock(Home).new(folder, dom_name, 'robin') { home }
               mock(kit).claim('robin', row.merge('id' => nil)) { false }
-              dont_allow(kit).jobs
+              dont_allow(Jobs).new
               dont_allow(home).make
               dont_allow(kit).start
               dont_allow(kit).add
@@ -452,7 +452,7 @@ module Dude
             end
 
             context 'when the home is made' do
-              before { mock(kit).home('/plum', nil, 'robin') { home } }
+              before { mock(Home).new('/plum', nil, 'robin') { home } }
 
               it('is the home of the kit') do
                 expect(sut.send(:home)).to be(home)

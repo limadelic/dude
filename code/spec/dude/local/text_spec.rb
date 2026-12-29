@@ -6,22 +6,6 @@ module Dude
     describe Text do
       let(:file) { '/fixture/silo/CLAUDE.local.md' }
 
-      describe '.exist?' do
-        before { stub(Files).exist?(file) { true } }
-
-        it 'exists when the file is there' do
-          expect(Text.exist?(file)).to be(true)
-        end
-
-        context 'with no file' do
-          before { stub(Files).exist?(file) { false } }
-
-          it 'takes false from the disk' do
-            expect(Text.exist?(file)).to be(false)
-          end
-        end
-      end
-
       describe '.read' do
         before { stub(Files).text(file) { 'rules' } }
 

@@ -7,7 +7,6 @@ module Dude
       let(:input) { { 'name' => 'pimp', 'cwd' => '/dew' } }
       let(:claude) { '/fig/.claude' }
       let(:resolver) { Object.new }
-      let(:text) { Object.new }
       let(:tidy) { Object.new }
       let(:path) { '/dew/CLAUDE.local.md' }
       let(:root) { '/dew' }
@@ -35,7 +34,7 @@ module Dude
       end
       let(:sut) do
         described_class.new(
-          input, claude, resolver: resolver, text: text, tidy: tidy
+          input, claude, resolver: resolver, tidy: tidy
         )
       end
 
@@ -46,7 +45,7 @@ module Dude
         stub(resolver).base { base }
         stub(resolver).fork { fork_name }
         stub(resolver).dude_dir { dude_dir }
-        stub(text).exist?(path) { exist }
+        stub(Files).exist?(path) { exist }
         stub(tidy).line(path) { tidy_line }
       end
 
@@ -151,7 +150,7 @@ module Dude
       describe 'defaults' do
         context 'when the resolver is left out' do
           let(:sut) do
-            described_class.new(input, claude, text: text, tidy: tidy)
+            described_class.new(input, claude, tidy: tidy)
           end
 
           before { mock(Resolver).new(input, claude) { resolver } }
@@ -159,21 +158,10 @@ module Dude
           it('reads the default resolver') { expect(sut.path).to eq(path) }
         end
 
-        context 'when the text is left out' do
-          let(:exist) { false }
-          let(:sut) do
-            described_class.new(input, claude, resolver: resolver, tidy: tidy)
-          end
-
-          before { stub(Files).exist?(path) { true } }
-
-          it('reads the default text') { expect(sut.writable?).to be(true) }
-        end
-
         context 'when the tidy is left out' do
           let(:tidy_line) { 'Tidy it.' }
           let(:sut) do
-            described_class.new(input, claude, resolver: resolver, text: text)
+            described_class.new(input, claude, resolver: resolver)
           end
 
           before { mock(Tidy).new(input) { tidy } }

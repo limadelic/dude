@@ -1,5 +1,5 @@
 require_relative 'resolver'
-require_relative 'text'
+require_relative '../files'
 require_relative 'tidy'
 
 module Dude
@@ -15,11 +15,9 @@ module Dude
       def initialize(
         input, claude,
         resolver: Resolver.new(input, claude),
-        text: Text,
         tidy: Tidy.new(input)
       )
         @resolver = resolver
-        @text = text
         @tidy = tidy
       end
 
@@ -28,7 +26,7 @@ module Dude
       end
 
       def writable?
-        path && (@text.exist?(path) || dude_file?)
+        path && (Files.exist?(path) || dude_file?)
       end
 
       def header
@@ -50,7 +48,7 @@ module Dude
       def head = "Your local: #{path}#{state}"
 
       def state
-        ' (missing, create it)' unless @text.exist?(path)
+        ' (missing, create it)' unless Files.exist?(path)
       end
 
       def dude_file?

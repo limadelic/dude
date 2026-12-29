@@ -4,7 +4,7 @@ require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
 require_relative '../../homes'
 require_relative '../../local/resolver'
-require_relative '../../local/text'
+require_relative '../../files'
 require_relative '../../refusal'
 require_relative '../caller_local'
 require_relative '../selection'
@@ -71,7 +71,7 @@ module Dude
 
         def path
           found = Resolver.path_of(name)
-          return found if found && Text.exist?(found)
+          return found if found && Files.exist?(found)
 
           raise Refusal, Block.missing(name)
         end

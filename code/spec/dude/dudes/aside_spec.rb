@@ -14,11 +14,11 @@ module Dude
         stub(registry).removed_rows { rows }
         stub(kit).live { live }
         stub(kit).taken? { |name, jobs| jobs.any? { _1['name'] == name } }
-        stub(kit).there? { false }
+        stub(Files).exist? { false }
       end
 
       def goes_aside(home, shared: false, title: home)
-        stub(kit).home('dude1') { home }
+        stub(Moves::MvNames).removed_home('dude1') { home }
         mock(kit).move('dude', 'dude1') { shared }.ordered
         mock(kit).retitle(title, 'dude', 'dude1').ordered
         mock(kit).mark_was('dude1', 'dude').ordered
@@ -36,6 +36,14 @@ module Dude
           before { goes_aside('/fig/dude1') }
 
           it('moves, retitles and marks him') { expect(call).to eq('dude1') }
+
+          context 'when the removed home is asked for' do
+            before do
+              mock(Moves::MvNames).removed_home('dude1') { '/fig/dude1' }
+            end
+
+            it('gives the removed home') { call }
+          end
         end
 
         context 'when another dude shares the home' do

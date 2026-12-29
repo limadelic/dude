@@ -3,6 +3,8 @@ require_relative '../hush'
 require_relative '../../env'
 require_relative '../../homes'
 require_relative '../../terminal'
+require_relative '../home'
+require_relative 'jobs'
 require_relative 'kit'
 require_relative 'start'
 
@@ -103,7 +105,7 @@ module Dude
 
         def drop_jobs = jobs.drop
 
-        def jobs = @jobs ||= @kit.jobs(@name)
+        def jobs = @jobs ||= Jobs.new(@name)
 
         def row(id)
           { 'id' => id, **dom_row, 'type' => 'solo', 'home' => home.path }
@@ -111,7 +113,7 @@ module Dude
 
         def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-        def home = @home ||= @kit.home(folder, @dom&.dig('name'), @name)
+        def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
 
         def refuse = failed("#{@name} is there already")
 

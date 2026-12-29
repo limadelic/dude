@@ -1,4 +1,5 @@
 require_relative '../grammar/name'
+require_relative '../files'
 require_relative 'home'
 require_relative 'birth/name_taken'
 require_relative 'aside'
@@ -31,7 +32,7 @@ module Dude
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
         NameTaken.new(n, @registry, @rows).call ||
-          @homes.there?(home_of(n).path)
+          Files.exist?(home_of(n).path)
       end
 
       private

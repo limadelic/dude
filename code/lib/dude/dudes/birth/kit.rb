@@ -3,10 +3,8 @@ require_relative '../../dom/jobs/sort'
 require_relative '../../loops/agents'
 require_relative '../aside'
 require_relative '../choice'
-require_relative '../home'
 require_relative '../paint'
 require_relative '../roster'
-require_relative 'jobs'
 require_relative 'start'
 require_relative 'transcript_wait'
 
@@ -28,10 +26,6 @@ module Dude
         end
 
         def aside(name) = Aside.new(name, @registry).call
-
-        def home(folder, dom, name) = Home.new(folder, dom, name)
-
-        def jobs(name) = Jobs.new(name)
 
         def start(name, folder, path) = Start.new(name, folder, path).call
 

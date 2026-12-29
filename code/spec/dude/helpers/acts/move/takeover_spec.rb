@@ -14,8 +14,8 @@ module Dude
 
         shared_examples 'a dude of the roster' do |rows|
           before do
-            mock(kit).rename([walter], 'sage', rows)
-            mock(kit).family('plum', rows) { family }
+            mock(Dudes::Moves::MvNames).rename([walter], 'sage', rows)
+            mock(Family).new('plum', rows) { family }
             mock(family).move(walter)
             sut.takeover
           end

@@ -42,14 +42,6 @@ module Dude
           it('runs the sort') { expect(sut.sort('plum')).to eq(:done) }
         end
 
-        describe '#store' do
-          before { mock(Dom::Store).new(:rows) { :store } }
-
-          it('is the store of the roster') do
-            expect(sut.store(:rows)).to eq(:store)
-          end
-        end
-
         describe '#takeover' do
           before do
             mock(Dudes::Aside).takeover(:rows, ['wren']) { :done }
@@ -66,17 +58,6 @@ module Dude
           it('plans for the words') { expect(sut.aside(:rows)).to eq([:plan]) }
         end
 
-        describe '#rename' do
-          let(:rename) { sut.rename([:wren], 'pine', :rows) }
-
-          before do
-            mock(Dudes::Moves::MvNames)
-              .rename([:wren], 'pine', :rows) { :done }
-          end
-
-          it('renames the dude') { expect(rename).to eq(:done) }
-        end
-
         describe '#free!' do
           let(:free) { sut.free!([:wren], 'pine', :rows) }
 
@@ -86,14 +67,6 @@ module Dude
           end
 
           it('checks the rename') { expect(free).to eq(:done) }
-        end
-
-        describe '#family' do
-          before { mock(Family).new('plum', :rows) { :family } }
-
-          it('is of the dom') do
-            expect(sut.family('plum', :rows)).to eq(:family)
-          end
         end
 
         describe '#dudes' do

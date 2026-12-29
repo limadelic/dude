@@ -17,7 +17,7 @@ module Dude
 
     before do
       stub(desk).name('sid') { name }
-      stub(desk).own('reed') { own }
+      stub(Minion::Own).new('reed') { own }
       stub(own).local? { false }
       stub(desk).pictures { [] }
       stub(Dudes::Address).call('dune.sage') { 'dune.sage' }
@@ -55,7 +55,10 @@ module Dude
     context 'with its own local' do
       let(:tool) { 'Edit' }
 
-      before { stub(own).local?('Edit', input) { true } }
+      before do
+        mock(Minion::Own).new('reed') { own }
+        stub(own).local?('Edit', input) { true }
+      end
 
       it('is silent') { expect(reason).to be_nil }
     end
@@ -68,7 +71,7 @@ module Dude
 
       before do
         data['cwd'] = '/work'
-        stub(desk).path('x.md', '/work') { path }
+        mock(Minion::Path).new('x.md', '/work') { path }
         stub(path).free? { free }
       end
 
@@ -91,7 +94,7 @@ module Dude
       before do
         data['cwd'] = '/work'
         stub(desk).pictures { pictures }
-        stub(desk).path('x.png', '/work') { pic }
+        stub(Minion::Path).new('x.png', '/work') { pic }
         stub(pic).free? { false }
         stub(pic).picture? { picture }
       end
