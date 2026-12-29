@@ -24,6 +24,11 @@ module Dude
       let(:selection) { Object.new }
       let(:roster) { Object.new }
       let(:otter) { Target::MoveTarget.new('otter', 'o1', 'fig') }
+      let(:refused) { Dudes::NoDude }
+      let(:hint) do
+        "run this in a dude's session, with ! in front, " \
+          'or type: dude NAME new fork zorro'
+      end
 
       before do
         stub(Dom::Store).new(registry) { store }
@@ -51,6 +56,12 @@ module Dude
         mock(store).open!('fig') if dom
         mock(Dudes::Birth::Creation).new(name, dom, registry, color) { maker }
         mock(maker).call
+      end
+
+      def caller_named(name, row)
+        stub(CallerLocal).new(registry) { caller_local }
+        stub(caller_local).name { name }
+        stub(caller_local).row? { row }
       end
 
       def caller_in(dom)
@@ -303,7 +314,7 @@ module Dude
       end
 
       [
-        %w[new fork kit],
+        %w[new fork],
         %w[new solo robin],
         %w[new solo robin dom fig dom oak],
         %w[new solo robin -dom fig],
@@ -347,6 +358,34 @@ module Dude
 
         it('refuses it') { expect { sut.call }.to raise_error(Refusal) }
         it('says the refusal') { expect(run_sut.message).to eq(refusal) }
+      end
+
+      context 'when a dude types new fork with no name' do
+        let(:words) { %w[new fork zorro] }
+        let(:own) { %w[@ otter new fork zorro] }
+        let(:listed) { Object.new }
+        let(:forks) { Object.new }
+
+        before do
+          caller_named('otter', true)
+          stub(Target::Targets).new(own, registry) { targets }
+          stub(targets).call { [otter] }
+          stub(Dudes::Lists::Named).new(anything, registry) { listed }
+          stub(listed).refuse
+          stub(Selection).new(own, registry) { selection }
+          stub(selection).call
+          mock(NewForks).new([otter], 'zorro', registry) { forks }
+          stub(forks).call { [] }
+        end
+
+        it('makes the fork of the caller') { run_sut }
+      end
+
+      context 'when the session is no dude' do
+        let(:words) { %w[new fork zorro] }
+        before { caller_named(nil, false) }
+
+        it('refuses') { expect { sut.call }.to raise_error(refused, hint) }
       end
 
       context 'when new fork is given a set' do

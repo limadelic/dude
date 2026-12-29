@@ -10,6 +10,7 @@ require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
+require_relative 'own_fork'
 require_relative 'selection'
 require_relative 'target/targets'
 require_relative 'usage'
@@ -49,7 +50,8 @@ module Dude
 
       def call
         return new_dom if new_dom?
-        return new_forks if fork_set?
+        return new_forks(@words) if fork_set?
+        return new_forks(own_fork.words) if own_fork?
         return usage unless solo? || default? || free?
 
         dude.call
@@ -81,14 +83,21 @@ module Dude
         @sentence.words.first == 'fork' && @sentence.terms.any?
       end
 
-      def new_forks
-        Named.new(@sentence.terms, @registry).refuse
-        Selection.new(@words, @registry).call
-        failed = NewForks.new(targets, suffix, @registry).call
+      def new_forks(words)
+        Named.new(Sentence.new(words).terms, @registry).refuse
+        Selection.new(words, @registry).call
+        failed = NewForks.new(targets(words), suffix, @registry).call
         Terminal.exit 1 if failed.any?
       end
 
-      def targets = Targets.new(@words, @registry).call
+      def targets(words) = Targets.new(words, @registry).call
+
+      def own_fork?
+        @sentence.words.first == 'fork' && @sentence.terms.empty? &&
+          !suffix.empty?
+      end
+
+      def own_fork = OwnFork.new(@words, suffix, @registry)
 
       def suffix = @sentence.words.drop(1).join(' ')
 
