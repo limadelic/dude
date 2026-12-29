@@ -164,6 +164,12 @@ module Dude
       end
 
       it('denies the prompt') { expect(reason).to eq prompt }
+
+      context 'when no dude has the session' do
+        let(:name) { nil }
+
+        it('is silent') { expect(reason).to be_nil }
+      end
     end
 
     context 'with a PermissionRequest of a dude' do

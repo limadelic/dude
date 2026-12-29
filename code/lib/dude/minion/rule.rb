@@ -27,10 +27,9 @@ module Dude
       end
 
       def reason(data)
-        return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
-
         name = @desk.name(data['session_id'])
         return unless name
+        return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
         talk(data, name) || dude_reason(data, name)
       end
