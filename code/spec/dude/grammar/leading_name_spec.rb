@@ -7,7 +7,7 @@ module Dude
       def pool
         [
           'otter', 'reed', 'heron ⑂ pear', 'lime.birch',
-          'reed ⑂ pear', 'heron ⑂ off'
+          'reed ⑂ pear', 'heron ⑂ off', 'eli'
         ]
       end
 
@@ -27,6 +27,8 @@ module Dude
         %w[otter ⑂ kiwi] => ['@', 'otter', '⑂', 'kiwi'],
         %w[otter on eli] => ['@', 'otter', 'on', 'eli'],
         %w[otter timeout 5] => %w[otter timeout 5],
+        ['eli', 'a b'] => ['@', 'eli', 'a b'],
+        %w[eli local] => %w[eli local],
         %w[dom fig timeout 5] => %w[dom fig timeout 5]
       }.each do |args, expected|
         context "when the args are #{args.join(' ')}" do

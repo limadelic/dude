@@ -122,8 +122,15 @@ module Dude
       def known?(name) = pool.include?(name)
 
       def plain?(word)
-        !Sentence.known?(word) && !@commands.include?(word.tr('-', '_')) &&
-          !VERBS.include?(word) && !word.include?('*')
+        return false if VERBS.include?(word) || word.include?('*')
+
+        quoted_name?(word) ||
+          (!Sentence.known?(word) && !@commands.include?(word.tr('-', '_')))
+      end
+
+      def quoted_name?(word)
+        word == @args.first && @args.size == 2 && @args.last.include?(' ') &&
+          known?(word)
       end
 
       def pool = @names ||= @pool.call
