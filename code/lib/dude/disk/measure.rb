@@ -14,12 +14,17 @@ module Dude
         @folders = folders
       end
 
-      def call = @lock.hold { save }
+      def call(&show)
+        @lock.hold do
+          save(&show)
+          true
+        end
+      end
 
       private
 
-      def save
-        snap = Snapshot.new(@folders).take
+      def save(&show)
+        snap = Snapshot.new(@folders).take(&show)
         history = History.new(@store.state, snap, @folders)
         @store.log(history.lines(Owners.new(@store.dudes)))
         @store.save(history.state)

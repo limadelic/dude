@@ -7,10 +7,10 @@ module DuStub
   def du_stub
     <<~SH
       #!/bin/sh
-      case "$2" in
-        '#{@home}/.claude') echo "105824256 $2" ;;
-        /private/tmp) echo "284164096 $2" ;;
-        *) echo "0 $2" ;;
+      case "$4" in
+        '#{@home}/.claude') echo "105824256	$4" ;;
+        /private/tmp) echo "284164096	$4" ;;
+        *) echo "0	$4" ;;
       esac
     SH
   end

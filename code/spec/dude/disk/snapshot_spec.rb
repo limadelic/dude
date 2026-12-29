@@ -5,9 +5,6 @@ module Dude
   module Disk
     describe Snapshot do
       let(:folders) { Object.new }
-      let(:blocks) do
-        { '/dew/a' => 1_572_864, '/dew' => 2_097_152, '/fig' => 1049 }
-      end
       let(:status) { Object.new }
       let(:times) { [Time.at(1000), Time.at(1002.34)] }
       let(:snap) do
@@ -22,15 +19,21 @@ module Dude
         stub(folders).tmp { '/fig' }
         stub(folders).list { ['/dew/a'] }
         stub(Clock).now { times.shift }
-        blocks.each do |path, size|
-          stub(Shell).capture3('du', '-sk', path) do
-            ["#{size}\t#{path}", '', status]
-          end
+        stub(Shell).capture3('du', '-k', '-d', '3', '/dew') do
+          ["1572864\t/dew/a\n2097152\t/dew\n", '', status]
+        end
+        stub(Shell).capture3('du', '-k', '-d', '1', '/fig') do
+          ["1049\t/fig\n", '', status]
         end
       end
 
       it('has the sizes in GB') do
         expect(described_class.new(folders).take).to eq(snap)
+      end
+
+      it('yields each total as it is known') do
+        expect { |show| described_class.new(folders).take(&show) }
+          .to yield_successive_args(['claude', 2.0], ['tmp', 0.001])
       end
     end
   end

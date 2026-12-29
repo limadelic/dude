@@ -4,18 +4,18 @@ Feature: dude hdd shows where the disk goes
   Scenario: dude hdd prints the sizes, the change of a day and the free space
     * > dude hdd
       """
+      free  116 GB
       dude  101 GB  +2 GB
       tmp   271 GB  -5 GB
-      free  116 GB
       """
 
   @roster:alone @du
   Scenario: dude hdd with no measurement measures at once and prints the sizes
     * > dude hdd
       """
+      free  116 GB
       dude  101 GB
       tmp   271 GB
-      free  116 GB
       """
     * > ls ~/.claude/dude/disk*
       """
