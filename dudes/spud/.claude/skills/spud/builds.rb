@@ -3,37 +3,80 @@ Encoding.default_external = Encoding::UTF_8
 require "json"
 require "open3"
 
+class Call
+  def initialize(limit) = @limit = limit
+
+  def run(*cmd)
+    Open3.popen3(*cmd, pgroup: true) do |stdin, out, err, wait|
+      stdin.close
+      readers = [out, err].map { |io| Thread.new { io.read } }
+      status = wait.join(@limit) && wait.value
+      unless status
+        Process.kill("KILL", -wait.pid) rescue nil
+        wait.join
+      end
+      [readers[0].value, readers[1].value, status]
+    end
+  end
+end
+
+class List
+  def initialize(path) = @path = path
+
+  def rows
+    return [] unless File.size?(@path)
+    File.open(@path) do |f|
+      f.flock(File::LOCK_EX)
+      Builds.parse(f.read)
+    end
+  end
+
+  def add(repo, sha, fixer, shipper, now)
+    edit { |rows| Builds.with(rows, [repo, sha, fixer, shipper, now.to_s]) }
+  end
+
+  def off(row)
+    edit { |rows| rows - [row] }
+  end
+
+  def edit
+    File.open(@path, File::RDWR | File::CREAT) do |f|
+      f.flock(File::LOCK_EX)
+      rows = Builds.parse(f.read)
+      f.rewind
+      f.truncate(0)
+      f.write(Builds.dump(yield(rows)))
+    end
+  end
+end
+
 module Builds
   LIMIT = 120
+  CALL = Call.new(LIMIT)
 
   module_function
 
   def run(argv)
     list, command, *args = argv
     if command == "add" && args.size.between?(3, 4)
-      add(list, *args)
+      List.new(list).add(args[0], args[1], args[2], args[3].to_s, Time.now.to_i)
     elsif command == "check" && args.empty?
-      check(list)
+      File.open(__FILE__) do |script|
+        check(List.new(list), Time.now.to_i) if script.flock(File::LOCK_EX | File::LOCK_NB)
+      end
     else
       abort "usage: builds.rb LIST add REPO SHA FIXER [SHIPPER] | builds.rb LIST check"
     end
   end
 
-  def add(list, repo, sha, fixer, shipper = "", now = Time.now.to_i)
-    locked(list, File::RDWR | File::CREAT) do |f|
-      rows = rows_of(f).reject { |row| row[0] == repo && row[1] == sha }
-      save(f, rows << [repo, sha, fixer, shipper, now.to_s])
-    end
-  end
+  def parse(text) = text.lines.map { |line| line.chomp.split("\t", -1) }.reject(&:empty?)
 
-  def check(list, now = Time.now.to_i)
-    return unless File.size?(list)
-    File.open(__FILE__) do |script|
-      return unless script.flock(File::LOCK_EX | File::LOCK_NB)
-      locked(list) { |f| rows_of(f) }.each do |row|
-        locked(list) { |f| save(f, rows_of(f) - [row]) } if handle(row, now)
-      end
-    end
+  def dump(rows) = rows.map { |row| row.join("\t") + "\n" }.join
+
+  def with(rows, row) = rows.reject { |r| r[0] == row[0] && r[1] == row[1] } + [row]
+
+  def check(list, now)
+    list.rows.each { |row| list.off(row) if handle(row, now) }
   end
 
   def handle(row, now)
@@ -90,22 +133,9 @@ module Builds
   end
 
   def gh(*args)
-    out, err, status = capture("gh", *args)
+    out, err, status = CALL.run("gh", *args)
     raise err.strip.lines.first.to_s.strip unless status&.success?
     out
-  end
-
-  def capture(*cmd)
-    Open3.popen3(*cmd, pgroup: true) do |stdin, out, err, wait|
-      stdin.close
-      readers = [out, err].map { |io| Thread.new { io.read } }
-      status = wait.join(LIMIT) && wait.value
-      unless status
-        Process.kill("KILL", -wait.pid) rescue nil
-        wait.join
-      end
-      [readers[0].value, readers[1].value, status]
-    end
   end
 
   def failed_log(repo, id)
@@ -115,26 +145,8 @@ module Builds
   end
 
   def deliver(name, line)
-    out, err, status = capture("dude", *name.split(" "), line)
+    out, err, status = CALL.run("dude", *name.split(" "), line)
     !status.nil? && status.success? && !(out + err).include?("is off")
-  end
-
-  def locked(list, mode = File::RDWR)
-    File.open(list, mode) do |f|
-      f.flock(File::LOCK_EX)
-      yield f
-    end
-  end
-
-  def rows_of(f)
-    f.rewind
-    f.read.lines.map { |line| line.chomp.split("\t", -1) }.reject(&:empty?)
-  end
-
-  def save(f, rows)
-    f.rewind
-    f.truncate(0)
-    f.write(rows.map { |row| row.join("\t") + "\n" }.join)
   end
 
   def plain(text) = text.gsub(/\e\[[\d;]*m/, "")
