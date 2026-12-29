@@ -6,6 +6,8 @@ require_relative '../resume_flags'
 require_relative 'restore'
 require_relative 'route'
 require_relative '../birth/transcript_file'
+require_relative '../birth/start_folder'
+require_relative '../parentage'
 require_relative 'unpark'
 
 module Dude
@@ -13,6 +15,8 @@ module Dude
     module Sleep
       class Wake
         TranscriptFile = Birth::TranscriptFile
+        StartFolder = Birth::StartFolder
+        Parentage = Dudes::Parentage
         Id = Run::Id
         Failed = Claude::Failed
         Named = Claude::Named
@@ -51,8 +55,13 @@ module Dude
         end
 
         def respawn(row)
-          Claude.start('respawn', row['id'], chdir: row['cwd'])
+          Claude.start('respawn', row['id'], chdir: folder_of(row))
           row['id']
+        end
+
+        def folder_of(row)
+          dom = Parentage.new(registry.known_rows).dom(@name)
+          (dom && StartFolder.of(@name, dom, registry)) || row['cwd']
         end
 
         def resume

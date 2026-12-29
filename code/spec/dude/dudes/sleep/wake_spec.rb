@@ -308,6 +308,36 @@ module Dude
           end
         end
 
+        context 'when a stopped dude of a dom comes back' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before { mock(Claude).start('respawn', job, chdir: folder) }
+
+          it('respawns it in the dom folder') { expect(sut.call).to eq(job) }
+        end
+
+        context 'when a stopped dude of a removed dom comes back' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { {} }
+            end
+          end
+
+          before { mock(Claude).start('respawn', job, chdir: cwd) }
+
+          it('respawns it in its own folder') { expect(sut.call).to eq(job) }
+        end
+
         context 'when the session is not live and resumes' do
           it('returns the job id that claude printed') do
             expect(sut.call).to eq(job)
