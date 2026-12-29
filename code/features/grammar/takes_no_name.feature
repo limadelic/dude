@@ -33,3 +33,14 @@ Feature: A command with subcommands takes no name
       | version |
       | update  |
       | hdd     |
+
+  Scenario Outline: All with a filter beside it is refused, for <line>
+    * > dude <line>
+      """
+      all stands alone, try: dude all COMMAND
+      """
+
+    Examples:
+      | line       |
+      | dom fig all off |
+      | -all off   |

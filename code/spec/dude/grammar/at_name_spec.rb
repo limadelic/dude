@@ -43,7 +43,14 @@ module Dude
         'name first' => [[:head], %w[@dune.sage off], %w[@ dune.sage off]],
         'lone @ kept' => [[:head], %w[yolo @], %w[yolo @]],
         'dashed name' => [[:head], %w[yolo @dune-sage], %w[usage]],
-        'plain word name' => [[:name_of, 'dune-sage'], %w[yolo], 'dune-sage']
+        'plain word name' => [[:name_of, 'dune-sage'], %w[yolo], 'dune-sage'],
+        'keeps a quoted message whole' => [
+          [:head], ['@dune.sage', 'all is green'],
+          ['@', 'dune.sage', 'all is green']
+        ],
+        'keeps a message with a line end' => [
+          [:head], ['@dune.sage', "a\nb c"], ['@', 'dune.sage', "a\nb c"]
+        ]
       }.each do |name, (meth, args, wanted)|
         it(name) do
           expect(value { run(args).public_send(*meth) }).to eq(wanted)

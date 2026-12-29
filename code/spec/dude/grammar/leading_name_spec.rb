@@ -7,7 +7,7 @@ module Dude
       def pool
         [
           'otter', 'reed', 'heron ⑂ pear', 'lime.birch',
-          'reed ⑂ pear', 'heron ⑂ off', 'eli'
+          'reed ⑂ pear', 'heron ⑂ off', 'heron ⑂ wren', 'eli'
         ]
       end
 
@@ -31,6 +31,8 @@ module Dude
         ['reed', 'reed is done'] => ['@', 'reed', 'reed is done'],
         ['eli', 'rm the old spec'] => ['@', 'eli', 'rm the old spec'],
         ['reed', 'timeout 5'] => ['@', 'reed', 'timeout 5'],
+        ['wren', 'reed is done'] => ['@', 'heron', '⑂', 'wren', 'reed is done'],
+        ['reed', "a\nb c"] => ['@', 'reed', "a\nb c"],
         %w[eli local] => %w[eli local],
         %w[dom fig timeout 5] => %w[dom fig timeout 5]
       }.each do |args, expected|

@@ -1,3 +1,4 @@
+require_relative 'sentence/message'
 require_relative 'name'
 require_relative '../refusal'
 require_relative 'sentence'
@@ -11,6 +12,7 @@ module Dude
       COMMANDS = Commands::COMMANDS
       MINUS = Sentence::MINUS
       FILTERS = Sentence::FILTERS
+      Message = Sentence::Message
       AT = NAMED
 
       def initialize(args, commands)
@@ -26,12 +28,7 @@ module Dude
       end
 
       def head
-        first, second, *rest = @words
-        return named_first(first, [second, *rest].compact) if at_word?(first)
-        return @args unless name_cmd?(first) && at_word?(second)
-
-        name = name_of(second)
-        name ? [first, name, *rest] : %w[usage]
+        pair_name? ? named_first(@args.first, [@args.last]) : split_head
       end
 
       def name_of(word)
@@ -58,6 +55,17 @@ module Dude
       end
 
       private
+
+      def pair_name? = Message.pair?(@args) && at_word?(@args.first)
+
+      def split_head
+        first, second, *rest = @words
+        return named_first(first, [second, *rest].compact) if at_word?(first)
+        return @args unless name_cmd?(first) && at_word?(second)
+
+        name = name_of(second)
+        name ? [first, name, *rest] : %w[usage]
+      end
 
       def bare_mv?
         @words.size > 2 && @words.last == 'mv' && at_word?(@words.first)

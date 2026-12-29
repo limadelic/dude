@@ -1,4 +1,5 @@
 require_relative '../filters'
+require_relative 'sentence/message'
 require_relative 'sentence'
 require_relative '../refusal'
 
@@ -7,6 +8,7 @@ module Dude
     class LeadingName
       NAMED = Filters::NAMED
       FILTERS = Sentence::FILTERS
+      Message = Sentence::Message
 
       VERBS = %w[on off rm -rm mv color timeout]
       FORK = '⑂'
@@ -19,9 +21,9 @@ module Dude
         @pool = pool
       end
 
-      def call
-        return ['@', *@args] if quoted?
+      def call = quoted_span&.then { ['@', *_1, @args.last] } || leading
 
+      def leading
         words = @args.flat_map(&:split)
         return @args unless leads?(words.first)
 
@@ -127,10 +129,12 @@ module Dude
         !Sentence.known?(word) && !@commands.include?(word.tr('-', '_'))
       end
 
-      def quoted?
-        @args.size == 2 && @args.last.include?(' ') &&
-          !VERBS.include?(@args.first) && known?(@args.first) &&
-          !known?(@args.last)
+      def quoted_span
+        return unless Message.pair?(@args) && !known?(@args.last)
+
+        return if VERBS.include?(@args.first)
+
+        known?(@args.first) ? @args.first.split : suffix_at(@args.first)&.first
       end
 
       def pool = @names ||= @pool.call

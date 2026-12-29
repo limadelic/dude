@@ -1,9 +1,12 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/sentence'
+require_relative '../../../lib/dude/refusal'
 
 module Dude
   module Grammar
     describe Sentence do
+      ALONE = 'all stands alone, try: dude all COMMAND'
+      RM = '-rm takes one dude at a time: name one'
       let(:sut) { described_class.new(sentence.split) }
       let(:reading) { [sut.filters, sut.command, sut.words] }
 
@@ -218,6 +221,42 @@ module Dude
 
         it 'is a message' do
           expect(sut.command).to eq('message')
+        end
+      end
+
+      describe 'all as a filter' do
+        [
+          'dom fig all off', '-all off'
+        ].each do |text|
+          context "when the sentence is #{text}" do
+            let(:sentence) { text }
+
+            it('refuses') { expect { sut }.to raise_error(Refusal, ALONE) }
+          end
+        end
+
+        context 'when a known dude is named before all' do
+          let(:sut) { described_class.new(%w[@ otter all is green]) }
+
+          it('refuses') { expect { sut }.to raise_error(Refusal, ALONE) }
+        end
+
+        describe 'a message after a name keeps its first sign' do
+          [
+            '* is a glob', '-x is a flag', "- one\n- two"
+          ].each do |text|
+            context "when the message is #{text.inspect}" do
+              let(:sut) { described_class.new(['@', 'otter', text]) }
+
+              it { expect(reading).to eq([['@ otter'], 'message', [text]]) }
+            end
+          end
+        end
+
+        context 'when the sentence is all -rm' do
+          let(:sentence) { 'all -rm' }
+
+          it('refuses') { expect { sut }.to raise_error(Refusal, RM) }
         end
       end
 

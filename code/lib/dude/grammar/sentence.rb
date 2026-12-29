@@ -1,12 +1,15 @@
 require_relative 'command_shapes'
 require_relative '../filters'
 require_relative 'one_value'
+require_relative 'sentence/alone'
+require_relative 'sentence/sign'
 
 module Dude
   module Grammar
     class Sentence
       include Filters
       include Commands
+      include Sign
 
       SHAPES = CommandShapes.new
       FILTERS = {
@@ -17,7 +20,6 @@ module Dude
         'fork' => true, 'dom' => true, 'don' => true
       }
 
-      MINUS = /\A-(?!-|h\z)/
       LIST_ONLY = %w[doms dons]
       attr_reader :filters, :command, :words, :terms
 
@@ -49,6 +51,7 @@ module Dude
       def initialize(words)
         @filters, @command, @words = read(words)
         @terms = @filters.map { |text| term(text) }
+        Alone.refuse(@terms, words)
       end
 
       def list_term = terms.find { |term| LIST_ONLY.include?(term.kind) }
@@ -87,7 +90,7 @@ module Dude
       end
 
       def usage?(filters, rest)
-        SHAPES.command?(filters[-1]) || rest[0].match?(MINUS) ||
+        SHAPES.command?(filters[-1]) || Sign.flag?(rest[0]) ||
           SHAPES.tail_started?(rest) || OneValue.new(rest).usage?
       end
 
@@ -119,6 +122,7 @@ module Dude
       end
 
       def command_tail?(words)
+        return true if Sign.message?(words.first)
         return false unless SHAPES.whole?(words)
 
         words.size > 1 || !plain?(words.first)
