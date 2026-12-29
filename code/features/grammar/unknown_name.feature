@@ -46,6 +46,7 @@ Feature: A name that is no dude, with a command, says so
       | no dude named walter |
     * > ls -A ~/.claude
       """
+      agents
       dude
       projects
       sessions

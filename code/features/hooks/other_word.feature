@@ -6,6 +6,7 @@ Feature: Hooks with a word that is not on or off print the usage
       | Usage: dude hooks [on\|off] |
     * > ls -A ~/.claude
       """
+      agents
       dude
       projects
       sessions
