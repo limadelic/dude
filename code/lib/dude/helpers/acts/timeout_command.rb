@@ -12,10 +12,10 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
-        NAMED = Filters::NAMED
-        Limits = Minion::Limits
         include Settings
         include Usage
+        NAMED = Filters::NAMED
+        Limits = Minion::Limits
         Store = Dom::Store
         Sentence = Grammar::Sentence
         PATTERNS = Grammar::ValueGroup::PATTERNS

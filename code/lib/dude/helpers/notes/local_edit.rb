@@ -14,9 +14,9 @@ module Dude
   module Helpers
     module Notes
       class LocalEdit
-        NAMED = Filters::NAMED
         include Grammar
         include Local
+        NAMED = Filters::NAMED
         KeyEdit = Local::Key::KeyEdit
         GateRefusal = Local::Gate::Refusal
         NO_SESSION = Block::NO_SESSION

@@ -9,9 +9,9 @@ require_relative 'sentence'
 module Dude
   module Grammar
     class SectionName
+      include Helpers
       NAMED = Filters::NAMED
       DEFAULT = Name::DEFAULT
-      include Helpers
       Body = Local::Body
 
       VERBS = [*Body.words, 'plan']

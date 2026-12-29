@@ -27,17 +27,16 @@ require_relative '../pomo/command'
 module Dude
   module Helpers
     class Cli < Command
-      HomeFile = Dudes::Talk::HomeFile
-      SentenceEntry = Entry::SentenceEntry
-      RecapCommand = Notes::RecapCommand
-      TEXT = Usage::TEXT
-      extend SentenceEntry
+      extend Entry::SentenceEntry
       include Grammar
       extend SentenceHelp
       include Commit
       include Disk
       include Texts
       include Launch
+      HomeFile = Dudes::Talk::HomeFile
+      RecapCommand = Notes::RecapCommand
+      TEXT = Usage::TEXT
       List = Dom::List
       Twins = Dudes::Lists::Twins
       PomoCommand = Pomo::Command

@@ -13,11 +13,11 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        include Texts
+        include Commands
         Body = Local::Body
         SentenceHelp = Grammar::SentenceHelp
         FILTERS = Grammar::Sentence::FILTERS
-        include Texts
-        include Commands
         HOOKS_WORDS = Hooks::WORDS
         MINUTES = Pomo::Phase::MINUTES
         SECTIONS = Body.words

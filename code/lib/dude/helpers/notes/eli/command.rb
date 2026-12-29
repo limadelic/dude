@@ -12,9 +12,9 @@ module Dude
     module Notes
       module Eli
         class Command
-          NAMED = Filters::NAMED
           include Usage
           include Grammar
+          NAMED = Filters::NAMED
           EliCheck = Dudes::Checks::EliCheck
 
           def self.shapes = [['global'], ['pr'], ['local'], []]

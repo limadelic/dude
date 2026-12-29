@@ -8,8 +8,8 @@ module Dude
   module Helpers
     module Views
       class ShowCommand
-        VIEWS = Filters::VIEWS
         include Grammar
+        VIEWS = Filters::VIEWS
         DudeList = Dudes::Lists::List
 
         def self.shapes = []

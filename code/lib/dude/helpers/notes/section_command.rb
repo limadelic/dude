@@ -14,8 +14,8 @@ module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
-        NAMED = Filters::NAMED
         include Grammar
+        NAMED = Filters::NAMED
         SessionColors = Dudes::Lists::SessionColors
         NO_SESSION = Block::NO_SESSION
         Reader = Job::Reader
