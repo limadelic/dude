@@ -11,11 +11,12 @@ module Dude
         let(:new) { dew }
         let(:names) { ['otter ⑂ dew'] }
         let(:data) { { 'dudes' => old, 'doms' => {} } }
+        let(:save) { Object.new }
+
+        before { stub(save).call { data['dudes'] = new } }
 
         after do
-          described_class.new(locals).follow(data, 'dudes', names) do
-            data['dudes'] = new
-          end
+          described_class.new(locals).follow(data, 'dudes', names) { save.call }
         end
 
         context 'when a fork keeps its core' do
@@ -75,8 +76,10 @@ module Dude
           let(:new) { { 'fig' => solo, 'oak' => oak } }
           let(:names) { ['fig'] }
 
-          it('regenerates the old parent core') do
-            mock(locals).new('oak', new).mock!.call
+          before { mock(save).call.ordered { data['dudes'] = new } }
+
+          it 'regenerates the old parent core after the save' do
+            mock(locals).new('oak', new) { mock!.call.subject }.ordered
           end
         end
       end

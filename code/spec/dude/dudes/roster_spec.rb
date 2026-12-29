@@ -260,7 +260,7 @@ module Dude
 
         it('makes the row a solo') { mock(store).save(rows(dudes)) }
 
-        context 'with the real cores' do
+        context 'when the cores follow' do
           let(:sut) { described_class.new('/fig', store: store, lock: lock) }
           let(:core) { Object.new }
 
