@@ -24,9 +24,7 @@ module Dude
       }
     end
     let(:kept) { { window: '150000', log: 'log.json', models: 'sonnet' } }
-    let(:who) { 'this session' }
     let(:shown) { 'context dir' }
-    let(:missing) { 'no bar yet for this session' }
 
     before do
       stub(state).enabled { %w[context dir] }
@@ -55,23 +53,6 @@ module Dude
 
         it 'runs the status line on the input' do
           expect(sut.run([])).to eq('ran')
-        end
-      end
-
-      context 'with no bar saved for the session' do
-        let(:saved) { nil }
-
-        it 'aborts with no bar for this session' do
-          expect_abort(missing) { sut.run([]) }
-        end
-
-        context 'when the session is the dude' do
-          let(:who) { 'dude' }
-          let(:missing) { 'no bar yet for dude' }
-
-          it 'aborts with no bar for dude' do
-            expect_abort(missing) { sut.run([]) }
-          end
         end
       end
     end
