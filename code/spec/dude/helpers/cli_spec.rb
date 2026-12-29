@@ -104,10 +104,10 @@ module Dude
         it('prints the dom list') { cli(%w[doms]) }
       end
 
-      describe '#edit' do
+      describe '#set' do
         before { mock_abort(usage_text) }
 
-        it('gives usage') { run(:edit, %w[task]).to raise_error(quit) }
+        it('gives usage') { run(:set, %w[task]).to raise_error(quit) }
       end
 
       describe 'Thor usage errors' do

@@ -389,7 +389,7 @@ module Dude
           let(:write) { Object.new }
 
           context 'when a name comes first' do
-            let(:words) { %w[@ walter edit role nest] }
+            let(:words) { %w[@ walter set role nest] }
 
             before do
               mock(Notes::LocalEdit).new(words, registry) { write }
@@ -401,7 +401,7 @@ module Dude
           end
 
           context 'when no name comes' do
-            let(:words) { %w[edit role nest] }
+            let(:words) { %w[set role nest] }
 
             before do
               mock(Notes::LocalEdit).new(words, registry) { write }
@@ -413,7 +413,7 @@ module Dude
           end
 
           context 'when a dom comes before the key' do
-            let(:words) { %w[dom xvcd edit role nest] }
+            let(:words) { %w[dom xvcd set role nest] }
 
             it('is not an edit') { expect(sut).not_to be_edit }
           end

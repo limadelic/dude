@@ -58,7 +58,7 @@ module Dude
 
         def edit?
           @sentence.command == MESSAGE &&
-            @sentence.words.first == 'edit' && @sentence.words.size > 2 &&
+            @sentence.words.first == 'set' && @sentence.words.size > 2 &&
             (@sentence.terms.empty? || single_name?)
         end
 

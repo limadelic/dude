@@ -57,7 +57,7 @@ module Dude
           context 'when there is no session and no local above' do
             let(:caller_name) { nil }
             let(:start) do
-              "no local here or above, start one with: dude edit KEY WORDS\n"
+              "no local here or above, start one with: dude set KEY WORDS\n"
             end
 
             before do

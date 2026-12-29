@@ -11,8 +11,8 @@ module Dude
       HEADING = 'New'
       MERGE = 'Merge its New section into Todo and Rules, ' \
               'remove the New section and its heading, then tidy'
-      ORDER = 'the whole local with dude edit KEY WORDS, ' \
-              'dude edit KEY off cuts a line: one short line per key, ' \
+      ORDER = 'the whole local with dude set KEY WORDS, ' \
+              'dude set KEY off cuts a line: one short line per key, ' \
               'cut what is done or old, ' \
               'move the details of a dude to its local, ' \
               '40 lines and 6 KB at most. Never cut or reword the riley line.'

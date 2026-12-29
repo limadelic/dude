@@ -17,7 +17,7 @@ module Dude
         let(:own_only) { "you can only write your own local: #{path}" }
         let(:unknown) { 'no dude named ghost' }
         let(:start) do
-          'no local here or above, start one with: dude edit KEY WORDS'
+          'no local here or above, start one with: dude set KEY WORDS'
         end
 
         context 'when the key is the riley' do
@@ -27,7 +27,7 @@ module Dude
           end
 
           context 'as riley' do
-            let(:words) { %w[edit riley is down] }
+            let(:words) { %w[set riley is down] }
 
             it('refuses riley') do
               expect { run }.to raise_error(Refusal, riley)
@@ -35,7 +35,7 @@ module Dude
           end
 
           context 'with a colon' do
-            let(:words) { %w[edit riley: is down] }
+            let(:words) { %w[set riley: is down] }
 
             it('refuses riley:') do
               expect { run }.to raise_error(Refusal, riley)
@@ -43,7 +43,7 @@ module Dude
           end
 
           context 'in capitals' do
-            let(:words) { %w[edit Riley: is down] }
+            let(:words) { %w[set Riley: is down] }
 
             it('refuses Riley:') do
               expect { run }.to raise_error(Refusal, riley)
@@ -51,7 +51,7 @@ module Dude
           end
 
           context 'when it is cut' do
-            let(:words) { %w[edit riley off] }
+            let(:words) { %w[set riley off] }
 
             it('refuses the cut') do
               expect { run }.to raise_error(Refusal, riley)
@@ -60,7 +60,7 @@ module Dude
         end
 
         context 'when the key ends with a colon' do
-          let(:words) { %w[edit task: write it] }
+          let(:words) { %w[set task: write it] }
 
           before do
             stub(own).name { 'ox' }
@@ -74,7 +74,7 @@ module Dude
         end
 
         context 'when the caller writes its own local with no name' do
-          let(:words) { %w[edit role nest] }
+          let(:words) { %w[set role nest] }
 
           before do
             stub(own).name { 'ox' }
@@ -88,7 +88,7 @@ module Dude
         end
 
         context 'when the caller cuts a key of its own local' do
-          let(:words) { %w[edit role off] }
+          let(:words) { %w[set role off] }
 
           before do
             stub(own).name { 'ox' }
@@ -102,7 +102,7 @@ module Dude
         end
 
         context 'when the caller names itself' do
-          let(:words) { %w[@ ox edit role nest] }
+          let(:words) { %w[@ ox set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -118,7 +118,7 @@ module Dude
         end
 
         context 'when a caller names another dude' do
-          let(:words) { %w[@ fig edit role nest] }
+          let(:words) { %w[@ fig set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -132,7 +132,7 @@ module Dude
         end
 
         context 'when a plain shell names another dude' do
-          let(:words) { %w[@ fig edit role nest] }
+          let(:words) { %w[@ fig set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -148,7 +148,7 @@ module Dude
         end
 
         context 'when the named dude has no local file' do
-          let(:words) { %w[@ fig edit role nest] }
+          let(:words) { %w[@ fig set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -166,7 +166,7 @@ module Dude
         end
 
         context 'when the name has no path' do
-          let(:words) { %w[@ fig edit role nest] }
+          let(:words) { %w[@ fig set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -183,7 +183,7 @@ module Dude
         end
 
         context 'when the named dude is unknown' do
-          let(:words) { %w[@ ghost edit role nest] }
+          let(:words) { %w[@ ghost set role nest] }
 
           before do
             stub(Selection).new(words, registry) { selection }
@@ -197,7 +197,7 @@ module Dude
         end
 
         context 'when a plain shell has a local above' do
-          let(:words) { %w[edit role nest] }
+          let(:words) { %w[set role nest] }
 
           before do
             stub(own).name { nil }
@@ -212,7 +212,7 @@ module Dude
         end
 
         context 'when a plain shell has no local above' do
-          let(:words) { %w[edit role nest] }
+          let(:words) { %w[set role nest] }
 
           before do
             stub(own).name { nil }
@@ -230,7 +230,7 @@ module Dude
         end
 
         context 'when a plain shell cuts a key with no local above' do
-          let(:words) { %w[edit role off] }
+          let(:words) { %w[set role off] }
 
           before do
             stub(own).name { nil }

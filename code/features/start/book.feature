@@ -91,7 +91,7 @@ Feature: Part 1 of the book, one chapter after another
     * > dude on
       | on: dude |
     * > dude local
-      | no local here or above, start one with: dude edit KEY WORDS |
+      | no local here or above, start one with: dude set KEY WORDS |
     * > dude eli global
 
   @roster:ruler

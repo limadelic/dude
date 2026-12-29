@@ -2,7 +2,7 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: A key with words is added after the last line of the Todo
-    * > dude edit task write the sheet
+    * > dude set task write the sheet
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -27,8 +27,8 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: A key that is already in the local is replaced where it stands
-    * > dude edit task write the sheet
-    * > dude edit task bake the bread
+    * > dude set task write the sheet
+    * > dude set task bake the bread
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -53,8 +53,8 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: A key with off is cut from the local
-    * > dude edit task write the sheet
-    * > dude edit task off
+    * > dude set task write the sheet
+    * > dude set task off
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -78,43 +78,43 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: The caller writes its own local when it names itself
-    * > dude "lark ⑂ sprig" edit task write the sheet
+    * > dude "lark ⑂ sprig" set task write the sheet
 
   @roster:whoami @dude:sprig
   Scenario: A caller that names another dude is refused with its own local
-    * > dude heron edit dew is down
+    * > dude heron set dew is down
       """
       you can only write your own local: ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
 
   @roster:roled
   Scenario: A plain shell writes the local of another dude
-    * > dude otter edit dew is down
+    * > dude otter set dew is down
 
   @roster:whoami @dude:sprig
   Scenario: The riley is refused for a caller
-    * > dude edit riley is down
+    * > dude set riley is down
       """
       only the human writes the riley
       """
 
   @roster:whoami @dude:sprig
   Scenario: The riley is refused for a cut too
-    * > dude edit riley off
+    * > dude set riley off
       """
       only the human writes the riley
       """
 
   @roster:plainlocal
   Scenario: A cut in a plain shell with no local above says how to start one
-    * > dude edit role off
+    * > dude set role off
       """
-      no local here or above, start one with: dude edit KEY WORDS
+      no local here or above, start one with: dude set KEY WORDS
       """
 
   @roster:none
   Scenario: A key with words with no dude at all writes the local here and prints its path
-    * > dude edit todo x
+    * > dude set todo x
       """
       ~/lane/CLAUDE.local.md
       """
@@ -122,7 +122,7 @@ Feature: Edit writes or cuts a key line in the local of a dude
   @roster:plum
   Scenario: A key with words in a plain shell writes the nearest local and prints its path
     * > cd ~/plum/figs
-    * > dude edit role nest
+    * > dude set role nest
       """
       ~/plum/CLAUDE.local.md
       """
@@ -136,14 +136,14 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:sent
   Scenario: A key with words after a name that is no dude is refused with that name
-    * > dude dew edit is down
+    * > dude dew set is down
       """
       no dude named dew
       """
 
   @roster:roled
   Scenario: A dude with no local file gets one with the key
-    * > dude fig.dash edit role nest
+    * > dude fig.dash set role nest
     * > cat ~/fig/.claude/silos/dash/CLAUDE.local.md
       """
 
@@ -155,7 +155,7 @@ Feature: Edit writes or cuts a key line in the local of a dude
   Scenario: A named dude gets a key with words in its own local
     * > dude new walter
       | made: walter |
-    * > dude walter edit task write the sheet
+    * > dude walter set task write the sheet
     * > cat .claude/dudes/walter/CLAUDE.local.md
       """
       # walter
@@ -168,8 +168,8 @@ Feature: Edit writes or cuts a key line in the local of a dude
   Scenario: A named dude cuts a key with off from its local
     * > dude new walter
       | made: walter |
-    * > dude walter edit task write the sheet
-    * > dude walter edit task off
+    * > dude walter set task write the sheet
+    * > dude walter set task off
     * > cat .claude/dudes/walter/CLAUDE.local.md
       """
       # walter
@@ -180,7 +180,7 @@ Feature: Edit writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: A key whose words start with off is written
-    * > dude edit task off the wall
+    * > dude set task off the wall
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig

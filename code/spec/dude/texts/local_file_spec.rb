@@ -21,7 +21,7 @@ module Dude
       let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
       let(:unread) { 'cannot read /elsewhere/walter/CLAUDE.local.md' }
       let(:failed) do
-        'no local here or above, start one with: dude edit KEY WORDS'
+        'no local here or above, start one with: dude set KEY WORDS'
       end
 
       before do

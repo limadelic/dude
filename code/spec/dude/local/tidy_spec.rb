@@ -9,8 +9,8 @@ module Dude
       let(:body) { "- a\n" }
       let(:line) { described_class.new(input, text).line('/dew/local.md') }
       let(:order) do
-        'the whole local with dude edit KEY WORDS, ' \
-      'dude edit KEY off cuts a line: one short line per key, ' \
+        'the whole local with dude set KEY WORDS, ' \
+      'dude set KEY off cuts a line: one short line per key, ' \
       'cut what is done or old, ' \
       'move the details of a dude to its local, 40 lines and 6 KB at most. ' \
       'Never cut or reword the riley line.'

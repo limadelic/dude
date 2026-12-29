@@ -85,7 +85,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:none
   Scenario: Local with no dude and no local above says how to start one
     * > dude local
-      | no local here or above, start one with: dude edit KEY WORDS |
+      | no local here or above, start one with: dude set KEY WORDS |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so

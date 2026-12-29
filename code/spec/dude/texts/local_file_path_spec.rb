@@ -16,7 +16,7 @@ module Dude
       let(:missing) { 'no local at ~/dude/CLAUDE.local.md' }
       let(:unreadable) { 'cannot read ~/dude/CLAUDE.local.md' }
       let(:failed) do
-        'no local here or above, start one with: dude edit KEY WORDS'
+        'no local here or above, start one with: dude set KEY WORDS'
       end
 
       before do
