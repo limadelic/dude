@@ -11,7 +11,7 @@ module Dude
       end
 
       def run(words)
-        missing = 'no global CLAUDE.md'
+        missing = 'no ~/.claude/CLAUDE.md'
         unreadable = 'cannot read the global CLAUDE.md'
         Document.new(@path, missing, unreadable).run(words)
       end

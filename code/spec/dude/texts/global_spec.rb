@@ -8,7 +8,7 @@ module Dude
       let(:claude_path) { '/fixture/home/.claude/CLAUDE.md' }
       let(:document) { Object.new }
       let(:sut) { described_class.new(path) }
-      let(:missing) { 'no global CLAUDE.md' }
+      let(:missing) { 'no ~/.claude/CLAUDE.md' }
       let(:unreadable) { 'cannot read the global CLAUDE.md' }
 
       describe '#run' do
