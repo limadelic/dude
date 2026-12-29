@@ -52,7 +52,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
 
   Scenario: mv into a dom that does not exist changes nothing
     * > dude otter mv wren dom gecko
-      | failed: unknown dom: gecko |
+      | unknown dom: gecko |
     * > dude dom fig
       """
       🔴 fig
@@ -84,7 +84,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
 
   Scenario: A taken name with a good dom changes nothing
     * > dude otter mv crow dom plum
-      | failed: crow is there already |
+      | crow is there already |
     * > dude dom fig
       """
       🔴 fig
@@ -99,7 +99,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
   @roster:offfork
   Scenario: An off fork stops the mv before any rename or move
     * > dude wren mv sage dom plum
-      | failed: wren ⑂ dew is off |
+      | wren ⑂ dew is off |
     * > dude dom fig
       """
       🔴 fig

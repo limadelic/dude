@@ -8,7 +8,7 @@ module Spec
     NAMES = %w[claude security]
     PATTERN = /transcript scan/
     WORD = /[\s;|&()`'"<>]+/
-    FORK_USERS = %w[pomo/launcher.rb]
+    FORK_USERS = %w[dude/shell.rb]
     OPEN3 = %i[popen3 popen2 popen2e capture3 capture2 capture2e]
     PIPELINE = %i[pipeline pipeline_r pipeline_w pipeline_rw pipeline_start]
 

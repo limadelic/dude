@@ -1,4 +1,5 @@
 require_relative '../../dudes/parentage'
+require_relative '../../files'
 require_relative '../../homes'
 require_relative '../own_text'
 
@@ -6,16 +7,17 @@ module Dude
   class Uninstall
     class Dudes
       class Shape
-        def initialize(files, texts = OwnText)
-          @files = files
+        Parentage = Dude::Dudes::Parentage
+
+        def initialize(texts = OwnText)
           @texts = texts
         end
 
         def reason(name, home, rows)
           return 'no home in the roster' if home.empty?
           return 'not a .claude/dudes home' unless made?(name, home)
-          return 'a link, not a folder' if @files.symlink?(home)
-          return 'not a folder' unless @files.directory?(home)
+          return 'a link, not a folder' if Files.symlink?(home)
+          return 'not a folder' unless Files.directory?(home)
 
           'has your own text' unless own?(name, home, rows)
         end
@@ -28,7 +30,7 @@ module Dude
         end
 
         def own?(name, home, rows)
-          dom = Dude::Dudes::Parentage.new(rows).dom(name)
+          dom = Parentage.new(rows).dom(name)
           @texts.new(home, name, dom).dude?
         end
       end

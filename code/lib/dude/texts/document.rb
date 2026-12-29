@@ -1,8 +1,11 @@
-require_relative '../local/section'
+require_relative '../terminal'
+require_relative '../local/key/section'
+require_relative '../files'
 
 module Dude
   module Texts
     class Document
+      Section = Local::Key::Section
       FENCE = /\A\s*(`{3,}|~{3,})/
       Heading = Struct.new(:at, :level, :title)
 
@@ -13,25 +16,25 @@ module Dude
       end
 
       def run(words)
-        abort @missing unless File.file?(@path)
+        Terminal.abort @missing unless Files.file?(@path)
 
         lines = read
-        return print(lines.join) if words.empty?
+        return Terminal.print(lines.join) if words.empty?
 
-        puts section(lines, words.join(' '))
+        Terminal.puts section(lines, words.join(' '))
       end
 
       def found?(words)
-        File.file?(@path) &&
+        Files.file?(@path) &&
           pick(headings(read), words.join(' ').downcase).size == 1
       end
 
       private
 
       def read
-        File.binread(@path).lines
+        Files.binread(@path).lines
       rescue SystemCallError
-        abort @unreadable
+        Terminal.abort @unreadable
       end
 
       def section(lines, query)
@@ -42,10 +45,10 @@ module Dude
       end
 
       def fail_with(query, found)
-        return abort("failed: no section named #{query}") if found.empty?
+        return Terminal.abort("no section named #{query}") if found.empty?
 
         titles = found.map(&:title).join(', ')
-        abort "failed: more than one section named #{query}: #{titles}"
+        Terminal.abort "more than one section named #{query}: #{titles}"
       end
 
       def pick(heads, wanted)
@@ -75,7 +78,7 @@ module Dude
 
       def heading(raw, at)
         line = raw.dup.force_encoding('UTF-8').scrub
-        return unless Local::Section.heading?(line)
+        return unless Section.heading?(line)
 
         Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
       end

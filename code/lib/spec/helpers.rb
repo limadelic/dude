@@ -1,19 +1,24 @@
+require 'tempfile'
+require 'tmpdir'
+require_relative '../dude/refusal'
+require_relative '../dude/terminal'
+
 module Spec
   module Helpers
+    Refusal = Dude::Refusal
+    Terminal = Dude::Terminal
+
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')
     end
 
     def expect_abort(message, &action)
-      expect do
-        expect { action.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(message).to_stderr
+      mock(Terminal).abort(message.chomp) { raise SystemExit }
+      expect { action.call }.to raise_error(SystemExit)
     end
 
     def must_refuse(message, &action)
-      expect { action.call }.to raise_error(Dude::Refusal, message.chomp)
+      expect { action.call }.to raise_error(Refusal, message.chomp)
     end
 
     def screen_of

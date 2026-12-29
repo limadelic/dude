@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
@@ -14,20 +15,27 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
+      include Grammar
+      include Dudes::Lists
+      NAMED = Filters::NAMED
+      Agents = Loops::Agents
+      Parked = Dudes::Sleep::Parked
+      Store = Dom::Store
+
       def initialize(words, registry, sources = Filters.sources,
-        renderer: Dude::Dudes::Lists::List)
+        renderer: List)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
-        @sentence = Dude::Grammar::Sentence.new(words)
-        @selector = Dude::Dudes::Lists::Selector.new(@sentence.terms)
+        @sentence = Sentence.new(words)
+        @selector = Selector.new(@sentence.terms)
       end
 
       def call
         check_names
 
         text = rows
-        puts text unless text.empty? && @selector.dom
+        Terminal.puts text unless text.empty? && @selector.dom
       end
 
       def blocks(struck: named_struck?)
@@ -49,7 +57,7 @@ module Dude
         end
       end
 
-      def hidden = Dudes::Lists::Known.new(@registry).hidden
+      def hidden = Known.new(@registry).hidden
 
       def check_hidden
         gone = @selector.dudes & hidden
@@ -67,7 +75,7 @@ module Dude
       end
 
       def check_names
-        store = Dude::Dom::Store.new(@registry)
+        store = Store.new(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         check_known
@@ -75,22 +83,14 @@ module Dude
 
       def check_known
         unknown = unknown_dude
-        Dude::Dudes::Lists::Exact.refuse(
-          Filters::NAMED,
-          unknown
-        ) if unknown
+        Exact.refuse(NAMED, unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }
 
       def pairs = selectors.flat_map(&:checks)
 
-      def exact
-        @exact ||= Dude::Dudes::Lists::Exact.new(
-          @registry.known_rows,
-          known_dudes
-        )
-      end
+      def exact = @exact ||= Exact.new(@registry.known_rows, known_dudes)
 
       def unknown_dude
         dudes = selectors.flat_map(&:dudes)
@@ -100,11 +100,11 @@ module Dude
       end
 
       def known_dudes
-        @known_dudes ||= Dude::Dudes::Lists::Known.new(@registry).names
+        @known_dudes ||= Known.new(@registry).names
       end
 
       def parked_names
-        Dude::Dudes::Sleep::Parked.new.read.keys
+        Parked.new.read.keys
       end
 
       def rows
@@ -119,9 +119,9 @@ module Dude
       def named_struck? = @selector.forks? || @selector.dudes.any?
 
       def dude_list(struck = named_struck?)
-        store = Dude::Dom::Store.new
+        store = Store.new
         @renderer.new(
-          Dude::Loops::Agents.new, store, @registry,
+          Agents.new, store, @registry,
           struck: struck
         )
       end

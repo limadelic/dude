@@ -1,12 +1,13 @@
 require 'io/wait'
+require_relative '../terminal'
 
 module Dude
   class Bar
     class Input
       WAIT = 1
 
-      def initialize(io = $stdin, wait = WAIT)
-        @io = io
+      def initialize(wait = WAIT)
+        @io = Terminal.input
         @wait = wait
       end
 

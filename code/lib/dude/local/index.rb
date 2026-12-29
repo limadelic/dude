@@ -1,8 +1,10 @@
-require_relative 'section'
+require_relative 'key/section'
 
 module Dude
   module Local
     class Index
+      Section = Key::Section
+
       HEADING = 'Locals'
       ROW = /^- ([^:\n]+): (.+)$/
       NOTE = / \(.*\)\z/

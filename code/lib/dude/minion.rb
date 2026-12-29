@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'terminal'
 require_relative 'bar/input'
 require_relative 'disk/launcher'
 require_relative 'minion/desk'
@@ -6,9 +7,12 @@ require_relative 'minion/rule'
 
 module Dude
   class Minion
+    include Disk
+    Input = Bar::Input
+
     def initialize(
-      name, input = Dude::Bar::Input.new, rule = Rule.new(Desk.new(name)),
-      launcher = Disk::Launcher.new
+      name, input = Input.new, rule = Rule.new(Desk.new(name)),
+      launcher = Launcher.new
     )
       @input = input
       @rule = rule
@@ -26,8 +30,8 @@ module Dude
     private
 
     def answer(reason)
-      puts JSON.generate(deny(reason))
-      $stdout.flush
+      Terminal.puts JSON.generate(deny(reason))
+      Terminal.flush
     end
 
     def call_reason

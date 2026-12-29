@@ -1,5 +1,6 @@
-require 'tmpdir'
-require_relative 'local/session'
+require_relative 'env'
+require_relative 'files'
+require_relative 'terminal'
 require_relative 'uninstall/steps'
 
 module Dude
@@ -7,20 +8,19 @@ module Dude
     NOTHING = 'Nothing of dude stayed.'.freeze
 
     def self.run
-      new(Steps.new(Local::Session.home, File.join(Dir.home, 'dom'))).run
+      new(Steps.new(Env.claude, File.join(Env.home, 'dom'))).run
     end
 
-    def initialize(steps, dirs = Dir)
+    def initialize(steps)
       @steps = steps
-      @dirs = dirs
       @notes = []
     end
 
     def run
-      folder = @dirs.mktmpdir('dude_uninstall')
+      folder = Files.mktmpdir('dude_uninstall')
       guarded(folder)
-      puts "dude state went to #{folder}"
-      puts line
+      Terminal.puts "dude state went to #{folder}"
+      Terminal.puts line
     end
 
     private
@@ -28,7 +28,7 @@ module Dude
     def guarded(folder)
       @steps.run(folder, @notes)
     rescue StandardError => e
-      warn "dude uninstall stopped: #{e.message}"
+      Terminal.warn "dude uninstall stopped: #{e.message}"
       @notes << 'the rest (uninstall stopped)'
     end
 

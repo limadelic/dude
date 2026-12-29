@@ -7,7 +7,11 @@ require_relative '../filters'
 module Dude
   module Grammar
     class AtName
-      AT = Filters::NAMED
+      include Filters
+      COMMANDS = Commands::COMMANDS
+      MINUS = Sentence::MINUS
+      FILTERS = Sentence::FILTERS
+      AT = NAMED
 
       def initialize(args, commands)
         @args = args
@@ -23,7 +27,7 @@ module Dude
 
       def head
         first, second, *rest = @words
-        return named_first(first, [second, *rest].compact) if at_first?(first)
+        return named_first(first, [second, *rest].compact) if at_word?(first)
         return @args unless name_cmd?(first) && at_word?(second)
 
         name = name_of(second)
@@ -56,20 +60,18 @@ module Dude
       private
 
       def bare_mv?
-        @words.size > 2 && @words.last == 'mv' && at_first?(@words.first)
+        @words.size > 2 && @words.last == 'mv' && at_word?(@words.first)
       end
 
       def named_first(first, rest)
         name = name_of(first)
-        name ? [Filters::NAMED, name, *rest] : %w[usage]
+        name ? [NAMED, name, *rest] : %w[usage]
       end
-
-      def at_first?(word) = at_word?(word)
 
       def at_word?(word) = word&.start_with?(AT) && word.length > 1
 
       def name_cmd?(word)
-        Sentence::FILTERS[word] == true || command_word?(word)
+        FILTERS[word] == true || command_word?(word)
       end
 
       def command_word?(word)
@@ -102,14 +104,14 @@ module Dude
       GRAMMAR = %w[solo fork dom color]
 
       def refused
-        taken.reject { |word| word.match?(Sentence::MINUS) } - GRAMMAR
+        taken.reject { |word| word.match?(MINUS) } - GRAMMAR
       end
 
       def taken
         @taken ||= [
-          *Sentence::FILTERS.keys,
-          *Filters::SETS.words,
-          *Commands::COMMANDS.words,
+          *FILTERS.keys,
+          *SETS.words,
+          *COMMANDS.words,
           *@commands
         ]
       end

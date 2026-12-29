@@ -8,15 +8,17 @@ module Dude
     module Power
       class RmCommand
         include Usage
+        include Grammar
+        ListCommand = Views::ListCommand
 
-        SHAPES = [[:numbers]]
+        def self.shapes = [[:numbers]]
         NUMBER = ->(word) { Integer(word, exception: false) || word }
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
-          @lists = Views::ListCommand.new(words, registry)
+          @sentence = Sentence.new(words)
+          @lists = ListCommand.new(words, registry)
         end
 
         def call

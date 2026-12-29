@@ -1,161 +1,171 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/remove'
 
-describe Dude::Loops::Remove do
-  include RR::DSL
+module Dude
+  module Loops
+    describe Remove do
+      let(:rows) do
+        [
+          ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],
+          ['silo', 'At 07 minutes past the hour', 'beat', 'c7e638ea', 'two'],
+          ['plum', 'Every hour', 'check', 'd3d3d3d3', 'three']
+        ]
+      end
+      let(:sut) { described_class.new(rows) }
+      let(:pair) { [1, 3] }
+      let(:one) { [1] }
+      let(:sent) { [] }
+      let(:order) { %w[wren plum] }
 
-  let(:rows) do
-    [
-      ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],
-      ['silo', 'At 07 minutes past the hour', 'beat', 'c7e638ea', 'two'],
-      ['plum', 'Every hour', 'check', 'd3d3d3d3', 'three']
-    ]
-  end
-  let(:sut) { described_class.new(rows) }
-  let(:error) { described_class::Error }
-  let(:attempt) { Dude::Helpers::Power::Attempt }
-  let(:message) { Dude::Dudes::Talk::Message }
-  let(:command) { Dude::Helpers::Acts::MessageCommand }
-  let(:line) { Dude::Loops::Line }
-  let(:pair) { [1, 3] }
-  let(:one) { [1] }
-  let(:sent) { [] }
-  let(:order) { %w[wren plum] }
-  let(:out) do
-    "“remove Every 10 minutes ping” → sent to wren\n" \
-    "“remove Every hour check” → sent to plum\n"
-  end
+      def sender(name, kind)
+        Object.new.tap do |object|
+          stub(object).call { sent << name && kind }
+        end
+      end
 
-  def sender(name, kind)
-    Object.new.tap do |object|
-      stub(object).call { sent << name && kind }
-    end
-  end
+      def yields(name)
+        mock(Helpers::Power::Attempt).call(name) do |&block|
+          block.call
+          true
+        end
+      end
 
-  def yields(name)
-    mock(attempt).call(name) do |&block|
-      block.call
-      true
-    end
-  end
+      def sends(name, id, kind)
+        text = "run CronDelete with id #{id}"
+        mock(Dudes::Talk::Message).new(name, text)
+          .ordered { sender(name, kind) }
+      end
 
-  def sends(name, id, kind)
-    text = "run CronDelete with id #{id}"
-    mock(message).new(name, text) { sender(name, kind) }
-  end
+      def shown(name, text, kind)
+        "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
+      end
 
-  def shown(name, text, kind)
-    "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
-  end
+      def says(name, text, kind)
+        mock(Helpers::Acts::MessageCommand)
+          .sent(name, text, kind) { shown(name, text, kind) }
+      end
 
-  def says(name, text, kind)
-    mock(command).sent(name, text, kind) { shown(name, text, kind) }
-  end
+      def prints(name, text, kind)
+        mock(Terminal).puts(shown(name, text, kind)).ordered
+      end
 
-  before { stub($stdout).puts }
+      describe 'rm 1 3' do
+        let(:sending) { sut.call(pair) }
 
-  describe 'rm 1 3' do
-    let(:sending) { sut.call(pair) }
+        before do
+          yields('wren')
+          sends('wren', 'c0ffee42', :sent)
+          says('wren', 'remove Every 10 minutes ping', :sent)
+          prints('wren', 'remove Every 10 minutes ping', :sent)
+          yields('plum')
+          sends('plum', 'd3d3d3d3', :sent)
+          says('plum', 'remove Every hour check', :sent)
+          prints('plum', 'remove Every hour check', :sent)
+        end
 
-    before do
-      yields('wren')
-      yields('plum')
-      sends('wren', 'c0ffee42', :sent)
-      sends('plum', 'd3d3d3d3', :sent)
-      says('wren', 'remove Every 10 minutes ping', :sent)
-      says('plum', 'remove Every hour check', :sent)
-    end
+        it('sends in order') do
+          expect { sending }.to change { sent }.to(order)
+        end
+        it('prints in order') { sut.call(pair) }
+        it('returns true per row') do
+          expect(sut.call(pair)).to eq([true, true])
+        end
+      end
 
-    it('sends in order') { expect { sending }.to change { sent }.to(order) }
-    it('prints in order') { expect { sut.call(pair) }.to output(out).to_stdout }
-    it('returns true per row') { expect(sut.call(pair)).to eq([true, true]) }
-  end
+      describe 'rm 1 3 when wren fails' do
+        before do
+          mock(Helpers::Power::Attempt).call('wren') { false }
+          yields('plum')
+          sends('plum', 'd3d3d3d3', :sent)
+          says('plum', 'remove Every hour check', :sent)
+          prints('plum', 'remove Every hour check', :sent)
+        end
 
-  describe 'rm 1 3 when wren fails' do
-    let(:out) { "“remove Every hour check” → sent to plum\n" }
+        it('prints row') { sut.call(pair) }
+        it('returns false for wren') do
+          expect(sut.call(pair)).to eq([false, true])
+        end
+      end
 
-    before do
-      mock(attempt).call('wren') { false }
-      yields('plum')
-      sends('plum', 'd3d3d3d3', :sent)
-      says('plum', 'remove Every hour check', :sent)
-    end
+      describe 'rm 1 when the words to wren wait for a yes' do
+        before do
+          yields('wren')
+          sends('wren', 'c0ffee42', :held)
+          says('wren', 'remove Every 10 minutes ping', :held)
+          prints('wren', 'remove Every 10 minutes ping', :held)
+        end
 
-    it('prints row') { expect { sut.call(pair) }.to output(out).to_stdout }
-    it('returns false for wren') { expect(sut.call(pair)).to eq([false, true]) }
-  end
+        it('prints held') { sut.call(one) }
+        it('returns true when held') { expect(sut.call(one)).to eq([true]) }
+      end
 
-  describe 'rm 1 when the words to wren wait for a yes' do
-    let(:out) { "“remove Every 10 minutes ping” → held by wren\n" }
+      describe 'rm 1 in a terminal of width 29' do
+        let(:rows) do
+          [['wren', 'Every 10 minutes', "ping pong\nmore", 'c0ffee42', 'one']]
+        end
 
-    before do
-      yields('wren')
-      sends('wren', 'c0ffee42', :held)
-      says('wren', 'remove Every 10 minutes ping', :held)
-    end
+        before do
+          mock(Line).width { 29 }
+          yields('wren')
+          sends('wren', 'c0ffee42', :sent)
+          says('wren', 'remove Every 10 minutes ping pong', :sent)
+          mock(Terminal).puts('“remove Every 10 minutes ping').ordered
+        end
 
-    it('prints held') { expect { sut.call(one) }.to output(out).to_stdout }
-    it('returns true when held') { expect(sut.call(one)).to eq([true]) }
-  end
+        it('cuts to width') { sut.call(one) }
+      end
 
-  describe 'rm 1 in a terminal of width 29' do
-    let(:rows) do
-      [['wren', 'Every 10 minutes', "ping pong\nmore", 'c0ffee42', 'one']]
-    end
-    let(:out) { "“remove Every 10 minutes ping\n" }
+      describe 'rm 1 of a loop with a long multi-line prompt' do
+        let(:rows) do
+          prompt = "Check the build\nthe red tests to the human\nthen stop"
+          [['wren', 'Every 10 minutes', prompt, 'c0ffee42', 'one']]
+        end
 
-    before do
-      mock(line).width { 29 }
-      yields('wren')
-      sends('wren', 'c0ffee42', :sent)
-      says('wren', 'remove Every 10 minutes ping pong', :sent)
-    end
+        let(:said) { 'remove Every 10 minutes Check the build' }
 
-    it('cuts to width') { expect { sut.call(one) }.to output(out).to_stdout }
-  end
+        before do
+          yields('wren')
+          sends('wren', 'c0ffee42', :sent)
+          says('wren', said, :sent)
+          prints('wren', said, :sent)
+        end
 
-  describe 'rm 1 of a loop with a long multi-line prompt' do
-    let(:rows) do
-      prompt = "Check the build\nthe red tests to the human\nthen stop"
-      [['wren', 'Every 10 minutes', prompt, 'c0ffee42', 'one']]
-    end
-    let(:out) { "“remove Every 10 minutes Check the build” → sent to wren\n" }
+        it('sends only the cron id') { sut.call(one) }
+      end
 
-    before do
-      yields('wren')
-      sends('wren', 'c0ffee42', :sent)
-      says('wren', 'remove Every 10 minutes Check the build', :sent)
-    end
+      describe 'rm with a row that is not there' do
+        before do
+          dont_allow(Helpers::Power::Attempt).call
+          dont_allow(Dudes::Talk::Message).new
+        end
 
-    it('sends only the cron id') { sut.call(one) }
-    it('prints first') { expect { sut.call(one) }.to output(out).to_stdout }
-  end
+        describe 'rm 1 9' do
+          let(:numbers) { [1, 9] }
+          let(:text) { 'no loop 9' }
 
-  describe 'rm with a row that is not there' do
-    before do
-      dont_allow(attempt).call
-      dont_allow(message).new
-    end
+          it('raises') do
+            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+          end
+        end
 
-    describe 'rm 1 9' do
-      let(:numbers) { [1, 9] }
-      let(:text) { 'failed: no loop 9' }
+        describe 'rm 1 nope' do
+          let(:numbers) { [1, 'nope'] }
+          let(:text) { 'no loop nope' }
 
-      it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
-    end
+          it('raises') do
+            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+          end
+        end
 
-    describe 'rm 1 nope' do
-      let(:numbers) { [1, 'nope'] }
-      let(:text) { 'failed: no loop nope' }
+        describe 'rm 1 0' do
+          let(:numbers) { [1, 0] }
+          let(:text) { 'no loop 0' }
 
-      it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
-    end
-
-    describe 'rm 1 0' do
-      let(:numbers) { [1, 0] }
-      let(:text) { 'failed: no loop 0' }
-
-      it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
+          it('raises') do
+            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+          end
+        end
+      end
     end
   end
 end

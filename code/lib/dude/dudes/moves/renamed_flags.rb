@@ -1,5 +1,6 @@
 require 'json'
 require 'shellwords'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -33,9 +34,10 @@ module Dude
         end
 
         def new_settings(text)
-          JSON.generate(moved(JSON.parse(text)))
-        rescue JSON::ParserError
-          text
+          data = Files.data(text)
+          return text unless data
+
+          JSON.generate(moved(data))
         end
 
         def moved(value)
@@ -62,7 +64,7 @@ module Dude
         def home_of(path)
           return path if @homes.key?(path)
 
-          @homes.keys.find { File.identical?(path, _1) }
+          @homes.keys.find { Files.identical?(path, _1) }
         end
       end
     end

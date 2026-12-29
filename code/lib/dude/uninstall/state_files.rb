@@ -1,11 +1,13 @@
-require 'fileutils'
 require 'json'
+require_relative '../files'
 require_relative 'git_check'
 require_relative 'mover'
 
 module Dude
   class Uninstall
     class StateFiles
+      REASON = GitCheck::REASON
+
       PATHS = %w[
         dude/bar.json dude/settings.json dude/usage_cache.json
         dude/usage_cache.json.lock .spend-cache.json status.json
@@ -18,10 +20,10 @@ module Dude
       }.freeze
 
       def initialize(
-        home, folder, keep: [], files: File, git: GitCheck.new, mover: Mover
+        home, folder, keep: [], git: GitCheck.new, mover: Mover
       )
         @home, @folder, @keep = home, folder, keep
-        @files, @git, @mover = files, git, mover
+        @git, @mover = git, mover
       end
 
       def run
@@ -31,7 +33,7 @@ module Dude
 
       private
 
-      def file?(path) = @files.file?(File.join(@home, path))
+      def file?(path) = Files.file?(File.join(@home, path))
 
       def review(path)
         from = File.join(@home, path)
@@ -43,13 +45,13 @@ module Dude
       end
 
       def keep_reason(path, from)
-        return GitCheck::REASON if @git.tracked?(from)
+        return REASON if @git.tracked?(from)
 
         'not written by dude' if KEYS[path] && !dude_json?(from, KEYS[path])
       end
 
       def dude_json?(from, keys)
-        data = JSON.parse(@files.read(from))
+        data = JSON.parse(Files.read(from))
         data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false

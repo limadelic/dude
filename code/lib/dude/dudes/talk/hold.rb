@@ -1,19 +1,21 @@
-require 'json'
+require_relative '../../env'
+require_relative '../../files'
 require_relative '../sleep/run/row'
 
 module Dude
   module Dudes
     module Talk
       class Hold
+        Row = Sleep::Run::Row
+
         BYPASS = 'bypassPermissions'
         SKIP = '--dangerously-skip-permissions'
         MODE = '--permission-mode'
 
-        def initialize(name, out, rows, jobs)
+        def initialize(name, out, rows)
           @name = name
           @out = out
           @rows = rows
-          @jobs = jobs
         end
 
         def self.bypass?(out)
@@ -29,10 +31,8 @@ module Dude
         end
 
         def self.parsed(text)
-          data = JSON.parse(text)
+          data = Files.data(text)
           data if data.is_a?(Hash)
-        rescue JSON::ParserError
-          nil
         end
 
         def held?
@@ -46,9 +46,9 @@ module Dude
         private
 
         def state
-          jobs = Sleep::Run::Row.of(@rows, @name)
+          jobs = Row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
-          text = id && @jobs.read(id)
+          text = id && Files.text("#{Env.claude}/jobs/#{id}/state.json")
           text && self.class.parsed(text)
         end
 

@@ -1,3 +1,4 @@
+require_relative '../../files'
 require_relative '../../job/reader'
 require_relative '../../transcript/dude_registry'
 require_relative '../don_name'
@@ -10,12 +11,15 @@ module Dude
   module Dom
     module Jobs
       class Sort
+        DudeRegistry = Transcript::DudeRegistry
+        Reader = Job::Reader
+
         def initialize(dom)
           @dom = dom
         end
 
         def call
-          registry = Transcript::DudeRegistry.new.tap(&:load)
+          registry = DudeRegistry.new.tap(&:load)
           label = Label.new(@dom, registry).call
           Repair.new(@dom, registry, label).call
           number(group(label, registry))
@@ -25,12 +29,12 @@ module Dude
 
         def number(jobs)
           jobs.each_with_index do |job, index|
-            File.write("#{job[:dir]}/order", (index + 1).to_s)
+            Files.write("#{job[:dir]}/order", (index + 1).to_s)
           end
         end
 
         def jobs_in(label)
-          Job::Reader.new.call.select { |job| Place.inside?(job[:cwd], label) }
+          Reader.new.call.select { |job| Place.inside?(job[:cwd], label) }
         end
 
         def group(label, registry)

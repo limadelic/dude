@@ -5,6 +5,8 @@ module Dude
   module Dudes
     module Lists
       class Predicates
+        Branch = Dom::Branch
+
         def initialize(roster, dons, parentage)
           @roster = roster
           @dons = dons
@@ -49,8 +51,8 @@ module Dude
         end
 
         def of_branch(owner, dom, groups)
-          Dom::Branch.parent(owner) == dom &&
-            groups.any? { |group| Dom::Branch.fork_named?(owner, group) }
+          Branch.parent(owner) == dom &&
+            groups.any? { |group| Branch.fork_named?(owner, group) }
         end
 
         def of_groups(groups)

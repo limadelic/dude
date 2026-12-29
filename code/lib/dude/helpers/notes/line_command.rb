@@ -3,21 +3,26 @@ require_relative '../../local/field'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/parentage'
 require_relative '../selection'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
     module Notes
       class LineCommand
-        SHAPES = [[]]
+        include Grammar
+        include Local
+
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @named = Dude::Grammar::Sentence.new(words).terms.any?(&:name)
+          @named = Sentence.new(words).terms.any?(&:name)
         end
 
         def call
-          owners.filter_map { |owner| line(owner) }.each { |text| puts text }
+          lines = owners.filter_map { |owner| line(owner) }
+          lines.each { |text| Terminal.puts text }
         end
 
         private
@@ -36,19 +41,19 @@ module Dude
         def parentage = @registry.parentage
 
         def line(owner)
-          text = Dude::Local::Field.new(path_of(owner), self.class::KEY).text
+          text = Field.new(path_of(owner), key).text
           return unless text && kind?(owner)
 
           "#{owner}  #{text}"
         end
 
         def path_of(owner)
-          return Dude::Local::Resolver.path_of(owner) if names.include?(owner)
+          return Resolver.path_of(owner) if names.include?(owner)
 
-          Dude::Local::Resolver.parent_path(owner)
+          Resolver.parent_path(owner)
         end
 
-        def kind?(owner) = self.class::KINDS.include?(parentage.kind(owner))
+        def kind?(owner) = kinds.include?(parentage.kind(owner))
       end
     end
   end

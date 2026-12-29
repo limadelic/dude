@@ -1,3 +1,5 @@
+require_relative '../terminal'
+
 module Dude
   class Bar
     class Pieces
@@ -9,13 +11,13 @@ module Dude
       def set(name, word)
         check([name])
         @state.set(name, word == 'on')
-        puts "#{State.shown(name)} is #{word}"
+        Terminal.puts "#{State.shown(name)} is #{word}"
       end
 
       def sort(named)
         check(named)
         @state.sort(named)
-        puts "bar #{@switch.word}"
+        Terminal.puts "bar #{@switch.word}"
         @state.states.each { |name, on| line(name, on) }
       end
 
@@ -23,12 +25,12 @@ module Dude
 
       def check(named)
         bad = (named - @state.names).first
-        abort(State.no_piece(bad)) if bad
-        abort('failed: bar.json is not valid JSON') unless @state.valid?
+        Terminal.abort(State.no_piece(bad)) if bad
+        Terminal.abort('bar.json is not valid JSON') unless @state.valid?
       end
 
       def line(name, on)
-        puts "#{State.shown(name)} #{on ? 'on' : 'off'}"
+        Terminal.puts "#{State.shown(name)} #{on ? 'on' : 'off'}"
       end
     end
   end

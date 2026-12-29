@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Job
@@ -18,15 +19,15 @@ module Dude
       private
 
       def rewrite
-        text = File.read(@path)
+        text = Files.read(@path)
         json = JSON.parse(text)
         updated = yield(json)
         store(text, updated) unless updated == json
       end
 
       def store(text, json)
-        File.write("#{@path}.bak", text)
-        File.write(@path, dump(text, json))
+        Files.write("#{@path}.bak", text)
+        Files.write(@path, dump(text, json))
       end
 
       def dump(text, json)

@@ -7,21 +7,29 @@ require_relative '../../pomo/phase'
 require_relative '../../grammar/command_shapes'
 require_relative '../../grammar/sentence_help'
 require_relative '../transcript_command'
+require_relative '../../local/body'
 
 module Dude
   module Helpers
     module Entry
       class BareCommand
-        SECTIONS = Local::Body.words.freeze
+        include Texts
+        include Commands
+        Body = Local::Body
+        SentenceHelp = Grammar::SentenceHelp
+        FILTERS = Grammar::Sentence::FILTERS
+        HOOKS_WORDS = Hooks::WORDS
+        MINUTES = Pomo::Phase::MINUTES
+        SECTIONS = Body.words
         WORDS = {
-          'bar' => ->(tail) { tail.all? { Dude::Bar.word?(_1) } },
+          'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'pomo' => lambda do |tail|
-            Dude::Pomo::Phase::MINUTES.key?(tail.join(' '))
+            MINUTES.key?(tail.join(' '))
           end,
           'hooks' => lambda do |tail|
-            tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
+            tail.size == 1 && HOOKS_WORDS.include?(tail[0])
           end,
           'transcript' => ->(tail) { subs?(TranscriptCommand, tail) }
         }.freeze
@@ -29,13 +37,13 @@ module Dude
 
         def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
-        def initialize(sentence, global: Dude::Texts::Global.new)
+        def initialize(sentence, global: Global.new)
           @sentence = sentence
           @global = global
         end
 
         def refused?
-          @sentence.command == Commands::MESSAGE &&
+          @sentence.command == MESSAGE &&
             @sentence.filters.any? && command_word?(word) &&
             (known? || refusable?)
         end
@@ -64,7 +72,7 @@ module Dude
         end
 
         def refusable?
-          lone? && !Dude::Grammar::SentenceHelp.line(word).nil?
+          lone? && !SentenceHelp.line(word).nil?
         end
 
         def command = word
@@ -79,7 +87,7 @@ module Dude
         end
 
         def parameters
-          Dude::Helpers::Cli.instance_method(command.tr('-', '_')).parameters
+          Cli.instance_method(command.tr('-', '_')).parameters
         end
 
         def rest?(params)
@@ -87,11 +95,11 @@ module Dude
         end
 
         def command_word?(word)
-          return false if Dude::Grammar::Sentence::FILTERS.key?(word)
+          return false if FILTERS.key?(word)
 
-          Commands::COMMANDS.key?(word) ||
-            Dude::Helpers::Cli.all_commands.key?(word) ||
-            Dude::Helpers::Cli.map.key?(word)
+          COMMANDS.key?(word) ||
+            Cli.all_commands.key?(word) ||
+            Cli.map.key?(word)
         end
       end
     end

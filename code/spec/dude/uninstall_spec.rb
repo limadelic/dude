@@ -1,69 +1,71 @@
 require_relative '../spec_helper'
 require 'dude/uninstall'
 
-describe Dude::Uninstall do
-  include RR::DSL
+module Dude
+  describe Uninstall do
+    let(:sut) { described_class.new(steps) }
+    let(:steps) { Object.new }
+    let(:left) { [] }
+    let(:fault) { nil }
+    let(:folder) { '/f' }
+    let(:went) { "dude state went to #{folder}" }
+    let(:line) { 'Nothing of dude stayed.' }
 
-  let(:sut) { described_class.new(steps, dirs) }
-  let(:steps) { Object.new }
-  let(:dirs) { Object.new }
-  let(:left) { [] }
-  let(:fault) { nil }
-  let(:folder) { '/f' }
-  let(:went) { "dude state went to #{folder}\n" }
-  let(:nothing) { "#{went}Nothing of dude stayed.\n" }
-
-  before do
-    stub(dirs).mktmpdir('dude_uninstall') { folder }
-    stub(steps).run('/f', []) do |_, notes|
-      notes.concat(left)
-      raise fault if fault
-    end
-  end
-
-  it 'prints the folder and says nothing stayed' do
-    expect { sut.run }.to output(nothing).to_stdout
-  end
-
-  context 'when files stay' do
-    let(:left) { %w[a b a] }
-    let(:stayed) { "#{went}Stayed: a; b; your files and Claude Code\n" }
-
-    it 'names each one time' do
-      expect { sut.run }.to output(stayed).to_stdout
-    end
-  end
-
-  context 'when a part fails' do
-    let(:left) { ['a'] }
-    let(:fault) { IOError.new('boom') }
-    let(:rest) { 'the rest (uninstall stopped)' }
-    let(:why) { "dude uninstall stopped: boom\n" }
-    let(:stayed) { "#{went}Stayed: a; #{rest}; your files and Claude Code\n" }
-
-    before { dont_allow(Dude::Uninstall::Mover).move }
-
-    it 'keeps the notes so far and names the rest' do
-      expect { sut.run }.to output(stayed).to_stdout.and output.to_stderr
-    end
-
-    it 'says why' do
-      expect { sut.run }.to output(why).to_stderr.and output.to_stdout
-    end
-
-    it('moves no file') { expect { sut.run }.to output(stayed).to_stdout }
-  end
-
-  describe '.run' do
     before do
-      stub(Dir).home { '/u' }
-      stub(Dude::Local::Session).home { '/h' }
-      stub(Dir).mktmpdir('dude_uninstall') { '/f' }
-      stub(Dude::Uninstall::Steps).new('/h', '/u/dom') { steps }
+      stub(Files).mktmpdir('dude_uninstall') { folder }
+      stub(steps).run('/f', []) do |_, notes|
+        notes.concat(left)
+        raise fault if fault
+      end
+      mock(Terminal).puts(went).ordered
+      mock(Terminal).puts(line).ordered
     end
 
-    it 'takes the home of the session and the dom folder' do
-      expect { described_class.run }.to output(nothing).to_stdout
+    it 'prints the folder and says nothing stayed' do
+      sut.run
+    end
+
+    context 'when files stay' do
+      let(:left) { %w[a b a] }
+      let(:line) { 'Stayed: a; b; your files and Claude Code' }
+
+      it 'names each one time' do
+        sut.run
+      end
+    end
+
+    context 'when a part fails' do
+      let(:left) { ['a'] }
+      let(:fault) { IOError.new('boom') }
+      let(:rest) { 'the rest (uninstall stopped)' }
+      let(:line) { "Stayed: a; #{rest}; your files and Claude Code" }
+
+      before do
+        dont_allow(Uninstall::Mover).move
+        mock(Terminal).warn('dude uninstall stopped: boom')
+      end
+
+      it 'keeps the notes so far and names the rest' do
+        sut.run
+      end
+
+      it 'says why' do
+        sut.run
+      end
+
+      it('moves no file') { sut.run }
+    end
+
+    describe '.run' do
+      before do
+        stub(Env).home { '/u' }
+        stub(Env).claude { '/h' }
+        stub(Uninstall::Steps).new('/h', '/u/dom') { steps }
+      end
+
+      it 'takes the home of the session and the dom folder' do
+        described_class.run
+      end
     end
   end
 end

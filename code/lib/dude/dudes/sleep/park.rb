@@ -13,6 +13,11 @@ module Dude
   module Dudes
     module Sleep
       class Park < Stop
+        include Job
+        Keep = Run::Keep
+        Busy = Claude::Busy
+        Failed = Claude::Failed
+
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
         )
@@ -20,24 +25,22 @@ module Dude
           @parked = parked
           @seat = seat
           @dead = dead
-          @agents = Loops::Agents.new
+          @agents = Agents.new
         end
 
-        def live?
-          !live.nil?
-        end
+        def live? = !live.nil?
 
         def call(&announce)
           row = live
           return unless row
 
-          park(row, job_path(row), &announce)
+          park(row, Find.session(row['sessionId']), &announce)
         end
 
         private
 
         def live
-          Run::Row.find(@agents.rows, @session, @name) || stopped || corpse
+          Row.find(@agents.rows, @session, @name) || stopped || corpse
         end
 
         def corpse
@@ -66,10 +69,6 @@ module Dude
           end
         end
 
-        def job_path(row)
-          Job::Find.session(row['sessionId'])
-        end
-
         def busy?(row, job)
           row['status'] == 'busy' || local_agent?(job)
         end
@@ -80,7 +79,7 @@ module Dude
         end
 
         def park(row, path, &announce)
-          job = path && Job::State.read(path)
+          job = path && State.read(path)
           check(row, job)
           yield if block_given?
           save(row, job, path)
@@ -95,14 +94,15 @@ module Dude
         end
 
         def keep(path, job)
-          path ? Run::Keep.new(path).snapshot(job) : {}
+          path ? Keep.new(path).snapshot(job) : {}
         end
 
         def check(row, job)
-          raise Claude::Failed, 'no session' unless row['id']
+          raise Named, "#{@name} has no session" unless row['id']
           return unless busy?(row, job)
 
-          raise Claude::Busy, 'busy, try again when the work is done'
+          text = "#{@name} is busy, try again when the work is done"
+          raise Busy, text
         end
 
         def remove(row)
@@ -121,7 +121,7 @@ module Dude
         def move(job)
           Scratch.new(job).park
         rescue SystemCallError => e
-          raise Claude::Failed, e.message
+          raise Failed, e.message
         end
 
         def flags(job)

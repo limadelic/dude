@@ -5,6 +5,9 @@ module Dude
   module Dudes
     module Lists
       class Selector
+        FILTERS_NAMED = Filters::NAMED
+        SETS = Filters::SETS
+
         NAMED = %w[idol solo]
         PLURALS = { 'idols' => 'idol', 'solos' => 'solo' }
 
@@ -71,7 +74,7 @@ module Dude
         end
 
         def scopes
-          { 'dom' => @doms, 'don' => @dons, Filters::NAMED => @dudes }
+          { 'dom' => @doms, 'don' => @dons, FILTERS_NAMED => @dudes }
         end
 
         def take_named(kind, name)
@@ -87,7 +90,7 @@ module Dude
         end
 
         def take_plain(kind)
-          return @filters << kind if Filters::SETS.key?(kind)
+          return @filters << kind if SETS.key?(kind)
           return @forks = true if kind == 'forks'
 
           @kinds << PLURALS[kind] if PLURALS.key?(kind)

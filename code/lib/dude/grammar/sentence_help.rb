@@ -1,8 +1,13 @@
 require_relative '../local/body'
+require_relative '../terminal'
+require_relative '../helpers/usage'
 
 module Dude
   module Grammar
     module SentenceHelp
+      include Helpers
+      Body = Local::Body
+
       LINES = {
         'ls' => ['ls', 'List your dudes'],
         'dom' => ['dom NAME [COMMAND]', 'List the dudes of a dom'],
@@ -44,9 +49,9 @@ module Dude
         yolo new ls on off mv rm bar global local eli hooks recap
       ]
 
-      def start(args = ARGV, config = {})
-        text = Dude::Grammar::SentenceHelp.text(args)
-        text ? puts(text) : super
+      def start(args = Terminal.args, config = {})
+        text = SentenceHelp.text(args)
+        text ? Terminal.puts(text) : super
       end
 
       def self.text(args)
@@ -71,7 +76,7 @@ module Dude
         end
       end
 
-      def self.section?(word) = Local::Body.words.include?(word)
+      def self.section?(word) = Body.words.include?(word)
 
       def self.section(word) = ["[NAME] #{word}", "Print the #{word} of a dude"]
 
@@ -79,8 +84,8 @@ module Dude
         return LINES[word] if LINES.key?(word)
         return section(word) if section?(word)
 
-        name = Dude::Helpers::Cli.map.fetch(word, word).to_s.tr('-', '_')
-        command = Dude::Helpers::Cli.all_commands[name]
+        name = Cli.map.fetch(word, word).to_s.tr('-', '_')
+        command = Cli.all_commands[name]
         [command.usage, command.description] if command
       end
     end

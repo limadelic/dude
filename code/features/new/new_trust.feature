@@ -3,7 +3,7 @@ Feature: New asks for trust and leaves nothing when it fails
   @claude:untrusted
   Scenario: An untrusted folder with no terminal fails
     * > dude new robin
-      | failed: Workspace not trusted. Run `claude` in |
+      | Workspace not trusted. Run `claude` in        |
       | once and accept the trust prompt, then retry. |
     * > cat ~/.claude/dude/roster.json
       """
@@ -14,7 +14,7 @@ Feature: New asks for trust and leaves nothing when it fails
   Scenario: A claude that wants the disclaimer fails with the hint
     * > dude new walter
       """
-      failed: run `dude yolo` first
+      run `dude yolo` first
       """
     * > cat ~/.claude/dude/roster.json
       """

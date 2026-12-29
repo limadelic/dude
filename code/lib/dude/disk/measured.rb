@@ -1,4 +1,7 @@
 require 'json'
+require_relative '../clock'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module Disk
@@ -7,12 +10,11 @@ module Dude
       DAY = 20 * 60 * 60
       FOLDERS = { 'dude' => 'claude', 'tmp' => 'tmp' }.freeze
 
-      def self.path = File.join(Dir.home, '.claude', 'dude', 'disk.json')
+      def self.path = File.join(Env.claude, 'dude', 'disk.json')
 
       def self.load
-        new(File.read(path))
-      rescue Errno::ENOENT
-        nil
+        text = Files.found(path)
+        new(text) if text
       end
 
       def initialize(text)
@@ -29,9 +31,9 @@ module Dude
         end
       end
 
-      def note(now = Time.now)
+      def note
         time = Time.at(@last['at'])
-        time.strftime('measured %b %-d %H:%M') if now - time > OLD
+        time.strftime('measured %b %-d %H:%M') if Clock.now - time > OLD
       end
 
       private

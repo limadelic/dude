@@ -50,12 +50,12 @@ Feature: Local prints the local of this session, or one section of it
   @dude:sprig
   Scenario: Local with a section that is not there says so
     * > dude local nothing
-      | failed: no section named nothing |
+      | no section named nothing |
 
   @roster:plainlocal
   Scenario: Local with no words in a plain shell fails with no session
     * > dude local
-      | failed: run this in a dude's session, with ! in front |
+      | run this in a dude's session, with ! in front |
 
   @roster:plainlocal
   Scenario: Local with todo in a plain shell prints the todo of dude
@@ -69,12 +69,12 @@ Feature: Local prints the local of this session, or one section of it
   @roster:none
   Scenario: Local with no dude in a plain shell fails with no session
     * > dude local
-      | failed: run this in a dude's session, with ! in front |
+      | run this in a dude's session, with ! in front |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so
     * > dude local
-      | failed: no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+      | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
   @roster:bloom @dude:sprig
   Scenario: Local shows its New section and its todo
@@ -158,7 +158,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:roled
   Scenario: A dude name before local with no local says so
     * > dude fig.dash local
-      | failed: no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
+      | no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
 
   @roster:forkshort @dude:lark
   Scenario: A command word before todo is the caller's section, not a fork's

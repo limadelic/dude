@@ -1,124 +1,125 @@
 require_relative '../../spec_helper'
 require 'dude/launch/yolo_shell'
 
-describe Dude::Launch::YoloShell do
-  include RR::DSL
+module Dude
+  module Launch
+    describe YoloShell do
+      let(:line) { 'claude --dangerously-skip-permissions -c "go on"' }
+      let(:direct) do
+        ['claude', '--dangerously-skip-permissions', '-c', 'go on']
+      end
+      let(:fixtures) { File.expand_path('../../fixtures/yolo_shell', __dir__) }
+      let(:bin) { "#{fixtures}/bin" }
+      let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => bin } }
+      let(:argv) { described_class.new.argv(line) }
 
-  let(:line) { 'claude --dangerously-skip-permissions -c "go on"' }
-  let(:direct) { ['claude', '--dangerously-skip-permissions', '-c', 'go on'] }
-  let(:zsh_argv) { ['zsh', '-c', "source ~/.zshrc; #{line}"] }
-  let(:fixtures) { File.expand_path('../../fixtures/yolo_shell', __dir__) }
-  let(:bin) { "#{fixtures}/bin" }
-  let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => bin } }
-  let(:argv) { described_class.new(env).argv(line) }
+      before do
+        stub(Env)['SHELL'] { vars['SHELL'] }
+        stub(Env).fetch('PATH', '') { vars.fetch('PATH', '') }
+      end
 
-  context 'when SHELL is zsh' do
-    it('sources the zshrc in zsh') do
-      expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
-    end
+      context 'when SHELL is zsh' do
+        it('sources the zshrc in zsh') do
+          expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
+        end
 
-    it('calls zsh by its name') do
-      expect(argv.first).to eq 'zsh'
-    end
-  end
+        it('calls zsh by its name') do
+          expect(argv.first).to eq 'zsh'
+        end
+      end
 
-  context 'when SHELL is bash' do
-    let(:env) { { 'SHELL' => "#{bin}/bash", 'PATH' => bin } }
+      context 'when SHELL is bash' do
+        let(:vars) { { 'SHELL' => "#{bin}/bash", 'PATH' => bin } }
 
-    it('sources the bashrc in bash') do
-      expect(argv).to eq ['bash', '-c', "source ~/.bashrc; #{line}"]
-    end
-  end
+        it('sources the bashrc in bash') do
+          expect(argv).to eq ['bash', '-c', "source ~/.bashrc; #{line}"]
+        end
+      end
 
-  context 'when SHELL is fish' do
-    let(:env) { { 'SHELL' => "#{bin}/fish", 'PATH' => bin } }
+      context 'when SHELL is fish' do
+        let(:vars) { { 'SHELL' => "#{bin}/fish", 'PATH' => bin } }
 
-    it('starts claude directly in fish') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly in fish') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is not on the machine' do
-    let(:env) { { 'SHELL' => '/nonexistent/dude/zsh', 'PATH' => bin } }
+      context 'when SHELL is not on the machine' do
+        let(:vars) { { 'SHELL' => '/nonexistent/dude/zsh', 'PATH' => bin } }
 
-    it('starts claude directly when SHELL is not on the machine') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when SHELL is not on the machine') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is a folder, not a file' do
-    let(:env) { { 'SHELL' => "#{fixtures}/folder/zsh", 'PATH' => bin } }
+      context 'when SHELL is a folder, not a file' do
+        let(:vars) { { 'SHELL' => "#{fixtures}/folder/zsh", 'PATH' => bin } }
 
-    it('starts claude directly when SHELL is a folder, not a file') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when SHELL is a folder, not a file') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is not executable' do
-    let(:env) { { 'SHELL' => "#{fixtures}/plain/zsh", 'PATH' => bin } }
+      context 'when SHELL is not executable' do
+        let(:vars) { { 'SHELL' => "#{fixtures}/plain/zsh", 'PATH' => bin } }
 
-    it('starts claude directly when SHELL is not executable') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when SHELL is not executable') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is zsh but zsh on PATH is not executable' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => "#{fixtures}/plain" } }
+      context 'when SHELL is zsh but zsh on PATH is not executable' do
+        let(:vars) do
+          { 'SHELL' => "#{bin}/zsh", 'PATH' => "#{fixtures}/plain" }
+        end
 
-    it('starts claude directly when zsh on PATH is not executable') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when zsh on PATH is not executable') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is empty' do
-    let(:env) { { 'SHELL' => '', 'PATH' => bin } }
+      context 'when SHELL is empty' do
+        let(:vars) { { 'SHELL' => '', 'PATH' => bin } }
 
-    it('starts claude directly when SHELL is empty') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when SHELL is empty') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when SHELL is not set' do
-    let(:env) { { 'PATH' => bin } }
+      context 'when SHELL is not set' do
+        let(:vars) { { 'PATH' => bin } }
 
-    it('starts claude directly when SHELL is not set') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when SHELL is not set') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when PATH is not set' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh" } }
+      context 'when PATH is not set' do
+        let(:vars) { { 'SHELL' => "#{bin}/zsh" } }
 
-    it('starts claude directly when PATH is not set') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when PATH is not set') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when zsh is not in PATH' do
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => '/nonexistent/dude' } }
+      context 'when zsh is not in PATH' do
+        let(:vars) do
+          { 'SHELL' => "#{bin}/zsh", 'PATH' => '/nonexistent/dude' }
+        end
 
-    it('starts claude directly when zsh is not in PATH') do
-      expect(argv).to eq direct
-    end
-  end
+        it('starts claude directly when zsh is not in PATH') do
+          expect(argv).to eq direct
+        end
+      end
 
-  context 'when zsh is in the second entry of PATH' do
-    let(:path) { "/nonexistent/dude:#{bin}" }
-    let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => path } }
+      context 'when zsh is in the second entry of PATH' do
+        let(:path) { "/nonexistent/dude:#{bin}" }
+        let(:vars) { { 'SHELL' => "#{bin}/zsh", 'PATH' => path } }
 
-    it('sources the zshrc when zsh is in the second entry of PATH') do
-      expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
-    end
-  end
-
-  context 'when the env is the default ENV' do
-    before do
-      stub(ENV)['SHELL'] { "#{bin}/zsh" }
-      stub(ENV).fetch('PATH', '') { bin }
-    end
-
-    it('takes ENV by default and finds zsh on its PATH') do
-      expect(described_class.new.argv(line)).to eq zsh_argv
+        it('sources the zshrc when zsh is in the second entry of PATH') do
+          expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
+        end
+      end
     end
   end
 end

@@ -1,27 +1,30 @@
-require 'open3'
 require 'pathname'
+require_relative '../../shell'
 require_relative '../../status_line/bar_snapshot'
+require_relative '../../files'
 require_relative '../mover'
 
 module Dude
   class Uninstall
     class Steps
       class Bars
+        BarSnapshot = StatusLine::BarSnapshot
+        ID = StatusLine::BarSnapshot::ID
+        Gone = Files::Gone
+
         SHAPES = [
           %w[input window], %w[input window log],
-          StatusLine::BarSnapshot.snapshot({}, {}, {}, {}).keys
+          BarSnapshot.snapshot({}, {}, {}, {}).keys
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
-        def initialize(
-          home, folder, files: File, dirs: Dir, shell: Open3, mover: Mover
-        )
+        def initialize(home, folder, mover: Mover)
           @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
-          @files, @dirs, @shell, @mover = files, dirs, shell, mover
+          @mover = mover
         end
 
         def run
-          return [] if @files.symlink?(@dir) || !@dirs.exist?(@dir)
+          return [] if Files.symlink?(@dir) || !Files.directory?(@dir)
 
           sweep
           []
@@ -33,8 +36,8 @@ module Dude
 
         def sweep
           tracked = git_names
-          @dirs.children(@dir).each { move(_1, tracked) } if tracked
-          @dirs.rmdir(@dir) if @dirs.empty?(@dir)
+          Files.children(@dir).each { move(_1, tracked) } if tracked
+          Files.rmdir(@dir) if Files.empty?(@dir)
         end
 
         def move(name, tracked)
@@ -45,36 +48,31 @@ module Dude
         end
 
         def own?(name, from, tracked)
-          return false if tracked.include?(name) || !@files.lstat(from).file?
+          return false if tracked.include?(name) || !Files.lstat(from).file?
 
-          ours?(name[FILE, 1]) && shape?(from)
-        end
-
-        def ours?(id)
-          StatusLine::BarSnapshot::ID.match?(id)
+          ID.match?(name[FILE, 1]) && shape?(from)
         end
 
         def shape?(path)
-          data = JSON.parse(@files.read(path))
+          data = JSON.parse(Files.read(path))
           data.is_a?(Hash) && SHAPES.include?(data.keys.sort)
         rescue StandardError
           false
         end
 
         def git_names
-          out, _err, status = @shell.capture3(
+          out, _err, status = Shell.capture3(
             'git', '-C', @dir, 'ls-files', '--', '.'
           )
+          raise Gone, 'git' unless status
           return out.lines.map(&:chomp) if status.success?
 
           outside? ? [] : nil
-        rescue Errno::ENOENT
-          nil
         end
 
         def outside?
           Pathname.new(@dir).ascend
-            .none? { @files.exist?(_1 + '.git') }
+            .none? { Files.exist?(_1 + '.git') }
         end
       end
     end

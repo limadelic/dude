@@ -1,10 +1,12 @@
+require_relative '../env'
 require_relative '../helpers/json'
 require_relative 'account'
 
 module Dude
   module StatusLine
     class AccountBand
-      include Dude::Helpers::Json
+      include Helpers
+      include Json
 
       def initialize(account)
         @account = account
@@ -20,7 +22,7 @@ module Dude
       private
 
       def marks
-        read_json(File.expand_path('~/.claude/dude/accounts.json')) || {}
+        read_json(File.join(Env.claude, 'dude/accounts.json')) || {}
       end
     end
   end

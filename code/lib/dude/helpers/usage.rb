@@ -1,14 +1,17 @@
+require_relative '../terminal'
 require_relative '../grammar/everybody'
 require_relative '../refusal'
 
 module Dude
   module Helpers
     module Usage
+      include Grammar
+
       TEXT = 'Usage: dude FILTERS [COMMAND]'
 
       def usage
-        warn TEXT
-        exit 1
+        Terminal.warn TEXT
+        Terminal.exit 1
       end
 
       def needs_name(verb)
@@ -16,7 +19,7 @@ module Dude
       end
 
       def needs_one(terms)
-        return unless Dude::Grammar::Everybody.new(terms).call
+        return unless Everybody.new(terms).call
 
         raise Refusal, 'that means more than one dude: name one'
       end

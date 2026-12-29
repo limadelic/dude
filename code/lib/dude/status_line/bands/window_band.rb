@@ -10,12 +10,11 @@ module Dude
   module StatusLine
     module Bands
       class WindowBand
-        DEFAULT_CACHE_PATH = '~/.claude/dude/usage_cache.json'
+        include Transcript
+        CacheStore = Tally::CacheStore
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: Dude::Transcript::CacheStalenessChecker.new(
-            File.expand_path(DEFAULT_CACHE_PATH)
-          ))
+          staleness: CacheStalenessChecker.new(CacheStore.cache_path))
           @session = session_data
           @window = window
           @cache = cache
@@ -49,7 +48,7 @@ module Dude
 
         def current_dude
           @current_dude ||=
-            Dude::Transcript::CurrentDude.new(registry).call(
+            CurrentDude.new(registry).call(
               session_name: @session['session_name'],
               customTitle: @session['customTitle'],
               agentName: @session['agentName']
@@ -59,11 +58,11 @@ module Dude
         protected
 
         def registry
-          @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
+          @registry ||= DudeRegistry.new.tap(&:load)
         end
 
         def dude_usage
-          @dude_usage ||= Dude::Transcript::DudeUsage.new(
+          @dude_usage ||= DudeUsage.new(
             cache_store, dude_map, @window
           )
         end
@@ -71,11 +70,11 @@ module Dude
         private
 
         def cache_store
-          @cache ||= Dude::Transcript::Tally::CacheStore.new.load(price_table)
+          @cache ||= CacheStore.new.load(price_table)
         end
 
         def price_table
-          @price_table ||= Dude::StatusLine::PriceTable.new
+          @price_table ||= PriceTable.new
         end
 
         def dude_map
@@ -95,7 +94,7 @@ module Dude
         end
 
         def band_color(ratio, active_count)
-          Dude::Transcript::Band.new(ratio, active_count).color
+          Band.new(ratio, active_count).color
         end
       end
     end

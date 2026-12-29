@@ -1,35 +1,45 @@
 require 'json'
-require_relative '../../helpers'
+require_relative '../../helpers/registry'
 require_relative '../../job/reader'
 require_relative '../../uninstall/real_path'
 require_relative '../../loops/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
     module Lists
       class Twins
+        include Helpers
+        RealPath = Uninstall::RealPath
+        Agents = Loops::Agents
+        LOADED = Registry::LOADED
+        Reader = Job::Reader
+        Missing = Claude::Missing
+
         def run
-          rows = Loops::Agents.new.rows('--all')
-          jobs = Job::Reader.new.call
-          puts JSON.pretty_generate(
+          rows = Agents.new.rows('--all')
+          jobs = Reader.new.call
+          Terminal.puts JSON.pretty_generate(
             twins: TwinGroups.new(rows, jobs).call,
             strays: Strays.new(rows, jobs, doms).call
           )
-        rescue Claude::Missing => e
-          abort "failed: #{e.message}"
+        rescue Missing => e
+          Terminal.abort e.message
         end
 
         private
 
         def doms
-          Helpers.registry.doms.values.map { |dom| folder(dom['label']) }
+          LOADED.doms.values.map do |dom|
+            folder(dom['label'])
+          end
         end
 
         def folder(label)
           path = File.expand_path(label)
-          Uninstall::RealPath.folder(path)
+          RealPath.folder(path)
         end
       end
     end

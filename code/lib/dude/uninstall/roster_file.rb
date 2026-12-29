@@ -1,22 +1,24 @@
 require_relative '../settings/settings_file'
 require_relative '../dudes/roster/lock'
 require_relative '../dudes/roster/shape'
+require_relative '../files'
 require_relative 'git_check'
 require_relative 'mover'
 
 module Dude
   class Uninstall
     class RosterFile
+      include Settings
+      Lock = Dude::Dudes::Roster::Lock
+      Shape = Dude::Dudes::Roster::Shape
       PATH = 'dude/roster.json'.freeze
 
       def initialize(
-        home, folder, files: File, tools: FileUtils,
-        lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
+        home, folder,
+        lock: Lock.new(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
-        @files = files
-        @tools = tools
         @lock = lock
       end
 
@@ -25,8 +27,8 @@ module Dude
       def doms = section('doms').to_h.select { _2.is_a?(Hash) }
 
       def stop(gone, leaving)
-        return [] unless @files.exist?(@path)
-        return ["#{PATH} (a link, not a file)"] if @files.symlink?(@path)
+        return [] unless Files.exist?(@path)
+        return ["#{PATH} (a link, not a file)"] if Files.symlink?(@path)
         return [PATH] unless movable?(gone, leaving)
         return if emptied?(gone, leaving, read)
 
@@ -34,7 +36,7 @@ module Dude
       end
 
       def run(gone, leaving)
-        return moved unless @files.exist?(@path)
+        return moved unless Files.exist?(@path)
 
         @lock.hold { clear(gone, leaving) }
       end
@@ -85,13 +87,13 @@ module Dude
       end
 
       def store(data)
-        Settings::SettingsFile.new(@path).write(data)
+        SettingsFile.new(@path).write(data)
         []
       end
 
       def copy
-        @tools.mkdir_p(File.dirname(copy_path))
-        @tools.cp(@path, copy_path)
+        Files.mkdir_p(File.dirname(copy_path))
+        Files.cp(@path, copy_path)
         true
       rescue SystemCallError
         false
@@ -100,15 +102,13 @@ module Dude
       def copy_path = File.join(@folder, PATH)
 
       def read
-        return {} unless @files.exist?(@path)
+        return {} unless Files.exist?(@path)
 
-        data = Dude::Dudes::Roster::Shape.new(parsed).call
+        data = Shape.new(parsed).call
         data if valid?(data)
-      rescue JSON::ParserError, SystemCallError
-        nil
       end
 
-      def parsed = JSON.parse(@files.read(@path))
+      def parsed = Files.data(Files.text(@path))
 
       def valid?(data)
         data.is_a?(Hash) && %w[dudes doms].all? do |key|

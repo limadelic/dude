@@ -1,20 +1,22 @@
 require_relative '../refusal'
 require_relative '../dudes/claude/missing'
+require_relative '../terminal'
 
 module Dude
   module Launch
     class Boot
-      def initialize(argv, shell: Kernel, encoding: Encoding)
+      Missing = Dudes::Claude::Missing
+
+      def initialize(argv, encoding: Encoding)
         @argv = argv
-        @shell = shell
         @encoding = encoding
       end
 
       def run
-        @encoding.default_external = Encoding::UTF_8
+        @encoding.default_external = 'UTF-8'
         start(yield)
       rescue Interrupt
-        @shell.exit 130
+        Terminal.exit 130
       end
 
       private
@@ -22,12 +24,12 @@ module Dude
       def start(cli)
         cli.start(words)
       rescue Refusal => e
-        @shell.abort e.message
-      rescue Dudes::Claude::Missing => e
-        @shell.abort "failed: #{e.message}"
+        Terminal.abort e.message
+      rescue Missing => e
+        Terminal.abort e.message
       end
 
-      def words = @argv.map { |arg| arg.dup.force_encoding(Encoding::UTF_8) }
+      def words = @argv.map { |arg| arg.dup.force_encoding('UTF-8') }
     end
   end
 end

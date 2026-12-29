@@ -1,4 +1,5 @@
 require_relative 'transcript_file'
+require_relative '../../clock'
 
 module Dude
   module Dudes
@@ -7,14 +8,13 @@ module Dude
         LOOKS = 100
         STEP = 0.1
 
-        def initialize(id, clock = Kernel)
+        def initialize(id)
           @id = id
-          @clock = clock
         end
 
         def call
           LOOKS.times.any? do |look|
-            @clock.sleep STEP if look.positive?
+            Clock.pause STEP if look.positive?
             found?
           end
         end

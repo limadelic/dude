@@ -1,5 +1,6 @@
-require 'fileutils'
+require_relative '../../../files'
 require_relative '../bak'
+require_relative '../../../terminal'
 
 module Dude
   module Dudes
@@ -8,48 +9,47 @@ module Dude
         class Merge
           LOCAL = 'CLAUDE.local.md'
 
-          def initialize(from, to, files: File, folders: Dir, moves: FileUtils)
+          def initialize(from, to)
             @from = from
             @to = to
-            @files = files
-            @folders = folders
-            @moves = moves
           end
 
           def call
-            return unless @files.exist?(@from)
-            return merge(@from, @to) if @files.exist?(@to)
+            return unless Files.exist?(@from)
+            return merge(@from, @to) if Files.exist?(@to)
 
-            @moves.mkdir_p(File.dirname(@to))
+            Files.mkdir_p(File.dirname(@to))
 
-            @moves.mv(@from, @to)
+            Files.mv(@from, @to)
           end
 
           private
 
           def merge(from, to)
-            @folders.children(from).each do |name|
+            Files.children(from).each do |name|
               entry(File.join(from, name), File.join(to, name))
             end
-            @folders.rmdir(from) if @folders.empty?(from)
+            Files.rmdir(from) if Files.empty?(from)
           end
 
           def entry(from, to)
-            return @moves.mv(from, to) unless @files.exist?(to)
+            return Files.mv(from, to) unless Files.exist?(to)
             return merge(from, to) if [from, to].all? { real_folder?(_1) }
 
             keep(from, to)
           end
 
           def real_folder?(path)
-            @files.directory?(path) && !@files.symlink?(path)
+            Files.directory?(path) && !Files.symlink?(path)
           end
 
           def keep(from, to)
             name = File.basename(to)
             bak = name == LOCAL ? Bak.aside(to) : Bak.free(to)
-            @moves.mv(from, name == LOCAL ? to : bak)
-            puts "both had #{name}: the old one is #{File.basename(bak)}"
+            Files.mv(from, name == LOCAL ? to : bak)
+            Terminal.puts(
+              "both had #{name}: the old one is #{File.basename(bak)}"
+            )
           end
         end
       end

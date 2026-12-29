@@ -5,7 +5,11 @@ module Dude
   module Dudes
     module Birth
       class Jobs
-        def initialize(name, agents = Loops::Agents.new, claude = Claude)
+        Agents = Loops::Agents
+        Failed = Claude::Failed
+        Missing = Claude::Missing
+
+        def initialize(name, agents = Agents.new, claude = Claude)
           @name = name
           @agents = agents
           @claude = claude
@@ -27,7 +31,7 @@ module Dude
           return [] unless @before
 
           rows.select { |row| mine?(row) }.map { |row| row['id'] }
-        rescue Claude::Missing
+        rescue Missing
           []
         end
 
@@ -35,7 +39,7 @@ module Dude
 
         def quietly(*arguments)
           @claude.run(*arguments)
-        rescue Claude::Failed, Claude::Missing
+        rescue Failed, Missing
           nil
         end
       end

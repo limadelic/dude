@@ -6,9 +6,13 @@ module Dude
   module Dudes
     module Lists
       class Known
+        Agents = Loops::Agents
+        Parked = Sleep::Parked
+        Missing = Claude::Missing
+
         def self.pool(registry)
           new(registry).pool
-        rescue Claude::Missing
+        rescue Missing
           registry.known
         end
 
@@ -17,7 +21,7 @@ module Dude
         end
 
         def names
-          live | @registry.known | Sleep::Parked.new.read.keys
+          live | @registry.known | Parked.new.read.keys
         end
 
         def pool
@@ -36,7 +40,7 @@ module Dude
         end
 
         def agents
-          @agents ||= Dude::Loops::Agents.new.rows('--all')
+          @agents ||= Agents.new.rows('--all')
         end
       end
     end

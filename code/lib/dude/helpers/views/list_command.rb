@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative 'list_rows'
@@ -6,11 +7,14 @@ module Dude
   module Helpers
     module Views
       class ListCommand
+        include Grammar
+        SETS = Filters::SETS
+
         def initialize(words, registry)
           @words = words
           @registry = registry
           @sources = Filters.sources
-          @terms = Dude::Grammar::Sentence.new(words).terms
+          @terms = Sentence.new(words).terms
           @kind = list_kind
         end
 
@@ -19,7 +23,7 @@ module Dude
         end
 
         def list
-          puts source.call(narrowed)
+          Terminal.puts source.call(narrowed)
         end
 
         def off
@@ -41,7 +45,7 @@ module Dude
         end
 
         def numbered?(kind)
-          Filters::SETS.key?(kind) && @sources[kind].respond_to?(:clear)
+          SETS.key?(kind) && @sources[kind].respond_to?(:clear)
         end
 
         def source = @sources[@kind]
@@ -51,7 +55,7 @@ module Dude
         end
 
         def clear(found, numbers)
-          exit 1 unless source.clear(found, numbers)
+          Terminal.exit 1 unless source.clear(found, numbers)
         end
       end
     end

@@ -6,7 +6,11 @@ module Dude
   module Dudes
     module Sleep
       class Route
-        def initialize(name, session, agents = Loops::Agents.new)
+        Agents = Loops::Agents
+        Row = Run::Row
+        Named = Claude::Named
+
+        def initialize(name, session, agents = Agents.new)
           @name = name
           @session = session
           @agents = agents
@@ -14,12 +18,12 @@ module Dude
 
         def live
           @agents.rows.find { |row| row['name'] == @name } ||
-            Run::Row.find(@agents.rows, @session, @name)
+            Row.find(@agents.rows, @session, @name)
         end
 
         def stopped
           rows = @agents.rows('--all').select { |row| row['id'] }
-          Run::Row.find(rows, @session, @name) || by_name(rows)
+          Row.find(rows, @session, @name) || by_name(rows)
         end
 
         private
@@ -29,7 +33,7 @@ module Dude
           return found.first if found.size < 2
 
           ids = found.map { |row| row['id'] }.join(', ')
-          raise Claude::Failed, "#{found.size} sessions: #{ids}"
+          raise Named, "#{@name} has #{found.size} sessions: #{ids}"
         end
       end
     end

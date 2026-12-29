@@ -1,3 +1,6 @@
+require_relative '../shell'
+require_relative '../terminal'
+
 module Dude
   module Commit
     class GitStageCommit
@@ -13,11 +16,11 @@ module Dude
       private
 
       def stage
-        Kernel.system('git', 'add', '--', *@files)
+        Shell.run 'git', 'add', '--', *@files
       end
 
       def commit
-        Kernel.system('git', 'commit', '-m', "TCR: #{names}", '--', *@files)
+        Shell.run 'git', 'commit', '-m', "TCR: #{names}", '--', *@files
       end
 
       def names
@@ -25,7 +28,7 @@ module Dude
       end
 
       def fail_commit
-        abort "failed: cannot commit #{names}"
+        Terminal.abort "cannot commit #{names}"
       end
     end
   end

@@ -1,15 +1,16 @@
 require_relative 'whole_lines'
+require_relative '../files'
 
 module Dude
   module Transcript
     class LogDisk
       include WholeLines
 
-      def file?(path) = File.file?(path)
+      def file?(path) = Files.file?(path)
 
-      def size(path) = File.size(path)
+      def size(path) = Files.size(path)
 
-      def glob(pattern) = Dir.glob(pattern)
+      def glob(pattern) = Files.glob(pattern)
 
       def read_lines(path, from, stop)
         [].tap do |all|

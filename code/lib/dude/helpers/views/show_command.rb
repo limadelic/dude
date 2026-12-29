@@ -8,12 +8,16 @@ module Dude
   module Helpers
     module Views
       class ShowCommand
-        SHAPES = []
+        include Grammar
+        VIEWS = Filters::VIEWS
+        DudeList = Dudes::Lists::List
+
+        def self.shapes = []
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
           @lists = ListCommand.new(words, registry)
         end
 
@@ -21,18 +25,16 @@ module Dude
           return view.new(@words, @registry).call if view?
           return @lists.list if @lists.listed?
 
-          Selection.new(
-            @words, @registry, renderer: Dude::Dudes::Lists::List
-          ).call
+          Selection.new(@words, @registry, renderer: DudeList).call
         end
 
         private
 
         def view?
-          view_term && Filters::VIEWS.key?(view_term.kind)
+          view_term && VIEWS.key?(view_term.kind)
         end
 
-        def view = Filters::VIEWS[view_term.kind]
+        def view = VIEWS[view_term.kind]
 
         def view_term = @sentence.list_term || single
 

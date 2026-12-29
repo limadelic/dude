@@ -5,7 +5,9 @@ module Dude
   module Local
     module Recap
       class Seat
-        def initialize(id, claude: Session.home, roster: Dudes::Roster.new)
+        Roster = Dudes::Roster
+
+        def initialize(id, claude: Env.claude, roster: Roster.new)
           @id = id
           @claude = claude
           @roster = roster

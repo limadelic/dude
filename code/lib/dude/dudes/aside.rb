@@ -1,3 +1,4 @@
+require_relative 'moves/mv_names'
 require_relative 'aside/held'
 require_relative 'aside/kit'
 require_relative 'aside/number'
@@ -6,6 +7,8 @@ require_relative 'aside/plan'
 module Dude
   module Dudes
     class Aside
+      MvNames = Moves::MvNames
+
       def self.takeover(registry, words, kit = Kit.new(registry, settings: nil))
         plan(registry, words, kit).each do |name, free|
           new(name, registry, kit).call(free)
@@ -41,7 +44,7 @@ module Dude
 
       def call(free = Aside.free_name(@name, @registry, [], @kit))
         shared = @kit.move(@name, free)
-        @kit.retitle(shared ? nil : @kit.home(free), @name, free)
+        @kit.retitle(shared ? nil : MvNames.removed_home(free), @name, free)
         @kit.mark_was(free, @name)
         free
       end

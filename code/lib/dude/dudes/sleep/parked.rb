@@ -1,19 +1,20 @@
-require_relative '../../json_file'
+require_relative '../../env'
+require_relative '../../files'
 require_relative '../moves/renamed_flags'
 
 module Dude
   module Dudes
     module Sleep
       class Parked
-        DEFAULT_PATH = '~/.claude/dude/off.json'
+        RenamedFlags = Dude::Dudes::Moves::RenamedFlags
         PATH_KEYS = %w[cwd label originCwd].freeze
 
         def initialize(path = nil)
-          @file = JsonFile.new(path || File.expand_path(DEFAULT_PATH))
+          @path = path || File.join(Env.claude, 'dude', 'off.json')
         end
 
         def read
-          @file.read || {}
+          Files.json(@path) || {}
         end
 
         def save(name, id, cwd, flags = nil, keep = {})
@@ -33,7 +34,7 @@ module Dude
         end
 
         def rename(names, homes, agents)
-          data = @file.read
+          data = Files.json(@path)
           write(renamed_rows(data, names, homes, agents)) if data
         end
 
@@ -53,7 +54,7 @@ module Dude
           row = moved_paths(row, homes)
           return row unless row.key?('flags')
 
-          flags = Moves::RenamedFlags.new(new, homes, agents).call(row['flags'])
+          flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
           row.merge('flags' => flags)
         end
 
@@ -72,7 +73,7 @@ module Dude
         end
 
         def write(data)
-          @file.write(data)
+          Files.save(@path, data)
         end
       end
     end

@@ -60,7 +60,7 @@ Feature: dude bar prints the bar that a session drew
   @roster:barless
   Scenario: With no saved bar of dude it says so
     * > dude bar
-      | failed: no bar yet for dude |
+      | no bar yet for dude |
 
   @roster:barless @hook:status_line
   Scenario: dude bar prints the bar that the status line drew

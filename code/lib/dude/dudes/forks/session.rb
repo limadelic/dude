@@ -9,6 +9,9 @@ module Dude
   module Dudes
     module Forks
       class Session
+        include Birth
+        Failed = Claude::Failed
+
         def initialize(name, dude, registry)
           @name = name
           @dude = dude
@@ -24,9 +27,9 @@ module Dude
         end
 
         def wait(id)
-          return if Birth::TranscriptWait.new(id).call
+          return if TranscriptWait.new(id).call
 
-          raise Claude::Failed, 'the session did not start'
+          raise Failed, 'the session did not start'
         end
 
         def drop = @jobs.drop
@@ -34,14 +37,14 @@ module Dude
         private
 
         def folder
-          home = Birth::StartFolder.of(@dude.name, @dude.dom, @registry)
-          raise Claude::Failed, 'no folder' unless home
+          home = StartFolder.of(@dude.name, @dude.dom, @registry)
+          raise Failed, 'no folder' unless home
 
           File.expand_path(home)
         end
 
         def fail_same
-          raise Claude::Failed, "#{@name} got no own session"
+          raise Failed, "#{@name} got no own session"
         end
       end
     end

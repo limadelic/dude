@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
@@ -7,15 +8,22 @@ require_relative '../../local/body'
 require_relative '../../local/resolver'
 require_relative '../../grammar/sentence'
 require_relative '../caller_local'
+require_relative '../../terminal'
 
 module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
-        def call
-          return (puts "no #{word}" if super.empty?) unless bare?
+        include Grammar
+        NAMED = Filters::NAMED
+        SessionColors = Dudes::Lists::SessionColors
+        NO_SESSION = Block::NO_SESSION
+        Reader = Job::Reader
 
-          words = [Filters::NAMED, *caller_name.split(' '), verb]
+        def call
+          return (Terminal.puts "no #{word}" if super.empty?) unless bare?
+
+          words = [NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
           CallerSection.new(words, @registry).call
         end
@@ -26,8 +34,8 @@ module Dude
 
         def caller_name
           name = own.name
-          abort Dude::Local::Block::NO_SESSION unless name
-          abort "failed: #{Dude::Local::Block.missing(name)}" unless own.path
+          Terminal.abort NO_SESSION unless name
+          Terminal.abort Block.missing(name) unless own.path
 
           name
         end
@@ -39,8 +47,8 @@ module Dude
         def names = Selection.new(@words, @registry).dude_names
 
         def line(owner)
-          path = Dude::Local::Resolver.path_of(owner)
-          lines = Dude::Local::Body.new(path, verb).lines
+          path = Resolver.path_of(owner)
+          lines = Body.new(path, verb).lines
           return "#{heading(owner)}\n#{lines.join}" if lines.any?
 
           "#{heading(owner)}\nno #{word}" if alone?
@@ -51,20 +59,18 @@ module Dude
         def session(owner) = @registry.roster.dig(owner, 'id')
 
         def colors
-          @colors ||= Dude::Dudes::Lists::SessionColors.new(
-            Dude::Job::Reader.new.call
-          )
+          @colors ||= SessionColors.new(Reader.new.call)
         end
 
-        def alone? = terms.any? { |term| term.kind == Filters::NAMED }
+        def alone? = terms.any? { |term| term.kind == NAMED }
 
         def word = verb == 'todo' ? 'todos' : verb
 
-        def terms = Dude::Grammar::Sentence.new(@words).terms
+        def terms = Sentence.new(@words).terms
 
-        def id = ENV['CLAUDE_CODE_SESSION_ID']
+        def id = Env.session
 
-        def verb = Dude::Grammar::Sentence.new(@words).command
+        def verb = Sentence.new(@words).command
       end
     end
   end

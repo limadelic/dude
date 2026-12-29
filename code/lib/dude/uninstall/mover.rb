@@ -1,11 +1,11 @@
-require 'fileutils'
+require_relative '../files'
 
 module Dude
   class Uninstall
     module Mover
       def self.move(from, to)
-        FileUtils.mkdir_p(File.dirname(to))
-        FileUtils.mv(from, to)
+        Files.mkdir_p(File.dirname(to))
+        Files.mv(from, to)
         true
       rescue SystemCallError
         false

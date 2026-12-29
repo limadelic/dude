@@ -6,6 +6,10 @@ module Dude
   module Dudes
     module Sleep
       class Stop
+        Agents = Loops::Agents
+        Row = Run::Row
+        Named = Claude::Named
+
         def initialize(name, session)
           @name = name
           @session = session
@@ -14,7 +18,7 @@ module Dude
         def call
           row = live
           return unless row
-          raise Claude::Failed, 'no session' unless row['id']
+          raise Named, "#{@name} has no session" unless row['id']
 
           yield if block_given?
           Claude.run('stop', row['id'])
@@ -23,7 +27,7 @@ module Dude
         private
 
         def live
-          Run::Row.find(Loops::Agents.new.rows, @session, @name)
+          Row.find(Agents.new.rows, @session, @name)
         end
       end
     end

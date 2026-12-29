@@ -1,5 +1,5 @@
-require_relative '../bin'
-require_relative '../local/session'
+require_relative '../terminal'
+require_relative '../env'
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative 'entry'
@@ -7,14 +7,16 @@ require_relative 'entry'
 module Dude
   class Bar
     class Switch
+      include Settings
+
       def self.file
-        path = File.join(Local::Session.home, 'settings.json')
-        Settings::SettingsFile.new(path)
+        path = File.join(Env.claude, 'settings.json')
+        SettingsFile.new(path)
       end
 
       def initialize(
-        state, command: "#{Bin.path} bar", file: Switch.file,
-        record: Settings::SettingsRecord.new
+        state, command: "#{Env.bin} bar", file: Switch.file,
+        record: SettingsRecord.new
       )
         @state = state
         @command = command
@@ -25,10 +27,10 @@ module Dude
       def on
         settings = allowed
         entry = entry(settings)
-        return puts('bar is on already') if entry.aimed?
+        return Terminal.puts('bar is on already') if entry.aimed?
 
         save(settings, entry.aim)
-        puts 'bar is on'
+        Terminal.puts 'bar is on'
       end
 
       def off
@@ -43,11 +45,11 @@ module Dude
 
       private
 
-      def read = @file.read || abort('failed: settings.json is not valid JSON')
+      def read = @file.read || Terminal.abort('settings.json is not valid JSON')
 
       def allowed
         settings = read
-        abort('failed: another status line is there') if entry(settings).other?
+        Terminal.abort('another status line is there') if entry(settings).other?
         settings
       end
 
@@ -61,7 +63,7 @@ module Dude
       def forget(words)
         @state.forget
         @record.forget_bar
-        puts words
+        Terminal.puts words
       end
     end
   end

@@ -2,13 +2,14 @@ require 'json'
 require 'shellwords'
 require_relative '../claude'
 require_relative '../sleep/run/id'
-require_relative '../../bin'
-require_relative '../../json_file'
+require_relative '../../env'
+require_relative '../../files'
 
 module Dude
   module Dudes
     module Birth
       class Start
+        Id = Sleep::Run::Id
         Failed = Claude::Failed
 
         PROMPT = 'Say your name and your job in one line.'
@@ -22,7 +23,7 @@ module Dude
         end
 
         def call
-          session(Sleep::Run::Id.launch(*command, chdir: @folder))
+          session(Id.launch(*command, chdir: @folder))
         end
 
         private
@@ -41,19 +42,19 @@ module Dude
         end
 
         def self.hook(path)
-          command = Shellwords.join([Bin.path, 'home_file', path])
+          command = Shellwords.join([Env.bin, 'home_file', path])
           { 'type' => 'command', 'command' => command }
         end
 
         def session(job)
-          stored = JsonFile.new(state(job)).read
-          raise Failed, Claude.no_state unless stored
+          stored = Files.json(state(job))
+          raise Failed, 'the session did not start' unless stored
 
           stored['sessionId']
         end
 
         def state(job)
-          File.join(Dir.home, '.claude', 'jobs', job, 'state.json')
+          File.join(Env.claude, 'jobs', job, 'state.json')
         end
       end
     end

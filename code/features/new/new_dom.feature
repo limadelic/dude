@@ -13,7 +13,7 @@ Feature: New makes a dom
 
   Scenario: A dom that is there fails and does not change
     * > dude new dom plum 🦓
-      | failed: plum is there already |
+      | plum is there already |
     * > dude doms
       """
       🎳 plum 3

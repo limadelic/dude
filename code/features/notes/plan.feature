@@ -3,11 +3,11 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
 
   Scenario: A named dude prints the plan of its id
     * > dude dude plan matrix
-      | failed: no file at ~/.claude/plans/no-such-plan.md |
+      | no file at ~/.claude/plans/no-such-plan.md |
 
   Scenario: A dude with no name prints the plan of its id
     * > dude plan matrix
-      | failed: no file at ~/.claude/plans/no-such-plan.md |
+      | no file at ~/.claude/plans/no-such-plan.md |
 
   Scenario: A plan of the Plans prints as it is
     * > dude dude plan hall
@@ -35,7 +35,7 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
 
   Scenario: An id that is not in the Plans names no plan
     * > dude plan nope
-      | failed: no plan named nope |
+      | no plan named nope |
 
   Scenario: A plan with no id prints the usage line
     * > dude plan
@@ -82,7 +82,7 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
 
   Scenario: A dom where no dude has the id fails
     * > dude dom fig plan nowhere
-      | failed: no plan named nowhere |
+      | no plan named nowhere |
 
   Scenario: A named dude after the id prints its plan of the id
     * > dude plan hall lark
@@ -102,4 +102,4 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
 
   Scenario: An id that is rm names no plan of a dude
     * > dude lark plan rm
-      | failed: no plan named rm |
+      | no plan named rm |

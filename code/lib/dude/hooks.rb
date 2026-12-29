@@ -1,22 +1,23 @@
-require_relative 'local/session'
+require_relative 'terminal'
 require_relative 'settings/settings_file'
-require_relative 'bin'
+require_relative 'env'
 require_relative 'settings/settings_record'
 require_relative 'hooks/groups'
 require_relative 'hooks/wiring'
 
 module Dude
   class Hooks
+    include Settings
+
     USAGE = 'Usage: dude hooks [on|off]'.freeze
     WORDS = %w[on off].freeze
     include Wiring
 
     def initialize(
-      bin: Bin.path,
-      path: File.join(Local::Session.home, 'settings.json'),
-      record: Settings::SettingsRecord.new,
-      groups: Groups.new(bin),
-      file: Settings::SettingsFile.new(path)
+      path: File.join(Env.claude, 'settings.json'),
+      record: SettingsRecord.new,
+      groups: Groups.new(Env.bin),
+      file: SettingsFile.new(path)
     )
       @groups = groups
       @file = file
@@ -24,7 +25,7 @@ module Dude
     end
 
     def run(words)
-      abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
+      Terminal.abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
       send(words[0])
     end
 
@@ -32,14 +33,14 @@ module Dude
 
     private
 
-    def read = @file.read || abort('failed: settings.json is not valid JSON')
+    def read = @file.read || Terminal.abort('settings.json is not valid JSON')
 
     def on
       data = read
-      return puts('hooks are on already') if on?(data)
+      return Terminal.puts('hooks are on already') if on?(data)
 
       save(data, @groups.place(data))
-      puts 'hooks are on'
+      Terminal.puts 'hooks are on'
     end
 
     def save(before, after)
@@ -58,7 +59,7 @@ module Dude
 
     def forget(words)
       @record.forget_hooks
-      puts words
+      Terminal.puts words
     end
   end
 end

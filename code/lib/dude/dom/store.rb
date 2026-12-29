@@ -5,6 +5,8 @@ require_relative 'branch'
 module Dude
   module Dom
     class Store
+      DudeRegistry = Transcript::DudeRegistry
+
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
       REMOVED = '2;9'
 
@@ -28,17 +30,13 @@ module Dude
 
       def self.order(names)
         names.flat_map do |name|
-          next [] if names.include?(parent(name))
+          next [] if names.include?(Branch.parent(name))
 
-          [name, *names.select { |fork| parent(fork) == name }.sort]
+          [name, *names.select { |fork| Branch.parent(fork) == name }.sort]
         end
       end
 
-      def self.parent(name)
-        Branch.parent(name)
-      end
-
-      def initialize(registry = Transcript::DudeRegistry.new)
+      def initialize(registry = DudeRegistry.new)
         @registry = registry
       end
 
@@ -85,7 +83,7 @@ module Dude
       end
 
       def gone?(name, doms)
-        doms[name]['removed'] || doms.dig(self.class.parent(name), 'removed')
+        doms[name]['removed'] || doms.dig(Branch.parent(name), 'removed')
       end
     end
   end

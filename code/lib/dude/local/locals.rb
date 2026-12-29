@@ -1,24 +1,29 @@
+require_relative '../files'
 require_relative 'folder'
 require_relative 'index'
 require_relative 'locals_block'
 require_relative 'resolver'
-require_relative 'section'
+require_relative 'key/section'
 require_relative 'text'
 
 module Dude
   module Local
     class Locals
+      Section = Key::Section
+      ROOT = Resolver::ROOT
+      HEADING = Index::HEADING
+
       def initialize(core, dudes)
         @core = core
         @dudes = dudes
       end
 
       def call
-        return unless folder && File.directory?(folder)
+        return unless folder && Files.directory?(folder)
 
         text = Text.read(path)
         updated = replaced(text.lines).join
-        File.write(path, updated) unless updated == text
+        Files.write(path, updated) unless updated == text
       end
 
       private
@@ -28,11 +33,11 @@ module Dude
       end
 
       def path
-        File.join(folder, Resolver::ROOT)
+        File.join(folder, ROOT)
       end
 
       def replaced(lines)
-        section = Section.new(lines, Index::HEADING)
+        section = Section.new(lines, HEADING)
         return [*block, *lines] unless section.start
 
         lines[section.start...section.stop] = block

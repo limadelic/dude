@@ -1,20 +1,21 @@
 require 'json'
-require_relative '../json_file'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module StatusLine
     class BarSnapshot
       ID = /\A[A-Za-z0-9-]+\z/
 
-      def self.home = File.join(Dir.home, '.claude', 'dude', 'bars')
+      def self.home = File.join(Env.claude, 'dude', 'bars')
 
-      def self.save(session, json, window, log = {}, dir = home,
-        models: {}, files: JsonFile)
+      def self.save(session, json, window, log = {}, dir = home, models: {})
         id = usable_id(session)
         return unless id
 
-        files.new(File.join(dir, "#{id}.json"))
-          .write(snapshot(json, window, log, models))
+        Files.save(
+          File.join(dir, "#{id}.json"), snapshot(json, window, log, models)
+        )
       rescue SystemCallError
         nil
       end
@@ -31,12 +32,12 @@ module Dude
         }
       end
 
-      def self.read(id, dir = home, files: JsonFile)
+      def self.read(id, dir = home)
         return unless id.is_a?(String) && ID.match?(id)
 
-        files.new(File.join(dir, "#{id}.json")).read
-      rescue JSON::ParserError, SystemCallError
-        nil
+        Files.data(
+          Files.text(File.join(dir, "#{id}.json"), encoding: 'UTF-8')
+        )
       end
     end
   end

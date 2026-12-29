@@ -7,10 +7,12 @@ module Dude
   module Dudes
     module Checks
       class EliCheck
+        DudeEli = Dude::Eli
+        FORK = Local::Resolver::FORK
         SKIP = :skip
         NONE = :none
 
-        def initialize(blocks, roster, paths = Paths.new, eli = Dude::Eli)
+        def initialize(blocks, roster, paths = Paths.new, eli = DudeEli)
           @blocks = blocks
           @argv = EliArgv.new(roster)
           @paths = paths
@@ -45,7 +47,7 @@ module Dude
           path = @paths.of(name)
           return @eli.check(@argv.call(name, path)) if path
 
-          name.match?(Local::Resolver::FORK) ? SKIP : NONE
+          name.match?(FORK) ? SKIP : NONE
         end
 
         def failing

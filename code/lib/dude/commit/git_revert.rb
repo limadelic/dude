@@ -1,3 +1,5 @@
+require_relative '../shell'
+
 module Dude
   module Commit
     class GitRevert
@@ -8,7 +10,7 @@ module Dude
       end
 
       def execute
-        sources.each { |f| Kernel.system('git', 'checkout', '--', f) }
+        sources.each { |f| Shell.run 'git', 'checkout', '--', f }
       end
 
       private

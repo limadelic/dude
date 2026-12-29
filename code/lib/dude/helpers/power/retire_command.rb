@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
@@ -9,6 +10,12 @@ module Dude
   module Helpers
     module Power
       class RetireCommand
+        Park = Dudes::Sleep::Park
+        Failed = Dudes::Claude::Failed
+        Busy = Dudes::Claude::Busy
+        Roster = Dudes::Roster
+        Targets = Helpers::Target::Targets
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -18,7 +25,7 @@ module Dude
           struck = DropStruck.new(@words, @registry).call
           return print_struck(struck) if struck
 
-          targets = Target::Targets.new(@words, @registry).call
+          targets = Targets.new(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
@@ -26,31 +33,31 @@ module Dude
         private
 
         def print_struck(names)
-          names.each { |name| puts "removed: #{name}" }
+          names.each { |name| Terminal.puts "removed: #{name}" }
         end
 
         def remove_dude(name, id)
           park(name, id)
           mark(name, id)
-          puts "removed: #{name}"
+          Terminal.puts "removed: #{name}"
         end
 
         def park(name, id)
-          Dude::Dudes::Sleep::Park.new(name, id, dead: true).call
-        rescue Dude::Dudes::Claude::Failed => e
-          mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
+          Park.new(name, id, dead: true).call
+        rescue Failed => e
+          mark(name, id) unless e.is_a?(Busy)
           raise
         end
 
         def mark(name, id)
-          Dude::Dudes::Roster.new.remove('dudes', name, id)
+          Roster.new.remove('dudes', name, id)
         end
 
         def run(targets)
           results = targets.map do |dude|
             Attempt.call(dude.name) { yield dude }
           end
-          exit 1 if results.include?(false)
+          Terminal.exit 1 if results.include?(false)
         end
       end
     end

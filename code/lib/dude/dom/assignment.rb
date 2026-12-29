@@ -1,3 +1,5 @@
+require_relative '../files'
+
 module Dude
   module Dom
     class Assignment
@@ -34,7 +36,7 @@ module Dude
       end
 
       def real(path)
-        File.realpath(path)
+        Files.realpath(path)
       rescue SystemCallError
         path
       end

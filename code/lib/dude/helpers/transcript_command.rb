@@ -1,17 +1,24 @@
+require_relative '../env'
+require_relative '../terminal'
+require_relative '../files'
+require_relative '../status_line/price_table'
+require_relative '../transcript/tally/cache_store'
+require_relative '../transcript/tally/scanner'
 require_relative 'command'
 
 module Dude
   module Helpers
     class TranscriptCommand < Command
+      include StatusLine
+      include Transcript::Tally
+
       def self.handle_no_command_error(*)
-        abort('failed: transcript takes no name')
+        Terminal.abort('transcript takes no name')
       end
 
-      def initialize(args = [], opts = {}, config = {}, files: File, dirs: Dir,
-        scanner: -> { Dude::Transcript::Tally::Scanner.new })
+      def initialize(args = [], opts = {}, config = {},
+        scanner: -> { Scanner.new })
         super(args, opts, config)
-        @files = files
-        @dirs = dirs
         @scanner = scanner
       end
 
@@ -29,16 +36,9 @@ module Dude
       end
 
       def safe_scan
-        load_files
         perform_scan
       rescue StandardError => e
         scan_error(e)
-      end
-
-      def load_files
-        require_relative '../transcript/tally/cache_store'
-        require_relative '../transcript/tally/scanner'
-        require_relative '../status_line/price_table'
       end
 
       def perform_scan
@@ -47,25 +47,25 @@ module Dude
       end
 
       def load_cache
-        cache_store = Dude::Transcript::Tally::CacheStore.new
-        cache_store.load(Dude::StatusLine::PriceTable.new)
+        cache_store = CacheStore.new
+        cache_store.load(PriceTable.new)
       end
 
       def save_scan(cache)
         scanner = @scanner.call
-        paths = @dirs.glob(@files.expand_path('~/.claude/projects/**/*.jsonl'))
+        paths = Files.glob(File.join(Env.claude, 'projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
-        Dude::Transcript::Tally::CacheStore.new.save(cache)
-        puts "scan complete"
+        CacheStore.new.save(cache)
+        Terminal.puts "scan complete"
       end
 
       def scan_error(error)
-        puts "scan error: #{error.message}"
+        Terminal.puts "scan error: #{error.message}"
       end
 
       def drop_lock
-        lock_path = @files.expand_path('~/.claude/dude/usage_cache.json.lock')
-        @files.delete(lock_path) if @files.exist?(lock_path)
+        lock_path = File.join(Env.claude, 'dude/usage_cache.json.lock')
+        Files.delete(lock_path) if Files.exist?(lock_path)
       end
     end
   end

@@ -1,5 +1,5 @@
-require 'json'
 require 'time'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -19,7 +19,7 @@ module Dude
         end
 
         def call
-          return [] unless File.file?(@path)
+          return [] unless Files.file?(@path)
 
           pending = Hash.new { |hash, text| hash[text] = [] }
           ordered.each_with_object([]) do |(at, word), kept|
@@ -36,17 +36,15 @@ module Dude
         end
 
         def entries
-          File.foreach(@path).each_with_object([]) do |line, words|
+          Files.foreach(@path).each_with_object([]) do |line, words|
             found = entry(parse(line))
             words << found if found
           end
         end
 
         def parse(line)
-          row = JSON.parse(line.dup.force_encoding('UTF-8').scrub)
+          row = Files.data(line.dup.force_encoding('UTF-8').scrub)
           row if row.is_a?(Hash)
-        rescue JSON::ParserError
-          nil
         end
 
         def entry(row)

@@ -7,13 +7,14 @@ module Dude
     module Power
       class OnCommand
         include Usage
+        include Grammar
 
-        SHAPES = [[]]
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
         end
 
         def call = switch.on

@@ -1,221 +1,230 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/dudes'
 
-describe Dude::Uninstall::Dudes do
-  include RR::DSL
+module Dude
+  describe Uninstall::Dudes do
+    let(:sut) { described_class.new(notes, roster, sweep, disk, stay) }
+    let(:notes) { [] }
+    let(:roster) { Object.new }
+    let(:sweep) { Object.new }
+    let(:disk) { Object.new }
+    let(:stay) { Object.new }
+    let(:rows) { { 'ann' => { 'home' => '/h/ann' }, 'bob' => bob } }
+    let(:bob) { { 'home' => '/h/bob' } }
+    let(:bob_home) { '/h/bob' }
+    let(:gone) { sut.run }
+    let(:linked) { false }
+    let(:absent) { [] }
+    let(:reasons) { {} }
 
-  let(:sut) { described_class.new(notes, roster, sweep, disk, stay) }
-  let(:notes) { [] }
-  let(:roster) { Object.new }
-  let(:sweep) { Object.new }
-  let(:disk) { Object.new }
-  let(:stay) { Object.new }
-  let(:rows) { { 'ann' => { 'home' => '/h/ann' }, 'bob' => bob } }
-  let(:bob) { { 'home' => '/h/bob' } }
-  let(:bob_home) { '/h/bob' }
-  let(:gone) { sut.run }
-  let(:linked) { false }
-  let(:absent) { [] }
-  let(:reasons) { {} }
-
-  before do
-    stub(roster).rows { rows }
-    stub(disk).linked? { linked }
-    stub(disk).absent? { absent.include?(_1) }
-    stub(stay).reason('ann', '/h/ann', rows) { reasons[%w[ann /h/ann]] }
-    stub(stay).reason('bob', bob_home, rows) { reasons[['bob', bob_home]] }
-  end
-
-  describe '#run' do
-    let(:swept) do
-      { 'ann' => { 'home' => '/h/ann' }, 'bob' => { 'home' => '/h/bob' } }
+    before do
+      stub(roster).rows { rows }
+      stub(disk).linked? { linked }
+      stub(disk).absent? { absent.include?(_1) }
+      stub(stay).reason('ann', '/h/ann', rows) { reasons[%w[ann /h/ann]] }
+      stub(stay).reason('bob', bob_home, rows) { reasons[['bob', bob_home]] }
     end
 
-    context 'with two dudes that move' do
-      before do
-        mock(disk).move('ann', '/h/ann').ordered { true }
-        mock(disk).move('bob', '/h/bob').ordered { true }
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
-      end
-
-      it('moves each home, sweeps, tidies') { expect(gone).to eq(%w[ann bob]) }
-
-      it('has no note') { expect(notes).to eq([]) }
-    end
-
-    context 'when a dude must stay' do
-      let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
-      let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
-
-      before do
-        mock(disk).move('ann', '/h/ann').ordered { true }
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
-      end
-
-      it('names its home') { expect(notes).to eq(['/h/bob (runs now)']) }
-
-      it('moves and sweeps only the other') { expect(gone).to eq(['ann']) }
-    end
-
-    context 'when a home cannot move' do
-      let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
-
-      before do
-        mock(disk).move('ann', '/h/ann').ordered { true }
-        mock(disk).move('bob', '/h/bob').ordered { false }
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
-      end
-
-      it('names it') { expect(notes).to eq(['/h/bob (cannot move)']) }
-
-      it('keeps its row') { expect(gone).to eq(['ann']) }
-    end
-
-    context 'when a home is gone already' do
-      let(:absent) { ['/h/bob'] }
-      let(:reasons) { { %w[bob /h/bob] => 'not a folder' } }
-
-      before do
-        mock(disk).move('ann', '/h/ann').ordered { true }
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
-      end
-
-      it('counts a gone home as gone') { expect(gone).to eq(%w[ann bob]) }
-
-      it('has no note for a gone home') { expect(notes).to eq([]) }
-    end
-
-    context 'when two rows share a home that is gone' do
-      let(:absent) { ['/h/ann'] }
-      let(:bob) { { 'home' => '/h/ann' } }
+    describe '#run' do
       let(:swept) do
-        { 'ann' => { 'home' => '/h/ann' }, 'bob' => { 'home' => '/h/ann' } }
+        { 'ann' => { 'home' => '/h/ann' }, 'bob' => { 'home' => '/h/bob' } }
       end
+
+      context 'with two dudes that move' do
+        before do
+          mock(disk).move('ann', '/h/ann').ordered { true }
+          mock(disk).move('bob', '/h/bob').ordered { true }
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('moves each home, sweeps, tidies') do
+          expect(gone).to eq(%w[ann bob])
+        end
+
+        it('has no note') { expect(notes).to eq([]) }
+      end
+
+      context 'when a dude must stay' do
+        let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
+        let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
+
+        before do
+          mock(disk).move('ann', '/h/ann').ordered { true }
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('names its home') { expect(notes).to eq(['/h/bob (runs now)']) }
+
+        it('moves and sweeps only the other') { expect(gone).to eq(['ann']) }
+      end
+
+      context 'when a home cannot move' do
+        let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
+
+        before do
+          mock(disk).move('ann', '/h/ann').ordered { true }
+          mock(disk).move('bob', '/h/bob').ordered { false }
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('names it') { expect(notes).to eq(['/h/bob (cannot move)']) }
+
+        it('keeps its row') { expect(gone).to eq(['ann']) }
+      end
+
+      context 'when a home is gone already' do
+        let(:absent) { ['/h/bob'] }
+        let(:reasons) { { %w[bob /h/bob] => 'not a folder' } }
+
+        before do
+          mock(disk).move('ann', '/h/ann').ordered { true }
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('counts a gone home as gone') { expect(gone).to eq(%w[ann bob]) }
+
+        it('has no note for a gone home') { expect(notes).to eq([]) }
+      end
+
+      context 'when two rows share a home that is gone' do
+        let(:absent) { ['/h/ann'] }
+        let(:bob) { { 'home' => '/h/ann' } }
+        let(:swept) do
+          {
+            'ann' => { 'home' => '/h/ann' },
+            'bob' => { 'home' => '/h/ann' }
+          }
+        end
+
+        before do
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('counts both as gone') { expect(gone).to eq(%w[ann bob]) }
+      end
+
+      context 'with a row that is no hash' do
+        let(:bob) { 1 }
+        let(:bob_home) { '' }
+        let(:reasons) { { ['bob', ''] => 'no home' } }
+        let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
+
+        before do
+          mock(disk).move('ann', '/h/ann').ordered { true }
+          mock(sweep).run(rows, swept).ordered
+          mock(disk).tidy.ordered
+          gone
+        end
+
+        it('gives an empty home') { expect(notes).to eq([' (no home)']) }
+
+        context 'with a hash that has no home' do
+          let(:bob) { {} }
+
+          it('gives an empty home too') do
+            expect(notes).to eq([' (no home)'])
+          end
+        end
+      end
+    end
+
+    context 'with no rows' do
+      let(:rows) { {} }
 
       before do
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
+        mock(sweep).run({}, {})
+        mock(disk).tidy
+        dont_allow(stay).reason
       end
 
-      it('counts both as gone') { expect(gone).to eq(%w[ann bob]) }
+      it('asks nobody who must stay') { expect(gone).to eq([]) }
+
+      context 'with its own stay' do
+        let(:sut) { described_class.new(notes, roster, sweep, disk) }
+
+        before { dont_allow(Uninstall::Live).rows }
+
+        it('does not ask claude') { expect(gone).to eq([]) }
+      end
     end
 
-    context 'with a row that is no hash' do
-      let(:bob) { 1 }
-      let(:bob_home) { '' }
-      let(:reasons) { { ['bob', ''] => 'no home' } }
-      let(:swept) { { 'ann' => { 'home' => '/h/ann' } } }
+    context 'with a roster that cannot be read' do
+      let(:rows) { nil }
 
       before do
-        mock(disk).move('ann', '/h/ann').ordered { true }
-        mock(sweep).run(rows, swept).ordered
-        mock(disk).tidy.ordered
-        gone
+        mock(sweep).run({}, {})
+        mock(disk).tidy
       end
 
-      it('gives an empty home') { expect(notes).to eq([' (no home)']) }
-
-      context 'with a hash that has no home' do
-        let(:bob) { {} }
-
-        it('gives an empty home too') { expect(notes).to eq([' (no home)']) }
-      end
-    end
-  end
-
-  context 'with no rows' do
-    let(:rows) { {} }
-
-    before do
-      mock(sweep).run({}, {})
-      mock(disk).tidy
-      dont_allow(stay).reason
+      it('sweeps with no rows') { expect(gone).to eq([]) }
     end
 
-    it('asks nobody who must stay') { expect(gone).to eq([]) }
-
-    context 'with its own stay' do
+    context 'when the stay is left out' do
       let(:sut) { described_class.new(notes, roster, sweep, disk) }
+      let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
+      let(:said) { ['/h/bob (runs now)'] }
 
-      before { dont_allow(Dude::Uninstall::Live).rows }
+      before do
+        mock(Uninstall::Dudes::Stay).new { stay }
+        mock(disk).move('ann', '/h/ann') { true }
+        mock(sweep).run(rows, { 'ann' => { 'home' => '/h/ann' } })
+        mock(disk).tidy
+        dont_allow(Uninstall::Live).rows
+      end
 
-      it('does not ask claude') { expect(gone).to eq([]) }
-    end
-  end
+      it('takes the stay class') { expect(gone).to eq(['ann']) }
 
-  context 'with a roster that cannot be read' do
-    let(:rows) { nil }
-
-    before do
-      mock(sweep).run({}, {})
-      mock(disk).tidy
-    end
-
-    it('sweeps with no rows') { expect(gone).to eq([]) }
-  end
-
-  context 'when the stay is left out' do
-    let(:sut) { described_class.new(notes, roster, sweep, disk) }
-    let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
-    let(:said) { ['/h/bob (runs now)'] }
-
-    before do
-      mock(described_class::Stay).new { stay }
-      mock(disk).move('ann', '/h/ann') { true }
-      mock(sweep).run(rows, { 'ann' => { 'home' => '/h/ann' } })
-      mock(disk).tidy
-      dont_allow(Dude::Uninstall::Live).rows
+      it('names who stays') { expect { gone }.to change { notes }.to(said) }
     end
 
-    it('takes the stay class') { expect(gone).to eq(['ann']) }
+    context 'when the dudes folder is a link' do
+      let(:linked) { true }
+      let(:named) { ['dudes', 'dude/roster.json'] }
 
-    it('names who stays') { expect { gone }.to change { notes }.to(said) }
-  end
+      before do
+        mock(roster).stop([], []) { ['dude/roster.json'] }
+        dont_allow(sweep).run
+        dont_allow(disk).tidy
+      end
 
-  context 'when the dudes folder is a link' do
-    let(:linked) { true }
-    let(:named) { ['dudes', 'dude/roster.json'] }
+      it('has nobody gone') { expect(gone).to eq([]) }
 
-    before do
-      mock(roster).stop([], []) { ['dude/roster.json'] }
-      dont_allow(sweep).run
-      dont_allow(disk).tidy
+      it('touches nothing') { expect(gone).to eq([]) }
+
+      it('names the link') { expect { gone }.to change { notes }.to(named) }
     end
 
-    it('has nobody gone') { expect(gone).to eq([]) }
+    describe '.at' do
+      let(:sut) { described_class.at('/h', '/f', '/d', notes) }
+      let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
+      let(:said) { ['/h/bob (runs now)'] }
 
-    it('touches nothing') { expect(gone).to eq([]) }
+      before do
+        stub(Uninstall::RosterFile).new('/h', '/f') { roster }
+        stub(Uninstall::Dudes::Disk).new('/h', '/f') { disk }
+        stub(Uninstall::Dudes::Stay).new { stay }
+        stub(Uninstall::Dudes::Sweep)
+          .new('/h', '/f', '/d', notes, roster) do
+            _4.equal?(notes) && sweep
+          end
+        mock(disk).move('ann', '/h/ann') { true }
+        mock(sweep).run(rows, { 'ann' => { 'home' => '/h/ann' } })
+        mock(disk).tidy
+      end
 
-    it('names the link') { expect { gone }.to change { notes }.to(named) }
-  end
+      it('gives the one that went') { expect(gone).to eq(['ann']) }
 
-  describe '.at' do
-    let(:sut) { described_class.at('/h', '/f', '/d', notes) }
-    let(:reasons) { { %w[bob /h/bob] => 'runs now' } }
-    let(:said) { ['/h/bob (runs now)'] }
-
-    before do
-      stub(Dude::Uninstall::RosterFile).new('/h', '/f') { roster }
-      stub(described_class::Disk).new('/h', '/f') { disk }
-      stub(described_class::Stay).new { stay }
-      stub(described_class::Sweep)
-        .new('/h', '/f', '/d', notes, roster) { _4.equal?(notes) && sweep }
-      mock(disk).move('ann', '/h/ann') { true }
-      mock(sweep).run(rows, { 'ann' => { 'home' => '/h/ann' } })
-      mock(disk).tidy
+      it('tells who stays') { expect { gone }.to change { notes }.to(said) }
     end
-
-    it('gives the one that went') { expect(gone).to eq(['ann']) }
-
-    it('tells who stays') { expect { gone }.to change { notes }.to(said) }
   end
 end

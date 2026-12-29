@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Transcript
@@ -8,7 +9,7 @@ module Dude
       end
 
       def read
-        data = JSON.parse(File.read(@path))
+        data = JSON.parse(Files.text(@path) || '{}')
         data.is_a?(Hash) ? data : {}
       rescue StandardError
         {}

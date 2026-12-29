@@ -42,7 +42,7 @@ Feature: On and off start and stop dudes
 
   Scenario: Off does not stop a busy dude
     * > dude heron off
-      | failed: heron: busy, try again when the work is done |
+      | heron is busy, try again when the work is done |
 
   Scenario: On after off wakes the dude again
     * > dude otter off
@@ -66,7 +66,7 @@ Feature: On and off start and stop dudes
   Scenario: A dude that does not stop fails, and the others stop
     * > dude gull otter off
       """
-      failed: gull: Could not stop gull
+      gull: Could not stop gull
       off: otter
       """
     * > dude otter off
@@ -74,11 +74,11 @@ Feature: On and off start and stop dudes
 
   Scenario: Off with an unknown name fails
     * > dude gecko off
-      | failed: no dude named gecko |
+      | no dude named gecko |
 
   Scenario: Off with no set stops nothing
     * > dude off
-      | failed: no dude named dude |
+      | no dude named dude |
     * > dude otter on
       | otter is on already |
 
@@ -121,7 +121,7 @@ Feature: On and off start and stop dudes
 
   Scenario Outline: On and off refuse a set that is everybody
     * > dude <words>
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
 
     Examples:
       | words     |

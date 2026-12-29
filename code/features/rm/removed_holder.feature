@@ -81,7 +81,7 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
         ~dude
         dude
       dude is dude2 now
-      failed: dude ⑂ feat: no folder
+      dude ⑂ feat: no folder
       """
     * > cat ~/.claude/dude/roster.json
       """

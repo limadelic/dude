@@ -1,18 +1,24 @@
 require_relative '../../refusal'
+require_relative '../../dom/store'
+require_relative '../../dudes/moves/mv_names'
 require_relative '../target/move_target'
+require_relative 'family'
 
 module Dude
   module Helpers
     module Acts
       class Crew
+        MoveTarget = Helpers::Target::MoveTarget
+        Store = Dom::Store
+        MvNames = Dudes::Moves::MvNames
         def initialize(registry, kit)
           @registry = registry
           @kit = kit
         end
 
-        def known?(dom) = @kit.store(@registry).known?(dom)
+        def known?(dom) = Store.new(@registry).known?(dom)
 
-        def open!(dom) = @kit.store(@registry).open!(dom)
+        def open!(dom) = Store.new(@registry).open!(dom)
 
         def dudes = @kit.dudes(@registry)
 
@@ -24,7 +30,7 @@ module Dude
         end
 
         def check(dudes, dom)
-          family = @kit.family(dom, @registry)
+          family = Family.new(dom, @registry)
           dudes.each { |dude| family.check(dude) }
         end
 
@@ -35,17 +41,17 @@ module Dude
           reload
         end
 
-        def rename(dudes, name) = @kit.rename(dudes, name, @registry)
+        def rename(dudes, name) = MvNames.rename(dudes, name, @registry)
 
         def rehome(dude, name, dom)
           @kit.unfork(dude.name, name, dom, @registry)
           reload
           @kit.rehome(name, dom, @registry)
-          Target::MoveTarget.new(name, dude.id, dude.dom)
+          MoveTarget.new(name, dude.id, dude.dom)
         end
 
         def move(dudes, dom)
-          family = @kit.family(dom, @registry)
+          family = Family.new(dom, @registry)
           moved = dudes.select { |dude| family.move(dude) }
           @kit.sort(dom) if moved.any?
         end

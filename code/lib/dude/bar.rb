@@ -1,18 +1,21 @@
+require_relative 'terminal'
 require_relative 'bar/pieces'
 require_relative 'bar/show'
 require_relative 'bar/state'
 require_relative 'bar/switch'
+require_relative 'status_line/section_builder'
 
 module Dude
   class Bar
-    SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { State.shown(_1) }
+    PIECES = StatusLine::SectionBuilder::PIECES
+
+    SHOWN = PIECES.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]
       pieces: #{SHOWN.join(' ')}
     TEXT
     SWITCHES = %w[on off].freeze
     SORT = 'sort'
-    WORDS = [*SHOWN, *SWITCHES, SORT].freeze
 
     def self.piece?(word) = SHOWN.include?(State.shown(State.name_of(word)))
     def self.word?(word) = piece?(word) || [*SWITCHES, SORT].include?(word)
@@ -46,8 +49,8 @@ module Dude
 
     def refuse(words)
       bad = (words - @state.names - SWITCHES).first
-      abort(USAGE) unless bad && named_bad?(words, bad)
-      abort(State.no_piece(bad))
+      Terminal.abort(USAGE) unless bad && named_bad?(words, bad)
+      Terminal.abort(State.no_piece(bad))
     end
 
     def named_bad?(words, bad)
@@ -57,7 +60,7 @@ module Dude
     def names_of(words)
       names = words.map { State.name_of(_1) }
       bad = (names - @state.names).first
-      abort(State.no_piece(bad)) if bad
+      Terminal.abort(State.no_piece(bad)) if bad
       names
     end
 

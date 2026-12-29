@@ -1,6 +1,9 @@
+require_relative '../../env'
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
+require_relative '../../dudes/talk/gate'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative '../target/targets'
@@ -11,11 +14,16 @@ module Dude
     module Power
       class SwitchCommand
         include Usage
+        include Grammar
+        Park = Dudes::Sleep::Park
+        StartFolder = Dudes::Birth::StartFolder
+        Gate = Dudes::Talk::Gate
+        Targets = Helpers::Target::Targets
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
         end
 
         def off
@@ -23,16 +31,17 @@ module Dude
         end
 
         def on
-          results = Relaunch.new(targets.map { |dude| launch(dude) }).call
-          results.each { |result| puts line(result) }
-          exit 1 if results.any? { |_name, status, _value| status == :failed }
+          results = launches(targets)
+          results.each { |result| Terminal.puts line(result) }
+          failed = results.any? { |_name, status, _value| status == :failed }
+          Terminal.exit 1 if failed
         end
 
         def targets(takeover: true)
           check
-          return Target::Targets.new(@words, @registry).call if takeover
+          return Targets.new(@words, @registry).call if takeover
 
-          Target::Targets.new(@words, @registry, takeover: false).call
+          Targets.new(@words, @registry, takeover: false).call
         end
 
         private
@@ -47,33 +56,51 @@ module Dude
           results = targets.map do |dude|
             Attempt.call(dude.name) { yield dude }
           end
-          exit 1 if results.include?(false)
+          Terminal.exit 1 if results.include?(false)
         end
 
         def self.already(name) = "#{name} is off already"
 
         def stop(dude)
-          return puts(SwitchCommand.already(dude.name)) unless running?(dude)
+          unless running?(dude)
+            return Terminal.puts(SwitchCommand.already(dude.name))
+          end
 
           park(dude)
-          puts "off: #{dude.name}" unless caller?(dude)
+          Terminal.puts "off: #{dude.name}" unless caller?(dude)
         end
 
-        def running?(dude) = Dude::Dudes::Sleep::Park.new(
+        def running?(dude) = Park.new(
           dude.name,
           dude.id
         ).live?
 
         def park(dude)
-          Dude::Dudes::Sleep::Park.new(dude.name, dude.id).call do
+          Park.new(dude.name, dude.id).call do
             announce(dude) if caller?(dude)
           end
         end
 
         def announce(dude)
-          puts "off: #{dude.name}"
-          $stdout.flush
+          Terminal.puts "off: #{dude.name}"
+          Terminal.flush
         end
+
+        def launches(dudes)
+          checks = dudes.map { |dude| [dude, refusal(dude)] }
+          started = start(checks.reject(&:last).map(&:first))
+          checks.map do |dude, reason|
+            reason ? refused(dude, reason) : started.shift
+          end
+        end
+
+        def start(dudes) = Relaunch.new(dudes.map { |dude| launch(dude) }).call
+
+        def refusal(dude)
+          Gate.check(dude.name, nil, @registry)
+        end
+
+        def refused(dude, reason) = [dude.name, :failed, reason]
 
         def launch(dude) = [dude.name, dude.id, folder(dude)]
 
@@ -81,13 +108,13 @@ module Dude
           return "#{name} is on already" if status == :on
           return "on: #{name}" if status == :launched
 
-          "failed: #{value}"
+          value
         end
 
-        def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
+        def caller?(dude) = dude.id == Env.session
 
         def folder(dude)
-          Dude::Dudes::Birth::StartFolder.of(dude.name, dude.dom, @registry)
+          StartFolder.of(dude.name, dude.dom, @registry)
         end
       end
     end

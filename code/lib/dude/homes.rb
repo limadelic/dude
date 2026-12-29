@@ -1,3 +1,6 @@
+require_relative 'env'
+require_relative 'files'
+
 module Dude
   module Homes
     OLD = 'silos'
@@ -10,10 +13,10 @@ module Dude
 
     def self.all(folder, name) = [old(folder, name), make(folder, name)]
 
-    def self.existing(folder, name, files:)
+    def self.existing(folder, name)
       was = old(folder, name)
       new = make(folder, name)
-      files.exist?(was) && !files.exist?(new) ? was : new
+      Files.exist?(was) && !Files.exist?(new) ? was : new
     end
 
     def self.start(path) = path.sub(INSIDE, '')
@@ -23,7 +26,7 @@ module Dude
     end
 
     def self.tilde(text)
-      home = Regexp.escape(Dir.home)
+      home = Regexp.escape(Env.home)
       text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')
     end
   end

@@ -1,38 +1,46 @@
+require_relative '../../../terminal'
 require_relative '../../../local/block'
 require_relative '../../../local/resolver'
 require_relative '../../../local/session'
 require_relative '../../../dudes/checks/eli_argv'
 require_relative '../../../eli'
 require_relative '../../../homes'
+require_relative '../../../files'
 
 module Dude
   module Helpers
     module Notes
       module Eli
         class Local
+          include Dude::Local
+          EliArgv = Dudes::Checks::EliArgv
+          DudeEli = Dude::Eli
+
           def initialize(registry)
             @registry = registry
           end
 
           def call
-            session = Dude::Local::Session.current.name
+            session = Session.current.name
             name = session || 'dude'
-            path = Dude::Local::Resolver.path_of(name)
-            abort missing(name, path, session) unless path && File.exist?(path)
-            Dude::Eli.local(eli_argv(name, path))
+            path = Resolver.path_of(name)
+            Terminal.abort missing(name, path, session) unless found?(path)
+            DudeEli.local(eli_argv(name, path))
           end
 
           private
 
-          def missing(name, path, session)
-            return "failed: no local at #{Dude::Homes.tilde(path)}" if path
-            return "failed: #{Dude::Local::Block.missing(name)}" if session
+          def found?(path) = path && Files.exist?(path)
 
-            "failed: no dude named #{name}"
+          def missing(name, path, session)
+            return "no local at #{Homes.tilde(path)}" if path
+            return Block.missing(name) if session
+
+            "no dude named #{name}"
           end
 
           def eli_argv(name, path)
-            Dude::Dudes::Checks::EliArgv.new(@registry.roster).call(name, path)
+            EliArgv.new(@registry.roster).call(name, path)
           end
         end
       end

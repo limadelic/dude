@@ -5,7 +5,7 @@ Feature: A removed dude stays out while only its own job has its name
     * > cd ~/fig
     * > dude dude <command>
       """
-      failed: no dude named dude
+      no dude named dude
       """
 
     Examples:
@@ -21,7 +21,7 @@ Feature: A removed dude stays out while only its own job has its name
     * > cd ~/fig
     * > dude dude <command>
       """
-      failed: no dude named dude
+      no dude named dude
       """
 
     Examples:

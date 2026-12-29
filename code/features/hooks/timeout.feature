@@ -29,6 +29,22 @@ Feature: The time of a minion
     * > dude dom plum timeout
       | 7 default |
 
+  Scenario: Off takes the time of a dude, a dom or the default away
+    * > dude dom fig timeout 10
+      | 10 dom fig |
+    * > dude otter timeout 3
+      | 3 otter |
+    * > dude otter timeout off
+      | 10 dom fig |
+    * > dude dom fig timeout off
+      | 5 default |
+    * > dude timeout 7
+      | 7 default |
+    * > dude timeout off
+      | 5 default |
+    * > dude crow timeout off
+      | 5 default |
+
   Scenario: The time stays after the hooks go in
     * > dude timeout 7
       | 7 default |
@@ -79,9 +95,9 @@ Feature: The time of a minion
 
     Examples:
       | words                | line                          |
-      | gecko timeout 5      | failed: no dude named gecko   |
-      | timeout gecko        | failed: no dude named gecko   |
-      | dom gecko timeout 5  | failed: unknown dom: gecko    |
+      | gecko timeout 5      | no dude named gecko           |
+      | timeout gecko        | no dude named gecko           |
+      | dom gecko timeout 5  | unknown dom: gecko            |
       | otter timeout 0      | Usage: dude FILTERS [COMMAND] |
       | otter timeout five   | Usage: dude FILTERS [COMMAND] |
       | dom fig timeout 0    | Usage: dude FILTERS [COMMAND] |

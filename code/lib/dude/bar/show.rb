@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../terminal'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
 require_relative '../loops/agents'
@@ -9,9 +10,12 @@ require_relative 'state'
 module Dude
   class Bar
     class Show
+      include StatusLine
+      Agents = Loops::Agents
+
       def initialize(
-        state, snapshot: StatusLine::BarSnapshot,
-        runner: StatusLine::Runner, input: Input.new, session: Session.new
+        state, snapshot: BarSnapshot,
+        runner: Runner, input: Input.new, session: Session.new
       )
         @state = state
         @snapshot = snapshot
@@ -27,10 +31,10 @@ module Dude
       end
 
       def named(name, *names)
-        abort "failed: #{name} is off" unless live.include?(name)
+        Terminal.abort "#{name} is off" unless live.include?(name)
 
         saved = @snapshot.read(@session.of(name))
-        abort "failed: no bar yet for #{name}" unless saved
+        Terminal.abort "no bar yet for #{name}" unless saved
 
         drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
         say(drawn, names)
@@ -38,26 +42,27 @@ module Dude
 
       private
 
-      def live = Loops::Agents.new.rows.map { |row| row['name'] }
+      def live = Agents.new.rows.map { |row| row['name'] }
 
       def whole
         input = @input.read
         return @runner.new(input).run unless input.strip.empty?
 
-        puts draw(@state.enabled)
+        Terminal.puts draw(@state.enabled)
       end
 
       def piece(names) = say(draw(names), names)
 
       def say(line, names)
-        return puts(line) unless names.any? && line.strip.empty?
+        return Terminal.puts(line) unless names.any? && line.strip.empty?
 
-        puts "nothing to show for #{names.map { State.shown(_1) }.join(' ')}"
+        shown = names.map { State.shown(_1) }.join(' ')
+        Terminal.puts "nothing to show for #{shown}"
       end
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        abort "failed: no bar yet for #{@session.who}" unless saved
+        Terminal.abort "no bar yet for #{@session.who}" unless saved
 
         paint(saved, names)
       end

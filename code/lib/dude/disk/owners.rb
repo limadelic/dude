@@ -1,14 +1,15 @@
+require_relative '../files'
 require_relative '../job/find'
-require_relative '../job/state'
 
 module Dude
   module Disk
     class Owners
+      Find = Job::Find
+
       ID = 8
 
-      def initialize(dudes, files: File)
+      def initialize(dudes)
         @dudes = dudes
-        @files = files
         @jobs = Hash.new { |memo, path| memo[path] = read(path) }
       end
 
@@ -25,15 +26,13 @@ module Dude
 
       def by_session(path)
         @dudes.find do |_, row|
-          Dude::Job::Find.among(@jobs[path], row['id'].to_s)
+          Find.among(@jobs[path], row['id'].to_s)
         end
       end
 
       def read(path)
-        state = Dude::Job::State.read("#{path}/state.json", files: @files)
+        state = Files.data(Files.text("#{path}/state.json")) || {}
         [state.slice('sessionId', 'resumeSessionId').transform_keys(&:to_sym)]
-      rescue JSON::ParserError, SystemCallError
-        []
       end
     end
   end

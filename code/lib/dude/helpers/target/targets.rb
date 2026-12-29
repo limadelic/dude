@@ -1,5 +1,6 @@
 require_relative '../../dom/assignment'
 require_relative '../../dom/store'
+require_relative '../../env'
 require_relative '../../loops/agents'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/parentage'
@@ -14,6 +15,11 @@ module Dude
   module Helpers
     module Target
       class Targets
+        include Dom
+        Agents = Loops::Agents
+        Parked = Dudes::Sleep::Parked
+        Aside = Dudes::Aside
+
         def initialize(words, registry, takeover: true)
           @words = words
           @registry = registry
@@ -22,9 +28,9 @@ module Dude
 
         def call
           refuse_all
-          Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
+          Aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
-            .partition { |dude| dude.id == ENV['CLAUDE_CODE_SESSION_ID'] }
+            .partition { |dude| dude.id == Env.session }
           others + mine
         end
 
@@ -66,17 +72,17 @@ module Dude
         end
 
         def parked(name)
-          row = Dude::Dudes::Sleep::Parked.new.read.fetch(name)
+          row = Parked.new.read.fetch(name)
           MoveTarget.new(name, row['id'], nil)
         end
 
-        def agents = @agents ||= Dude::Loops::Agents.new.rows('--all')
+        def agents = @agents ||= Agents.new.rows('--all')
 
         def lookup = @lookup ||= Lookup.new(agents)
 
         def assignment
-          @assignment ||= Dude::Dom::Assignment.new(
-            Dude::Dom::Store.new(@registry).load
+          @assignment ||= Assignment.new(
+            Store.new(@registry).load
           )
         end
       end

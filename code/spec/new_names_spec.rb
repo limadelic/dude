@@ -19,9 +19,17 @@ describe NewNames do
     }
   end
 
+  let(:ok) { Object.new.tap { |status| stub(status).exitstatus { 0 } } }
+
   def lines(words) = described_class.new(report, words).lines
 
   it('reports new') { expect(lines(['old_long_name'])).to eq([fresh_line]) }
   it('keeps old') { expect(lines(both)).to eq([]) }
   it('strips _') { expect(lines(['_old_long_name'])).to eq([fresh_line]) }
+
+  describe 'run' do
+    before { mock(Dude::Shell).capture3('ls') { ['out', '', ok] } }
+
+    it('gives the output') { expect(NewNames.run(['ls'], [0])).to eq 'out' }
+  end
 end

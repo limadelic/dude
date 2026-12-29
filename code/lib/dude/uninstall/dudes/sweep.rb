@@ -1,3 +1,4 @@
+require_relative '../../files'
 require_relative '../dom_links'
 require_relative '../job_orders'
 require_relative '../leftover'
@@ -17,7 +18,7 @@ module Dude
 
         def run(rows, gone)
           @notes.concat(links(rows, gone.keys) + orders(gone))
-          @notes.concat(Leftover.new(@home, @notes, Dir).run(rows))
+          @notes.concat(Leftover.new(@home, @notes).run(rows))
         end
 
         private

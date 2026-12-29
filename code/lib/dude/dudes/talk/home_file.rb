@@ -1,11 +1,16 @@
 require 'json'
 require_relative '../../transcript/dude_registry'
 require_relative '../roster/shape'
+require_relative '../../terminal'
+require_relative '../../files'
 
 module Dude
   module Dudes
     module Talk
       class HomeFile
+        DudeRegistry = Transcript::DudeRegistry
+        Shape = Roster::Shape
+
         LIMIT = 10_000
         LABELS = {
           'CLAUDE.md' => 'Your CLAUDE.md: %s',
@@ -13,22 +18,17 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(
-          path,
-          registry = Transcript::DudeRegistry.path,
-          files: File
-        )
+        def initialize(path, registry = DudeRegistry.path)
           @path = File.expand_path(path)
           @registry = registry
-          @files = files
         end
 
         def call
-          return unless @files.exist?(@path)
-          return puts(stranger) unless home?
+          return unless Files.exist?(@path)
+          return Terminal.puts(stranger) unless home?
 
-          puts(format(LABELS.fetch(File.basename(@path)), @path))
-          puts(text)
+          Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
+          Terminal.puts(text)
         end
 
         private
@@ -40,7 +40,7 @@ module Dude
         end
 
         def text
-          return @files.read(@path) unless @files.size(@path) > LIMIT
+          return Files.read(@path) unless Files.size(@path) > LIMIT
 
           "Read #{@path} now, all of it, before you do anything else."
         end
@@ -52,10 +52,10 @@ module Dude
         end
 
         def rows
-          data = JSON.parse(@files.read(@registry, encoding: Encoding::UTF_8))
-          Roster::Shape.new(data).call.fetch('dudes', {})
-        rescue Errno::ENOENT
-          {}
+          text = Files.found(@registry, encoding: 'UTF-8')
+          return {} unless text
+
+          Shape.new(JSON.parse(text)).call.fetch('dudes', {})
         end
       end
     end

@@ -1,133 +1,131 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/claude'
 
-describe Dude::Dudes::Claude::Call do
-  include RR::DSL
-
-  let(:child) { Object.new }
-  let(:folder) { '/fixture/dom/fig' }
-  let(:unset) do
-    { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
-  end
-  let(:command) { [unset, 'claude', 'stop', '1a2b3c4d'] }
-  let(:status) { Object.new }
-  let(:ok) { true }
-  let(:exists) { true }
-  let(:out) { "stopped 1a2b3c4d\n" }
-  let(:err) { '' }
-  let(:sut) { described_class.new(child) }
-  let(:result) { sut.run('stop', '1a2b3c4d', chdir: folder) }
-  let(:failed) { Dude::Dudes::Claude::Failed }
-  let(:missing) { Dude::Dudes::Claude::Missing }
-  let(:gone) { raise_error(failed, "no folder #{folder}") }
-  let(:no_room) { raise_error(failed, 'no room') }
-  let(:slow) { raise_error(failed, 'warning: slow start') }
-  let(:full) { raise_error(failed, 'full ⑂') }
-  let(:spawned) { [out, err, status] }
-
-  before do
-    stub(child).folder?(folder) { exists }
-    stub(status).success? { ok }
-    stub(child).capture3(*command, chdir: folder) { spawned }
-  end
-
-  it('runs claude with no model, returns output') { expect(result).to eq out }
-
-  context 'when no folder is given' do
-    let(:folder) { '.' }
-    let(:result) { sut.run('stop', '1a2b3c4d') }
-
-    it('runs claude in the current folder') { expect(result).to eq out }
-  end
-
-  context 'when no child is given' do
-    let(:sut) { described_class.new }
-
-    before do
-      mock(Dude::Launch::Child).folder?(folder) { true }
-      mock(Dude::Launch::Child).capture3(*command, chdir: folder) do
-        [out, err, status]
+module Dude
+  module Dudes
+    describe Claude::Call do
+      let(:folder) { '/fixture/dom/fig' }
+      let(:unset) do
+        { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
       end
-    end
+      let(:command) { [unset, 'claude', 'stop', '1a2b3c4d'] }
+      let(:status) { Object.new }
+      let(:ok) { true }
+      let(:exists) { true }
+      let(:out) { "stopped 1a2b3c4d\n" }
+      let(:err) { '' }
+      let(:sut) { described_class.new }
+      let(:result) { sut.run('stop', '1a2b3c4d', chdir: folder) }
+      let(:gone) { raise_error(Claude::Failed, "no folder #{folder}") }
+      let(:no_room) { raise_error(Claude::Failed, 'no room') }
+      let(:slow) { raise_error(Claude::Failed, 'warning: slow start') }
+      let(:full) { raise_error(Claude::Failed, 'full ⑂') }
+      let(:spawned) { [out, err, status] }
 
-    it('runs claude on the default child mock') { expect(result).to eq out }
-  end
+      before do
+        stub(Files).directory?(folder) { exists }
+        stub(status).success? { ok }
+        stub(Shell).capture3(*command, chdir: folder) { spawned }
+      end
 
-  context 'when the folder is empty' do
-    let(:folder) { nil }
-    let(:exists) { false }
+      it('runs claude with no model, returns output') do
+        expect(result).to eq out
+      end
 
-    it('checks no folder') { expect(result).to eq "stopped 1a2b3c4d\n" }
-  end
+      context 'when no folder is given' do
+        let(:folder) { '.' }
+        let(:result) { sut.run('stop', '1a2b3c4d') }
 
-  context 'when the output is US-ASCII' do
-    let(:out) { "stopped 1a2b3c4d\n".dup.force_encoding('US-ASCII') }
+        it('runs claude in the current folder') { expect(result).to eq out }
+      end
 
-    let(:coding) { result.encoding }
+      context 'when the folder is empty' do
+        let(:folder) { nil }
+        let(:exists) { false }
 
-    it('returns the output as UTF-8') { expect(coding).to eq Encoding::UTF_8 }
-  end
+        it('checks no folder') { expect(result).to eq "stopped 1a2b3c4d\n" }
+      end
 
-  context 'when claude succeeds with a warning on stderr' do
-    let(:err) { "warning: slow start\n" }
+      context 'when the output is US-ASCII' do
+        let(:out) { "stopped 1a2b3c4d\n".dup.force_encoding('US-ASCII') }
 
-    it('returns stdout when stderr has a warning') { expect(result).to eq out }
-  end
+        let(:coding) { result.encoding }
 
-  context 'when the folder does not exist' do
-    let(:exists) { false }
+        it('returns the output as UTF-8') do
+          expect(coding).to eq Encoding.find('UTF-8')
+        end
+      end
 
-    before { dont_allow(child).capture3 }
+      context 'when claude succeeds with a warning on stderr' do
+        let(:err) { "warning: slow start\n" }
 
-    it('raises Failed for a gone folder') { expect { result }.to gone }
-  end
+        it('returns stdout when stderr has a warning') do
+          expect(result).to eq out
+        end
+      end
 
-  context 'when claude is not on the PATH' do
-    let(:spawned) { raise Errno::ENOENT }
+      context 'when the folder does not exist' do
+        let(:exists) { false }
 
-    it('raises Missing') { expect { result }.to raise_error(missing) }
-  end
+        before { dont_allow(Shell).capture3 }
 
-  context 'when claude fails' do
-    let(:ok) { false }
-    let(:out) { "starting\nno room\n" }
-    let(:error) do
-      result
-    rescue failed => e
-      e
-    end
+        it('raises Failed for a gone folder') { expect { result }.to gone }
+      end
 
-    it('raises the last line claude printed') { expect { result }.to no_room }
+      context 'when claude is not on the PATH' do
+        let(:spawned) { nil }
 
-    it('raises Failed with all output') { expect(error.all).to eq out }
+        it('raises Missing') do
+          expect { result }.to raise_error(Claude::Missing)
+        end
+      end
 
-    context 'when the message has spaces around it' do
-      let(:out) { '' }
-      let(:err) { "  no room  \n" }
+      context 'when claude fails' do
+        let(:ok) { false }
+        let(:out) { "starting\nno room\n" }
+        let(:error) do
+          result
+        rescue Claude::Failed => e
+          e
+        end
 
-      it('trims spaces') { expect { result }.to no_room }
-    end
+        it('raises the last line claude printed') do
+          expect { result }.to no_room
+        end
 
-    context 'when the output ends with empty lines' do
-      let(:out) { "starting\nno room\n\n" }
+        it('raises Failed with all output') { expect(error.all).to eq out }
 
-      it('raises the last line not empty') { expect { result }.to no_room }
-    end
+        context 'when the message has spaces around it' do
+          let(:out) { '' }
+          let(:err) { "  no room  \n" }
 
-    context 'when the message is on stderr' do
-      let(:out) { "Workspace not trusted.\n" }
-      let(:err) { "starting\nwarning: slow start\n" }
+          it('trims spaces') { expect { result }.to no_room }
+        end
 
-      it('raises the last line of stderr') { expect { result }.to slow }
+        context 'when the output ends with empty lines' do
+          let(:out) { "starting\nno room\n\n" }
 
-      it('keeps both streams') { expect(error.all).to eq out + err }
-    end
+          it('raises the last line not empty') do
+            expect { result }.to no_room
+          end
+        end
 
-    context 'when stderr has a non-ASCII character' do
-      let(:out) { '' }
-      let(:err) { "starting\nfull ⑂\n".dup.force_encoding('US-ASCII') }
+        context 'when the message is on stderr' do
+          let(:out) { "Workspace not trusted.\n" }
+          let(:err) { "starting\nwarning: slow start\n" }
 
-      it('raises the line as UTF-8') { expect { result }.to full }
+          it('raises the last line of stderr') { expect { result }.to slow }
+
+          it('keeps both streams') { expect(error.all).to eq out + err }
+        end
+
+        context 'when stderr has a non-ASCII character' do
+          let(:out) { '' }
+          let(:err) { "starting\nfull ⑂\n".dup.force_encoding('US-ASCII') }
+
+          it('raises the line as UTF-8') { expect { result }.to full }
+        end
+      end
     end
   end
 end

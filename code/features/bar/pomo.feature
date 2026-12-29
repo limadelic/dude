@@ -64,11 +64,11 @@ Feature: Pomo
   @pomo:none
   Scenario: An unknown word prints usage
     * > dude pomo sideways
-      | failed: pomo does not know sideways |
+      | pomo does not know sideways |
       | Usage: dude pomo [work\|break\|long break] [-sound] [-msg] |
 
   @pomo:none
   Scenario: An unknown minus word prints usage
     * > dude pomo -gecko
-      | failed: pomo does not know -gecko |
+      | pomo does not know -gecko |
       | Usage: dude pomo [work\|break\|long break] [-sound] [-msg] |

@@ -1,10 +1,13 @@
 require_relative '../relocate/rename'
+require_relative '../../../files'
 
 module Dude
   module Dudes
     module Moves
       class Rename
         class Folder
+          RelocateRename = Dude::Dudes::Moves::Relocate::Rename
+
           def initialize(home, names, shared)
             @home = home
             @names = names
@@ -16,7 +19,7 @@ module Dude
           def agents = move ? move.agents : {}
 
           def blocked?
-            homes.values.any? { |path| File.exist?(path) }
+            homes.values.any? { |path| Files.exist?(path) }
           end
 
           def call = move&.call
@@ -24,9 +27,9 @@ module Dude
           private
 
           def move
-            return unless @home && File.exist?(@home)
+            return unless @home && Files.exist?(@home)
 
-            @move ||= Relocate::Rename.new(@home, @names, @shared)
+            @move ||= RelocateRename.new(@home, @names, @shared)
           end
         end
       end

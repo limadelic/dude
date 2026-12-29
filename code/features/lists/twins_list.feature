@@ -46,4 +46,4 @@ Feature: Twins lists the sessions that share a name and the strays
   @roster:doubled @claude:none
   Scenario: With no claude on the path it says so
     * > dude twins
-      | failed: claude is not on PATH |
+      | claude is not on PATH |

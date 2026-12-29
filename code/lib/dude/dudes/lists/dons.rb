@@ -7,11 +7,13 @@ module Dude
   module Dudes
     module Lists
       class Dons
+        include Dom
+
         INDENT = '  '
 
         def initialize(
           registry, parked, parentage,
-          names = ->(name) { Dom::DonName.new(name, registry).call }
+          names = ->(name) { DonName.new(name, registry).call }
         )
           @registry = registry
           @parked = parked
@@ -40,7 +42,7 @@ module Dude
           return if @registry.removed.include?(name)
           return if gone?(@registry.roster, name, rows)
 
-          Dom::Store.header(dom, row(name, rows, colors))
+          Store.header(dom, row(name, rows, colors))
         end
 
         def row(name, rows, colors)

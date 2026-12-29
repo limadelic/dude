@@ -8,14 +8,16 @@ module Dude
     module Power
       class OffCommand
         include Usage
+        include Grammar
+        ListCommand = Views::ListCommand
 
-        SHAPES = [[]]
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
-          @lists = Views::ListCommand.new(words, registry)
+          @sentence = Sentence.new(words)
+          @lists = ListCommand.new(words, registry)
         end
 
         def call

@@ -1,11 +1,10 @@
-require 'json'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module Local
     class Session
-      def self.home = "#{Dir.home}/.claude"
-
-      def self.current = new(ENV['CLAUDE_CODE_SESSION_ID'], home)
+      def self.current = new(Env.session, Env.claude)
 
       def initialize(id, claude)
         @id = id.to_s
@@ -17,6 +16,11 @@ module Dude
       end
 
       def live? = !session_row.nil?
+
+      def rows
+        paths = Files.glob("#{@claude}/sessions/*.json")
+        paths.map { |path| read(path) }.compact
+      end
 
       private
 
@@ -37,9 +41,7 @@ module Dude
       end
 
       def session_row
-        Dir.glob("#{@claude}/sessions/*.json")
-          .map { |path| read(path) }
-          .find { |row| row && row['sessionId'] == @id }
+        rows.find { |row| row['sessionId'] == @id }
       end
 
       def job_state
@@ -47,10 +49,8 @@ module Dude
       end
 
       def read(path)
-        row = JSON.parse(File.read(path))
+        row = Files.data(Files.text(path))
         row if row.is_a?(Hash)
-      rescue JSON::ParserError, SystemCallError
-        nil
       end
     end
   end

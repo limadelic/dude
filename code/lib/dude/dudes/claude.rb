@@ -1,10 +1,11 @@
 require_relative 'claude/failed'
+require_relative 'claude/named'
 require_relative 'claude/busy'
 require_relative 'claude/missing'
 require_relative 'claude/ask'
 require_relative 'claude/call'
 require_relative 'claude/start'
-require_relative '../launch/child'
+require_relative '../shell'
 
 module Dude
   module Dudes
@@ -14,8 +15,6 @@ module Dude
       def self.run(...) = Call.new.run(...)
 
       def self.start(...) = Start.new.run(...)
-
-      def self.no_state = 'the session did not start'
     end
   end
 end

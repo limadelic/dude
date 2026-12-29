@@ -1,6 +1,6 @@
-require 'fileutils'
+require_relative '../../../files'
 require_relative '../../../local/index'
-require_relative '../../../local/section'
+require_relative '../../../local/key/section'
 require_relative '../../parentage'
 require_relative '../../../homes'
 
@@ -9,16 +9,19 @@ module Dude
     module Moves
       module Relocate
         class Rename
+          include Local
+          Section = Local::Key::Section
+          HEADING = Index::HEADING
+          ROW = Index::ROW
+          MARK = Parentage::MARK
+
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
-          def initialize(home, names, shared = false, files = File,
-            mover = FileUtils)
+          def initialize(home, names, shared = false)
             @home = home
             @names = names
             @shared = shared
-            @files = files
-            @mover = mover
           end
 
           def homes
@@ -32,7 +35,7 @@ module Dude
           def call
             agents.each { |old, new| rename_agent(old, new) }
             edit_local
-            homes.each { |from, to| @mover.mv(from, to) }
+            homes.each { |from, to| Files.mv(from, to) }
           end
 
           private
@@ -73,14 +76,14 @@ module Dude
           end
 
           def agent_names
-            names = old_names.select { |name| @files.exist?(agent_path(name)) }
+            names = old_names.select { |name| Files.exist?(agent_path(name)) }
             names.to_h { |name| [name, new_for(name)] }
           end
 
           def rename_agent(old, new)
             path = agent_path(new)
-            @files.rename(agent_path(old), path)
-            @files.write(path, rename_front(read(path), new))
+            Files.rename(agent_path(old), path)
+            Files.write(path, rename_front(read(path), new))
           end
 
           def rename_front(text, name)
@@ -91,22 +94,22 @@ module Dude
 
           def edit_local
             path = File.join(@home, 'CLAUDE.local.md')
-            return unless @files.exist?(path)
+            return unless Files.exist?(path)
 
-            @files.write(path, rename_rows(read(path)))
+            Files.write(path, rename_rows(read(path)))
           end
 
           def rename_rows(text)
             lines = text.lines
-            section = Local::Section.new(lines, Local::Index::HEADING)
+            section = Section.new(lines, HEADING)
             section.body.each { |i| lines[i] = rename_row(lines[i]) }
             lines.join
           end
 
           def rename_row(line)
-            line.sub(Local::Index::ROW) do
+            line.sub(ROW) do
               name, path = $1, $2
-              next $& unless Local::Index.local?(path)
+              next $& unless Index.local?(path)
 
               "- #{row_name(name)}: #{row_path(path)}"
             end
@@ -121,11 +124,11 @@ module Dude
           end
 
           def last_fork(name)
-            name.split(Parentage::MARK).last
+            name.split(MARK).last
           end
 
           def row_path(path)
-            return path unless moves? && @files.identical?(
+            return path unless moves? && Files.identical?(
               File.dirname(path),
               @home
             )
@@ -133,7 +136,7 @@ module Dude
             File.join(folder_path, File.basename(path))
           end
 
-          def read(path) = @files.read(path, encoding: 'UTF-8')
+          def read(path) = Files.read(path, encoding: 'UTF-8')
         end
       end
     end

@@ -1,3 +1,5 @@
+require_relative '../env'
+require_relative '../files'
 require_relative 'session'
 require_relative 'text'
 require_relative 'location'
@@ -9,6 +11,9 @@ require_relative '../dudes/locator'
 module Dude
   module Local
     class Resolver
+      Don = Dom::Don
+      Locator = Dudes::Locator
+
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
@@ -17,15 +22,14 @@ module Dude
       end
 
       def self.path_of(name, known: nil)
-        new({ 'name' => name, 'known' => known }, "#{Dir.home}/.claude").path
+        new({ 'name' => name, 'known' => known }, Env.claude).path
       end
 
       def self.parent_path(name) = path_of(name, known: true)
 
-      def initialize(input, claude, files: File)
+      def initialize(input, claude)
         @input = input
         @claude = claude
-        @files = files
       end
 
       def path
@@ -48,7 +52,7 @@ module Dude
       def base = name.sub(FORK, '')
 
       def home
-        @files.realpath(@input['cwd'].to_s)
+        Files.realpath(@input['cwd'].to_s)
       rescue SystemCallError
         nil
       end
@@ -81,14 +85,14 @@ module Dude
       def don_local
         return if fork || base.empty? || listed?
 
-        File.join(home, ROOT) if Dom::Don.new(home).name == base
+        File.join(home, ROOT) if Don.new(home).name == base
       end
 
       def owner
         return home if base == File.basename(home)
 
         dir = search.owner || indexed_home
-        @files.realpath(dir) if dir
+        Files.realpath(dir) if dir
       end
 
       private
@@ -111,7 +115,7 @@ module Dude
         home if indexed_key
       end
 
-      def search = Dudes::Locator.new(home, base, files: @files)
+      def search = Locator.new(home, base)
 
       def locate
         owner_index || indexed([name], root) || fork_local ||
@@ -132,7 +136,7 @@ module Dude
 
       def table(root)
         file = File.join(root, ROOT)
-        Index.new(@files.exist?(file) ? Text.read(file) : '')
+        Index.new(Files.exist?(file) ? Text.read(file) : '')
       end
 
       def location

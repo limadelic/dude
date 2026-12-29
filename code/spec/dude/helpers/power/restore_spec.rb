@@ -1,0 +1,100 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/power/restore'
+
+module Dude
+  module Helpers
+    module Power
+      describe Restore do
+        let(:sut) { described_class.new(words, registry) }
+        let(:words) { %w[dom plum] }
+        let(:registry) { Object.new }
+        let(:retired) { Object.new }
+        let(:writer) { Object.new }
+        let(:dom) { Object.new }
+        let(:pending) { Object.new }
+        let(:relaunch) { Object.new }
+        let(:targets) { [['otter', 'o1', '/fixture/plum']] }
+        let(:results) { [['otter', :ok, nil]] }
+
+        before do
+          stub(Env).session { 'g1' }
+          mock(Dudes::Aside).takeover(registry, words).ordered
+          mock(registry).retired { retired }.ordered
+          stub(Pending).new(words, retired, 'g1') { pending }
+          stub(pending).call { targets }
+          stub(Dudes::Roster).new { writer }
+        end
+
+        def mock_unmarks
+          targets.each do |name, _id, _folder|
+            mock(writer).restore('dudes', name).ordered
+          end
+          mock(Relaunch).new(targets) { relaunch }.ordered
+          stub(relaunch).call { results }
+        end
+
+        def quiet
+          sut.call
+        rescue SystemExit
+          nil
+        end
+
+        describe '#call' do
+          context 'when the words name a dom' do
+            before do
+              mock(Dom::Retirement).new('plum', retired) { dom }.ordered
+              mock(dom).restore.ordered
+              mock_unmarks
+            end
+
+            context 'when a dude is back in the dom' do
+              before { mock(Terminal).puts('back: otter') }
+
+              it('unmarks the dude and prints its line') { sut.call }
+            end
+
+            context 'when no dude is retired in the dom' do
+              let(:targets) { [] }
+              let(:results) { [] }
+
+              before { dont_allow(Terminal).puts }
+
+              it('restores the dom and prints nothing') { sut.call }
+            end
+
+            context 'when one dude fails and one is back' do
+              let(:gull) { ['gull', 'g1', '/fixture/plum'] }
+              let(:targets) { [['otter', 'o1', '/fixture/plum'], gull] }
+              let(:results) do
+                [['otter', :failed, 'otter: boom'], ['gull', :ok, nil]]
+              end
+
+              before do
+                mock(Terminal).puts('otter: boom').ordered
+                mock(Terminal).puts('back: gull').ordered
+              end
+
+              it('prints both lines') { quiet }
+
+              it('exits 1') do
+                expect { sut.call }.to raise_error(having_attributes(status: 1))
+              end
+            end
+          end
+
+          context 'when the word is a dude' do
+            let(:words) { %w[otter] }
+
+            before do
+              dont_allow(Dom::Retirement).new
+              mock_unmarks
+              mock(Terminal).puts('back: otter')
+            end
+
+            it('restores the dude only and prints its line') { sut.call }
+          end
+        end
+      end
+    end
+  end
+end

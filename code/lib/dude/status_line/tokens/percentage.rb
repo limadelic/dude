@@ -4,12 +4,12 @@ module Dude
   module StatusLine
     module Tokens
       class Percentage
-        include Dude::StatusLine::Format
+        include Format
 
         WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
         DEFAULT_WINDOW = 200_000
 
-        def initialize(session, window = ENV[WINDOW])
+        def initialize(session, window)
           @session = session
           @window = window.to_i
         end

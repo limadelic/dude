@@ -9,9 +9,11 @@ module Dude
     module Moves
       module Relocate
         class Move
+          Parked = Sleep::Parked
+
           def initialize(
             name, dom, registry, merge: Merge,
-            parked: Sleep::Parked.new, roster: Roster.new, rename: SessionRename
+            parked: Parked.new, roster: Roster.new, rename: SessionRename
           )
             @name = name
             @dom_path = registry.doms.dig(dom, 'path')

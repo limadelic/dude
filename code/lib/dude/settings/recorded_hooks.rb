@@ -4,6 +4,8 @@ require_relative '../hooks'
 module Dude
   module Settings
     class RecordedHooks
+      OLD_MINION = Hooks::OLD_MINION
+
       def initialize(lines)
         @lines = lines
       end
@@ -50,7 +52,7 @@ module Dude
       end
 
       def old_minion?(event, group, entry)
-        hook = Hooks::OLD_MINION
+        hook = OLD_MINION
         event == hook.event && group['matcher'] == hook.matcher &&
           hook.ours?(entry)
       end

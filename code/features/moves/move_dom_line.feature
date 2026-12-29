@@ -11,7 +11,7 @@ Feature: Mv into a dom changes the dom in the first line of the dude
 
   Scenario: A refused move keeps the first line
     * > dude otter mv dom gecko
-      | failed: unknown dom: gecko |
+      | unknown dom: gecko |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.md
       """
       You are otter, a solo of fig.

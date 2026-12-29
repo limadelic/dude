@@ -3,7 +3,7 @@ require_relative 'format'
 module Dude
   module StatusLine
     class Context
-      include Dude::StatusLine::Format
+      include Format
 
       EMOJI = '🧠'
       CELLS = 9

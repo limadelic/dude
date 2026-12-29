@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../filters'
 require_relative 'name'
 require_relative 'sentence'
@@ -6,8 +7,12 @@ require_relative '../dudes/paint'
 module Dude
   module Grammar
     module DefaultName
+      COLOR = Dudes::Paint::COLOR
+      NAMED = Filters::NAMED
+      DEFAULT = Name::DEFAULT
+
       ANYWHERE = %w[on -rm]
-      TARGET = [Filters::NAMED, Name::DEFAULT].freeze
+      TARGET = [NAMED, DEFAULT]
 
       def self.words(sentence, words)
         return words unless names?(sentence)
@@ -39,11 +44,10 @@ module Dude
       end
 
       def self.color_pick?(args)
-        args.size == 2 && args.first == 'color' &&
-          Dudes::Paint::COLOR.match?(args[1])
+        args.size == 2 && args.first == 'color' && COLOR.match?(args[1])
       end
 
-      def self.shell? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+      def self.shell? = Env.session.nil?
     end
   end
 end

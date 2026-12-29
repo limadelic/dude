@@ -1,3 +1,5 @@
+require_relative '../../env'
+require_relative '../../terminal'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
@@ -14,13 +16,24 @@ module Dude
     module Acts
       class ColorCommand
         include Usage
+        SessionColors = Dudes::Lists::SessionColors
+        Paint = Dudes::Paint
+        COLOR = Paint::COLOR
+        Targets = Helpers::Target::Targets
+        NO_SESSION = Local::Block::NO_SESSION
+        Sentence = Grammar::Sentence
+        Attempt = Power::Attempt
+        TARGET = Grammar::DefaultName::TARGET
+        DEFAULT = Grammar::Name::DEFAULT
 
-        SHAPES = [[Dude::Dudes::Paint::COLOR], []]
+        SHAPES = [[COLOR], []]
+
+        def self.shapes = SHAPES
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
           @color = @sentence.words.first
         end
 
@@ -36,31 +49,29 @@ module Dude
 
         def default? = outside? && @sentence.terms.empty? && @color.nil?
 
-        def outside? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+        def outside? = Env.session.nil?
 
         def show_dude
           dude = default_dude
-          abort no_dude unless dude
-          job = Dude::Dudes::Paint.job_of(dude.id)
-          abort Power::Attempt.line(dude.name) unless job
+          Terminal.abort no_dude unless dude
+          job = Paint.job_of(dude.id)
+          Terminal.abort Attempt.line(dude.name) unless job
 
           show(job, dude.id)
         end
 
         def default_dude
-          Target::Targets.new(
-            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
-          ).call.first
+          Targets.new(TARGET, @registry, takeover: false).call.first
         end
 
-        def no_dude = "failed: no dude named #{Dude::Grammar::Name::DEFAULT}"
+        def no_dude = "no dude named #{DEFAULT}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?
-          dudes = Target::Targets.new(@words, @registry).call
+          dudes = Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
-          exit 1 if failed.any?
+          Terminal.exit 1 if failed.any?
         end
 
         def unpainted?
@@ -72,21 +83,22 @@ module Dude
         end
 
         def own
-          id = ENV['CLAUDE_CODE_SESSION_ID']
-          job = Dude::Dudes::Paint.job_of(id)
-          abort Dude::Local::Block::NO_SESSION unless job
+          id = Env.session
+          job = Paint.job_of(id)
+          Terminal.abort NO_SESSION unless job
 
-          @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
+          @color ? Paint.new(id, @color).call : show(job, id)
         end
 
         def show(job, id)
           name = job[:color] || 'default'
-          puts Dude::Dudes::Lists::SessionColors.new([job]).paint(name, id)
+          colors = SessionColors.new([job])
+          Terminal.puts colors.paint(name, id)
         end
 
         def paint(dude)
-          painted = dude.id && Dude::Dudes::Paint.new(dude.id, @color).call
-          Power::Attempt.found(dude.name, painted)
+          painted = dude.id && Paint.new(dude.id, @color).call
+          Attempt.found(dude.name, painted)
         end
       end
     end

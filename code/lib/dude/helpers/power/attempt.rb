@@ -1,25 +1,35 @@
+require_relative '../../terminal'
 require_relative '../../dudes/claude'
 
 module Dude
   module Helpers
     module Power
       module Attempt
+        Failed = Dudes::Claude::Failed
+        Named = Dudes::Claude::Named
+
         def self.call(name)
           yield
           true
-        rescue Dude::Dudes::Claude::Failed => e
-          puts "failed: #{name}: #{e.message}"
+        rescue Failed => e
+          Terminal.puts message(name, e)
           false
+        end
+
+        def self.message(name, error)
+          return error.message if error.is_a?(Named)
+
+          "#{name}: #{error.message}"
         end
 
         def self.found(name, found)
           found ? true : no_session(name)
         end
 
-        def self.line(name) = "failed: no session: #{name}"
+        def self.line(name) = "#{name} has no session"
 
         def self.no_session(name)
-          puts line(name)
+          Terminal.puts line(name)
           false
         end
       end

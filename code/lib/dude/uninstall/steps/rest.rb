@@ -1,21 +1,21 @@
+require_relative '../../files'
+
 module Dude
   class Uninstall
     class Steps
       class Rest
-        def initialize(home, files = File, dirs = Dir)
+        def initialize(home)
           @top = File.join(home, 'dude')
-          @files = files
-          @dirs = dirs
         end
 
         def tidy
-          return if @files.symlink?(@top) || !@dirs.exist?(@top)
+          return if Files.symlink?(@top) || !Files.directory?(@top)
 
-          @dirs.rmdir(@top) if @dirs.empty?(@top)
+          Files.rmdir(@top) if Files.empty?(@top)
         end
 
         def run(notes)
-          return [] unless @dirs.exist?(@top)
+          return [] unless Files.directory?(@top)
 
           found.reject { |path| named?(path, notes) }
         end
@@ -23,8 +23,9 @@ module Dude
         private
 
         def found
-          @dirs.glob('**/*', File::FNM_DOTMATCH, base: @top).sort
-            .select { @files.file?(File.join(@top, _1)) }
+          Files.all(File.join(@top, '**/*'))
+            .map { _1.delete_prefix("#{@top}/") }.sort
+            .select { Files.file?(File.join(@top, _1)) }
             .reject { _1.start_with?('off/') }
             .map { "dude/#{_1}" }
         end

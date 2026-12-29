@@ -1,12 +1,15 @@
 require 'json'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster/shape'
+require_relative '../env'
+require_relative '../files'
 require_relative 'roster_file'
 
 module Dude
   module Transcript
     class DudeRegistry
-      ROSTER = '~/.claude/dude/roster.json'.freeze
+      Parentage = Dudes::Parentage
+      Shape = Dudes::Roster::Shape
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
       class << self
@@ -20,8 +23,8 @@ module Dude
 
         def roster_path
           old = File.expand_path(OLD_ROSTER)
-          new = File.expand_path(ROSTER)
-          File.exist?(old) && !File.exist?(new) ? old : new
+          new = File.join(Env.claude, 'dude', 'roster.json')
+          Files.exist?(old) && !Files.exist?(new) ? old : new
         end
       end
 
@@ -74,7 +77,7 @@ module Dude
       end
 
       def parentage
-        Dudes::Parentage.new(@all)
+        Parentage.new(@all)
       end
 
       def dude_id(name)
@@ -90,7 +93,7 @@ module Dude
       private
 
       def assign(raw)
-        data = Dudes::Roster::Shape.new(raw).call
+        data = Shape.new(raw).call
         @all = data.dig('dudes') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed_rows = views(@all)
@@ -98,7 +101,7 @@ module Dude
       end
 
       def views(dudes)
-        owner = Dudes::Parentage.new(dudes)
+        owner = Parentage.new(dudes)
         gone, kept = dudes.partition { |name, row| gone?(row, owner.dom(name)) }
         [kept.to_h, gone.to_h]
       end

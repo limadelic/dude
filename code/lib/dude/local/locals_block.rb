@@ -4,6 +4,8 @@ require_relative 'resolver'
 module Dude
   module Local
     class LocalsBlock
+      HEADING = Index::HEADING
+
       def initialize(core, dudes, folder)
         @core = core
         @dudes = dudes
@@ -13,7 +15,7 @@ module Dude
       def lines
         return [] if rows.empty?
 
-        ["## #{Index::HEADING}\n", "\n", *rows, "\n"]
+        ["## #{HEADING}\n", "\n", *rows, "\n"]
       end
 
       private

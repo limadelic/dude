@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dom/jobs/sort'
 require_relative '../../grammar/sentence'
 require_relative '../target/targets'
@@ -8,13 +9,16 @@ module Dude
     module Acts
       class SortCommand
         include Usage
+        include Grammar
+        Targets = Helpers::Target::Targets
+        Sort = Dom::Jobs::Sort
 
-        SHAPES = [[]]
+        def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
         end
 
         def call
@@ -26,12 +30,12 @@ module Dude
         private
 
         def sort(dom)
-          Dude::Dom::Jobs::Sort.new(dom).call
-          puts "sorted: #{dom}"
+          Sort.new(dom).call
+          Terminal.puts "sorted: #{dom}"
         end
 
         def doms
-          Target::Targets.new(@words, @registry).call.map(&:dom).compact.uniq
+          Targets.new(@words, @registry).call.map(&:dom).compact.uniq
         end
       end
     end

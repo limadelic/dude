@@ -2,11 +2,16 @@ require_relative '../dudes/parentage'
 require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
 require_relative '../homes'
+require_relative '../files'
 require_relative 'location'
 
 module Dude
   module Local
     class Folder
+      DonName = Dom::DonName
+      DudeRegistry = Transcript::DudeRegistry
+      Parentage = Dudes::Parentage
+
       ROOT = 'CLAUDE.local.md'
 
       def initialize(name, registry = nil, known: false)
@@ -29,11 +34,11 @@ module Dude
       private
 
       def owner
-        Dude::Dudes::Parentage.new(roster).parent(@name) || @name
+        Parentage.new(roster).parent(@name) || @name
       end
 
       def exist?(dir)
-        File.exist?(File.join(dir, ROOT))
+        Files.exist?(File.join(dir, ROOT))
       end
 
       def folders(owner)
@@ -64,7 +69,7 @@ module Dude
       def don?(owner, row)
         return false unless row['dom']
 
-        Dude::Dom::DonName.new(row['dom'], registry).call == owner
+        DonName.new(row['dom'], registry).call == owner
       end
 
       def dude(dom, name)
@@ -80,7 +85,7 @@ module Dude
       end
 
       def registry
-        @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
+        @registry ||= DudeRegistry.new.tap(&:load)
       end
     end
   end

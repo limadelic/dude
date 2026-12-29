@@ -1,4 +1,6 @@
 require 'pathname'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module Commit
@@ -10,7 +12,8 @@ module Dude
       private
 
       def gemfile?
-        Pathname.pwd.ascend.any? { |dir| dir.join('Gemfile').file? }
+        dirs = Pathname.new(Env.here).ascend
+        dirs.any? { |dir| Files.file?(dir.join('Gemfile')) }
       end
     end
   end

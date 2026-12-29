@@ -1,14 +1,15 @@
+require_relative '../files'
 require_relative '../local/resolver'
 
 module Dude
   class Minion
     class Own
+      Resolver = Local::Resolver
+
       TOOLS = %w[Edit Write Read].freeze
 
-      def initialize(name, resolver = Dude::Local::Resolver, disk = File)
+      def initialize(name)
         @name = name
-        @resolver = resolver
-        @disk = disk
       end
 
       def local?(tool, input)
@@ -22,8 +23,8 @@ module Dude
       def own?(path)
         return false unless File.absolute_path?(path)
 
-        own = @disk.realdirpath(@resolver.path_of(@name))
-        [path, File.expand_path(path)].all? { @disk.realdirpath(_1) == own }
+        own = Files.realdirpath(Resolver.path_of(@name))
+        [path, File.expand_path(path)].all? { Files.realdirpath(_1) == own }
       end
     end
   end

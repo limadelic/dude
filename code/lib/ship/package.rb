@@ -1,11 +1,13 @@
+require_relative '../dude/files'
+
 class Ship
   class Package
+    Files = Dude::Files
     VERSION = /(s\.version\s+= ')([^']+)'/
 
-    def initialize(commit, shell, files: File)
+    def initialize(commit, shell)
       @commit = commit
       @shell = shell
-      @files = files
     end
 
     def build(folder, number)
@@ -38,9 +40,9 @@ class Ship
     end
 
     def stamp(path, number)
-      text = @files.read(path)
+      text = Files.read(path)
       version = "#{text[VERSION, 2]}.#{number}"
-      @files.write(path, meta(text, version))
+      Files.write(path, meta(text, version))
       version
     end
 

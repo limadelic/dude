@@ -1,24 +1,27 @@
 require_relative '../dudes/roster'
 require_relative 'store'
+require_relative '../terminal'
 
 module Dude
   module Dom
     class Retirement
+      Roster = Dudes::Roster
+
       def initialize(name, registry)
         @name = name
         @registry = registry
       end
 
       def remove
-        Dude::Dudes::Roster.new.remove('doms', @name)
-        puts "removed: #{text}"
+        Roster.new.remove('doms', @name)
+        Terminal.puts "removed: #{text}"
       end
 
       def restore
         return unless marked?
 
-        Dude::Dudes::Roster.new.restore('doms', @name)
-        puts "back: #{text}"
+        Roster.new.restore('doms', @name)
+        Terminal.puts "back: #{text}"
       end
 
       private

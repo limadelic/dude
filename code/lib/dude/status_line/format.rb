@@ -1,3 +1,5 @@
+require_relative '../env'
+
 module Dude
   module StatusLine
     module Format
@@ -22,7 +24,7 @@ module Dude
       }
       WHITE = "\033[97m"
       def jetbrains?
-        ENV['TERMINAL_EMULATOR'] == 'JetBrains-JediTerm'
+        Env['TERMINAL_EMULATOR'] == 'JetBrains-JediTerm'
       end
 
       def clamp(value)

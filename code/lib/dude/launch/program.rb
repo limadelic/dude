@@ -1,32 +1,33 @@
 require_relative 'exit_code'
+require_relative '../env'
+require_relative '../shell'
+require_relative '../files'
 
 module Dude
   module Launch
     class Program
-      def initialize(path: ENV['PATH'], gems: Gem.bindir, files: File,
-        process: Process)
-        @dirs = [*path.split(':'), gems]
-        @files, @process = files, process
+      def initialize
+        @dirs = [*Env['PATH'].split(':'), Env.gems]
       end
 
       def find(name)
-        @dirs.map { File.join(_1, name) }.find { @files.executable?(_1) }
+        @dirs.map { File.join(_1, name) }.find { Files.executable?(_1) }
       end
 
       def run(file)
-        pid = @process.spawn([file, file])
+        pid = Shell.launch([file, file])
         ExitCode.of(finish(pid))
       end
 
       private
 
       def finish(pid)
-        @process.wait2(pid).last
+        Shell.wait(pid)
       rescue SignalException => error
         raise if error.is_a?(Interrupt)
 
-        @process.kill(Signal.signame(error.signo), pid)
-        @process.wait2(pid).last
+        Shell.kill(Signal.signame(error.signo), pid)
+        Shell.wait(pid)
       end
     end
   end

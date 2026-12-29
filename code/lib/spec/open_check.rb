@@ -2,6 +2,7 @@ require_relative 'path/host'
 
 module Spec
   module OpenCheck
+    Host = Path::Host
     NAMES = %w[open xdg-open]
 
     def self.run(dirs, env, flags, names = NAMES)
@@ -11,7 +12,7 @@ module Spec
 
     def self.paths(env, flags, names)
       probe = "command -v #{names.join(' ')}"
-      out = Path::Host.shell(env, 'zsh', *flags, probe)
+      out = Host.shell(env, 'zsh', *flags, probe)
       out.lines(chomp: true)
     end
 

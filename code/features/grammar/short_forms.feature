@@ -20,7 +20,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: Rm after a role that is more than one dude changes nothing
     * > dude maple rm
       """
-      failed: more than one dude named maple: pear.maple, fig.maple
+      more than one dude named maple: pear.maple, fig.maple
       """
     * > dude dom oak
       """
@@ -66,7 +66,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: Mv after a role that is more than one dude changes nothing
     * > dude maple mv sage
       """
-      failed: more than one dude named maple: pear.maple, fig.maple
+      more than one dude named maple: pear.maple, fig.maple
       """
     * > dude dom oak
       """
@@ -79,7 +79,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
 
   Scenario: Rm with numbers does not change
     * > dude rm 1 3
-      | failed: rm needs a name |
+      | rm needs a name |
 
   Scenario: Rm with the words the file takes no dude
     * > dude kiwi rm the file

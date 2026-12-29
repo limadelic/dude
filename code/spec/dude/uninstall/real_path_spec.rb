@@ -1,29 +1,29 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/real_path'
 
-describe Dude::Uninstall::RealPath do
-  include RR::DSL
+module Dude
+  describe Uninstall::RealPath do
+    let(:real) { described_class }
 
-  let(:real) { described_class }
+    before do
+      stub(Files).realpath('/link') { '/real' }
+      stub(Files).realpath('/gone') { raise Files::Gone }
+    end
 
-  before do
-    stub(File).realpath('/link') { '/real' }
-    stub(File).realpath('/gone') { raise Errno::ENOENT }
-  end
+    it 'of gives the real path' do
+      expect(real.of('/link')).to eq '/real'
+    end
 
-  it 'of gives the real path' do
-    expect(real.of('/link')).to eq '/real'
-  end
+    it 'of of a gone path is nil' do
+      expect(real.of('/gone')).to be_nil
+    end
 
-  it 'of of a gone path is nil' do
-    expect(real.of('/gone')).to be_nil
-  end
+    it 'folder gives the real path' do
+      expect(real.folder('/link')).to eq '/real'
+    end
 
-  it 'folder gives the real path' do
-    expect(real.folder('/link')).to eq '/real'
-  end
-
-  it 'folder of a gone path is the path' do
-    expect(real.folder('/gone')).to eq '/gone'
+    it 'folder of a gone path is the path' do
+      expect(real.folder('/gone')).to eq '/gone'
+    end
   end
 end

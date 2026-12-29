@@ -4,7 +4,9 @@ module Dude
   module Dudes
     module Birth
       class NameTaken
-        def initialize(name, registry, live, parked = Sleep::Parked.new)
+        Parked = Sleep::Parked
+
+        def initialize(name, registry, live, parked = Parked.new)
           @name = name
           @registry = registry
           @live = live

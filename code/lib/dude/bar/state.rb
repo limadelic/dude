@@ -1,18 +1,19 @@
-require 'fileutils'
-require_relative '../local/session'
+require_relative '../files'
+require_relative '../env'
 require_relative '../settings/settings_file'
 require_relative '../status_line/section_builder'
 
 module Dude
   class Bar
     class State
+      include Settings
+      PIECES = StatusLine::SectionBuilder::PIECES
+
       def initialize(
-        path = File.join(Local::Session.home, 'dude', 'bar.json'),
-        files: File, tools: FileUtils, store: Settings::SettingsFile.new(path)
+        path = File.join(Env.claude, 'dude', 'bar.json'),
+        store: SettingsFile.new(path)
       )
         @path = path
-        @files = files
-        @tools = tools
         @file = store
       end
 
@@ -21,7 +22,7 @@ module Dude
 
       def self.name_of(word) = ALIASES.fetch(word, word)
       def self.shown(name) = ALIASES.key(name) || name
-      def self.no_piece(name) = "failed: no piece named #{shown(name)}"
+      def self.no_piece(name) = "no piece named #{shown(name)}"
 
       def names
         stored = order_of(@file.read)
@@ -51,7 +52,7 @@ module Dude
       end
 
       def forget
-        @files.delete(@path) if @files.exist?(@path)
+        Files.delete(@path) if Files.exist?(@path)
       end
 
       def sort(named)
@@ -62,7 +63,7 @@ module Dude
 
       private
 
-      def defaults = StatusLine::SectionBuilder::PIECES.keys
+      def defaults = PIECES.keys
 
       def order_of(data)
         data&.fetch('order', nil) || []
@@ -86,7 +87,7 @@ module Dude
         rest = data.reject { |key, value| key == 'pieces' && value.empty? }
         return forget if rest.empty?
 
-        @tools.mkdir_p(File.dirname(@path))
+        Files.mkdir_p(File.dirname(@path))
         @file.write(rest)
       end
     end

@@ -1,19 +1,23 @@
 require 'json'
 require_relative '../dudes/roster/shape'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module Disk
     class Store
+      Shape = Dudes::Roster::Shape
+
       LINES = 200
 
-      def initialize(dir = File.join(Dir.home, '.claude', 'dude'))
+      def initialize(dir = File.join(Env.claude, 'dude'))
         @dir = dir
       end
 
       def state = read('disk.json')
 
       def dudes
-        Dudes::Roster::Shape.new(read('roster.json')).call.fetch('dudes', {})
+        Shape.new(read('roster.json')).call.fetch('dudes', {})
       end
 
       def save(state) = replace('disk.json', JSON.pretty_generate(state))
@@ -29,21 +33,15 @@ module Dude
       def path(name) = File.join(@dir, name)
 
       def read(name)
-        JSON.parse(File.read(path(name)))
-      rescue Errno::ENOENT, JSON::ParserError
-        {}
+        Files.data(Files.found(path(name))) || {}
       end
 
       def logged
-        File.readlines(path('disk.log'))
-      rescue Errno::ENOENT
-        []
+        Files.found(path('disk.log'))&.lines || []
       end
 
       def replace(name, text)
-        temp = "#{path(name)}.#{Process.pid}.tmp"
-        File.write(temp, text)
-        File.rename(temp, path(name))
+        Files.replace(path(name), text)
       end
     end
   end

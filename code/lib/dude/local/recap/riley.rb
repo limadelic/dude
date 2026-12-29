@@ -1,10 +1,12 @@
-require_relative '../section'
+require_relative '../key/section'
 require_relative '../text'
 
 module Dude
   module Local
     module Recap
       class Riley
+        Section = Key::Section
+
         HEADING = 'Riley'
         LEVEL = '##'
         ROW = '- riley:'

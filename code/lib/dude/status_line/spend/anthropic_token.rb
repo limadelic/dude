@@ -1,5 +1,7 @@
 require 'json'
-require_relative '../../launch/child'
+require_relative '../../env'
+require_relative '../../files'
+require_relative '../../shell'
 
 module Dude
   module StatusLine
@@ -7,31 +9,23 @@ module Dude
       class AnthropicToken
         def self.fetch = new.fetch
 
-        def initialize(
-          path: File.expand_path('~/.claude/.credentials.json'),
-          file: File,
-          shell: Dude::Launch::Child
-        )
-          @path = path
-          @file = file
-          @shell = shell
-        end
-
         def fetch
           file_token || key_token
         end
 
         private
 
+        def path = File.join(Env.claude, '.credentials.json')
+
         def file_token
-          token_in(JSON.parse(@file.read(@path)))
+          token_in(JSON.parse(Files.read(path)))
         rescue StandardError
           nil
         end
 
         def key_token
           out, _, status = keychain
-          return '' unless status.success?
+          return '' unless status&.success?
 
           token_in(JSON.parse(out)) || ''
         rescue StandardError
@@ -39,7 +33,7 @@ module Dude
         end
 
         def keychain
-          @shell.capture3(
+          Shell.capture3(
             'security', 'find-generic-password',
             '-s', 'Claude Code-credentials',
             '-w'

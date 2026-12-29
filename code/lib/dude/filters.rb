@@ -4,6 +4,12 @@ module Dude
   module Filters
     NAMED = '@'
 
+    Filter = Struct.new(:kind, :name, :minus) do
+      def minus? = minus
+
+      def plain = self.class.new(kind, name, false)
+    end
+
     SETS = Table.new(
       'nags' => 'loops/nag_list',
       'loops' => 'loops/list',
@@ -16,8 +22,6 @@ module Dude
       'doms' => 'helpers/views/doms_command',
       'dons' => 'helpers/views/dons_view'
     )
-
-    LIST_ONLY = %w[doms dons]
 
     def self.sources
       Hash.new { |hash, word| hash[word] = SETS[word].new }

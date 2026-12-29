@@ -44,12 +44,12 @@ jobs:
 
       - id: specs
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/specs@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/specs@stable
         with:
           json: code/specs.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/make@stable
         with:
           label: specs
           message: ${{ steps.specs.outputs.message }}
@@ -132,12 +132,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/cukes@stable
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/make@stable
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -187,12 +187,12 @@ jobs:
 
       - id: lint
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/lint@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/lint@stable
         with:
           json: code/lint.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+        uses: limadelic/badge/make@stable
         with:
           label: lint
           message: ${{ steps.lint.outputs.message }}
@@ -237,7 +237,7 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@da99e25d90f0eb69dc5cb35d67579b54ff6352bf
+    uses: limadelic/badge/.github/workflows/badge.yml@stable
     with:
       labels: |
         cukes=report.html

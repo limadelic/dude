@@ -5,6 +5,9 @@ module Dude
   module Helpers
     module Power
       class OnlyDom
+        include Grammar
+        Retirement = Dom::Retirement
+
         def initialize(words)
           @words = words
         end
@@ -15,13 +18,13 @@ module Dude
         end
 
         def row(registry)
-          Dude::Dom::Retirement.new(name, registry) if name
+          Retirement.new(name, registry) if name
         end
 
         private
 
         def single_term
-          terms = Dude::Grammar::Sentence.new(@words).terms
+          terms = Sentence.new(@words).terms
           terms.first if terms.one? && !terms.first.minus?
         end
       end

@@ -1,6 +1,6 @@
 require 'stringio'
 require_relative 'homes'
-require_relative 'linter'
+require_relative 'terminal'
 
 module Dude
   class Eli
@@ -8,40 +8,42 @@ module Dude
       ['local', *word, file]
     end
 
-    def self.local(argv, linter = Linter)
+    def self.lint(argv)
+      require 'eli'
+      ::Eli::CLI.new(argv).run
+    end
+
+    def self.sections(name)
+      require 'eli/template'
+      ::Eli::Template.sections(name)
+    end
+
+    def self.local(argv)
       out = StringIO.new
-      code = swap(out, $stderr) { linter.run(argv) }
-      $stdout.print Homes.tilde(out.string)
+      code = Terminal.swap(out) { lint(argv) }
+      Terminal.print Homes.tilde(out.string)
       code
     end
 
-    def self.check(argv, linter = Linter)
-      code, out, err = run(argv, linter)
+    def self.check(argv)
+      code, out, err = run(argv)
       return [] if code.zero?
 
       hits = Homes.tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
-    def self.run(argv, linter)
+    def self.run(argv)
       out, err = StringIO.new, StringIO.new
-      [swap(out, err) { linter.run(argv) }, out.string, err.string]
+      [Terminal.swap(out, err) { lint(argv) }, out.string, err.string]
     rescue StandardError => e
       [2, '', e.message]
-    end
-
-    def self.swap(out, err)
-      saved = [$stdout, $stderr]
-      $stdout, $stderr = out, err
-      yield
-    ensure
-      $stdout, $stderr = saved
     end
 
     def self.reason(err, code)
       "eli: #{err.strip.empty? ? "exit #{code}" : err.strip}"
     end
 
-    private_class_method :run, :swap, :reason
+    private_class_method :run, :reason
   end
 end

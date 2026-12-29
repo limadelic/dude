@@ -1,11 +1,17 @@
 require 'json'
 require 'time'
+require_relative '../clock'
+require_relative '../env'
+require_relative '../terminal'
+require_relative '../files'
 require_relative 'agents'
 require_relative 'nag_remove'
 
 module Dude
   module Loops
     class NagList
+      Error = NagRemove::Error
+
       DAY = 86_400
       HOUR = 3600
 
@@ -18,10 +24,10 @@ module Dude
       end
 
       def clear(found, numbers)
-        NagRemove.new(found).call(numbers).each { |line| puts line }
+        NagRemove.new(found).call(numbers).each { |line| Terminal.puts line }
         true
-      rescue NagRemove::Error => e
-        warn e.message
+      rescue Error => e
+        Terminal.warn e.message
         false
       end
 
@@ -63,7 +69,7 @@ module Dude
       end
 
       def age(state, row)
-        seconds = Time.now - since(state, row)
+        seconds = Clock.now - since(state, row)
         return "#{(seconds / DAY).to_i}d" if seconds >= DAY
         return "#{(seconds / HOUR).to_i}h" if seconds >= HOUR
 
@@ -85,20 +91,18 @@ module Dude
       end
 
       def job_path(id)
-        "#{Dir.home}/.claude/jobs/#{id}/state.json"
+        "#{Env.claude}/jobs/#{id}/state.json"
       end
 
       def job_states
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+        Files.glob("#{Env.claude}/jobs/*/state.json").filter_map do |path|
           state = read(path)
           [path, state] if state
         end
       end
 
       def read(path)
-        JSON.parse(File.read(path))
-      rescue JSON::ParserError, Errno::ENOENT
-        nil
+        Files.data(Files.found(path))
       end
 
       def table(rows)
@@ -118,7 +122,7 @@ module Dude
       end
 
       def all_rows
-        @all_rows ||= Loops::Agents.new.rows('--all')
+        @all_rows ||= Agents.new.rows('--all')
       end
     end
   end

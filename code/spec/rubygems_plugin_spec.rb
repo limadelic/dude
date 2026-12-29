@@ -1,8 +1,6 @@
 require_relative '../lib/dude/uninstall'
 
 RSpec.describe 'rubygems plugin' do
-  include RR::DSL
-
   let(:uninstaller) { Object.new }
   let(:spec) { Object.new }
   let(:gem_name) { 'duder' }

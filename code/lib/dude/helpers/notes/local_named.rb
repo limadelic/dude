@@ -7,6 +7,9 @@ module Dude
   module Helpers
     module Notes
       class LocalNamed
+        include Texts
+        Resolver = Local::Resolver
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -19,9 +22,9 @@ module Dude
         private
 
         def show(name)
-          path = Dude::Local::Resolver.path_of(name)
-          missing = "failed: no local at #{Homes.tilde(path)}"
-          Dude::Texts::Document.new(path, missing, missing).run([])
+          path = Resolver.path_of(name)
+          missing = "no local at #{Homes.tilde(path)}"
+          Document.new(path, missing, missing).run([])
         end
       end
     end

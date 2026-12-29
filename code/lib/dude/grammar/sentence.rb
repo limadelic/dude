@@ -5,42 +5,40 @@ require_relative 'one_value'
 module Dude
   module Grammar
     class Sentence
+      include Filters
+      include Commands
+
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
         'ls' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
-        Filters::NAMED => true, 'solo' => true, 'idol' => true,
+        NAMED => true, 'solo' => true, 'idol' => true,
         'fork' => true, 'dom' => true, 'don' => true
       }
 
       MINUS = /\A-(?!-|h\z)/
-      Filter = Struct.new(:kind, :name, :minus) do
-        def minus? = minus
-
-        def plain = self.class.new(kind, name, false)
-      end
-
+      LIST_ONLY = %w[doms dons]
       attr_reader :filters, :command, :words, :terms
 
       def self.starts?(words)
         word = words.first
         return false unless word
         return false if words.size == 1 && %w[dom don].include?(word)
-        return true if known?(word)
+        return true if known?(word) || edit?(words)
 
         word.include?('*') || word.match?(MINUS)
       end
 
+      def self.edit?(words) = words.first == 'edit' && words.size > 2
+
       def self.known?(word)
-        FILTERS.key?(word) || Filters::SETS.key?(word) || SHAPES.command?(word)
+        FILTERS.key?(word) || SETS.key?(word) || SHAPES.command?(word)
       end
 
       def self.filter_words
-        [*plain_words, *Filters::SETS.words, *named_words].join(' ')
+        [*FILTERS.reject { _2 }.keys, *SETS.words, *named_words] * ' '
       end
-
-      def self.plain_words = FILTERS.reject { |_, takes| takes }.keys
 
       def self.named_words
         FILTERS.select { _2 }.keys.map { "#{_1} NAME".delete_prefix('@ ') }
@@ -53,9 +51,7 @@ module Dude
         @terms = @filters.map { |text| term(text) }
       end
 
-      def list_term
-        terms.find { |term| Filters::LIST_ONLY.include?(term.kind) }
-      end
+      def list_term = terms.find { |term| LIST_ONLY.include?(term.kind) }
 
       def list_only? = !list_term.nil?
 
@@ -70,7 +66,7 @@ module Dude
         return verb_first(words) if verb_start?(words)
 
         filters, rest = take_filters(words)
-        return [filters, Commands::LIST, []] if rest.empty?
+        return [filters, LIST, []] if rest.empty?
         return [filters, rest.first, rest[1..]] if command_form?(filters, rest)
 
         fallback(filters, rest)
@@ -83,7 +79,7 @@ module Dude
       def fallback(filters, rest)
         return [[], 'usage', []] if usage?(filters, rest)
 
-        [filters, Commands::MESSAGE, rest]
+        [filters, MESSAGE, rest]
       end
 
       def usage?(filters, rest)
@@ -138,7 +134,7 @@ module Dude
         [words.take(used).join(' '), used]
       end
 
-      def plain?(word) = FILTERS[word] == false || Filters::SETS.key?(word)
+      def plain?(word) = FILTERS[word] == false || SETS.key?(word)
     end
   end
 end

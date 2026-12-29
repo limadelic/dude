@@ -1,4 +1,5 @@
-require 'json'
+require_relative '../files'
+require_relative '../terminal'
 
 module Dude
   module Launch
@@ -9,15 +10,16 @@ module Dude
       def run
         return unless worktree?
 
-        warn REASON
-        exit 2
+        Terminal.warn REASON
+        Terminal.exit 2
       end
 
       private
 
       def worktree?
-        JSON.parse($stdin.read).dig('tool_input', 'isolation') == 'worktree'
-      rescue JSON::ParserError, TypeError, NoMethodError
+        input = Files.data(Terminal.input.read) || {}
+        input.dig('tool_input', 'isolation') == 'worktree'
+      rescue TypeError, NoMethodError
         false
       end
     end

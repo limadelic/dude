@@ -6,6 +6,8 @@ module Dude
   module Dudes
     module Forks
       class Refusal
+        include Birth
+
         def initialize(dude, name, registry, live)
           @dude = dude
           @name = name
@@ -15,7 +17,7 @@ module Dude
 
         def call
           return "#{@dude.name} is a fork" if fork?
-          return "no session: #{@dude.name}" unless session?
+          return "#{@dude.name} has no session" unless session?
 
           "#{@name} is there already" if taken?
         end
@@ -24,9 +26,9 @@ module Dude
 
         def fork? = Parentage.new(@registry.roster).fork?(@dude.name)
 
-        def session? = @dude.id && Birth::TranscriptFile.new(@dude.id).exist?
+        def session? = @dude.id && TranscriptFile.new(@dude.id).exist?
 
-        def taken? = Birth::NameTaken.new(@name, @registry, @live).call
+        def taken? = NameTaken.new(@name, @registry, @live).call
       end
     end
   end

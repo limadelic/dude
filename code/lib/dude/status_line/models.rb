@@ -1,11 +1,12 @@
 require_relative 'format'
 require_relative 'account'
-require_relative '../model_families'
+require_relative '../transcript/model_families'
 
 module Dude
   module StatusLine
     class Models
-      include Dude::StatusLine::Format
+      include Format
+      ALL = Transcript::ModelFamilies::ALL
 
       def initialize(session, counts, account = Account.new(session))
         @session = session
@@ -101,14 +102,14 @@ module Dude
       end
 
       def model_emoji(model_name)
-        Dude::ModelFamilies::ALL
+        ALL
           .find { |family_name, _emoji| family_name == model_name }
           &.[](1)
       end
 
       def current
         model_id = @session.dig('model', 'id') || ''
-        Dude::ModelFamilies::ALL
+        ALL
           .find { |family_name, _emoji| model_id.include?(family_name) }
           &.[](0)
       end

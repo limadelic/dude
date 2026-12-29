@@ -1,15 +1,13 @@
 require_relative '../lib/ship'
 
 describe Ship do
-  include RR::DSL
-
   let(:sha) { 'abc123' }
   let(:host) { 'host' }
   let(:path) { 'builds.txt' }
   let(:gem) { '/x/duder-0.2.6.5.gem' }
   let(:install) { 'gem install --no-document /tmp/duder-0.2.6.5.gem' }
   let(:meta_cmd) { 'gem specification duder -v 0.2.6.5 metadata' }
-  let(:said) { "0.2.6.5 is on host\n" }
+  let(:said) { '0.2.6.5 is on host' }
   let(:shell) { Object.new }
   let(:builds) { Object.new }
   let(:package) { Object.new }
@@ -36,7 +34,7 @@ describe Ship do
     stub(Ship::Shell).new(host) { shell }
     stub(Ship::Builds).new(path) { builds }
     stub(Ship::Package).new(sha, shell) { package }
-    stub(Dir).mktmpdir { |&folder| folder.call('/x') }
+    stub(Dude::Files).mktmpdir { |&folder| folder.call('/x') }
     stub(shell).run('git rev-parse', 'git', 'rev-parse', sha) { "#{sha}\n" }
     stub(shell).run('green check', *green) { runs }
     stub(shell).answers? { true }
@@ -51,34 +49,46 @@ describe Ship do
   end
 
   context 'when the build is proved' do
-    it('prints the version') { expect { sut.call }.to output(said).to_stdout }
+    before { mock(Dude::Terminal).puts(said) }
+
+    it('prints the version') { sut.call }
   end
 
   context 'when the build is recorded' do
-    before { mock(builds).record(sha, 5) }
+    before do
+      mock(builds).record(sha, 5)
+      mock(Dude::Terminal).puts(said)
+    end
 
-    it('records the sha') { expect { sut.call }.to output(said).to_stdout }
+    it('records the sha') { sut.call }
   end
 
   context 'when the folder is made in a block' do
-    before { mock(Dir).mktmpdir { |&f| f ? f.call('/x') : raise('no block') } }
+    before do
+      mock(Dude::Files).mktmpdir { |&f| f ? f.call('/x') : raise('no block') }
+      mock(Dude::Terminal).puts(said)
+    end
 
-    it('yields the folder') { expect { sut.call }.to output(said).to_stdout }
+    it('yields the folder') { sut.call }
   end
 
   context 'when the gem is sent' do
     before do
       mock(shell).copy(gem) { nil }
       mock(shell).there('gem install', install) { '' }
+      mock(Dude::Terminal).puts(said)
     end
 
-    it('copies the gem') { expect { sut.call }.to output(said).to_stdout }
+    it('copies the gem') { sut.call }
   end
 
   context 'when gh is asked for the run' do
-    before { mock(shell).run('green check', *green) { runs } }
+    before do
+      mock(shell).run('green check', *green) { runs }
+      mock(Dude::Terminal).puts(said)
+    end
 
-    it('asks gh for the run') { expect { sut.call }.to output(said).to_stdout }
+    it('asks gh for the run') { sut.call }
   end
 
   context 'when the gate is closed' do
@@ -116,29 +126,39 @@ describe Ship do
 
   context 'when the copy fails' do
     before do
-      stub(shell).copy(gem) { abort scp_failed.chomp }
+      stub(shell).copy(gem) { raise SystemExit, scp_failed.chomp }
       dont_allow(builds).record(sha, 5)
     end
 
-    it('stops before the record') { expect_abort(scp_failed) { sut.call } }
+    it('stops before the record') do
+      expect { sut.call }.to raise_error(SystemExit, scp_failed.chomp)
+    end
   end
 
   context 'when the install fails' do
     before do
-      stub(shell).there('gem install', install) { abort gem_failed.chomp }
+      stub(shell).there('gem install', install) do
+        raise SystemExit, gem_failed.chomp
+      end
       dont_allow(builds).record(sha, 5)
     end
 
-    it('stops before the record') { expect_abort(gem_failed) { sut.call } }
+    it('stops before the record') do
+      expect { sut.call }.to raise_error(SystemExit, gem_failed.chomp)
+    end
   end
 
   context 'when the proof fails' do
     before do
-      stub(shell).there('dude help', 'dude help') { abort proof_failed.chomp }
+      stub(shell).there('dude help', 'dude help') do
+        raise SystemExit, proof_failed.chomp
+      end
       dont_allow(builds).record(sha, 5)
     end
 
-    it('stops before the record') { expect_abort(proof_failed) { sut.call } }
+    it('stops before the record') do
+      expect { sut.call }.to raise_error(SystemExit, proof_failed.chomp)
+    end
   end
 
   context 'when the host has another build' do
@@ -154,7 +174,11 @@ describe Ship do
 
     before { dont_allow(builds).record(sha, 5) }
 
-    it('stops before the record') { expect_abort(not_shown) { sut.call } }
+    before { mock(Dude::Terminal).abort(not_shown) { raise SystemExit } }
+
+    it('stops before the record') do
+      expect { sut.call }.to raise_error(SystemExit)
+    end
   end
 
   context 'when new gets a bad ref' do
@@ -170,8 +194,10 @@ describe Ship do
     let(:rev) { ['git rev-parse', 'git', 'rev-parse', 'bad'] }
     let(:bad_ref) { "bad ref failed\n" }
 
-    before { stub(shell).run(*rev) { abort bad_ref.chomp } }
+    before { stub(shell).run(*rev) { raise SystemExit, bad_ref.chomp } }
 
-    it('fails on the bad ref') { expect_abort(bad_ref) { sut.call } }
+    it('fails on the bad ref') do
+      expect { sut.call }.to raise_error(SystemExit, bad_ref.chomp)
+    end
   end
 end

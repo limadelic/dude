@@ -3,6 +3,8 @@ require_relative 'local/body'
 
 module Dude
   module Commands
+    Body = Local::Body
+
     SECTION = 'helpers/notes/section_command'
     BUILT_IN = {
       'on' => 'helpers/power/on_command',
@@ -27,7 +29,7 @@ module Dude
       BUILT_IN.merge(words.to_h { [_1, SECTION] }) { |_, built, _| built }
     end
 
-    COMMANDS = Table.new(paths(Local::Body.words), ['minion'])
+    COMMANDS = Table.new(paths(Body.words), ['minion'])
     LIST = 'list'
     MESSAGE = 'message'
   end

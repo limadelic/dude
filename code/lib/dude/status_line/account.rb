@@ -1,4 +1,5 @@
-require_relative '../json_file'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module StatusLine
@@ -6,9 +7,8 @@ module Dude
       SUBSCRIPTIONS = %w[claude_max claude_pro]
       ENTERPRISE = 'claude_enterprise'
 
-      def initialize(session, files: JsonFile)
+      def initialize(session)
         @session = session
-        @files = files
       end
 
       def subscription?
@@ -39,9 +39,9 @@ module Dude
       end
 
       def read_json
-        @files.new(File.expand_path('~/.claude.json')).read
-      rescue JSON::ParserError, SystemCallError, EncodingError
-        nil
+        Files.data(
+          Files.text(File.join(Env.home, '.claude.json'), encoding: 'UTF-8')
+        )
       end
     end
   end

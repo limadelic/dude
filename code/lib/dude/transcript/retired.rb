@@ -1,25 +1,23 @@
 module Dude
   module Transcript
-    class DudeRegistry
-      class Retired < DudeRegistry
-        def known_rows
-          @all || {}
-        end
+    class Retired < DudeRegistry
+      def known_rows
+        @all || {}
+      end
 
-        def doms
-          @all_doms
-        end
+      def doms
+        @all_doms
+      end
 
-        private
+      private
 
-        def gone?(row, _dom)
-          row['removed']
-        end
+      def gone?(row, _dom)
+        row['removed']
+      end
 
-        def views(dudes)
-          kept, gone = super
-          [gone, kept]
-        end
+      def views(dudes)
+        kept, gone = super
+        [gone, kept]
       end
     end
   end

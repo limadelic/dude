@@ -1,11 +1,13 @@
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative '../settings/recorded_hooks'
-require_relative 'backup'
+require_relative '../files'
 
 module Dude
   class Uninstall
     class SettingsCleanup
+      include Settings
+
       INVALID = 'settings.json, which is not valid JSON'.freeze
       READ_ONLY = 'settings.json is read-only, so its dude lines stay'.freeze
       STATUS = 'a dude status line in settings.json, ' \
@@ -14,12 +16,10 @@ module Dude
         'edited or not recorded'.freeze
 
       def initialize(path, record_path, folder,
-        file: Settings::SettingsFile.new(path), backup: Backup.new,
-        record: Settings::SettingsFile.new(record_path))
+        file: SettingsFile.new(path), record: SettingsFile.new(record_path))
         @path = path
         @folder = folder
         @file = file
-        @backup = backup
         @record = record.read || {}
       end
 
@@ -37,7 +37,7 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = own_hooks & Settings::SettingsRecord.hook_lines(data)
+        hooks = own_hooks & SettingsRecord.hook_lines(data)
         status_left?(data) || hooks.any?
       end
 
@@ -51,13 +51,13 @@ module Dude
       end
 
       def write(left)
-        @backup.copy(@path, File.join(@folder, 'settings.json'))
+        Files.cp(@path, File.join(@folder, 'settings.json'))
         @file.write(left)
       end
 
       def clean(data)
         data = data.except('statusLine') if own_status?(data)
-        Settings::RecordedHooks.new(own_hooks).strip(data)
+        RecordedHooks.new(own_hooks).strip(data)
       end
 
       def own_hooks = @record.fetch('hooks', [])
@@ -84,7 +84,7 @@ module Dude
       end
 
       def hooks_note(data)
-        lines = Settings::SettingsRecord.hook_lines(data)
+        lines = SettingsRecord.hook_lines(data)
         HOOKS if lines.any? { dude?(_1['command']) }
       end
 

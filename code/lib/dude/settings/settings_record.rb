@@ -1,16 +1,17 @@
-require_relative '../local/session'
+require_relative '../env'
+require_relative '../files'
 require_relative '../minion/limits'
 require_relative 'settings_file'
 
 module Dude
   module Settings
     class SettingsRecord
+      Limits = Minion::Limits
+
       def initialize(
-        path = File.join(Local::Session.home, 'dude', 'settings.json'),
-        files: File
+        path = File.join(Env.claude, 'dude', 'settings.json')
       )
         @path = path
-        @files = files
         @file = SettingsFile.new(path)
       end
 
@@ -48,7 +49,7 @@ module Dude
 
       def rename_dudes(names)
         names.each do |old, new|
-          put('timeout', Minion::Limits.new(timeout).renamed(old, new))
+          put('timeout', Limits.new(timeout).renamed(old, new))
           put('pictures', rename_pics(old, new))
         end
       end
@@ -76,7 +77,7 @@ module Dude
       def recorded(part) = current[part] || []
 
       def delete
-        @files.delete(@path) if @files.exist?(@path)
+        Files.delete(@path) if Files.exist?(@path)
       end
     end
   end

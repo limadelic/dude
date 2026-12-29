@@ -1,3 +1,5 @@
+require_relative '../../env'
+require_relative '../../files'
 require_relative '../claude'
 require_relative '../claude/no_state'
 require_relative 'run/keep'
@@ -7,6 +9,9 @@ module Dude
   module Dudes
     module Sleep
       class Restore
+        Keep = Run::Keep
+        NoState = Claude::NoState
+
         def initialize(name, job, parked)
           @name = name
           @job = job
@@ -27,13 +32,15 @@ module Dude
         end
 
         def restore_keys(row)
-          Run::Keep.new(state_path).restore(row)
-        rescue Errno::ENOENT
-          raise Claude::NoState, Claude.no_state
+          unless Files.exist?(state_path)
+            raise NoState, 'the session did not start'
+          end
+
+          Keep.new(state_path).restore(row)
         end
 
         def state_path
-          File.join(Dir.home, '.claude', 'jobs', @job, 'state.json')
+          File.join(Env.claude, 'jobs', @job, 'state.json')
         end
       end
     end

@@ -1,5 +1,5 @@
-require 'date'
 require_relative '../format'
+require_relative '../../clock'
 require_relative 'daily_checkpoint'
 require_relative '../rate_limit'
 
@@ -7,12 +7,10 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpend
-        include Dude::StatusLine::Format
-        def initialize(month_spend, today_spend, time_provider,
-          date_provider, checkpoint, limit, rates: RateLimit)
+        include Format
+        def initialize(month_spend, today_spend, checkpoint, limit,
+          rates: RateLimit)
           @month_spend, @today_spend, @limit = month_spend, today_spend, limit
-          @time_provider = time_provider || method(:default_time)
-          @date_provider = date_provider || method(:default_date)
           @checkpoint = checkpoint
           @rates = rates
         end
@@ -61,8 +59,7 @@ module Dude
             used_pct: used_pct,
             resets_at: resets_at,
             window_len: window_len,
-            emoji: emoji,
-            clock: @time_provider
+            emoji: emoji
           )
         end
 
@@ -71,17 +68,9 @@ module Dude
         end
 
         def fresh?(data)
-          current_date = @date_provider.call.to_s
+          current_date = Clock.today.to_s
           data[:date] == current_date &&
             data[:month_spend_at_day_start]
-        end
-
-        def default_time
-          Time.now
-        end
-
-        def default_date
-          Date.today
         end
 
         def day_budget
@@ -93,7 +82,7 @@ module Dude
         end
 
         def day_reset
-          now = @time_provider.call
+          now = Clock.now
           midnight = Time.new(now.year, now.month, now.day, 0, 0, 0)
           (midnight + 86400).to_i
         end
@@ -110,14 +99,14 @@ module Dude
         end
 
         def month_end
-          now = @time_provider.call
+          now = Clock.now
           month = now.month == 12 ? 1 : now.month + 1
           year = now.month == 12 ? now.year + 1 : now.year
           Time.new(year, month, 1, 0, 0, 0)
         end
 
         def month_start
-          now = @time_provider.call
+          now = Clock.now
           Time.new(now.year, now.month, 1, 0, 0, 0)
         end
       end

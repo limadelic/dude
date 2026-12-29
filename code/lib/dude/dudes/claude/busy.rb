@@ -1,7 +1,7 @@
 module Dude
   module Dudes
     class Claude
-      class Busy < Failed
+      class Busy < Named
       end
     end
   end

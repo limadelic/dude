@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Loops
@@ -7,9 +8,7 @@ module Dude
 
       def self.carry?(line)
         line.include?(MARK) &&
-          JSON.parse(line).dig('attachment', 'type') == MARK
-      rescue JSON::ParserError
-        false
+          (Files.data(line) || {}).dig('attachment', 'type') == MARK
       end
 
       def initialize(line)

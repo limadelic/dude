@@ -1,18 +1,14 @@
 require_relative 'state'
 require_relative 'step'
 require_relative 'alert'
+require_relative '../clock'
 
 module Dude
   module Pomo
     class Chain
-      def initialize(
-        alert:, state: State.new, clock: -> { Time.now.to_i },
-        sleeper: ->(secs) { sleep secs }
-      )
+      def initialize(alert:, state: State.new)
         @alert = alert
         @state = state
-        @clock = clock
-        @sleeper = sleeper
       end
 
       def run(phase)
@@ -21,14 +17,14 @@ module Dude
       end
 
       def write(phase)
-        @state.write(phase.label, @clock.call + phase.seconds, phase.round)
+        @state.write(phase.label, Clock.now.to_i + phase.seconds, phase.round)
       end
 
       private
 
       def follow(phase)
-        @sleeper.call(phase.seconds)
-        advance(Step.new(phase, @clock.call)) if ring(phase)
+        Clock.pause(phase.seconds)
+        advance(Step.new(phase, Clock.now.to_i)) if ring(phase)
       end
 
       def ring(phase)
@@ -49,7 +45,7 @@ module Dude
 
       def pause(step)
         @state.write('paused', step.pause, step.phase.round)
-        @sleeper.call(step.pause - @clock.call)
+        Clock.pause(step.pause - Clock.now.to_i)
       end
     end
   end

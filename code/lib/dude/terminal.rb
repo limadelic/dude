@@ -1,0 +1,33 @@
+module Dude
+  module Terminal
+    def self.puts(...) = Kernel.puts(...)
+    def self.print(...) = Kernel.print(...)
+    def self.warn(...) = Kernel.warn(...)
+    def self.abort(...) = Kernel.abort(...)
+    def self.exit(...) = Kernel.exit(...)
+    def self.exit!(...) = Kernel.exit!(...)
+    def self.flush = $stdout.flush
+    def self.input = $stdin
+    def self.output = $stdout
+    def self.args = ARGV
+
+    def self.width
+      require 'thor/shell/terminal'
+      Thor::Shell::Terminal.terminal_width if $stdout.tty?
+    end
+
+    def self.swap(out, err = $stderr)
+      saved = [$stdout, $stderr]
+      $stdout, $stderr = out, err
+      yield
+    ensure
+      $stdout, $stderr = saved
+    end
+
+    def self.silence
+      STDIN.reopen(File::NULL)
+      STDOUT.reopen(File::NULL, 'w')
+      STDERR.reopen(File::NULL, 'w')
+    end
+  end
+end

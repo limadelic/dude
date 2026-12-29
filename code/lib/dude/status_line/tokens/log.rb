@@ -1,11 +1,12 @@
 require 'json'
+require_relative '../../files'
 require_relative '../../transcript/whole_lines'
 
 module Dude
   module StatusLine
     module Tokens
       class Log
-        include Dude::Transcript::WholeLines
+        include Transcript::WholeLines
 
         COMPACT = '"subtype":"compact_boundary"'
         USAGE = '"usage"'
@@ -14,15 +15,14 @@ module Dude
           input_tokens cache_read_input_tokens cache_creation_input_tokens
         ].freeze
 
-        def initialize(path, files: File)
+        def initialize(path)
           @path = path
-          @files = files
         end
 
         def advance(state)
-          return state unless @path && @files.file?(@path)
+          return state unless @path && Files.file?(@path)
 
-          size = @files.size(@path)
+          size = Files.size(@path)
           return fresh(size) unless valid?(state, size)
 
           consume(state, size)
@@ -93,7 +93,7 @@ module Dude
         end
 
         def read(from, length)
-          @files.open(@path, 'rb') do |f|
+          Files.open(@path, 'rb') do |f|
             f.seek(from)
             f.read(length)
           end
@@ -117,9 +117,7 @@ module Dude
         def parse(line)
           return unless line.include?(USAGE)
 
-          JSON.parse(line)
-        rescue JSON::ParserError
-          nil
+          Files.data(line)
         end
       end
     end

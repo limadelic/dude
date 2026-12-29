@@ -5,12 +5,14 @@ module Dude
   module Dudes
     module Checks
       class EliArgv
+        DudeEli = Dude::Eli
+
         def initialize(roster)
           @parentage = Parentage.new(roster)
         end
 
         def call(name, path)
-          Dude::Eli.argv(path, @parentage.local_word(name))
+          DudeEli.argv(path, @parentage.local_word(name))
         end
       end
     end

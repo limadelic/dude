@@ -16,7 +16,7 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
 
   Scenario Outline: A bare command word is refused and makes nothing
     * > dude new <word>
-      | failed: <word> is a command, use @<word> |
+      | <word> is a command, use @<word> |
     * > dude ls
       """
       ❔ no dom

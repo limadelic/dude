@@ -1,5 +1,5 @@
-require 'json'
 require 'time'
+require_relative '../../files'
 
 module Dude
   module Local
@@ -12,9 +12,9 @@ module Dude
         end
 
         def time
-          return unless File.file?(@path)
+          return unless Files.file?(@path)
 
-          File.foreach(@path).filter_map { |line| at(line) }.last
+          Files.foreach(@path).filter_map { |line| at(line) }.last
         end
 
         private
@@ -22,9 +22,9 @@ module Dude
         def at(line)
           return unless line.include?(MARK)
 
-          row = JSON.parse(line.dup.force_encoding('UTF-8').scrub)
+          row = Files.data(line.dup.force_encoding('UTF-8').scrub) || {}
           Time.parse(row['timestamp']) if boundary?(row)
-        rescue JSON::ParserError, ArgumentError, TypeError
+        rescue ArgumentError, TypeError
           nil
         end
 

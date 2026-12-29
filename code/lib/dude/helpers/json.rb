@@ -1,10 +1,14 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Helpers
     module Json
       def read_json(path)
-        JSON.load_file(path) rescue nil
+        text = Files.text(path, encoding: 'UTF-8')
+        JSON.parse(text) if text
+      rescue StandardError
+        nil
       end
     end
   end

@@ -1,4 +1,5 @@
-require 'open3'
+require_relative '../shell'
+require_relative '../terminal'
 
 module Dude
   module Commit
@@ -8,23 +9,23 @@ module Dude
       end
 
       def pass?
-        output, status = run
+        output, status = result
         code = status.exitstatus
-        print output unless code == 0
+        Terminal.print output unless code == 0
         cannot_run unless [0, 1].include?(code)
         code == 0
       end
 
       private
 
-      def run
-        Open3.capture2e(*@command)
-      rescue Errno::ENOENT
-        cannot_run
+      def result
+        output, status = Shell.capture2e(*@command)
+        cannot_run unless status
+        [output, status]
       end
 
       def cannot_run
-        abort "failed: cannot run #{@command.join(' ')}"
+        Terminal.abort "cannot run #{@command.join(' ')}"
       end
     end
   end

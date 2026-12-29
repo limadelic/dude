@@ -1,6 +1,10 @@
 require_relative '../claude/missing'
 require_relative '../hush'
+require_relative '../../env'
 require_relative '../../homes'
+require_relative '../../terminal'
+require_relative '../home'
+require_relative 'jobs'
 require_relative 'kit'
 require_relative 'start'
 
@@ -8,6 +12,9 @@ module Dude
   module Dudes
     module Birth
       class Creation
+        Failed = Start::Failed
+        Missing = Claude::Missing
+
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
           @dom = dom
@@ -26,7 +33,7 @@ module Dude
 
         def name = @name ||= choice.free
 
-        def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
+        def folder = @dom ? @dom['path'] : Homes.start(Env.here)
 
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 
@@ -65,11 +72,11 @@ module Dude
 
         def finish
           written = @kit.written?(@id)
-          raise Start::Failed, 'the session did not start' unless written
+          raise Failed, 'the session did not start' unless written
 
           paint if @color
           place
-          puts "made: #{@name}"
+          Terminal.puts "made: #{@name}"
         end
 
         def place = @dom && @kit.place(@dom['name'], @name)
@@ -77,12 +84,12 @@ module Dude
         def paint
           return if @kit.paint(@id, @color)
 
-          raise Start::Failed, "#{@name}: no session"
+          raise Failed, "#{@name} has no session"
         end
 
         def quit(error)
           undo
-          raise error if error.is_a?(Claude::Missing)
+          raise error if error.is_a?(Missing)
 
           failed(error.is_a?(SignalException) ? 'interrupted' : error.message)
         end
@@ -98,7 +105,7 @@ module Dude
 
         def drop_jobs = jobs.drop
 
-        def jobs = @jobs ||= @kit.jobs(@name)
+        def jobs = @jobs ||= Jobs.new(@name)
 
         def row(id)
           { 'id' => id, **dom_row, 'type' => 'solo', 'home' => home.path }
@@ -106,13 +113,13 @@ module Dude
 
         def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-        def home = @home ||= @kit.home(folder, @dom&.dig('name'), @name)
+        def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
 
         def refuse = failed("#{@name} is there already")
 
         def failed(text)
-          puts "failed: #{text}"
-          exit 1
+          Terminal.puts text
+          Terminal.exit 1
         end
       end
     end

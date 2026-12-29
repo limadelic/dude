@@ -5,12 +5,14 @@ require_relative '../job/state_file'
 module Dude
   module Dudes
     class Paint
+      include Job
+
       COLOR = /\A(red|blue|green|yellow|purple|orange|pink|cyan|default)\z/
 
       def self.job_of(session_id)
         return unless session_id
 
-        Dude::Job::Find.among(Dude::Job::Reader.new.call, session_id)
+        Find.among(Reader.new.call, session_id)
       end
 
       def initialize(session_id, color)
@@ -22,7 +24,7 @@ module Dude
         job = self.class.job_of(@session_id)
         return false unless job
 
-        change(Dude::Job::StateFile.new("#{job[:dir]}/state.json"))
+        change(StateFile.new("#{job[:dir]}/state.json"))
         true
       end
 

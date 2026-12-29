@@ -14,15 +14,21 @@ module Dude
   module Dudes
     module Lists
       class List
+        include Dom
+        Agents = Loops::Agents
+        Reader = Job::Reader
+        DudeRegistry = Transcript::DudeRegistry
+        Rank = Dom::Jobs::Rank
+
         EVERY = Keep.new([])
 
         def initialize(
-          agents = Loops::Agents.new,
-          store = Dom::Store.new,
-          registry = Transcript::DudeRegistry.new.tap(&:load),
-          jobs = Job::Reader.new,
+          agents = Agents.new,
+          store = Store.new,
+          registry = DudeRegistry.new.tap(&:load),
+          jobs = Reader.new,
           struck: false, parentage: Parentage.method(:new),
-          assignment: Dom::Assignment.method(:new)
+          assignment: Assignment.method(:new)
         )
           @agents = agents
           @store = store
@@ -91,18 +97,19 @@ module Dude
           rostered = @crew.rows(kept, rows, @known).keys
             .filter_map { |name| @crew.dom_of(name, @known) }
           names = doms.map { |d| d['name'] }
-          Dom::Store.order(rostered | (names & placed.keys))
+          Store.order(rostered | (names & placed.keys))
         end
 
         def dom_block(dom, rows, placed, kept)
           lines = dom_lines(dom, rows, placed, kept)
-          lines.empty? ? [] : [[Dom::Store.header(dom, dom['name']), lines]]
+          header = Store.header(dom, dom['name'])
+          lines.empty? ? [] : [[header, lines]]
         end
 
         def dom_lines(dom, rows, placed, kept)
           live = live_pairs(placed, dom['name'])
           (roster_rows(dom['name'], rows, kept) + live)
-            .sort_by { |key, _| Dom::Jobs::Rank.of(key, @crew.dons.don(dom)) }
+            .sort_by { |key, _| Rank.of(key, @crew.dons.don(dom)) }
         end
 
         def roster_rows(dom, rows, kept)

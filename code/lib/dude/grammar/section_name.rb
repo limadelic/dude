@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../filters'
 require_relative '../helpers/cli'
 require_relative '../local/body'
@@ -8,7 +9,12 @@ require_relative 'sentence'
 module Dude
   module Grammar
     class SectionName
-      VERBS = [*Local::Body.words, 'plan']
+      include Helpers
+      NAMED = Filters::NAMED
+      DEFAULT = Name::DEFAULT
+      Body = Local::Body
+
+      VERBS = [*Body.words, 'plan']
 
       def initialize(args, registry)
         @words = args.flat_map(&:split) - ['cat']
@@ -18,7 +24,7 @@ module Dude
       def call
         return unless verb && name
 
-        [Filters::NAMED, *name.split, verb, *id_words]
+        [NAMED, *name.split, verb, *id_words]
       end
 
       private
@@ -29,7 +35,7 @@ module Dude
 
       def default = self.class.default
 
-      def self.default = (Name::DEFAULT if ENV['CLAUDE_CODE_SESSION_ID'].nil?)
+      def self.default = (DEFAULT if Env.session.nil?)
 
       def group
         left = @words.dup
@@ -61,7 +67,7 @@ module Dude
 
       def short_taken?
         @registry.doms.key?(group.first) ||
-          Helpers::Cli.all_commands.key?(group.first)
+          Cli.all_commands.key?(group.first)
       end
 
       def ending_in(word)

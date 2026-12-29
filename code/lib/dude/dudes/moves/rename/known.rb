@@ -7,21 +7,25 @@ module Dude
     module Moves
       class Rename
         class Known
+          NameTaken = Birth::NameTaken
+          Agents = Loops::Agents
+          Lookup = Helpers::Lookup
+
           attr_reader :rows, :live
 
           def initialize(registry)
             @registry = registry
             @rows = registry.retired.known_rows
-            @live = Loops::Agents.new.rows('--all')
+            @live = Agents.new.rows('--all')
           end
 
           def id(name)
             row = @rows.fetch(name, {})
-            Helpers::Lookup.new(@live).id(name, row)
+            Lookup.new(@live).id(name, row)
           end
 
           def taken?(name, dude)
-            Birth::NameTaken.new(name, @registry, others(dude)).call
+            NameTaken.new(name, @registry, others(dude)).call
           end
 
           private

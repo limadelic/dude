@@ -1,27 +1,28 @@
 require_relative '../../loops/agents'
+require_relative '../../shell'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
     class Claude
       class Ask
+        Agents = Loops::Agents
+
         UNSET = {
           'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
         }.freeze
 
-        def self.terminal?(input = $stdin, output = $stdout)
-          input.tty? && output.tty?
-        end
+        def self.terminal? = Terminal.input.tty? && Terminal.output.tty?
 
-        def initialize(arguments, chdir, refusal, shell = Kernel)
+        def initialize(arguments, chdir, refusal)
           @arguments = arguments
           @chdir = chdir
           @refusal = refusal
-          @shell = shell
         end
 
         def call
           before = ids
-          asked = @shell.system(UNSET, 'claude', *@arguments, chdir: @chdir)
+          asked = Shell.run(UNSET, 'claude', *@arguments, chdir: @chdir)
           raise Failed, @refusal unless asked
 
           "backgrounded · #{job(before)}"
@@ -43,7 +44,7 @@ module Dude
           index && @arguments[index + 1]
         end
 
-        def rows = Loops::Agents.new.rows('--all')
+        def rows = Agents.new.rows('--all')
       end
     end
   end

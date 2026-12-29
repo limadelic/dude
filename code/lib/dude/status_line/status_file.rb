@@ -1,23 +1,22 @@
 require 'json'
+require_relative '../env'
+require_relative '../files'
 
 module Dude
   module StatusLine
     module StatusFile
       def self.load(dir)
-        return {} unless File.exist?(path(dir))
-
-        JSON.load_file(path(dir)) rescue {}
+        Files.json(path(dir)) || {}
+      rescue StandardError
+        {}
       end
 
       def self.save(dir, status)
-        temp_path = "#{path(dir)}.tmp.#{$$}"
-
-        File.write(temp_path, JSON.generate(status))
-        File.rename(temp_path, path(dir))
+        Files.replace(path(dir), JSON.generate(status))
       end
 
       def self.home
-        File.join(Dir.home, '.claude')
+        Env.claude
       end
 
       def self.path(dir)

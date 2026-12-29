@@ -5,6 +5,8 @@ module Dude
   module Dudes
     module Forks
       class Look
+        Sort = Dom::Jobs::Sort
+
         def initialize(dude)
           @dude = dude
         end
@@ -12,7 +14,7 @@ module Dude
         def call(id)
           color = Paint.job_of(@dude.id)&.dig(:color)
           Paint.new(id, color).call if color
-          Dom::Jobs::Sort.new(@dude.dom).call if @dude.dom
+          Sort.new(@dude.dom).call if @dude.dom
         end
       end
     end

@@ -1,3 +1,6 @@
+require_relative '../env'
+require_relative '../files'
+
 module Dude
   module Disk
     class Folders
@@ -5,8 +8,8 @@ module Dude
 
       attr_reader :home, :tmp
 
-      def initialize(home = File.join(Dir.home, '.claude'), tmp = TMP)
-        @home = home
+      def initialize(tmp = TMP)
+        @home = Env.claude
         @tmp = tmp
       end
 
@@ -22,10 +25,8 @@ module Dude
       private
 
       def inside(dir)
-        paths = Dir.children(dir).map { |name| File.join(dir, name) }
-        paths.select { |path| File.directory?(path) && !File.symlink?(path) }
-      rescue Errno::ENOENT
-        []
+        paths = Files.entries(dir).map { |name| File.join(dir, name) }
+        paths.select { |path| Files.directory?(path) && !Files.symlink?(path) }
       end
     end
   end

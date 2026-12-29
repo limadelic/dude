@@ -1,4 +1,6 @@
 require 'json'
+require_relative '../env'
+require_relative '../terminal'
 require_relative 'format'
 require_relative 'tokens/base'
 require_relative 'tokens/percentage'
@@ -10,12 +12,14 @@ require_relative '../bar/state'
 module Dude
   module StatusLine
     class Runner
-      include Dude::StatusLine::Format
+      include Format
+      include Tokens
+      State = Bar::State
+      WINDOW = Percentage::WINDOW
 
       def initialize(json_input,
-        window: ENV[Tokens::Percentage::WINDOW], log: nil, models: nil,
-        bars: BarSnapshot, bar: Dude::Bar::State.new,
-        sections: SectionBuilder)
+        window: Env[WINDOW], log: nil, models: nil,
+        bars: BarSnapshot, bar: State.new, sections: SectionBuilder)
         @json = json_input
         @session = (JSON.parse(json_input) rescue no_session)
         @window, @log, @models = window, log, models
@@ -27,7 +31,7 @@ module Dude
         @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )
-        puts line
+        Terminal.puts line
       rescue StandardError => e
         handle_error(e)
       end
@@ -53,11 +57,11 @@ module Dude
       end
 
       def subscribed?
-        Dude::StatusLine::Account.new(@session).subscription?
+        Account.new(@session).subscription?
       end
 
       def context
-        @context ||= Tokens::Base.new(
+        @context ||= Base.new(
           @session, percentage, @log || saved('log')
         )
       end
@@ -72,17 +76,17 @@ module Dude
       end
 
       def no_session
-        warn "Error parsing JSON: #{$!.message}"
+        Terminal.warn "Error parsing JSON: #{$!.message}"
         {}
       end
 
       def handle_error(e)
-        warn "Error: #{e.message}"
-        puts "🧠 [ERROR: #{e.class}]"
+        Terminal.warn "Error: #{e.message}"
+        Terminal.puts "🧠 [ERROR: #{e.class}]"
       end
 
       def percentage
-        Tokens::Percentage.new(@session, @window)
+        Percentage.new(@session, @window)
       end
 
       def context_pct

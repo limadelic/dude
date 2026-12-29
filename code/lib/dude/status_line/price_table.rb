@@ -1,9 +1,12 @@
-require_relative '../model_families'
+require_relative '../terminal'
+require_relative '../transcript/model_families'
 require_relative 'rate_file'
 
 module Dude
   module StatusLine
     class PriceTable
+      ALL = Transcript::ModelFamilies::ALL
+
       def initialize
         @rates = RateFile.new.read
       end
@@ -17,13 +20,13 @@ module Dude
       private
 
       def model_family(model)
-        Dude::ModelFamilies::ALL
+        ALL
           .find { |family_name, _emoji| model.include?(family_name) }
           &.[](0)
       end
 
       def fallback(model)
-        warn "Unknown model: #{model}"
+        Terminal.warn "Unknown model: #{model}"
         @rates['opus']
       end
 

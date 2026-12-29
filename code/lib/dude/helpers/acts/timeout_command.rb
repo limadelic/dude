@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dom/store'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
@@ -11,13 +12,21 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
+        include Settings
         include Usage
+        NAMED = Filters::NAMED
+        Limits = Minion::Limits
+        Store = Dom::Store
+        Sentence = Grammar::Sentence
+        PATTERNS = Grammar::ValueGroup::PATTERNS
 
-        SHAPES = [[Dude::Grammar::ValueGroup::PATTERNS['timeout']], []]
-        KINDS = { Dude::Filters::NAMED => :dude, 'dom' => :dom }
+        SHAPES = [[PATTERNS['timeout']], []]
+        KINDS = { NAMED => :dude, 'dom' => :dom }
 
-        def initialize(words, registry, record = Settings::SettingsRecord.new)
-          @sentence = Dude::Grammar::Sentence.new(words)
+        def self.shapes = SHAPES
+
+        def initialize(words, registry, record = SettingsRecord.new)
+          @sentence = Sentence.new(words)
           @registry = registry
           @record = record
         end
@@ -27,7 +36,8 @@ module Dude
           return usage unless kind
 
           verify(kind, name)
-          puts line(Minion::Limits.new(timeout_now(kind, name)), kind, name)
+          limits = Limits.new(timeout_now(kind, name))
+          Terminal.puts line(limits, kind, name)
         end
 
         private
@@ -45,7 +55,7 @@ module Dude
         def verify(kind, name)
           case kind
           when :dude then check_dude(name)
-          when :dom then Dom::Store.new(@registry).verify!(name)
+          when :dom then Store.new(@registry).verify!(name)
           end
         end
 
@@ -58,13 +68,20 @@ module Dude
           @registry.known.include?(name)
         end
 
-        def timeout_now(kind, name)
-          return @record.timeout unless minutes
+        def off? = @sentence.words.first == 'off'
 
-          limits = Minion::Limits.new(@record.timeout)
-          timeout = limits.with(kind, name, minutes)
+        def timeout_now(kind, name)
+          return @record.timeout unless off? || minutes
+
+          timeout = change(Limits.new(@record.timeout), kind, name)
           @record.set_timeout(timeout)
           timeout
+        end
+
+        def change(limits, kind, name)
+          return limits.without(kind, name) if off?
+
+          limits.with(kind, name, minutes)
         end
 
         def line(limits, kind, name)

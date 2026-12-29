@@ -54,7 +54,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
   Scenario: A taken name fails
     * > cd ~/fig
     * > dude new wren
-      | failed: wren is there already |
+      | wren is there already |
 
   @roster:freenew @dude:wren
   Scenario: The life of a dude with no dom
@@ -93,14 +93,14 @@ Feature: New makes a dude with no dom when there is no dom to pick
       """
 
     Examples:
-      | word   | message                                |
-      | rob-in | Usage: dude FILTERS [COMMAND]          |
-      | robin* | Usage: dude FILTERS [COMMAND]          |
-      | idol   | failed: idol is a command, use @idol   |
-      | off    | failed: off is a command, use @off     |
+      | word   | message                       |
+      | rob-in | Usage: dude FILTERS [COMMAND] |
+      | robin* | Usage: dude FILTERS [COMMAND] |
+      | idol   | idol is a command, use @idol  |
+      | off    | off is a command, use @off    |
 
   @roster:freenew @dude:wren
   Scenario: A name whose old home is on disk with no roster row is taken
     * > cd ~/loon/.claude/silos/finch
     * > dude new finch
-      | failed: finch is there already |
+      | finch is there already |

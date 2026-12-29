@@ -1,29 +1,35 @@
+require_relative '../env'
 require_relative '../grammar/default_name'
-require_relative '../helpers'
+require_relative '../helpers/registry'
 require_relative '../helpers/target/targets'
 
 module Dude
   class Bar
     class Session
+      NAMED = Filters::NAMED
+      LOADED = Helpers::Registry::LOADED
+      Targets = Helpers::Target::Targets
+      TARGET = Grammar::DefaultName::TARGET
+
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
-      def initialize(env: ENV, targets: Helpers::Target::Targets)
-        @env = env
+      def initialize(targets: Targets)
         @targets = targets
       end
 
-      def id = @env[KEY] || dude&.id
+      def id = Env[KEY] || dude&.id
 
-      def who = @env[KEY] ? 'this session' : 'dude'
+      def who = Env[KEY] ? 'this session' : 'dude'
 
-      def of(name) = find([Filters::NAMED, name]).id
+      def of(name) = find([NAMED, name]).id
 
       private
 
-      def dude = find(Grammar::DefaultName::TARGET)
+      def dude = find(TARGET)
 
       def find(words)
-        @targets.new(words, Helpers.registry, takeover: false).call.first
+        registry = LOADED
+        @targets.new(words, registry, takeover: false).call.first
       end
     end
   end

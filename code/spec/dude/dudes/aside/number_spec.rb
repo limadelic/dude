@@ -1,61 +1,75 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/aside/number'
 
-describe Dude::Dudes::Aside::Number do
-  include RR::DSL
-
-  let(:free) { described_class.new(registry, live, kit).free_name(name, held) }
-  let(:registry) { Object.new }
-  let(:live) { [{ 'name' => 'dude1' }] }
-  let(:kit) { Object.new }
-  let(:name) { 'dude' }
-  let(:held) { [] }
-  let(:row) { {} }
-  let(:taken) { [] }
-
-  before do
-    stub(registry).removed_rows { { 'dude' => row } }
-    stub(kit).taken?(anything, live) { |number, _live| taken.include?(number) }
-    stub(kit).there? { |path| path == '/fig/dude1' }
-  end
-
-  describe '#free_name' do
-    it('gives the first number') { expect(free).to eq('dude1') }
-
-    context 'when the number is taken' do
-      let(:taken) { %w[dude1] }
-
-      it('gives the next one') { expect(free).to eq('dude2') }
-
-      context 'when the name has that number' do
-        let(:name) { 'dude1' }
-
-        it('counts up from it') { expect(free).to eq('dude2') }
+module Dude
+  module Dudes
+    describe Aside::Number do
+      let(:free) do
+        described_class.new(registry, live, kit).free_name(name, held)
       end
-    end
+      let(:registry) { Object.new }
+      let(:live) { [{ 'name' => 'dude1' }] }
+      let(:kit) { Object.new }
+      let(:name) { 'dude' }
+      let(:held) { [] }
+      let(:row) { {} }
+      let(:taken) { [] }
 
-    context 'when the plan has the number' do
-      let(:held) { %w[dude1] }
+      before do
+        stub(registry).removed_rows { { 'dude' => row } }
+        stub(kit).taken?(anything, live) do |number, _live|
+          taken.include?(number)
+        end
+        stub(Files).exist? { |path| path == '/fig/dude1' }
+      end
 
-      it('gives the next one') { expect(free).to eq('dude2') }
-    end
+      describe '#free_name' do
+        it('gives the first number') { expect(free).to eq('dude1') }
 
-    context 'when the folder of the number is there' do
-      let(:row) { { 'home' => '/fig/dude' } }
+        context 'when the number is taken' do
+          let(:taken) { %w[dude1] }
 
-      it('gives the next one') { expect(free).to eq('dude2') }
-    end
+          it('gives the next one') { expect(free).to eq('dude2') }
 
-    context 'when the name ends in a number of two digits' do
-      let(:name) { 'dude10' }
+          context 'when the name has that number' do
+            let(:name) { 'dude1' }
 
-      it('gives the first number of the base') { expect(free).to eq('dude1') }
-    end
+            it('counts up from it') { expect(free).to eq('dude2') }
+          end
+        end
 
-    context 'when the name has a digit inside' do
-      let(:name) { 'd2ude' }
+        context 'when the plan has the number' do
+          let(:held) { %w[dude1] }
 
-      it('keeps the digit') { expect(free).to eq('d2ude1') }
+          it('gives the next one') { expect(free).to eq('dude2') }
+        end
+
+        context 'when the folder of the number is there' do
+          let(:row) { { 'home' => '/fig/dude' } }
+
+          it('gives the next one') { expect(free).to eq('dude2') }
+
+          context 'when it asks for the path' do
+            before { mock(Files).exist?('/fig/dude1') { true } }
+
+            it('asks for the path') { expect(free).to eq('dude2') }
+          end
+        end
+
+        context 'when the name ends in a number of two digits' do
+          let(:name) { 'dude10' }
+
+          it('gives the first number of the base') do
+            expect(free).to eq('dude1')
+          end
+        end
+
+        context 'when the name has a digit inside' do
+          let(:name) { 'd2ude' }
+
+          it('keeps the digit') { expect(free).to eq('d2ude1') }
+        end
+      end
     end
   end
 end

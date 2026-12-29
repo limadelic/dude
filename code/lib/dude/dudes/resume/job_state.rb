@@ -1,21 +1,22 @@
-require 'json'
-require_relative 'disk'
+require_relative '../../env'
+require_relative '../../files'
 require_relative '../../job/find'
 
 module Dude
   module Dudes
     module Resume
       class JobState
-        def initialize(session, disk: Disk.new, finder: Job::Find)
+        Find = Job::Find
+
+        def initialize(session, finder: Find)
           @session = session
-          @disk = disk
           @finder = finder
         end
 
         def broken?
           return false if job_path
 
-          @disk.file?(own_path) && !parsed?(own_path)
+          Files.file?(own_path) && !parsed?(own_path)
         end
 
         def flags
@@ -30,20 +31,15 @@ module Dude
         end
 
         def own_path
-          "#{Dir.home}/.claude/jobs/#{@session[0, 8]}/state.json"
+          "#{Env.claude}/jobs/#{@session[0, 8]}/state.json"
         end
 
         def read_job(path)
-          path && JSON.parse(@disk.read(path))
-        rescue JSON::ParserError, SystemCallError
-          nil
+          Files.data(path && Files.text(path))
         end
 
         def parsed?(path)
-          JSON.parse(@disk.read(path))
-          true
-        rescue JSON::ParserError, SystemCallError
-          false
+          !Files.data(Files.text(path)).nil?
         end
       end
     end

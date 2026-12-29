@@ -12,6 +12,11 @@ module Dude
   module Dudes
     module Sleep
       class Wake
+        TranscriptFile = Birth::TranscriptFile
+        Id = Run::Id
+        Failed = Claude::Failed
+        Named = Claude::Named
+
         def initialize(name, session, folder, parked = Parked.new,
           registry = nil)
           @name = name
@@ -51,20 +56,20 @@ module Dude
         end
 
         def resume
-          raise Claude::Failed, 'no folder' unless @folder
+          raise Failed, 'no folder' unless @folder
 
           folder = File.expand_path(@folder)
           verify
-          Run::Id.launch(
+          Id.launch(
             '--bg', '--name', @name, '--resume', @session,
             *ResumeFlags.flags(@name, registry, @session), chdir: folder
           )
         end
 
         def verify
-          return if Birth::TranscriptFile.new(@session).exist?
+          return if TranscriptFile.new(@session).exist?
 
-          raise Claude::Failed, 'no session to bring back'
+          raise Named, "#{@name} has no session to bring back"
         end
 
         def registry = @registry ||= ResumeFlags.loaded

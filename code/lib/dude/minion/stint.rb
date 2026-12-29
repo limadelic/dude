@@ -1,0 +1,44 @@
+require 'time'
+require_relative '../clock'
+require_relative '../files'
+
+module Dude
+  class Minion
+    class Stint
+      def initialize(lines, minutes)
+        @lines = lines
+        @minutes = minutes
+      end
+
+      def late?
+        start = job_start
+        !start.nil? && Clock.now - start >= @minutes * 60
+      end
+
+      private
+
+      def job_start
+        @lines.reduce(nil) { |start, line| next_start(start, line) }
+      end
+
+      def next_start(start, line)
+        row = Files.data(line)
+        return start unless row.is_a?(Hash)
+
+        start = nil if coordinator?(row)
+        start || stamp(row['timestamp'])
+      end
+
+      def coordinator?(row)
+        origin = row['origin']
+        origin.is_a?(Hash) && origin['kind'] == 'coordinator'
+      end
+
+      def stamp(text)
+        Time.iso8601(text) if text.is_a?(String)
+      rescue ArgumentError
+        nil
+      end
+    end
+  end
+end

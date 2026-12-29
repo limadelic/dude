@@ -1,10 +1,12 @@
-require 'json'
 require_relative '../dudes/claude/missing'
-require_relative '../launch/child'
+require_relative '../files'
+require_relative '../shell'
 
 module Dude
   module Loops
     class Agents
+      Missing = Dudes::Claude::Missing
+
       def rows(*flags)
         all = parsed(*flags)
         flags.include?('--all') ? all : all.select { |row| row['pid'] }
@@ -14,18 +16,14 @@ module Dude
 
       def parsed(*flags)
         out = capture(*flags)
-        JSON.parse(out)
-      rescue JSON::ParserError
-        raise Dudes::Claude::Missing, line(out)
+        Files.data(out) || raise(Missing, line(out))
       end
 
       def capture(*flags)
-        Launch::Child.capture2(
-          'claude', 'agents', *flags,
-          '--json'
-        ).first
-      rescue Errno::ENOENT
-        raise Dudes::Claude::Missing
+        out, status = Shell.capture2('claude', 'agents', *flags, '--json')
+        raise Missing unless status
+
+        out
       end
 
       def line(out)

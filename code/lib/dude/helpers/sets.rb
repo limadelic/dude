@@ -3,6 +3,8 @@ require_relative '../dom/don_name'
 module Dude
   module Helpers
     class Sets
+      DonName = Dom::DonName
+
       def initialize(sources, registry)
         @sources = sources
         @registry = registry
@@ -32,7 +34,7 @@ module Dude
       end
 
       def don_of(dom)
-        Dude::Dom::DonName.new(dom, @registry).call
+        DonName.new(dom, @registry).call
       end
     end
   end

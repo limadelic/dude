@@ -1,64 +1,67 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/undo'
 
-describe Dude::Dudes::Forks::Undo do
-  include RR::DSL
+module Dude
+  module Dudes
+    module Forks
+      describe Undo do
+        let(:sut) { described_class.new(*items) }
+        let(:items) { [Object.new, Object.new] }
+        let(:error) { RuntimeError.new('boom') }
+        let(:failed) { sut.call { raise error } }
 
-  let(:sut) { described_class.new(*items) }
-  let(:items) { [Object.new, Object.new] }
-  let(:hush) { Dude::Dudes::Hush }
-  let(:error) { RuntimeError.new('boom') }
-  let(:failed) { sut.call { raise error } }
+        context 'when the work is done' do
+          it 'returns nil' do
+            expect(sut.call { 'done' }).to be_nil
+          end
 
-  context 'when the work is done' do
-    it 'returns nil' do
-      expect(sut.call { 'done' }).to be_nil
-    end
+          context 'when nothing fails' do
+            before { dont_allow(Hush).each }
 
-    context 'when nothing fails' do
-      before { dont_allow(hush).each }
+            it('drops nothing') { sut.call { 'done' } }
+          end
+        end
 
-      it('drops nothing') { sut.call { 'done' } }
-    end
-  end
+        context 'when the work fails' do
+          before do
+            stub(Hush).quiet
+            stub(Hush).each(items)
+          end
 
-  context 'when the work fails' do
-    before do
-      stub(hush).quiet
-      stub(hush).each(items)
-    end
+          it 'returns the same error' do
+            expect(failed).to be(error)
+          end
 
-    it 'returns the same error' do
-      expect(failed).to be(error)
-    end
+          context 'when it is interrupted' do
+            let(:error) { SignalException.new('TERM') }
 
-    context 'when it is interrupted' do
-      let(:error) { SignalException.new('TERM') }
+            it 'returns the interrupt' do
+              expect(failed).to be(error)
+            end
+          end
+        end
 
-      it 'returns the interrupt' do
-        expect(failed).to be(error)
+        context 'when the items are dropped' do
+          before do
+            stub(Hush).each(items) { |all, &drop| all.each(&drop) }
+            mock(Hush).quiet.ordered
+            items.each { |item| mock(item).drop.ordered }
+          end
+
+          it('drops them in their order after the signals are quiet') { failed }
+        end
+
+        context 'when the undo fails' do
+          before do
+            stub(Hush).quiet
+            stub(Hush).each { raise 'stuck' }
+          end
+
+          it 'raises the error of the undo' do
+            expect { failed }.to raise_error('stuck')
+          end
+        end
       end
-    end
-  end
-
-  context 'when the items are dropped' do
-    before do
-      stub(hush).each(items) { |all, &drop| all.each(&drop) }
-      mock(hush).quiet.ordered
-      items.each { |item| mock(item).drop.ordered }
-    end
-
-    it('drops them in their order after the signals are quiet') { failed }
-  end
-
-  context 'when the undo fails' do
-    before do
-      stub(hush).quiet
-      stub(hush).each { raise 'stuck' }
-    end
-
-    it 'raises the error of the undo' do
-      expect { failed }.to raise_error('stuck')
     end
   end
 end

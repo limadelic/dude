@@ -1,4 +1,4 @@
-require_relative '../local/session'
+require_relative '../env'
 require_relative 'document'
 
 module Dude
@@ -6,13 +6,13 @@ module Dude
     class Global
       FILE = 'CLAUDE.md'
 
-      def initialize(path = File.join(Local::Session.home, FILE))
+      def initialize(path = File.join(Env.claude, FILE))
         @path = path
       end
 
       def run(words)
-        missing = 'failed: no global CLAUDE.md'
-        unreadable = 'failed: cannot read the global CLAUDE.md'
+        missing = 'no global CLAUDE.md'
+        unreadable = 'cannot read the global CLAUDE.md'
         Document.new(@path, missing, unreadable).run(words)
       end
 

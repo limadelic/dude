@@ -1,47 +1,50 @@
 require_relative '../../spec_helper'
 require 'dude/bar'
 
-describe Dude::Bar::Input do
-  include RR::DSL
+module Dude
+  describe Bar::Input do
+    let(:io) { Object.new }
+    let(:tty) { false }
+    let(:sut) { described_class.new }
 
-  let(:io) { Object.new }
-  let(:tty) { false }
-  let(:sut) { described_class.new(io) }
-
-  before { stub(io).tty? { tty } }
-
-  context 'with a pipe that sends its input' do
     before do
-      stub(io).wait_readable(1) { io }
-      stub(io).read { '{}' }
+      stub(Terminal).input { io }
+      stub(io).tty? { tty }
     end
 
-    it('reads it') { expect(sut.read).to eq '{}' }
-  end
+    context 'with a pipe that sends its input' do
+      before do
+        stub(io).wait_readable(1) { io }
+        stub(io).read { '{}' }
+      end
 
-  context 'with nothing to read' do
-    before { dont_allow(io).read }
-
-    context 'with an open pipe that sends nothing' do
-      before { stub(io).wait_readable(1) { nil } }
-
-      it('is empty') { expect(sut.read).to eq '' }
+      it('reads it') { expect(sut.read).to eq '{}' }
     end
 
-    context 'with another limit' do
-      let(:sut) { described_class.new(io, 5) }
+    context 'with nothing to read' do
+      before { dont_allow(io).read }
 
-      before { mock(io).wait_readable(5) { nil } }
+      context 'with an open pipe that sends nothing' do
+        before { stub(io).wait_readable(1) { nil } }
 
-      it('is empty') { expect(sut.read).to eq '' }
-    end
+        it('is empty') { expect(sut.read).to eq '' }
+      end
 
-    context 'with a terminal' do
-      let(:tty) { true }
+      context 'with another limit' do
+        let(:sut) { described_class.new(5) }
 
-      before { dont_allow(io).wait_readable }
+        before { mock(io).wait_readable(5) { nil } }
 
-      it('is empty') { expect(sut.read).to eq '' }
+        it('is empty') { expect(sut.read).to eq '' }
+      end
+
+      context 'with a terminal' do
+        let(:tty) { true }
+
+        before { dont_allow(io).wait_readable }
+
+        it('is empty') { expect(sut.read).to eq '' }
+      end
     end
   end
 end

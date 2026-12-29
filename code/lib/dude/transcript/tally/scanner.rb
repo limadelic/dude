@@ -1,19 +1,21 @@
 require_relative 'cache'
 require_relative '../transcript_usage'
 require_relative '../session_id_extractor'
+require_relative '../../clock'
+require_relative '../../files'
 
 module Dude
   module Transcript
     module Tally
       class Scanner
+        Gone = Files::Gone
+
         MAX_AGE = 7 * 24 * 3600
 
-        def initialize(files: File, usage: TranscriptUsage.new,
-          extractor: SessionIdExtractor.new, clock: Time)
-          @files = files
+        def initialize(usage: TranscriptUsage.new,
+          extractor: SessionIdExtractor.new)
           @usage = usage
           @extractor = extractor
-          @clock = clock
         end
 
         def scan(cache, paths, windows)
@@ -26,16 +28,16 @@ module Dude
         private
 
         def scan_file(path)
-          stat = @files.stat(path)
+          stat = Files.stat(path)
           return if too_old?(stat) || should_skip?(path, stat)
 
           offset = offset_of(@cache.file_state(path), stat.size)
           process(path, read_from(path, offset), offset, stat.mtime.to_i)
-        rescue Errno::ENOENT
+        rescue Gone
         end
 
         def too_old?(stat)
-          @clock.now - stat.mtime > MAX_AGE
+          Clock.now - stat.mtime > MAX_AGE
         end
 
         def should_skip?(path, stat)
@@ -76,7 +78,7 @@ module Dude
         end
 
         def read_from(path, offset)
-          @files.open(path, 'rb') do |f|
+          Files.open(path, 'rb') do |f|
             f.seek(offset) if offset > 0
             f.read.b
           end

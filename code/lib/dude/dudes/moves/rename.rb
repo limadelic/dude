@@ -4,13 +4,16 @@ require_relative 'rename/known'
 require_relative 'rename/plan'
 require_relative 'rename/steps'
 require_relative '../../settings/settings_record'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
     module Moves
       class Rename
+        include Settings
+
         def initialize(
-          dudes, new_name, registry, settings: Settings::SettingsRecord.new
+          dudes, new_name, registry, settings: SettingsRecord.new
         )
           @dudes = dudes
           @new = new_name
@@ -56,7 +59,7 @@ module Dude
         end
 
         def announce
-          family.lines.each { |line| puts line }
+          family.lines.each { |line| Terminal.puts line }
         end
 
         def taken?(name)
@@ -68,8 +71,8 @@ module Dude
         end
 
         def failed(text)
-          puts "failed: #{text}"
-          exit 1
+          Terminal.puts text
+          Terminal.exit 1
         end
       end
     end

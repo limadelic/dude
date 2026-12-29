@@ -1,3 +1,4 @@
+require_relative '../../files'
 require_relative '../git_check'
 require_relative 'jobs'
 require_relative 'shape'
@@ -6,8 +7,10 @@ module Dude
   class Uninstall
     class Dudes
       class Stay
+        REASON = GitCheck::REASON
+
         def initialize(
-          shape = Shape.new(File), jobs = Jobs.new, git = GitCheck.new
+          shape = Shape.new, jobs = Jobs.new, git = GitCheck.new
         )
           @shape = shape
           @jobs = jobs
@@ -17,7 +20,7 @@ module Dude
         def reason(name, home, rows)
           @shape.reason(name, home, rows) ||
             @jobs.reason(name, home, rows[name]['id']) ||
-            (GitCheck::REASON if @git.tracked?(home))
+            (REASON if @git.tracked?(home))
         end
       end
     end

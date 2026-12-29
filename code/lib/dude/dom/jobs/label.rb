@@ -11,7 +11,7 @@ module Dude
 
         def call
           label = @registry.doms.dig(@dom, 'label')
-          raise Unknown, "failed: no label for #{@dom}" unless label
+          raise Unknown, "no label for #{@dom}" unless label
 
           File.expand_path(label)
         end

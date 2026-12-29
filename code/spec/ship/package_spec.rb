@@ -1,11 +1,8 @@
 require_relative '../../lib/ship'
 
 describe Ship::Package do
-  include RR::DSL
-
   let(:shell) { Object.new }
-  let(:files) { Object.new }
-  let(:sut) { described_class.new('abc123', shell, files: files) }
+  let(:sut) { described_class.new('abc123', shell) }
   let(:folder) { '/x' }
   let(:calls) { [] }
   let(:built) { sut.build(folder, 5) }
@@ -34,18 +31,20 @@ describe Ship::Package do
       calls << [step, command, options]
       step == 'git rev-parse' ? "/repo\n" : ''
     end
-    stub(files).read(spec_file) { gemspec }
+    stub(Dude::Files).read(spec_file) { gemspec }
   end
 
   describe '#build' do
-    before { mock(files).write(spec_file, stamped) }
+    before { mock(Dude::Files).write(spec_file, stamped) }
     before { built }
 
     it('gives the gem path') { expect(built).to eq [gem_path, '0.2.6.5'] }
 
     it('finds the top of the repo') { expect(calls).to include(top) }
 
-    it('archives the code of the commit') { expect(calls).to include(archive) }
+    it('archives the code of the commit') do
+      expect(calls).to include(archive)
+    end
 
     it('unpacks the archive') { expect(calls).to include(unpack) }
 
@@ -57,8 +56,8 @@ describe Ship::Package do
     let(:version) { plain.build(folder, 5).last }
 
     before do
-      stub(File).read(spec_file) { gemspec }
-      stub(File).write { true }
+      stub(Dude::Files).read(spec_file) { gemspec }
+      stub(Dude::Files).write { true }
     end
 
     it('reads through File') { expect(version).to eq '0.2.6.5' }

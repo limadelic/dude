@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../helpers/power/attempt'
 require_relative '../helpers/acts/message_command'
 require_relative '../dudes/talk/message'
@@ -6,6 +7,10 @@ require_relative 'line'
 module Dude
   module Loops
     class Remove
+      MessageCommand = Helpers::Acts::MessageCommand
+      Attempt = Helpers::Power::Attempt
+      Message = Dudes::Talk::Message
+
       Error = Class.new(StandardError)
 
       def initialize(rows) = @rows = rows
@@ -19,12 +24,12 @@ module Dude
 
       def row_for(number)
         row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
-        row || raise(Error, "failed: no loop #{number}")
+        row || raise(Error, "no loop #{number}")
       end
 
       def send_delete(row)
         kind = nil
-        sent = Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
+        sent = Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
         announce(row, kind)
@@ -33,8 +38,8 @@ module Dude
 
       def announce(row, kind)
         text = "remove #{row[1]} #{Line.first(row[2])}"
-        puts Line.fit(
-          Dude::Helpers::Acts::MessageCommand.sent(
+        Terminal.puts Line.fit(
+          MessageCommand.sent(
             row[0], text,
             kind
           )
@@ -42,10 +47,7 @@ module Dude
       end
 
       def message(row)
-        Dude::Dudes::Talk::Message.new(
-          row[0],
-          "run CronDelete with id #{row[3]}"
-        )
+        Message.new(row[0], "run CronDelete with id #{row[3]}")
       end
     end
   end

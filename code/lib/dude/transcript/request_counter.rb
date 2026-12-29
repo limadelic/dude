@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../model_families'
+require_relative 'model_families'
 require_relative 'line_parser'
 require_relative 'log_disk'
 
@@ -7,6 +7,7 @@ module Dude
   module Transcript
     class RequestCounter
       include LineParser
+      include ModelFamilies
 
       KEEP = 16
       BUDGET = 32 << 20
@@ -109,7 +110,8 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        Dude::ModelFamilies::ALL.map(&:first).find { model.include?(_1) }
+        ALL
+          .map(&:first).find { model.include?(_1) }
       end
 
       def totals(files)

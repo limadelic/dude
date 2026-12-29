@@ -1,40 +1,32 @@
 require 'json'
-require 'fileutils'
 require_relative 'cache'
+require_relative '../../env'
+require_relative '../../files'
 
 module Dude
   module Transcript
     module Tally
       class CacheStore
-        DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
+        def self.cache_path = File.join(Env.claude, 'dude', 'usage_cache.json')
 
-        def initialize(path = nil, files: File, tools: FileUtils)
-          @path = path || File.expand_path(DEFAULT_PATH)
-          @files = files
-          @tools = tools
+        def initialize(path = nil)
+          @path = path || CacheStore.cache_path
         end
 
         def load(price_table)
           cache = Cache.new(price_table)
           cache.from_h(read)
           cache
-        rescue JSON::ParserError, SystemCallError
-          Cache.new(price_table)
         end
 
         def save(cache)
-          data = cache.to_h
-          temp_path = @path + ".tmp.#{$$}"
-
-          @tools.mkdir_p(File.dirname(@path))
-          @files.write(temp_path, JSON.generate(data))
-          @files.rename(temp_path, @path)
+          Files.save(@path, cache.to_h)
         end
 
         private
 
         def read
-          JSON.parse(@files.read(@path, encoding: Encoding::UTF_8))
+          Files.data(Files.text(@path, encoding: 'UTF-8')) || {}
         end
       end
     end

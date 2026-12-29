@@ -1,4 +1,4 @@
-require 'fileutils'
+require_relative '../../files'
 require_relative '../../local/resolver'
 require_relative 'bak'
 require_relative '../home'
@@ -8,6 +8,8 @@ module Dude
   module Dudes
     module Moves
       class Unfork
+        Resolver = Local::Resolver
+
         def initialize(name, new_name, dom, registry)
           @new = new_name
           @dom = dom
@@ -26,16 +28,16 @@ module Dude
 
         def fork? = @row&.key?('fork') && !@new.include?('⑂')
 
-        def local? = File.exist?(local)
+        def local? = Files.exist?(local)
 
         def make
-          home.make unless File.exist?(home.path)
+          home.make unless Files.exist?(home.path)
         end
 
         def move_local
           Bak.aside(own)
           make
-          FileUtils.mv(local, own)
+          Files.mv(local, own)
         end
 
         def home
@@ -46,7 +48,7 @@ module Dude
 
         def local
           parent = @registry.roster.dig(@row['parent'], 'home')
-          @local ||= Local::Resolver.fork_path(parent, @row['fork'])
+          @local ||= Resolver.fork_path(parent, @row['fork'])
         end
       end
     end

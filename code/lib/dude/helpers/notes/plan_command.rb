@@ -3,44 +3,48 @@ require_relative 'plan_file'
 require_relative '../usage'
 require_relative '../../homes'
 require_relative '../../grammar/section_name'
+require_relative '../../terminal'
+require_relative '../../files'
+require_relative '../../grammar/sentence'
 
 module Dude
   module Helpers
     module Notes
       class PlanCommand < SectionCommand
         include Usage
+        include Grammar
 
-        SHAPES = [[/./], []]
+        def self.shapes = [[/./], []]
 
         def call
           return usage unless plan_id
 
           found = owners.to_h { [_1, PlanFile.new(_1, plan_id).path] }.compact
-          abort "failed: no plan named #{plan_id}" if found.empty?
+          Terminal.abort "no plan named #{plan_id}" if found.empty?
           found.each { |owner, file| show(owner, file) }
         end
 
         private
 
-        def plan_id = Dude::Grammar::Sentence.new(@words).words.first
+        def plan_id = Sentence.new(@words).words.first
 
         def show(owner, file)
-          return fail_file(file) unless File.file?(file)
+          return fail_file(file) unless Files.file?(file)
 
-          print "#{heading(owner)}\n" unless alone?
-          print File.binread(file)
+          Terminal.print "#{heading(owner)}\n" unless alone?
+          Terminal.print Files.binread(file)
         end
 
         def fail_file(file)
-          message = "failed: no file at #{Homes.tilde(file)}"
-          alone? ? abort(message) : puts(message)
+          message = "no file at #{Homes.tilde(file)}"
+          alone? ? Terminal.abort(message) : Terminal.puts(message)
         end
 
         def alone? = owners.size == 1
 
         def owners
           @owners ||=
-            bare? ? [Grammar::SectionName.default || caller_name] : names
+            bare? ? [SectionName.default || caller_name] : names
         end
       end
     end

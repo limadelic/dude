@@ -1,5 +1,6 @@
 require 'json'
-require 'fileutils'
+require_relative '../../env'
+require_relative '../../files'
 require_relative '../unknown'
 require_relative '../../transcript/dude_registry'
 require_relative '../../job/state_file'
@@ -10,6 +11,9 @@ module Dude
   module Dom
     module Jobs
       class Move
+        include Job
+        DudeRegistry = Transcript::DudeRegistry
+
         def initialize(dom, name, place: nil, job: nil)
           @dom = dom
           @name = name
@@ -32,16 +36,16 @@ module Dude
         private
 
         def link
-          Label.new(@dom, Transcript::DudeRegistry.new.tap(&:load)).call
+          Label.new(@dom, DudeRegistry.new.tap(&:load)).call
         end
 
         def session_id(state_path)
-          json = JSON.parse(File.read(state_path))
+          json = JSON.parse(Files.read(state_path))
           json['resumeSessionId'] || json['sessionId']
         end
 
         def moving?(label, id)
-          !File.exist?(transcript(label, id))
+          !Files.exist?(transcript(label, id))
         end
 
         def transcript(label, id)
@@ -67,50 +71,50 @@ module Dude
         end
 
         def claude
-          "#{Dir.home}/.claude"
+          Env.claude
         end
 
         def job_path
           return "#{claude}/jobs/#{@job}/state.json" if @job
 
-          path = Dude::Job::Find.new('name', @name).call
+          path = Find.new('name', @name).call
           return path if path
-          raise Unknown, "failed: #{@name} is off" if roster.key?(@name)
+          raise Unknown, "#{@name} is off" if roster.key?(@name)
 
-          raise Unknown, "failed: no dude named #{@name}"
+          raise Unknown, "no dude named #{@name}"
         end
 
-        def roster = Transcript::DudeRegistry.new.tap(&:load).roster
+        def roster = DudeRegistry.new.tap(&:load).roster
 
         def move(id, target)
           source = source_for(id)
-          FileUtils.mkdir_p(target)
+          Files.mkdir_p(target)
           relink(source, "#{target}/#{id}.jsonl")
           dir = "#{File.dirname(source)}/#{id}"
-          relink(dir, "#{target}/#{id}") if File.directory?(dir)
+          relink(dir, "#{target}/#{id}") if Files.directory?(dir)
         end
 
         def source_for(id)
-          source = Dir.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
-            !File.symlink?(path)
+          source = Files.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
+            !Files.symlink?(path)
           end
-          raise Unknown, "failed: no transcript for #{id}" unless source
+          raise Unknown, "no transcript for #{id}" unless source
 
           source
         end
 
         def relink(from, to)
-          FileUtils.mv(from, to)
-          File.symlink(to, from)
+          Files.mv(from, to)
+          Files.symlink(to, from)
         end
 
         def update(path, changes)
-          Dude::Job::StateFile.new(path).merge(changes)
+          StateFile.new(path).merge(changes)
         end
 
         def sessions(id)
-          Dir.glob("#{claude}/sessions/*.json").select do |path|
-            JSON.parse(File.read(path))['sessionId'] == id
+          Files.glob("#{claude}/sessions/*.json").select do |path|
+            JSON.parse(Files.read(path))['sessionId'] == id
           end
         end
       end

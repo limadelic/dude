@@ -1,4 +1,5 @@
-require_relative '../launch/child'
+require_relative '../shell'
+require_relative 'dice'
 
 module Dude
   module Pomo
@@ -14,10 +15,9 @@ module Dude
         'REST 😌', 'RECHARGE ⚡', 'CHILL 🧊', 'DECOMPRESS 🎈', 'RESET 🔄'
       ]
 
-      def initialize(flags = [], pick: ->(texts) { texts.sample })
+      def initialize(flags = [])
         @sound = !flags.include?('-sound')
         @msg = !flags.include?('-msg')
-        @pick = pick
       end
 
       def calls(phase)
@@ -28,7 +28,7 @@ module Dude
       end
 
       def ring(phase)
-        calls(phase).each { |argv| Launch::Child.capture2(*argv) }
+        calls(phase).each { |argv| Shell.capture2(*argv) }
       end
 
       private
@@ -39,7 +39,7 @@ module Dude
       end
 
       def body(phase)
-        "         TIME TO #{@pick.call(words(phase))}"
+        "         TIME TO #{Dice.pick(words(phase))}"
       end
 
       def words(phase)

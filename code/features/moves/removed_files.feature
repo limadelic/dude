@@ -32,7 +32,7 @@ Feature: A removed dude keeps its job and its fork when its name is taken
   Scenario: The name that the removed walter gets is taken
     * > dude walter mv walter1 dom plum
       """
-      failed: walter1 is there already
+      walter1 is there already
       """
     * > cat ~/.claude/jobs/7f1a2b70/state.json
       | "name": "walter" |

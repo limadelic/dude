@@ -5,13 +5,15 @@ module Dude
   module Helpers
     module Entry
       class MinionSentence
-        SHAPES = [[:name], []]
+        include Grammar
+
+        def self.shapes = [[:name], []]
 
         def initialize(words, _registry)
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
         end
 
-        def call = Dude::Minion.new(name).run
+        def call = Minion.new(name).run
 
         private
 

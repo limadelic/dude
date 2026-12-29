@@ -1,5 +1,6 @@
 require 'thor'
 require 'json'
+require_relative '../terminal'
 require_relative '../dom/list'
 require_relative '../dudes/lists/list'
 require_relative '../grammar/sentence'
@@ -8,13 +9,15 @@ require_relative 'notes/recap_command'
 require_relative 'transcript_command'
 require_relative 'command'
 require_relative 'entry/sentence_entry'
-require_relative '../helpers'
 require_relative '../bar'
 require_relative '../hooks'
-require_relative '../bin'
+require_relative '../env'
 require_relative '../disk/hdd'
+require_relative '../commit/tcr'
 require_relative '../texts/global'
 require_relative '../launch/no_worktree'
+require_relative '../launch/yolo'
+require_relative '../launch/guide'
 require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
@@ -25,81 +28,91 @@ module Dude
   module Helpers
     class Cli < Command
       extend Entry::SentenceEntry
-      extend Grammar::SentenceHelp
+      include Grammar
+      extend SentenceHelp
+      include Commit
+      include Disk
+      include Texts
+      include Launch
+      HomeFile = Dudes::Talk::HomeFile
+      RecapCommand = Notes::RecapCommand
+      TEXT = Usage::TEXT
+      List = Dom::List
+      Twins = Dudes::Lists::Twins
+      PomoCommand = Pomo::Command
 
       def self.exit_on_failure? = true
 
       map 'dom' => :doms
 
       desc "don", "Show the don of a dom"
-      def don = abort("Usage: dude don DOM")
+      def don = Terminal.abort("Usage: dude don DOM")
 
       desc "doms", "List doms: emoji, name, row count"
       def doms
-        puts Dude::Dom::List.new.call
+        Terminal.puts List.new.call
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dude::Dudes::Talk::HomeFile.new(path).call
+      def home_file(path) = HomeFile.new(path).call
       desc "pomo [PHASE]",
         "Start the timer: work, break, long break; -sound -msg"
       stop_on_unknown_option! :pomo
-      def pomo(*words) = Dude::Pomo::Command.new.run(words)
+      def pomo(*words) = PomoCommand.new.run(words)
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../commit/tcr'
-        result = Dude::Commit::Tcr.new(files).run
-        exit(result ? 0 : 1)
+        result = Tcr.new(files).run
+        Terminal.exit(result ? 0 : 1)
       end
 
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
-        abort Usage::TEXT if args.any?
-        require_relative '../launch/yolo'
-        Dude::Launch::Yolo.new.run
+        Terminal.abort TEXT if args.any?
+        Yolo.new.run
       end
 
       desc "guide", "Open the guide of the book"
       def guide(*args)
-        abort Usage::TEXT if args.any?
-        require_relative '../launch/guide'
-        Dude::Launch::Guide.new.run
+        Terminal.abort TEXT if args.any?
+        Guide.new.run
       end
 
       desc "version", "Print the version of dude"
-      def version = puts(Dude::Bin.version)
+      def version = Terminal.puts(Env.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
-      def hdd = Dude::Disk::Hdd.new.run
+      def hdd = Hdd.new.run
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words) = Dude::Texts::Global.new.run(words)
+      def global(*words) = Global.new.run(words)
 
-      desc "local [SECTION]",
-        "Print the local of this session or one section of it"
-      def local(*words) = Dude::Texts::LocalFile.new.run(words)
+      desc "local [SECTION]", "Print the local or one section"
+      def local(*words) = LocalFile.new.run(words)
+
+      desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
+      def edit(*) = Terminal.abort(TEXT)
 
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \
         "on and off switch it"
-      def bar(*words) = Dude::Bar.new.run(words)
+      def bar(*words) = Bar.new.run(words)
       map 'status_line' => :bar
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
-      def hooks(*words) = Dude::Hooks.new.run(words)
+      def hooks(*words) = Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Dude::Dudes::Lists::Twins.new.run
+      def twins = Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
-      def no_worktree = Dude::Launch::NoWorktree.new.run
+      def no_worktree = NoWorktree.new.run
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register Notes::RecapCommand, 'recap', 'recap',
+      register RecapCommand, 'recap', 'recap',
         'Before a compact, save what you typed in the local ' \
         '(dude hooks on runs it)'
     end

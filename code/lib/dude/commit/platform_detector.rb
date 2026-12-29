@@ -1,3 +1,5 @@
+require_relative '../terminal'
+
 module Dude
   module Commit
     class PlatformDetector
@@ -11,7 +13,7 @@ module Dude
       }
 
       def self.detect(files)
-        abort 'failed: TCR requires at least one file' if files.empty?
+        Terminal.abort 'TCR requires at least one file' if files.empty?
 
         platforms = files.map { |file| platform_for(file) }
 
@@ -25,13 +27,15 @@ module Dude
       def self.platform_for(file)
         extension = File.extname(file)
         EXTENSION_MAP[extension] ||
-          abort('failed: TCR only supports .rb, .ex, .exs, .cs, .ts, .js files')
+          Terminal.abort(
+            'TCR only supports .rb, .ex, .exs, .cs, .ts, .js files'
+          )
       end
 
       def self.check_same(platforms)
         return if platforms.uniq.size == 1
 
-        abort 'failed: TCR files must be the same platform'
+        Terminal.abort 'TCR files must be the same platform'
       end
     end
   end

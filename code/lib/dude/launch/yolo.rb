@@ -1,5 +1,9 @@
+require_relative '../env'
+require_relative '../shell'
+require_relative '../terminal'
 require_relative 'exit_code'
 require_relative 'yolo_shell'
+require_relative '../files'
 
 module Dude
   module Launch
@@ -8,20 +12,16 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: ENV, files: File, dirs: Dir, sh: Kernel)
-        @env = env
-        @files = files
-        @dirs = dirs
-        @sh = sh
-        @shell = YoloShell.new(env)
+      def initialize
+        @shell = YoloShell.new
       end
 
       def run
         unlock
-        code = @dirs.mktmpdir('dude') do |dir|
-          start(@files.join(dir, 'restart'))
+        code = Files.mktmpdir('dude') do |dir|
+          start(File.join(dir, 'restart'))
         end
-        exit code unless code.zero?
+        Terminal.exit code unless code.zero?
       end
 
       private
@@ -34,19 +34,19 @@ module Dude
       end
 
       def unlock
-        return if @env['SSH_CONNECTION'].to_s.empty?
-        return unless @env['KEYCHAIN_UNLOCKED'].to_s.empty?
+        return if Env['SSH_CONNECTION'].to_s.empty?
+        return unless Env['KEYCHAIN_UNLOCKED'].to_s.empty?
 
-        @sh.system('security', 'unlock-keychain', keychain)
-        @env['KEYCHAIN_UNLOCKED'] = 'true'
+        Shell.run('security', 'unlock-keychain', keychain)
+        Env['KEYCHAIN_UNLOCKED'] = 'true'
       end
 
       def keychain
-        @files.expand_path('~/Library/Keychains/login.keychain-db')
+        File.join(Env.home, 'Library/Keychains/login.keychain-db')
       end
 
       def agents
-        started = @sh.system(
+        started = Shell.run(
           { 'DUDE_RESTART' => @flag },
           'claude', 'agents', SKIP
         )
@@ -55,8 +55,8 @@ module Dude
       end
 
       def no_claude
-        warn 'command not found: claude'
-        exit 127
+        Terminal.warn 'command not found: claude'
+        Terminal.exit 127
       end
 
       def exit_code(ok)
@@ -64,12 +64,12 @@ module Dude
       end
 
       def restart?
-        @files.file?(@flag)
+        Files.file?(@flag)
       end
 
       def resume
-        @files.delete(@flag)
-        started = @sh.system(
+        Files.delete(@flag)
+        started = Shell.run(
           { 'DUDE_RESTART' => @flag },
           *@shell.argv(RESUME)
         )

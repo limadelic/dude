@@ -3,11 +3,19 @@ require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
 require_relative '../sleep/parked'
+require_relative '../../env'
+require_relative '../../files'
 
 module Dude
   module Dudes
     module Checks
       class Report
+        Resolver = Local::Resolver
+        ROOT = Resolver::ROOT
+        FORK = Resolver::FORK
+        Agents = Loops::Agents
+        Parked = Sleep::Parked
+
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
 
@@ -37,7 +45,7 @@ module Dude
         def local_line
           return 'bad local: none' unless path
           return NO_LOCAL if home_local?
-          return "ok local: #{path}" if File.exist?(path)
+          return "ok local: #{path}" if Files.exist?(path)
 
           "bad local: #{path} (missing)"
         end
@@ -45,13 +53,13 @@ module Dude
         def home_local?
           return false unless path
 
-          File.dirname(path) == Dir.home &&
+          File.dirname(path) == Env.home &&
             File.basename(path).match?(HOME_LOCAL)
         end
 
         def eli_line
           return if home_local?
-          return unless path && File.exist?(path)
+          return unless path && Files.exist?(path)
 
           Eli.new(EliArgv.new(@roster).call(@name, path)).call
         end
@@ -72,10 +80,10 @@ module Dude
           "#{parent_file}:#{resolver.line(row, parent_dir)}"
         end
 
-        def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
+        def parent_file = File.join(parent_dir, ROOT)
 
         def parked?
-          Sleep::Parked.new.read.key?(@name)
+          Parked.new.read.key?(@name)
         end
 
         def bad_rows
@@ -83,7 +91,7 @@ module Dude
         end
 
         def fork
-          @name[Local::Resolver::FORK, 1]
+          @name[FORK, 1]
         end
 
         def path
@@ -103,13 +111,13 @@ module Dude
         end
 
         def rows
-          @rows ||= Loops::Agents.new.rows('--all').select do |candidate|
+          @rows ||= Agents.new.rows('--all').select do |candidate|
             candidate['name'] == @name
           end
         end
 
         def resolver
-          @resolver ||= Local::Resolver.new(input, "#{Dir.home}/.claude")
+          @resolver ||= Resolver.new(input, Env.claude)
         end
 
         def input

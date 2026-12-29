@@ -3,6 +3,8 @@ require_relative '../transcript/request_counter'
 module Dude
   module StatusLine
     class Requests
+      RequestCounter = Transcript::RequestCounter
+
       attr_reader :state
 
       def initialize(session, state = {})
@@ -11,7 +13,7 @@ module Dude
       end
 
       def tick
-        @state = Dude::Transcript::RequestCounter.new.advance(@path, @state)
+        @state = RequestCounter.new.advance(@path, @state)
         counts
       end
 

@@ -11,7 +11,7 @@ Feature: Guide opens the guide of the book
   Scenario: With no xvcd guide says what to install
     * > dude guide
       """
-      failed: no xvcd, run gem install xvcd
+      no xvcd, run gem install xvcd
       """
 
   Scenario Outline: Guide takes no name and nothing after it, for <words>

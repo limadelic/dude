@@ -1,20 +1,19 @@
 require_relative '../../lib/ship'
 
 describe Ship::Builds do
-  include RR::DSL
-
-  let(:files) { Object.new }
-  let(:sut) { described_class.new('builds.txt', files: files) }
+  let(:sut) { described_class.new('builds.txt') }
   let(:here) { true }
   let(:rows) { ['1 aaa', '2 bbb'] }
 
   before do
-    stub(files).exist?('builds.txt') { here }
-    stub(files).readlines('builds.txt', chomp: true) { rows }
+    stub(Dude::Files).exist?('builds.txt') { here }
+    stub(Dude::Files).readlines('builds.txt', chomp: true) { rows }
   end
 
   describe '#number' do
-    it('is the next number of a new sha') { expect(sut.number('ccc')).to eq 3 }
+    it('is the next number of a new sha') do
+      expect(sut.number('ccc')).to eq 3
+    end
 
     it('is the number a sha has') { expect(sut.number('bbb')).to eq '2' }
 
@@ -27,19 +26,19 @@ describe Ship::Builds do
 
   describe '#record' do
     context 'with a new sha' do
-      before { mock(files).write('builds.txt', "3 ccc\n", mode: 'a') }
+      before { mock(Dude::Files).write('builds.txt', "3 ccc\n", mode: 'a') }
 
       it('appends it with its number') { sut.record('ccc', 3) }
     end
 
     context 'with the given number' do
-      before { mock(files).write('builds.txt', "7 ccc\n", mode: 'a') }
+      before { mock(Dude::Files).write('builds.txt', "7 ccc\n", mode: 'a') }
 
       it('writes the given number over the rows') { sut.record('ccc', 7) }
     end
 
     context 'with a known sha' do
-      before { dont_allow(files).write }
+      before { dont_allow(Dude::Files).write }
 
       it('writes nothing') { sut.record('bbb', 3) }
     end
@@ -49,8 +48,8 @@ describe Ship::Builds do
     let(:plain) { described_class.new('builds.txt') }
 
     before do
-      stub(File).exist?('builds.txt') { true }
-      stub(File).readlines('builds.txt', chomp: true) { ['1 aaa'] }
+      stub(Dude::Files).exist?('builds.txt') { true }
+      stub(Dude::Files).readlines('builds.txt', chomp: true) { ['1 aaa'] }
     end
 
     it('reads File') { expect(plain.number('ccc')).to eq 2 }

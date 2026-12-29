@@ -2,6 +2,7 @@ require_relative '../claude'
 require_relative 'local'
 require_relative 'look'
 require_relative 'row'
+require_relative '../../terminal'
 require_relative 'session'
 require_relative '../hush'
 require_relative 'undo'
@@ -10,6 +11,8 @@ module Dude
   module Dudes
     module Forks
       class Creation
+        Missing = Claude::Missing
+
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"
           row = Row.new(name, dude, suffix)
@@ -36,7 +39,7 @@ module Dude
           @row.hold
           @local.make
           settle(@session.start)
-          puts "made: #{@name}"
+          Terminal.puts "made: #{@name}"
         end
 
         def settle(id)
@@ -47,16 +50,16 @@ module Dude
 
         def finish(error)
           return true unless error
-          raise error if error.is_a?(Claude::Missing)
+          raise error if error.is_a?(Missing)
 
-          warn failed(error)
-          error.is_a?(SignalException) ? exit(1) : false
+          Terminal.warn failed(error)
+          error.is_a?(SignalException) ? Terminal.exit(1) : false
         end
 
         def failed(error)
-          return 'failed: interrupted' if error.is_a?(SignalException)
+          return 'interrupted' if error.is_a?(SignalException)
 
-          "failed: #{@name}: #{error.message}"
+          "#{@name}: #{error.message}"
         end
       end
     end

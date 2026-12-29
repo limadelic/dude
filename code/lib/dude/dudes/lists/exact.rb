@@ -7,13 +7,15 @@ module Dude
   module Dudes
     module Lists
       class Exact
+        NAMED = Filters::NAMED
+
         def initialize(roster, names = roster.keys)
           @roster = roster
           @names = names
           @parentage = Parentage.new(roster)
         end
 
-        LABELS = { Filters::NAMED => 'dude' }
+        LABELS = { NAMED => 'dude' }
 
         def self.refuse(type, name)
           raise Refusal, "no #{LABELS.fetch(type, type)} named #{name}"

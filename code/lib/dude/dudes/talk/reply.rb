@@ -1,4 +1,4 @@
-require 'json'
+require_relative '../../files'
 
 module Dude
   module Dudes
@@ -6,16 +6,19 @@ module Dude
       class Reply
         def initialize(out, name, text)
           @lines = out.lines.reject { |line| line.strip.empty? }
-            .map { |line| JSON.parse(line) }
+            .map { |line| Files.data(line) }
           @name = name
           @text = text
         end
 
         def sent?
-          calls = blocks('tool_use')
-          return false unless calls.size == 1
+          return false if @lines.include?(nil)
 
-          call = calls.first
+          calls = blocks('tool_use')
+          calls.size == 1 && sent_call?(calls.first)
+        end
+
+        def sent_call?(call)
           call['name'] == 'SendMessage' && right?(call['input']) &&
             succeeded?(call['id'])
         end
@@ -35,14 +38,8 @@ module Dude
         end
 
         def success?(text)
-          parsed = parse(text)
+          parsed = Files.data(text)
           parsed.is_a?(Hash) && parsed['success'] == true
-        end
-
-        def parse(text)
-          JSON.parse(text)
-        rescue JSON::ParserError
-          nil
         end
 
         def texts(block)

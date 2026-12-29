@@ -1,5 +1,6 @@
 require_relative '../../loops/agents'
 require_relative '../claude'
+require_relative '../../clock'
 require_relative 'parked'
 require_relative 'restore'
 
@@ -7,18 +8,18 @@ module Dude
   module Dudes
     module Sleep
       class Revive
+        Agents = Loops::Agents
+        Failed = Claude::Failed
+
         LIMIT = 60
         STEP = 0.5
 
         def initialize(
-          launches, parked: Parked.new, agents: Loops::Agents.new,
-          clock: -> { Time.now.to_f }, sleeper: ->(step) { Kernel.sleep step }
+          launches, parked: Parked.new, agents: Agents.new
         )
           @launches = launches
           @parked = parked
           @agents = agents
-          @clock = clock
-          @sleeper = sleeper
         end
 
         def failed = @failed ||= {}
@@ -26,7 +27,7 @@ module Dude
         def call
           return {} if @launches.empty?
 
-          waiting = poll(@launches, @clock.call + LIMIT)
+          waiting = poll(@launches, Clock.now.to_f + LIMIT)
           gone = @launches.keys - waiting.keys
           gone.each { |name| revive(name, @launches[name]) }
           waiting.to_h { |name, job| [name, state(job)] }
@@ -36,9 +37,9 @@ module Dude
 
         def poll(waiting, deadline)
           waiting = look(waiting)
-          return waiting if waiting.empty? || @clock.call >= deadline
+          return waiting if waiting.empty? || Clock.now.to_f >= deadline
 
-          @sleeper.call(STEP)
+          Clock.pause(STEP)
           poll(waiting, deadline)
         end
 
@@ -51,7 +52,7 @@ module Dude
 
         def revive(name, job)
           Restore.new(name, job, @parked).call
-        rescue Claude::Failed => e
+        rescue Failed => e
           failed[name] = e.message
         end
 

@@ -10,10 +10,14 @@ require_relative 'dude_list'
 module Dude
   module StatusLine
     class SectionBuilder
+      include Bands
+      include Spend
+      PomoBar = Pomo::Pomo
+
       def initialize(session, context_pct, base_pct, counts,
-        account: Account.new(session), sun: Bands::SunBand,
-        week: Bands::WeekBand, list: DudeList,
-        spend: Spend::EnterpriseSpendProvider)
+        account: Account.new(session), sun: SunBand,
+        week: WeekBand, list: DudeList,
+        spend: EnterpriseSpendProvider)
         @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account, @sun, @week = account, sun, week
@@ -53,19 +57,19 @@ module Dude
       end
 
       def context
-        Dude::StatusLine::Context.new(@context_pct, @base_pct).to_s
+        Context.new(@context_pct, @base_pct).to_s
       end
 
       def pomo
-        Dude::Pomo::Pomo.new.to_s
+        PomoBar.new.to_s
       end
 
       def models
-        Dude::StatusLine::Models.new(@session, @counts).to_s
+        Models.new(@session, @counts).to_s
       end
 
       def account
-        Dude::StatusLine::AccountBand.new(@account).call
+        AccountBand.new(@account).call
       end
 
       def five_hours
@@ -84,7 +88,7 @@ module Dude
       end
 
       def rate_limit(key, window_len, emoji, &band)
-        Dude::StatusLine::RateLimit.new(
+        RateLimit.new(
           used_pct: @session.dig('rate_limits', key, 'used_percentage') || 0,
           resets_at: @session.dig('rate_limits', key, 'resets_at') || 0,
           window_len: window_len,

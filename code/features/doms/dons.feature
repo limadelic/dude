@@ -4,12 +4,12 @@ Feature: Dude dons
   Scenario: Each dom shows its emoji and its don
     * > dude dons
       | 🎳 plum |
-      | 🔴 fig |
+      | 🔴 fig  |
 
   @roster:donned
   Scenario: A roster don from the roster wins over the dom name
     * > dude dons
-      | 🔴 fig.finch |
+      | 🔴 fig.finch  |
       | 🎳 plum.finch |
 
   @roster:donned
@@ -25,7 +25,7 @@ Feature: Dude dons
   @roster:finches
   Scenario: An unknown dom is an error
     * > dude don nobody
-      | failed: unknown dom: nobody |
+      | unknown dom: nobody |
 
   @roster:finches
   Scenario: A bare don prints usage
@@ -52,14 +52,14 @@ Feature: Dude dons
   Scenario: Dons with -fork lists the dons with no fork rows
     * > dude dons -fork
       | 🔴 otter |
-      | 🎳 crow |
+      | 🎳 crow  |
 
   @roster:figforks
   Scenario: Dons without an opt word keep the fork rows
     * > dude dons
-      | 🔴 otter |
+      | 🔴 otter     |
       | reed ⑂ feat |
-      | 🎳 crow |
+      | 🎳 crow      |
 
   @roster:figforks
   Scenario: Dons with an unknown opt word prints dude's usage

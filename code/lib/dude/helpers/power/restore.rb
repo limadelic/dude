@@ -1,3 +1,5 @@
+require_relative '../../env'
+require_relative '../../terminal'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/roster'
 require_relative 'only_dom'
@@ -8,15 +10,17 @@ module Dude
   module Helpers
     module Power
       class Restore
+        include Dudes
+
         def initialize(words, registry)
           @words = words
           @registry = registry
         end
 
         def call
-          Dude::Dudes::Aside.takeover(@registry, @words)
+          Aside.takeover(@registry, @words)
           retired = @registry.retired
-          targets = Pending.new(@words, retired, session_id).call
+          targets = Pending.new(@words, retired, Env.session).call
           unmark_all(targets, retired)
           report(Relaunch.new(targets).call)
         end
@@ -29,22 +33,19 @@ module Dude
         end
 
         def unmark(name)
-          Dude::Dudes::Roster.new.restore('dudes', name)
+          Roster.new.restore('dudes', name)
         end
 
         def report(results)
-          results.each { |result| puts back_line(result) }
-          exit 1 if results.any? { |_name, status, _value| status == :failed }
+          results.each { |result| Terminal.puts back_line(result) }
+          failed = results.any? { |_name, status, _value| status == :failed }
+          Terminal.exit 1 if failed
         end
 
         def back_line((name, status, value))
-          return "failed: #{value}" if status == :failed
+          return value if status == :failed
 
           "back: #{name}"
-        end
-
-        def session_id
-          ENV['CLAUDE_CODE_SESSION_ID']
         end
       end
     end

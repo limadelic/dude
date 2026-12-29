@@ -4,7 +4,9 @@ module Dude
   module Dudes
     class Roster
       class Cores
-        def initialize(locals = Local::Locals)
+        Locals = Local::Locals
+
+        def initialize(locals = Locals)
           @locals = locals
         end
 

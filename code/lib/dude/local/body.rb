@@ -1,15 +1,17 @@
-require 'eli/template'
-require_relative 'section'
+require_relative '../eli'
+require_relative 'key/section'
 require_relative 'text'
 
 module Dude
   module Local
     class Body
+      Section = Key::Section
+
       ALIASES = { 'todos' => 'todo' }
       LEVEL = '##'
       DEPTH = '#{1,2}'
 
-      def self.sections = @sections ||= ::Eli::Template.sections('local')
+      def self.sections = @sections ||= Eli.sections('local')
       def self.words(names = sections) = [*names.map(&:downcase), *ALIASES.keys]
 
       def self.heading(word, names = sections)

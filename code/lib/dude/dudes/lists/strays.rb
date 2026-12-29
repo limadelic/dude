@@ -5,6 +5,9 @@ module Dude
   module Dudes
     module Lists
       class Strays
+        RealPath = Uninstall::RealPath
+        Find = Job::Find
+
         def initialize(rows, jobs, doms)
           @rows = rows
           @jobs = jobs
@@ -14,7 +17,7 @@ module Dude
         def call
           @rows.filter_map do |row|
             cwd = job(row)&.dig(:cwd) || row['cwd']
-            next if cwd && @doms.include?(Uninstall::RealPath.folder(cwd))
+            next if cwd && @doms.include?(RealPath.folder(cwd))
 
             row.slice('name', 'sessionId', 'state').merge('cwd' => cwd)
           end
@@ -23,7 +26,7 @@ module Dude
         private
 
         def job(row)
-          Dude::Job::Find.among(@jobs, row['sessionId'])
+          Find.among(@jobs, row['sessionId'])
         end
       end
     end

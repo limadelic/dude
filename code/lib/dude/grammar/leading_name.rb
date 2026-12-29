@@ -5,10 +5,13 @@ require_relative '../refusal'
 module Dude
   module Grammar
     class LeadingName
+      NAMED = Filters::NAMED
+      FILTERS = Sentence::FILTERS
+
       VERBS = %w[on off rm -rm mv color timeout]
       FORK = '⑂'
-      KEYWORDS = Sentence::FILTERS.select { |_, takes| takes }.keys
-      WORDS = Sentence::FILTERS.keys - %w[forks]
+      KEYWORDS = FILTERS.select { |_, takes| takes }.keys
+      WORDS = FILTERS.keys - %w[forks]
 
       def initialize(args, commands, pool)
         @args = args
@@ -57,7 +60,7 @@ module Dude
       end
 
       def named(span, used)
-        [[Filters::NAMED, *span], used, :name]
+        [[NAMED, *span], used, :name]
       end
 
       def keyword(words)

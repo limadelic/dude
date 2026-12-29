@@ -5,6 +5,9 @@ require_relative '../job/state'
 module Dude
   module Helpers
     class Lookup
+      include Job
+      Parked = Dudes::Sleep::Parked
+
       def initialize(rows)
         @rows = rows
       end
@@ -19,10 +22,10 @@ module Dude
       private
 
       def resumed(id)
-        path = Dude::Job::Find.session(id)
+        path = Find.session(id)
         return id unless path
 
-        Dude::Job::State.read(path)['resumeSessionId'] || id
+        State.read(path)['resumeSessionId'] || id
       end
 
       def live(name, roster)
@@ -31,7 +34,7 @@ module Dude
       end
 
       def parked(name)
-        Dude::Dudes::Sleep::Parked.new.read.dig(name, 'id')
+        Parked.new.read.dig(name, 'id')
       end
 
       def stopped(name)

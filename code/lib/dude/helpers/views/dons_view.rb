@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../loops/agents'
 require_relative '../../dom/store'
@@ -9,6 +10,10 @@ module Dude
     module Views
       class DonsView
         include Usage
+        include Grammar
+        DudeList = Dudes::Lists::List
+        Agents = Loops::Agents
+        Store = Dom::Store
 
         def initialize(words, registry)
           @words = words
@@ -18,7 +23,7 @@ module Dude
         def call
           return usage unless minus_forks?
 
-          puts list.dons(minus: options.map { { forks: true } })
+          Terminal.puts list.dons(minus: options.map { { forks: true } })
         end
 
         private
@@ -28,15 +33,13 @@ module Dude
         end
 
         def options
-          Dude::Grammar::Sentence.new(@words).terms.reject do |term|
+          Sentence.new(@words).terms.reject do |term|
             term.kind == 'dons'
           end
         end
 
         def list
-          Dude::Dudes::Lists::List.new(
-            Dude::Loops::Agents.new, Dude::Dom::Store.new(@registry), @registry
-          )
+          DudeList.new(Agents.new, Store.new(@registry), @registry)
         end
       end
     end

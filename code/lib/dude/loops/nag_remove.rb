@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Loops
@@ -20,12 +21,12 @@ module Dude
 
       def row_for(number)
         row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
-        row ? row : raise(Error, "failed: no nag #{number}")
+        row ? row : raise(Error, "no nag #{number}")
       end
 
       def clear(path)
-        state = JSON.parse(File.read(path))
-        File.write(path, JSON.pretty_generate(state.merge(FINISHED)))
+        state = JSON.parse(Files.read(path))
+        Files.write(path, JSON.pretty_generate(state.merge(FINISHED)))
       end
     end
   end

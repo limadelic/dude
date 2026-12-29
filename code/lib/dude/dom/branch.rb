@@ -3,7 +3,8 @@ require_relative '../dudes/parentage'
 module Dude
   module Dom
     class Branch
-      MARK = Dudes::Parentage::MARK
+      Parentage = Dudes::Parentage
+      MARK = Parentage::MARK
 
       def self.parent(name)
         name.split(MARK, 2).first if fork?(name)

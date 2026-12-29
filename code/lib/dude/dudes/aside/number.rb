@@ -1,3 +1,5 @@
+require_relative '../../files'
+
 module Dude
   module Dudes
     class Aside
@@ -21,7 +23,7 @@ module Dude
         end
 
         def folder?(free, home)
-          home && @kit.there?(File.join(File.dirname(home), free))
+          home && Files.exist?(File.join(File.dirname(home), free))
         end
       end
     end

@@ -1,12 +1,16 @@
 require 'json'
 require_relative '../../job/state_file'
 require_relative '../../job/find'
+require_relative '../../env'
+require_relative '../../files'
 require_relative 'renamed_flags'
 
 module Dude
   module Dudes
     module Moves
       class SessionRename
+        include Job
+
         def initialize(id, new, homes, agents, lines: true)
           @id = id
           @new = new
@@ -28,13 +32,13 @@ module Dude
           job = job_path
           return {} unless job
 
-          json = JSON.parse(File.read(job))
-          Dude::Job::StateFile.new(job).merge(job_fields(json))
+          json = JSON.parse(Files.read(job))
+          StateFile.new(job).merge(job_fields(json))
           json
         end
 
         def job_path
-          Dude::Job::Find.session(@id)
+          Find.session(@id)
         end
 
         def job_fields(json)
@@ -46,14 +50,14 @@ module Dude
 
         def retitle
           sessions.each do |path|
-            Dude::Job::StateFile.new(path).merge(name_fields)
+            StateFile.new(path).merge(name_fields)
           end
         end
 
         def append(json)
           flags = json.fetch('respawnFlags', [])
           transcripts.each { |path|
-            File.write(path, records(flags), mode: 'a')
+            Files.write(path, records(flags), mode: 'a')
           }
         end
 
@@ -92,23 +96,19 @@ module Dude
         end
 
         def sessions
-          Dir.glob("#{claude}/sessions/*.json").select do |path|
-            JSON.parse(File.read(path))['sessionId'] == @id
+          Files.glob("#{Env.claude}/sessions/*.json").select do |path|
+            JSON.parse(Files.read(path))['sessionId'] == @id
           end
         end
 
         def transcripts
-          Dir.glob("#{claude}/projects/*/#{@id}.jsonl").reject do |path|
-            File.symlink?(path)
+          Files.glob("#{Env.claude}/projects/*/#{@id}.jsonl").reject do |path|
+            Files.symlink?(path)
           end
         end
 
         def name_fields
           { 'name' => @new, 'nameSource' => 'user' }
-        end
-
-        def claude
-          "#{Dir.home}/.claude"
         end
       end
     end

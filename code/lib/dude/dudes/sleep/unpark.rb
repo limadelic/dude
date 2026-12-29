@@ -8,8 +8,12 @@ module Dude
   module Dudes
     module Sleep
       class Unpark
+        TranscriptFile = Birth::TranscriptFile
+        Id = Run::Id
+        Named = Claude::Named
+
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
-          transcripts = Birth::TranscriptFile)
+          transcripts = TranscriptFile)
           @name = name
           @parked = parked
           @folder = folder
@@ -36,7 +40,7 @@ module Dude
 
         def resume(row)
           verify(row['id'])
-          Run::Id.launch(
+          Id.launch(
             '--bg', *name(row), '--resume', row['id'],
             *flags(row),
             chdir: File.expand_path(@folder || row['cwd'])
@@ -62,7 +66,7 @@ module Dude
         def verify(id)
           return if @transcripts.new(id).exist?
 
-          raise Claude::Failed, 'no session to bring back'
+          raise Named, "#{@name} has no session to bring back"
         end
       end
     end

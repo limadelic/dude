@@ -1,3 +1,5 @@
+require_relative '../terminal'
+require_relative '../shell'
 require_relative 'state'
 require_relative 'phase'
 require_relative 'running'
@@ -10,12 +12,11 @@ module Dude
     class Timer
       def initialize(
         state: State.new, alert: Alert.new,
-        launcher: Launcher.new, out: $stdout,
+        launcher: Launcher.new,
         chain: Chain.new(alert: alert, state: state)
       )
         @state = state
         @launcher = launcher
-        @out = out
         @chain = chain
       end
 
@@ -23,13 +24,13 @@ module Dude
         Running.new(state: @state).stop
         @launcher.start { |ready| work(phase, ready) }
         line = "pomo started: #{phase.minutes} min (#{phase.label})"
-        @out.puts [line, *flags].join(' ')
+        Terminal.puts [line, *flags].join(' ')
       end
 
       private
 
       def work(phase, ready)
-        @state.lock(Process.pid)
+        @state.lock(Shell.pid)
         @chain.write(phase)
         ready.call
         @chain.run(phase)

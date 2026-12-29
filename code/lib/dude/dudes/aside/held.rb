@@ -1,3 +1,5 @@
+require_relative '../../files'
+
 module Dude
   module Dudes
     class Aside
@@ -18,9 +20,9 @@ module Dude
           end
         end
 
-        def taken?(name, path, files = File)
+        def taken?(name, path)
           held?(name) ||
-            (files.exist?(path) && path != removed(name, 'home'))
+            (Files.exist?(path) && path != removed(name, 'home'))
         end
 
         def hidden?(row)

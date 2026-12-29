@@ -1,5 +1,6 @@
-require 'open3'
 require 'pathname'
+require_relative '../shell'
+require_relative '../files'
 
 module Dude
   class Uninstall
@@ -8,24 +9,23 @@ module Dude
 
       def tracked?(path)
         out, _err, status = run(path)
+        return true unless status
         return !out.empty? if status.success?
 
         !outside_repo?(path)
-      rescue Errno::ENOENT
-        true
       end
 
       private
 
       def run(path)
-        Open3.capture3(
+        Shell.capture3(
           'git', '-C', File.dirname(path), 'ls-files', '--', File.basename(path)
         )
       end
 
       def outside_repo?(path)
         Pathname.new(path).expand_path.ascend.none? do |dir|
-          File.exist?((dir + '.git').to_s)
+          Files.exist?((dir + '.git').to_s)
         end
       end
     end

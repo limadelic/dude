@@ -2,6 +2,8 @@ module Dude
   module Transcript
     module Tally
       class Cache
+        INFINITY = 1 / 0.0
+
         def initialize(price_table)
           @price_table = price_table
           @files = {}
@@ -22,7 +24,7 @@ module Dude
         end
 
         def window_start(window_name)
-          @windows.dig(window_name, :start) || Float::INFINITY
+          @windows.dig(window_name, :start) || INFINITY
         end
 
         def cost(window_name, session_id)

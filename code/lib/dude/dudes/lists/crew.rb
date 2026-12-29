@@ -7,6 +7,8 @@ module Dude
   module Dudes
     module Lists
       class Crew
+        Parked = Sleep::Parked
+
         def initialize(registry, struck, parentage)
           @registry = registry
           @struck = struck
@@ -34,7 +36,7 @@ module Dude
         def predicates = @predicates ||=
                            Predicates.new(shown, dons, parentage)
 
-        def dons = @dons ||= Dons.new(@registry, Sleep::Parked.new, parentage)
+        def dons = @dons ||= Dons.new(@registry, Parked.new, parentage)
 
         private
 

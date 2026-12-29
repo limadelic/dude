@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../dom/list'
 require_relative '../../dom/selection'
@@ -10,33 +11,34 @@ module Dude
     module Views
       class DomsCommand
         include Usage
+        include Grammar
+        include Dom
+        DudeList = Dudes::Lists::List
+        DomSelection = Dom::Selection
 
         DOM_WORDS = %w[forks fork dom]
 
         def initialize(words, registry)
           @registry = registry
-          @sentence = Dude::Grammar::Sentence.new(words)
+          @sentence = Sentence.new(words)
         end
 
         def call
           return usage unless @sentence.command == 'list' && dom_terms?
 
           text = dom_list.call
-          puts text unless text.empty?
+          Terminal.puts text unless text.empty?
         end
 
         private
 
         def dom_list
-          store = Dude::Dom::Store.new(@registry)
+          store = Store.new(@registry)
           dom_names.each { |name| store.verify!(name) }
-          Dude::Dom::List.new(
-            store, Dude::Dudes::Lists::List.new,
-            selection
-          )
+          List.new(store, DudeList.new, selection)
         end
 
-        def selection = Dude::Dom::Selection.new(@sentence.terms)
+        def selection = DomSelection.new(@sentence.terms)
 
         def dom_names
           @sentence.terms.select { |term| term.kind == 'dom' }.map(&:name)

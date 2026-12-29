@@ -1,10 +1,12 @@
-require_relative '../section'
+require_relative '../key/section'
 require_relative 'disk'
 
 module Dude
   module Local
     module Recap
       class Writer
+        Section = Key::Section
+
         HEADING = 'New'
         LEVEL = '##'
 
