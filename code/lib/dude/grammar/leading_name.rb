@@ -22,8 +22,11 @@ module Dude
       end
 
       def call
-        Message.whole(@args, FILTERS, method(:known?)) { span_of(_1) } ||
-          leading
+        return leading unless Message.quoted?(@args, method(:known?))
+
+        front = self.class.new(@args[0...-1], @commands, @pool).leading
+        front = ['@', *front] if front.one? && name?(front.first)
+        front + [@args.last]
       end
 
       def leading
@@ -126,16 +129,12 @@ module Dude
 
       def known?(name) = pool.include?(name)
 
+      def name?(word) = known?(word) && !VERBS.include?(word)
+
       def plain?(word)
         return false if VERBS.include?(word) || word.include?('*')
 
         !Sentence.known?(word) && !@commands.include?(word.tr('-', '_'))
-      end
-
-      def span_of(word)
-        return if VERBS.include?(word)
-
-        known?(word) ? word.split : suffix_at(word)&.first
       end
 
       def pool = @names ||= @pool.call
