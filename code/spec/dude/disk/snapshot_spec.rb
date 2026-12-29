@@ -7,6 +7,9 @@ module Dude
       let(:folders) { Object.new }
       let(:status) { Object.new }
       let(:times) { [Time.at(1000), Time.at(1002.34)] }
+      let(:snapshot) { described_class.new(folders) }
+      let(:totals) { [['claude', 2.0], ['tmp', 0.001]] }
+      def take(&show) = snapshot.take(&show)
       let(:snap) do
         {
           'at' => 1000, 'duration_s' => 2.3, 'sizes' => { '/dew/a' => 1.5 },
@@ -31,10 +34,7 @@ module Dude
         expect(described_class.new(folders).take).to eq(snap)
       end
 
-      it('yields each total as it is known') do
-        expect { |show| described_class.new(folders).take(&show) }
-          .to yield_successive_args(['claude', 2.0], ['tmp', 0.001])
-      end
+      it('yields') { expect { |s| take(&s) }.to yield_successive_args(*totals) }
     end
   end
 end
