@@ -12,6 +12,7 @@ module Dude
     module Acts
       class MessageCommand
         include Usage
+        include Grammar
 
         def self.shapes = []
 
@@ -22,7 +23,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @text = @sentence.words.join(' ')
         end
 

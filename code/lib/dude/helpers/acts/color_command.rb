@@ -17,6 +17,10 @@ module Dude
       class ColorCommand
         include Usage
 
+        Sentence = Grammar::Sentence
+        TARGET = Grammar::DefaultName::TARGET
+        DEFAULT = Grammar::Name::DEFAULT
+
         SHAPES = [[Dudes.color], []]
 
         def self.shapes = SHAPES
@@ -24,7 +28,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @color = @sentence.words.first
         end
 
@@ -53,11 +57,11 @@ module Dude
 
         def default_dude
           Target.targets(
-            Grammar.target, @registry, takeover: false
+            TARGET, @registry, takeover: false
           ).call.first
         end
 
-        def no_dude = "no dude named #{Grammar.default}"
+        def no_dude = "no dude named #{DEFAULT}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?

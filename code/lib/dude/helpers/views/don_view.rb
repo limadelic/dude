@@ -7,6 +7,8 @@ module Dude
   module Helpers
     module Views
       class DonView
+        include Grammar
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -19,7 +21,7 @@ module Dude
 
         private
 
-        def name = Grammar.sentence(@words).terms.first.name
+        def name = Sentence.new(@words).terms.first.name
       end
     end
   end

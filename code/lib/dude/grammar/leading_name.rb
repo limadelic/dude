@@ -5,12 +5,12 @@ require_relative '../refusal'
 module Dude
   module Grammar
     class LeadingName
-      def self.verbs = VERBS
+      FILTERS = Sentence::FILTERS
 
       VERBS = %w[on off rm -rm mv color timeout]
       FORK = '⑂'
-      KEYWORDS = Sentence.filters.select { |_, takes| takes }.keys
-      WORDS = Sentence.filters.keys - %w[forks]
+      KEYWORDS = FILTERS.select { |_, takes| takes }.keys
+      WORDS = FILTERS.keys - %w[forks]
 
       def initialize(args, commands, pool)
         @args = args

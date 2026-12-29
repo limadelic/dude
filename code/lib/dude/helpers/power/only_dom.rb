@@ -5,6 +5,8 @@ module Dude
   module Helpers
     module Power
       class OnlyDom
+        include Grammar
+
         def initialize(words)
           @words = words
         end
@@ -21,7 +23,7 @@ module Dude
         private
 
         def single_term
-          terms = Grammar.sentence(@words).terms
+          terms = Sentence.new(@words).terms
           terms.first if terms.one? && !terms.first.minus?
         end
       end

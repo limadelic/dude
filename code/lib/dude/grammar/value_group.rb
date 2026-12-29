@@ -2,11 +2,7 @@ require_relative '../dudes/paint'
 
 module Dude
   module Grammar
-    def self.patterns = ValueGroup.patterns
-
     class ValueGroup
-      def self.patterns = PATTERNS
-
       PATTERNS = {
         'color' => Dudes.color,
         'timeout' => /\A(off|[1-9]\d*)\z/

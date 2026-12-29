@@ -1,5 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../filters'
+require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
 require_relative '../../grammar/section_name'
@@ -18,6 +19,11 @@ module Dude
 
       module SentenceEntry
         include Usage
+        include Grammar
+
+        FILTERS = Sentence::FILTERS
+        SINGLE = Name::SINGLE
+        NUMBER = CommandShapes::NUMBER
 
         NAME_VERBS = [
           *Local.body_class.words, 'on', 'off', 'rm',
@@ -32,7 +38,7 @@ module Dude
           return usage if dashed?(args)
 
           args = checked(args, Registry.loaded)
-          return super unless Grammar.the_sentence.starts?(args)
+          return super unless Sentence.starts?(args)
 
           Entry.command(args, Registry.loaded).call
         end
@@ -65,14 +71,14 @@ module Dude
         def verb?(word)
           return true if word == 'ls'
           return false if word.nil?
-          return false if Grammar.filters.key?(word)
+          return false if FILTERS.key?(word)
 
-          typed.include?(word) || Grammar.the_sentence.known?(word)
+          typed.include?(word) || Sentence.known?(word)
         end
 
         def nobody?(word, registry)
-          return false unless word && Grammar.single.match?(word)
-          return false if word.match?(Grammar.number)
+          return false unless word && SINGLE.match?(word)
+          return false if word.match?(NUMBER)
 
           free?(word) && !registry.doms.key?(word) && !owned?(word, registry)
         end
@@ -84,14 +90,14 @@ module Dude
         end
 
         def free?(word)
-          !typed.include?(word) && !Grammar.the_sentence.known?(word)
+          !typed.include?(word) && !Sentence.known?(word)
         end
 
         def rewrite(args, registry)
-          args = Grammar.fork_last.call(args)
+          args = ForkLast.call(args)
           swap(args) || bar_name(args, registry) ||
-            Grammar.section_name(args, registry).call ||
-            Grammar.switch_name.rewrite(
+            SectionName.new(args, registry).call ||
+            SwitchName.rewrite(
               args, registry, commands.keys, typed, switches
             )
         end
@@ -118,8 +124,8 @@ module Dude
         end
 
         def named?(word)
-          word && Grammar.single.match?(word) && free?(word) &&
-            !word.match?(Grammar.number)
+          word && SINGLE.match?(word) && free?(word) &&
+            !word.match?(NUMBER)
         end
 
         def typed = all_commands.keys + map.keys
@@ -135,8 +141,8 @@ module Dude
         def help(shell, subcommand = false)
           super(BookShell.new(shell), subcommand)
           shell.say "Sentence: dude FILTERS [COMMAND]"
-          shell.say "Sentence filters: #{Grammar.the_sentence.filter_words}"
-          shell.say "Sentence commands: #{Grammar.the_sentence.verbs}"
+          shell.say "Sentence filters: #{Sentence.filter_words}"
+          shell.say "Sentence commands: #{Sentence.verbs}"
         end
       end
     end

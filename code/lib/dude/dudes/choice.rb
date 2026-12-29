@@ -6,6 +6,8 @@ require_relative 'aside'
 module Dude
   module Dudes
     class Choice
+      DEFAULT = Grammar::Name::DEFAULT
+
       def initialize(registry, rows, dom, folder, homes = Home)
         @registry = registry
         @rows = rows
@@ -15,10 +17,10 @@ module Dude
       end
 
       def free
-        return Grammar.default if free?(Grammar.default)
+        return DEFAULT if free?(DEFAULT)
 
         (1..).lazy
-          .map { |n| "#{Grammar.default}#{n}" }
+          .map { |n| "#{DEFAULT}#{n}" }
           .find { |name| free?(name) }
       end
 

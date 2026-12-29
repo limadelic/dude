@@ -8,12 +8,14 @@ module Dude
   module Helpers
     module Views
       class ShowCommand
+        include Grammar
+
         def self.shapes = []
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @lists = ListCommand.new(words, registry)
         end
 

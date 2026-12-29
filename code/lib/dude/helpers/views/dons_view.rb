@@ -10,6 +10,7 @@ module Dude
     module Views
       class DonsView
         include Usage
+        include Grammar
 
         def initialize(words, registry)
           @words = words
@@ -29,7 +30,7 @@ module Dude
         end
 
         def options
-          Grammar.sentence(@words).terms.reject do |term|
+          Sentence.new(@words).terms.reject do |term|
             term.kind == 'dons'
           end
         end

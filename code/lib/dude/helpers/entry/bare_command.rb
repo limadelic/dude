@@ -12,6 +12,8 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        SentenceHelp = Grammar::SentenceHelp
+        FILTERS = Grammar::Sentence::FILTERS
         include Texts
 
         MINUTES = Pomo::Phase::MINUTES
@@ -67,7 +69,7 @@ module Dude
         end
 
         def refusable?
-          lone? && !Grammar.help.line(word).nil?
+          lone? && !SentenceHelp.line(word).nil?
         end
 
         def command = word
@@ -90,7 +92,7 @@ module Dude
         end
 
         def command_word?(word)
-          return false if Grammar.filters.key?(word)
+          return false if FILTERS.key?(word)
 
           Commands.commands.key?(word) ||
             Cli.all_commands.key?(word) ||

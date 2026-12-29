@@ -5,7 +5,7 @@ module Dude
   module Grammar
     describe SentenceHelp do
       let(:words) do
-        Commands::COMMANDS.words + Sentence::FILTERS.keys + Filters::SETS.words
+        commands.commands.words + Sentence::FILTERS.keys + filters.sets.words
       end
       let(:missing) { words.select { described_class.line(_1).nil? } }
       let(:app) { Object.new.extend(described_class) }
@@ -39,7 +39,8 @@ module Dude
         'dude [NAME] timeout [MINUTES]  # Show or set the time ' \
     'limit of a minion'
       end
-      let(:rows) { described_class.book_rows }
+      let(:sut) { described_class }
+      let(:rows) { sut.book_rows }
       let(:yolo_row) do
         ['dude yolo', '# Agent view with no permission prompts']
       end
@@ -90,7 +91,7 @@ module Dude
       end
 
       context 'with the help word' do
-        before { mock(Terminal).puts(ls_line) }
+        before { mock(terminal).puts(ls_line) }
 
         it('prints the line of help') { app.start(%w[help ls]) }
       end
@@ -122,18 +123,16 @@ module Dude
       end
 
       it('has a row for each book word') do
-        expect(rows.size).to eq described_class.book.size
+        expect(rows.size).to eq SentenceHelp::BOOK.size
       end
       it('starts the book rows with yolo') do
         expect(rows.first).to eq yolo_row
       end
       it('ends with recap') { expect(rows.last.first).to eq 'dude recap' }
       it('takes yolo as a book row') do
-        expect(described_class.book?(yolo_row)).to be(true)
+        expect(sut.book?(yolo_row)).to be(true)
       end
-      it('leaves out doms') do
-        expect(described_class.book?(doms_row)).to be(false)
-      end
+      it('leaves out doms') { expect(sut.book?(doms_row)).to be(false) }
       let(:form) { described_class.line('local') }
 
       it('gives the form of local with a key') do

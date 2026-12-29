@@ -13,6 +13,7 @@ module Dude
       module Eli
         class Command
           include Usage
+          include Grammar
 
           def self.shapes = [['global'], ['pr'], ['local'], []]
           def self.tail = { 'local' => [:name] }
@@ -32,7 +33,7 @@ module Dude
 
           private
 
-          def sentence = @sentence ||= Grammar.sentence(@words)
+          def sentence = @sentence ||= Sentence.new(@words)
 
           def native?
             sentence.filters.empty?

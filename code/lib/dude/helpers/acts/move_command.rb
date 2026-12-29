@@ -9,6 +9,7 @@ module Dude
     module Acts
       class MoveCommand
         include Usage
+        include Grammar
 
         SHAPES = [
           ['dom', :name, 'fork', :name], ['dom', :name],
@@ -20,7 +21,7 @@ module Dude
         def initialize(
           words, registry, crew = Crew.new(registry, Kit.new(words))
         )
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @typed = @sentence.words
           @dom = into? ? @typed.last : target(@typed)
           @crew = crew
@@ -42,7 +43,7 @@ module Dude
         def dom? = @typed.first == 'dom' || @crew.known?(@dom)
 
         def rename_into(name)
-          return usage unless Grammar.name_class.good?(name)
+          return usage unless Name.good?(name)
 
           dudes = @crew.dudes
           @crew.open!(@dom)
@@ -56,7 +57,7 @@ module Dude
         end
 
         def rename(name)
-          return usage unless Grammar.name_class.good?(name)
+          return usage unless Name.good?(name)
 
           dudes = @crew.dudes
           @crew.free!(dudes, name)

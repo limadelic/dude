@@ -3,16 +3,11 @@ require_relative '../filters'
 
 module Dude
   module Grammar
-    def self.default = Name.default
-    def self.name_class = Name
-    def self.single = Name.single
-
     module Name
-      def self.default = DEFAULT
-      def self.single = SINGLE
+      FILTERS = Sentence::FILTERS
 
       DEFAULT = 'dude'
-      TAKES = Sentence.filters.select { |_, takes| takes }.keys
+      TAKES = FILTERS.select { |_, takes| takes }.keys
       KEYWORDS = [*TAKES, *Filters.sets.words]
       FORK = ' ⑂ '
       SINGLE = /\A(?!(?:#{KEYWORDS.join('|')})\z)[^\s⑂*@-]+\z/

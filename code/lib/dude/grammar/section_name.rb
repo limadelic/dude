@@ -8,10 +8,8 @@ require_relative 'sentence'
 
 module Dude
   module Grammar
-    def self.base_section = SectionName
-    def self.section_name(...) = SectionName.new(...)
-
     class SectionName
+      DEFAULT = Name::DEFAULT
       include Helpers
 
       VERBS = [*Local.body_class.words, 'plan']
@@ -35,7 +33,7 @@ module Dude
 
       def default = self.class.default
 
-      def self.default = (Name.default if Env.session.nil?)
+      def self.default = (DEFAULT if Env.session.nil?)
 
       def group
         left = @words.dup

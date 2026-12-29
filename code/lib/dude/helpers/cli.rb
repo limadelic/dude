@@ -28,7 +28,8 @@ module Dude
   module Helpers
     class Cli < Command
       extend Entry.sentence
-      extend Grammar.help
+      include Grammar
+      extend SentenceHelp
       include Commit
       include Disk
       include Texts

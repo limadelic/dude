@@ -9,12 +9,14 @@ module Dude
   module Helpers
     module Notes
       class LineCommand
+        include Grammar
+
         def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @named = Grammar.sentence(words).terms.any?(&:name)
+          @named = Sentence.new(words).terms.any?(&:name)
         end
 
         def call

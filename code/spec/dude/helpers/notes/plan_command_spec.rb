@@ -16,7 +16,6 @@ module Dude
         let(:there) { true }
         let(:text) { "# how\n" }
         let(:reader) { Object.new }
-        let(:base_section) { Object.new }
         let(:colors) { Object.new }
 
         before do
@@ -75,8 +74,7 @@ module Dude
             let(:own) { Object.new }
 
             before do
-              stub(Grammar).base_section { base_section }
-              stub(base_section).default { nil }
+              stub(Grammar::SectionName).default { nil }
               stub(CallerLocal).new(registry) { own }
               stub(own).name { 'lana' }
               stub(own).path { '/data/lana/lana.md' }

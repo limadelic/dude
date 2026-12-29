@@ -15,12 +15,14 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
+      include Grammar
+
       def initialize(words, registry, sources = Filters.sources,
         renderer: Dudes.list_class)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
-        @sentence = Grammar.sentence(words)
+        @sentence = Sentence.new(words)
         @selector = Dudes.selector(@sentence.terms)
       end
 

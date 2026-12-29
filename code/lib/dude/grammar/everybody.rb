@@ -2,8 +2,6 @@ require_relative 'sentence'
 
 module Dude
   module Grammar
-    def self.everybody(...) = Everybody.new(...)
-
     class Everybody
       def initialize(terms)
         @terms = terms

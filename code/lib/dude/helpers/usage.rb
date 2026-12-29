@@ -5,6 +5,8 @@ require_relative '../refusal'
 module Dude
   module Helpers
     module Usage
+      include Grammar
+
       def self.text = TEXT
 
       TEXT = 'Usage: dude FILTERS [COMMAND]'
@@ -19,7 +21,7 @@ module Dude
       end
 
       def needs_one(terms)
-        return unless Grammar.everybody(terms).call
+        return unless Everybody.new(terms).call
 
         raise Refusal, 'that means more than one dude: name one'
       end

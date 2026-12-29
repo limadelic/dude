@@ -7,6 +7,9 @@ require_relative '../filters'
 module Dude
   module Grammar
     class AtName
+      MINUS = Sentence::MINUS
+      FILTERS = Sentence::FILTERS
+
       AT = Filters.named
 
       def initialize(args, commands)
@@ -69,7 +72,7 @@ module Dude
       def at_word?(word) = word&.start_with?(AT) && word.length > 1
 
       def name_cmd?(word)
-        Sentence.filters[word] == true || command_word?(word)
+        FILTERS[word] == true || command_word?(word)
       end
 
       def command_word?(word)
@@ -102,12 +105,12 @@ module Dude
       GRAMMAR = %w[solo fork dom color]
 
       def refused
-        taken.reject { |word| word.match?(Sentence.minus) } - GRAMMAR
+        taken.reject { |word| word.match?(MINUS) } - GRAMMAR
       end
 
       def taken
         @taken ||= [
-          *Sentence.filters.keys,
+          *FILTERS.keys,
           *Filters.sets.words,
           *Commands.commands.words,
           *@commands

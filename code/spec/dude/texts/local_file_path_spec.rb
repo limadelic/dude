@@ -11,7 +11,6 @@ module Dude
       let(:document) { Object.new }
       let(:recap) { Object.new }
       let(:resolver) { Object.new }
-      let(:base) { Object.new }
       let(:typed) { '' }
       let(:hook) { '{"hook_event_name":"Stop"}' }
       let(:caller_name) { nil }
@@ -30,8 +29,7 @@ module Dude
         stub(own).path { caller_path }
         stub(Helpers).recap { recap }
         stub(Local).the_resolver { resolver }
-        stub(Grammar).base_section { base }
-        stub(base).default { section }
+        stub(Grammar::SectionName).default { section }
         stub(Homes).tilde(anything) { |path| path.sub('/fixture', '~') }
       end
 

@@ -5,12 +5,14 @@ require_relative '../../homes'
 require_relative '../../grammar/section_name'
 require_relative '../../terminal'
 require_relative '../../files'
+require_relative '../../grammar/sentence'
 
 module Dude
   module Helpers
     module Notes
       class PlanCommand < SectionCommand
         include Usage
+        include Grammar
 
         def self.shapes = [[/./], []]
 
@@ -24,7 +26,7 @@ module Dude
 
         private
 
-        def plan_id = Grammar.sentence(@words).words.first
+        def plan_id = Sentence.new(@words).words.first
 
         def show(owner, file)
           return fail_file(file) unless Files.file?(file)
@@ -42,7 +44,7 @@ module Dude
 
         def owners
           @owners ||=
-            bare? ? [Grammar.base_section.default || caller_name] : names
+            bare? ? [SectionName.default || caller_name] : names
         end
       end
     end

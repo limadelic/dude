@@ -5,6 +5,9 @@ require_relative '../refusal'
 module Dude
   module Grammar
     class GroupName
+      NUMBER = CommandShapes::NUMBER
+      MINUS = Sentence::MINUS
+
       def initialize(names)
         @names = names
       end
@@ -22,7 +25,7 @@ module Dude
 
       def plain_word?(word)
         !Sentence.known?(word) && !word.include?('*') &&
-          !word.match?(Sentence.minus) && !word.match?(CommandShapes.number)
+          !word.match?(MINUS) && !word.match?(NUMBER)
       end
 
       def role(word)

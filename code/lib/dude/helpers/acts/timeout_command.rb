@@ -15,13 +15,16 @@ module Dude
         include Settings
         include Usage
 
-        SHAPES = [[Grammar.patterns['timeout']], []]
+        Sentence = Grammar::Sentence
+        PATTERNS = Grammar::ValueGroup::PATTERNS
+
+        SHAPES = [[PATTERNS['timeout']], []]
         KINDS = { Filters.named => :dude, 'dom' => :dom }
 
         def self.shapes = SHAPES
 
         def initialize(words, registry, record = SettingsRecord.new)
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @registry = registry
           @record = record
         end

@@ -8,13 +8,14 @@ module Dude
     module Power
       class OffCommand
         include Usage
+        include Grammar
 
         def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @lists = Views.list_command(words, registry)
         end
 

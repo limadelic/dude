@@ -19,16 +19,19 @@ module Dude
     class NewCommand
       include Usage
 
+      Sentence = Grammar::Sentence
+      DefaultName = Grammar::DefaultName
+      SINGLE = Grammar::Name::SINGLE
+
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      NAME = Grammar.single
       COLORED = ['color', Dudes.color]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
-        [NAME], COLORED, []
+        [SINGLE], COLORED, []
       ]
       TAIL = Hash.new do |_, head|
-        COLORED if head == 'solo' || NAME.match?(head)
+        COLORED if head == 'solo' || SINGLE.match?(head)
       end
 
       def self.shapes = SHAPES
@@ -37,7 +40,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @sentence = Grammar.sentence(words)
+        @sentence = Sentence.new(words)
       end
 
       def call
@@ -85,7 +88,7 @@ module Dude
 
       def suffix = @sentence.words.drop(1).join(' ')
 
-      def default? = Grammar.default_name.new_default?(@sentence)
+      def default? = DefaultName.new_default?(@sentence)
 
       def free? = bare_name? && dom_name.nil?
 
@@ -103,7 +106,7 @@ module Dude
       end
 
       def bare_name?
-        NAME.match?(@sentence.words.first.to_s) &&
+        SINGLE.match?(@sentence.words.first.to_s) &&
           (@sentence.terms.empty? || plain_dom?)
       end
 

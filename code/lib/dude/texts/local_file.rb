@@ -13,6 +13,7 @@ module Dude
   module Texts
     class LocalFile
       include Helpers
+      include Grammar
 
       def initialize(input = Bar.input)
         @input = input
@@ -50,7 +51,7 @@ module Dude
       end
 
       def default_name(words)
-        Grammar.base_section.default unless words.empty?
+        SectionName.default unless words.empty?
       end
     end
   end

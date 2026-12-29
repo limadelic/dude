@@ -7,9 +7,11 @@ module Dude
   module Helpers
     module Power
       class DropStruck
+        include Grammar
+
         def initialize(words, registry)
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
           @names = Dudes.selector(@sentence.terms).dudes
         end
 

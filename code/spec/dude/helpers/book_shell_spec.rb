@@ -5,7 +5,6 @@ module Dude
   module Helpers
     describe BookShell, '.print_table' do
       let(:shell) { Object.new }
-      let(:help) { Object.new }
       let(:sut) { described_class.new(shell) }
       let(:opts) { { indent: 2, truncate: false } }
       let(:ls_row) { ['dude ls', '# List your dudes'] }
@@ -15,10 +14,9 @@ module Dude
       before do
         stub(shell).print_table
         stub(shell).say
-        stub(Grammar).help { help }
-        stub(help).book_rows { [ls_row] }
-        stub(help).book?(doms_row) { false }
-        stub(help).book?(ls_row) { true }
+        stub(Grammar::SentenceHelp).book_rows { [ls_row] }
+        stub(Grammar::SentenceHelp).book?(doms_row) { false }
+        stub(Grammar::SentenceHelp).book?(ls_row) { true }
       end
 
       describe 'the book rows' do

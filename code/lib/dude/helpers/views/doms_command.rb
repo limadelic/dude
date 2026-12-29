@@ -11,12 +11,13 @@ module Dude
     module Views
       class DomsCommand
         include Usage
+        include Grammar
 
         DOM_WORDS = %w[forks fork dom]
 
         def initialize(words, registry)
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def call

@@ -6,12 +6,14 @@ module Dude
   module Helpers
     module Views
       class ListRows
+        include Grammar
+
         def initialize(words, registry, sources, kind)
           @words = words
           @registry = registry
           @sources = sources
           @kind = kind
-          @terms = Grammar.sentence(words).terms
+          @terms = Sentence.new(words).terms
         end
 
         def call

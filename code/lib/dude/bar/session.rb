@@ -7,6 +7,7 @@ module Dude
   class Bar
     class Session
       Registry = Helpers::Registry
+      TARGET = Grammar::DefaultName::TARGET
 
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
@@ -22,7 +23,7 @@ module Dude
 
       private
 
-      def dude = find(Grammar.target)
+      def dude = find(TARGET)
 
       def find(words)
         registry = Registry.loaded

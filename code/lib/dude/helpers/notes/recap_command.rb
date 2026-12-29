@@ -17,6 +17,8 @@ module Dude
       def self.recap = RecapCommand
 
       class RecapCommand < Command
+        include Grammar
+
         default_task :line
 
         def initialize(args = [], options = {}, config = {})
@@ -26,7 +28,7 @@ module Dude
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
           if words.any? || Terminal.input.tty?
-            return Terminal.abort(Grammar.help.line('recap'))
+            return Terminal.abort(SentenceHelp.line('recap'))
           end
 
           RecapCommand.recap(Terminal.input.read)

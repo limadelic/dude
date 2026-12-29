@@ -12,11 +12,11 @@ require_relative 'value_group'
 
 module Dude
   module Grammar
-    def self.switch_name = SwitchName
-
     class SwitchName
-      WORDS = LeadingName.verbs
-      GROUPS = ['mv', *ValueGroup.patterns.keys]
+      PATTERNS = ValueGroup::PATTERNS
+
+      WORDS = LeadingName::VERBS
+      GROUPS = ['mv', *PATTERNS.keys]
       REMOVED = '-rm'
 
       def self.rewrite(args, registry, commands, typed, switches)
@@ -99,7 +99,7 @@ module Dude
       def group_of(word, before, after)
         return mv_at(before, after) if word == 'mv'
 
-        ValueGroup.new(word, ValueGroup.patterns[word]).call(before, after)
+        ValueGroup.new(word, PATTERNS[word]).call(before, after)
       end
 
       def mv_group(before, after)

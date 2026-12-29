@@ -9,6 +9,7 @@ module Dude
     module Acts
       class SortCommand
         include Usage
+        include Grammar
 
         Sort = Dom::Jobs::Sort
 
@@ -17,7 +18,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def call

@@ -17,6 +17,7 @@ module Dude
     module Notes
       class CatCommand
         include Usage
+        include Grammar
 
         FILES = %w[CLAUDE.md CLAUDE.local.md]
         SHAPES = [[Set.new(Local.body_class.words)], []]
@@ -44,7 +45,7 @@ module Dude
         end
 
         def section?
-          command = Grammar.sentence(@words).command
+          command = Sentence.new(@words).command
           Local.body_class.words.include?(command)
         end
 

@@ -6,14 +6,11 @@ require_relative '../dudes/paint'
 
 module Dude
   module Grammar
-    def self.default_name = DefaultName
-    def self.target = DefaultName.target
-
     module DefaultName
-      def self.target = TARGET
+      DEFAULT = Name::DEFAULT
 
       ANYWHERE = %w[on -rm]
-      TARGET = [Filters.named, Name.default]
+      TARGET = [Filters.named, DEFAULT]
 
       def self.words(sentence, words)
         return words unless names?(sentence)

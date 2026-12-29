@@ -6,14 +6,7 @@ module Dude
   def self.grammar = Grammar
 
   module Grammar
-    def self.filters = Sentence.filters
-    def self.sentence(...) = Sentence.new(...)
-    def self.the_sentence = Sentence
-
     class Sentence
-      def self.filters = FILTERS
-      def self.minus = MINUS
-
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,

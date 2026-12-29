@@ -16,13 +16,15 @@ module Dude
       def self.local_edit(...) = LocalEdit.new(...)
 
       class LocalEdit
+        include Grammar
+
         RILEY = 'only the human writes the riley'
 
         def initialize(words, registry, own: CallerLocal.new(registry))
           @words = words
           @registry = registry
           @own = own
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def call

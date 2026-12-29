@@ -4,8 +4,6 @@ require_relative '../helpers/usage'
 
 module Dude
   module Grammar
-    def self.help = SentenceHelp
-
     module SentenceHelp
       include Helpers
 
@@ -68,9 +66,7 @@ module Dude
         "dude #{usage}  # #{text}" if usage
       end
 
-      def self.book = BOOK
-
-      def self.book?(row) = book.include?(row.first.split[1])
+      def self.book?(row) = BOOK.include?(row.first.split[1])
 
       def self.book_rows
         BOOK.map do |word|

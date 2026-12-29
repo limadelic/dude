@@ -14,11 +14,12 @@ module Dude
     module Power
       class SwitchCommand
         include Usage
+        include Grammar
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def off

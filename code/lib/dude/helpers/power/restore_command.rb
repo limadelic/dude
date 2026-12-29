@@ -7,13 +7,14 @@ module Dude
     module Power
       class RestoreCommand
         include Usage
+        include Grammar
 
         def self.shapes = [[]]
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def call

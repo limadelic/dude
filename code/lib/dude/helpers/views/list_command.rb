@@ -9,11 +9,13 @@ module Dude
       def self.list_command(...) = ListCommand.new(...)
 
       class ListCommand
+        include Grammar
+
         def initialize(words, registry)
           @words = words
           @registry = registry
           @sources = Filters.sources
-          @terms = Grammar.sentence(words).terms
+          @terms = Sentence.new(words).terms
           @kind = list_kind
         end
 

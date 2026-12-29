@@ -14,6 +14,8 @@ module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
+        include Grammar
+
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
 
@@ -62,11 +64,11 @@ module Dude
 
         def word = verb == 'todo' ? 'todos' : verb
 
-        def terms = Grammar.sentence(@words).terms
+        def terms = Sentence.new(@words).terms
 
         def id = Env.session
 
-        def verb = Grammar.sentence(@words).command
+        def verb = Sentence.new(@words).command
       end
     end
   end

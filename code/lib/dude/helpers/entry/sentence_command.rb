@@ -18,11 +18,12 @@ module Dude
     module Entry
       class SentenceCommand
         include Usage
+        include Grammar
 
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Grammar.sentence(words)
+          @sentence = Sentence.new(words)
         end
 
         def call
@@ -34,10 +35,10 @@ module Dude
           Terminal.abort e.message
         end
 
-        def words = Grammar.default_name.words(@sentence, @words)
+        def words = DefaultName.words(@sentence, @words)
 
         def refusal
-          return Grammar.help.line(bare.word) if bare.unknown_word?
+          return SentenceHelp.line(bare.word) if bare.unknown_word?
           return 'bar takes one name' if set_bar?
 
           "#{phrase} takes no name"
