@@ -11,7 +11,7 @@ module Dude
           session, nil, 0, {}, account: account, sun: sun, week: week
         )
       end
-      let(:usage) { sut.build(%w[usage]).compact }
+      let(:usage) { sut.build(%w[sun moon]).compact }
       let(:session) { { 'rate_limits' => limits } }
       let(:limits) { { 'five_hour' => use, 'seven_day' => use } }
       let(:use) { { 'used_percentage' => 41 } }

@@ -29,7 +29,8 @@ module Dude
       PIECES = {
         'context' => :context,
         'pomo' => :pomo,
-        'usage' => :usage,
+        'sun' => :sun,
+        'moon' => :moon,
         'models' => :models,
         'account' => :account
       }.freeze
@@ -40,16 +41,16 @@ module Dude
 
       private
 
-      def usage
-        [*office_mark, *bars]
+      def sun
+        if @account.subscription?
+          [*office_mark, five_hours, dude_list]
+        else
+          [*office_mark, daily_bar]
+        end
       end
 
-      def bars
-        if @account.subscription?
-          [five_hours, dude_list, seven_days]
-        else
-          [daily_bar, monthly_bar]
-        end
+      def moon
+        @account.subscription? ? [seven_days] : [monthly_bar]
       end
 
       def office_mark

@@ -23,6 +23,7 @@ module Dude
         Body = Local::Body
         LOADED = Registry::LOADED
         SHOWN = Bar::SHOWN
+        ALIASES = Bar::State::ALIASES
         SWITCHES = Bar::SWITCHES
         SORT = Bar::SORT
         FILTERS = Sentence::FILTERS
@@ -30,7 +31,7 @@ module Dude
         NUMBER = CommandShapes::NUMBER
 
         NAME_VERBS = [*Body.words, 'on', 'off', 'rm', 'ls'].freeze
-        WORDS = [*SHOWN, *SWITCHES, SORT]
+        WORDS = [*SHOWN, *ALIASES.keys, *SWITCHES, SORT]
         DASHED = /\A(--|-[hD?]\z)/
 
         def start(args = Terminal.args, config = {})

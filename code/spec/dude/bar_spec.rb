@@ -14,9 +14,11 @@ module Dude
     end
     let(:usage) do
       "Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]\n" \
-      'pieces: brain pomo usage models account'
+      'pieces: brain pomo sun moon models account'
     end
-    let(:nope) { 'no piece named nope' }
+    let(:nope) do
+      'no piece named nope, pick from: brain, sun, moon, usage, models'
+    end
 
     def answer(*words)
       sut.run(words)
@@ -78,7 +80,7 @@ module Dude
         stub(show).run(%w[context]) { :brain }
         stub(switch).on { :on }
         stub(switch).off { :off }
-        stub(pieces).set('context', 'off') { :set }
+        stub(pieces).set('brain', 'off') { :set }
         stub(pieces).sort(%w[models context]) { :sorted }
         stub(pieces).sort([]) { :listed }
       end

@@ -10,7 +10,7 @@ module Dude
           spend: spend
         )
       end
-      let(:usage) { sut.build(%w[usage]).compact }
+      let(:usage) { sut.build(%w[sun moon]).compact }
       let(:session) { { 'session_id' => 'sid' } }
       let(:account) { Object.new }
       let(:sun) { Object.new }

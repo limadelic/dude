@@ -15,7 +15,7 @@ module Dude
       let(:builder) do
         described_class.new(session, 0, 0, {}, account:, spend: spend_class)
       end
-      let(:usage) { builder.build(['usage']) }
+      let(:usage) { builder.build(%w[sun moon]) }
 
       describe 'with an enterprise account' do
         before do
@@ -38,7 +38,7 @@ module Dude
         end
 
         context 'with no spend' do
-          let(:other) { builder.build(%w[context usage]) }
+          let(:other) { builder.build(%w[context sun moon]) }
           let(:pieces) { [brain, SectionBuilder::ENTERPRISE_MARK, nil, nil] }
           let(:colors) do
             {

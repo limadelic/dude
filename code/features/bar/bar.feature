@@ -30,8 +30,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar brain on
       | bar is on   |
       | brain is on |
-    * > jq -r .statusLine.command ~/.claude/settings.json
-      | dude bar |
+    * > cat ~/.claude/settings.json
+      | dude bar", |
     * > dude bar < ~/status.json
       | 🧠 |
 
@@ -112,7 +112,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   Scenario: An unknown piece says so
     * > dude bar nope on
-      | no piece named nope |
+      | no piece named nope, pick from: brain, sun, moon, usage, models |
 
   Scenario: Sort lists the pieces
     * > dude bar sort
@@ -120,7 +120,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       bar off
       brain on
       pomo off
-      usage on
+      sun on
+      moon on
       models on
       account off
       """
@@ -130,7 +131,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       """
       bar off
       models on
-      usage on
+      sun on
+      moon on
       brain on
       pomo off
       account off
@@ -142,7 +144,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       bar off
       models on
       brain on
-      usage on
+      sun on
+      moon on
       pomo off
       account off
       """
@@ -152,7 +155,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar sort usage
       """
       bar off
-      usage on
+      sun on
+      moon on
       brain on
       pomo off
       models off
@@ -162,12 +166,12 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario: Other words print the usage
     * > dude bar nope on off
       | Usage: dude bar [on\|off\|PIECE...\|PIECE on\|off\|sort [PIECE...]] |
-      | pieces: brain pomo usage models account |
+      | pieces: brain pomo sun moon models account |
 
   Scenario Outline: A word that is no piece is named, for <line>
     * > dude <line>
       """
-      no piece named nope
+      no piece named nope, pick from: brain, sun, moon, usage, models
       """
 
     Examples:

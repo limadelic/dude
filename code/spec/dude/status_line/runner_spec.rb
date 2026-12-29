@@ -22,7 +22,7 @@ module Dude
       before do
         stub(bars).read { saved }
         stub(bars).save { nil }
-        stub(bar).enabled { %w[context usage models] }
+        stub(bar).enabled { %w[context sun moon models] }
         stub(sections).new(input, 10, 30, {}) { builder }
         stub(builder).build { %w[🧠 🎭] }
         stub(Tokens::Base).new { context }
@@ -153,7 +153,7 @@ module Dude
 
       context 'when the bar has no models' do
         before do
-          stub(bar).enabled { %w[context usage] }
+          stub(bar).enabled { %w[context sun moon] }
           dont_allow(requests).tick
           mock(Terminal).puts('🧠 🎭')
         end
@@ -168,7 +168,7 @@ module Dude
         end
 
         it('counts the requests without a tick') do
-          expect(sut.draw(%w[context usage models])).to eq('🧠 🎭')
+          expect(sut.draw(%w[context sun moon models])).to eq('🧠 🎭')
         end
       end
 
@@ -266,15 +266,15 @@ module Dude
         it('draws the line with no snapshot') { sut.run }
       end
 
-      context 'when the default Dude::Bar::State is stubbed to enable usage' do
+      context 'when the state is stubbed to enable sun and moon' do
         let(:sut) do
           described_class.new(input.to_json, bars: bars, sections: sections)
         end
 
         before do
           stub(Bar::State).new { bar }
-          stub(bar).enabled { %w[usage] }
-          mock(builder).build(%w[usage]) { %w[🧠 🎭] }
+          stub(bar).enabled { %w[sun moon] }
+          mock(builder).build(%w[sun moon]) { %w[🧠 🎭] }
           mock(Terminal).puts('🧠 🎭')
         end
 

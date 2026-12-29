@@ -18,11 +18,15 @@ module Dude
       end
 
       OFF_BY_DEFAULT = %w[pomo account].freeze
-      ALIASES = { 'brain' => 'context' }.freeze
+      ALIASES = { 'brain' => %w[context], 'usage' => %w[sun moon] }.freeze
+      PICK = %w[brain sun moon usage models].freeze
 
-      def self.name_of(word) = ALIASES.fetch(word, word)
-      def self.shown(name) = ALIASES.key(name) || name
-      def self.no_piece(name) = "no piece named #{shown(name)}"
+      def self.expand(word) = ALIASES.fetch(word, [word])
+      def self.shown(name) = ALIASES.key([name]) || name
+
+      def self.no_piece(name)
+        "no piece named #{name}, pick from: #{PICK.join(', ')}"
+      end
 
       def names
         stored = order_of(@file.read)
@@ -66,7 +70,7 @@ module Dude
       def defaults = PIECES.keys
 
       def order_of(data)
-        data&.fetch('order', nil) || []
+        (data&.fetch('order', nil) || []).flat_map { State.expand(_1) }
       end
 
       def on?(table, name)
@@ -80,7 +84,8 @@ module Dude
       end
 
       def pieces_of(data)
-        data&.fetch('pieces', nil) || {}
+        table = data&.fetch('pieces', nil) || {}
+        table.flat_map { |name, on| State.expand(name).map { [_1, on] } }.to_h
       end
 
       def save(data)

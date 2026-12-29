@@ -27,7 +27,7 @@ module Dude
         stub(Env).[]('TERMINAL_EMULATOR') { nil }
         stub(Env).key?('DUDE_NO_KEYCHAIN') { false }
         stub(Clock).today.with_no_args { today }
-        stub(bar).enabled.with_no_args { %w[usage] }
+        stub(bar).enabled.with_no_args { %w[sun moon] }
         stub(bars).read(nil) { nil }
         stub(bars).save(
           JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}

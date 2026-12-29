@@ -24,6 +24,12 @@ Feature: dude bar prints the bar that a session drew
       🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
       """
 
+  Scenario: dude bar brain sun prints the brain and the sun
+    * > dude bar brain sun
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░
+      """
+
   @roster:barmodels
   Scenario: dude bar models prints only the models
     * > dude bar models

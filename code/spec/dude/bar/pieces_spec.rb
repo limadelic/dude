@@ -96,17 +96,21 @@ module Dude
     end
 
     context 'with nothing to change' do
+      let(:nope) do
+        'no piece named nope, pick from: brain, sun, moon, usage, models'
+      end
+
       before do
         dont_allow(state).set
         dont_allow(state).sort
       end
 
       it('sets no unknown piece') do
-        expect_abort('no piece named nope') { sut.set('nope', 'on') }
+        expect_abort(nope) { sut.set('nope', 'on') }
       end
 
       it('sorts no unknown piece') do
-        expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+        expect_abort(nope) { sut.sort(%w[nope]) }
       end
 
       context 'when the state is broken' do
@@ -120,7 +124,7 @@ module Dude
         end
 
         it('names the piece first') do
-          expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+          expect_abort(nope) { sut.sort(%w[nope]) }
         end
       end
     end

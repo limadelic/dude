@@ -12,7 +12,7 @@ module Dude
           spend: spend
         )
       end
-      let(:usage) { sut.build(%w[usage]).compact }
+      let(:usage) { sut.build(%w[sun moon]).compact }
       let(:session) { { 'rate_limits' => limits } }
       let(:limits) { { 'five_hour' => hours, 'seven_day' => days } }
       let(:hours) { { 'used_percentage' => 41, 'resets_at' => now + 3600 } }

@@ -4,11 +4,15 @@ require_relative '../../../lib/dude/bar/state'
 module Dude
   describe Bar::State do
     it 'maps brain to context' do
-      expect(described_class.name_of('brain')).to eq('context')
+      expect(described_class.expand('brain')).to eq(%w[context])
+    end
+
+    it 'maps usage to sun and moon' do
+      expect(described_class.expand('usage')).to eq(%w[sun moon])
     end
 
     it 'keeps other words' do
-      expect(described_class.name_of('pomo')).to eq('pomo')
+      expect(described_class.expand('pomo')).to eq(%w[pomo])
     end
 
     it 'shows context as brain' do

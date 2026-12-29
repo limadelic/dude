@@ -9,11 +9,11 @@ module Dude
     let(:sut) { described_class.new(path, store:) }
     let(:data) { {} }
     let(:file_exists) { false }
-    let(:defaults) { %w[context pomo usage models account] }
+    let(:defaults) { %w[context pomo sun moon models account] }
     let(:no_stored) do
       {
-        'context' => true, 'pomo' => false, 'usage' => true,
-        'models' => true, 'account' => false
+        'context' => true, 'pomo' => false, 'sun' => true,
+        'moon' => true, 'models' => true, 'account' => false
       }
     end
 
@@ -25,11 +25,11 @@ module Dude
     def stand_folder = stub(Files).mkdir_p(dir)
 
     describe '#names' do
-      it('has the five pieces in order') { expect(sut.names).to eq(defaults) }
+      it('has the six pieces in order') { expect(sut.names).to eq(defaults) }
 
       context 'with a stored order' do
         let(:data) { { 'order' => %w[models nope models 3 usage] } }
-        let(:want) { %w[models usage context pomo account] }
+        let(:want) { %w[models sun moon context pomo account] }
 
         it('has the stored order first') { expect(sut.names).to eq(want) }
       end
@@ -43,6 +43,13 @@ module Dude
         let(:want) { no_stored.merge('models' => false, 'pomo' => true) }
 
         it('is off for the false pieces') { expect(sut.states).to eq(want) }
+      end
+
+      context 'with usage stored off' do
+        let(:data) { { 'pieces' => { 'usage' => false } } }
+        let(:want) { no_stored.merge('sun' => false, 'moon' => false) }
+
+        it('is off for sun and moon') { expect(sut.states).to eq(want) }
       end
 
       context 'with a file that is not JSON' do
@@ -59,21 +66,21 @@ module Dude
         end
         let(:data) { { 'pieces' => pieces } }
 
-        let(:want) { %w[pomo usage] }
+        let(:want) { %w[pomo sun moon] }
 
         it('lists the pieces that are on') { expect(sut.enabled).to eq(want) }
       end
 
       context 'with a stored order' do
         let(:data) { { 'order' => %w[models usage] } }
-        let(:want) { %w[models usage context] }
+        let(:want) { %w[models sun moon context] }
 
         it('lists the stored order') { expect(sut.enabled).to eq(want) }
       end
 
       context 'with a file that is not JSON' do
         let(:data) { nil }
-        let(:want) { %w[context usage models] }
+        let(:want) { %w[context sun moon models] }
 
         it('lists the defaults that are on') do
           expect(sut.enabled).to eq(want)
@@ -185,18 +192,18 @@ module Dude
 
     describe '#sort' do
       context 'with names' do
-        let(:want) { { 'order' => %w[models usage context pomo account] } }
+        let(:want) { { 'order' => %w[models sun moon context pomo account] } }
 
         before do
           stand_folder
           mock(store).write(want)
         end
 
-        it('puts the named pieces first') { sut.sort(%w[models usage]) }
+        it('puts the named pieces first') { sut.sort(%w[models sun moon]) }
       end
 
       context 'with a name given twice' do
-        let(:want) { { 'order' => %w[models context pomo usage account] } }
+        let(:want) { { 'order' => %w[models context pomo sun moon account] } }
 
         before do
           stand_folder
@@ -253,10 +260,12 @@ module Dude
     end
 
     describe '.no_piece' do
-      let(:refusal) { described_class.no_piece('context') }
-      let(:want) { 'no piece named brain' }
+      let(:refusal) { described_class.no_piece('star') }
+      let(:want) do
+        'no piece named star, pick from: brain, sun, moon, usage, models'
+      end
 
-      it('names a piece by its shown word') { expect(refusal).to eq(want) }
+      it('names the word and the pick list') { expect(refusal).to eq(want) }
     end
 
     describe 'the defaults' do

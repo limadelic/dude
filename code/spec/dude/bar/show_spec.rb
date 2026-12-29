@@ -113,13 +113,13 @@ module Dude
     end
 
     context 'with three pieces on' do
-      let(:enabled) { %w[context usage models] }
+      let(:enabled) { %w[context sun moon models] }
 
       before do
         stub(input).read { "\n" }
         mock(runner)
           .new('{}', window: 'win', log: 'log', models: 'mod') { line }
-        mock(line).draw(%w[context usage models]) { 'BAR' }
+        mock(line).draw(%w[context sun moon models]) { 'BAR' }
         mock(Terminal).puts('BAR')
       end
 

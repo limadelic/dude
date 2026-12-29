@@ -8,11 +8,12 @@ module Dude
         @switch = switch
       end
 
-      def set(name, word)
-        check([name])
-        @switch.on if word == 'on' && !@switch.on?
-        @state.set(name, word == 'on')
-        Terminal.puts "#{State.shown(name)} is #{word}"
+      def set(word, value)
+        names = State.expand(word)
+        check(names)
+        @switch.on if value == 'on' && !@switch.on?
+        names.each { @state.set(_1, value == 'on') }
+        Terminal.puts "#{State.shown(word)} is #{value}"
       end
 
       def sort(named)

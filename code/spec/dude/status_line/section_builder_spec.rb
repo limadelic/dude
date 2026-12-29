@@ -125,8 +125,8 @@ module Dude
       end
 
       describe 'the whole bar' do
-        let(:shown) { builder.build(%w[context pomo usage models account]) }
-        let(:pieces) { builder.build(['usage']) }
+        let(:shown) { builder.build(%w[context pomo sun moon models account]) }
+        let(:pieces) { builder.build(%w[sun moon]) }
         let(:usage) { pieces.join(' ') }
         let(:sun_five) do
           { 'used_percentage' => 78, 'resets_at' => reset_hour }
@@ -344,7 +344,7 @@ module Dude
       end
 
       describe 'the sun band' do
-        let(:pieces) { builder.build(['usage']) }
+        let(:pieces) { builder.build(%w[sun moon]) }
         let(:sun_week) do
           sun_pieces
         end
@@ -360,7 +360,7 @@ module Dude
 
       describe 'the spend provider' do
         let(:subscribed) { false }
-        let(:pieces) { builder.build(['usage']) }
+        let(:pieces) { builder.build(%w[sun moon]) }
         let(:bars_out) { [day_bar, month_bar] }
 
         before { mock(spend).new.with_no_args { provider }.once }
@@ -376,7 +376,7 @@ module Dude
         let(:usage_pieces) { [five_bar, hot, seven_bar] }
         let(:without) { deps }
         let(:built) { described_class.new(session, 41, 41, {}, **without) }
-        let(:usage) { built.build(['usage']) }
+        let(:usage) { built.build(%w[sun moon]) }
 
         context 'with no account' do
           let(:without) { deps.except(:account) }

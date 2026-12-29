@@ -17,7 +17,7 @@ module Dude
     SWITCHES = %w[on off].freeze
     SORT = 'sort'
 
-    def self.piece?(word) = SHOWN.include?(State.shown(State.name_of(word)))
+    def self.piece?(word) = State.expand(word).all? { PIECES.key?(_1) }
     def self.word?(word) = piece?(word) || [*SWITCHES, SORT].include?(word)
 
     def initialize(
@@ -30,41 +30,42 @@ module Dude
       @show = show
     end
 
-    def run(words)
-      dispatch(words.map { State.name_of(_1) })
-    end
+    def run(words) = dispatch(words)
 
     def named(name, *words) = @show.named(name, *names_of(words))
 
     private
 
     def dispatch(words)
-      return @show.run(words) if show?(words)
-      return @pieces.sort(words.drop(1)) if words.first == SORT
+      return @show.run(expand(words)) if show?(words)
+      return @pieces.sort(expand(words.drop(1))) if words.first == SORT
       return @pieces.set(*words) if piece?(words)
       return @switch.public_send(words.first) if switch?(words)
 
       refuse(words)
     end
 
+    def expand(words) = words.flat_map { State.expand(_1) }
+
     def refuse(words)
-      bad = (words - @state.names - SWITCHES).first
-      Terminal.abort(USAGE) unless bad && named_bad?(words, bad)
+      names = expand(words)
+      bad = (names - @state.names - SWITCHES).first
+      Terminal.abort(USAGE) unless bad && named_bad?(names, bad)
       Terminal.abort(State.no_piece(bad))
     end
 
-    def named_bad?(words, bad)
-      words.size < 3 || (words - [bad]).all? { @state.names.include?(_1) }
+    def named_bad?(names, bad)
+      names.size < 3 || (names - [bad]).all? { @state.names.include?(_1) }
     end
 
     def names_of(words)
-      names = words.map { State.name_of(_1) }
+      names = expand(words)
       bad = (names - @state.names).first
       Terminal.abort(State.no_piece(bad)) if bad
       names
     end
 
-    def show?(words) = words.all? { @state.names.include?(_1) }
+    def show?(words) = expand(words).all? { @state.names.include?(_1) }
 
     def piece?(words) = words.size == 2 && SWITCHES.include?(words[1])
 

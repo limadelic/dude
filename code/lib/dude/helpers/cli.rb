@@ -116,7 +116,7 @@ module Dude
       def edit(*) = Terminal.abort(TEXT)
 
       desc "bar [PIECE...] [on|off]",
-        "Print the bar or pieces: brain, usage or models; " \
+        "Print the bar or pieces: brain, sun, moon, usage or models; " \
         "on and off switch it"
       def bar(*words) = Bar.new.run(words)
       map 'status_line' => :bar

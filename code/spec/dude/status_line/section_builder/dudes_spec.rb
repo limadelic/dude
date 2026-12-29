@@ -12,7 +12,7 @@ module Dude
           list: list
         )
       end
-      let(:usage) { sut.build(%w[usage]).compact }
+      let(:usage) { sut.build(%w[sun moon]).compact }
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
       let(:account) { Object.new }
       let(:sun) { Object.new }
