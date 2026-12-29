@@ -21,7 +21,10 @@ module Dude
         @pool = pool
       end
 
-      def call = quoted_span&.then { ['@', *_1, @args.last] } || leading
+      def call
+        Message.whole(@args, FILTERS, method(:known?)) { span_of(_1) } ||
+          leading
+      end
 
       def leading
         words = @args.flat_map(&:split)
@@ -129,12 +132,10 @@ module Dude
         !Sentence.known?(word) && !@commands.include?(word.tr('-', '_'))
       end
 
-      def quoted_span
-        return unless Message.pair?(@args) && !known?(@args.last)
+      def span_of(word)
+        return if VERBS.include?(word)
 
-        return if VERBS.include?(@args.first)
-
-        known?(@args.first) ? @args.first.split : suffix_at(@args.first)&.first
+        known?(word) ? word.split : suffix_at(word)&.first
       end
 
       def pool = @names ||= @pool.call
