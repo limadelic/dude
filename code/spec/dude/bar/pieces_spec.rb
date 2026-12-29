@@ -15,16 +15,39 @@ module Dude
       raise "stopped: #{e.message}"
     end
 
+    def set_on = sut.set('models', 'on')
+
     before do
       stub(state).names { %w[context models] }
       stub(state).valid? { valid }
       stub(switch).word { word }
-      dont_allow(switch).on
+      stub(switch).on? { true }
       dont_allow(switch).off
       dont_allow(Settings::SettingsFile).new
     end
 
     describe '#set' do
+      context 'with on and the bar off' do
+        before do
+          stub(switch).on? { false }
+          mock(switch).on
+          mock(state).set('models', true)
+          mock(Terminal).puts('models is on')
+        end
+
+        it('turns the bar on first') { tell(:set, 'models', 'on') }
+      end
+
+      context 'with on, the bar off and another status line' do
+        before do
+          stub(switch).on? { false }
+          mock(switch).on { raise SystemExit }
+          dont_allow(state).set
+        end
+
+        it('writes no state') { expect { set_on }.to raise_error(SystemExit) }
+      end
+
       context 'with off' do
         before do
           mock(state).set('context', false)
@@ -38,6 +61,7 @@ module Dude
 
       context 'with on' do
         before do
+          dont_allow(switch).on
           mock(state).set('models', true)
           mock(Terminal).puts('models is on')
         end

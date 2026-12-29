@@ -10,6 +10,7 @@ module Dude
 
       def set(name, word)
         check([name])
+        @switch.on if word == 'on' && !@switch.on?
         @state.set(name, word == 'on')
         Terminal.puts "#{State.shown(name)} is #{word}"
       end

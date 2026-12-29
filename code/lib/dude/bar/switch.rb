@@ -41,7 +41,9 @@ module Dude
         forget('bar is off')
       end
 
-      def word = entry(read).ours? ? 'on' : 'off'
+      def on? = entry(read).ours?
+
+      def word = on? ? 'on' : 'off'
 
       private
 

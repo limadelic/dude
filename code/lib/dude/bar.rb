@@ -22,7 +22,7 @@ module Dude
 
     def initialize(
       state: State.new, switch: Switch.new(state),
-      pieces: Pieces.new(state, switch), show: Show.new(state)
+      pieces: Pieces.new(state, switch), show: Show.new(state, switch: switch)
     )
       @state = state
       @switch = switch

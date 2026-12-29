@@ -12,10 +12,11 @@ module Dude
     let(:line) { Object.new }
     let(:who) { 'this session' }
     let(:enabled) { %w[context models] }
+    let(:switch) { Object.new }
     let(:sut) do
       described_class.new(
         state, snapshot: snapshot, runner: runner, input: input,
-        session: session
+        session: session, switch: switch
       )
     end
     let(:saved) do
@@ -35,6 +36,7 @@ module Dude
       stub(session).id { 'sid' }
       stub(session).who { who }
       stub(snapshot).read('sid') { saved }
+      stub(switch).on? { false }
     end
 
     context 'with a saved bar' do
@@ -136,15 +138,24 @@ module Dude
       it('runs the status line') { expect(sut.run([])).to eq :ran }
     end
 
-    context 'with no saved bar' do
+    context 'with no saved bar and the bar off' do
       let(:saved) { nil }
-      let(:refusal) { 'no bar yet for this session' }
+      let(:refusal) { 'the bar is off, put it on with: dude bar on' }
 
-      it('says whose bar') { expect_abort(refusal) { sut.run(%w[context]) } }
+      it('says to put it on') { expect_abort(refusal) { sut.run(%w[context]) } }
+    end
+
+    context 'with no saved bar and the bar on' do
+      let(:saved) { nil }
+
+      let(:refusal) { "no bar yet for #{who}, it comes after the next turn" }
+
+      before { stub(switch).on? { true } }
+
+      it('says to wait') { expect_abort(refusal) { sut.run(%w[context]) } }
 
       context 'when it is the bar of dude' do
         let(:who) { 'dude' }
-        let(:refusal) { 'no bar yet for dude' }
 
         it('says dude') { expect_abort(refusal) { sut.run(%w[context]) } }
       end

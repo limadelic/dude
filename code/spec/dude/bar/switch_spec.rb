@@ -140,6 +140,18 @@ module Dude
       end
     end
 
+    describe '#on?' do
+      context 'with our status line' do
+        let(:settings) { { 'statusLine' => ours } }
+
+        it('is true') { expect(sut.on?).to be true }
+      end
+
+      context 'with no status line' do
+        it('is false') { expect(sut.on?).to be false }
+      end
+    end
+
     describe '#word' do
       context 'with our status line' do
         let(:settings) { { 'statusLine' => old } }

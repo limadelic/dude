@@ -6,6 +6,7 @@ require_relative '../loops/agents'
 require_relative 'input'
 require_relative 'session'
 require_relative 'state'
+require_relative 'switch'
 
 module Dude
   class Bar
@@ -15,13 +16,11 @@ module Dude
 
       def initialize(
         state, snapshot: BarSnapshot,
-        runner: Runner, input: Input.new, session: Session.new
+        runner: Runner, input: Input.new, session: Session.new,
+        switch: Switch.new(state)
       )
-        @state = state
-        @snapshot = snapshot
-        @runner = runner
-        @input = input
-        @session = session
+        @state, @snapshot, @runner = state, snapshot, runner
+        @input, @session, @switch = input, session, switch
       end
 
       def run(words)
@@ -62,10 +61,18 @@ module Dude
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        Terminal.abort "no bar yet for #{@session.who}" unless saved
+        Terminal.abort missing unless saved
 
         paint(saved, names)
       end
+
+      def missing
+        return wait if @switch.on?
+
+        'the bar is off, put it on with: dude bar on'
+      end
+
+      def wait = "no bar yet for #{@session.who}, it comes after the next turn"
 
       def paint(saved, names)
         @runner.new(
