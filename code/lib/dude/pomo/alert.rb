@@ -4,8 +4,6 @@ require_relative 'dice'
 module Dude
   module Pomo
     class Alert
-      include Shell
-
       SOUND = '/System/Library/Sounds/Glass.aiff'
       TITLE = '🍅  POMO'
       WORK_MSGS = [
@@ -30,7 +28,7 @@ module Dude
       end
 
       def ring(phase)
-        calls(phase).each { |argv| capture2(*argv) }
+        calls(phase).each { |argv| Shell.capture2(*argv) }
       end
 
       private

@@ -4,6 +4,8 @@ module Dude
   module Dudes
     module Checks
       class Eli
+        DudeEli = Dude::Eli
+
         OK = 'ok eli'
         ERROR = 'eli: '
 
@@ -25,7 +27,7 @@ module Dude
 
         private
 
-        def checked = @checked ||= Dude.eli.check(@argv)
+        def checked = @checked ||= DudeEli.check(@argv)
       end
     end
   end

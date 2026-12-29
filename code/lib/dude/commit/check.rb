@@ -4,8 +4,6 @@ require_relative '../terminal'
 module Dude
   module Commit
     class Check
-      include Shell
-
       def initialize(command)
         @command = command
       end
@@ -21,7 +19,7 @@ module Dude
       private
 
       def result
-        output, status = capture2e(*@command)
+        output, status = Shell.capture2e(*@command)
         cannot_run unless status
         [output, status]
       end

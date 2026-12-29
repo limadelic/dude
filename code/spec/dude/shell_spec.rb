@@ -150,11 +150,19 @@ module Dude
     end
 
     describe '.launch' do
-      before { mock(Process).spawn('sh', chdir: '.') { 7 } }
+      context 'when the folder is given' do
+        before { mock(Process).spawn('sh', chdir: '.') { 7 } }
 
-      subject(:pid) { described_class.launch('sh', chdir: '.') }
+        subject(:pid) { described_class.launch('sh', chdir: '.') }
 
-      it('gives the pid') { expect(pid).to eq 7 }
+        it('gives the pid') { expect(pid).to eq 7 }
+      end
+
+      context 'when it launches' do
+        before { mock(Process).spawn('sh') { 7 } }
+
+        it('passes launch on') { expect(described_class.launch('sh')).to eq 7 }
+      end
     end
 
     describe '.launch_quiet' do
@@ -184,22 +192,6 @@ module Dude
     describe '.options' do
       it('has no err') do
         expect(described_class.options('.', nil).keys).to eq %i[chdir in]
-      end
-    end
-
-    describe 'include Shell' do
-      let(:object) { Object.new.extend(described_class) }
-
-      context 'when it runs' do
-        before { mock(Kernel).system('sh', chdir: '.') { true } }
-
-        it('passes run on') { expect(object.send(:run, 'sh')).to be true }
-      end
-
-      context 'when it launches' do
-        before { mock(Process).spawn('sh') { 7 } }
-
-        it('passes launch on') { expect(object.send(:launch, 'sh')).to eq 7 }
       end
     end
 

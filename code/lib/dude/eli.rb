@@ -3,8 +3,6 @@ require_relative 'homes'
 require_relative 'terminal'
 
 module Dude
-  def self.eli = Eli
-
   class Eli
     def self.argv(file, word)
       ['local', *word, file]

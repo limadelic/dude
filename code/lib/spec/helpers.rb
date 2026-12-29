@@ -3,6 +3,7 @@ require 'tmpdir'
 require_relative '../dude/clock'
 require_relative '../dude/env'
 require_relative '../dude/files'
+require_relative '../dude/refusal'
 require_relative '../dude/terminal'
 require_relative '../dude/helpers/target/move_target'
 require_relative '../dude/helpers/usage'
@@ -20,6 +21,7 @@ module Spec
     NAMED = Dude::Filters::NAMED
     Env = Dude::Env
     Files = Dude::Files
+    Refusal = Dude::Refusal
     Terminal = Dude::Terminal
     Target = Dude::Helpers::Target
     MoveTarget = Dude::Helpers::Target::MoveTarget
@@ -56,7 +58,7 @@ module Spec
     end
 
     def must_refuse(message, &action)
-      expect { action.call }.to raise_error(Dude.refusal, message.chomp)
+      expect { action.call }.to raise_error(Refusal, message.chomp)
     end
 
     def screen_of

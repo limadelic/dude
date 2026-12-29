@@ -5,8 +5,6 @@ require_relative '../shell'
 module Dude
   module Loops
     class Agents
-      include Shell
-
       def rows(*flags)
         all = parsed(*flags)
         flags.include?('--all') ? all : all.select { |row| row['pid'] }
@@ -20,7 +18,7 @@ module Dude
       end
 
       def capture(*flags)
-        out, status = capture2('claude', 'agents', *flags, '--json')
+        out, status = Shell.capture2('claude', 'agents', *flags, '--json')
         raise Dudes.missing unless status
 
         out

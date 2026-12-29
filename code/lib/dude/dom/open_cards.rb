@@ -7,8 +7,6 @@ require_relative '../terminal'
 module Dude
   module Dom
     class OpenCards
-      include Shell
-
       COMMAND = %w[
         gh issue list --state open --limit 1000 --json number,title,body
       ]
@@ -31,7 +29,7 @@ module Dude
       private
 
       def read
-        out, err, status = capture3(*COMMAND, chdir: @folder)
+        out, err, status = Shell.capture3(*COMMAND, chdir: @folder)
         Terminal.abort 'cannot run gh' unless status
         return JSON.parse(out) if status.success?
 

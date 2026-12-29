@@ -5,8 +5,6 @@ require_relative '../files'
 module Dude
   class Uninstall
     class GitCheck
-      include Shell
-
       REASON = 'git tracks it or cannot check it'.freeze
 
       def tracked?(path)
@@ -20,7 +18,7 @@ module Dude
       private
 
       def run(path)
-        capture3(
+        Shell.capture3(
           'git', '-C', File.dirname(path), 'ls-files', '--', File.basename(path)
         )
       end

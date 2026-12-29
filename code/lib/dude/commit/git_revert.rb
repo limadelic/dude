@@ -3,8 +3,6 @@ require_relative '../shell'
 module Dude
   module Commit
     class GitRevert
-      include Shell
-
       TEST_NAME = /(_spec|_test|\.spec|\.test|Test|Tests)\z/
 
       def initialize(files)
@@ -12,7 +10,7 @@ module Dude
       end
 
       def execute
-        sources.each { |f| run 'git', 'checkout', '--', f }
+        sources.each { |f| Shell.run 'git', 'checkout', '--', f }
       end
 
       private

@@ -87,13 +87,5 @@ module Dude
     def self.options(chdir, err)
       { chdir: chdir, in: File::NULL, **(err ? { err: err } : {}) }
     end
-
-    private
-
-    def capture2(...) = Shell.capture2(...)
-    def capture3(...) = Shell.capture3(...)
-    def capture2e(...) = Shell.capture2e(...)
-    def run(...) = Shell.run(...)
-    def launch(...) = Shell.launch(...)
   end
 end

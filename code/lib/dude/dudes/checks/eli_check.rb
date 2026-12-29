@@ -7,11 +7,13 @@ module Dude
   module Dudes
     module Checks
       class EliCheck
+        DudeEli = Dude::Eli
+
         FORK = Local::Resolver::FORK
         SKIP = :skip
         NONE = :none
 
-        def initialize(blocks, roster, paths = Paths.new, eli = Dude.eli)
+        def initialize(blocks, roster, paths = Paths.new, eli = DudeEli)
           @blocks = blocks
           @argv = EliArgv.new(roster)
           @paths = paths

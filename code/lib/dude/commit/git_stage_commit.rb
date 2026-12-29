@@ -4,8 +4,6 @@ require_relative '../terminal'
 module Dude
   module Commit
     class GitStageCommit
-      include Shell
-
       def initialize(files)
         @files = files
       end
@@ -18,11 +16,11 @@ module Dude
       private
 
       def stage
-        run 'git', 'add', '--', *@files
+        Shell.run 'git', 'add', '--', *@files
       end
 
       def commit
-        run 'git', 'commit', '-m', "TCR: #{names}", '--', *@files
+        Shell.run 'git', 'commit', '-m', "TCR: #{names}", '--', *@files
       end
 
       def names

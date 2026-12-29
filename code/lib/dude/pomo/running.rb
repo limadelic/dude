@@ -4,8 +4,6 @@ require_relative '../shell'
 module Dude
   module Pomo
     class Running
-      include Shell
-
       PROCESS = /timer\.sh|dude pomo timer/
       FIELDS = 'pid=,pgid=,command='
 
@@ -31,7 +29,7 @@ module Dude
       private
 
       def ps(pid)
-        capture2('ps', '-p', pid.to_s, '-o', FIELDS).first
+        Shell.capture2('ps', '-p', pid.to_s, '-o', FIELDS).first
       end
     end
   end

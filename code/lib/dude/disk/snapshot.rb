@@ -5,8 +5,6 @@ require_relative '../clock'
 module Dude
   module Disk
     class Snapshot
-      include Shell
-
       GB = 1024.0**2
 
       def initialize(folders = Folders.new)
@@ -35,7 +33,7 @@ module Dude
       end
 
       def size(path)
-        out, = capture3('du', '-sk', path)
+        out, = Shell.capture3('du', '-sk', path)
         (out.to_i / GB).round(3)
       end
     end

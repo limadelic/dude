@@ -11,7 +11,7 @@ module Dude
       LEVEL = '##'
       DEPTH = '#{1,2}'
 
-      def self.sections = @sections ||= Dude.eli.sections('local')
+      def self.sections = @sections ||= Eli.sections('local')
       def self.words(names = sections) = [*names.map(&:downcase), *ALIASES.keys]
 
       def self.heading(word, names = sections)

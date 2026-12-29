@@ -16,6 +16,7 @@ module Dude
           Resolver = Dude::Local::Resolver
           Block = Dude::Local::Block
           EliArgv = Dudes::Checks::EliArgv
+          DudeEli = Dude::Eli
 
           def initialize(registry)
             @registry = registry
@@ -26,7 +27,7 @@ module Dude
             name = session || 'dude'
             path = Resolver.path_of(name)
             Terminal.abort missing(name, path, session) unless found?(path)
-            Dude.eli.local(eli_argv(name, path))
+            DudeEli.local(eli_argv(name, path))
           end
 
           private
