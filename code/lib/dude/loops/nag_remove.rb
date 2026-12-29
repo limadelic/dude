@@ -1,11 +1,14 @@
 require 'json'
 require_relative '../files'
+require_relative 'attach'
 
 module Dude
   module Loops
     class NagRemove
+      include Attach
+
       Error = Class.new(StandardError)
-      ATTACH = 'nags: %d waits on a prompt, attach to answer'
+      ATTACH = "nags: %d #{TEXT}"
       FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }
 
       def initialize(rows) = @rows = rows

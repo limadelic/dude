@@ -97,6 +97,47 @@ module Dude
             it('says held by and exits 0') { expect(quiet).to be_nil }
           end
 
+          context 'when a dude waits on a permission prompt' do
+            let(:live) { [fern_prompt, { 'name' => 'elm.reed' }] }
+            let(:fern_attach) do
+              'elm.fern waits on a prompt, attach to answer'
+            end
+            let(:fern_prompt) do
+              {
+                'name' => 'elm.fern', 'status' => 'waiting',
+                'waitingFor' => 'permission prompt'
+              }
+            end
+
+            before do
+              dont_allow(Dudes::Talk::Message).new('elm.fern', text)
+              mock(Terminal).puts(fern_attach).ordered
+              mock(Terminal).puts(reed_sent).ordered
+              mock(Terminal).exit(1) { raise SystemExit.new(1) }
+            end
+
+            it('does not send to it, sends the rest') { run.to refused_exit }
+          end
+
+          context 'when a dude waits for input' do
+            let(:live) { [fern_input, { 'name' => 'elm.reed' }] }
+            let(:fern_input) do
+              {
+                'name' => 'elm.fern', 'status' => 'waiting',
+                'waitingFor' => 'input needed'
+              }
+            end
+
+            before do
+              mock(Dudes::Talk::Message).new('elm.fern', text) { fern }.ordered
+              mock(Terminal).puts(fern_sent).ordered
+              mock(Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
+              mock(Terminal).puts(reed_sent).ordered
+            end
+
+            it('sends the words to it') { expect(quiet).to be_nil }
+          end
+
           context 'when the gate refuses a dude' do
             let(:reason) { 'only elm talks to fern' }
 

@@ -1,5 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../loops/agents'
+require_relative '../../loops/attach'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
@@ -15,6 +16,8 @@ module Dude
         include Grammar
         include Dudes::Talk
         Agents = Loops::Agents
+        Attach = Loops::Attach
+        include Attach
         Attempt = Power::Attempt
         Targets = Helpers::Target::Targets
 
@@ -57,9 +60,10 @@ module Dude
         end
 
         def deliver(dude)
-          return off(dude) unless live.include?(dude.name)
+          row = live.find { |found| found['name'] == dude.name }
+          return off(dude) unless row
 
-          reason = refusal(dude)
+          reason = Attach.prompt?(row) ? "#{dude.name} #{TEXT}" : refusal(dude)
           return refused(reason) if reason
 
           send_to(dude.name)
@@ -88,7 +92,7 @@ module Dude
         end
 
         def live
-          @live ||= Agents.new.rows.map { |row| row['name'] }
+          @live ||= Agents.new.rows
         end
       end
     end
