@@ -1,4 +1,5 @@
 require_relative 'agent'
+require_relative 'owner'
 require_relative 'refusal'
 require_relative 'own'
 require_relative 'path'
@@ -50,7 +51,7 @@ module Dude
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)
         return if picture_read?(data, name)
-        return agent_reason(data) if data['tool_name'] == 'Agent'
+        return agent_reason(data, name) if data['tool_name'] == 'Agent'
 
         Refusal.new(data['tool_name']).reason
       end
@@ -69,8 +70,10 @@ module Dude
           Path.new(data.dig('tool_input', 'file_path'), data['cwd']).picture?
       end
 
-      def agent_reason(data)
-        Agent.new(data['tool_input'], @desk.definitions(data['cwd'])).reason
+      def agent_reason(data, name)
+        definitions = @desk.definitions(data['cwd'])
+        Agent.new(data['tool_input'], definitions).reason ||
+          Owner.new(data['tool_input'], name, definitions).reason
       end
 
       def late?(data, name)

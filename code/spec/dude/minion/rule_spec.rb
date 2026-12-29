@@ -132,10 +132,17 @@ module Dude
       before do
         data['cwd'] = '/work'
         stub(desk).definitions('/work') { definitions }
-        mock(definitions).text('scout') { text }
+        mock(definitions).text('scout').at_least(1) { text }
       end
 
       it('is silent with a file on haiku') { expect(reason).to be_nil }
+
+      context 'with an owner in its file' do
+        let(:text) { "- @reed: keeps the keys\n" }
+        let(:input) { { 'subagent_type' => 'scout', 'model' => 'haiku' } }
+
+        it('asks for the owner') { expect(reason).to match(/one of @reed/) }
+      end
 
       context 'with no file' do
         let(:text) { '' }
