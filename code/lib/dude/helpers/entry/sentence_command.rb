@@ -8,7 +8,7 @@ require_relative '../../dom/cards'
 require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
-require_relative '../notes/local_edit'
+require_relative '../notes/local_set'
 require_relative '../selection'
 require_relative '../../bar'
 require_relative '../usage'
@@ -56,7 +56,7 @@ module Dude
             @sentence.terms.any? { _1.kind == NAMED }
         end
 
-        def edit?
+        def set?
           @sentence.command == MESSAGE &&
             @sentence.words.first == 'set' && @sentence.words.size > 2 &&
             (@sentence.terms.empty? || single_name?)
@@ -103,7 +103,7 @@ module Dude
         def run
           return LocalNamed.new(@words, @registry).call if named_local?
           return Cards.new(dom_name, @registry).call if dom_cards?
-          return LocalEdit.new(@words, @registry).call if edit?
+          return LocalSet.new(@words, @registry).call if set?
 
           COMMANDS[@sentence.command].new(words, @registry).call
         end

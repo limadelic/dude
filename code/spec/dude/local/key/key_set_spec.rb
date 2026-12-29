@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/local/key/key_edit'
+require_relative '../../../../lib/dude/local/key/key_set'
 
 module Dude
   module Local
     module Key
-      describe KeyEdit do
+      describe KeySet do
         let(:sut) { described_class.new(file, 'role', words, lock: locks) }
         let(:run) { sut.call }
         let(:words) { 'nest' }

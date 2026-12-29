@@ -1,5 +1,5 @@
 require_relative '../../grammar/sentence'
-require_relative '../../local/key/key_edit'
+require_relative '../../local/key/key_set'
 require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
 require_relative '../../homes'
@@ -14,12 +14,12 @@ require_relative '../../env'
 module Dude
   module Helpers
     module Notes
-      class LocalEdit
+      class LocalSet
         NoDude = Dudes::NoDude
         include Grammar
         include Local
         NAMED = Filters::NAMED
-        KeyEdit = Local::Key::KeyEdit
+        KeySet = Local::Key::KeySet
         GateRefusal = Local::Gate::Refusal
         NO_FOLDER = Block::NO_FOLDER
         ROOT = Resolver::ROOT
@@ -74,7 +74,7 @@ module Dude
         def write
           file = path
           Terminal.puts Homes.tilde(file) unless name
-          KeyEdit.new(file, key, value).call
+          KeySet.new(file, key, value).call
         end
 
         def path

@@ -1,4 +1,4 @@
-Feature: Edit writes or cuts a key line in the local of a dude
+Feature: Set writes or cuts a key line in the local of a dude
 
   @roster:whoami @dude:sprig
   Scenario: A key with words is added after the last line of the Todo

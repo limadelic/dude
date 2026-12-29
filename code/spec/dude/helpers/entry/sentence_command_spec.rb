@@ -385,37 +385,37 @@ module Dude
           end
         end
 
-        describe 'edit of a key' do
+        describe 'set of a key' do
           let(:write) { Object.new }
 
           context 'when a name comes first' do
             let(:words) { %w[@ walter set role nest] }
 
             before do
-              mock(Notes::LocalEdit).new(words, registry) { write }
+              mock(Notes::LocalSet).new(words, registry) { write }
               mock(write).call
               guard
             end
 
-            it('edits the key of that name') { sut.call }
+            it('sets the key of that name') { sut.call }
           end
 
           context 'when no name comes' do
             let(:words) { %w[set role nest] }
 
             before do
-              mock(Notes::LocalEdit).new(words, registry) { write }
+              mock(Notes::LocalSet).new(words, registry) { write }
               mock(write).call
               guard
             end
 
-            it('edits the key of the caller') { sut.call }
+            it('sets the key of the caller') { sut.call }
           end
 
           context 'when a dom comes before the key' do
             let(:words) { %w[dom xvcd set role nest] }
 
-            it('is not an edit') { expect(sut).not_to be_edit }
+            it('is not a set') { expect(sut).not_to be_set }
           end
         end
       end

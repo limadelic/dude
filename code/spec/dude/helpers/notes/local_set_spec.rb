@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/notes/local_edit'
+require_relative '../../../../lib/dude/helpers/notes/local_set'
 
 module Dude
   module Helpers
     module Notes
-      describe LocalEdit do
+      describe LocalSet do
         let(:sut) { described_class.new(words, registry, own: own) }
         let(:run) { sut.call }
         let(:registry) { Object.new }
@@ -23,7 +23,7 @@ module Dude
         context 'when the key is the riley' do
           before do
             stub(own).name { 'ox' }
-            dont_allow(Local::Key::KeyEdit).new
+            dont_allow(Local::Key::KeySet).new
           end
 
           context 'as riley' do
@@ -66,7 +66,7 @@ module Dude
             stub(own).name { 'ox' }
             stub(Local::Resolver).path_of('ox') { path }
             stub(Files).exist?(path) { true }
-            mock(Local::Key::KeyEdit).new(path, 'task', 'write it') { write }
+            mock(Local::Key::KeySet).new(path, 'task', 'write it') { write }
             mock(write).call
           end
 
@@ -80,7 +80,7 @@ module Dude
             stub(own).name { 'ox' }
             stub(Local::Resolver).path_of('ox') { path }
             stub(Files).exist?(path) { true }
-            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -94,7 +94,7 @@ module Dude
             stub(own).name { 'ox' }
             stub(Local::Resolver).path_of('ox') { path }
             stub(Files).exist?(path) { true }
-            mock(Local::Key::KeyEdit).new(path, 'role', nil) { write }
+            mock(Local::Key::KeySet).new(path, 'role', nil) { write }
             mock(write).call
           end
 
@@ -110,7 +110,7 @@ module Dude
             stub(own).name { 'ox' }
             stub(Local::Resolver).path_of('ox') { path }
             stub(Files).exist?(path) { true }
-            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -125,7 +125,7 @@ module Dude
             stub(selection).dude_names { ['fig'] }
             stub(own).name { 'ox' }
             stub(own).path { path }
-            dont_allow(Local::Key::KeyEdit).new
+            dont_allow(Local::Key::KeySet).new
           end
 
           it('refuses') { expect { run }.to raise_error(Refusal, own_only) }
@@ -140,7 +140,7 @@ module Dude
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { fig }
             stub(Files).exist?(fig) { true }
-            mock(Local::Key::KeyEdit).new(fig, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(fig, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -158,7 +158,7 @@ module Dude
             stub(Files).exist?(fig) { false }
             stub(Files).mkdir_p('/fig/fig') { nil }
             mock(Files).write(fig, '')
-            mock(Local::Key::KeyEdit).new(fig, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(fig, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -174,7 +174,7 @@ module Dude
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { nil }
             dont_allow(Files).exist?
-            dont_allow(Local::Key::KeyEdit).new
+            dont_allow(Local::Key::KeySet).new
           end
 
           let(:refusal) { [Dudes::NoDude, 'no dude named fig'] }
@@ -188,7 +188,7 @@ module Dude
           before do
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { [] }
-            dont_allow(Local::Key::KeyEdit).new
+            dont_allow(Local::Key::KeySet).new
           end
 
           it('refuses ghost') do
@@ -204,7 +204,7 @@ module Dude
             stub(own).path { path }
             stub(Files).exist?(path) { true }
             mock(Terminal).puts(path)
-            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -222,7 +222,7 @@ module Dude
             stub(Files).mkdir_p('/fig/ox') { nil }
             mock(Files).write(path, '')
             mock(Terminal).puts(path)
-            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(Local::Key::KeySet).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -238,7 +238,7 @@ module Dude
             stub(Env).here { '/fig/ox' }
             stub(Files).exist?(path) { false }
             dont_allow(Files).write
-            dont_allow(Local::Key::KeyEdit).new
+            dont_allow(Local::Key::KeySet).new
           end
 
           it('says how to start one') do

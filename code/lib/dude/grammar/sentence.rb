@@ -27,12 +27,12 @@ module Dude
         word = words.first
         return false unless word
         return false if words.size == 1 && %w[dom don].include?(word)
-        return true if known?(word) || edit?(words)
+        return true if known?(word) || set?(words)
 
         word.include?('*') || word.match?(MINUS)
       end
 
-      def self.edit?(words) = words.first == 'set' && words.size > 2
+      def self.set?(words) = words.first == 'set' && words.size > 2
 
       def self.known?(word)
         FILTERS.key?(word) || SETS.key?(word) || SHAPES.command?(word)
