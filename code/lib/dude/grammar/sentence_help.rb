@@ -9,6 +9,7 @@ module Dude
       Body = Local::Body
 
       LINES = {
+        'all' => ['all [COMMAND]', 'Each dude on the list'],
         'ls' => ['ls', 'List your dudes'],
         'dom' => ['dom NAME [COMMAND]', 'List the dudes of a dom'],
         'dons' => ['dons', 'List each dom with its don'],
