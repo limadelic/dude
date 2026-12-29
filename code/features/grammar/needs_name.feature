@@ -1,9 +1,10 @@
 @roster:empty
 Feature: A verb with no name says it needs one
 
+  @roster:sent
   Scenario Outline: A verb with no name means dude
     * > dude <sentence>
-      | no dudes yet, start with: dude yolo |
+      | no dude named dude |
     Examples:
       | sentence     |
       | on           |
