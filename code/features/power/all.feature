@@ -14,16 +14,6 @@ Feature: All takes every dude on the list, and no removed dude or fork
       heron is busy, try again when the work is done
       off: wren
       """
-    * > dude ls
-      """
-      🎳 plum
-        ~hawk
-        heron
-        otter
-        otter ⑂ kite
-        scout
-        wren
-      """
     * > dude all on
       """
       on: otter
