@@ -5,7 +5,7 @@ module ClaudeSendStub
       require 'json'
 
       args = ARGV
-      text = args[args.index('--') + 1]
+      text = args.last[%r{\\A<words>(.*)</words>\\z}m, 1]
       prompt = args[args.index('--system-prompt') + 1]
       name = prompt[/named (.+?) with/, 1]
       id = text[/\\Arun CronDelete with id (\\S+)\\z/, 1]
