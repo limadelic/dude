@@ -13,6 +13,7 @@ Feature: With no dude at all, a command says to start or make one
       | mv walter    |
       | rm           |
       | on           |
+      | cat          |
       | local        |
       | edit todo x  |
       | todo         |

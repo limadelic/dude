@@ -15,12 +15,15 @@ module Dude
         let(:path) { local }
         let(:ask) { "No local for wren: ask dude to add your row.\n" }
         let(:text) { "# wren\n\n## Rules\n" }
+        let(:nobody) { Object.new }
 
         before do
           stub(registry).roster { roster }
           stub(Local::Session).current { session }
           stub(Env).claude { '/home/fig/.claude' }
           stub(session).name { caller_name }
+          stub(Dudes::Nobody).new { nobody }
+          stub(nobody).none? { false }
         end
 
         describe '#call' do
@@ -47,6 +50,34 @@ module Dude
               it 'passes the filter words on to the section verb' do
                 sut.call
               end
+            end
+          end
+
+          context 'when no dude is on any row' do
+            let(:roster) { {} }
+            let(:caller_name) { nil }
+            let(:start) { 'no dudes yet, start with: dude yolo' }
+
+            before do
+              stub(nobody).none? { true }
+              stub(nobody).text { start }
+              stub(Env).home { '/home/fig' }
+              stub(Env).here { '/home/fig/work' }
+              stub(Files).file? { false }
+            end
+
+            it('refuses to start') { must_refuse(start) { sut.call } }
+
+            context 'with a file to print' do
+              before do
+                stub(Files).file?('/home/fig/.claude/CLAUDE.md') { true }
+                stub(Local::Text).read { "Home rule\n" }
+                mock(Terminal).puts(
+                  'Contents of /home/fig/.claude/CLAUDE.md:', "Home rule\n", ''
+                )
+              end
+
+              it('prints the file and does not refuse') { sut.call }
             end
           end
 

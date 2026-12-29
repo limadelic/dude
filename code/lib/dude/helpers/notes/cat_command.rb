@@ -11,6 +11,9 @@ require_relative 'section_command'
 require_relative '../usage'
 require_relative '../../terminal'
 require_relative '../../files'
+require_relative '../../refusal'
+require_relative '../../dudes/nobody'
+require_relative '../../dudes/lists/known'
 
 module Dude
   module Helpers
@@ -20,6 +23,8 @@ module Dude
         include Grammar
         include Local
 
+        Nobody = Dudes::Nobody
+        Known = Dudes::Lists::Known
         FILES = %w[CLAUDE.md CLAUDE.local.md]
         SHAPES = [[Set.new(Body.words)], []]
 
@@ -62,11 +67,16 @@ module Dude
         end
 
         def chain
-          files.uniq.select { |path| Files.file?(path) }.each do |path|
+          paths = files.uniq.select { |path| Files.file?(path) }
+          raise Refusal, nobody.text if paths.empty? && nobody.none?
+
+          paths.each do |path|
             Terminal.puts "Contents of #{path}:",
               Text.read(path), ''
           end
         end
+
+        def nobody = Nobody.new(Known.new(@registry))
 
         def files
           [Env.claude, *folders].flat_map do |dir|
