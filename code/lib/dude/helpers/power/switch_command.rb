@@ -6,6 +6,8 @@ require_relative '../../dudes/birth/start_folder'
 require_relative '../../dudes/talk/gate'
 require_relative 'attempt'
 require_relative 'relaunch'
+require_relative 'restore_command'
+require_relative '../selection'
 require_relative '../target/targets'
 require_relative '../usage'
 
@@ -31,6 +33,8 @@ module Dude
         end
 
         def on
+          return RestoreCommand.new(@words, @registry).call if removed?
+
           results = launches(targets)
           results.each { |result| Terminal.puts line(result) }
           failed = results.any? { |_name, status, _value| status == :failed }
@@ -45,6 +49,8 @@ module Dude
         end
 
         private
+
+        def removed? = Selection.new(@words, @registry).gone_named?
 
         def check
           needs_one(@sentence.terms)

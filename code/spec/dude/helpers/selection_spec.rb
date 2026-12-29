@@ -835,6 +835,45 @@ module Dude
         end
       end
 
+      describe '#gone_named?' do
+        let(:words) { %w[@ otter] }
+
+        before { stub(registry).removed { ['otter'] } }
+
+        it('is true for a removed dude with no live row') do
+          expect(sut.gone_named?).to be(true)
+        end
+
+        context 'when a dom is given' do
+          let(:words) { %w[dom rec @ otter] }
+
+          it('is false when the words name a dom') do
+            expect(sut.gone_named?).to be(false)
+          end
+        end
+
+        context 'when the removed dude is live' do
+          before do
+            stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
+            stub(agents).rows('--all') do
+              [{ 'name' => 'otter', 'sessionId' => 'x', 'state' => 'idle' }]
+            end
+          end
+
+          it('is false when the removed dude has a live row') do
+            expect(sut.gone_named?).to be(false)
+          end
+        end
+
+        context 'when a name that is not removed is given beside it' do
+          let(:words) { %w[@ otter @ rec.one] }
+
+          it('is false when another dude is named') do
+            expect(sut.gone_named?).to be(false)
+          end
+        end
+      end
+
       describe '#blocks with the forks' do
         let(:words) { %w[forks] }
 

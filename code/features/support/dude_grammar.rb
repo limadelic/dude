@@ -72,9 +72,14 @@ module DudeGrammar
       DudeGrammar.roster_json(name, 'live')
   end
 
+  OLD_SILOS = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
+  ROSTER_FILES = ['.claude/dude/roster.json', OLD_SILOS].freeze
+
   def home_roster
-    path = File.join(@home, '.claude', 'dude', 'roster.json')
-    File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
+    ROSTER_FILES.each do |rel|
+      path = File.join(@home, rel)
+      File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
+    end
   end
 
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])

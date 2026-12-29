@@ -28,6 +28,17 @@ Feature: On and off start and stop dudes
     * > dude finch on
       | on: finch |
 
+  @roster:listed @off:listed
+  Scenario: On brings back a removed dude, as -rm does
+    * > dude ls
+      | ~dude |
+    * > dude on
+      | back: dude |
+    * > dude ls
+      """
+        dude
+      """
+
   Scenario: Off and on take each dude of the set
     * > dude dom elm off
       """

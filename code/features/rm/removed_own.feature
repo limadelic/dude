@@ -11,7 +11,6 @@ Feature: A removed dude stays out while only its own job has its name
     Examples:
       | command   |
       | off       |
-      | on        |
       | hi there  |
       | color red |
       | mv dude5  |
@@ -27,7 +26,6 @@ Feature: A removed dude stays out while only its own job has its name
     Examples:
       | command   |
       | off       |
-      | on        |
       | hi there  |
       | color red |
       | mv dude5  |

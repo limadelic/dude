@@ -24,6 +24,7 @@ module Dude
         let(:revived) { {} }
         let(:failed) { {} }
         let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
+        let(:selection) { Object.new }
 
         def run_off = expect { sut.off }
 
@@ -39,6 +40,8 @@ module Dude
           stub(Env).session { caller_id }
           stub(Target::Targets).new(words, registry) { targets }
           stub(targets).call { dudes }
+          stub(Selection).new(words, registry) { selection }
+          stub(selection).gone_named? { false }
         end
 
         context 'when the set is everybody' do
@@ -155,6 +158,20 @@ module Dude
               run_off.to raise_error(quit)
             end
           end
+        end
+
+        describe '#on when the dude is removed' do
+          let(:words) { %w[otter on] }
+          let(:restore) { Object.new }
+
+          before do
+            stub(selection).gone_named? { true }
+            stub(RestoreCommand).new(%w[otter on], registry) { restore }
+            mock(restore).call
+            dont_allow(Dudes::Sleep::Wake).new
+          end
+
+          it('brings the dude back as -rm does') { sut.on }
         end
 
         describe '#on' do

@@ -68,6 +68,11 @@ module Dude
         all_names(every: every).select { |name| @registry.roster.key?(name) }
       end
 
+      def gone_named?
+        dudes = @selector.dudes
+        !@selector.dom && dudes.any? && (dudes - hidden).empty?
+      end
+
       private
 
       def selectors
