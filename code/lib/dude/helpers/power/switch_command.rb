@@ -17,6 +17,8 @@ module Dude
         include Grammar
         Park = Dudes::Sleep::Park
 
+        StartFolder = Dudes::Birth::StartFolder
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -111,7 +113,7 @@ module Dude
         def caller?(dude) = dude.id == Env.session
 
         def folder(dude)
-          Dudes.start_folder.of(dude.name, dude.dom, @registry)
+          StartFolder.of(dude.name, dude.dom, @registry)
         end
       end
     end

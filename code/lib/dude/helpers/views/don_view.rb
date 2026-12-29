@@ -8,6 +8,7 @@ module Dude
     module Views
       class DonView
         include Grammar
+        DudeList = Dudes::Lists::List
         Store = Dom::Store
 
         def initialize(words, registry)
@@ -17,7 +18,7 @@ module Dude
 
         def call
           Store.new(@registry).verify!(name)
-          Terminal.puts Dudes.list.dons(name)
+          Terminal.puts DudeList.new.dons(name)
         end
 
         private

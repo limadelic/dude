@@ -6,6 +6,7 @@ module Dude
   module Dudes
     module Resume
       class SkipFlag
+        SKIP = Birth::Start::SKIP
         MODE = '--permission-mode'
         BYPASS = 'bypassPermissions'
 
@@ -17,7 +18,7 @@ module Dude
         end
 
         def call
-          skip? ? [Birth.skip] : []
+          skip? ? [SKIP] : []
         end
 
         private
@@ -33,7 +34,7 @@ module Dude
         end
 
         def skip_words?(flags)
-          flags.include?(Birth.skip) || bypass?(flags)
+          flags.include?(SKIP) || bypass?(flags)
         end
 
         def bypass?(flags)

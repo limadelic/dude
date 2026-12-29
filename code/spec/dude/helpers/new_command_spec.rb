@@ -49,7 +49,7 @@ module Dude
 
       def solo_made(name, dom, color, maker = creation)
         mock(store).open!('fig') if dom
-        mock(Dudes).creation(name, dom, registry, color) { maker }
+        mock(Dudes::Birth::Creation).new(name, dom, registry, color) { maker }
         mock(maker).call
       end
 
@@ -63,7 +63,7 @@ module Dude
           caller_in(nil)
           mock(Terminal).warn(Usage::TEXT)
           mock(Terminal).exit(1) { raise SystemExit.new(1) }
-          dont_allow(Dudes).creation
+          dont_allow(Dudes::Birth::Creation).new
           dont_allow(Dom::Creation).new
           dont_allow(Dom::ForkCreation).new
         end
@@ -193,7 +193,7 @@ module Dude
         context 'when no solo is made' do
           before do
             stub(zulu).call
-            dont_allow(Dudes).creation
+            dont_allow(Dudes::Birth::Creation).new
           end
 
           it('makes no solo') { run_sut }
@@ -258,7 +258,7 @@ module Dude
       context 'when the dom is unknown' do
         let(:words) { %w[new solo robin dom gecko] }
 
-        before { dont_allow(Dudes).creation }
+        before { dont_allow(Dudes::Birth::Creation).new }
 
         it_behaves_like 'an unknown dom'
       end
@@ -336,7 +336,7 @@ module Dude
         let(:refusal) { 'dew is a fork' }
 
         before do
-          mock(Dudes).named(anything, registry) { named }
+          mock(Dudes::Lists::Named).new(anything, registry) { named }
           mock(named).refuse { raise Refusal, 'dew is a fork' }
         end
 
@@ -358,7 +358,7 @@ module Dude
         before do
           stub(targets).call { [otter] }
           stub(selection).call
-          stub(Dudes).named(anything, registry) { named }
+          stub(Dudes::Lists::Named).new(anything, registry) { named }
           stub(named).refuse
           stub(NewForks).new([otter], 'kit', registry) { forks }
           stub(forks).call { refused }

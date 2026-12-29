@@ -36,7 +36,6 @@ module Dude
           )
         end
         let(:skip) { '--dangerously-skip-permissions' }
-        let(:log_class) { Object.new }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:folder) { '/fixture/dom/fig' }
         let(:job) { '1a2b3c4d' }
@@ -67,9 +66,7 @@ module Dude
         let(:no_job) { Object.new.tap { |found| stub(found).call { nil } } }
 
         before do
-          stub(Birth).log_file(session) { transcript }
-          stub(Birth).log_class { log_class }
-          stub(log_class).new(session) { transcript }
+          stub(Birth::TranscriptFile).new(session) { transcript }
           stub(Files).directory? { |path| !gone.include?(path) }
           stub(Env).bin { bin }
           stub(Shell).capture2('claude', 'agents', '--json') do

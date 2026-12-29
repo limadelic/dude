@@ -81,7 +81,7 @@ module Dude
               before do
                 stub(Helpers::Lookup).new(live) { lookup }
                 stub(lookup).id('otter', { 'id' => 'o1' }) { 'o9' }
-                mock(Birth).name_taken('wren', registry, rest) { check }
+                mock(Birth::NameTaken).new('wren', registry, rest) { check }
               end
 
               context 'when the name is in use' do

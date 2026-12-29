@@ -4,7 +4,7 @@ require_relative '../resume_flags'
 module Dude
   module Dudes
     module Forks
-      class Start < Birth.start
+      class Start < Birth::Start
         def initialize(name, folder, parent, registry)
           super(name, folder, nil)
           @parent = parent

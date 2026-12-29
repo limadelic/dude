@@ -16,6 +16,7 @@ module Dude
     module Acts
       class ColorCommand
         include Usage
+        SessionColors = Dudes::Lists::SessionColors
 
         NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
@@ -90,7 +91,7 @@ module Dude
 
         def show(job, id)
           name = job[:color] || 'default'
-          colors = Dudes.job_colors([job])
+          colors = SessionColors.new([job])
           Terminal.puts colors.paint(name, id)
         end
 

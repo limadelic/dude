@@ -8,16 +8,8 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Birth
-      def self.files = Start.files
-      def self.skip = Start.skip
-      def self.start = Start
-
       class Start
         Id = Sleep::Run::Id
-
-        def self.failed = Failed
-        def self.files = FILES
-        def self.skip = SKIP
 
         Failed = Claude.failed
 

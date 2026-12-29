@@ -9,6 +9,7 @@ module Dude
     module Views
       class ShowCommand
         include Grammar
+        DudeList = Dudes::Lists::List
 
         def self.shapes = []
 
@@ -23,9 +24,7 @@ module Dude
           return view.new(@words, @registry).call if view?
           return @lists.list if @lists.listed?
 
-          Selection.new(
-            @words, @registry, renderer: Dudes.list_class
-          ).call
+          Selection.new(@words, @registry, renderer: DudeList).call
         end
 
         private

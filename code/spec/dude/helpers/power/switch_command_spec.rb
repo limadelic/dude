@@ -24,7 +24,6 @@ module Dude
         let(:revived) { {} }
         let(:failed) { {} }
         let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
-        let(:starts) { Object.new }
         let(:gate) { Object.new }
 
         def run_off = expect { sut.off }
@@ -41,7 +40,6 @@ module Dude
           stub(Env).session { caller_id }
           stub(Target).targets(words, registry) { targets }
           stub(targets).call { dudes }
-          stub(Dudes).start_folder { starts }
         end
 
         context 'when the set is everybody' do
@@ -166,7 +164,9 @@ module Dude
           before do
             stub(Dudes).gate_class { gate }
             stub(gate).check.with_any_args { nil }
-            stub(starts).of('otter', 'plum', registry) { folder }
+            stub(Dudes::Birth::StartFolder).of('otter', 'plum', registry) {
+              folder
+            }
             stub(revive).failed { failed }
             mock(revive).call { revived }
           end
@@ -239,7 +239,7 @@ module Dude
             end
 
             before do
-              stub(starts).of('otter', nil, registry) { nil }
+              stub(Dudes::Birth::StartFolder).of('otter', nil, registry) { nil }
               stub(Dudes::Sleep::Wake).new('otter', 's1', nil) { failing }
               stub(failing).call { raise Dudes::Claude::Failed, 'no folder' }
               mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
@@ -253,7 +253,9 @@ module Dude
             let(:dudes) { [gull, otter] }
 
             before do
-              stub(starts).of('gull', 'plum', registry) { folder }
+              stub(Dudes::Birth::StartFolder).of('gull', 'plum', registry) {
+                folder
+              }
               stub(Dudes::Sleep::Wake).new('gull', 'g1', folder) { failing }
               stub(failing).call { raise Dudes::Claude::Failed, 'no room' }
               launch({ 'otter' => 'job1' })

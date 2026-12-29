@@ -8,12 +8,10 @@ require_relative 'start'
 
 module Dude
   module Dudes
-    def self.creation(...) = Birth.creation(...)
-
     module Birth
-      def self.creation(...) = Creation.new(...)
-
       class Creation
+        Failed = Start::Failed
+
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
           @dom = dom
@@ -71,7 +69,7 @@ module Dude
 
         def finish
           written = @kit.written?(@id)
-          raise Start.failed, 'the session did not start' unless written
+          raise Failed, 'the session did not start' unless written
 
           paint if @color
           place
@@ -83,7 +81,7 @@ module Dude
         def paint
           return if @kit.paint(@id, @color)
 
-          raise Start.failed, "#{@name} has no session"
+          raise Failed, "#{@name} has no session"
         end
 
         def quit(error)

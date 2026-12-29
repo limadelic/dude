@@ -102,7 +102,7 @@ module Dude
             before do
               stub(Job::Reader).new { reader }
               stub(reader).call { [] }
-              stub(Dudes).job_colors([]) { colors }
+              stub(Dudes::Lists::SessionColors).new([]) { colors }
               stub(colors).tint('lana', nil) { 'LANA' }
               stub(colors).tint('mars', nil) { 'MARS' }
               stub(PlanFile).new('mars', id) { mars }

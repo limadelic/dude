@@ -3,16 +3,8 @@ require_relative '../../dom/store'
 require_relative '../../job/find'
 
 module Dude
-  def self.backgrounds = Dudes.backgrounds
-
   module Dudes
-    def self.job_colors(...) = Lists.job_colors(...)
-    def self.backgrounds = Lists.backgrounds
-
     module Lists
-      def self.job_colors(...) = SessionColors.new(...)
-      def self.backgrounds = SessionColors.backgrounds
-
       class SessionColors
         Find = Job::Find
         Parked = Sleep::Parked

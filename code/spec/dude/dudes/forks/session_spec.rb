@@ -30,7 +30,7 @@ module Dude
           before do
             stub(ResumeFlags).loaded { fresh }
             stub(start).call { id }
-            stub(Birth.start_folder)
+            stub(Birth::StartFolder)
               .of('otter', 'fig', registry) { folder }
             stub(Start)
               .new('otter ⑂ kit', folder, dude, fresh) { start }
@@ -61,7 +61,7 @@ module Dude
           before do
             stub(Transcript::DudeRegistry).new { roster }
             mock(roster).load
-            stub(Birth.start_folder)
+            stub(Birth::StartFolder)
               .of('otter', 'fig', registry) { '/fixture/fig' }
             mock(Start)
               .new('otter ⑂ kit', '/fixture/fig', dude, roster) { start }
@@ -74,7 +74,7 @@ module Dude
         end
 
         describe '#wait' do
-          before { stub(Birth).log_wait('k9') { waiter } }
+          before { stub(Birth::TranscriptWait).new('k9') { waiter } }
 
           context 'when the transcript is not there' do
             before { stub(waiter).call { false } }

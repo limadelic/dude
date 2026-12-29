@@ -27,10 +27,10 @@ module Dude
           stub(reader).call { jobs }
           stub(parentage).dom('oak ⑂ fig') { 'plum' }
           stub(parentage).dom('ash') { 'elm' }
-          stub(Dudes).log_file('s1') { file(true) }
-          stub(Dudes).log_file('s2') { file(false) }
-          stub(Dudes).log_file('s3') { file(true) }
-          stub(Dudes).log_file('s4') { file(true) }
+          stub(Dudes::Birth::TranscriptFile).new('s1') { file(true) }
+          stub(Dudes::Birth::TranscriptFile).new('s2') { file(false) }
+          stub(Dudes::Birth::TranscriptFile).new('s3') { file(true) }
+          stub(Dudes::Birth::TranscriptFile).new('s4') { file(true) }
         end
 
         it('moves a fork by its parent dom') { expect(ids).to eq(%w[s1 s4]) }

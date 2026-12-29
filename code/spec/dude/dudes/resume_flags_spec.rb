@@ -32,7 +32,7 @@ module Dude
       end
 
       context 'when both files are there' do
-        before { mock(Birth.start).settings(home, names) { hook_json } }
+        before { mock(Birth::Start).settings(home, names) { hook_json } }
 
         it('gives both hooks') { expect(settings_run).to eq(hooked) }
       end
@@ -40,7 +40,7 @@ module Dude
       context 'when only the local file is there' do
         let(:present) { local_only }
 
-        before { mock(Birth.start).settings(home, local_only) { hook_json } }
+        before { mock(Birth::Start).settings(home, local_only) { hook_json } }
 
         it('gives the local hook') { expect(settings_run).to eq(hooked) }
       end
@@ -48,7 +48,7 @@ module Dude
       context 'when no file is there' do
         let(:present) { [] }
 
-        before { dont_allow(Birth.start).settings }
+        before { dont_allow(Birth::Start).settings }
 
         it('gives no settings with no file') { expect(settings_run).to eq([]) }
       end
@@ -56,13 +56,13 @@ module Dude
       context 'when the dude is a fork with no home' do
         let(:known) { { 'robin' => { 'parent' => 'code', 'fork' => 'pomo' } } }
 
-        before { dont_allow(Birth.start).settings }
+        before { dont_allow(Birth::Start).settings }
 
         it('gives no settings with no home') { expect(settings_run).to eq([]) }
       end
 
       context 'when the settings and the skip flag are there' do
-        before { mock(Birth.start).settings(home, names) { hook_json } }
+        before { mock(Birth::Start).settings(home, names) { hook_json } }
 
         it('gives settings, then skip') { expect(flags_run).to eq(hooked_skip) }
       end
@@ -70,7 +70,7 @@ module Dude
       context 'when no file is there and the skip flag is there' do
         let(:present) { [] }
 
-        before { dont_allow(Birth.start).settings }
+        before { dont_allow(Birth::Start).settings }
 
         it('gives only the skip flag') { expect(flags_run).to eq([flag_text]) }
       end
@@ -78,7 +78,7 @@ module Dude
       context 'when the skip flag is not there' do
         let(:word_list) { [] }
 
-        before { mock(Birth.start).settings(home, names) { hook_json } }
+        before { mock(Birth::Start).settings(home, names) { hook_json } }
 
         it('gives the settings') { expect(flags_run).to eq(hooked) }
       end
@@ -87,7 +87,7 @@ module Dude
         let(:present) { [] }
         let(:word_list) { [] }
 
-        before { dont_allow(Birth.start).settings }
+        before { dont_allow(Birth::Start).settings }
 
         it('gives no flags') { expect(flags_run).to eq([]) }
       end
@@ -95,7 +95,7 @@ module Dude
       context 'when the skip flag is not given' do
         before do
           mock(Resume::SkipFlag).new(session) { asker }
-          mock(Birth.start).settings(home, names) { hook_json }
+          mock(Birth::Start).settings(home, names) { hook_json }
         end
 
         it('builds a default skip flag') do
@@ -126,7 +126,7 @@ module Dude
         let(:hook) { 'settings with the hook of CLAUDE.md' }
         let(:settings) { described_class.settings('robin ⑂ kit', registry) }
 
-        before { stub(Birth.start).settings(home, ['CLAUDE.md']) { hook } }
+        before { stub(Birth::Start).settings(home, ['CLAUDE.md']) { hook } }
 
         it 'gives the settings with the hook of the parent CLAUDE.md only' do
           expect(settings).to eq(['--settings', hook])

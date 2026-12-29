@@ -7,6 +7,7 @@ module Dude
     module Moves
       class Rename
         class Known
+          NameTaken = Birth::NameTaken
           Agents = Loops::Agents
 
           Lookup = Helpers::Lookup
@@ -25,7 +26,7 @@ module Dude
           end
 
           def taken?(name, dude)
-            Birth.name_taken(name, @registry, others(dude)).call
+            NameTaken.new(name, @registry, others(dude)).call
           end
 
           private

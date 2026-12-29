@@ -6,9 +6,11 @@ require_relative 'store'
 module Dude
   module Dom
     class List
+      DudeList = Dudes::Lists::List
+
       def initialize(
         store = Store.new,
-        dudes = Dudes.list,
+        dudes = DudeList.new,
         selection = Selection.new([])
       )
         @store = store

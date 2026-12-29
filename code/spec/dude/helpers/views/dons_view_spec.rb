@@ -11,7 +11,7 @@ module Dude
         let(:dude_list) { Object.new }
 
         before do
-          stub(Dudes).list { dude_list }
+          stub(Dudes::Lists::List).new { dude_list }
           stub(dude_list).dons(minus: []) { 'plum' }
         end
 

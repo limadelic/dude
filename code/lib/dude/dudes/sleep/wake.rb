@@ -12,6 +12,7 @@ module Dude
   module Dudes
     module Sleep
       class Wake
+        TranscriptFile = Birth::TranscriptFile
         Id = Run::Id
 
         def initialize(name, session, folder, parked = Parked.new,
@@ -64,7 +65,7 @@ module Dude
         end
 
         def verify
-          return if Birth.log_file(@session).exist?
+          return if TranscriptFile.new(@session).exist?
 
           raise Claude.named, "#{@name} has no session to bring back"
         end

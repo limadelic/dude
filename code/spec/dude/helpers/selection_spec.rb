@@ -14,7 +14,6 @@ module Dude
       let(:store) { Object.new }
       let(:agents) { Object.new }
       let(:parked) { Object.new }
-      let(:lists) { Object.new }
       let(:renderer) { Object.new }
       let(:dude_list) { Object.new }
       let(:listing) { '' }
@@ -126,7 +125,7 @@ module Dude
           let(:listing) { '' }
 
           before do
-            stub(Dudes).exact { exact }
+            stub(Dudes::Lists::Exact).new { exact }
             stub(exact).verify!('idol', 'oak')
             mock(Terminal).puts('0 dudes')
           end
@@ -140,7 +139,7 @@ module Dude
           let(:text) { 'no idol named gecko' }
 
           before do
-            stub(Dudes).exact { exact }
+            stub(Dudes::Lists::Exact).new { exact }
             stub(exact).verify!('idol', 'gecko') { raise Refusal, text }
           end
 
@@ -411,7 +410,7 @@ module Dude
           let(:listing) { 'oak ⑂ thorn' }
 
           before do
-            dont_allow(Dudes).known
+            dont_allow(Dudes::Lists::Known).new
             mock(Terminal).puts('oak ⑂ thorn')
           end
 
@@ -448,7 +447,7 @@ module Dude
 
           before do
             stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
-            dont_allow(Dudes).exact_class
+            dont_allow(Dudes::Lists::Exact).refuse
             dont_allow(Terminal).puts
           end
 
@@ -460,7 +459,7 @@ module Dude
 
           before do
             stub(registry).known { ['otter'] }
-            dont_allow(Dudes).exact_class
+            dont_allow(Dudes::Lists::Exact).refuse
             mock(Terminal).puts('0 dudes')
           end
 
@@ -472,7 +471,7 @@ module Dude
 
           before do
             stub(parked).read { { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } } }
-            dont_allow(Dudes).exact_class
+            dont_allow(Dudes::Lists::Exact).refuse
           end
 
           context 'when the list is shown' do
@@ -706,8 +705,7 @@ module Dude
           let(:words) { %w[dom fig] }
 
           before do
-            mock(Dudes).list_class { lists }
-            mock(lists)
+            mock(Dudes::Lists::List)
               .new(anything, anything, registry, struck: false) { dude_list }
           end
 

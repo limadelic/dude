@@ -24,7 +24,7 @@ module Dude
           let(:live) { ['row'] }
 
           before do
-            stub(Birth).name_taken('fig', registry, live) { helper }
+            stub(Birth::NameTaken).new('fig', registry, live) { helper }
             mock(helper).call { true }
           end
 

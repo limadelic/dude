@@ -4,8 +4,6 @@ require_relative '../../clock'
 module Dude
   module Dudes
     module Birth
-      def self.log_wait(...) = TranscriptWait.new(...)
-
       class TranscriptWait
         LOOKS = 100
         STEP = 0.1
@@ -24,7 +22,7 @@ module Dude
         private
 
         def found?
-          Birth.log_file(@id).exist?
+          TranscriptFile.new(@id).exist?
         end
       end
     end

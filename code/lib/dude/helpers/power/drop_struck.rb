@@ -8,11 +8,13 @@ module Dude
     module Power
       class DropStruck
         include Grammar
+        Lists = Dudes::Lists
+        include Lists
 
         def initialize(words, registry)
           @registry = registry
           @sentence = Sentence.new(words)
-          @names = Dudes.selector(@sentence.terms).dudes
+          @names = Selector.new(@sentence.terms).dudes
         end
 
         def call
@@ -29,7 +31,7 @@ module Dude
             @sentence.words.empty? && (@names - hidden).empty?
         end
 
-        def hidden = Dudes.known(@registry).hidden
+        def hidden = Known.new(@registry).hidden
 
         def drop(name)
           forks(name).each { |fork| roster.drop('dudes', fork) }

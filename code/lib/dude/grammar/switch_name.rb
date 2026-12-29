@@ -13,14 +13,15 @@ require_relative 'value_group'
 module Dude
   module Grammar
     class SwitchName
+      Lists = Dudes::Lists
+      Known = Lists::Known
       PATTERNS = ValueGroup::PATTERNS
 
       WORDS = LeadingName::VERBS
       GROUPS = ['mv', *PATTERNS.keys]
       REMOVED = '-rm'
-
       def self.rewrite(args, registry, commands, typed, switches)
-        pool = -> { Dudes.known_class.pool(registry) + registry.removed }
+        pool = -> { Known.pool(registry) + registry.removed }
         leads = LeadingName.new(args, typed, pool).call
         new(leads, registry, commands, switches).call
       end
@@ -73,7 +74,7 @@ module Dude
         word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
       def pool = @pool ||=
-                   Dudes.known(@registry).pool + @registry.removed
+                   Known.new(@registry).pool + @registry.removed
 
       def command?
         word = words.first

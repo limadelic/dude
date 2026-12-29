@@ -13,7 +13,6 @@ module Dude
         let(:retired) { Object.new }
         let(:parentage) { Object.new }
         let(:selection) { Object.new }
-        let(:start) { Object.new }
         let(:full) do
           {
             'otter' => { 'id' => 'o1', 'dom' => 'plum' },
@@ -37,11 +36,18 @@ module Dude
           stub(parentage).dom('gull') { 'plum' }
           stub(parentage).dom('fig') { 'plum' }
           stub(parentage).dom('wren') { 'plum' }
-          stub(Dudes).start_folder { start }
-          stub(start).of('otter', 'plum', retired) { '/fixture/plum' }
-          stub(start).of('gull', 'plum', retired) { '/fixture/plum' }
-          stub(start).of('fig', 'plum', retired) { '/fixture/plum' }
-          stub(start).of('wren', 'plum', retired) { '/fixture/plum' }
+          stub(Dudes::Birth::StartFolder).of('otter', 'plum', retired) {
+            '/fixture/plum'
+          }
+          stub(Dudes::Birth::StartFolder).of('gull', 'plum', retired) {
+            '/fixture/plum'
+          }
+          stub(Dudes::Birth::StartFolder).of('fig', 'plum', retired) {
+            '/fixture/plum'
+          }
+          stub(Dudes::Birth::StartFolder).of('wren', 'plum', retired) {
+            '/fixture/plum'
+          }
         end
 
         describe '#call' do
@@ -112,7 +118,9 @@ module Dude
 
             before do
               stub(parentage).dom('otter') { nil }
-              stub(start).of('otter', nil, retired) { '/fixture/home' }
+              stub(Dudes::Birth::StartFolder).of('otter', nil, retired) {
+                '/fixture/home'
+              }
             end
 
             it('gives the folder for no dom') do

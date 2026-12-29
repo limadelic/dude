@@ -29,13 +29,11 @@ module Spec
     def filter_of(...) = Dude.filters.filter(...)
     def filters = Dude.filters
     def grammar = Dude.grammar
-    def known_class = Dude.dudes.known_class
     def terminal = Terminal
     def move_target(...) = Target.move_target(...)
     def ink_colors = COLORS
     def usage = Usage
     def paint_color = Dude.dudes.color
-    def palette = Dude.backgrounds
     def named_type = Dude.filters.named
     def open_names = Spec.open_check.names
     def path_guard = Spec.path.guard

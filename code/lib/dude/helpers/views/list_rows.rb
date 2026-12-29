@@ -7,6 +7,7 @@ module Dude
     module Views
       class ListRows
         include Grammar
+        Known = Dudes::Lists::Known
 
         def initialize(words, registry, sources, kind)
           @words = words
@@ -18,7 +19,7 @@ module Dude
 
         def call
           rows = @terms.one? ? source.rows : picked
-          gone = Dudes.known(@registry).hidden
+          gone = Known.new(@registry).hidden
           rows.reject { |row| gone.include?(row.first) }
         end
 

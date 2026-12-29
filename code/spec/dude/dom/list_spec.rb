@@ -309,7 +309,7 @@ module Dude
 
           before do
             mock(Store).new { store }
-            stub(Dudes).list { dudes }
+            stub(Dudes::Lists::List).new { dudes }
             stub(Selection).new([]) { selection }
           end
 
@@ -322,7 +322,7 @@ module Dude
           let(:sut) { described_class.new(store) }
 
           before do
-            mock(Dudes).list { dudes }
+            mock(Dudes::Lists::List).new { dudes }
             stub(Selection).new([]) { selection }
           end
 

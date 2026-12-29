@@ -20,6 +20,9 @@ module Dude
       include Usage
       include Dom
 
+      Creation = Dudes::Birth::Creation
+      DomCreation = Dom::Creation
+      Named = Dudes::Lists::Named
       Sentence = Grammar::Sentence
       DefaultName = Grammar::DefaultName
       SINGLE = Grammar::Name::SINGLE
@@ -64,7 +67,7 @@ module Dude
         return fork_dom if FORK.match?(dom_words)
         return usage unless PLAIN.match?(dom_words)
 
-        Creation.new(*dom_words.split(' '), @registry).call
+        DomCreation.new(*dom_words.split(' '), @registry).call
       end
 
       def fork_dom
@@ -79,7 +82,7 @@ module Dude
       end
 
       def new_forks
-        Dudes.named(@sentence.terms, @registry).refuse
+        Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = NewForks.new(targets, suffix, @registry).call
         Terminal.exit 1 if failed.any?
@@ -93,11 +96,11 @@ module Dude
 
       def free? = bare_name? && dom_name.nil?
 
-      def free_dude = Dudes.creation(name, nil, @registry, color)
+      def free_dude = Creation.new(name, nil, @registry, color)
 
       def solo_dude
         store.open!(dom_name)
-        Dudes.creation(name, dom, @registry, color)
+        Creation.new(name, dom, @registry, color)
       end
 
       def solo?

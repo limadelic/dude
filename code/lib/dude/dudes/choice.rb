@@ -6,6 +6,8 @@ require_relative 'aside'
 module Dude
   module Dudes
     class Choice
+      NameTaken = Birth::NameTaken
+
       DEFAULT = Grammar::Name::DEFAULT
 
       def initialize(registry, rows, dom, folder, homes = Home)
@@ -24,12 +26,12 @@ module Dude
           .find { |name| free?(name) }
       end
 
-      def twin(name) = Birth.name_taken(name, @registry, @rows).stored
+      def twin(name) = NameTaken.new(name, @registry, @rows).stored
 
       def taken?(n)
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
-        Birth.name_taken(n, @registry, @rows).call ||
+        NameTaken.new(n, @registry, @rows).call ||
           @homes.there?(home_of(n).path)
       end
 

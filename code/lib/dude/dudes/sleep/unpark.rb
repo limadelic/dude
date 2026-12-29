@@ -8,10 +8,11 @@ module Dude
   module Dudes
     module Sleep
       class Unpark
+        TranscriptFile = Birth::TranscriptFile
         Id = Run::Id
 
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
-          transcripts = Birth.log_class)
+          transcripts = TranscriptFile)
           @name = name
           @parked = parked
           @folder = folder

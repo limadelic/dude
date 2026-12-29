@@ -16,18 +16,20 @@ module Dude
   module Helpers
     class Selection
       include Grammar
+      Lists = Dudes::Lists
+      include Lists
       Agents = Loops::Agents
       Parked = Dudes::Sleep::Parked
 
       Store = Dom::Store
 
       def initialize(words, registry, sources = Filters.sources,
-        renderer: Dudes.list_class)
+        renderer: List)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
         @sentence = Sentence.new(words)
-        @selector = Dudes.selector(@sentence.terms)
+        @selector = Selector.new(@sentence.terms)
       end
 
       def call
@@ -56,7 +58,7 @@ module Dude
         end
       end
 
-      def hidden = Dudes.known(@registry).hidden
+      def hidden = Known.new(@registry).hidden
 
       def check_hidden
         gone = @selector.dudes & hidden
@@ -82,22 +84,14 @@ module Dude
 
       def check_known
         unknown = unknown_dude
-        Dudes.exact_class.refuse(
-          Filters.named,
-          unknown
-        ) if unknown
+        Exact.refuse(Filters.named, unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }
 
       def pairs = selectors.flat_map(&:checks)
 
-      def exact
-        @exact ||= Dudes.exact(
-          @registry.known_rows,
-          known_dudes
-        )
-      end
+      def exact = @exact ||= Exact.new(@registry.known_rows, known_dudes)
 
       def unknown_dude
         dudes = selectors.flat_map(&:dudes)
@@ -107,7 +101,7 @@ module Dude
       end
 
       def known_dudes
-        @known_dudes ||= Dudes.known(@registry).names
+        @known_dudes ||= Known.new(@registry).names
       end
 
       def parked_names

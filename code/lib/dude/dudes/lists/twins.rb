@@ -9,11 +9,7 @@ require_relative '../../terminal'
 
 module Dude
   module Dudes
-    def self.twins(...) = Lists.twins(...)
-
     module Lists
-      def self.twins(...) = Twins.new(...)
-
       class Twins
         include Helpers
         Agents = Loops::Agents

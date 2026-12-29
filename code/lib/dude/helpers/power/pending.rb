@@ -5,6 +5,8 @@ module Dude
   module Helpers
     module Power
       class Pending
+        StartFolder = Dudes::Birth::StartFolder
+
         def initialize(words, retired, caller_id)
           @words = words
           @retired = retired
@@ -34,7 +36,7 @@ module Dude
 
         def folder(name)
           dom = @retired.parentage.dom(name)
-          Dudes.start_folder.of(name, dom, @retired)
+          StartFolder.of(name, dom, @retired)
         end
 
         def ordered(pairs)

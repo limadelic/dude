@@ -11,6 +11,7 @@ module Dude
     class Aside
       class Kit
         include Settings
+        NameTaken = Birth::NameTaken
         Agents = Loops::Agents
 
         Named = Struct.new(:name)
@@ -23,7 +24,7 @@ module Dude
         def live = Agents.new.rows('--all')
 
         def taken?(name, live)
-          Birth.name_taken(name, @registry, live).call
+          NameTaken.new(name, @registry, live).call
         end
 
         def there?(path) = Files.exist?(path)

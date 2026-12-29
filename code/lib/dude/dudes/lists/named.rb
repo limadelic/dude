@@ -3,11 +3,7 @@ require_relative '../../refusal'
 
 module Dude
   module Dudes
-    def self.named(...) = Lists.named(...)
-
     module Lists
-      def self.named(...) = Named.new(...)
-
       class Named
         def initialize(terms, registry)
           @selector = Selector.new(terms)

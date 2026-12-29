@@ -16,7 +16,7 @@ module Dude
         before do
           stub(Dom::Store).new(registry) { store }
           stub(store).verify!('alpha')
-          stub(Dudes).list { dude_list }
+          stub(Dudes::Lists::List).new { dude_list }
           stub(dude_list).dons('alpha') { 'plum' }
         end
 

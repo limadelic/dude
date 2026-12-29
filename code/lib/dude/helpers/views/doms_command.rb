@@ -13,6 +13,7 @@ module Dude
         include Usage
         include Grammar
         include Dom
+        DudeList = Dudes::Lists::List
 
         DomSelection = Dom::Selection
 
@@ -35,10 +36,7 @@ module Dude
         def dom_list
           store = Store.new(@registry)
           dom_names.each { |name| store.verify!(name) }
-          List.new(
-            store, Dudes.list,
-            selection
-          )
+          List.new(store, DudeList.new, selection)
         end
 
         def selection = DomSelection.new(@sentence.terms)

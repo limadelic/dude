@@ -170,7 +170,7 @@ module Dude
       end
 
       describe 'a command word that is no name' do
-        before { dont_allow(Dudes).known }
+        before { dont_allow(Dudes::Lists::Known).new }
 
         %w[status_line help].each do |word|
           it("leaves #{word} as it is") do
@@ -192,11 +192,8 @@ module Dude
 
       describe 'ls' do
         let(:dude_list) { Object.new }
-        let(:list_class) { Object.new }
-
         before do
-          stub(Dudes).list_class { list_class }
-          stub(list_class).new { dude_list }
+          stub(Dudes::Lists::List).new { dude_list }
           stub(dude_list).call { 'alpha' }
         end
 

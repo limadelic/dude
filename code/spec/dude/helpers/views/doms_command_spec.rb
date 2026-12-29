@@ -14,7 +14,7 @@ module Dude
 
         before do
           stub(Dom::Store).new(registry) { store }
-          stub(Dudes).list { dudes }
+          stub(Dudes::Lists::List).new { dudes }
           stub(Dom::List).new(store, dudes, anything) { list }
           stub(list).call { '🔴 fig 3' }
         end

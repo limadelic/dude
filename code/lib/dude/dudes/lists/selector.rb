@@ -3,11 +3,7 @@ require_relative '../../grammar/sentence'
 
 module Dude
   module Dudes
-    def self.selector(...) = Lists.selector(...)
-
     module Lists
-      def self.selector(...) = Selector.new(...)
-
       class Selector
         NAMED = %w[idol solo]
         PLURALS = { 'idols' => 'idol', 'solos' => 'solo' }

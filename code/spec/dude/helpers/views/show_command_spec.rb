@@ -13,14 +13,12 @@ module Dude
         let(:registry) { Object.new }
         let(:selection) { Object.new }
         let(:lists) { Object.new }
-        let(:renderer) { Object.new }
         let(:rows) { ['eli'] }
         let(:listed) { false }
 
         before do
-          stub(Dudes).list_class { renderer }
           stub(Selection)
-            .new(words, registry, renderer: renderer) { selection }
+            .new(words, registry, renderer: Dudes::Lists::List) { selection }
           stub(selection).call { rows }
           stub(ListCommand).new(words, registry) { lists }
           stub(lists).listed? { listed }
@@ -39,7 +37,7 @@ module Dude
 
         def list_call
           mock(Selection)
-            .new(words, registry, renderer: renderer) { selection }
+            .new(words, registry, renderer: Dudes::Lists::List) { selection }
           sut.call
         end
 

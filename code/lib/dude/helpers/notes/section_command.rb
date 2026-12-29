@@ -15,6 +15,7 @@ module Dude
     module Notes
       class SectionCommand < LineCommand
         include Grammar
+        SessionColors = Dudes::Lists::SessionColors
         NO_SESSION = Block::NO_SESSION
         Reader = Job::Reader
 
@@ -57,9 +58,7 @@ module Dude
         def session(owner) = @registry.roster.dig(owner, 'id')
 
         def colors
-          @colors ||= Dudes.job_colors(
-            Reader.new.call
-          )
+          @colors ||= SessionColors.new(Reader.new.call)
         end
 
         def alone? = terms.any? { |term| term.kind == Filters.named }

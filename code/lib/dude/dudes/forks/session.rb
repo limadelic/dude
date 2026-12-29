@@ -9,6 +9,8 @@ module Dude
   module Dudes
     module Forks
       class Session
+        include Birth
+
         def initialize(name, dude, registry)
           @name = name
           @dude = dude
@@ -24,7 +26,7 @@ module Dude
         end
 
         def wait(id)
-          return if Birth.log_wait(id).call
+          return if TranscriptWait.new(id).call
 
           raise Claude.failed, 'the session did not start'
         end
@@ -34,7 +36,7 @@ module Dude
         private
 
         def folder
-          home = Birth.start_folder.of(@dude.name, @dude.dom, @registry)
+          home = StartFolder.of(@dude.name, @dude.dom, @registry)
           raise Claude.failed, 'no folder' unless home
 
           File.expand_path(home)

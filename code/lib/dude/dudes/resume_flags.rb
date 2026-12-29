@@ -7,6 +7,8 @@ require_relative '../transcript/dude_registry'
 module Dude
   module Dudes
     module ResumeFlags
+      Start = Birth::Start
+      FILES = Birth::Start::FILES
       SkipFlag = Resume::SkipFlag
 
       DudeRegistry = Transcript::DudeRegistry
@@ -21,12 +23,12 @@ module Dude
         files = existing(home, files)
         return [] if files.empty?
 
-        ['--settings', Birth.start.settings(home, files)]
+        ['--settings', Start.settings(home, files)]
       end
 
       def self.home_of(name, registry)
         row = registry.known_rows.fetch(name, {})
-        return [row['home'], Birth.files] unless row['parent']
+        return [row['home'], FILES] unless row['parent']
 
         [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
       end

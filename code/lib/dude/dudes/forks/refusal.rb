@@ -10,6 +10,8 @@ module Dude
       def self.refusal(...) = Refusal.new(...)
 
       class Refusal
+        include Birth
+
         def initialize(dude, name, registry, live)
           @dude = dude
           @name = name
@@ -28,9 +30,9 @@ module Dude
 
         def fork? = Parentage.new(@registry.roster).fork?(@dude.name)
 
-        def session? = @dude.id && Birth.log_file(@dude.id).exist?
+        def session? = @dude.id && TranscriptFile.new(@dude.id).exist?
 
-        def taken? = Birth.name_taken(@name, @registry, @live).call
+        def taken? = NameTaken.new(@name, @registry, @live).call
       end
     end
   end

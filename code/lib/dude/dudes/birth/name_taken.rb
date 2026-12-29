@@ -3,8 +3,6 @@ require_relative '../sleep/parked'
 module Dude
   module Dudes
     module Birth
-      def self.name_taken(...) = NameTaken.new(...)
-
       class NameTaken
         Parked = Sleep::Parked
 

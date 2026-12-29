@@ -29,7 +29,7 @@ module Dude
         before do
           stub(nags).rows { [nag_row, other_nag] }
           stub(loops).rows { [loop_row] }
-          mock(Dudes).known(registry) { known }
+          mock(Dudes::Lists::Known).new(registry) { known }
           stub(known).hidden { [] }
         end
 

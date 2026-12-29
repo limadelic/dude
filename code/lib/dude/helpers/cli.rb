@@ -35,6 +35,7 @@ module Dude
       include Texts
       include Launch
       List = Dom::List
+      Twins = Dudes::Lists::Twins
 
       PomoCommand = Pomo::Command
 
@@ -101,7 +102,7 @@ module Dude
       def hooks(*words) = Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Dudes.twins.run
+      def twins = Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = NoWorktree.new.run
