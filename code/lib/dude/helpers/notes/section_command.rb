@@ -17,7 +17,6 @@ module Dude
         include Grammar
         NAMED = Filters::NAMED
         SessionColors = Dudes::Lists::SessionColors
-        NO_SESSION = Block::NO_SESSION
         Reader = Job::Reader
 
         def call
@@ -34,7 +33,7 @@ module Dude
 
         def caller_name
           name = own.name
-          Terminal.abort NO_SESSION unless name
+          Block.no_session unless name
           Terminal.abort Block.missing(name) unless own.path
 
           name

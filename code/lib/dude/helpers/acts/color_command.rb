@@ -22,9 +22,9 @@ module Dude
         Paint = Dudes::Paint
         COLOR = Paint::COLOR
         Targets = Helpers::Target::Targets
-        NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
         Attempt = Power::Attempt
+        Block = Local::Block
         TARGET = Grammar::DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT
 
@@ -88,7 +88,7 @@ module Dude
         def own
           id = Env.session
           job = Paint.job_of(id)
-          Terminal.abort NO_SESSION unless job
+          Block.no_session unless job
 
           @color ? Paint.new(id, @color).call : show(job, id)
         end

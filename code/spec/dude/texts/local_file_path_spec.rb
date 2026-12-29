@@ -112,16 +112,16 @@ module Dude
 
         before { dont_allow(Local::Resolver).path_of }
 
-        it 'aborts with the session refusal' do
-          expect_abort(failed) { sut.run(%w[todo]) }
+        it 'refuses with the session' do
+          expect { sut.run(%w[todo]) }.to raise_error(Dudes::NoDude, failed)
         end
       end
 
       describe '#run with no words' do
         before { dont_allow(Local::Resolver).path_of }
 
-        it 'aborts with the session refusal in a plain shell' do
-          expect_abort(failed) { sut.run([]) }
+        it 'refuses with the session in a plain shell' do
+          expect { sut.run([]) }.to raise_error(Dudes::NoDude, failed)
         end
 
         context 'with a hook event name on the input' do
@@ -167,8 +167,8 @@ module Dude
 
           before { dont_allow(Helpers::Notes::RecapCommand).recap }
 
-          it 'aborts with the session refusal on a json that is no hook' do
-            expect_abort(failed) { sut.run([]) }
+          it 'refuses with the session on a json that is no hook' do
+            expect { sut.run([]) }.to raise_error(Dudes::NoDude, failed)
           end
         end
 
@@ -177,8 +177,8 @@ module Dude
 
           before { dont_allow(Helpers::Notes::RecapCommand).recap }
 
-          it 'aborts with the session refusal on text that is no json' do
-            expect_abort(failed) { sut.run([]) }
+          it 'refuses with the session on text that is no json' do
+            expect { sut.run([]) }.to raise_error(Dudes::NoDude, failed)
           end
         end
       end

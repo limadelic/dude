@@ -1,16 +1,20 @@
 require_relative 'resolver'
 require_relative '../files'
 require_relative 'tidy'
+require_relative '../dudes/no_dude'
 
 module Dude
   module Local
     class Block
       ROOT = Resolver::ROOT
+      NoDude = Dudes::NoDude
 
       PARENT = "Your parent's local is not yours."
       NO_SESSION = "run this in a dude's session, with ! in front"
 
       def self.missing(name) = "No local for #{name}: ask dude to add your row."
+
+      def self.no_session = raise(NoDude, NO_SESSION)
 
       def initialize(
         input, claude,

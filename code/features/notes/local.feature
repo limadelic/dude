@@ -67,9 +67,9 @@ Feature: Local prints the local of this session, or one section of it
       """
 
   @roster:none
-  Scenario: Local with no dude in a plain shell fails with no session
+  Scenario: Local with no dude in a plain shell says to start with yolo
     * > dude local
-      | run this in a dude's session, with ! in front |
+      | no dudes yet, start with: dude yolo |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so

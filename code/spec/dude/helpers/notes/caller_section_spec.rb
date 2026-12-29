@@ -57,12 +57,10 @@ module Dude
 
           context 'when there is no session' do
             let(:caller_name) { nil }
-            let(:refusal) do
-              "run this in a dude's session, with ! in front\n"
-            end
+            let(:refusal) { "run this in a dude's session, with ! in front" }
 
-            it 'aborts with the session refusal' do
-              expect_abort(refusal) { sut.call }
+            it 'refuses with the session' do
+              expect { sut.call }.to raise_error(Dudes::NoDude, refusal)
             end
           end
 

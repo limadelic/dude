@@ -20,7 +20,6 @@ module Dude
         NAMED = Filters::NAMED
         KeyEdit = Local::Key::KeyEdit
         GateRefusal = Local::Gate::Refusal
-        NO_SESSION = Block::NO_SESSION
 
         RILEY = 'only the human writes the riley'
 
@@ -35,7 +34,7 @@ module Dude
           raise Refusal, RILEY if key.downcase == 'riley'
 
           check_name
-          Terminal.abort NO_SESSION unless name
+          Block.no_session unless name
           raise Refusal, refusal if refused?
 
           KeyEdit.new(path, key, value).call

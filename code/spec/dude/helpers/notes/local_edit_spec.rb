@@ -198,7 +198,9 @@ module Dude
             dont_allow(Local::Key::KeyEdit).new
           end
 
-          it('needs a session') { expect_abort(session) { run } }
+          it 'needs a session' do
+            expect { run }.to raise_error(Dudes::NoDude, session)
+          end
         end
       end
     end

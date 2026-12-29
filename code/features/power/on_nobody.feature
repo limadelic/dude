@@ -13,6 +13,11 @@ Feature: With no dude at all, a command says to start or make one
       | mv walter    |
       | rm           |
       | on           |
+      | local        |
+      | edit todo x  |
+      | todo         |
+      | plan hall    |
+      | eli local    |
 
   @settings:yes
   Scenario: On with no dude and the yes says to make one

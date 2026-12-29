@@ -16,7 +16,7 @@ module Dude
         let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
         let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m" }
         let(:lost) { 'lark has no session' }
-        let(:refusal) { "run this in a dude's session, with ! in front\n" }
+        let(:refusal) { "run this in a dude's session, with ! in front" }
         let(:order) do
           [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
         end
@@ -85,8 +85,8 @@ module Dude
           context 'when the caller has no session' do
             let(:job) { nil }
 
-            it 'aborts with no session' do
-              expect_abort(refusal) { run }
+            it 'refuses with no session' do
+              expect { run }.to raise_error(Dudes::NoDude, refusal)
             end
           end
         end
@@ -274,8 +274,8 @@ module Dude
 
             before { stub(Dudes::Paint).job_of(nil) { nil } }
 
-            it 'aborts with no session' do
-              expect_abort(refusal) { run }
+            it 'refuses with no session' do
+              expect { run }.to raise_error(Dudes::NoDude, refusal)
             end
           end
         end

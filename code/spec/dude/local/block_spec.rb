@@ -169,6 +169,13 @@ module Dude
           it('reads the default tidy') { expect(sut.header).to eq(tidied) }
         end
       end
+
+      describe '.no_session' do
+        let(:run) { expect { Block.no_session } }
+        let(:text) { Block::NO_SESSION }
+
+        it('refuses') { run.to raise_error(Dudes::NoDude, text) }
+      end
     end
   end
 end

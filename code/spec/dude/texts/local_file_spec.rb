@@ -158,7 +158,7 @@ module Dude
           dont_allow(Local::Resolver).path_of
         end
 
-        it('exits') { exits([], none) }
+        it('refuses') { run_with([]).to raise_error(Dudes::NoDude, none) }
       end
 
       context 'with a name that has no local' do

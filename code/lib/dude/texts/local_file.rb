@@ -18,7 +18,6 @@ module Dude
       include Local
       LOADED = Helpers::Registry::LOADED
       Input = Bar::Input
-      NO_SESSION = Block::NO_SESSION
       RecapCommand = Helpers::Notes::RecapCommand
 
       def initialize(input = Input.new)
@@ -51,7 +50,7 @@ module Dude
       def path(words)
         own = CallerLocal.new(LOADED)
         name = own.name || default_name(words)
-        Terminal.abort NO_SESSION unless name
+        Block.no_session unless name
         file = own.name ? own.path : Resolver.path_of(name)
         file || Terminal.abort(Block.missing(name))
       end

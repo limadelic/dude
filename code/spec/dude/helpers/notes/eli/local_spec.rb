@@ -109,14 +109,8 @@ describe Dude::Helpers::Notes::Eli::Local do
         let(:path) { nil }
         let(:message) { 'no dude named dude' }
 
-        before do
-          mock(Dude::Terminal).abort(message) do
-            raise SystemExit.new(1, message)
-          end
-        end
-
-        it('aborts with the dude') do
-          run.to raise_error(SystemExit, message)
+        it('refuses with the dude') do
+          run.to raise_error(Dude::Dudes::NoDude, message)
         end
 
         it('exits 1') do

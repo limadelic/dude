@@ -3,6 +3,7 @@ require_relative '../../../local/block'
 require_relative '../../../local/resolver'
 require_relative '../../../local/session'
 require_relative '../../../dudes/checks/eli_argv'
+require_relative '../../../dudes/no_dude'
 require_relative '../../../eli'
 require_relative '../../../homes'
 require_relative '../../../files'
@@ -15,6 +16,7 @@ module Dude
           include Dude::Local
           EliArgv = Dudes::Checks::EliArgv
           DudeEli = Dude::Eli
+          NoDude = Dudes::NoDude
 
           def initialize(registry)
             @registry = registry
@@ -36,7 +38,7 @@ module Dude
             return "no local at #{Homes.tilde(path)}" if path
             return Block.missing(name) if session
 
-            "no dude named #{name}"
+            raise NoDude, "no dude named #{name}"
           end
 
           def eli_argv(name, path)
