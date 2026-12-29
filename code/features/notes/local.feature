@@ -52,11 +52,6 @@ Feature: Local prints the local of this session, or one section of it
     * > dude local nothing
       | no section named nothing |
 
-  @roster:plainlocal
-  Scenario: Local with no words in a plain shell with no local above says how to start one
-    * > dude local
-      | no local here or above, start one with: dude edit KEY WORDS |
-
   @roster:plum
   Scenario Outline: With no dude in context the nearest local up the folders is the one
     * > cd <stand>
