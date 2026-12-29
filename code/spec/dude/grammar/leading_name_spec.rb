@@ -28,6 +28,10 @@ module Dude
         %w[otter on eli] => ['@', 'otter', 'on', 'eli'],
         %w[otter timeout 5] => %w[otter timeout 5],
         ['eli', 'a b'] => ['@', 'eli', 'a b'],
+        ['otter', 'off', 'reed is done'] =>
+          ['@', 'otter', 'off', 'reed is done'],
+        ['otter', 'on', 'reed is done'] =>
+          ['@', 'otter', 'on', 'reed is done'],
         ['dom', 'fig', 'otter', 'hello all there'] =>
           ['dom', 'fig', '@', 'otter', 'hello all there'],
         ['solos', 'otter', 'hello all there'] =>

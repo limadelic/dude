@@ -24,7 +24,8 @@ module Dude
       def call
         return leading unless Message.quoted?(@args, method(:known?))
 
-        front = self.class.new(@args[0...-1], @commands, @pool).leading
+        read = self.class.new([*@args[0...-1], '…'], @commands, @pool).leading
+        front = read[0...-1]
         front = ['@', *front] if front.one? && name?(front.first)
         front + [@args.last]
       end
