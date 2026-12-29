@@ -24,14 +24,15 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | "refreshInterval": 5 |
 
   @roster:barless
-  Scenario: A part on with the bar off, a turn, then the bar shows it
+  Scenario: A piece on with the bar off shows in the bar after a turn
     * > dude bar
       | the bar is off, put it on with: dude bar on |
     * > dude bar brain on
       | bar is on   |
       | brain is on |
-    * > sh -c "$(jq -r .statusLine.command ~/.claude/settings.json)" < ~/status.json > /dev/null
-    * > dude bar
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
+    * > dude bar < ~/status.json
       | 🧠 |
 
   @settings:our_bar
