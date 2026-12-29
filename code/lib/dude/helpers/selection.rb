@@ -16,13 +16,11 @@ module Dude
   module Helpers
     class Selection
       NAMED = Filters::NAMED
-
       include Grammar
       Lists = Dudes::Lists
       include Lists
       Agents = Loops::Agents
       Parked = Dudes::Sleep::Parked
-
       Store = Dom::Store
 
       def initialize(words, registry, sources = Filters.sources,

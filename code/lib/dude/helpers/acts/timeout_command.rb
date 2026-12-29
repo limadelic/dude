@@ -14,11 +14,9 @@ module Dude
       class TimeoutCommand
         NAMED = Filters::NAMED
         Limits = Minion::Limits
-
         include Settings
         include Usage
         Store = Dom::Store
-
         Sentence = Grammar::Sentence
         PATTERNS = Grammar::ValueGroup::PATTERNS
 

@@ -17,7 +17,6 @@ module Dude
       include Grammar
       include Local
       LOADED = Helpers::Registry::LOADED
-
       Input = Bar::Input
       NO_SESSION = Block::NO_SESSION
       RecapCommand = Helpers::Notes::RecapCommand

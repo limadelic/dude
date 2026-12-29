@@ -9,7 +9,6 @@ module Dude
   class Uninstall
     class RosterFile
       include Settings
-
       Lock = Dude::Dudes::Roster::Lock
       Shape = Dude::Dudes::Roster::Shape
       PATH = 'dude/roster.json'.freeze

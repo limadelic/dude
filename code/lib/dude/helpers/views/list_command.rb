@@ -8,7 +8,6 @@ module Dude
     module Views
       class ListCommand
         SETS = Filters::SETS
-
         include Grammar
 
         def initialize(words, registry)

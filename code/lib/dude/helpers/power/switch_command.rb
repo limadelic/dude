@@ -16,7 +16,6 @@ module Dude
         include Usage
         include Grammar
         Park = Dudes::Sleep::Park
-
         StartFolder = Dudes::Birth::StartFolder
         Gate = Dudes::Talk::Gate
         Targets = Helpers::Target::Targets

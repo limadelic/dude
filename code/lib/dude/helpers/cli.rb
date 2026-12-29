@@ -31,7 +31,6 @@ module Dude
       SentenceEntry = Entry::SentenceEntry
       RecapCommand = Notes::RecapCommand
       TEXT = Usage::TEXT
-
       extend SentenceEntry
       include Grammar
       extend SentenceHelp
@@ -41,7 +40,6 @@ module Dude
       include Launch
       List = Dom::List
       Twins = Dudes::Lists::Twins
-
       PomoCommand = Pomo::Command
 
       def self.exit_on_failure? = true

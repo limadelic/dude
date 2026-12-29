@@ -13,9 +13,7 @@ module Dude
   module StatusLine
     class Runner
       include Format
-
       State = Bar::State
-
       Base = Tokens::Base
       Percentage = Tokens::Percentage
       WINDOW = Tokens::Percentage::WINDOW

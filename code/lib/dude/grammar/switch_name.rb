@@ -15,13 +15,11 @@ module Dude
   module Grammar
     class SwitchName
       include Dudes
-
       NAMED = Filters::NAMED
       LIST = Commands::LIST
       Lists = Dudes::Lists
       Known = Lists::Known
       PATTERNS = ValueGroup::PATTERNS
-
       WORDS = LeadingName::VERBS
       GROUPS = ['mv', *PATTERNS.keys]
       REMOVED = '-rm'

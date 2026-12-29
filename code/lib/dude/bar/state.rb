@@ -7,7 +7,6 @@ module Dude
   class Bar
     class State
       include Settings
-
       PIECES = StatusLine::SectionBuilder::PIECES
 
       def initialize(

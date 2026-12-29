@@ -9,10 +9,8 @@ module Dude
     class AtName
       include Filters
       COMMANDS = Commands::COMMANDS
-
       MINUS = Sentence::MINUS
       FILTERS = Sentence::FILTERS
-
       AT = NAMED
 
       def initialize(args, commands)

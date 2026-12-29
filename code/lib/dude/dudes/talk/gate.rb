@@ -11,11 +11,9 @@ module Dude
     module Talk
       class Gate
         Desk = Minion::Desk
-
         DudeRegistry = Transcript::DudeRegistry
         Field = Local::Field
         MARK = Parentage::MARK
-
         Broken = Files::Broken
 
         FILE = 'CLAUDE.md'

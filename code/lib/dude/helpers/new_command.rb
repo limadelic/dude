@@ -20,7 +20,6 @@ module Dude
       include Usage
       include Dom
       Targets = Helpers::Target::Targets
-
       Creation = Dudes::Birth::Creation
       DomCreation = Dom::Creation
       Named = Dudes::Lists::Named

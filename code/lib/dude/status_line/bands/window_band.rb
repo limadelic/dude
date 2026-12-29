@@ -11,7 +11,6 @@ module Dude
     module Bands
       class WindowBand
         include Transcript
-
         CacheStore = Tally::CacheStore
 
         def initialize(session_data, window:, cache: nil, registry: nil,

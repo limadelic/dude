@@ -9,7 +9,6 @@ module Dude
         class Known
           NameTaken = Birth::NameTaken
           Agents = Loops::Agents
-
           Lookup = Helpers::Lookup
 
           attr_reader :rows, :live

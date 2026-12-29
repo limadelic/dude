@@ -7,7 +7,6 @@ module Dude
   module Dudes
     class Choice
       NameTaken = Birth::NameTaken
-
       DEFAULT = Grammar::Name::DEFAULT
 
       def initialize(registry, rows, dom, folder, homes = Home)

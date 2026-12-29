@@ -6,7 +6,6 @@ module Dude
   module StatusLine
     class Models
       include Format
-
       ALL = Transcript::ModelFamilies::ALL
 
       def initialize(session, counts, account = Account.new(session))

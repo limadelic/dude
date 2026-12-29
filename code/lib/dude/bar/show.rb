@@ -11,7 +11,6 @@ module Dude
   class Bar
     class Show
       Agents = Loops::Agents
-
       BarSnapshot = StatusLine::BarSnapshot
       Runner = StatusLine::Runner
 

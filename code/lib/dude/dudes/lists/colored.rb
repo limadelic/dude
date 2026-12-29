@@ -7,7 +7,6 @@ module Dude
     module Lists
       class Colored
         Agents = Loops::Agents
-
         Reader = Job::Reader
 
         def initialize(agents = Agents.new, jobs = Reader.new)

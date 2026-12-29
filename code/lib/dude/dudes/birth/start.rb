@@ -10,7 +10,6 @@ module Dude
     module Birth
       class Start
         Id = Sleep::Run::Id
-
         Failed = Claude::Failed
 
         PROMPT = 'Say your name and your job in one line.'

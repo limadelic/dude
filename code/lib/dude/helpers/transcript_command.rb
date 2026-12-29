@@ -10,7 +10,6 @@ module Dude
   module Helpers
     class TranscriptCommand < Command
       include StatusLine
-
       Scanner = Transcript::Tally::Scanner
       CacheStore = Transcript::Tally::CacheStore
 

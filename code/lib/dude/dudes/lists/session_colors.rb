@@ -8,7 +8,6 @@ module Dude
       class SessionColors
         Find = Job::Find
         Parked = Sleep::Parked
-
         REMOVED = Dom::Store::REMOVED
 
         BACKGROUNDS = {

@@ -6,7 +6,6 @@ module Dude
   module Grammar
     class LeadingName
       NAMED = Filters::NAMED
-
       FILTERS = Sentence::FILTERS
 
       VERBS = %w[on off rm -rm mv color timeout]

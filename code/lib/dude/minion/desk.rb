@@ -14,7 +14,6 @@ module Dude
     class Desk
       include Settings
       Parked = Dudes::Sleep::Parked
-
       DudeRegistry = Transcript::DudeRegistry
       Session = Local::Session
 

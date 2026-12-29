@@ -9,7 +9,6 @@ module Dude
     module DefaultName
       COLOR = Dudes::Paint::COLOR
       NAMED = Filters::NAMED
-
       DEFAULT = Name::DEFAULT
 
       ANYWHERE = %w[on -rm]

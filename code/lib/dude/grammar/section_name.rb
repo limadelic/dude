@@ -10,7 +10,6 @@ module Dude
   module Grammar
     class SectionName
       NAMED = Filters::NAMED
-
       DEFAULT = Name::DEFAULT
       include Helpers
       Body = Local::Body

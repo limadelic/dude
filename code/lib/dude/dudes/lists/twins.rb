@@ -12,11 +12,9 @@ module Dude
     module Lists
       class Twins
         RealPath = Uninstall::RealPath
-
         include Helpers
         Agents = Loops::Agents
         LOADED = Registry::LOADED
-
         Reader = Job::Reader
         Missing = Claude::Missing
 

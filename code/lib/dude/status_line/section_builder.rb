@@ -12,7 +12,6 @@ module Dude
     class SectionBuilder
       include Bands
       include Spend
-
       PomoBar = Pomo::Pomo
 
       def initialize(session, context_pct, base_pct, counts,

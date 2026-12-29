@@ -10,7 +10,6 @@ module Dude
       Start = Birth::Start
       FILES = Birth::Start::FILES
       SkipFlag = Resume::SkipFlag
-
       DudeRegistry = Transcript::DudeRegistry
 
       def self.flags(name, registry, session,

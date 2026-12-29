@@ -9,7 +9,6 @@ module Dude
     module Views
       class ShowCommand
         VIEWS = Filters::VIEWS
-
         include Grammar
         DudeList = Dudes::Lists::List
 

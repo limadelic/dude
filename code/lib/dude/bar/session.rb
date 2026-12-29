@@ -7,7 +7,6 @@ module Dude
   class Bar
     class Session
       NAMED = Filters::NAMED
-
       LOADED = Helpers::Registry::LOADED
       Targets = Helpers::Target::Targets
       TARGET = Grammar::DefaultName::TARGET

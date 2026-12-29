@@ -15,7 +15,6 @@ module Dude
     module Notes
       class LocalEdit
         NAMED = Filters::NAMED
-
         include Grammar
         include Local
         KeyEdit = Local::Key::KeyEdit

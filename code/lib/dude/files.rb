@@ -7,7 +7,6 @@ require_relative 'clock'
 module Dude
   module Files
     extend SingleForwardable
-
     Broken = JSON::ParserError
     Refused = Errno::EACCES
     Gone = Errno::ENOENT
@@ -66,7 +65,7 @@ module Dude
       nil
     end
 
-    def self.digest(text) = Digest(:SHA1).hexdigest(text)
+    def self.digest(text) = Digest::SHA1.hexdigest(text)
 
     def self.entries(dir)
       children(dir)

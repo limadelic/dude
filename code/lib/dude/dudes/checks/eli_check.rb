@@ -8,7 +8,6 @@ module Dude
     module Checks
       class EliCheck
         DudeEli = Dude::Eli
-
         FORK = Local::Resolver::FORK
         SKIP = :skip
         NONE = :none

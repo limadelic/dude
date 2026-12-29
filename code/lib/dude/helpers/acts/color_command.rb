@@ -20,7 +20,6 @@ module Dude
         Paint = Dudes::Paint
         COLOR = Paint::COLOR
         Targets = Helpers::Target::Targets
-
         NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
         Attempt = Power::Attempt

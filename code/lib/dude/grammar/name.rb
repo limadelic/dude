@@ -5,7 +5,6 @@ module Dude
   module Grammar
     module Name
       SETS = Filters::SETS
-
       FILTERS = Sentence::FILTERS
 
       DEFAULT = 'dude'

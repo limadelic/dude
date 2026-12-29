@@ -13,7 +13,6 @@ module Dude
       module Eli
         class Command
           NAMED = Filters::NAMED
-
           include Usage
           include Grammar
           EliCheck = Dudes::Checks::EliCheck

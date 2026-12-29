@@ -6,7 +6,6 @@ module Dude
     module Lists
       class Strays
         RealPath = Uninstall::RealPath
-
         Find = Job::Find
 
         def initialize(rows, jobs, doms)

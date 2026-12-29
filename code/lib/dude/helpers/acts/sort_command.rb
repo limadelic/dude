@@ -11,7 +11,6 @@ module Dude
         include Usage
         include Grammar
         Targets = Helpers::Target::Targets
-
         Sort = Dom::Jobs::Sort
 
         def self.shapes = [[]]

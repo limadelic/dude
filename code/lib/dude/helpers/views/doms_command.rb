@@ -14,7 +14,6 @@ module Dude
         include Grammar
         include Dom
         DudeList = Dudes::Lists::List
-
         DomSelection = Dom::Selection
 
         DOM_WORDS = %w[forks fork dom]

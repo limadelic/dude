@@ -18,7 +18,6 @@ module Dude
         Store = Dom::Store
         Targets = Helpers::Target::Targets
         DudeRegistry = Transcript::DudeRegistry
-
         Sort = Dom::Jobs::Sort
         Aside = Dudes::Aside
         Move = Dudes::Moves::Relocate::Move

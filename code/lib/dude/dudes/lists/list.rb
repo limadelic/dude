@@ -18,7 +18,6 @@ module Dude
         Agents = Loops::Agents
         Reader = Job::Reader
         DudeRegistry = Transcript::DudeRegistry
-
         Rank = Dom::Jobs::Rank
 
         EVERY = Keep.new([])

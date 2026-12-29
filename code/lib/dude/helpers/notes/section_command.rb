@@ -15,7 +15,6 @@ module Dude
     module Notes
       class SectionCommand < LineCommand
         NAMED = Filters::NAMED
-
         include Grammar
         SessionColors = Dudes::Lists::SessionColors
         NO_SESSION = Block::NO_SESSION

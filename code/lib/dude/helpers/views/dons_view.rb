@@ -13,7 +13,6 @@ module Dude
         include Grammar
         DudeList = Dudes::Lists::List
         Agents = Loops::Agents
-
         Store = Dom::Store
 
         def initialize(words, registry)

@@ -10,7 +10,6 @@ module Dude
       class Bars
         BarSnapshot = StatusLine::BarSnapshot
         ID = StatusLine::BarSnapshot::ID
-
         Gone = Files::Gone
 
         SHAPES = [

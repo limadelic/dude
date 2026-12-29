@@ -21,7 +21,6 @@ module Dude
         include Filters
         Body = Local::Body
         LOADED = Registry::LOADED
-
         SHOWN = Bar::SHOWN
         SWITCHES = Bar::SWITCHES
         SORT = Bar::SORT

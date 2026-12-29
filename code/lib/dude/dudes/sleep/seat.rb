@@ -7,7 +7,6 @@ module Dude
     module Sleep
       class Seat < Roster
         include Dom
-
         FORK = Assignment::FORK
 
         def call(name, id, row = {}, doms = Store.new.load)

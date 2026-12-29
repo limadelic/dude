@@ -8,7 +8,6 @@ require_relative 'minion/rule'
 module Dude
   class Minion
     include Disk
-
     Input = Bar::Input
 
     def initialize(

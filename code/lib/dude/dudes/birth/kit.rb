@@ -15,7 +15,6 @@ module Dude
     module Birth
       class Kit
         Agents = Loops::Agents
-
         Move = Dom::Jobs::Move
         Sort = Dom::Jobs::Sort
 

@@ -10,7 +10,6 @@ module Dude
   module Local
     class Locals
       Section = Key::Section
-
       ROOT = Resolver::ROOT
       HEADING = Index::HEADING
 
