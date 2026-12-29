@@ -3,17 +3,15 @@ require_relative '../../lib/dude/shell'
 
 module Dude
   describe Shell do
-    let(:sut) { described_class }
-
     describe '.capture3' do
       let(:status) { Object.new }
-      let(:captured) { sut.capture3(*argv, chdir: chdir) }
+      let(:captured) { described_class.capture3(*argv, chdir: chdir) }
       let(:argv) { ['sh'] }
       let(:chdir) { '.' }
 
       before do
         stub(Process).last_status { status }
-        mock(files).tempfile('claude') { |&block| block.call(StringIO.new) }
+        mock(Files).tempfile('claude') { |&block| block.call(StringIO.new) }
       end
 
       context 'when the child prints' do
@@ -81,7 +79,9 @@ module Dude
           end
         end
 
-        it('returns stdout') { expect(sut.capture2('sh').first).to eq "out\n" }
+        it('returns stdout') do
+          expect(described_class.capture2('sh').first).to eq "out\n"
+        end
       end
 
       context 'when the first argument is an env hash' do
@@ -91,23 +91,27 @@ module Dude
           ) { StringIO.new('') }
         end
 
-        it('passes the env on') { sut.capture2({ 'LANG' => 'C' }, 'sh') }
+        it('passes the env on') do
+          described_class.capture2({ 'LANG' => 'C' }, 'sh')
+        end
       end
 
       context 'when the program is not there' do
+        let(:program) { 'no_such_program' }
+
         before do
           mock(IO).popen(
-            [{}, 'no_such_program'], 'r', chdir: '.', in: File::NULL
+            [{}, program], 'r', chdir: '.', in: File::NULL
           ) { raise Errno::ENOENT }
         end
 
-        it('gives nil') { expect(sut.capture2('no_such_program')).to be_nil }
+        it('gives nil') { expect(described_class.capture2(program)).to be_nil }
       end
     end
 
     describe '.capture2e' do
       let(:status) { Object.new }
-      let(:captured) { sut.capture2e('sh') }
+      let(:captured) { described_class.capture2e('sh') }
 
       context 'when the program is there' do
         before do
@@ -124,27 +128,33 @@ module Dude
       end
 
       context 'when the program is not there' do
+        let(:program) { 'no_such_program' }
+
         before do
           mock(IO).popen(
-            [{}, 'no_such_program'], 'r',
+            [{}, program], 'r',
             chdir: '.', in: File::NULL, err: [:child, :out]
           ) { raise Errno::ENOENT }
         end
 
-        it('gives nil') { expect(sut.capture2e('no_such_program')).to be_nil }
+        it('gives nil') { expect(described_class.capture2e(program)).to be_nil }
       end
     end
 
     describe '.run' do
       before { mock(Kernel).system('sh', chdir: '.') { true } }
 
-      it('runs on the terminal') { expect(sut.run('sh')).to be true }
+      subject(:ran) { described_class.run('sh') }
+
+      it('runs on the terminal') { expect(ran).to be true }
     end
 
     describe '.launch' do
       before { mock(Process).spawn('sh', chdir: '.') { 7 } }
 
-      it('gives the pid') { expect(sut.launch('sh', chdir: '.')).to eq 7 }
+      subject(:pid) { described_class.launch('sh', chdir: '.') }
+
+      it('gives the pid') { expect(pid).to eq 7 }
     end
 
     describe '.launch_quiet' do
@@ -153,7 +163,7 @@ module Dude
       before { mock(Process).spawn('sh', **streams, pgroup: true) { 7 } }
 
       it('gives the pid, with the streams to null') do
-        expect(sut.launch_quiet('sh', pgroup: true)).to eq 7
+        expect(described_class.launch_quiet('sh', pgroup: true)).to eq 7
       end
     end
 
@@ -162,17 +172,19 @@ module Dude
 
       before { mock(Process).wait2(7) { [7, status] } }
 
-      it('gives the status') { expect(sut.wait(7)).to be status }
+      it('gives the status') { expect(described_class.wait(7)).to be status }
     end
 
     describe '.kill' do
       before { mock(Process).kill('TERM', 7) }
 
-      it('sends the signal') { sut.kill('TERM', 7) }
+      it('sends the signal') { described_class.kill('TERM', 7) }
     end
 
     describe '.options' do
-      it('has no err') { expect(sut.options('.', nil).keys).to eq %i[chdir in] }
+      it('has no err') do
+        expect(described_class.options('.', nil).keys).to eq %i[chdir in]
+      end
     end
 
     describe 'include Shell' do
@@ -194,40 +206,44 @@ module Dude
     describe '.pid' do
       before { mock(Process).pid { 7 } }
 
-      it('gives the pid') { expect(sut.pid).to eq 7 }
+      it('gives the pid') { expect(described_class.pid).to eq 7 }
     end
 
     describe '.group' do
       before { mock(Process).getpgrp { 8 } }
 
-      it('gives the group') { expect(sut.group).to eq 8 }
+      it('gives the group') { expect(described_class.group).to eq 8 }
     end
 
     describe '.detach' do
       before { mock(Process).detach(7) { Thread.new {} } }
 
-      it('detaches the pid') { sut.detach(7) }
-      it('gives the thread') { expect(sut.detach(7)).to be_a Thread }
+      it('detaches the pid') { described_class.detach(7) }
+      subject(:thread) { described_class.detach(7) }
+
+      it('gives the thread') { expect(thread).to be_a Thread }
     end
 
     describe '.trap' do
       before { mock(Signal).trap('TERM', 'IGNORE') }
 
-      it('sets the handler') { sut.trap('TERM', 'IGNORE') }
+      it('sets the handler') { described_class.trap('TERM', 'IGNORE') }
     end
 
     describe '.stop' do
       context 'when the process is there' do
         before { mock(Process).kill('TERM', 7) }
 
-        it('sends TERM') { sut.stop(7) }
+        it('sends TERM') { described_class.stop(7) }
       end
 
       context 'when the pid ended before the signal' do
         before { mock(Process).kill('TERM', 7) { raise Errno::ESRCH } }
 
-        it('takes no error') { expect { sut.stop(7) }.not_to raise_error }
-        it('gives nil') { expect(sut.stop(7)).to be_nil }
+        subject(:stop) { described_class.stop(7) }
+
+        it('takes no error') { expect { stop }.not_to raise_error }
+        it('gives nil') { expect(described_class.stop(7)).to be_nil }
       end
     end
 
@@ -243,13 +259,17 @@ module Dude
         mock(reader).read.ordered
       end
 
-      it('detaches the process it forks') { sut.background('name') { nil } }
-      it('closes its end before it reads') { sut.background('name') { nil } }
+      it('detaches the process it forks') do
+        described_class.background('name') { nil }
+      end
+      it('closes its end before it reads') do
+        described_class.background('name') { nil }
+      end
     end
 
     describe '.drain' do
       let(:io) { Object.new }
-      let(:drain) { sut.drain(io) }
+      let(:drain) { described_class.drain(io) }
 
       before do
         mock(io).read { raise Interrupt }

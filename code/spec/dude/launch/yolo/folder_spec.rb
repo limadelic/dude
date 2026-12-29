@@ -16,10 +16,10 @@ module Dude
       let(:sut) { described_class.new }
 
       before do
-        mock(files).mktmpdir('dude') { |&block| in_folder(&block) }
+        mock(Files).mktmpdir('dude') { |&block| in_folder(&block) }
         mock(folder).open.ordered
-        stub(env)['SSH_CONNECTION'] { nil }
-        stub(env)['SHELL'] { nil }
+        stub(Env)['SSH_CONNECTION'] { nil }
+        stub(Env)['SHELL'] { nil }
       end
 
       def in_folder(&block)
@@ -45,7 +45,7 @@ module Dude
       context 'when claude runs in the private folder' do
         before do
           mock(Shell).run(flag, *agents) { true }.ordered
-          mock(files).file?('/t/restart') { false }
+          mock(Files).file?('/t/restart') { false }
           mock(folder).close.ordered
         end
 
@@ -61,10 +61,10 @@ module Dude
       context 'when a resumed run runs in the private folder' do
         before do
           mock(Shell).run(flag, *agents) { true }.ordered
-          mock(files).file?('/t/restart') { true }.ordered
-          mock(files).delete('/t/restart').ordered
+          mock(Files).file?('/t/restart') { true }.ordered
+          mock(Files).delete('/t/restart').ordered
           mock(Shell).run(flag, *resume) { true }.ordered
-          mock(files).file?('/t/restart') { false }.ordered
+          mock(Files).file?('/t/restart') { false }.ordered
           mock(folder).close.ordered
         end
 
@@ -80,7 +80,7 @@ module Dude
       context 'when claude cannot start in the private folder' do
         before do
           mock(Shell).run(flag, *agents) { nil }.ordered
-          mock(terminal).warn('command not found: claude')
+          mock(Terminal).warn('command not found: claude')
           mock(folder).close.ordered
         end
 
@@ -97,7 +97,7 @@ module Dude
         before do
           mock(ExitCode).of(anything) { 3 }
           mock(Shell).run(flag, *agents) { false }.ordered
-          mock(files).file?('/t/restart') { false }
+          mock(Files).file?('/t/restart') { false }
           mock(folder).close.ordered
         end
 

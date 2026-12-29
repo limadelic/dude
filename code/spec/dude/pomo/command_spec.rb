@@ -39,7 +39,7 @@ module Dude
 
         before do
           dont_allow(timer).on(anything, anything)
-          mock(terminal).abort(error) { raise SystemExit }
+          mock(Terminal).abort(error) { raise SystemExit }
         end
 
         def run

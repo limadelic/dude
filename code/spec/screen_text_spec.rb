@@ -4,8 +4,7 @@ module Spec
   RSpec.describe ScreenText do
     let(:sut) { Object.new.extend(ScreenText) }
     let(:pomo) { {} }
-    let(:names) { open_names }
-    let(:want) { "#{path_guard.dir}/open" }
+    let(:want) { "#{Path::Guard.dir}/open" }
     let(:wrong_msg) do
       "path guard: zsh runs open from /wrong/open, not #{want}"
     end
@@ -89,7 +88,9 @@ module Spec
       before do
         stub(FileUtils).mkdir_p
         mock(GemSandbox).answers({}) { [['GEM_PATH', '/g']] }
-        stub(OpenCheck).paths(env, %w[-lic], names) { ['/wrong/open', nil] }
+        stub(OpenCheck).paths(env, %w[-lic], OpenCheck::NAMES) do
+          ['/wrong/open', nil]
+        end
         dont_allow(Open3).capture3
       end
 
@@ -100,13 +101,13 @@ module Spec
 
     describe '#openers' do
       it 'guards only the own folder' do
-        expect(sut.openers).to eq([path_guard.dir])
+        expect(sut.openers).to eq([Path::Guard.dir])
       end
     end
 
     describe '#guarded' do
       it 'checks the OpenCheck names' do
-        expect(sut.guarded).to eq(open_names)
+        expect(sut.guarded).to eq(OpenCheck::NAMES)
       end
     end
   end

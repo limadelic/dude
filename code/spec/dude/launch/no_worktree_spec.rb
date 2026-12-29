@@ -13,8 +13,8 @@ module Dude
       context 'when the agent asks for a worktree' do
         before do
           mock($stdin).read { '{"tool_input":{"isolation":"worktree"}}' }
-          mock(terminal).warn(reason)
-          mock(terminal).exit(2) { raise SystemExit.new(2) }
+          mock(Terminal).warn(reason)
+          mock(Terminal).exit(2) { raise SystemExit.new(2) }
         end
 
         it('warns the reason and exits') do
@@ -41,8 +41,8 @@ module Dude
           context "with #{kase}" do
             before do
               mock($stdin).read { text }
-              dont_allow(terminal).warn
-              dont_allow(terminal).exit
+              dont_allow(Terminal).warn
+              dont_allow(Terminal).exit
             end
 
             it("lets the agent go on with #{kase}") { sut.run }

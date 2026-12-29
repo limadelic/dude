@@ -10,7 +10,7 @@ module Dude
     let(:out) { '' }
     let(:err) { '' }
     let(:reply) do
-      terminal.output.print out
+      $stdout.print out
       $stderr.print err
       code
     end
@@ -59,7 +59,7 @@ module Dude
       context 'when elint prints hits' do
         let(:out) { "#{file}:3 plum/pit too ripe\n" }
 
-        before { mock(terminal).print(out) }
+        before { mock(Terminal).print(out) }
 
         it('prints them') { local }
       end
@@ -82,7 +82,7 @@ module Dude
 
         before do
           stub(Homes).tilde(out) { short }
-          mock(terminal).print(short)
+          mock(Terminal).print(short)
         end
 
         it 'prints the home as a tilde' do

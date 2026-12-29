@@ -28,8 +28,8 @@ module Dude
       let(:new_disk) { false }
 
       before do
-        stub(files).exist?(old) { old_disk }
-        stub(files).exist?(dudes) { new_disk }
+        stub(Files).exist?(old) { old_disk }
+        stub(Files).exist?(dudes) { new_disk }
       end
 
       describe 'with neither home on disk' do
@@ -115,7 +115,7 @@ module Dude
     describe '.tilde' do
       let(:home) { '/fixture/fig' }
 
-      before { stub(env).home { home } }
+      before { stub(Env).home { home } }
 
       {
         'is a tilde for a path in the home' =>

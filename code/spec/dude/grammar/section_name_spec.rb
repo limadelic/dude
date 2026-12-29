@@ -74,7 +74,7 @@ module Dude
           let(:words) { %w[todo] }
           let(:dude) { 'dude' }
 
-          before { stub(env).session { nil } }
+          before { stub(Env).session { nil } }
 
           it('names the default') do
             expect(sut.call).to eq(['@', dude, 'todo'])

@@ -11,7 +11,7 @@ module Dude
       let(:shown) { strip(sut.to_s) }
 
       before { stub(state).read { reading } }
-      before { stub(clock).now { Time.at(now) } }
+      before { stub(Clock).now { Time.at(now) } }
 
       def strip(s)
         s.gsub(/\e\[[0-9;]*m/, '')
@@ -140,7 +140,7 @@ module Dude
         let(:reading) { ['default', now + 1020, 1] }
         let(:red) { "\e[31m🍅 ███░░░░░░\e[0m" }
 
-        before { mock(clock).now { Time.at(now) } }
+        before { mock(Clock).now { Time.at(now) } }
 
         it('reads the clock once') { expect(sut.to_s).to eq(red) }
       end

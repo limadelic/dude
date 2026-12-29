@@ -20,13 +20,13 @@ module Dude
         stub(brk).label { 'break' }
         stub(brk).seconds { 300 }
         stub(brk).round { 1 }
-        stub(clock).now { Time.at(1000) }
+        stub(Clock).now { Time.at(1000) }
       end
 
       describe '#run' do
         context 'with the phase ended' do
           before do
-            mock(clock).pause(1500)
+            mock(Clock).pause(1500)
             stub(state).active? { false }
             stub(state).clear
           end
@@ -36,7 +36,7 @@ module Dude
 
         context 'with no status after the sleep' do
           before do
-            mock(clock).pause(1500).ordered
+            mock(Clock).pause(1500).ordered
             mock(state).active? { false }.ordered
             mock(state).clear.ordered
             dont_allow(alert).ring(anything)
@@ -47,7 +47,7 @@ module Dude
 
         context 'with a status at the end of the phase' do
           before do
-            stub(clock).pause(1500)
+            stub(Clock).pause(1500)
             mock(state).active? { true }
             mock(state).active? { false }
             mock(state).write('transitioning', 0, 1).ordered
@@ -60,7 +60,7 @@ module Dude
 
         context 'with the evening and no next phase' do
           before do
-            mock(clock).pause(1500)
+            mock(Clock).pause(1500)
             mock(state).active? { true }
             mock(state).active? { true }
             mock(state).write('transitioning', 0, 1)
@@ -75,7 +75,7 @@ module Dude
 
         context 'with the status gone after the ring' do
           before do
-            mock(clock).pause(1500)
+            mock(Clock).pause(1500)
             mock(state).active? { true }
             mock(state).write('transitioning', 0, 1)
             mock(alert).ring(work)
@@ -89,8 +89,8 @@ module Dude
 
         context 'with a next phase' do
           before do
-            mock(clock).pause(1500)
-            mock(clock).pause(300)
+            mock(Clock).pause(1500)
+            mock(Clock).pause(300)
             stub(state).active? { true }
             mock(state).write('transitioning', 0, 1).twice
             mock(alert).ring(work)
@@ -109,7 +109,7 @@ module Dude
 
         context 'with a lunch pause' do
           before do
-            mock(clock).pause(1500).ordered
+            mock(Clock).pause(1500).ordered
             mock(state).active? { true }
             mock(state).write('transitioning', 0, 1).ordered
             mock(alert).ring(work).ordered
@@ -118,9 +118,9 @@ module Dude
             stub(next_step).phase { brk }
             stub(next_step).pause { 1600 }
             mock(state).write('paused', 1600, 1).ordered
-            mock(clock).pause(600).ordered
+            mock(Clock).pause(600).ordered
             mock(state).write('break', 1300, 1).ordered
-            mock(clock).pause(300).ordered
+            mock(Clock).pause(300).ordered
             mock(state).active? { false }
             mock(state).clear
           end

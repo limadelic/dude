@@ -4,11 +4,10 @@ require 'dude/pomo/alert'
 module Dude
   module Pomo
     describe Alert do
-      let(:dice) { Dice }
       let(:alert) { described_class.new(%w[-sound]) }
       let(:work) { phase('work') }
 
-      before { stub(dice).pick { |texts| texts.first } }
+      before { stub(Dice).pick { |texts| texts.first } }
 
       def phase(label)
         Object.new.tap { |obj| stub(obj).break? { label != 'work' } }

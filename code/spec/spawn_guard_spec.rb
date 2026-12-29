@@ -91,8 +91,8 @@ module Spec
   describe SpawnGuard do
     let(:through) { Through.new }
 
-    before { SpawnGuard.through = through }
-    after { SpawnGuard.through = Through.new }
+    before { described_class.through = through }
+    after { described_class.through = Through.new }
 
     def way(owner, name, args, &block)
       (owner ? Object.const_get(owner) : self).send(name, *args, &block)
@@ -103,12 +103,10 @@ module Spec
     def private?(name) = Kernel.private_method_defined?(name)
 
     describe 'refuses' do
-      let(:error) { SpawnGuardError }
-
       before { dont_allow(through).call }
 
       SPAWN_WAYS.each do |label, *call, msg|
-        it(label) { expect { way(*call) }.to raise_error(error, msg) }
+        it(label) { expect { way(*call) }.to raise_error(SpawnGuardError, msg) }
       end
     end
 
@@ -133,7 +131,7 @@ module Spec
     end
 
     describe 'a fork by caller path' do
-      def forking?(path) = SpawnGuard.forking_user?(path)
+      def forking?(path) = described_class.forking_user?(path)
 
       it('lets shell fork') { expect(forking?('dude/shell.rb')).to be true }
       it('refuses launcher') do

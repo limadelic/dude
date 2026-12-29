@@ -13,11 +13,11 @@ module Dude
       let(:sut) { described_class.new }
 
       before do
-        mock(files).mktmpdir('dude') do |&block|
+        mock(Files).mktmpdir('dude') do |&block|
           block ? block.call('/t') : '/t'
         end
-        stub(env)['SSH_CONNECTION'] { nil }
-        stub(env)['SHELL'] { nil }
+        stub(Env)['SSH_CONNECTION'] { nil }
+        stub(Env)['SHELL'] { nil }
       end
 
       def exit_status
@@ -30,8 +30,8 @@ module Dude
       context 'when claude starts' do
         before do
           mock(Shell).run(flag, *agents) { true }
-          mock(files).file?('/t/restart') { false }
-          dont_allow(env).[]=('DUDE_RESTART', anything)
+          mock(Files).file?('/t/restart') { false }
+          dont_allow(Env).[]=('DUDE_RESTART', anything)
         end
 
         it('runs claude agents with the skip flag') do
@@ -48,8 +48,8 @@ module Dude
 
         context 'when a restart file is in the current folder' do
           before do
-            dont_allow(files).file?('restart')
-            dont_allow(files).delete('restart')
+            dont_allow(Files).file?('restart')
+            dont_allow(Files).delete('restart')
           end
 
           it('leaves a restart file in the current folder alone') do
@@ -61,10 +61,10 @@ module Dude
       context 'when the flag is left by a run' do
         before do
           mock(Shell).run(flag, *agents) { true }.ordered
-          mock(files).file?('/t/restart') { true }.ordered
-          mock(files).delete('/t/restart').once.ordered
+          mock(Files).file?('/t/restart') { true }.ordered
+          mock(Files).delete('/t/restart').once.ordered
           mock(Shell).run(flag, *resume) { true }.ordered
-          mock(files).file?('/t/restart') { false }.ordered
+          mock(Files).file?('/t/restart') { false }.ordered
         end
 
         it('resumes with the flag removed') do

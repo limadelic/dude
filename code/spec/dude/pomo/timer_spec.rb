@@ -49,7 +49,7 @@ module Dude
           ]
         end
 
-        before { mock(terminal).puts(said) }
+        before { mock(Terminal).puts(said) }
 
         it('runs the steps in order') do
           expect { run }.to change { calls }.to(steps)

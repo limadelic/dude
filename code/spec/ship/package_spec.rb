@@ -32,11 +32,11 @@ class Ship
         calls << [step, command, options]
         step == 'git rev-parse' ? "/repo\n" : ''
       end
-      stub(files).read(spec_file) { gemspec }
+      stub(Dude::Files).read(spec_file) { gemspec }
     end
 
     describe '#build' do
-      before { mock(files).write(spec_file, stamped) }
+      before { mock(Dude::Files).write(spec_file, stamped) }
       before { built }
 
       it('gives the gem path') { expect(built).to eq [gem_path, '0.2.6.5'] }
@@ -57,8 +57,8 @@ class Ship
       let(:version) { plain.build(folder, 5).last }
 
       before do
-        stub(files).read(spec_file) { gemspec }
-        stub(files).write { true }
+        stub(Dude::Files).read(spec_file) { gemspec }
+        stub(Dude::Files).write { true }
       end
 
       it('reads through File') { expect(version).to eq '0.2.6.5' }

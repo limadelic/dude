@@ -18,11 +18,11 @@ module Dude
         let(:yolo) { described_class.new }
 
         before do
-          mock(env)['SSH_CONNECTION'] { '' }
-          mock(files).mktmpdir('dude') do |&block|
+          mock(Env)['SSH_CONNECTION'] { '' }
+          mock(Files).mktmpdir('dude') do |&block|
             block ? block.call('/t') : '/t'
           end
-          stub(files).file?('/t/restart') { false }
+          stub(Files).file?('/t/restart') { false }
           mock(Shell).run(flag, *agents) { true }
         end
 
@@ -33,7 +33,7 @@ module Dude
         let(:yolo) { described_class.new }
 
         before do
-          stub(env)['SSH_CONNECTION'] { '' }
+          stub(Env)['SSH_CONNECTION'] { '' }
           mock(Files).mktmpdir('dude') do |&block|
             block ? block.call('/t') : '/t'
           end
@@ -66,13 +66,13 @@ module Dude
       let(:sut) { described_class.new }
 
       before do
-        mock(files).mktmpdir('dude') do |&block|
+        mock(Files).mktmpdir('dude') do |&block|
           block ? block.call('/t') : '/t'
         end
         stub(Env).home { '/k' }
-        stub(env)['SSH_CONNECTION'] { ssh }
-        stub(env)['KEYCHAIN_UNLOCKED'] { unlocked }
-        stub(env)['SHELL'] { nil }
+        stub(Env)['SSH_CONNECTION'] { ssh }
+        stub(Env)['KEYCHAIN_UNLOCKED'] { unlocked }
+        stub(Env)['SHELL'] { nil }
       end
 
       def exit_status
@@ -84,10 +84,10 @@ module Dude
 
       context 'over ssh' do
         before do
-          stub(env).[]=('KEYCHAIN_UNLOCKED', 'true')
+          stub(Env).[]=('KEYCHAIN_UNLOCKED', 'true')
           mock(Shell).run(*security) { true }.ordered
           mock(Shell).run(flag, *agents) { true }.ordered
-          stub(files).file?('/t/restart') { false }
+          stub(Files).file?('/t/restart') { false }
         end
 
         it('unlocks the keychain over ssh, before claude starts') do
@@ -97,18 +97,18 @@ module Dude
 
       context 'when the resume run starts over ssh' do
         before do
-          stub(env)['KEYCHAIN_UNLOCKED'] { store['KEYCHAIN_UNLOCKED'] }
+          stub(Env)['KEYCHAIN_UNLOCKED'] { store['KEYCHAIN_UNLOCKED'] }
           mock(Shell).run(*security) { true }.ordered
-          mock(env).[]=('KEYCHAIN_UNLOCKED', 'true') do |key, value|
+          mock(Env).[]=('KEYCHAIN_UNLOCKED', 'true') do |key, value|
             store[key] = value
           end.ordered
           mock(Shell).run(flag, *agents) { true }.ordered
-          mock(files).file?('/t/restart') { true }.ordered
-          mock(files).delete('/t/restart').ordered
+          mock(Files).file?('/t/restart') { true }.ordered
+          mock(Files).delete('/t/restart').ordered
           mock(Shell).run(flag, *resume) do
-            env['KEYCHAIN_UNLOCKED'] == 'true'
+            store['KEYCHAIN_UNLOCKED'] == 'true'
           end.ordered
-          mock(files).file?('/t/restart') { false }.ordered
+          mock(Files).file?('/t/restart') { false }.ordered
         end
 
         it('has KEYCHAIN_UNLOCKED set when the resume run starts over ssh') do
@@ -119,9 +119,9 @@ module Dude
       context 'when the unlock fails' do
         before do
           mock(Shell).run(*security) { false }
-          mock(env).[]=('KEYCHAIN_UNLOCKED', 'true')
+          mock(Env).[]=('KEYCHAIN_UNLOCKED', 'true')
           mock(Shell).run(flag, *agents) { true }
-          stub(files).file?('/t/restart') { false }
+          stub(Files).file?('/t/restart') { false }
         end
 
         it(
@@ -135,7 +135,7 @@ module Dude
         before do
           dont_allow(Shell).run('security', anything, anything)
           stub(Shell).run(flag, *agents) { true }
-          stub(files).file?('/t/restart') { false }
+          stub(Files).file?('/t/restart') { false }
         end
 
         context 'without ssh' do
@@ -168,9 +168,9 @@ module Dude
 
         before do
           mock(Shell).run(*security) { true }
-          stub(env).[]=('KEYCHAIN_UNLOCKED', 'true')
+          stub(Env).[]=('KEYCHAIN_UNLOCKED', 'true')
           stub(Shell).run(flag, *agents) { true }
-          stub(files).file?('/t/restart') { false }
+          stub(Files).file?('/t/restart') { false }
         end
 
         it('unlocks when KEYCHAIN_UNLOCKED is empty') do

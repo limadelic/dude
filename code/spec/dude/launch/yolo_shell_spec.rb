@@ -14,8 +14,8 @@ module Dude
       let(:argv) { described_class.new.argv(line) }
 
       before do
-        stub(env)['SHELL'] { vars['SHELL'] }
-        stub(env).fetch('PATH', '') { vars.fetch('PATH', '') }
+        stub(Env)['SHELL'] { vars['SHELL'] }
+        stub(Env).fetch('PATH', '') { vars.fetch('PATH', '') }
       end
 
       context 'when SHELL is zsh' do

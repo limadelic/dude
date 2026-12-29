@@ -21,7 +21,7 @@ module Dude
       let(:typed) { commands }
 
       before do
-        stub(known_class).new(registry) { known }
+        stub(Dudes::Lists::Known).new(registry) { known }
         stub(known).pool { known_pool }
         stub(registry).roster { roster }
         stub(registry).removed { removed.keys }
@@ -312,9 +312,9 @@ module Dude
       end
 
       context 'when claude is not on PATH' do
-        let(:known_pool) { raise claude_class.missing }
+        let(:known_pool) { raise Dudes::Claude::Missing }
         let(:args) { %w[kiwi on] }
-        let(:missing) { claude_class.missing }
+        let(:missing) { Dudes::Claude::Missing }
 
         before { stub(registry).known { roster.keys } }
 

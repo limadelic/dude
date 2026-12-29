@@ -7,14 +7,14 @@ module Dude
       let(:sut) { described_class.new }
 
       before do
-        stub(env)['PATH'] { '/lane:/bowling' }
-        stub(env).gems { '/gems' }
+        stub(Env)['PATH'] { '/lane:/bowling' }
+        stub(Env).gems { '/gems' }
       end
 
       describe '#find' do
         let(:found) { sut.find('xvcd') }
 
-        before { stub(files).executable? { there.include?(_1) } }
+        before { stub(Files).executable? { there.include?(_1) } }
 
         context 'when it is on the PATH' do
           let(:there) { %w[/bowling/xvcd] }

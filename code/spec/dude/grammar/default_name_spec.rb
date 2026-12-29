@@ -5,7 +5,7 @@ module Dude
   module Grammar
     describe DefaultName do
       let(:sut) { described_class }
-      let(:solo) { filter_of('solo', 'dune', false) }
+      let(:solo) { Filters::Filter.new('solo', 'dune', false) }
 
       def sentence(command, words: [], terms: [])
         double = Object.new
@@ -15,7 +15,7 @@ module Dude
         double
       end
 
-      def session(id) = stub(env).session { id }
+      def session(id) = stub(Env).session { id }
 
       describe '.words' do
         context 'with a term' do

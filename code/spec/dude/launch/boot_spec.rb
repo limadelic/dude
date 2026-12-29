@@ -15,13 +15,13 @@ module Dude
         before do
           mock(encoding).default_external = 'UTF-8'
           mock(cli).start(['walter'])
-          stub(terminal).exit
+          stub(Terminal).exit
         end
 
         it('sets the default external encoding to UTF-8') { boot }
 
         context 'when no exit is wanted' do
-          before { dont_allow(terminal).exit }
+          before { dont_allow(Terminal).exit }
 
           it('does not exit with a status') { boot }
         end
@@ -64,7 +64,7 @@ module Dude
         before do
           mock(encoding).default_external = 'UTF-8'
           mock(cli).start(['walter']) { raise Interrupt }
-          mock(terminal).exit(130)
+          mock(Terminal).exit(130)
         end
 
         it('exits 130 when the start raises Interrupt') { boot }
@@ -75,7 +75,7 @@ module Dude
 
         before do
           mock(encoding).default_external = 'UTF-8'
-          mock(terminal).exit(130)
+          mock(Terminal).exit(130)
         end
 
         it('exits 130 on Interrupt while loading') { boot }
@@ -93,7 +93,7 @@ module Dude
         before do
           mock(encoding).default_external = 'UTF-8'
           mock(cli).start(['walter']) { raise Refusal, 'name one' }
-          mock(terminal).abort('name one')
+          mock(Terminal).abort('name one')
         end
 
         it('aborts with the text of a Refusal') { boot }
@@ -102,8 +102,8 @@ module Dude
       context 'when the start raises Claude::Missing' do
         before do
           mock(encoding).default_external = 'UTF-8'
-          mock(cli).start(['walter']) { raise claude_class.missing }
-          mock(terminal).abort('claude is not on PATH')
+          mock(cli).start(['walter']) { raise Dudes::Claude::Missing }
+          mock(Terminal).abort('claude is not on PATH')
         end
 
         it('aborts with the text of Claude::Missing') { boot }

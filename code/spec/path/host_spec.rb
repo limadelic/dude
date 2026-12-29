@@ -1,11 +1,10 @@
 module Spec
   module Path
     describe Host do
-      let(:host) { Host }
       let(:env) { { 'HOME' => '/h' } }
 
       describe '.mktmpdir' do
-        subject(:act) { host.mktmpdir('guard') }
+        subject(:act) { described_class.mktmpdir('guard') }
 
         before { mock(Dir).mktmpdir('guard') { '/tmp/g1' } }
 
@@ -13,7 +12,7 @@ module Spec
       end
 
       describe '.files' do
-        subject(:act) { host.files('/d') }
+        subject(:act) { described_class.files('/d') }
 
         before do
           mock(Dir).glob('/d/**/*') { ['/d/a', '/d/sub'] }
@@ -25,7 +24,7 @@ module Spec
       end
 
       describe '.binread' do
-        subject(:act) { host.binread('/p') }
+        subject(:act) { described_class.binread('/p') }
 
         before { mock(File).binread('/p') { 'bytes' } }
 
@@ -33,7 +32,7 @@ module Spec
       end
 
       describe '.read' do
-        subject(:act) { host.read('/p') }
+        subject(:act) { described_class.read('/p') }
 
         context 'when the file is there' do
           before do
@@ -55,7 +54,7 @@ module Spec
       end
 
       describe '.script' do
-        subject(:act) { host.script('/p', 'echo') }
+        subject(:act) { described_class.script('/p', 'echo') }
 
         before do
           mock(File).write('/p', 'echo') { 4 }
@@ -66,7 +65,7 @@ module Spec
       end
 
       describe '.remove' do
-        subject(:act) { host.remove('/p') }
+        subject(:act) { described_class.remove('/p') }
 
         before { mock(FileUtils).rm_rf('/p') { ['/p'] } }
 
@@ -74,7 +73,7 @@ module Spec
       end
 
       describe '.which' do
-        subject(:act) { host.which('zsh', '/a:/b') }
+        subject(:act) { described_class.which('zsh', '/a:/b') }
 
         context 'when an executable file is in the path' do
           before do
@@ -95,7 +94,7 @@ module Spec
         end
 
         context 'when the file is there but not executable' do
-          subject(:act) { host.which('zsh', '/a') }
+          subject(:act) { described_class.which('zsh', '/a') }
 
           before { stub(File).executable?('/a/zsh') { false } }
 
@@ -103,7 +102,7 @@ module Spec
         end
 
         context 'when no file is there' do
-          subject(:act) { host.which('zsh', '/a') }
+          subject(:act) { described_class.which('zsh', '/a') }
 
           before { stub(File).executable?('/a/zsh') { false } }
 
@@ -112,7 +111,7 @@ module Spec
       end
 
       describe '.shell' do
-        subject(:act) { host.shell(env, *argv) }
+        subject(:act) { described_class.shell(env, *argv) }
 
         let(:argv) { ['zsh', '-ic', 'x'] }
 
@@ -122,7 +121,7 @@ module Spec
       end
 
       describe '.at_exit' do
-        subject(:act) { host.at_exit { 'done' } }
+        subject(:act) { described_class.at_exit { 'done' } }
 
         let(:exits) { [] }
 
