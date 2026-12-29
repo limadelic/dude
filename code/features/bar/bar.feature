@@ -47,12 +47,14 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar off
       | bar is off |
     * > cat ~/.claude/settings.json
-      | {                |
-      | "theme": "dark", |
-      | "env": {         |
-      | "CLAUDE_X": "1"  |
-      | }                |
-      | }                |
+      """
+      {
+        "theme": "dark",
+        "env": {
+          "CLAUDE_X": "1"
+        }
+      }
+      """
 
   @settings:theme_env
   Scenario: Bar on and off gives the same settings back
