@@ -9,11 +9,7 @@ require_relative 'undo'
 
 module Dude
   module Dudes
-    def self.fork_of = Forks.fork_of
-
     module Forks
-      def self.fork_of = Creation
-
       class Creation
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"

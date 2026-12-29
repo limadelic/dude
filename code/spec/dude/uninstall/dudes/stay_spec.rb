@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require 'dude/uninstall/crew'
+require 'dude/uninstall/dudes'
 
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       describe Stay do
         let(:sut) { described_class.new(shape, jobs, git) }
         let(:shape) { Object.new }

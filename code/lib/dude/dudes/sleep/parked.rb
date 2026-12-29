@@ -6,6 +6,7 @@ module Dude
   module Dudes
     module Sleep
       class Parked
+        RenamedFlags = Dude::Dudes::Moves::RenamedFlags
         PATH_KEYS = %w[cwd label originCwd].freeze
 
         def initialize(path = nil)
@@ -53,7 +54,7 @@ module Dude
           row = moved_paths(row, homes)
           return row unless row.key?('flags')
 
-          flags = Moves.new_flags(new, homes, agents).call(row['flags'])
+          flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
           row.merge('flags' => flags)
         end
 

@@ -24,7 +24,7 @@ module Dude
         mock(SettingsCleanup)
           .new('/h/settings.json', '/h/dude/settings.json', '/f') { cleanup }
         mock(cleanup).run { ['settings'] }.ordered
-        mock(Crew).at('/h', '/f', '/d', live) { dudes }.ordered
+        mock(Dudes).at('/h', '/f', '/d', live) { dudes }.ordered
         mock(dudes).run { ['ann'] }.ordered
         part(Steps::Parked, 'parked', ['ann'])
         part(Steps::Bars, 'bars')

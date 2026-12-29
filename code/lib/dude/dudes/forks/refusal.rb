@@ -4,11 +4,7 @@ require_relative '../birth/transcript_file'
 
 module Dude
   module Dudes
-    def self.refusal(...) = Forks.refusal(...)
-
     module Forks
-      def self.refusal(...) = Refusal.new(...)
-
       class Refusal
         include Birth
 

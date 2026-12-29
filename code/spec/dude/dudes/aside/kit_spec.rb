@@ -9,7 +9,6 @@ module Dude
         let(:settings) { Object.new }
         let(:registry) { Object.new }
         let(:helper) { Object.new }
-        let(:names) { Object.new }
 
         describe '#live' do
           before do
@@ -44,7 +43,7 @@ module Dude
           let(:move) { sut.move('dude', 'fig') }
 
           before do
-            stub(Moves).rename(dudes, 'fig', registry, settings:) do
+            stub(Moves::Rename).new(dudes, 'fig', registry, settings:) do
               helper
             end
             mock(helper).shared_home? { true }.ordered
@@ -58,8 +57,7 @@ module Dude
 
         describe '#home' do
           before do
-            mock(Moves).names_class { names }
-            stub(names).removed_home('dude') { '/fig/dude' }
+            stub(Moves::MvNames).removed_home('dude') { '/fig/dude' }
           end
 
           it('gives the removed home') do
@@ -69,7 +67,7 @@ module Dude
 
         describe '#retitle' do
           before do
-            mock(Moves).mv_names('/fig/dude', 'dude', 'fig') { helper }
+            mock(Moves::MvNames).new('/fig/dude', 'dude', 'fig') { helper }
             mock(helper).call
           end
 

@@ -6,6 +6,9 @@ require_relative '../loops/agents'
 module Dude
   module Helpers
     class NewForks
+      Forks = Dudes::Forks
+      Creation = Forks::Creation
+      Refusal = Forks::Refusal
       Agents = Loops::Agents
 
       def initialize(dudes, suffix, registry)
@@ -23,12 +26,12 @@ module Dude
         words = refusal(dude)
         return failed(words) if words
 
-        Dudes.fork_of.of(dude, @suffix, @registry).call
+        Creation.of(dude, @suffix, @registry).call
       end
 
       def refusal(dude)
         name = "#{dude.name} ⑂ #{@suffix}"
-        Dudes.refusal(dude, name, @registry, @live).call
+        Refusal.new(dude, name, @registry, @live).call
       end
 
       def failed(words)

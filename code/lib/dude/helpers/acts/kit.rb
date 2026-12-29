@@ -13,11 +13,14 @@ module Dude
   module Helpers
     module Acts
       class Kit
+        Moves = Dudes::Moves
+        include Moves
         Store = Dom::Store
         Targets = Helpers::Target::Targets
         DudeRegistry = Transcript::DudeRegistry
 
         Sort = Dom::Jobs::Sort
+        Move = Dudes::Moves::Relocate::Move
 
         def initialize(words)
           @words = words
@@ -30,7 +33,7 @@ module Dude
         end
 
         def free!(dudes, name, registry)
-          Dudes.rename(dudes, name, registry).check
+          Rename.new(dudes, name, registry).check
         end
 
         def aside(registry) = Dudes.aside.plan(registry, @words)
@@ -40,15 +43,15 @@ module Dude
         end
 
         def rename(dudes, name, registry)
-          Dudes.names_class.rename(dudes, name, registry)
+          MvNames.rename(dudes, name, registry)
         end
 
         def unfork(old, name, dom, registry)
-          Dudes.unfork(old, name, dom, registry).call
+          Unfork.new(old, name, dom, registry).call
         end
 
         def rehome(name, dom, registry)
-          Dudes.move(name, dom, registry).call
+          Move.new(name, dom, registry).call
         end
 
         def family(dom, registry) = Family.new(dom, registry)

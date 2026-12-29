@@ -5,8 +5,10 @@ require_relative '../own_text'
 
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       class Shape
+        Parentage = Dude::Dudes::Parentage
+
         def initialize(texts = OwnText)
           @texts = texts
         end
@@ -28,7 +30,7 @@ module Dude
         end
 
         def own?(name, home, rows)
-          dom = Dudes.parentage(rows).dom(name)
+          dom = Parentage.new(rows).dom(name)
           @texts.new(home, name, dom).dude?
         end
       end

@@ -5,12 +5,7 @@ require_relative '../../files'
 
 module Dude
   module Dudes
-    def self.names_class = Moves.names_class
-
     module Moves
-      def self.mv_names(...) = MvNames.new(...)
-      def self.names_class = MvNames
-
       class MvNames
         DudeRegistry = Transcript::DudeRegistry
 

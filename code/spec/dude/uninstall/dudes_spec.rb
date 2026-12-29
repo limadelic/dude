@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require 'dude/uninstall/crew'
+require 'dude/uninstall/dudes'
 
 module Dude
   class Uninstall
-    describe Crew do
+    describe Dudes do
       let(:sut) { described_class.new(notes, roster, sweep, disk, stay) }
       let(:notes) { [] }
       let(:roster) { Object.new }
@@ -176,7 +176,7 @@ module Dude
         let(:said) { ['/h/bob (runs now)'] }
 
         before do
-          mock(Crew::Stay).new { stay }
+          mock(Dudes::Stay).new { stay }
           mock(disk).move('ann', '/h/ann') { true }
           mock(sweep).run(rows, { 'ann' => { 'home' => '/h/ann' } })
           mock(disk).tidy
@@ -212,9 +212,9 @@ module Dude
 
         before do
           stub(RosterFile).new('/h', '/f') { roster }
-          stub(Crew::Disk).new('/h', '/f') { disk }
-          stub(Crew::Stay).new { stay }
-          stub(Crew::Sweep)
+          stub(Dudes::Disk).new('/h', '/f') { disk }
+          stub(Dudes::Stay).new { stay }
+          stub(Dudes::Sweep)
             .new('/h', '/f', '/d', notes, roster) do
               _4.equal?(notes) && sweep
             end

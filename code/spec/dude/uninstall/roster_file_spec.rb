@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/roster_file'
-require 'dude/uninstall/crew'
+require 'dude/uninstall/dudes'
 
 module Dude
   class Uninstall
@@ -361,7 +361,7 @@ module Dude
         reads
         let(:sut) { described_class.new('/h', '/f') }
 
-        before { mock(Dudes).lock(path) { lock } }
+        before { mock(RosterFile::Lock).new(path) { lock } }
 
         it('makes lock, has rows') do
           expect(sut.rows).to eq('a' => {}, 'b' => {})

@@ -8,8 +8,6 @@ module Dude
   module Dudes
     module Moves
       module Relocate
-        def self.rename(...) = Rename.new(...)
-
         class Rename
           include Local
           Section = Local::Key::Section

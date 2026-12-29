@@ -6,14 +6,8 @@ require_relative '../session_rename'
 
 module Dude
   module Dudes
-    def self.move(...) = Moves.move(...)
-
     module Moves
-      def self.move(...) = Relocate.move(...)
-
       module Relocate
-        def self.move(...) = Move.new(...)
-
         class Move
           Parked = Sleep::Parked
 

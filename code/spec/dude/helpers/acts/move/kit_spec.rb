@@ -11,7 +11,8 @@ module Dude
 
         describe '#unfork' do
           before do
-            mock(Dudes).unfork('wren', 'pine', 'plum', :rows) { job }
+            mock(Dudes::Moves::Unfork)
+              .new('wren', 'pine', 'plum', :rows) { job }
             mock(job).call { :done }
           end
 
@@ -22,7 +23,8 @@ module Dude
 
         describe '#rehome' do
           before do
-            mock(Dudes).move('pine', 'plum', :rows) { job }
+            mock(Dudes::Moves::Relocate::Move)
+              .new('pine', 'plum', :rows) { job }
             mock(job).call { :done }
           end
 
@@ -79,7 +81,7 @@ module Dude
           let(:free) { sut.free!([:wren], 'pine', :rows) }
 
           before do
-            mock(Dudes).rename([:wren], 'pine', :rows) { job }
+            mock(Dudes::Moves::Rename).new([:wren], 'pine', :rows) { job }
             mock(job).check { :done }
           end
 

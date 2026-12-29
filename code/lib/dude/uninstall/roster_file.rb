@@ -10,11 +10,13 @@ module Dude
     class RosterFile
       include Settings
 
+      Lock = Dude::Dudes::Roster::Lock
+      Shape = Dude::Dudes::Roster::Shape
       PATH = 'dude/roster.json'.freeze
 
       def initialize(
         home, folder,
-        lock: Dudes.lock(File.join(home, PATH))
+        lock: Lock.new(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
@@ -103,7 +105,7 @@ module Dude
       def read
         return {} unless Files.exist?(@path)
 
-        data = Dudes.shape(parsed).call
+        data = Shape.new(parsed).call
         data if valid?(data)
       end
 

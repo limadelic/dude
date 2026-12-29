@@ -14,11 +14,8 @@ module Dude
       let(:children) { %w[CLAUDE.md CLAUDE.local.md] }
       let(:regular) { %w[CLAUDE.md CLAUDE.local.md] }
       let(:links) { [] }
-      let(:dudes_home) { Object.new }
-
       before do
-        stub(Dudes).home { dudes_home }
-        stub(dudes_home).files('ann', dom) { files }
+        stub(OwnText::Home).files('ann', dom) { files }
         stub(Files).children(home) { children }
         disk.each do |file, text|
           stub(Files).file?(path(file)) { regular.include?(file) }

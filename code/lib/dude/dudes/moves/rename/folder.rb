@@ -6,6 +6,8 @@ module Dude
     module Moves
       class Rename
         class Folder
+          RelocateRename = Dude::Dudes::Moves::Relocate::Rename
+
           def initialize(home, names, shared)
             @home = home
             @names = names
@@ -27,7 +29,7 @@ module Dude
           def move
             return unless @home && Files.exist?(@home)
 
-            @move ||= Relocate.rename(@home, @names, @shared)
+            @move ||= RelocateRename.new(@home, @names, @shared)
           end
         end
       end

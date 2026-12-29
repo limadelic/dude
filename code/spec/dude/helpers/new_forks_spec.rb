@@ -11,15 +11,14 @@ module Dude
       let(:refusal) { Object.new }
       let(:lark_refusal) { Object.new }
       let(:creation) { Object.new }
-      let(:forker) { Object.new }
       let(:words) { nil }
 
       before do
         stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { [] }
-        stub(Dudes).refusal(otter, 'otter ⑂ kit', registry, []) { refusal }
+        stub(Dudes::Forks::Refusal)
+          .new(otter, 'otter ⑂ kit', registry, []) { refusal }
         stub(refusal).call { words }
-        stub(Dudes).fork_of { forker }
       end
 
       def dude(name)
@@ -36,7 +35,7 @@ module Dude
         context 'with a quiet screen' do
           before do
             stub(Warning).warn
-            dont_allow(forker).of(otter, 'kit', registry)
+            dont_allow(Dudes::Forks::Creation).of(otter, 'kit', registry)
           end
 
           it('gives the dude back') { expect(sut.call).to eq([otter]) }
@@ -46,7 +45,7 @@ module Dude
 
       context 'when the dude can be forked' do
         before do
-          mock(forker).of(otter, 'kit', registry) { creation }
+          mock(Dudes::Forks::Creation).of(otter, 'kit', registry) { creation }
         end
 
         context 'when the fork is made' do
@@ -69,10 +68,10 @@ module Dude
         let(:sut) { described_class.new([otter, lark], 'kit', registry) }
 
         before do
-          stub(Dudes)
-            .refusal(lark, 'lark ⑂ kit', registry, []) { lark_refusal }
+          stub(Dudes::Forks::Refusal)
+            .new(lark, 'lark ⑂ kit', registry, []) { lark_refusal }
           stub(lark_refusal).call { nil }
-          stub(forker).of(lark, 'kit', registry) { creation }
+          stub(Dudes::Forks::Creation).of(lark, 'kit', registry) { creation }
         end
 
         context 'when one dude of the set is refused' do
@@ -108,7 +107,7 @@ module Dude
           let(:failing) { Object.new }
 
           before do
-            stub(forker).of(otter, 'kit', registry) { failing }
+            stub(Dudes::Forks::Creation).of(otter, 'kit', registry) { failing }
             stub(failing).call { false }
             mock(creation).call { true }
           end

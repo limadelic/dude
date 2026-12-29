@@ -16,7 +16,7 @@ module Dude
           let(:taken) { false }
 
           shared_examples 'a folder with nothing to do' do
-            before { dont_allow(Relocate).rename }
+            before { dont_allow(Relocate::Rename).new }
 
             it('has no homes') { expect(sut.homes).to eq({}) }
             it('has no agents') { expect(sut.agents).to eq({}) }
@@ -41,7 +41,7 @@ module Dude
 
             context 'that calls Relocate::Rename' do
               before do
-                mock(Relocate).rename('/h/otter', names, true) { move }
+                mock(Relocate::Rename).new('/h/otter', names, true) { move }
                 mock(move).call
               end
 
@@ -52,7 +52,7 @@ module Dude
 
             context 'with a move' do
               before do
-                stub(Relocate).rename('/h/otter', names, true) { move }
+                stub(Relocate::Rename).new('/h/otter', names, true) { move }
                 stub(move).homes { homes }
                 stub(move).agents { agents }
               end

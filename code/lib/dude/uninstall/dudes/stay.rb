@@ -5,7 +5,7 @@ require_relative 'shape'
 
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       class Stay
         REASON = GitCheck::REASON
 

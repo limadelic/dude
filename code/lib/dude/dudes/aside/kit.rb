@@ -11,6 +11,7 @@ module Dude
     class Aside
       class Kit
         include Settings
+        include Moves
         NameTaken = Birth::NameTaken
         Agents = Loops::Agents
 
@@ -30,16 +31,16 @@ module Dude
         def there?(path) = Files.exist?(path)
 
         def move(name, free)
-          rename = Moves.rename(
+          rename = Rename.new(
             [Named.new(name)], free, @registry, settings: @settings
           )
           rename.shared_home?.tap { rename.call }
         end
 
-        def home(name) = Moves.names_class.removed_home(name)
+        def home(name) = MvNames.removed_home(name)
 
         def retitle(home, name, free)
-          Moves.mv_names(home, name, free).call
+          MvNames.new(home, name, free).call
         end
 
         def mark_was(free, name) = Roster.new.mark_was(free, name)

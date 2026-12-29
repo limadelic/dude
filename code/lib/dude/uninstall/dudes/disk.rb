@@ -3,7 +3,7 @@ require_relative '../mover'
 
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       class Disk
         def initialize(home, folder, mover = Mover)
           @top = File.join(home, 'dudes')

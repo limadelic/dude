@@ -1,6 +1,6 @@
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       class Links
         def initialize(dom, roster)
           @dom = dom

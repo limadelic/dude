@@ -5,8 +5,6 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Moves
-      def self.new_flags(...) = RenamedFlags.new(...)
-
       class RenamedFlags
         def initialize(new, homes, agents)
           @new = new

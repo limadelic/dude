@@ -8,11 +8,7 @@ require_relative '../../terminal'
 
 module Dude
   module Dudes
-    def self.rename(...) = Moves.rename(...)
-
     module Moves
-      def self.rename(...) = Rename.new(...)
-
       class Rename
         include Settings
 

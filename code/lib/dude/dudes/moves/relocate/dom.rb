@@ -5,14 +5,8 @@ require_relative '../../../files'
 
 module Dude
   module Dudes
-    def self.dom = Moves.dom
-
     module Moves
-      def self.dom = Relocate.dom
-
       module Relocate
-        def self.dom = Dom
-
         class Dom
           def self.move(dude, dom)
             home = MvNames.home_of(dude.name)

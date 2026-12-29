@@ -4,6 +4,8 @@ require_relative '../files'
 module Dude
   class Uninstall
     class OwnText
+      Home = Dude::Dudes::Home
+
       def initialize(home, name, dom)
         @home = home
         @name = name
@@ -11,7 +13,7 @@ module Dude
       end
 
       def dude?
-        files = Dudes.home.files(@name, @dom)
+        files = Home.files(@name, @dom)
         Files.children(@home).sort == files.keys.sort &&
           files.all? { |file, text| written?(file, text) }
       end

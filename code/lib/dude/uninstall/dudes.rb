@@ -1,11 +1,11 @@
 require_relative 'roster_file'
-require_relative 'crew/disk'
-require_relative 'crew/stay'
-require_relative 'crew/sweep'
+require_relative 'dudes/disk'
+require_relative 'dudes/stay'
+require_relative 'dudes/sweep'
 
 module Dude
   class Uninstall
-    class Crew
+    class Dudes
       def self.at(home, folder, dom, notes)
         roster = RosterFile.new(home, folder)
         sweep = Sweep.new(home, folder, dom, notes, roster)
