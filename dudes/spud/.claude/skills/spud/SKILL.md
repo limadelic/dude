@@ -1,19 +1,18 @@
 ---
 name: spud
-description: Use when spud watches the CI of a commit or reruns a failed job.
+description: Use when a build goes on the CI list, or a failed job needs a retrigger.
 ---
 
 # Spud
 
 ## What
 
-The CI of one commit: a script waits, and one line goes to each dude who asked.
+One list of the builds to watch now, and one cron that checks it.
 
 ## How
 
-- Watch: `ruby ~/dude/dudes/spud/.claude/skills/spud/watch.rb REPO SHA NAME,NAME`. The brief to the minion is that one line.
-- The names are the exact names of the dudes, with a comma between them. Give at least one that is on.
-- The line is GREEN with the counts, RED with the job and its first error, CANCELLED, or why there is no result.
-- The script ends after 60 minutes and leaves no file.
-- A peer asks to rerun failed jobs: `gh api -X POST repos/REPO/actions/runs/ID/rerun-failed-jobs`, one time per commit, never the whole run. Then start the watch again.
+- Add: `ruby ~/dude/dudes/spud/.claude/skills/spud/builds.rb LIST add REPO SHA FIXER [SHIPPER]`, in the same command as the push. LIST is the file `builds` in the home of the clone.
+- FIXER hears a red. SHIPPER hears a green, only if somebody waits for it to ship.
+- Check: a cron of the machine runs `builds.rb LIST check` every 2 minutes. Never run it by hand.
+- Retrigger: `gh api -X POST repos/REPO/actions/runs/ID/rerun-failed-jobs`, one time per commit, never the whole run. Then `add` again.
 - Never change a test. Never merge.
