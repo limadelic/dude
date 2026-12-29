@@ -15,6 +15,7 @@ module Dude
           Session = Dude::Local::Session
           Resolver = Dude::Local::Resolver
           Block = Dude::Local::Block
+          EliArgv = Dudes::Checks::EliArgv
 
           def initialize(registry)
             @registry = registry
@@ -40,7 +41,7 @@ module Dude
           end
 
           def eli_argv(name, path)
-            Dudes.eli_argv(@registry.roster).call(name, path)
+            EliArgv.new(@registry.roster).call(name, path)
           end
         end
       end

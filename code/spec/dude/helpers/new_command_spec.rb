@@ -36,7 +36,7 @@ module Dude
         stub(registry).roster { rows }
         stub(registry).known_rows { rows }
         stub(registry).parentage { parentage }
-        stub(Target).targets(words, registry) { targets }
+        stub(Target::Targets).new(words, registry) { targets }
         stub(Selection).new(words, registry) { selection }
         stub(Dudes).roster { roster }
       end

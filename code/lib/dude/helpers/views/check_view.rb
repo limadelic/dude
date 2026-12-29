@@ -7,6 +7,7 @@ module Dude
     module Views
       class CheckView
         include Grammar
+        Report = Dudes::Checks::Report
 
         def initialize(words, registry)
           @words = words
@@ -14,7 +15,7 @@ module Dude
         end
 
         def call
-          report = Dudes.report(name, @registry.roster)
+          report = Report.new(name, @registry.roster)
           Terminal.puts report.call
           Terminal.exit 1 unless report.ok?
         end

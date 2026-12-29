@@ -27,6 +27,7 @@ require_relative '../pomo/command'
 module Dude
   module Helpers
     class Cli < Command
+      HomeFile = Dudes::Talk::HomeFile
       extend Entry.sentence
       include Grammar
       extend SentenceHelp
@@ -52,7 +53,7 @@ module Dude
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dudes.home_file(path).call
+      def home_file(path) = HomeFile.new(path).call
       desc "pomo [PHASE]",
         "Start the timer: work, break, long break; -sound -msg"
       stop_on_unknown_option! :pomo

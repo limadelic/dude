@@ -14,6 +14,7 @@ module Dude
     module Acts
       class Kit
         Store = Dom::Store
+        Targets = Helpers::Target::Targets
         DudeRegistry = Transcript::DudeRegistry
 
         Sort = Dom::Jobs::Sort
@@ -25,7 +26,7 @@ module Dude
         def store(registry) = Store.new(registry)
 
         def dudes(registry)
-          Target.targets(@words, registry, takeover: false).call
+          Targets.new(@words, registry, takeover: false).call
         end
 
         def free!(dudes, name, registry)

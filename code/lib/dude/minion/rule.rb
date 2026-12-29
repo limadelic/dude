@@ -7,6 +7,8 @@ require_relative '../dudes/talk/gate'
 module Dude
   class Minion
     class Rule
+      Gate = Dudes::Talk::Gate
+
       TIME_UP = 'time is up: stop now, report what is done and ' \
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
                 'smaller and send a new minion'
@@ -29,7 +31,7 @@ module Dude
 
         input = data['tool_input']
         to = Dudes.address.call(input['to'])
-        Dudes.gate(name, to, text(input)).reason
+        Gate.new(name, to, text(input)).reason
       end
 
       def text(input) = input['message'] || input['content']

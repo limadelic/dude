@@ -10,6 +10,7 @@ module Dude
       class SortCommand
         include Usage
         include Grammar
+        Targets = Helpers::Target::Targets
 
         Sort = Dom::Jobs::Sort
 
@@ -35,7 +36,7 @@ module Dude
         end
 
         def doms
-          Target.targets(@words, @registry).call.map(&:dom).compact.uniq
+          Targets.new(@words, @registry).call.map(&:dom).compact.uniq
         end
       end
     end

@@ -8,6 +8,7 @@ module Dude
   module Loops
     class Remove
       MessageCommand = Helpers::Acts::MessageCommand
+      Message = Dudes::Talk::Message
 
       Error = Class.new(StandardError)
 
@@ -45,10 +46,7 @@ module Dude
       end
 
       def message(row)
-        Dudes.message(
-          row[0],
-          "run CronDelete with id #{row[3]}"
-        )
+        Message.new(row[0], "run CronDelete with id #{row[3]}")
       end
     end
   end

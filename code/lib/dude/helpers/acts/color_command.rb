@@ -17,6 +17,7 @@ module Dude
       class ColorCommand
         include Usage
         SessionColors = Dudes::Lists::SessionColors
+        Targets = Helpers::Target::Targets
 
         NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
@@ -58,16 +59,14 @@ module Dude
         end
 
         def default_dude
-          Target.targets(
-            TARGET, @registry, takeover: false
-          ).call.first
+          Targets.new(TARGET, @registry, takeover: false).call.first
         end
 
         def no_dude = "no dude named #{DEFAULT}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?
-          dudes = Target.targets(@words, @registry).call
+          dudes = Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
           Terminal.exit 1 if failed.any?

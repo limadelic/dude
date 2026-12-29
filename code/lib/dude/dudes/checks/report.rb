@@ -8,11 +8,7 @@ require_relative '../../files'
 
 module Dude
   module Dudes
-    def self.report(...) = Checks.report(...)
-
     module Checks
-      def self.report(...) = Report.new(...)
-
       class Report
         Resolver = Local::Resolver
         ROOT = Resolver::ROOT

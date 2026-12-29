@@ -5,6 +5,7 @@ module Dude
   module Helpers
     module Acts
       class Crew
+        MoveTarget = Helpers::Target::MoveTarget
         def initialize(registry, kit)
           @registry = registry
           @kit = kit
@@ -41,7 +42,7 @@ module Dude
           @kit.unfork(dude.name, name, dom, @registry)
           reload
           @kit.rehome(name, dom, @registry)
-          Target.move_target(name, dude.id, dude.dom)
+          MoveTarget.new(name, dude.id, dude.dom)
         end
 
         def move(dudes, dom)

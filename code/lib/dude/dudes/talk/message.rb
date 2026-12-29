@@ -6,11 +6,7 @@ require_relative 'reply'
 
 module Dude
   module Dudes
-    def self.message(...) = Talk.message(...)
-
     module Talk
-      def self.message(...) = Message.new(...)
-
       class Message
         Agents = Loops::Agents
 

@@ -14,6 +14,7 @@ module Dude
         class Command
           include Usage
           include Grammar
+          EliCheck = Dudes::Checks::EliCheck
 
           def self.shapes = [['global'], ['pr'], ['local'], []]
           def self.tail = { 'local' => [:name] }
@@ -56,7 +57,7 @@ module Dude
 
           def lint(words)
             blocks = Selection.new(words, @registry).blocks
-            check = Dudes.eli_check(blocks, @registry.roster)
+            check = EliCheck.new(blocks, @registry.roster)
             Terminal.puts check.lines
             Terminal.exit 1 if check.failed?
           end

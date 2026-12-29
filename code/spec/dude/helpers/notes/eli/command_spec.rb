@@ -26,7 +26,7 @@ module Dude
             stub(Selection).new(words, registry) { selection }
             stub(selection).blocks { blocks }
             stub(registry).roster { roster }
-            stub(Dudes).eli_check(blocks, roster) { check }
+            stub(Dudes::Checks::EliCheck).new(blocks, roster) { check }
             stub(check).lines { lines }
           end
 

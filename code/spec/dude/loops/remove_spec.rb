@@ -38,7 +38,8 @@ module Dude
 
         def sends(name, id, kind)
           text = "run CronDelete with id #{id}"
-          mock(Dudes).message(name, text).ordered { sender(name, kind) }
+          mock(Dudes::Talk::Message).new(name, text)
+            .ordered { sender(name, kind) }
         end
 
         def shown(name, text, kind)
@@ -141,7 +142,7 @@ module Dude
         describe 'rm with a row that is not there' do
           before do
             dont_allow(attempt).call
-            dont_allow(Dudes).message
+            dont_allow(Dudes::Talk::Message).new
           end
 
           describe 'rm 1 9' do

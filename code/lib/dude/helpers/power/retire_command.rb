@@ -11,6 +11,7 @@ module Dude
     module Power
       class RetireCommand
         Park = Dudes::Sleep::Park
+        Targets = Helpers::Target::Targets
 
         def initialize(words, registry)
           @words = words
@@ -21,7 +22,7 @@ module Dude
           struck = DropStruck.new(@words, @registry).call
           return print_struck(struck) if struck
 
-          targets = Target.targets(@words, @registry).call
+          targets = Targets.new(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end

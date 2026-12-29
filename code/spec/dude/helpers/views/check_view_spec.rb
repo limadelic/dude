@@ -16,7 +16,7 @@ module Dude
 
         before do
           stub(registry).roster { roster }
-          stub(Dudes).report('fig.finch', roster) { report }
+          stub(Dudes::Checks::Report).new('fig.finch', roster) { report }
           stub(report).call { lines }
           stub(report).ok? { true }
         end

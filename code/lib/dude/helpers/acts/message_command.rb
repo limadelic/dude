@@ -13,7 +13,10 @@ module Dude
       class MessageCommand
         include Usage
         include Grammar
+        Talk = Dudes::Talk
+        include Talk
         Agents = Loops::Agents
+        Targets = Helpers::Target::Targets
 
         def self.shapes = []
 
@@ -32,7 +35,7 @@ module Dude
           return usage if @sentence.terms.empty?
           return needs_one(@sentence.terms) if too_wide?
 
-          deliver_to Target.targets(@words, @registry).call
+          deliver_to Targets.new(@words, @registry).call
         end
 
         def deliver_to(dudes)
@@ -72,7 +75,7 @@ module Dude
         end
 
         def refusal(dude)
-          Dudes.gate_class.check(dude.name, @text, @registry)
+          Gate.check(dude.name, @text, @registry)
         end
 
         def refused(reason)
@@ -81,7 +84,7 @@ module Dude
         end
 
         def send_text(name)
-          Dudes.message(name, @text).call
+          Message.new(name, @text).call
         end
 
         def live

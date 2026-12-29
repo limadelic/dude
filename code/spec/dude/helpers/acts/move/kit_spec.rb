@@ -96,7 +96,7 @@ module Dude
 
         describe '#dudes' do
           before do
-            mock(Target).targets(['wren'], :rows, takeover: false) { job }
+            mock(Target::Targets).new(['wren'], :rows, takeover: false) { job }
             mock(job).call { [:wren] }
           end
 

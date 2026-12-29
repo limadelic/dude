@@ -29,7 +29,7 @@ module Dude
         end
 
         def aim(set)
-          stub(Target).targets(words, registry) { targets }
+          stub(Target::Targets).new(words, registry) { targets }
           stub(targets).call { set }
         end
 
@@ -191,7 +191,7 @@ module Dude
           let(:refusal) { 'that means more than one dude: name one' }
 
           before do
-            dont_allow(Target).targets
+            dont_allow(Target::Targets).new
             dont_allow(Selection).new
           end
 
@@ -224,7 +224,7 @@ module Dude
             stub(Dudes::Paint).job_of('sid') { job }
             dont_allow(Dudes::Paint).job_of(nil)
             stub(targets).call { here }
-            mock(Target).targets(
+            mock(Target::Targets).new(
               Grammar::DefaultName::TARGET, registry, takeover: false
             ) { targets }
             dont_allow(Dudes::Aside).takeover
@@ -256,7 +256,7 @@ module Dude
         describe 'outside a session' do
           before do
             stub(Env).session { nil }
-            dont_allow(Target).targets
+            dont_allow(Target::Targets).new
             dont_allow(Selection).new
           end
 

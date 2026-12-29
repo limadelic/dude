@@ -6,11 +6,7 @@ require_relative '../../files'
 
 module Dude
   module Dudes
-    def self.home_file(...) = Talk.home_file(...)
-
     module Talk
-      def self.home_file(...) = HomeFile.new(...)
-
       class HomeFile
         DudeRegistry = Transcript::DudeRegistry
 

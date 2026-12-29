@@ -13,12 +13,7 @@ require_relative '../selection'
 
 module Dude
   module Helpers
-    def self.the_targets = Target.the_targets
-
     module Target
-      def self.targets(...) = Targets.new(...)
-      def self.the_targets = Targets
-
       class Targets
         include Dom
         Agents = Loops::Agents

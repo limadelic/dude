@@ -45,23 +45,23 @@ module Dude
         end
 
         before do
-          stub(Target).targets(words, registry) { targets }
+          stub(Target::Targets).new(words, registry) { targets }
           stub(targets).call { dudes }
           stub(Loops::Agents).new { agents }
           stub(agents).rows.with_no_args { live }
           stub(fern).call { :sent }
           stub(reed).call { :sent }
-          stub(Dudes).message('elm.fern', text) { fern }
-          stub(Dudes).message('elm.reed', text) { reed }
+          stub(Dudes::Talk::Message).new('elm.fern', text) { fern }
+          stub(Dudes::Talk::Message).new('elm.reed', text) { reed }
           stub(Dudes::Talk::Gate).check.with_any_args { nil }
         end
 
         describe '#call' do
           context 'when both dudes are live' do
             before do
-              mock(Dudes).message('elm.fern', text) { fern }.ordered
+              mock(Dudes::Talk::Message).new('elm.fern', text) { fern }.ordered
               mock(Terminal).puts(fern_sent).ordered
-              mock(Dudes).message('elm.reed', text) { reed }.ordered
+              mock(Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
               mock(Terminal).puts(reed_sent).ordered
             end
 
@@ -76,8 +76,8 @@ module Dude
             let(:live) { [{ 'name' => 'elm.reed' }] }
 
             before do
-              dont_allow(Dudes).message('elm.fern', text)
-              mock(Dudes).message('elm.reed', text) { reed }
+              dont_allow(Dudes::Talk::Message).new('elm.fern', text)
+              mock(Dudes::Talk::Message).new('elm.reed', text) { reed }
               mock(Terminal).puts(fern_off).ordered
               mock(Terminal).puts(reed_sent).ordered
             end
@@ -101,7 +101,7 @@ module Dude
             before do
               stub(Dudes::Talk::Gate)
                 .check('elm.fern', text, registry) { reason }
-              dont_allow(Dudes).message('elm.fern', text)
+              dont_allow(Dudes::Talk::Message).new('elm.fern', text)
               mock(Terminal).puts(reason).ordered
               mock(Terminal).puts(reed_sent).ordered
               mock(Terminal).exit(1) { raise SystemExit.new(1) }
@@ -114,7 +114,7 @@ module Dude
             let(:live) { [] }
 
             before do
-              dont_allow(Dudes).message
+              dont_allow(Dudes::Talk::Message).new
               mock(Terminal).puts(fern_off).ordered
               mock(Terminal).puts(reed_off).ordered
               mock(Terminal).exit(1) { raise SystemExit.new(1) }
@@ -162,8 +162,8 @@ module Dude
           context 'when a dude does not get the message' do
             before do
               stub(fern).call { raise Dudes::Claude::Failed, 'no answer' }
-              mock(Dudes).message('elm.fern', text) { fern }
-              mock(Dudes).message('elm.reed', text) { reed }
+              mock(Dudes::Talk::Message).new('elm.fern', text) { fern }
+              mock(Dudes::Talk::Message).new('elm.reed', text) { reed }
               mock(Terminal).puts(fern_failed).ordered
               mock(Terminal).puts(reed_sent).ordered
               mock(Terminal).exit(1) { raise SystemExit.new(1) }
@@ -202,7 +202,7 @@ module Dude
             let(:words) { %w[@ gecko hi] }
 
             before do
-              dont_allow(Dudes).message
+              dont_allow(Dudes::Talk::Message).new
               dont_allow(Terminal).puts
               stub(targets).call { raise Refusal, 'no dude named gecko' }
             end
@@ -217,7 +217,7 @@ module Dude
           context 'when every filter is ls' do
             let(:words) { %w[ls ls hi there] }
 
-            before { dont_allow(Dudes).message }
+            before { dont_allow(Dudes::Talk::Message).new }
 
             it('refuses too wide, sends nothing') do
               must_refuse(wide) { sut.call }
@@ -228,7 +228,7 @@ module Dude
             let(:words) { %w[hi there] }
 
             before do
-              dont_allow(Dudes).message
+              dont_allow(Dudes::Talk::Message).new
               mock(Terminal).warn(Usage::TEXT)
               mock(Terminal).exit(1) { raise SystemExit.new(1) }
             end

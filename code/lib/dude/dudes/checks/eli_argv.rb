@@ -3,11 +3,7 @@ require_relative '../parentage'
 
 module Dude
   module Dudes
-    def self.eli_argv(...) = Checks.eli_argv(...)
-
     module Checks
-      def self.eli_argv(...) = EliArgv.new(...)
-
       class EliArgv
         def initialize(roster)
           @parentage = Parentage.new(roster)

@@ -67,8 +67,7 @@ module Dude
 
           before do
             mock(Helpers::Registry).loaded { registry }
-            mock(Helpers).the_targets { targets }
-            mock(targets)
+            mock(Helpers::Target::Targets)
               .new(%w[@ dude], registry, takeover: false) { found }
             stub(found).call { dudes }
           end

@@ -7,6 +7,7 @@ module Dude
   module Helpers
     module Acts
       class Family
+        MoveTarget = Helpers::Target::MoveTarget
         def initialize(dom, registry, mover = Mover.new(dom, registry))
           @dom = dom
           @registry = registry
@@ -34,7 +35,7 @@ module Dude
         def forks(dude)
           rows = @registry.roster
           fork_names(dude, rows).map do |name|
-            Target.move_target(name, rows[name]['id'], dude.dom)
+            MoveTarget.new(name, rows[name]['id'], dude.dom)
           end
         end
 

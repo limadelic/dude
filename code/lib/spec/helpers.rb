@@ -18,6 +18,7 @@ module Spec
     Files = Dude::Files
     Terminal = Dude::Terminal
     Target = Dude::Helpers::Target
+    MoveTarget = Dude::Helpers::Target::MoveTarget
     Usage = Dude::Helpers::Usage
     COLORS = Dude::StatusLine::Format::COLORS
     StatusFile = Dude::StatusLine::StatusFile
@@ -30,7 +31,7 @@ module Spec
     def filters = Dude.filters
     def grammar = Dude.grammar
     def terminal = Terminal
-    def move_target(...) = Target.move_target(...)
+    def move_target(...) = MoveTarget.new(...)
     def ink_colors = COLORS
     def usage = Usage
     def paint_color = Dude.dudes.color

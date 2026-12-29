@@ -18,6 +18,8 @@ module Dude
         Park = Dudes::Sleep::Park
 
         StartFolder = Dudes::Birth::StartFolder
+        Gate = Dudes::Talk::Gate
+        Targets = Helpers::Target::Targets
 
         def initialize(words, registry)
           @words = words
@@ -38,9 +40,9 @@ module Dude
 
         def targets(takeover: true)
           check
-          return Target.targets(@words, @registry).call if takeover
+          return Targets.new(@words, @registry).call if takeover
 
-          Target.targets(@words, @registry, takeover: false).call
+          Targets.new(@words, @registry, takeover: false).call
         end
 
         private
@@ -96,7 +98,7 @@ module Dude
         def start(dudes) = Relaunch.new(dudes.map { |dude| launch(dude) }).call
 
         def refusal(dude)
-          Dudes.gate_class.check(dude.name, nil, @registry)
+          Gate.check(dude.name, nil, @registry)
         end
 
         def refused(dude, reason) = [dude.name, :failed, reason]

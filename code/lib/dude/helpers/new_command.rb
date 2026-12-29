@@ -19,6 +19,7 @@ module Dude
     class NewCommand
       include Usage
       include Dom
+      Targets = Helpers::Target::Targets
 
       Creation = Dudes::Birth::Creation
       DomCreation = Dom::Creation
@@ -88,7 +89,7 @@ module Dude
         Terminal.exit 1 if failed.any?
       end
 
-      def targets = Target.targets(@words, @registry).call
+      def targets = Targets.new(@words, @registry).call
 
       def suffix = @sentence.words.drop(1).join(' ')
 

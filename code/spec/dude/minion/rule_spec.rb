@@ -24,7 +24,7 @@ module Dude
         stub(desk).pictures { [] }
         stub(Dudes).address { address }
         stub(address).call('dune.sage') { 'dune.sage' }
-        stub(Dudes).gate('reed', 'dune.sage', 'hi') { gate }
+        stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
         stub(gate).reason { talk_reason }
       end
 

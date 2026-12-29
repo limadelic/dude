@@ -41,7 +41,7 @@ module Dude
           context 'when the struck dudes are all taken out' do
             before do
               stub(struck).call { ['walter'] }
-              dont_allow(Target).targets
+              dont_allow(Target::Targets).new
               mock(Terminal).puts('removed: walter')
             end
 
@@ -53,7 +53,7 @@ module Dude
           context 'when no dude is struck' do
             before do
               stub(struck).call
-              stub(Target).targets(words, registry) { targets }
+              stub(Target::Targets).new(words, registry) { targets }
             end
 
             context 'when the dude is parked and marked' do

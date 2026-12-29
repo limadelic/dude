@@ -24,7 +24,6 @@ module Dude
         let(:revived) { {} }
         let(:failed) { {} }
         let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
-        let(:gate) { Object.new }
 
         def run_off = expect { sut.off }
 
@@ -38,7 +37,7 @@ module Dude
 
         before do
           stub(Env).session { caller_id }
-          stub(Target).targets(words, registry) { targets }
+          stub(Target::Targets).new(words, registry) { targets }
           stub(targets).call { dudes }
         end
 
@@ -162,8 +161,7 @@ module Dude
           let(:words) { %w[@ otter on] }
 
           before do
-            stub(Dudes).gate_class { gate }
-            stub(gate).check.with_any_args { nil }
+            stub(Dudes::Talk::Gate).check.with_any_args { nil }
             stub(Dudes::Birth::StartFolder).of('otter', 'plum', registry) {
               folder
             }
@@ -272,7 +270,7 @@ module Dude
             let(:reason) { 'only dew talks to otter, send it to dew' }
 
             before do
-              stub(gate).check('otter', nil, registry) { reason }
+              stub(Dudes::Talk::Gate).check('otter', nil, registry) { reason }
               dont_allow(Dudes::Sleep::Wake).new
               mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
               mock(Terminal).puts(reason)
@@ -288,7 +286,7 @@ module Dude
             let(:reason) { 'only dew talks to gull, send it to dew' }
 
             before do
-              stub(gate).check('gull', nil, registry) { reason }
+              stub(Dudes::Talk::Gate).check('gull', nil, registry) { reason }
               dont_allow(Dudes::Sleep::Wake).new('gull', 'g1', folder)
               launch({ 'otter' => 'job1' })
               mock(Terminal).puts(reason).ordered

@@ -213,7 +213,7 @@ module Dude
               let(:words) { sentence }
 
               before do
-                dont_allow(Dudes).message
+                dont_allow(Dudes::Talk::Message).new
                 guard
               end
 
@@ -231,7 +231,7 @@ module Dude
             end
 
             before do
-              dont_allow(Dudes).message
+              dont_allow(Dudes::Talk::Message).new
               guard
             end
 
@@ -271,7 +271,7 @@ module Dude
               let(:words) { sentence }
 
               before do
-                dont_allow(Dudes).message
+                dont_allow(Dudes::Talk::Message).new
                 mock(Terminal).warn(Usage::TEXT)
                 guard
               end

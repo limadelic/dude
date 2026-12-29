@@ -7,11 +7,12 @@ module Dude
   class Bar
     class Session
       Registry = Helpers::Registry
+      Targets = Helpers::Target::Targets
       TARGET = Grammar::DefaultName::TARGET
 
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
-      def initialize(targets: Helpers.the_targets)
+      def initialize(targets: Targets)
         @targets = targets
       end
 
