@@ -16,11 +16,16 @@ module Dude
         @registry = registry
       end
 
-      def name = @name ||= Session.current.name
+      def name = @name ||= dude_name
+
+      def dude_name
+        session = Session.current.name
+        session if listed?(session)
+      end
 
       def row? = @registry.roster[name]
 
-      def dom = @registry.parentage.dom(name)
+      def dom = @registry.parentage.dom(Session.current.name)
 
       def path
         return nearest unless name
@@ -29,6 +34,12 @@ module Dude
       end
 
       private
+
+      def listed?(session)
+        @registry.roster[session] || @registry.roster[parent_of(session)]
+      end
+
+      def parent_of(session) = session.to_s.split(' ⑂ ').first
 
       def nearest
         Location.new(Env.here).ancestors.reverse

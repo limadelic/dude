@@ -8,6 +8,8 @@ module Dude
       let(:input) { Object.new }
       let(:own) { Object.new }
       let(:document) { Object.new }
+      let(:typed) { '' }
+      let(:hook) { '{"hook_event_name":"Stop"}' }
       let(:caller_name) { nil }
       let(:caller_path) { nil }
       let(:file) { '/fixture/dude/CLAUDE.local.md' }
@@ -18,7 +20,7 @@ module Dude
       end
 
       before do
-        stub(input).read { '' }
+        stub(input).read { typed }
         stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
         stub(own).name { caller_name }
         stub(own).path { caller_path }
@@ -40,6 +42,16 @@ module Dude
 
         it 'gives the todo to the document of the caller' do
           expect(sut.run(%w[todo])).to eq('todo')
+        end
+
+        context 'with a hook on the input' do
+          let(:typed) { hook }
+
+          before { dont_allow(Helpers::Notes::RecapCommand).recap }
+
+          it 'takes the words over the input' do
+            expect(sut.run(%w[todo])).to eq('todo')
+          end
         end
       end
 

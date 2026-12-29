@@ -1,4 +1,5 @@
 require_relative '../../env'
+require_relative '../../homes'
 require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
@@ -18,9 +19,11 @@ module Dude
         NAMED = Filters::NAMED
         SessionColors = Dudes::Lists::SessionColors
         Reader = Job::Reader
+        NO_FOLDER = Block::NO_FOLDER
 
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
+          return read_own unless own.name
 
           words = [NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
@@ -31,9 +34,15 @@ module Dude
 
         def bare? = terms.empty?
 
+        def read_own
+          file = own.path || Terminal.abort(NO_FOLDER)
+          Terminal.puts Homes.tilde(file)
+          lines = Body.new(file, verb).lines
+          Terminal.puts(lines.any? ? lines.join : "no #{word}")
+        end
+
         def caller_name
           name = own.name
-          Block.no_session unless name
           Terminal.abort Block.missing(name) unless own.path
 
           name

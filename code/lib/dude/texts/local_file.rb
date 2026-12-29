@@ -14,9 +14,9 @@ module Dude
       include Helpers
       include Local
       LOADED = Helpers::Registry::LOADED
+      NO_FOLDER = Block::NO_FOLDER
       Input = Bar::Input
       RecapCommand = Helpers::Notes::RecapCommand
-      NO_FOLDER = 'no local here or above, start one with: dude edit KEY WORDS'
 
       def initialize(input = Input.new)
         @input = input

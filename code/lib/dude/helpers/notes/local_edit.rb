@@ -9,6 +9,7 @@ require_relative '../../dudes/no_dude'
 require_relative '../caller_local'
 require_relative '../selection'
 require_relative '../../terminal'
+require_relative '../../env'
 
 module Dude
   module Helpers
@@ -20,6 +21,8 @@ module Dude
         NAMED = Filters::NAMED
         KeyEdit = Local::Key::KeyEdit
         GateRefusal = Local::Gate::Refusal
+        NO_FOLDER = Block::NO_FOLDER
+        ROOT = Resolver::ROOT
 
         RILEY = 'only the human writes the riley'
 
@@ -34,10 +37,9 @@ module Dude
           raise Refusal, RILEY if key.downcase == 'riley'
 
           check_name
-          Block.no_session unless name
           raise Refusal, refusal if refused?
 
-          KeyEdit.new(path, key, value).call
+          write
         end
 
         private
@@ -69,12 +71,30 @@ module Dude
           GateRefusal.new(own, nil).reason
         end
 
-        def path
-          found = Resolver.path_of(name)
-          return found if found && Files.exist?(found)
-
-          raise Refusal, Block.missing(name)
+        def write
+          file = path
+          Terminal.puts Homes.tilde(file) unless name
+          KeyEdit.new(file, key, value).call
         end
+
+        def path
+          file = name ? named_path : folder_path
+          Files.exist?(file) ? file : create(file)
+        end
+
+        def create(file)
+          raise Refusal, NO_FOLDER if cut?
+
+          Files.mkdir_p(File.dirname(file))
+          Files.write(file, '')
+          file
+        end
+
+        def named_path
+          Resolver.path_of(name) || raise(NoDude, "no dude named #{name}")
+        end
+
+        def folder_path = @own.path || File.join(Env.here, ROOT)
       end
     end
   end

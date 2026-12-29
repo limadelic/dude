@@ -15,9 +15,10 @@ module Dude
         let(:fig) { '/fig/fig/CLAUDE.local.md' }
         let(:riley) { 'only the human writes the riley' }
         let(:own_only) { "you can only write your own local: #{path}" }
-        let(:missing) { 'No local for fig: ask dude to add your row.' }
         let(:unknown) { 'no dude named ghost' }
-        let(:session) { "run this in a dude's session, with ! in front" }
+        let(:start) do
+          'no local here or above, start one with: dude edit KEY WORDS'
+        end
 
         context 'when the key is the riley' do
           before do
@@ -155,10 +156,13 @@ module Dude
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { fig }
             stub(Files).exist?(fig) { false }
-            dont_allow(Local::Key::KeyEdit).new
+            stub(Files).mkdir_p('/fig/fig') { nil }
+            mock(Files).write(fig, '')
+            mock(Local::Key::KeyEdit).new(fig, 'role', 'nest') { write }
+            mock(write).call
           end
 
-          it('says missing') { expect { run }.to raise_error(Refusal, missing) }
+          it('makes the local of fig') { run }
         end
 
         context 'when the name has no path' do
@@ -173,7 +177,9 @@ module Dude
             dont_allow(Local::Key::KeyEdit).new
           end
 
-          it('says missing') { expect { run }.to raise_error(Refusal, missing) }
+          let(:refusal) { [Dudes::NoDude, 'no dude named fig'] }
+
+          it('says no dude') { expect { run }.to raise_error(*refusal) }
         end
 
         context 'when the named dude is unknown' do
@@ -190,16 +196,53 @@ module Dude
           end
         end
 
-        context 'when a plain shell has no name' do
+        context 'when a plain shell has a local above' do
           let(:words) { %w[edit role nest] }
 
           before do
             stub(own).name { nil }
+            stub(own).path { path }
+            stub(Files).exist?(path) { true }
+            mock(Terminal).puts(path)
+            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(write).call
+          end
+
+          it('prints the path and writes') { run }
+        end
+
+        context 'when a plain shell has no local above' do
+          let(:words) { %w[edit role nest] }
+
+          before do
+            stub(own).name { nil }
+            stub(own).path { nil }
+            stub(Env).here { '/fig/ox' }
+            stub(Files).exist?(path) { false }
+            stub(Files).mkdir_p('/fig/ox') { nil }
+            mock(Files).write(path, '')
+            mock(Terminal).puts(path)
+            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
+            mock(write).call
+          end
+
+          it('makes the local here') { run }
+        end
+
+        context 'when a plain shell cuts a key with no local above' do
+          let(:words) { %w[edit role off] }
+
+          before do
+            stub(own).name { nil }
+            stub(own).path { nil }
+            stub(Env).here { '/fig/ox' }
+            stub(Files).exist?(path) { false }
+            dont_allow(Files).write
             dont_allow(Local::Key::KeyEdit).new
           end
 
-          it 'needs a session' do
-            expect { run }.to raise_error(Dudes::NoDude, session)
+          it('says how to start one') do
+            expect { run }.to raise_error(Refusal, start)
           end
         end
       end

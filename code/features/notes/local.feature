@@ -73,6 +73,15 @@ Feature: Local prints the local of this session, or one section of it
     * > dude local
       | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
+  @roster:sprigless @dude:moth
+  Scenario: A named session with no row shows the local of its folder
+    * > cd ~/work/plot/bed
+    * > dude local
+      """
+      ~/work/plot/bed/CLAUDE.local.md
+      Bed note: the bed is full.
+      """
+
   @roster:none
   Scenario: Local with no dude and no local above says how to start one
     * > dude local

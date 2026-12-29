@@ -106,10 +106,32 @@ Feature: Edit writes or cuts a key line in the local of a dude
       """
 
   @roster:plainlocal
-  Scenario: A key with words in a plain shell with no name fails with no session
+  Scenario: A cut in a plain shell with no local above says how to start one
+    * > dude edit role off
+      """
+      no local here or above, start one with: dude edit KEY WORDS
+      """
+
+  @roster:none
+  Scenario: A key with words with no dude at all writes the local here and prints its path
+    * > dude edit todo x
+      """
+      ~/lane/CLAUDE.local.md
+      """
+
+  @roster:plum
+  Scenario: A key with words in a plain shell writes the nearest local and prints its path
+    * > cd ~/plum/figs
     * > dude edit role nest
       """
-      run this in a dude's session, with ! in front
+      ~/plum/CLAUDE.local.md
+      """
+    * > cat ~/plum/CLAUDE.local.md
+      """
+      - water the sprouts
+
+      ## Todo
+      - role: nest
       """
 
   @roster:sent
@@ -120,10 +142,13 @@ Feature: Edit writes or cuts a key line in the local of a dude
       """
 
   @roster:roled
-  Scenario: A dude with no local file is refused with the missing text
+  Scenario: A dude with no local file gets one with the key
     * > dude fig.dash edit role nest
+    * > cat ~/fig/.claude/silos/dash/CLAUDE.local.md
       """
-      No local for fig.dash: ask dude to add your row.
+
+      ## Todo
+      - role: nest
       """
 
   @roster:reader

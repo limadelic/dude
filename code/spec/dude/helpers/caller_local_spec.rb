@@ -66,10 +66,17 @@ module Dude
 
         context 'when the caller has no row' do
           let(:roster) { {} }
+          let(:plum) { '/fixture/plum/CLAUDE.local.md' }
 
-          before { dont_allow(Local::Resolver).path_of }
+          before do
+            dont_allow(Local::Resolver).path_of
+            stub(Env).here { '/fixture/plum/figs' }
+            stub(Files).file?(anything) { |file| file == plum }
+          end
 
-          it('is nil') { expect(sut.path).to be_nil }
+          it('is the nearest local up the folders') do
+            expect(sut.path).to eq plum
+          end
         end
 
         context 'when there is no name' do

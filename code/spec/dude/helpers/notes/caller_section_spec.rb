@@ -17,7 +17,6 @@ module Dude
         let(:painted) do
           "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n"
         end
-        let(:ask) { "No local for moth: ask dude to add your row.\n" }
         let(:roster) do
           { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
         end
@@ -55,21 +54,35 @@ module Dude
             it('paints the name line in the caller color') { sut.call }
           end
 
-          context 'when there is no session' do
+          context 'when there is no session and no local above' do
             let(:caller_name) { nil }
-            let(:refusal) { "run this in a dude's session, with ! in front" }
+            let(:start) do
+              "no local here or above, start one with: dude edit KEY WORDS\n"
+            end
 
-            it 'refuses with the session' do
-              expect { sut.call }.to raise_error(Dudes::NoDude, refusal)
+            before do
+              stub(Env).here { '/fixture/plum' }
+              stub(Files).file?(anything) { false }
+            end
+
+            it('aborts with the command that starts one') do
+              expect_abort(start) { sut.call }
             end
           end
 
-          context 'when the caller has no row' do
+          context 'when the caller has no row and a local above' do
             let(:caller_name) { 'moth' }
+            let(:plum) { '/fixture/plum/CLAUDE.local.md' }
 
-            it 'aborts with the ask for a row' do
-              expect_abort(ask) { sut.call }
+            before do
+              stub(Env).here { '/fixture/plum/figs' }
+              stub(Files).file?(anything) { |file| file == plum }
+              stub(Local::Body).new(plum, 'todo') { body }
+              mock(Terminal).puts(plum)
+              mock(Terminal).puts("- call\n")
             end
+
+            it('prints the path, then the section lines') { sut.call }
           end
         end
       end

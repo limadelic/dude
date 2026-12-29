@@ -11,6 +11,7 @@ module Dude
 
       PARENT = "Your parent's local is not yours."
       NO_SESSION = "run this in a dude's session, with ! in front"
+      NO_FOLDER = 'no local here or above, start one with: dude edit KEY WORDS'
 
       def self.missing(name) = "No local for #{name}: ask dude to add your row."
 
