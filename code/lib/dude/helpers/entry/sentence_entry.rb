@@ -20,6 +20,7 @@ module Dude
         include Grammar
         include Filters
         Body = Local::Body
+        LOADED = Registry::LOADED
 
         SHOWN = Bar::SHOWN
         SWITCHES = Bar::SWITCHES
@@ -35,10 +36,10 @@ module Dude
         def start(args = Terminal.args, config = {})
           return usage if dashed?(args)
 
-          args = checked(args, Registry.loaded)
+          args = checked(args, LOADED)
           return super unless Sentence.starts?(args)
 
-          SentenceCommand.new(args, Registry.loaded).call
+          SentenceCommand.new(args, LOADED).call
         end
 
         def checked(args, registry)

@@ -24,8 +24,7 @@ module Dude
       let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
       before do
-        stub(Helpers::Registry).loaded { :registry }
-        stub(Helpers::CallerLocal).new(:registry) { own }
+        stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
         stub(Env).home { '/fixture/home' }
       end
 

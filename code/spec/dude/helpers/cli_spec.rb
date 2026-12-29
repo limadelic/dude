@@ -22,7 +22,7 @@ module Dude
       let(:keys) { described_class.commands.keys }
       let(:command_list) { keys + described_class.map.keys }
       let(:help_text) { /Sentence: dude FILTERS \[COMMAND\]/ }
-      let(:registry) { Object.new }
+      let(:registry) { Registry::LOADED }
       let(:roster) { {} }
       let(:dom_list) { Object.new }
       let(:parked) { Object.new }
@@ -30,7 +30,6 @@ module Dude
       let(:live) { [] }
 
       before do
-        stub(Registry).loaded { registry }
         stub(registry).doms { {} }
         stub(registry).roster { roster }
         stub(registry).removed_rows { {} }

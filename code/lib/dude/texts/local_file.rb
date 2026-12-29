@@ -16,6 +16,7 @@ module Dude
       include Helpers
       include Grammar
       include Local
+      LOADED = Helpers::Registry::LOADED
 
       Input = Bar::Input
       NO_SESSION = Block::NO_SESSION
@@ -49,7 +50,7 @@ module Dude
       end
 
       def path(words)
-        own = CallerLocal.new(Registry.loaded)
+        own = CallerLocal.new(LOADED)
         name = own.name || default_name(words)
         Terminal.abort NO_SESSION unless name
         file = own.name ? own.path : Resolver.path_of(name)

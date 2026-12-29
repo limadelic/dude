@@ -40,7 +40,6 @@ module Spec
     def files = Files
     def filter_of(...) = Filter.new(...)
     def filters = Filters
-    def grammar = Dude.grammar
     def terminal = Terminal
     def move_target(...) = MoveTarget.new(...)
     def ink_colors = COLORS

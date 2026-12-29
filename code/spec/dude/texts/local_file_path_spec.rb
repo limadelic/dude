@@ -21,8 +21,7 @@ module Dude
 
       before do
         stub(input).read { typed }
-        stub(Helpers::Registry).loaded { :registry }
-        stub(Helpers::CallerLocal).new(:registry) { own }
+        stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
         stub(own).name { caller_name }
         stub(own).path { caller_path }
         stub(Grammar::SectionName).default { section }

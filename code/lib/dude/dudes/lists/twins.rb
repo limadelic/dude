@@ -15,6 +15,7 @@ module Dude
 
         include Helpers
         Agents = Loops::Agents
+        LOADED = Registry::LOADED
 
         Reader = Job::Reader
         Missing = Claude::Missing
@@ -33,7 +34,7 @@ module Dude
         private
 
         def doms
-          Registry.loaded.doms.values.map do |dom|
+          LOADED.doms.values.map do |dom|
             folder(dom['label'])
           end
         end

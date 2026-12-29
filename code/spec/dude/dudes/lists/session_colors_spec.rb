@@ -5,7 +5,7 @@ module Dude
   module Dudes
     module Lists
       describe SessionColors do
-        colors = SessionColors.backgrounds
+        colors = SessionColors::BACKGROUNDS
         black = '38;2;0;0;0;'
         limits = {
           'red' => 5.6, 'green' => 6.3, 'yellow' => 7.1, 'blue' => 7.1,

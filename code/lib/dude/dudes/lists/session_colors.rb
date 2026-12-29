@@ -18,8 +18,6 @@ module Dude
           'orange' => '48;2;217;119;87', 'pink' => '48;5;205'
         }
 
-        def self.backgrounds = BACKGROUNDS
-
         def initialize(jobs, parked = Parked.new)
           @jobs = jobs
           @parked = parked

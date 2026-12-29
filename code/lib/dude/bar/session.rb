@@ -8,7 +8,7 @@ module Dude
     class Session
       NAMED = Filters::NAMED
 
-      Registry = Helpers::Registry
+      LOADED = Helpers::Registry::LOADED
       Targets = Helpers::Target::Targets
       TARGET = Grammar::DefaultName::TARGET
 
@@ -29,7 +29,7 @@ module Dude
       def dude = find(TARGET)
 
       def find(words)
-        registry = Registry.loaded
+        registry = LOADED
         @targets.new(words, registry, takeover: false).call.first
       end
     end

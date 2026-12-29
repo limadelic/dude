@@ -74,7 +74,7 @@ module Dude
 
       shared_examples 'an unknown dom' do
         before do
-          mock(store).open!('gecko') { raise SystemExit.new(1, unknown) }
+          mock(store).open!('gecko') { raise Refusal, unknown }
         end
 
         it('names the dom') { expect(run_sut.message).to eq(unknown) }

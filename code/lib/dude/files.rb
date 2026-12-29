@@ -22,10 +22,6 @@ module Dude
     def_delegators :FileUtils, :mkdir_p, :mv, :cp
     def_delegator :Dir, :exist?, :directory?
 
-    def self.broken = Broken
-    def self.refused = Refused
-    def self.gone = Gone
-
     def self.mktmpdir(...)
       require 'tmpdir'
       Dir.mktmpdir(...)

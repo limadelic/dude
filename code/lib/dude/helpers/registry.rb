@@ -6,8 +6,6 @@ module Dude
       DudeRegistry = Transcript::DudeRegistry
 
       LOADED = DudeRegistry.new.tap(&:load)
-
-      def self.loaded = LOADED
     end
   end
 end

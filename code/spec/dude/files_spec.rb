@@ -126,19 +126,19 @@ module Dude
 
     describe '.broken' do
       it('gives the JSON parse error') do
-        expect(described_class.broken).to eq(JSON::ParserError)
+        expect(Files::Broken).to eq(JSON::ParserError)
       end
     end
 
     describe '.refused' do
       it('gives the access error') do
-        expect(described_class.refused).to eq(Errno::EACCES)
+        expect(Files::Refused).to eq(Errno::EACCES)
       end
     end
 
     describe '.gone' do
       it('gives the missing file error') do
-        expect(described_class.gone).to eq(Errno::ENOENT)
+        expect(Files::Gone).to eq(Errno::ENOENT)
       end
     end
 
