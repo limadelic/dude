@@ -22,7 +22,7 @@ module Dude
       end
 
       def next_start(start, line)
-        row = parse(line)
+        row = Files.data(line)
         return start unless row.is_a?(Hash)
 
         start = nil if coordinator?(row)
@@ -38,10 +38,6 @@ module Dude
         Time.iso8601(text) if text.is_a?(String)
       rescue ArgumentError
         nil
-      end
-
-      def parse(line)
-        Files.data(line)
       end
     end
   end

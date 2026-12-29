@@ -31,8 +31,6 @@ module Dude
 
         def base = Env.fetch('DUDE_SCRATCH', '/tmp/dude/off')
 
-        def home = Env.home
-
         def set_aside
           restore(@job) unless Files.empty?(parked)
           Files.mv(parked, aside) if Files.directory?(parked)
@@ -43,7 +41,7 @@ module Dude
         end
 
         def move_back(job, from)
-          target = File.join(home, '.claude', 'jobs', job, 'tmp')
+          target = File.join(Env.home, '.claude', 'jobs', job, 'tmp')
           return Files.mv(from, target) unless Files.directory?(target)
 
           merge(from, target)
@@ -81,7 +79,7 @@ module Dude
         end
 
         def tmp
-          File.join(home, '.claude', 'jobs', @job, 'tmp')
+          File.join(Env.home, '.claude', 'jobs', @job, 'tmp')
         end
 
         def parked
@@ -89,7 +87,7 @@ module Dude
         end
 
         def old_place
-          File.join(home, '.claude', 'dude', 'off', @job)
+          File.join(Env.home, '.claude', 'dude', 'off', @job)
         end
       end
     end

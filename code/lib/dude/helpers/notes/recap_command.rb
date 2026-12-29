@@ -21,10 +21,6 @@ module Dude
 
         default_task :line
 
-        def initialize(args = [], options = {}, config = {})
-          super(args, options, config)
-        end
-
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
           if words.any? || Terminal.input.tty?

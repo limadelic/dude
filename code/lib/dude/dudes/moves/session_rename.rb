@@ -96,23 +96,19 @@ module Dude
         end
 
         def sessions
-          Files.glob("#{claude}/sessions/*.json").select do |path|
+          Files.glob("#{Env.claude}/sessions/*.json").select do |path|
             JSON.parse(Files.read(path))['sessionId'] == @id
           end
         end
 
         def transcripts
-          Files.glob("#{claude}/projects/*/#{@id}.jsonl").reject do |path|
+          Files.glob("#{Env.claude}/projects/*/#{@id}.jsonl").reject do |path|
             Files.symlink?(path)
           end
         end
 
         def name_fields
           { 'name' => @new, 'nameSource' => 'user' }
-        end
-
-        def claude
-          Env.claude
         end
       end
     end

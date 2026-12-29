@@ -34,7 +34,7 @@ module Dude
         end
 
         def live_spend
-          token = token_value
+          token = AnthropicToken.fetch
           return nil if token.nil? || token.empty?
 
           spend_for(token)
@@ -82,10 +82,6 @@ module Dude
         def days_left(today)
           last_day = Date.new(today.year, today.month, -1)
           (last_day - today).to_i + 1
-        end
-
-        def token_value
-          AnthropicToken.fetch
         end
 
         def fetch_usage(token)

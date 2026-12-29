@@ -35,15 +35,13 @@ module Dude
         def hidden = Known.new(@registry).hidden
 
         def drop(name)
-          forks(name).each { |fork| roster.drop('dudes', fork) }
-          roster.drop('dudes', name)
+          forks(name).each { |fork| Roster.new.drop('dudes', fork) }
+          Roster.new.drop('dudes', name)
         end
 
         def forks(name)
           @registry.removed_rows.select { |_, row| row['parent'] == name }.keys
         end
-
-        def roster = Roster.new
       end
     end
   end

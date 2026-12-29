@@ -29,7 +29,7 @@ module Dude
 
       def head
         first, second, *rest = @words
-        return named_first(first, [second, *rest].compact) if at_first?(first)
+        return named_first(first, [second, *rest].compact) if at_word?(first)
         return @args unless name_cmd?(first) && at_word?(second)
 
         name = name_of(second)
@@ -62,15 +62,13 @@ module Dude
       private
 
       def bare_mv?
-        @words.size > 2 && @words.last == 'mv' && at_first?(@words.first)
+        @words.size > 2 && @words.last == 'mv' && at_word?(@words.first)
       end
 
       def named_first(first, rest)
         name = name_of(first)
         name ? [NAMED, name, *rest] : %w[usage]
       end
-
-      def at_first?(word) = at_word?(word)
 
       def at_word?(word) = word&.start_with?(AT) && word.length > 1
 
