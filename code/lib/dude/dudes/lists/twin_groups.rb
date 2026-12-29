@@ -4,6 +4,8 @@ module Dude
   module Dudes
     module Lists
       class TwinGroups
+        Find = Job::Find
+
         KEYS = %w[name sessionId pid state status cwd startedAt]
 
         def initialize(rows, jobs)
@@ -26,7 +28,7 @@ module Dude
         end
 
         def job(row)
-          Job.find_class.among(@jobs, row['sessionId'])
+          Find.among(@jobs, row['sessionId'])
         end
       end
     end

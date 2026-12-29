@@ -16,10 +16,13 @@ module Dude
 
       class Twins
         include Helpers
+        Agents = Loops::Agents
+
+        Reader = Job::Reader
 
         def run
-          rows = Loops.agents.rows('--all')
-          jobs = Job.reader.call
+          rows = Agents.new.rows('--all')
+          jobs = Reader.new.call
           Terminal.puts JSON.pretty_generate(
             twins: TwinGroups.new(rows, jobs).call,
             strays: Strays.new(rows, jobs, doms).call

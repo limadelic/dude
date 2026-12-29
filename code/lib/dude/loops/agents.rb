@@ -4,8 +4,6 @@ require_relative '../shell'
 
 module Dude
   module Loops
-    def self.agents(...) = Agents.new(...)
-
     class Agents
       include Shell
 

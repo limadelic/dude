@@ -4,7 +4,9 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class FreshJobs
-      def self.live = Loops.agents.rows('--all')
+      Agents = Loops::Agents
+
+      def self.live = Agents.new.rows('--all')
 
       def self.ids = live.map { |row| row['id'] }
 

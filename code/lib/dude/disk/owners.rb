@@ -4,6 +4,8 @@ require_relative '../job/find'
 module Dude
   module Disk
     class Owners
+      Find = Job::Find
+
       ID = 8
 
       def initialize(dudes)
@@ -24,7 +26,7 @@ module Dude
 
       def by_session(path)
         @dudes.find do |_, row|
-          Job.find_class.among(@jobs[path], row['id'].to_s)
+          Find.among(@jobs[path], row['id'].to_s)
         end
       end
 

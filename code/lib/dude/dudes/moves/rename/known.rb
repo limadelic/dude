@@ -7,6 +7,8 @@ module Dude
     module Moves
       class Rename
         class Known
+          Agents = Loops::Agents
+
           Lookup = Helpers::Lookup
 
           attr_reader :rows, :live
@@ -14,7 +16,7 @@ module Dude
           def initialize(registry)
             @registry = registry
             @rows = registry.retired.known_rows
-            @live = Loops.agents.rows('--all')
+            @live = Agents.new.rows('--all')
           end
 
           def id(name)

@@ -12,6 +12,7 @@ module Dude
     module Jobs
       class Sort
         DudeRegistry = Transcript::DudeRegistry
+        Reader = Job::Reader
 
         def initialize(dom)
           @dom = dom
@@ -33,7 +34,7 @@ module Dude
         end
 
         def jobs_in(label)
-          Job.reader.call.select { |job| Place.inside?(job[:cwd], label) }
+          Reader.new.call.select { |job| Place.inside?(job[:cwd], label) }
         end
 
         def group(label, registry)

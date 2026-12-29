@@ -14,7 +14,7 @@ module Dude
       end
 
       before do
-        stub(Loops).agents { agents }
+        stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { rows }
         stub(Claude).run
       end

@@ -3,8 +3,6 @@ require_relative '../files'
 
 module Dude
   module Job
-    def self.state_file(...) = StateFile.new(...)
-
     class StateFile
       def initialize(path)
         @path = path

@@ -21,6 +21,7 @@ module Dude
 
       class Targets
         include Dom
+        Agents = Loops::Agents
 
         def initialize(words, registry, takeover: true)
           @words = words
@@ -78,7 +79,7 @@ module Dude
           MoveTarget.new(name, row['id'], nil)
         end
 
-        def agents = @agents ||= Loops.agents.rows('--all')
+        def agents = @agents ||= Agents.new.rows('--all')
 
         def lookup = @lookup ||= Lookup.new(agents)
 

@@ -26,7 +26,7 @@ module Dude
           stub(Local::Session).current { session }
           stub(session).name { caller_name }
           stub(registry).roster { roster }
-          stub(Job).reader { reader }
+          stub(Job::Reader).new { reader }
           stub(reader).call { jobs }
           stub(Selection).new(named, registry) { selection }
           stub(selection).dude_names { ['wren ⑂ sprig'] }

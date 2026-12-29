@@ -6,7 +6,9 @@ module Dude
   module Dudes
     module Sleep
       class Route
-        def initialize(name, session, agents = Loops.agents)
+        Agents = Loops::Agents
+
+        def initialize(name, session, agents = Agents.new)
           @name = name
           @session = session
           @agents = agents

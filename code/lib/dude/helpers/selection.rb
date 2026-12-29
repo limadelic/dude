@@ -16,6 +16,8 @@ module Dude
   module Helpers
     class Selection
       include Grammar
+      Agents = Loops::Agents
+
       Store = Dom::Store
 
       def initialize(words, registry, sources = Filters.sources,
@@ -125,7 +127,7 @@ module Dude
       def dude_list(struck = named_struck?)
         store = Store.new
         @renderer.new(
-          Loops.agents, store, @registry,
+          Agents.new, store, @registry,
           struck: struck
         )
       end

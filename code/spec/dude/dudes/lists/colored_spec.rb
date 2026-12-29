@@ -87,8 +87,8 @@ module Dude
 
           before do
             stub(registry).roster { roster }
-            mock(Loops).agents { agents }
-            mock(Job).reader { jobs }
+            mock(Loops::Agents).new { agents }
+            mock(Job::Reader).new { jobs }
             stub(agents).rows('--all') { rows }
           end
 

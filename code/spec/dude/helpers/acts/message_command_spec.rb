@@ -47,7 +47,7 @@ module Dude
         before do
           stub(Target).targets(words, registry) { targets }
           stub(targets).call { dudes }
-          stub(Loops).agents { agents }
+          stub(Loops::Agents).new { agents }
           stub(agents).rows.with_no_args { live }
           stub(fern).call { :sent }
           stub(reed).call { :sent }

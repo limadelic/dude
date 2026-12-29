@@ -13,7 +13,7 @@ module Dude
 
         describe '#live' do
           before do
-            stub(Loops).agents { helper }
+            stub(Loops::Agents).new { helper }
             stub(helper).rows('--all') { ['row'] }
           end
 

@@ -28,7 +28,7 @@ module Dude
       before do
         stub(Dom::Store).new(registry) { store }
         stub(store).load { doms }
-        stub(Loops).agents { agents }
+        stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { live }
         stub(Dudes).parked { parked }
         stub(parked).read { off }

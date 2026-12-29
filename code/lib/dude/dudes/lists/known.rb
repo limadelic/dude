@@ -12,6 +12,8 @@ module Dude
       def self.known_class = Known
 
       class Known
+        Agents = Loops::Agents
+
         def self.pool(registry)
           new(registry).pool
         rescue Claude.missing
@@ -42,7 +44,7 @@ module Dude
         end
 
         def agents
-          @agents ||= Loops.agents.rows('--all')
+          @agents ||= Agents.new.rows('--all')
         end
       end
     end

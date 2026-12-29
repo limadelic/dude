@@ -11,6 +11,8 @@ module Dude
       class DonsView
         include Usage
         include Grammar
+        Agents = Loops::Agents
+
         Store = Dom::Store
 
         def initialize(words, registry)
@@ -38,7 +40,7 @@ module Dude
 
         def list
           Dudes.list(
-            Loops.agents, Store.new(@registry), @registry
+            Agents.new, Store.new(@registry), @registry
           )
         end
       end

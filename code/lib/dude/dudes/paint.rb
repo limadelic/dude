@@ -9,6 +9,8 @@ module Dude
     def self.paint_class = Paint
 
     class Paint
+      include Job
+
       def self.color = COLOR
 
       COLOR = /\A(red|blue|green|yellow|purple|orange|pink|cyan|default)\z/
@@ -16,7 +18,7 @@ module Dude
       def self.job_of(session_id)
         return unless session_id
 
-        Job.find_class.among(Job.reader.call, session_id)
+        Find.among(Reader.new.call, session_id)
       end
 
       def initialize(session_id, color)
@@ -28,7 +30,7 @@ module Dude
         job = self.class.job_of(@session_id)
         return false unless job
 
-        change(Job.state_file("#{job[:dir]}/state.json"))
+        change(StateFile.new("#{job[:dir]}/state.json"))
         true
       end
 

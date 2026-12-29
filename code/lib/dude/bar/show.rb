@@ -10,6 +10,8 @@ require_relative 'state'
 module Dude
   class Bar
     class Show
+      Agents = Loops::Agents
+
       BarSnapshot = StatusLine::BarSnapshot
       Runner = StatusLine::Runner
 
@@ -42,7 +44,7 @@ module Dude
 
       private
 
-      def live = Loops.agents.rows.map { |row| row['name'] }
+      def live = Agents.new.rows.map { |row| row['name'] }
 
       def whole
         input = @input.read

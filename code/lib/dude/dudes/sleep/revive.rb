@@ -14,13 +14,15 @@ module Dude
       def self.revive(...) = Revive.new(...)
 
       class Revive
+        Agents = Loops::Agents
+
         def self.limit = LIMIT
 
         LIMIT = 60
         STEP = 0.5
 
         def initialize(
-          launches, parked: Parked.new, agents: Loops.agents
+          launches, parked: Parked.new, agents: Agents.new
         )
           @launches = launches
           @parked = parked

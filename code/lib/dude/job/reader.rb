@@ -3,8 +3,6 @@ require_relative '../files'
 
 module Dude
   module Job
-    def self.reader(...) = Reader.new(...)
-
     class Reader
       def call
         states.sort_by { |_, state| age(state) }.reverse

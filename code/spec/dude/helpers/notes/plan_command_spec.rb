@@ -100,7 +100,7 @@ module Dude
             let(:mars_path) { '/data/mars/plans/matrix.md' }
 
             before do
-              stub(Job).reader { reader }
+              stub(Job::Reader).new { reader }
               stub(reader).call { [] }
               stub(Dudes).job_colors([]) { colors }
               stub(colors).tint('lana', nil) { 'LANA' }

@@ -237,7 +237,7 @@ module Dude
         before do
           stub(session).of('lark') { 'lark-sid' }
           stub(snapshot).read('lark-sid') { lark }
-          stub(Loops).agents { agents }
+          stub(Loops::Agents).new { agents }
           stub(agents).rows { live_rows }
           stub(line).draw(%w[context models]) { 'BAR' }
         end

@@ -9,6 +9,8 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
+      Error = Remove::Error
+
       def initialize(
         jobs = Jobs.new, agents = Agents.new, line = Line, remove = Remove
       )
@@ -28,7 +30,7 @@ module Dude
 
       def clear(found, numbers)
         !@remove.new(found).call(numbers).include?(false)
-      rescue Remove.error => e
+      rescue Error => e
         Terminal.warn e.message
         false
       end

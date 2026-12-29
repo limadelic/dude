@@ -14,6 +14,8 @@ module Dude
       def self.backgrounds = SessionColors.backgrounds
 
       class SessionColors
+        Find = Job::Find
+
         REMOVED = Dom::Store::REMOVED
 
         BACKGROUNDS = {
@@ -78,7 +80,7 @@ module Dude
         def color(session_id)
           return unless session_id
 
-          name = Job.find_class.among(@jobs, session_id)&.dig(:color)
+          name = Find.among(@jobs, session_id)&.dig(:color)
           name if BACKGROUNDS.key?(name)
         end
       end

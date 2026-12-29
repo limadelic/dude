@@ -5,13 +5,15 @@ module Dude
   module Dom
     module Jobs
       class Owned
+        Reader = Job::Reader
+
         def initialize(dom, owner)
           @dom = dom
           @owner = owner
         end
 
         def call
-          Job.reader.call.select do |job|
+          Reader.new.call.select do |job|
             @owner.dom(job[:name]) == @dom &&
               Dudes.log_file(job[:sessionId]).exist?
           end

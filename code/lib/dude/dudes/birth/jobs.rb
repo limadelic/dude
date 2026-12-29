@@ -5,7 +5,9 @@ module Dude
   module Dudes
     module Birth
       class Jobs
-        def initialize(name, agents = Loops.agents, claude = Claude)
+        Agents = Loops::Agents
+
+        def initialize(name, agents = Agents.new, claude = Claude)
           @name = name
           @agents = agents
           @claude = claude

@@ -14,6 +14,8 @@ module Dude
   module Dudes
     module Birth
       class Kit
+        Agents = Loops::Agents
+
         Move = Dom::Jobs::Move
         Sort = Dom::Jobs::Sort
 
@@ -22,7 +24,7 @@ module Dude
         end
 
         def choice(dom, folder)
-          live = Loops.agents.rows('--all')
+          live = Agents.new.rows('--all')
           Choice.new(@registry, live, dom, folder)
         end
 

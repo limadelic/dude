@@ -8,15 +8,11 @@ module Dude
     describe Lookup do
       let(:sut) { described_class.new(rows) }
       let(:parked) { Object.new }
-      let(:finder) { Object.new }
-      let(:job_state) { Object.new }
       let(:roster_id) { '11111111-2222-3333-4444-555555555555' }
       let(:other_id) { '66666666-7777-8888-9999-000000000000' }
 
       before do
         stub(Dudes).parked { parked }
-        stub(Job).find_class { finder }
-        stub(Job).state { job_state }
       end
 
       describe '#id' do
@@ -72,7 +68,7 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(finder).session(anything) { nil }
+            stub(Job::Find).session(anything) { nil }
           end
 
           it 'gives the roster id' do
@@ -85,8 +81,8 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(finder).session('w1') { '/jobs/w1/state.json' }
-            stub(job_state).read('/jobs/w1/state.json') do
+            stub(Job::Find).session('w1') { '/jobs/w1/state.json' }
+            stub(Job::State).read('/jobs/w1/state.json') do
               { 'resumeSessionId' => 'w2' }
             end
           end
@@ -101,8 +97,8 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(finder).session('w1') { '/jobs/w1/state.json' }
-            stub(job_state).read('/jobs/w1/state.json') { {} }
+            stub(Job::Find).session('w1') { '/jobs/w1/state.json' }
+            stub(Job::State).read('/jobs/w1/state.json') { {} }
           end
 
           it 'gives the id of the row' do
@@ -125,7 +121,7 @@ module Dude
 
           before do
             stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
-            stub(finder).session(anything) { nil }
+            stub(Job::Find).session(anything) { nil }
           end
 
           it 'gives the stopped session id' do
@@ -143,7 +139,7 @@ module Dude
 
           before do
             stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
-            stub(finder).session(anything) { nil }
+            stub(Job::Find).session(anything) { nil }
           end
 
           it 'gives nothing' do

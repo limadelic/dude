@@ -13,6 +13,7 @@ module Dude
       class MessageCommand
         include Usage
         include Grammar
+        Agents = Loops::Agents
 
         def self.shapes = []
 
@@ -84,7 +85,7 @@ module Dude
         end
 
         def live
-          @live ||= Loops.agents.rows.map { |row| row['name'] }
+          @live ||= Agents.new.rows.map { |row| row['name'] }
         end
       end
     end

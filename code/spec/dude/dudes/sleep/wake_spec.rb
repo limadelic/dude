@@ -36,7 +36,6 @@ module Dude
           )
         end
         let(:skip) { '--dangerously-skip-permissions' }
-        let(:finder) { Object.new }
         let(:log_class) { Object.new }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:folder) { '/fixture/dom/fig' }
@@ -81,9 +80,8 @@ module Dude
           end
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |path| disk.include?(path) }
-          stub(Job).find(anything, anything) { no_job }
-          stub(Job).find_class { finder }
-          stub(finder).session(anything) { nil }
+          stub(Job::Find).new(anything, anything) { no_job }
+          stub(Job::Find).session(anything) { nil }
         end
 
         context 'when the session is live' do
@@ -435,7 +433,7 @@ module Dude
           let(:job_path) { '/fixture/jobs/1a2b3c4d/state.json' }
 
           before do
-            stub(finder).session(session) { job_path }
+            stub(Job::Find).session(session) { job_path }
             stub(Files).read(job_path) do
               JSON.generate('respawnFlags' => [skip])
             end

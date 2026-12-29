@@ -10,6 +10,8 @@ require_relative 'nag_remove'
 module Dude
   module Loops
     class NagList
+      Error = NagRemove::Error
+
       DAY = 86_400
       HOUR = 3600
 
@@ -24,7 +26,7 @@ module Dude
       def clear(found, numbers)
         NagRemove.new(found).call(numbers).each { |line| Terminal.puts line }
         true
-      rescue NagRemove.error => e
+      rescue Error => e
         Terminal.warn e.message
         false
       end

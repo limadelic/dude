@@ -9,15 +9,13 @@ module Dude
         let(:parked) { Object.new }
         let(:seat) { Object.new }
         let(:helper) { Object.new }
-        let(:finder) { Object.new }
         let(:live) { { 'name' => 'dude', 'sessionId' => 'x9', 'id' => 'j9' } }
         let(:gone) { { 'name' => 'dude1', 'sessionId' => 'd1', 'id' => 'j1' } }
 
         before do
-          stub(Loops).agents { helper }
+          stub(Loops::Agents).new { helper }
           stub(helper).rows { [gone, live] }
-          stub(Job).find_class { finder }
-          stub(finder).session('x9') { nil }
+          stub(Job::Find).session('x9') { nil }
           stub(helper).call
           stub(Scratch).new('j9') { helper }
           stub(helper).park

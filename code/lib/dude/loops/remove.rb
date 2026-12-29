@@ -9,8 +9,6 @@ module Dude
     class Remove
       MessageCommand = Helpers::Acts::MessageCommand
 
-      def self.error = Error
-
       Error = Class.new(StandardError)
 
       def initialize(rows) = @rows = rows

@@ -5,6 +5,8 @@ module Dude
   module Dudes
     module Lists
       class Strays
+        Find = Job::Find
+
         def initialize(rows, jobs, doms)
           @rows = rows
           @jobs = jobs
@@ -23,7 +25,7 @@ module Dude
         private
 
         def job(row)
-          Job.find_class.among(@jobs, row['sessionId'])
+          Find.among(@jobs, row['sessionId'])
         end
       end
     end

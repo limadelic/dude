@@ -17,6 +17,8 @@ module Dude
       def self.park(...) = Park.new(...)
 
       class Park < Stop
+        include Job
+
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
         )
@@ -24,7 +26,7 @@ module Dude
           @parked = parked
           @seat = seat
           @dead = dead
-          @agents = Loops.agents
+          @agents = Agents.new
         end
 
         def live?
@@ -35,7 +37,7 @@ module Dude
           row = live
           return unless row
 
-          park(row, job_path(row), &announce)
+          park(row, Find.session(row['sessionId']), &announce)
         end
 
         private
@@ -70,10 +72,6 @@ module Dude
           end
         end
 
-        def job_path(row)
-          Job.find_class.session(row['sessionId'])
-        end
-
         def busy?(row, job)
           row['status'] == 'busy' || local_agent?(job)
         end
@@ -84,7 +82,7 @@ module Dude
         end
 
         def park(row, path, &announce)
-          job = path && Job.state.read(path)
+          job = path && State.read(path)
           check(row, job)
           yield if block_given?
           save(row, job, path)

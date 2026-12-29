@@ -40,7 +40,7 @@ module Dude
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes).parked { parked }
         stub(parked).read { {} }
-        stub(Loops).agents { agents }
+        stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { live }
       end
 
@@ -266,7 +266,7 @@ module Dude
           stub(Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }
           stub(store).path_of { '/nowhere/zulu' }
-          stub(Job).reader { jobs }
+          stub(Job::Reader).new { jobs }
           stub(jobs).call { [] }
           mock(Terminal).puts(widgets)
         end

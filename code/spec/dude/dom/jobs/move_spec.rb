@@ -81,8 +81,8 @@ module Dude
         end
 
         def stub_files
-          stub(Job).state_file(state_path) { job_file }
-          stub(Job).state_file(session_path) { live_file }
+          stub(Job::StateFile).new(state_path) { job_file }
+          stub(Job::StateFile).new(session_path) { live_file }
         end
 
         describe 'a fork not yet moved' do
@@ -144,7 +144,7 @@ module Dude
               before do
                 stub(job_file).merge
                 stub(live_file).merge
-                dont_allow(Job).state_file(other_path)
+                dont_allow(Job::StateFile).new(other_path)
               end
 
               it('sends nothing to a session of another id') { sut.call }
@@ -220,7 +220,7 @@ module Dude
             stub(Files).symlink
             stub(job_file).merge
             stub(live_file).merge
-            mock(Job).state_file(pine) { job_file }
+            mock(Job::StateFile).new(pine) { job_file }
           end
 
           it('reads the state of that job id') { sut.call }
@@ -291,10 +291,10 @@ module Dude
 
           before do
             files[more_path] = JSON.generate(session)
-            stub(Job).state_file(state_path) { job_file }
-            mock(Job).state_file(session_path) { live_file }
-            mock(Job).state_file(more_path) { more_file }
-            dont_allow(Job).state_file(other_path)
+            stub(Job::StateFile).new(state_path) { job_file }
+            mock(Job::StateFile).new(session_path) { live_file }
+            mock(Job::StateFile).new(more_path) { more_file }
+            dont_allow(Job::StateFile).new(other_path)
             stub(Files).mkdir_p(target)
             stub(Files).mv(source, linked)
             stub(Files).symlink(linked, source)
@@ -311,7 +311,7 @@ module Dude
             dont_allow(Files).mkdir_p
             dont_allow(Files).mv
             dont_allow(Files).symlink
-            dont_allow(Job).state_file
+            dont_allow(Job::StateFile).new
           end
 
           context 'with the transcript in the target' do
@@ -364,7 +364,7 @@ module Dude
 
           before do
             files[state_path] = JSON.generate(state.merge('name' => 'other'))
-            dont_allow(Job).state_file
+            dont_allow(Job::StateFile).new
           end
 
           describe 'call' do
@@ -388,7 +388,7 @@ module Dude
 
           before do
             files[state_path] = JSON.generate(state.merge('name' => 'other'))
-            dont_allow(Job).state_file
+            dont_allow(Job::StateFile).new
           end
 
           describe 'call' do

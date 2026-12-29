@@ -16,8 +16,6 @@ module Dude
           e
         end
         let(:dead) { false }
-        let(:finder) { Object.new }
-        let(:job_state) { Object.new }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:later) { '9e8d7c6b-2222-4333-8444-555566667777' }
         let(:job) { '1a2b3c4d' }
@@ -49,13 +47,11 @@ module Dude
         let(:yielded) { Object.new }
 
         before do
-          stub(Loops).agents.with_no_args { agents }
+          stub(Loops::Agents).new.with_no_args { agents }
           stub(agents).rows.with_no_args { live }
           stub(agents).rows('--all') { all }
-          stub(Job).state { job_state }
-          stub(job_state).read(state_path) { state_file }
-          stub(Job).find_class { finder }
-          stub(finder).session(session) { found || resumed }
+          stub(Job::State).read(state_path) { state_file }
+          stub(Job::Find).session(session) { found || resumed }
           stub(Scratch).new(job) { scratch_job }
           stub(Run).keep(state_path) { keeper }
           stub(keeper).snapshot(state_file) { snapshot }
@@ -263,7 +259,7 @@ module Dude
           let(:live) { [row.merge('sessionId' => later)] }
 
           before do
-            stub(finder).session(later) { found || resumed }
+            stub(Job::Find).session(later) { found || resumed }
             park_all(id: later)
           end
 
@@ -361,7 +357,7 @@ module Dude
           let(:all) { [row.except('pid'), stopped_row] }
 
           before do
-            stub(finder).session(later) { found || resumed }
+            stub(Job::Find).session(later) { found || resumed }
             stub(Scratch).new(session[0, 8]) { scratch_job }
             mock(parked).save(
               'robin', later, cwd, nil, { 'job' => session[0, 8] }

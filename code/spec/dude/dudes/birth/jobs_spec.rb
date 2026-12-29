@@ -98,7 +98,7 @@ module Dude
             let(:sut) { described_class.new('robin') }
 
             before do
-              mock(Loops).agents { agents }
+              mock(Loops::Agents).new { agents }
               mock(agents).rows('--all') { old }
             end
 

@@ -15,7 +15,7 @@ module Dude
       let(:words) { nil }
 
       before do
-        stub(Loops).agents { agents }
+        stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { [] }
         stub(Dudes).refusal(otter, 'otter ⑂ kit', registry, []) { refusal }
         stub(refusal).call { words }

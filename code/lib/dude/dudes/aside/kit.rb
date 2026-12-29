@@ -11,6 +11,7 @@ module Dude
     class Aside
       class Kit
         include Settings
+        Agents = Loops::Agents
 
         Named = Struct.new(:name)
 
@@ -19,7 +20,7 @@ module Dude
           @settings = settings
         end
 
-        def live = Loops.agents.rows('--all')
+        def live = Agents.new.rows('--all')
 
         def taken?(name, live)
           Birth.name_taken(name, @registry, live).call

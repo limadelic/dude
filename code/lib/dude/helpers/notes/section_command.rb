@@ -16,6 +16,7 @@ module Dude
       class SectionCommand < LineCommand
         include Grammar
         NO_SESSION = Block::NO_SESSION
+        Reader = Job::Reader
 
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
@@ -57,7 +58,7 @@ module Dude
 
         def colors
           @colors ||= Dudes.job_colors(
-            Job.reader.call
+            Reader.new.call
           )
         end
 

@@ -8,7 +8,9 @@ module Dude
         def self.keep(...) = Keep.new(...)
 
         class Keep
-          def initialize(path, state = Job.state_file(path))
+          StateFile = Job::StateFile
+
+          def initialize(path, state = StateFile.new(path))
             @dir = File.dirname(path)
             @state = state
           end

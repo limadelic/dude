@@ -139,8 +139,7 @@ module Dude
           let(:no_finder) { described_class.new(session) }
 
           before do
-            stub(Job).find_class { finder }
-            mock(finder).session(session) { job_path }
+            mock(Job::Find).session(session) { job_path }
             stub(Files).text(job_path) { json }
           end
 

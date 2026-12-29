@@ -17,6 +17,7 @@ module Dude
         Resolver = Local::Resolver
         ROOT = Resolver::ROOT
         FORK = Resolver::FORK
+        Agents = Loops::Agents
 
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
@@ -113,7 +114,7 @@ module Dude
         end
 
         def rows
-          @rows ||= Loops.agents.rows('--all').select do |candidate|
+          @rows ||= Agents.new.rows('--all').select do |candidate|
             candidate['name'] == @name
           end
         end

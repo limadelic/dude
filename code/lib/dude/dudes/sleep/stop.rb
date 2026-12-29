@@ -6,6 +6,8 @@ module Dude
   module Dudes
     module Sleep
       class Stop
+        Agents = Loops::Agents
+
         def initialize(name, session)
           @name = name
           @session = session
@@ -23,7 +25,7 @@ module Dude
         private
 
         def live
-          Run.row.find(Loops.agents.rows, @session, @name)
+          Run.row.find(Agents.new.rows, @session, @name)
         end
       end
     end

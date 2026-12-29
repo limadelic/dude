@@ -6,11 +6,13 @@ require_relative '../loops/agents'
 module Dude
   module Helpers
     class NewForks
+      Agents = Loops::Agents
+
       def initialize(dudes, suffix, registry)
         @dudes = dudes
         @suffix = suffix
         @registry = registry
-        @live = Loops.agents.rows('--all')
+        @live = Agents.new.rows('--all')
       end
 
       def call = @dudes.reject { |dude| fork(dude) }

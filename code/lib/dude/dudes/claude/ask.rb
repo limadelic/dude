@@ -6,6 +6,8 @@ module Dude
   module Dudes
     class Claude
       class Ask
+        Agents = Loops::Agents
+
         UNSET = {
           'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
         }.freeze
@@ -42,7 +44,7 @@ module Dude
           index && @arguments[index + 1]
         end
 
-        def rows = Loops.agents.rows('--all')
+        def rows = Agents.new.rows('--all')
       end
     end
   end

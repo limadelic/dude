@@ -9,6 +9,8 @@ module Dude
   module Dudes
     module Moves
       class SessionRename
+        include Job
+
         def initialize(id, new, homes, agents, lines: true)
           @id = id
           @new = new
@@ -31,12 +33,12 @@ module Dude
           return {} unless job
 
           json = JSON.parse(Files.read(job))
-          Job.state_file(job).merge(job_fields(json))
+          StateFile.new(job).merge(job_fields(json))
           json
         end
 
         def job_path
-          Job.find_class.session(@id)
+          Find.session(@id)
         end
 
         def job_fields(json)
@@ -48,7 +50,7 @@ module Dude
 
         def retitle
           sessions.each do |path|
-            Job.state_file(path).merge(name_fields)
+            StateFile.new(path).merge(name_fields)
           end
         end
 

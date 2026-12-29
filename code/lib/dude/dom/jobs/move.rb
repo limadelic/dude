@@ -11,6 +11,7 @@ module Dude
   module Dom
     module Jobs
       class Move
+        include Job
         DudeRegistry = Transcript::DudeRegistry
 
         def initialize(dom, name, place: nil, job: nil)
@@ -76,7 +77,7 @@ module Dude
         def job_path
           return "#{claude}/jobs/#{@job}/state.json" if @job
 
-          path = Job.find('name', @name).call
+          path = Find.new('name', @name).call
           return path if path
           raise Unknown, "#{@name} is off" if roster.key?(@name)
 
@@ -108,7 +109,7 @@ module Dude
         end
 
         def update(path, changes)
-          Job.state_file(path).merge(changes)
+          StateFile.new(path).merge(changes)
         end
 
         def sessions(id)
