@@ -79,6 +79,20 @@ module Dude
           it('names the default') do
             expect(sut.call).to eq(['@', dude, 'todo'])
           end
+
+          context 'when no dude is listed' do
+            let(:roster) { {} }
+
+            it('names no dude') { expect(sut.call).to be_nil }
+
+            context 'with plan' do
+              let(:words) { %w[plan hall] }
+
+              it('names the default') do
+                expect(sut.call).to eq(%w[@ dude plan hall])
+              end
+            end
+          end
         end
       end
     end

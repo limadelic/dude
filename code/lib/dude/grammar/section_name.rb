@@ -33,7 +33,7 @@ module Dude
 
       def name = @name ||= group.empty? ? default : exact || last_part
 
-      def default = self.class.default
+      def default = (self.class.default if dudes.any? || verb == 'plan')
 
       def self.default = (DEFAULT if Env.session.nil?)
 
