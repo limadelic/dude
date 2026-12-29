@@ -241,6 +241,20 @@ module Dude
           it('refuses') { expect { sut }.to raise_error(Refusal, ALONE) }
         end
 
+        describe 'a quoted pattern as the first word is a filter' do
+          {
+            ['* ⑂ pear', 'off'] => [['* ⑂ pear'], 'off', []],
+            ['* ⑂ pear'] => [['* ⑂ pear'], 'list', []],
+            ['off', '* ⑂ pear'] => [['* ⑂ pear'], 'off', []]
+          }.each do |words, expected|
+            context "when the words are #{words.inspect}" do
+              let(:sut) { described_class.new(words) }
+
+              it { expect(reading).to eq(expected) }
+            end
+          end
+        end
+
         describe 'a message after a name keeps its first sign' do
           [
             '* is a glob', '-x is a flag', "- one\n- two"

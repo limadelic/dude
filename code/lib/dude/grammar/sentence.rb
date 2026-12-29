@@ -104,7 +104,7 @@ module Dude
       end
 
       def take_filters(words, filters = [])
-        return [filters, words] if words.empty? || command_tail?(words)
+        return [filters, words] if words.empty? || command_tail?(words, filters)
 
         text, used = filter_at(words)
         return [filters, words] unless text
@@ -121,8 +121,8 @@ module Dude
           (!filter_at(words.drop(1)).nil? || SHAPES.command?(words[1]))
       end
 
-      def command_tail?(words)
-        return true if Sign.message?(words.first)
+      def command_tail?(words, filters)
+        return true if filters.any? && Sign.message?(words.first)
         return false unless SHAPES.whole?(words)
 
         words.size > 1 || !plain?(words.first)
