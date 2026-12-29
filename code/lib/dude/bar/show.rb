@@ -33,7 +33,7 @@ module Dude
         Terminal.abort "#{name} is off" unless live.include?(name)
 
         saved = @snapshot.read(@session.of(name))
-        Terminal.abort "no bar yet for #{name}" unless saved
+        Terminal.abort missing(name) unless saved
 
         drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
         say(drawn, names)
@@ -61,18 +61,18 @@ module Dude
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        Terminal.abort missing unless saved
+        Terminal.abort missing(@session.who) unless saved
 
         paint(saved, names)
       end
 
-      def missing
-        return wait if @switch.on?
+      def missing(who)
+        return wait(who) if @switch.on?
 
         'the bar is off, put it on with: dude bar on'
       end
 
-      def wait = "no bar yet for #{@session.who}, it comes after the next turn"
+      def wait(who) = "no bar yet for #{who}, it comes after the next turn"
 
       def paint(saved, names)
         @runner.new(

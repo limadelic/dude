@@ -29,10 +29,10 @@ Feature: dude NAME bar prints the saved bar of that dude
       fox is off
       """
 
-  Scenario: dude owl bar says it has no bar yet
+  Scenario: dude owl bar says the bar is off with no bar yet
     * > dude owl bar
       """
-      no bar yet for owl
+      the bar is off, put it on with: dude bar on
       """
 
   Scenario: dude zed bar says no dude is named zed

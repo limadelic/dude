@@ -263,14 +263,22 @@ module Dude
 
       context 'with a live name that has no bar yet' do
         let(:live_rows) { [{ 'name' => 'lark' }, { 'name' => 'owl' }] }
-        let(:refusal) { 'no bar yet for owl' }
+        let(:refusal) { 'the bar is off, put it on with: dude bar on' }
 
         before do
           stub(session).of('owl') { 'owl-sid' }
           stub(snapshot).read('owl-sid') { nil }
         end
 
-        it('says no bar yet') { expect_abort(refusal) { named('owl') } }
+        it('says the bar is off') { expect_abort(refusal) { named('owl') } }
+
+        context 'with the bar on' do
+          let(:refusal) { 'no bar yet for owl, it comes after the next turn' }
+
+          before { stub(switch).on? { true } }
+
+          it('says to wait') { expect_abort(refusal) { named('owl') } }
+        end
       end
 
       context 'with the sun and moon of the caller' do
@@ -302,7 +310,9 @@ module Dude
       context 'with no bar of the name' do
         let(:lark) { nil }
 
-        it('says whose bar') { expect_abort('no bar yet for lark') { named } }
+        it('says the bar is off') do
+          expect_abort('the bar is off, put it on with: dude bar on') { named }
+        end
       end
 
       context 'with a caller bar that has no rate limits' do
