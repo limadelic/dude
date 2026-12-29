@@ -266,7 +266,7 @@ module Dude
 
           before do
             stub(Roster::Cores).new { core }
-            mock(core).follow(anything, 'dudes', ['fig']) do |*, &work|
+            mock(core).follow(data, 'dudes', ['fig']) do |*, &work|
               work.call
             end
           end
