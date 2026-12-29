@@ -28,6 +28,9 @@ module Dude
         %w[otter on eli] => ['@', 'otter', 'on', 'eli'],
         %w[otter timeout 5] => %w[otter timeout 5],
         ['eli', 'a b'] => ['@', 'eli', 'a b'],
+        ['reed', 'reed is done'] => ['@', 'reed', 'reed is done'],
+        ['eli', 'rm the old spec'] => ['@', 'eli', 'rm the old spec'],
+        ['reed', 'timeout 5'] => ['@', 'reed', 'timeout 5'],
         %w[eli local] => %w[eli local],
         %w[dom fig timeout 5] => %w[dom fig timeout 5]
       }.each do |args, expected|
@@ -77,6 +80,14 @@ module Dude
         let(:args) { %w[pear eli] }
 
         it('refuses it') { expect { leading(args) }.to raise_error(Refusal) }
+      end
+
+      context 'when a command word is also a dude name' do
+        def pool = ['rm']
+
+        it('keeps the command') do
+          expect(leading(['rm', '@walter now'])).to eq(['rm', '@walter now'])
+        end
       end
     end
   end

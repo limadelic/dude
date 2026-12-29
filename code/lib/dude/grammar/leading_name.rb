@@ -20,13 +20,13 @@ module Dude
       end
 
       def call
+        return ['@', *@args] if quoted?
+
         words = @args.flat_map(&:split)
         return @args unless leads?(words.first)
 
         tokens, used = walk(words)
-        return @args if tokens == words.take(used)
-
-        tokens + tail(used)
+        tokens == words.take(used) ? @args : tokens + tail(used)
       end
 
       private
@@ -124,13 +124,13 @@ module Dude
       def plain?(word)
         return false if VERBS.include?(word) || word.include?('*')
 
-        quoted_name?(word) ||
-          (!Sentence.known?(word) && !@commands.include?(word.tr('-', '_')))
+        !Sentence.known?(word) && !@commands.include?(word.tr('-', '_'))
       end
 
-      def quoted_name?(word)
-        word == @args.first && @args.size == 2 && @args.last.include?(' ') &&
-          known?(word)
+      def quoted?
+        @args.size == 2 && @args.last.include?(' ') &&
+          !VERBS.include?(@args.first) && known?(@args.first) &&
+          !known?(@args.last)
       end
 
       def pool = @names ||= @pool.call
