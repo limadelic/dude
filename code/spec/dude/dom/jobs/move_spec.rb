@@ -60,7 +60,7 @@ module Dude
 
         before do
           stub(Files).read { |path| files.fetch(path) }
-          stub(Transcript).registry { registry }
+          stub(Transcript::DudeRegistry).new { registry }
           mock(registry).load.times(loads)
         end
 

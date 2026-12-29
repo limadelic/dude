@@ -59,7 +59,7 @@ module Dude
           let(:roster) { Object.new }
 
           before do
-            stub(Transcript).registry { roster }
+            stub(Transcript::DudeRegistry).new { roster }
             mock(roster).load
             stub(Birth.start_folder)
               .of('otter', 'fig', registry) { '/fixture/fig' }

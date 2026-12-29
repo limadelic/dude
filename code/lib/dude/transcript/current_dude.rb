@@ -1,7 +1,5 @@
 module Dude
   module Transcript
-    def self.current_dude(...) = CurrentDude.new(...)
-
     class CurrentDude
       def initialize(registry)
         @registry = registry

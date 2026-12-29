@@ -5,6 +5,8 @@ require_relative 'branch'
 module Dude
   module Dom
     class Store
+      DudeRegistry = Transcript::DudeRegistry
+
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
       REMOVED = '2;9'
 
@@ -38,7 +40,7 @@ module Dude
         Branch.parent(name)
       end
 
-      def initialize(registry = Transcript.registry)
+      def initialize(registry = DudeRegistry.new)
         @registry = registry
       end
 

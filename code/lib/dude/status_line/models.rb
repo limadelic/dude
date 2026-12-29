@@ -7,6 +7,8 @@ module Dude
     class Models
       include Format
 
+      ALL = Transcript::ModelFamilies::ALL
+
       def initialize(session, counts, account = Account.new(session))
         @session = session
         @counts = counts
@@ -101,14 +103,14 @@ module Dude
       end
 
       def model_emoji(model_name)
-        Transcript.all
+        ALL
           .find { |family_name, _emoji| family_name == model_name }
           &.[](1)
       end
 
       def current
         model_id = @session.dig('model', 'id') || ''
-        Transcript.all
+        ALL
           .find { |family_name, _emoji| model_id.include?(family_name) }
           &.[](0)
       end

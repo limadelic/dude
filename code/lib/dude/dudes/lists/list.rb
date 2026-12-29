@@ -22,6 +22,8 @@ module Dude
       class List
         include Dom
 
+        DudeRegistry = Transcript::DudeRegistry
+
         Rank = Dom::Jobs::Rank
 
         EVERY = Keep.new([])
@@ -29,7 +31,7 @@ module Dude
         def initialize(
           agents = Loops.agents,
           store = Store.new,
-          registry = Transcript.registry.tap(&:load),
+          registry = DudeRegistry.new.tap(&:load),
           jobs = Job.reader,
           struck: false, parentage: Parentage.method(:new),
           assignment: Assignment.method(:new)

@@ -12,6 +12,8 @@ module Dude
       def self.names_class = MvNames
 
       class MvNames
+        DudeRegistry = Transcript::DudeRegistry
+
         WHO = /\AYou are (?<name>.+?)(?<rest>\.|, a solo of [^\n]*\.)\n/
         LOCAL = /\A# (?<name>.+)\n/
         FIRST = { 'CLAUDE.md' => WHO, 'CLAUDE.local.md' => LOCAL }
@@ -24,14 +26,14 @@ module Dude
         end
 
         def self.home_of(name)
-          Transcript.registry.tap(&:load).roster.dig(
+          DudeRegistry.new.tap(&:load).roster.dig(
             name,
             'home'
           )
         end
 
         def self.removed_home(name)
-          registry = Transcript.registry.tap(&:load)
+          registry = DudeRegistry.new.tap(&:load)
           registry.removed_rows.dig(name, 'home')
         end
 

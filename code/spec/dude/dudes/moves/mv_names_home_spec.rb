@@ -22,7 +22,7 @@ module Dude
         before do
           stub(loaded).roster { rows }
           stub(loaded).removed_rows { removed }
-          stub(Transcript).registry.with_no_args { loaded }
+          stub(Transcript::DudeRegistry).new.with_no_args { loaded }
         end
 
         describe '.rename' do

@@ -5,10 +5,9 @@ require_relative 'log_disk'
 
 module Dude
   module Transcript
-    def self.requests(...) = RequestCounter.new(...)
-
     class RequestCounter
       include LineParser
+      include ModelFamilies
 
       KEEP = 16
       BUDGET = 32 << 20
@@ -111,7 +110,7 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        ModelFamilies.all
+        ALL
           .map(&:first).find { model.include?(_1) }
       end
 

@@ -226,7 +226,7 @@ module Dude
       end
 
       describe '.new' do
-        before { mock(Transcript).registry { registry } }
+        before { mock(Transcript::DudeRegistry).new { registry } }
 
         it 'lists the doms of the default registry' do
           expect(described_class.new.names).to eq(%w[alpha beta])

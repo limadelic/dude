@@ -38,7 +38,6 @@ module Dude
         let(:skip) { '--dangerously-skip-permissions' }
         let(:finder) { Object.new }
         let(:log_class) { Object.new }
-        let(:permission) { Object.new }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:folder) { '/fixture/dom/fig' }
         let(:job) { '1a2b3c4d' }
@@ -459,8 +458,7 @@ module Dude
             stub(Env).home { '/fixture' }
             stub(Files).glob(pattern) { [jsonl] }
             stub(Files).mtime(jsonl) { Time.at(0) }
-            stub(Transcript).permission { permission }
-            stub(permission).new(jsonl) { reader }
+            stub(Transcript::PermissionMode).new(jsonl) { reader }
             mock(Shell).capture3(
               *start, '--settings', settings, skip, chdir: folder
             ) { [out, err, status] }

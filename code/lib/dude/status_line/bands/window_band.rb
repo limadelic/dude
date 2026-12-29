@@ -10,11 +10,12 @@ module Dude
   module StatusLine
     module Bands
       class WindowBand
-        Tally = Transcript::Tally
+        include Transcript
+
         CacheStore = Tally::CacheStore
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: Transcript.staleness(Tally.cache_path))
+          staleness: CacheStalenessChecker.new(Tally.cache_path))
           @session = session_data
           @window = window
           @cache = cache
@@ -48,7 +49,7 @@ module Dude
 
         def current_dude
           @current_dude ||=
-            Transcript.current_dude(registry).call(
+            CurrentDude.new(registry).call(
               session_name: @session['session_name'],
               customTitle: @session['customTitle'],
               agentName: @session['agentName']
@@ -58,11 +59,11 @@ module Dude
         protected
 
         def registry
-          @registry ||= Transcript.registry.tap(&:load)
+          @registry ||= DudeRegistry.new.tap(&:load)
         end
 
         def dude_usage
-          @dude_usage ||= Transcript.dude_usage(
+          @dude_usage ||= DudeUsage.new(
             cache_store, dude_map, @window
           )
         end
@@ -94,7 +95,7 @@ module Dude
         end
 
         def band_color(ratio, active_count)
-          Transcript.band(ratio, active_count).color
+          Band.new(ratio, active_count).color
         end
       end
     end

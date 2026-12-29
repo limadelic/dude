@@ -3,8 +3,6 @@ require_relative '../files'
 
 module Dude
   module Transcript
-    def self.permission = PermissionMode
-
     class PermissionMode
       CHUNK = 65_536
 

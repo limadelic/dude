@@ -9,6 +9,7 @@ module Dude
   module Local
     class Folder
       DonName = Dom::DonName
+      DudeRegistry = Transcript::DudeRegistry
 
       ROOT = 'CLAUDE.local.md'
 
@@ -83,7 +84,7 @@ module Dude
       end
 
       def registry
-        @registry ||= Transcript.registry.tap(&:load)
+        @registry ||= DudeRegistry.new.tap(&:load)
       end
     end
   end

@@ -1,7 +1,5 @@
 module Dude
   module Transcript
-    def self.dude_usage(...) = DudeUsage.new(...)
-
     class DudeUsage
       def initialize(cache, sessions_to_dudes, window)
         @cache = cache

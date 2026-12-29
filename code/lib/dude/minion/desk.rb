@@ -15,6 +15,7 @@ module Dude
 
     class Desk
       include Settings
+      DudeRegistry = Transcript::DudeRegistry
 
       def initialize(asked, home = Env.claude)
         @asked = asked
@@ -51,7 +52,7 @@ module Dude
       private
 
       def roster
-        Transcript.registry(File.join(@home, 'dude', 'roster.json'))
+        DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
       end
 
       def parked

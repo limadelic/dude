@@ -79,11 +79,8 @@ module Dude
           context 'with the default registry' do
             let(:sut) { described_class.new(path) }
 
-            let(:dudes) { Object.new }
-
             before do
-              stub(Transcript).the_registry { dudes }
-              mock(dudes).path { registry }
+              mock(Transcript::DudeRegistry).path { registry }
             end
 
             it('reads the roster of the registry') { sut.call }

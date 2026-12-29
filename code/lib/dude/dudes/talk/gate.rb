@@ -16,6 +16,8 @@ module Dude
       def self.gate_class = Gate
 
       class Gate
+        DudeRegistry = Transcript::DudeRegistry
+
         Broken = Files::Broken
 
         FILE = 'CLAUDE.md'
@@ -30,7 +32,7 @@ module Dude
         end
 
         def initialize(sender, receiver, text,
-          registry = Transcript.registry)
+          registry = DudeRegistry.new)
           @sender = sender
           @receiver = receiver
           @text = text

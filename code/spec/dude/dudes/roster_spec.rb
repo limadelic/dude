@@ -281,12 +281,10 @@ module Dude
 
       describe 'the store and the cores that it makes' do
         let(:sut) { described_class.new }
-        let(:registry) { Object.new }
 
         before do
           stub_write
-          stub(Transcript).the_registry { registry }
-          stub(registry).path { '/fig' }
+          stub(Transcript::DudeRegistry).path { '/fig' }
           stub(Roster::Store).new('/fig') { store }
           stub(Roster::Cores).new { cores }
           stub(Roster::Lock).new('/fig') { lock }

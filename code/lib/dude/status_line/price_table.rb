@@ -5,6 +5,8 @@ require_relative 'rate_file'
 module Dude
   module StatusLine
     class PriceTable
+      ALL = Transcript::ModelFamilies::ALL
+
       def initialize
         @rates = RateFile.new.read
       end
@@ -18,7 +20,7 @@ module Dude
       private
 
       def model_family(model)
-        Transcript.all
+        ALL
           .find { |family_name, _emoji| model.include?(family_name) }
           &.[](0)
       end

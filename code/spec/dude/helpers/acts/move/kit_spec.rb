@@ -105,7 +105,7 @@ module Dude
 
         describe '#registry' do
           before do
-            mock(Transcript).registry { job }
+            mock(Transcript::DudeRegistry).new { job }
             mock(job).load
           end
 

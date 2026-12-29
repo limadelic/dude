@@ -11,6 +11,8 @@ module Dude
   module Dom
     module Jobs
       class Move
+        DudeRegistry = Transcript::DudeRegistry
+
         def initialize(dom, name, place: nil, job: nil)
           @dom = dom
           @name = name
@@ -33,7 +35,7 @@ module Dude
         private
 
         def link
-          Label.new(@dom, Transcript.registry.tap(&:load)).call
+          Label.new(@dom, DudeRegistry.new.tap(&:load)).call
         end
 
         def session_id(state_path)
@@ -81,7 +83,7 @@ module Dude
           raise Unknown, "no dude named #{@name}"
         end
 
-        def roster = Transcript.registry.tap(&:load).roster
+        def roster = DudeRegistry.new.tap(&:load).roster
 
         def move(id, target)
           source = source_for(id)

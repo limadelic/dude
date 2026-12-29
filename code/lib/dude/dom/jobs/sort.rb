@@ -11,12 +11,14 @@ module Dude
   module Dom
     module Jobs
       class Sort
+        DudeRegistry = Transcript::DudeRegistry
+
         def initialize(dom)
           @dom = dom
         end
 
         def call
-          registry = Transcript.registry.tap(&:load)
+          registry = DudeRegistry.new.tap(&:load)
           label = Label.new(@dom, registry).call
           Repair.new(@dom, registry, label).call
           number(group(label, registry))

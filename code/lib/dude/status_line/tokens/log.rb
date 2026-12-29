@@ -6,7 +6,8 @@ module Dude
   module StatusLine
     module Tokens
       class Log
-        include Transcript.whole_lines
+        WholeLines = Transcript::WholeLines
+        include WholeLines
 
         COMPACT = '"subtype":"compact_boundary"'
         USAGE = '"usage"'

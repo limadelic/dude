@@ -32,7 +32,7 @@ module Dude
 
         before do
           stub(Local).session('sid', '/h') { session }
-          stub(Transcript).registry('/h/dude/roster.json') { roster }
+          stub(Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
           stub(Dudes).parked('/h/dude/off.json') { parked }
           stub(session).name { name }
           stub(roster).load
@@ -111,7 +111,7 @@ module Dude
         before do
           stub(Settings::SettingsFile).new('/h/dude/settings.json') { file }
           stub(file).read { read }
-          stub(Transcript).registry('/h/dude/roster.json') { roster }
+          stub(Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
           mock(roster).load
           stub(roster).parentage { parents }
           stub(parents).dom { |name| doms[name] }

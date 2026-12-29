@@ -11,7 +11,7 @@ module Dude
         let(:jobs) { Object.new }
 
         before do
-          mock(Transcript).registry { real }
+          mock(Transcript::DudeRegistry).new { real }
           mock(real).load
         end
 

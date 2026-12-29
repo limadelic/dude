@@ -104,7 +104,7 @@ module Dude
 
           before do
             stub(Env).claude { '/fixture/.claude' }
-            mock(Transcript).staleness(path)
+            mock(Transcript::CacheStalenessChecker).new(path)
           end
 
           it('checks the usage cache of the home') do

@@ -5,6 +5,8 @@ module Dude
   module StatusLine
     class DudeList
       include Format
+      Band = Transcript::Band
+
       COLORS = Format::COLORS
 
       def initialize(dude_usage, registry)
@@ -55,7 +57,7 @@ module Dude
 
       def band_for(dude_id)
         ratio = @dude_usage.ratio(dude_id)
-        Transcript.band(ratio, @dude_usage.active_count).color
+        Band.new(ratio, @dude_usage.active_count).color
       end
 
       def names_of(hot_dude_ids)

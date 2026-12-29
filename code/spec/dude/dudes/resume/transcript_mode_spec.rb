@@ -85,8 +85,7 @@ module Dude
 
           before do
             stub(Files).mtime(older) { Time.at(0) }
-            stub(Transcript).permission { permission }
-            mock(permission).new(older) { reader }
+            mock(Transcript::PermissionMode).new(older) { reader }
           end
 
           it('reads the mode with the reader') do

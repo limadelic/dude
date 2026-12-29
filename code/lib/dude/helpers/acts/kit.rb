@@ -14,6 +14,7 @@ module Dude
     module Acts
       class Kit
         Store = Dom::Store
+        DudeRegistry = Transcript::DudeRegistry
 
         Sort = Dom::Jobs::Sort
 
@@ -53,7 +54,7 @@ module Dude
 
         def sort(dom) = Sort.new(dom).call
 
-        def registry = Transcript.registry.tap(&:load)
+        def registry = DudeRegistry.new.tap(&:load)
       end
     end
   end

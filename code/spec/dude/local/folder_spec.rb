@@ -14,7 +14,7 @@ module Dude
       let(:dudes) { "#{dom_path}/.claude/silos" }
 
       before do
-        stub(Transcript).registry { registry }
+        stub(Transcript::DudeRegistry).new { registry }
         mock(registry).load.at_least(1)
         stub(registry).roster { roster }
         stub(registry).doms { doms }

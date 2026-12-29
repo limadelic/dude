@@ -12,6 +12,8 @@ module Dude
       def self.home_file(...) = HomeFile.new(...)
 
       class HomeFile
+        DudeRegistry = Transcript::DudeRegistry
+
         LIMIT = 10_000
         LABELS = {
           'CLAUDE.md' => 'Your CLAUDE.md: %s',
@@ -19,7 +21,7 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(path, registry = Transcript.the_registry.path)
+        def initialize(path, registry = DudeRegistry.path)
           @path = File.expand_path(path)
           @registry = registry
         end

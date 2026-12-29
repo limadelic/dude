@@ -7,6 +7,8 @@ require_relative '../transcript/dude_registry'
 module Dude
   module Dudes
     module ResumeFlags
+      DudeRegistry = Transcript::DudeRegistry
+
       def self.flags(name, registry, session,
         skip: Resume.skip_flag(session))
         settings(name, registry) + skip.call
@@ -34,7 +36,7 @@ module Dude
       end
 
       def self.loaded
-        Transcript.registry.tap(&:load)
+        DudeRegistry.new.tap(&:load)
       end
     end
   end

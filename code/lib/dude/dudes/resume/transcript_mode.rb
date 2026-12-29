@@ -6,7 +6,9 @@ module Dude
   module Dudes
     module Resume
       class TranscriptMode
-        def initialize(session, permission: Transcript.permission)
+        PermissionMode = Transcript::PermissionMode
+
+        def initialize(session, permission: PermissionMode)
           @session = session
           @permission = permission
         end
