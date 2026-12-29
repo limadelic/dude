@@ -10,6 +10,8 @@ module Dude
   module Dudes
     module Talk
       class Gate
+        Desk = Minion::Desk
+
         DudeRegistry = Transcript::DudeRegistry
         Field = Local::Field
 
@@ -20,7 +22,7 @@ module Dude
                 '\*{0,2}%s(?:\*{0,2}:|:\*{0,2})'
 
         def self.check(receiver, text, registry)
-          sender = Minion.desk(nil).name(Env.session)
+          sender = Desk.new(nil).name(Env.session)
           new(sender, receiver, text, registry).reason
         rescue Broken
           nil

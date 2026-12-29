@@ -12,6 +12,9 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
+        NAMED = Filters::NAMED
+        Limits = Minion::Limits
+
         include Settings
         include Usage
         Store = Dom::Store
@@ -20,7 +23,7 @@ module Dude
         PATTERNS = Grammar::ValueGroup::PATTERNS
 
         SHAPES = [[PATTERNS['timeout']], []]
-        KINDS = { Filters.named => :dude, 'dom' => :dom }
+        KINDS = { NAMED => :dude, 'dom' => :dom }
 
         def self.shapes = SHAPES
 
@@ -35,7 +38,7 @@ module Dude
           return usage unless kind
 
           verify(kind, name)
-          limits = Minion.limits(timeout_now(kind, name))
+          limits = Limits.new(timeout_now(kind, name))
           Terminal.puts line(limits, kind, name)
         end
 
@@ -72,7 +75,7 @@ module Dude
         def timeout_now(kind, name)
           return @record.timeout unless off? || minutes
 
-          timeout = change(Minion.limits(@record.timeout), kind, name)
+          timeout = change(Limits.new(@record.timeout), kind, name)
           @record.set_timeout(timeout)
           timeout
         end

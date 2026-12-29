@@ -5,8 +5,6 @@ require_relative '../status_line/section_builder'
 
 module Dude
   class Bar
-    def self.state(...) = State.new(...)
-
     class State
       include Settings
 

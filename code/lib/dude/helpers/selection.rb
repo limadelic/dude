@@ -15,6 +15,8 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
+      NAMED = Filters::NAMED
+
       include Grammar
       Lists = Dudes::Lists
       include Lists
@@ -84,7 +86,7 @@ module Dude
 
       def check_known
         unknown = unknown_dude
-        Exact.refuse(Filters.named, unknown) if unknown
+        Exact.refuse(NAMED, unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }

@@ -6,9 +6,9 @@ require_relative 'list_rows'
 module Dude
   module Helpers
     module Views
-      def self.list_command(...) = ListCommand.new(...)
-
       class ListCommand
+        SETS = Filters::SETS
+
         include Grammar
 
         def initialize(words, registry)
@@ -46,7 +46,7 @@ module Dude
         end
 
         def numbered?(kind)
-          Filters.sets.key?(kind) && @sources[kind].respond_to?(:clear)
+          SETS.key?(kind) && @sources[kind].respond_to?(:clear)
         end
 
         def source = @sources[@kind]

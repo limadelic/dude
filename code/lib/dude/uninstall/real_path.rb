@@ -2,8 +2,6 @@ require_relative '../files'
 
 module Dude
   class Uninstall
-    def self.real_path = RealPath
-
     module RealPath
       def self.of(path)
         Files.realpath(path)

@@ -7,8 +7,6 @@ module Dude
     module Usage
       include Grammar
 
-      def self.text = TEXT
-
       TEXT = 'Usage: dude FILTERS [COMMAND]'
 
       def usage

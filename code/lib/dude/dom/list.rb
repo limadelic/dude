@@ -42,7 +42,7 @@ module Dude
       end
 
       def header(dom, all, picked)
-        parent = Store.parent(dom['name'])
+        parent = Branch.parent(dom['name'])
         return [] if parent.nil? || shown?(picked, parent)
 
         [parent_row(parent, all)]
@@ -61,13 +61,14 @@ module Dude
         name = dom['name']
         return [Store.emoji(dom), name, count.to_s] unless Branch.fork?(name)
 
-        [branch(doms, name, Store.parent(name)), Branch.label(name), count.to_s]
+        parent = Branch.parent(name)
+        [branch(doms, name, parent), Branch.label(name), count.to_s]
       end
 
       def shown?(doms, name) = doms.any? { |dom| dom['name'] == name }
 
       def branch(doms, name, parent)
-        siblings = doms.select { |dom| Store.parent(dom['name']) == parent }
+        siblings = doms.select { |dom| Branch.parent(dom['name']) == parent }
         siblings.last['name'] == name ? '└─' : '├─'
       end
 

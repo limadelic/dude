@@ -9,10 +9,6 @@ module Dude
   class Bar
     PIECES = StatusLine::SectionBuilder::PIECES
 
-    def self.shown = SHOWN
-    def self.sort = SORT
-    def self.switches = SWITCHES
-
     SHOWN = PIECES.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]

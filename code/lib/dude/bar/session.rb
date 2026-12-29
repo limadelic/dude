@@ -6,6 +6,8 @@ require_relative '../helpers/target/targets'
 module Dude
   class Bar
     class Session
+      NAMED = Filters::NAMED
+
       Registry = Helpers::Registry
       Targets = Helpers::Target::Targets
       TARGET = Grammar::DefaultName::TARGET
@@ -20,7 +22,7 @@ module Dude
 
       def who = Env[KEY] ? 'this session' : 'dude'
 
-      def of(name) = find([Filters.named, name]).id
+      def of(name) = find([NAMED, name]).id
 
       private
 

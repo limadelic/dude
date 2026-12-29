@@ -15,25 +15,21 @@ require_relative '../../local/body'
 module Dude
   module Helpers
     module Entry
-      def self.sentence = SentenceEntry
-      def self.command(...) = SentenceCommand.new(...)
-
       module SentenceEntry
         include Usage
         include Grammar
+        include Filters
         Body = Local::Body
 
+        SHOWN = Bar::SHOWN
+        SWITCHES = Bar::SWITCHES
+        SORT = Bar::SORT
         FILTERS = Sentence::FILTERS
         SINGLE = Name::SINGLE
         NUMBER = CommandShapes::NUMBER
 
-        NAME_VERBS = [
-          *Body.words, 'on', 'off', 'rm',
-          'ls'
-        ].freeze
-        WORDS = [
-          *Bar.shown, *Bar.switches, Bar.sort
-        ]
+        NAME_VERBS = [*Body.words, 'on', 'off', 'rm', 'ls'].freeze
+        WORDS = [*SHOWN, *SWITCHES, SORT]
         DASHED = /\A(--|-[hD?]\z)/
 
         def start(args = Terminal.args, config = {})
@@ -42,7 +38,7 @@ module Dude
           args = checked(args, Registry.loaded)
           return super unless Sentence.starts?(args)
 
-          Entry.command(args, Registry.loaded).call
+          SentenceCommand.new(args, Registry.loaded).call
         end
 
         def checked(args, registry)
@@ -110,19 +106,18 @@ module Dude
           return unless word == 'bar' && registry.roster.key?(name)
           return if WORDS.include?(name)
 
-          [Filters.named, name, word]
+          [NAMED, name, word]
         end
 
         def swap(args)
           set, name, *rest = args.flat_map(&:split)
           return unless rest.empty? && numbered?(set) && named?(name)
 
-          [Filters.named, name, set]
+          [NAMED, name, set]
         end
 
         def numbered?(set)
-          Filters.sets.key?(set) &&
-            Filters.sources[set].respond_to?(:clear)
+          SETS.key?(set) && Filters.sources[set].respond_to?(:clear)
         end
 
         def named?(word)

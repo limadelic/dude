@@ -6,8 +6,6 @@ require_relative '../selection'
 module Dude
   module Helpers
     module Notes
-      def self.local_named(...) = LocalNamed.new(...)
-
       class LocalNamed
         include Texts
         Resolver = Local::Resolver

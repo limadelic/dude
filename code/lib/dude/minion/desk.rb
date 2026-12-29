@@ -11,8 +11,6 @@ require_relative 'target'
 
 module Dude
   class Minion
-    def self.desk(...) = Desk.new(...)
-
     class Desk
       include Settings
       Parked = Dudes::Sleep::Parked

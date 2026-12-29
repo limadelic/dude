@@ -9,9 +9,6 @@ module Dude
   class Hooks
     include Settings
 
-    def self.words = WORDS
-    def self.old_minion = OLD_MINION
-
     USAGE = 'Usage: dude hooks [on|off]'.freeze
     WORDS = %w[on off].freeze
     include Wiring

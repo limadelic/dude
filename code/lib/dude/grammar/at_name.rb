@@ -7,10 +7,13 @@ require_relative '../filters'
 module Dude
   module Grammar
     class AtName
+      include Filters
+      COMMANDS = Commands::COMMANDS
+
       MINUS = Sentence::MINUS
       FILTERS = Sentence::FILTERS
 
-      AT = Filters.named
+      AT = NAMED
 
       def initialize(args, commands)
         @args = args
@@ -64,7 +67,7 @@ module Dude
 
       def named_first(first, rest)
         name = name_of(first)
-        name ? [Filters.named, name, *rest] : %w[usage]
+        name ? [NAMED, name, *rest] : %w[usage]
       end
 
       def at_first?(word) = at_word?(word)
@@ -111,8 +114,8 @@ module Dude
       def taken
         @taken ||= [
           *FILTERS.keys,
-          *Filters.sets.words,
-          *Commands.commands.words,
+          *SETS.words,
+          *COMMANDS.words,
           *@commands
         ]
       end

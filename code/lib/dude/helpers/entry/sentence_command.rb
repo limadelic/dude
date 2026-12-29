@@ -20,6 +20,11 @@ module Dude
         include Usage
         include Grammar
         include Dom
+        include Notes
+        include Commands
+        NAMED = Filters::NAMED
+        SWITCHES = Bar::SWITCHES
+        SORT = Bar::SORT
 
         def initialize(words, registry)
           @words = words
@@ -46,19 +51,19 @@ module Dude
         end
 
         def named_local?
-          @sentence.command == Commands.message &&
+          @sentence.command == MESSAGE &&
             @sentence.words == ['local'] &&
-            @sentence.terms.any? { _1.kind == Filters.named }
+            @sentence.terms.any? { _1.kind == NAMED }
         end
 
         def edit?
-          @sentence.command == Commands.message &&
+          @sentence.command == MESSAGE &&
             @sentence.words.first == 'edit' && @sentence.words.size > 2 &&
             (@sentence.terms.empty? || single_name?)
         end
 
         def named_bar?
-          @sentence.command == Commands.message &&
+          @sentence.command == MESSAGE &&
             @sentence.words.first == 'bar' && single_name? && !bar_switch? &&
             bar_tail?
         end
@@ -75,7 +80,7 @@ module Dude
 
         def bar_switch?
           tail = @sentence.words.drop(1)
-          (tail & [*Bar.switches, Bar.sort]).any?
+          (tail & [*SWITCHES, SORT]).any?
         end
 
         def refused?
@@ -89,18 +94,18 @@ module Dude
         def set_bar? = bare.word == 'bar' && !single_name?
 
         def single_name? =
-          @sentence.terms.map(&:kind) == [Filters.named]
+          @sentence.terms.map(&:kind) == [NAMED]
 
         def phrase = bare.word == 'bar' ? @sentence.words.join(' ') : bare.word
 
-        def unknown? = !Commands.commands.key?(@sentence.command)
+        def unknown? = !COMMANDS.key?(@sentence.command)
 
         def run
-          return Notes.local_named(@words, @registry).call if named_local?
+          return LocalNamed.new(@words, @registry).call if named_local?
           return Cards.new(dom_name, @registry).call if dom_cards?
-          return Notes.local_edit(@words, @registry).call if edit?
+          return LocalEdit.new(@words, @registry).call if edit?
 
-          Commands.commands[@sentence.command].new(words, @registry).call
+          COMMANDS[@sentence.command].new(words, @registry).call
         end
 
         def dom_cards?
@@ -118,7 +123,7 @@ module Dude
         end
 
         def misplaced?
-          @sentence.list_only? && @sentence.command != Commands.list
+          @sentence.list_only? && @sentence.command != LIST
         end
       end
     end

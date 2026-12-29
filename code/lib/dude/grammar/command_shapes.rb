@@ -3,10 +3,12 @@ require_relative '../commands'
 module Dude
   module Grammar
     class CommandShapes
+      COMMANDS = Commands::COMMANDS
+
       NUMBER = /\A\d+\z/
       JOIN = '⑂'
 
-      def initialize(commands = Commands.commands)
+      def initialize(commands = COMMANDS)
         @commands = commands
       end
 

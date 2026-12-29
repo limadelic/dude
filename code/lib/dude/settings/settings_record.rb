@@ -6,6 +6,8 @@ require_relative 'settings_file'
 module Dude
   module Settings
     class SettingsRecord
+      Limits = Minion::Limits
+
       def initialize(
         path = File.join(Env.claude, 'dude', 'settings.json')
       )
@@ -47,7 +49,7 @@ module Dude
 
       def rename_dudes(names)
         names.each do |old, new|
-          put('timeout', Minion.limits(timeout).renamed(old, new))
+          put('timeout', Limits.new(timeout).renamed(old, new))
           put('pictures', rename_pics(old, new))
         end
       end

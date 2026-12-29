@@ -8,6 +8,8 @@ module Dude
   module Helpers
     module Views
       class ShowCommand
+        VIEWS = Filters::VIEWS
+
         include Grammar
         DudeList = Dudes::Lists::List
 
@@ -30,10 +32,10 @@ module Dude
         private
 
         def view?
-          view_term && Filters.views.key?(view_term.kind)
+          view_term && VIEWS.key?(view_term.kind)
         end
 
-        def view = Filters.views[view_term.kind]
+        def view = VIEWS[view_term.kind]
 
         def view_term = @sentence.list_term || single
 

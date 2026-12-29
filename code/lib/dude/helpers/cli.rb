@@ -28,7 +28,11 @@ module Dude
   module Helpers
     class Cli < Command
       HomeFile = Dudes::Talk::HomeFile
-      extend Entry.sentence
+      SentenceEntry = Entry::SentenceEntry
+      RecapCommand = Notes::RecapCommand
+      TEXT = Usage::TEXT
+
+      extend SentenceEntry
       include Grammar
       extend SentenceHelp
       include Commit
@@ -68,13 +72,13 @@ module Dude
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
-        Terminal.abort Usage.text if args.any?
+        Terminal.abort TEXT if args.any?
         Yolo.new.run
       end
 
       desc "guide", "Open the guide of the book"
       def guide(*args)
-        Terminal.abort Usage.text if args.any?
+        Terminal.abort TEXT if args.any?
         Guide.new.run
       end
 
@@ -91,7 +95,7 @@ module Dude
       def local(*words) = LocalFile.new.run(words)
 
       desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
-      def edit(*) = Terminal.abort(Usage.text)
+      def edit(*) = Terminal.abort(TEXT)
 
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \
@@ -111,7 +115,7 @@ module Dude
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register Notes.recap, 'recap', 'recap',
+      register RecapCommand, 'recap', 'recap',
         'Before a compact, save what you typed in the local ' \
         '(dude hooks on runs it)'
     end

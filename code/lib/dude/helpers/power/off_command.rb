@@ -9,6 +9,7 @@ module Dude
       class OffCommand
         include Usage
         include Grammar
+        ListCommand = Views::ListCommand
 
         def self.shapes = [[]]
 
@@ -16,7 +17,7 @@ module Dude
           @words = words
           @registry = registry
           @sentence = Sentence.new(words)
-          @lists = Views.list_command(words, registry)
+          @lists = ListCommand.new(words, registry)
         end
 
         def call

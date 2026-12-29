@@ -72,7 +72,7 @@ module Dude
       end
 
       def fork_dom
-        store.open!(Store.parent(dom_words))
+        store.open!(Branch.parent(dom_words))
         ForkCreation.new(dom_words, @registry).call
       end
 

@@ -12,6 +12,8 @@ module Dude
     module Notes
       module Eli
         class Command
+          NAMED = Filters::NAMED
+
           include Usage
           include Grammar
           EliCheck = Dudes::Checks::EliCheck
@@ -43,7 +45,7 @@ module Dude
           def lint? = sentence.words.empty? || set_local? || tail_local?
 
           def lint_words
-            return [Filters.named, sentence.words.last] if tail_local?
+            return [NAMED, sentence.words.last] if tail_local?
             return @words[0...-1] if set_local?
 
             @words

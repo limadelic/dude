@@ -19,7 +19,7 @@ module Dude
 
       def label = "~/dom/#{@name}"
 
-      def parent = Store.parent(@name)
+      def parent = Branch.parent(@name)
 
       def parent_dom = @registry.doms[parent]
     end

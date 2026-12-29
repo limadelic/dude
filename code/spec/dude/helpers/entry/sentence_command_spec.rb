@@ -98,7 +98,7 @@ module Dude
             end
             mock(list).call
             guard(Views::ShowCommand)
-            dont_allow(Notes).local_named
+            dont_allow(Notes::LocalNamed).new
             dont_allow(Terminal).warn
           end
 
@@ -137,7 +137,7 @@ module Dude
           let(:command) { Object.new }
           let(:keys) { routes.keys }
 
-          before { dont_allow(Notes).local_named }
+          before { dont_allow(Notes::LocalNamed).new }
 
           it('pins every command word') do
             expect(keys).to match_array(Commands::COMMANDS.words)
@@ -345,7 +345,7 @@ module Dude
               let(:words) { sentence }
 
               before do
-                mock(Notes).local_named(words, registry) { local }
+                mock(Notes::LocalNamed).new(words, registry) { local }
                 mock(local).call
                 guard
               end
@@ -364,7 +364,7 @@ module Dude
               stub(NewCommand).new(words, registry) { command }
               mock(command).call
               guard(NewCommand)
-              dont_allow(Notes).local_named
+              dont_allow(Notes::LocalNamed).new
             end
 
             it('runs the command') { sut.call }
@@ -378,7 +378,7 @@ module Dude
               guard(Acts::MessageCommand)
               mock(Acts::MessageCommand).new(words, registry) { command }
               mock(command).call
-              dont_allow(Notes).local_named
+              dont_allow(Notes::LocalNamed).new
             end
 
             it('runs the message command') { sut.call }
@@ -392,7 +392,7 @@ module Dude
             let(:words) { %w[@ walter edit role nest] }
 
             before do
-              mock(Notes).local_edit(words, registry) { write }
+              mock(Notes::LocalEdit).new(words, registry) { write }
               mock(write).call
               guard
             end
@@ -404,7 +404,7 @@ module Dude
             let(:words) { %w[edit role nest] }
 
             before do
-              mock(Notes).local_edit(words, registry) { write }
+              mock(Notes::LocalEdit).new(words, registry) { write }
               mock(write).call
               guard
             end

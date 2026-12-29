@@ -13,9 +13,9 @@ require_relative '../../terminal'
 module Dude
   module Helpers
     module Notes
-      def self.local_edit(...) = LocalEdit.new(...)
-
       class LocalEdit
+        NAMED = Filters::NAMED
+
         include Grammar
         include Local
         KeyEdit = Local::Key::KeyEdit
@@ -57,9 +57,9 @@ module Dude
 
         def name = @name ||= named? ? named : @own.name
 
-        def named? = @sentence.terms.any? { _1.kind == Filters.named }
+        def named? = @sentence.terms.any? { _1.kind == NAMED }
 
-        def named_word = @sentence.terms.find { _1.kind == Filters.named }.name
+        def named_word = @sentence.terms.find { _1.kind == NAMED }.name
 
         def named = Selection.new(@words, @registry).dude_names.first
 

@@ -5,6 +5,8 @@ require_relative '../refusal'
 module Dude
   module Grammar
     class LeadingName
+      NAMED = Filters::NAMED
+
       FILTERS = Sentence::FILTERS
 
       VERBS = %w[on off rm -rm mv color timeout]
@@ -59,7 +61,7 @@ module Dude
       end
 
       def named(span, used)
-        [[Filters.named, *span], used, :name]
+        [[NAMED, *span], used, :name]
       end
 
       def keyword(words)

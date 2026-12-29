@@ -23,7 +23,7 @@ module Dude
         stub(file).read { settings }
         dont_allow(state).set
         dont_allow(state).sort
-        dont_allow(Bar).state
+        dont_allow(Bar::State).new
       end
 
       def halt

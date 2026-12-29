@@ -1,4 +1,5 @@
 require_relative '../filters'
+require_relative '../commands'
 require_relative 'command_shapes'
 require_relative 'sentence'
 require_relative 'at_name'
@@ -13,6 +14,8 @@ require_relative 'value_group'
 module Dude
   module Grammar
     class SwitchName
+      NAMED = Filters::NAMED
+      LIST = Commands::LIST
       Lists = Dudes::Lists
       Known = Lists::Known
       PATTERNS = ValueGroup::PATTERNS
@@ -64,7 +67,7 @@ module Dude
         name = GroupName.new(
           word == REMOVED ? Dudes.aside.names(@registry) : pool
         ).named(@at.strip(group), marked: @at.marked?(group))
-        return [Filters.named, *name.split(' '), word, *rest] if name
+        return [NAMED, *name.split(' '), word, *rest] if name
         return [*rest, word, *group] if front_dom?(word, rest)
 
         group.size > 1 && @at.marked?(group) ? usage : @args
@@ -126,7 +129,7 @@ module Dude
 
       def dude_set?(group)
         sentence = Sentence.new(group)
-        sentence.command == Commands.list &&
+        sentence.command == LIST &&
           sentence.terms.any? { |term| dude?(term) }
       end
 

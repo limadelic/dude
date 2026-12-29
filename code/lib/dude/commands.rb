@@ -2,14 +2,8 @@ require_relative 'table'
 require_relative 'local/body'
 
 module Dude
-  def self.commands = Commands
-
   module Commands
     Body = Local::Body
-
-    def self.commands = COMMANDS
-    def self.list = LIST
-    def self.message = MESSAGE
 
     SECTION = 'helpers/notes/section_command'
     BUILT_IN = {

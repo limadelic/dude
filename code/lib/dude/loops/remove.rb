@@ -8,6 +8,7 @@ module Dude
   module Loops
     class Remove
       MessageCommand = Helpers::Acts::MessageCommand
+      Attempt = Helpers::Power::Attempt
       Message = Dudes::Talk::Message
 
       Error = Class.new(StandardError)
@@ -28,7 +29,7 @@ module Dude
 
       def send_delete(row)
         kind = nil
-        sent = Helpers.attempt.call(row[0]) { kind = message(row).call }
+        sent = Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
         announce(row, kind)

@@ -14,14 +14,15 @@ module Dude
     class Runner
       include Format
 
+      State = Bar::State
+
       Base = Tokens::Base
       Percentage = Tokens::Percentage
       WINDOW = Tokens::Percentage::WINDOW
 
       def initialize(json_input,
         window: Env[WINDOW], log: nil, models: nil,
-        bars: BarSnapshot, bar: Bar.state,
-        sections: SectionBuilder)
+        bars: BarSnapshot, bar: State.new, sections: SectionBuilder)
         @json = json_input
         @session = (JSON.parse(json_input) rescue no_session)
         @window, @log, @models = window, log, models

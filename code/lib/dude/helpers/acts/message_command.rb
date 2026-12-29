@@ -16,6 +16,7 @@ module Dude
         Talk = Dudes::Talk
         include Talk
         Agents = Loops::Agents
+        Attempt = Power::Attempt
         Targets = Helpers::Target::Targets
 
         def self.shapes = []
@@ -69,7 +70,7 @@ module Dude
 
         def send_to(name)
           kind = nil
-          sent = Power.attempt.call(name) { kind = send_text(name) }
+          sent = Attempt.call(name) { kind = send_text(name) }
           Terminal.puts self.class.sent(name, @text, kind) if sent
           sent
         end

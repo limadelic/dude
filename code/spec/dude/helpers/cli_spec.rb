@@ -136,7 +136,7 @@ module Dude
 
       describe 'a word with dashes' do
         before do
-          dont_allow(Entry).command
+          dont_allow(Entry::SentenceCommand).new
           mock_usage
         end
 

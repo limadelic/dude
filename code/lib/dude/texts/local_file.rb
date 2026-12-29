@@ -16,15 +16,18 @@ module Dude
       include Helpers
       include Grammar
       include Local
-      NO_SESSION = Block::NO_SESSION
 
-      def initialize(input = Bar.input)
+      Input = Bar::Input
+      NO_SESSION = Block::NO_SESSION
+      RecapCommand = Helpers::Notes::RecapCommand
+
+      def initialize(input = Input.new)
         @input = input
       end
 
       def run(words)
         text = words.empty? ? @input.read : ''
-        return Helpers.recap.recap(text) if hook?(text)
+        return RecapCommand.recap(text) if hook?(text)
 
         print_local(words)
       end

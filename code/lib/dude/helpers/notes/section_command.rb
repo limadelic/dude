@@ -14,6 +14,8 @@ module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
+        NAMED = Filters::NAMED
+
         include Grammar
         SessionColors = Dudes::Lists::SessionColors
         NO_SESSION = Block::NO_SESSION
@@ -22,7 +24,7 @@ module Dude
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
 
-          words = [Filters.named, *caller_name.split(' '), verb]
+          words = [NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
           CallerSection.new(words, @registry).call
         end
@@ -61,7 +63,7 @@ module Dude
           @colors ||= SessionColors.new(Reader.new.call)
         end
 
-        def alone? = terms.any? { |term| term.kind == Filters.named }
+        def alone? = terms.any? { |term| term.kind == NAMED }
 
         def word = verb == 'todo' ? 'todos' : verb
 

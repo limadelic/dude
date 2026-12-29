@@ -5,8 +5,10 @@ require_relative '../../../lib/dude/filters'
 module Dude
   module Dom
     describe Selection do
+      Filter = Filters::Filter
+
       def self.filter_of(kind, name = nil, minus = false)
-        Dude.filters.filter(kind, name, minus)
+        Filter.new(kind, name, minus)
       end
 
       let(:sut) { described_class.new(terms) }

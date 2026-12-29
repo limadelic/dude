@@ -14,6 +14,10 @@ module Spec
 
   module Helpers
     Clock = Dude::Clock
+    Commands = Dude::Commands
+    Filters = Dude::Filters
+    Filter = Dude::Filters::Filter
+    NAMED = Dude::Filters::NAMED
     Env = Dude::Env
     Files = Dude::Files
     Terminal = Dude::Terminal
@@ -24,18 +28,18 @@ module Spec
     StatusFile = Dude::StatusLine::StatusFile
 
     def clock = Clock
-    def commands = Dude.commands
+    def commands = Commands
     def env = Env
     def files = Files
-    def filter_of(...) = Dude.filters.filter(...)
-    def filters = Dude.filters
+    def filter_of(...) = Filter.new(...)
+    def filters = Filters
     def grammar = Dude.grammar
     def terminal = Terminal
     def move_target(...) = MoveTarget.new(...)
     def ink_colors = COLORS
     def usage = Usage
     def paint_color = Dude.dudes.color
-    def named_type = Dude.filters.named
+    def named_type = NAMED
     def open_names = Spec.open_check.names
     def path_guard = Spec.path.guard
     def claude_class = Dude.dudes.claude

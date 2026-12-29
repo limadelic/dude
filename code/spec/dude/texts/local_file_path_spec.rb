@@ -9,7 +9,6 @@ module Dude
       let(:input) { Object.new }
       let(:own) { Object.new }
       let(:document) { Object.new }
-      let(:recap) { Object.new }
       let(:typed) { '' }
       let(:hook) { '{"hook_event_name":"Stop"}' }
       let(:caller_name) { nil }
@@ -26,7 +25,6 @@ module Dude
         stub(Helpers::CallerLocal).new(:registry) { own }
         stub(own).name { caller_name }
         stub(own).path { caller_path }
-        stub(Helpers).recap { recap }
         stub(Grammar::SectionName).default { section }
         stub(Homes).tilde(anything) { |path| path.sub('/fixture', '~') }
       end
@@ -51,7 +49,7 @@ module Dude
         context 'with a hook on the input' do
           let(:typed) { hook }
 
-          before { dont_allow(recap).recap }
+          before { dont_allow(Helpers::Notes::RecapCommand).recap }
 
           it 'takes the words over the input' do
             expect(sut.run(%w[todo])).to eq('todo')
@@ -130,7 +128,9 @@ module Dude
         context 'with a hook event name on the input' do
           let(:typed) { hook }
 
-          before { mock(recap).recap(hook) { 'recapped' } }
+          before do
+            mock(Helpers::Notes::RecapCommand).recap(hook) { 'recapped' }
+          end
 
           it 'recaps a hook event on the input' do
             expect(sut.run([])).to eq('recapped')
@@ -140,7 +140,9 @@ module Dude
         context 'with a cwd on the input' do
           let(:typed) { '{"cwd":"/fixture"}' }
 
-          before { mock(recap).recap(typed) { 'recapped' } }
+          before do
+            mock(Helpers::Notes::RecapCommand).recap(typed) { 'recapped' }
+          end
 
           it 'recaps the payload with a cwd' do
             expect(sut.run([])).to eq('recapped')
@@ -152,8 +154,8 @@ module Dude
           let(:typed) { hook }
 
           before do
-            mock(Bar).input { input }
-            mock(recap).recap(hook) { 'recapped' }
+            mock(Bar::Input).new { input }
+            mock(Helpers::Notes::RecapCommand).recap(hook) { 'recapped' }
           end
 
           it 'reads the input from the input class' do
@@ -164,7 +166,7 @@ module Dude
         context 'with a json that is no hook' do
           let(:typed) { '{"name":"x"}' }
 
-          before { dont_allow(recap).recap }
+          before { dont_allow(Helpers::Notes::RecapCommand).recap }
 
           it 'aborts with the session refusal on a json that is no hook' do
             expect_abort(failed) { sut.run([]) }
@@ -174,7 +176,7 @@ module Dude
         context 'with text that is no json' do
           let(:typed) { 'todo' }
 
-          before { dont_allow(recap).recap }
+          before { dont_allow(Helpers::Notes::RecapCommand).recap }
 
           it 'aborts with the session refusal on text that is no json' do
             expect_abort(failed) { sut.run([]) }

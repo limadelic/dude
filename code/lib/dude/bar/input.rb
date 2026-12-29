@@ -3,8 +3,6 @@ require_relative '../terminal'
 
 module Dude
   class Bar
-    def self.input(...) = Input.new(...)
-
     class Input
       WAIT = 1
 

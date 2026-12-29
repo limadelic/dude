@@ -9,6 +9,7 @@ module Dude
       class RmCommand
         include Usage
         include Grammar
+        ListCommand = Views::ListCommand
 
         def self.shapes = [[:numbers]]
         NUMBER = ->(word) { Integer(word, exception: false) || word }
@@ -17,7 +18,7 @@ module Dude
           @words = words
           @registry = registry
           @sentence = Sentence.new(words)
-          @lists = Views.list_command(words, registry)
+          @lists = ListCommand.new(words, registry)
         end
 
         def call

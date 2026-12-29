@@ -9,8 +9,10 @@ module Dude
   class Minion
     include Disk
 
+    Input = Bar::Input
+
     def initialize(
-      name, input = Bar.input, rule = Rule.new(Desk.new(name)),
+      name, input = Input.new, rule = Rule.new(Desk.new(name)),
       launcher = Launcher.new
     )
       @input = input

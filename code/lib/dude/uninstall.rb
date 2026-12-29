@@ -4,8 +4,6 @@ require_relative 'terminal'
 require_relative 'uninstall/steps'
 
 module Dude
-  def self.uninstall = Uninstall
-
   class Uninstall
     NOTHING = 'Nothing of dude stayed.'.freeze
 

@@ -11,6 +11,8 @@ module Dude
   module Dudes
     module Lists
       class Twins
+        RealPath = Uninstall::RealPath
+
         include Helpers
         Agents = Loops::Agents
 
@@ -37,7 +39,7 @@ module Dude
 
         def folder(label)
           path = File.expand_path(label)
-          Uninstall.real_path.folder(path)
+          RealPath.folder(path)
         end
       end
     end

@@ -8,7 +8,6 @@ module Dude
       let(:sut) { described_class.new(input) }
       let(:own) { Object.new }
       let!(:document) { Object.new }
-      let(:recap) { Object.new }
       let(:file) { '/fixture/dude/CLAUDE.local.md' }
       let(:home_file) { '/fixture/home/lanes/walter/CLAUDE.local.md' }
       let(:hook) { '{"hook_event_name":"SessionStart","cwd":"/tmp"}' }
@@ -50,8 +49,7 @@ module Dude
           before do
             stub(input).read { hook }
             dont_allow(Document).new
-            mock(Helpers).recap { recap }
-            mock(recap).recap(hook)
+            mock(Helpers::Notes::RecapCommand).recap(hook)
           end
 
           it('does the recap for hook JSON') { runs([]) }
@@ -61,8 +59,7 @@ module Dude
           before do
             stub(input).read { big_hook }
             dont_allow(Document).new
-            mock(Helpers).recap { recap }
-            mock(recap).recap(big_hook)
+            mock(Helpers::Notes::RecapCommand).recap(big_hook)
           end
 
           it('does the recap for large hook JSON') { runs([]) }
@@ -72,8 +69,7 @@ module Dude
           before do
             stub(input).read { cwd_hook }
             dont_allow(Document).new
-            mock(Helpers).recap { recap }
-            mock(recap).recap(cwd_hook)
+            mock(Helpers::Notes::RecapCommand).recap(cwd_hook)
           end
 
           it('does the recap for hook JSON with only cwd') { runs([]) }
@@ -83,8 +79,7 @@ module Dude
           before do
             stub(input).read { event_hook }
             dont_allow(Document).new
-            mock(Helpers).recap { recap }
-            mock(recap).recap(event_hook)
+            mock(Helpers::Notes::RecapCommand).recap(event_hook)
           end
 
           it('does the recap for hook JSON with only the event') { runs([]) }
@@ -93,7 +88,7 @@ module Dude
         context 'with text on input that is not hook JSON' do
           before do
             stub(input).read { 'not json' }
-            dont_allow(Helpers).recap
+            dont_allow(Helpers::Notes::RecapCommand).recap
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
@@ -104,7 +99,7 @@ module Dude
         context 'with a JSON number on input and no words' do
           before do
             stub(input).read { '42' }
-            dont_allow(Helpers).recap
+            dont_allow(Helpers::Notes::RecapCommand).recap
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
@@ -115,7 +110,7 @@ module Dude
         context 'with a JSON list on input and no words' do
           before do
             stub(input).read { '[1]' }
-            dont_allow(Helpers).recap
+            dont_allow(Helpers::Notes::RecapCommand).recap
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
@@ -126,7 +121,7 @@ module Dude
         context 'with no text on input' do
           before do
             stub(input).read { '' }
-            dont_allow(Helpers).recap
+            dont_allow(Helpers::Notes::RecapCommand).recap
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
@@ -146,7 +141,7 @@ module Dude
 
         context 'with no input given' do
           before do
-            mock(Bar).input { input }
+            mock(Bar::Input).new { input }
             mock(input).read { '' }
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])

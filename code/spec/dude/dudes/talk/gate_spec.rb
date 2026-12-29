@@ -112,7 +112,7 @@ module Dude
 
           before do
             stub(Env).session { '1a2b3c4d' }
-            mock(Minion).desk(nil) { desk }
+            mock(Minion::Desk).new(nil) { desk }
             mock(desk).name('1a2b3c4d') { caller_name }
           end
 

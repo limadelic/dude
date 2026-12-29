@@ -18,6 +18,8 @@ module Dude
         SentenceHelp = Grammar::SentenceHelp
         FILTERS = Grammar::Sentence::FILTERS
         include Texts
+        include Commands
+        HOOKS_WORDS = Hooks::WORDS
 
         MINUTES = Pomo::Phase::MINUTES
         SECTIONS = Body.words
@@ -29,7 +31,7 @@ module Dude
             MINUTES.key?(tail.join(' '))
           end,
           'hooks' => lambda do |tail|
-            tail.size == 1 && Hooks.words.include?(tail[0])
+            tail.size == 1 && HOOKS_WORDS.include?(tail[0])
           end,
           'transcript' => ->(tail) { subs?(TranscriptCommand, tail) }
         }.freeze
@@ -43,7 +45,7 @@ module Dude
         end
 
         def refused?
-          @sentence.command == Commands.message &&
+          @sentence.command == MESSAGE &&
             @sentence.filters.any? && command_word?(word) &&
             (known? || refusable?)
         end
@@ -97,7 +99,7 @@ module Dude
         def command_word?(word)
           return false if FILTERS.key?(word)
 
-          Commands.commands.key?(word) ||
+          COMMANDS.key?(word) ||
             Cli.all_commands.key?(word) ||
             Cli.map.key?(word)
         end

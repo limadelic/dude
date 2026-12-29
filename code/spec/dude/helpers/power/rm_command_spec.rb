@@ -13,7 +13,7 @@ module Dude
         let(:retire) { Object.new }
 
         before do
-          stub(Views).list_command(words, registry) { lists }
+          stub(Views::ListCommand).new(words, registry) { lists }
           stub(lists).listed? { false }
           stub(RetireCommand).new(words, registry) { retire }
         end

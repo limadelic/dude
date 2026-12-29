@@ -9,6 +9,8 @@ require_relative 'sentence'
 module Dude
   module Grammar
     class SectionName
+      NAMED = Filters::NAMED
+
       DEFAULT = Name::DEFAULT
       include Helpers
       Body = Local::Body
@@ -23,7 +25,7 @@ module Dude
       def call
         return unless verb && name
 
-        [Filters.named, *name.split, verb, *id_words]
+        [NAMED, *name.split, verb, *id_words]
       end
 
       private

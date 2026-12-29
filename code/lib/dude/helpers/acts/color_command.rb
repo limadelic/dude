@@ -21,6 +21,7 @@ module Dude
 
         NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
+        Attempt = Power::Attempt
         TARGET = Grammar::DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT
 
@@ -53,7 +54,7 @@ module Dude
           dude = default_dude
           Terminal.abort no_dude unless dude
           job = Dudes.paint_class.job_of(dude.id)
-          Terminal.abort Power.attempt.line(dude.name) unless job
+          Terminal.abort Attempt.line(dude.name) unless job
 
           show(job, dude.id)
         end
@@ -96,7 +97,7 @@ module Dude
 
         def paint(dude)
           painted = dude.id && Dudes.paint(dude.id, @color).call
-          Power.attempt.found(dude.name, painted)
+          Attempt.found(dude.name, painted)
         end
       end
     end
