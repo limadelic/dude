@@ -7,6 +7,7 @@ require_relative 'run/paint_check'
 require_relative 'tag_files'
 require_relative 'xvcd_stub'
 require 'fileutils'
+require 'json'
 require 'rbconfig'
 require 'timeout'
 require 'tmpdir'
@@ -48,6 +49,11 @@ module DudeGrammar
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
     copy_fixture(name)
+    link_doms
+    setup_bin(name)
+  end
+
+  def setup_bin(name)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
     write_claude(name)
     write_zshrc
@@ -81,6 +87,25 @@ module DudeGrammar
       File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
     end
   end
+
+  def link_doms
+    path = File.join(@home, '.claude/dude/roster.json')
+    return unless File.file?(path)
+
+    JSON.parse(File.read(path)).fetch('doms', {}).each do |name, dom|
+      link_dom(name, dom)
+    end
+  end
+
+  def link_dom(name, dom)
+    target = in_home(dom['path'])
+    label = dom['label']
+    FileUtils.mkdir_p([File.join(@home, 'dom'), target])
+    FileUtils.ln_sf(target, File.join(@home, 'dom', name))
+    FileUtils.ln_sf(target, label) if label&.start_with?(@home)
+  end
+
+  def in_home(path) = path.sub(/\A~/, @home)
 
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
     path = folders.join(':')

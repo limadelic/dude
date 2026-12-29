@@ -439,6 +439,19 @@ module Dude
         describe '#folder' do
           it('is the folder of the dom') { expect(sut.folder).to eq(folder) }
 
+          context 'when the dom has a label' do
+            let(:dom) do
+              {
+                'name' => dom_name, 'path' => folder,
+                'label' => '~/dom/fig  🔴'
+              }
+            end
+
+            it('is the label of the dom expanded') do
+              expect(sut.folder).to eq(File.expand_path('~/dom/fig  🔴'))
+            end
+          end
+
           context 'when there is no dom' do
             let(:dom) { nil }
 

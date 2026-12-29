@@ -38,7 +38,7 @@
     }
   },
   "doms": {
-    "plum": { "label": "🎳 plum", "path": "~/bowl" },
+    "plum": { "label": "$HOME/dom/plum  🎳", "path": "~/bowl" },
     "fig": { "label": "🔴 fig", "path": "~/fig", "don": "fig" }
   }
 }

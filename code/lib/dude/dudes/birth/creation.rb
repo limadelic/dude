@@ -7,6 +7,7 @@ require_relative '../home'
 require_relative 'jobs'
 require_relative 'kit'
 require_relative 'start'
+require_relative 'start_folder'
 
 module Dude
   module Dudes
@@ -33,7 +34,7 @@ module Dude
 
         def name = @name ||= choice.free
 
-        def folder = @dom ? @dom['path'] : Homes.start(Env.here)
+        def folder = @dom ? StartFolder.dom_folder(@dom) : Homes.start(Env.here)
 
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 

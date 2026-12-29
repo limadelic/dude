@@ -5,10 +5,14 @@ module Dude
     module Birth
       module StartFolder
         def self.of(name, dom, registry)
-          return registry.doms.dig(dom, 'path') if dom
+          return dom_folder(registry.doms[dom] || {}) if dom
 
           home = registry.roster.dig(name, 'home')
           Homes.start(home) if home
+        end
+
+        def self.dom_folder(row)
+          row['label'] ? File.expand_path(row['label']) : row['path']
         end
       end
     end
