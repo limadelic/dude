@@ -215,6 +215,12 @@ module Dude
         it('prints only the number') { cli(%w[version]) }
       end
 
+      describe 'update' do
+        before { mock(Launch::Update).new.mock!.run }
+
+        it('runs the update') { cli(%w[update]) }
+      end
+
       describe 'hdd' do
         before { mock(Disk::Hdd).new.mock!.run }
 

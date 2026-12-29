@@ -1,5 +1,6 @@
 require_relative 'claude/claude_modes'
 require_relative 'claude/claude_stub_helpers'
+require_relative 'claude/gem_modes'
 require_relative 'run/command_run'
 require_relative 'run/compare_rules'
 require_relative 'run/paint_check'
@@ -32,11 +33,13 @@ module DudeGrammar
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
   CLAUDE = /\A@claude:(.+)\z/
+  GEM = /\A@gem:(.+)\z/
   DUDE = /\A@dude:(.+)\z/
   NO_ROSTER = 'none'
   include PaintCheck
   include ClaudeStubHelpers
   include ClaudeModes
+  include GemModes
   include CommandRun
   include CompareRules
   include TagFiles
@@ -112,6 +115,7 @@ Before do |scenario|
   roster_setup(roster) if roster
   tag_files(scenario)
   claude_as(mode) if mode
+  gem_as(gem_mode(scenario)) if @bin
   @session_id = caller_id(caller_name) if caller_name
 end
 
@@ -129,4 +133,9 @@ end
 
 def caller_of(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
+end
+
+def gem_mode(scenario)
+  mode = scenario.tags.map { |tag| tag.name[DudeGrammar::GEM, 1] }.compact.last
+  mode || 'offline'
 end

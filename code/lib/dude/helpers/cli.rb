@@ -18,6 +18,7 @@ require_relative '../texts/global'
 require_relative '../launch/no_worktree'
 require_relative '../launch/yolo'
 require_relative '../launch/guide'
+require_relative '../launch/update'
 require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
@@ -81,6 +82,9 @@ module Dude
 
       desc "version", "Print the version of dude"
       def version = Terminal.puts(Env.version)
+
+      desc "update", "Update dude to the newest version"
+      def update = Update.new.run
 
       desc "hdd", "Show the size of the dude and tmp folders"
       def hdd = Hdd.new.run

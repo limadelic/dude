@@ -29,6 +29,7 @@ Feature: Help shows the commands and the words of a sentence
         dude pomo [PHASE]          # Start the timer: work, break, long break; -sound -msg
         dude tcr FILES             # Test && commit || revert
         dude tree                  # Print a tree of all available commands
+        dude update                # Update dude to the newest version
         dude version               # Print the version of dude
 
       Sentence: dude FILTERS [COMMAND]

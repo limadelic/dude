@@ -31,4 +31,5 @@ Feature: A command with subcommands takes no name
     Examples:
       | word    |
       | version |
+      | update  |
       | hdd     |
