@@ -4,6 +4,8 @@ module Dude
   module Dudes
     class Roster
       class Renamer
+        MARK = Parentage::MARK
+
         def initialize(names, homes)
           @names = names
           @homes = homes
@@ -28,7 +30,7 @@ module Dude
         end
 
         def fork_of(name)
-          @names[name].split(Parentage.mark, 2).last
+          @names[name].split(MARK, 2).last
         end
 
         def swap(row, key, values)

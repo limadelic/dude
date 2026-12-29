@@ -15,6 +15,8 @@ module Dude
       class Park < Stop
         include Job
         Keep = Run::Keep
+        Busy = Claude::Busy
+        Failed = Claude::Failed
 
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
@@ -26,9 +28,7 @@ module Dude
           @agents = Agents.new
         end
 
-        def live?
-          !live.nil?
-        end
+        def live? = !live.nil?
 
         def call(&announce)
           row = live
@@ -98,11 +98,11 @@ module Dude
         end
 
         def check(row, job)
-          raise Claude.named, "#{@name} has no session" unless row['id']
+          raise Named, "#{@name} has no session" unless row['id']
           return unless busy?(row, job)
 
           text = "#{@name} is busy, try again when the work is done"
-          raise Claude.busy, text
+          raise Busy, text
         end
 
         def remove(row)
@@ -121,7 +121,7 @@ module Dude
         def move(job)
           Scratch.new(job).park
         rescue SystemCallError => e
-          raise Claude.failed, e.message
+          raise Failed, e.message
         end
 
         def flags(job)

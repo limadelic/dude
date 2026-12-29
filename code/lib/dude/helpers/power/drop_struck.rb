@@ -10,6 +10,7 @@ module Dude
         include Grammar
         Lists = Dudes::Lists
         include Lists
+        Roster = Dudes::Roster
 
         def initialize(words, registry)
           @registry = registry
@@ -42,7 +43,7 @@ module Dude
           @registry.removed_rows.select { |_, row| row['parent'] == name }.keys
         end
 
-        def roster = Dudes.roster
+        def roster = Roster.new
       end
     end
   end

@@ -11,6 +11,7 @@ module Dude
     module Birth
       class Creation
         Failed = Start::Failed
+        Missing = Claude::Missing
 
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
@@ -86,7 +87,7 @@ module Dude
 
         def quit(error)
           undo
-          raise error if error.is_a?(Claude.missing)
+          raise error if error.is_a?(Missing)
 
           failed(error.is_a?(SignalException) ? 'interrupted' : error.message)
         end

@@ -7,11 +7,12 @@ module Dude
     module Acts
       class Mover
         Move = Dom::Jobs::Move
+        Roster = Dudes::Roster
         RelocateDom = Dude::Dudes::Moves::Relocate::Dom
 
         def initialize(
           dom, registry, jobs: Move,
-          roster: Dudes.roster,
+          roster: Roster.new,
           homes: RelocateDom
         )
           @dom = dom

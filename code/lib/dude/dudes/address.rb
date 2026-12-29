@@ -2,8 +2,6 @@ require_relative '../local/session'
 
 module Dude
   module Dudes
-    def self.address = Address
-
     class Address
       Session = Local::Session
 

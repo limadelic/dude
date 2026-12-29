@@ -8,10 +8,11 @@ module Dude
       class Known
         Agents = Loops::Agents
         Parked = Sleep::Parked
+        Missing = Claude::Missing
 
         def self.pool(registry)
           new(registry).pool
-        rescue Claude.missing
+        rescue Missing
           registry.known
         end
 

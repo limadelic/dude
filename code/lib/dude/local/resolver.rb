@@ -12,6 +12,7 @@ module Dude
   module Local
     class Resolver
       Don = Dom::Don
+      Locator = Dudes::Locator
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
@@ -114,7 +115,7 @@ module Dude
         home if indexed_key
       end
 
-      def search = Dudes.locator(home, base)
+      def search = Locator.new(home, base)
 
       def locate
         owner_index || indexed([name], root) || fork_local ||

@@ -11,6 +11,8 @@ module Dude
   module Dudes
     module Forks
       class Creation
+        Missing = Claude::Missing
+
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"
           row = Row.new(name, dude, suffix)
@@ -48,7 +50,7 @@ module Dude
 
         def finish(error)
           return true unless error
-          raise error if error.is_a?(Claude.missing)
+          raise error if error.is_a?(Missing)
 
           Terminal.warn failed(error)
           error.is_a?(SignalException) ? Terminal.exit(1) : false

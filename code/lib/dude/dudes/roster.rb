@@ -7,16 +7,12 @@ require_relative 'roster/store'
 
 module Dude
   module Dudes
-    def self.roster(...) = Roster.new(...)
-
     class Roster
       DudeRegistry = Transcript::DudeRegistry
 
-      def self.cores(...) = Cores.new(...)
-
       def initialize(
         path = DudeRegistry.path,
-        store: Store.new(path), cores: self.class.cores, lock: Lock.new(path)
+        store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
       )
         @store = store
         @cores = cores

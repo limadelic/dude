@@ -7,6 +7,7 @@ require_relative '../dudes/talk/gate'
 module Dude
   class Minion
     class Rule
+      Address = Dudes::Address
       Gate = Dudes::Talk::Gate
 
       TIME_UP = 'time is up: stop now, report what is done and ' \
@@ -30,7 +31,7 @@ module Dude
         return unless data['tool_name'] == 'SendMessage'
 
         input = data['tool_input']
-        to = Dudes.address.call(input['to'])
+        to = Address.call(input['to'])
         Gate.new(name, to, text(input)).reason
       end
 

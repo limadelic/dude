@@ -14,6 +14,8 @@ require_relative 'value_group'
 module Dude
   module Grammar
     class SwitchName
+      include Dudes
+
       NAMED = Filters::NAMED
       LIST = Commands::LIST
       Lists = Dudes::Lists
@@ -65,7 +67,7 @@ module Dude
 
       def named_args(group, word, rest)
         name = GroupName.new(
-          word == REMOVED ? Dudes.aside.names(@registry) : pool
+          word == REMOVED ? Aside.names(@registry) : pool
         ).named(@at.strip(group), marked: @at.marked?(group))
         return [NAMED, *name.split(' '), word, *rest] if name
         return [*rest, word, *group] if front_dom?(word, rest)
@@ -136,7 +138,7 @@ module Dude
       def dude?(term)
         return false unless term.name
 
-        parentage = Dudes.parentage(@registry.roster)
+        parentage = Parentage.new(@registry.roster)
         @registry.roster.any? do |name, _row|
           [name, parentage.dom(name), name.split('.').first].include?(term.name)
         end

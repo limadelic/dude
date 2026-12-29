@@ -90,7 +90,7 @@ module Dude
           end
 
           context 'when the live rows cannot be read' do
-            let(:rows) { raise Claude.missing, 'not json' }
+            let(:rows) { raise Claude::Missing, 'not json' }
 
             it('sends') { expect(sut.call).to eq(:sent) }
           end
@@ -261,9 +261,9 @@ module Dude
           end
 
           context 'when claude is not on the PATH' do
-            let(:outcome) { raise Claude.missing }
+            let(:outcome) { raise Claude::Missing }
 
-            it('raises missing') { expect_raise(Claude.missing) }
+            it('raises missing') { expect_raise(Claude::Missing) }
           end
 
           context 'when another name gets no success' do

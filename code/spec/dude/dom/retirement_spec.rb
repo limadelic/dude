@@ -12,7 +12,7 @@ module Dude
 
       before do
         stub(registry).doms { doms }
-        stub(Dudes).roster { roster }
+        stub(Dudes::Roster).new { roster }
       end
 
       describe '#remove' do

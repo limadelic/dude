@@ -14,6 +14,7 @@ module Dude
 
         DudeRegistry = Transcript::DudeRegistry
         Field = Local::Field
+        MARK = Parentage::MARK
 
         Broken = Files::Broken
 
@@ -88,7 +89,7 @@ module Dude
 
         def role(name) = base(name).split('.').last
 
-        def base(name) = name.split(Parentage.mark, 2).first
+        def base(name) = name.split(MARK, 2).first
 
         def home_of(name) = roster.dig(base(name), 'home')
 

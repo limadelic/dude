@@ -10,13 +10,15 @@ module Dude
   module Helpers
     module Power
       class Restore
+        include Dudes
+
         def initialize(words, registry)
           @words = words
           @registry = registry
         end
 
         def call
-          Dudes.aside.takeover(@registry, @words)
+          Aside.takeover(@registry, @words)
           retired = @registry.retired
           targets = Pending.new(@words, retired, session_id).call
           unmark_all(targets, retired)
@@ -31,7 +33,7 @@ module Dude
         end
 
         def unmark(name)
-          Dudes.roster.restore('dudes', name)
+          Roster.new.restore('dudes', name)
         end
 
         def report(results)

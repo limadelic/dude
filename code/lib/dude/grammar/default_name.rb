@@ -7,6 +7,7 @@ require_relative '../dudes/paint'
 module Dude
   module Grammar
     module DefaultName
+      COLOR = Dudes::Paint::COLOR
       NAMED = Filters::NAMED
 
       DEFAULT = Name::DEFAULT
@@ -44,8 +45,7 @@ module Dude
       end
 
       def self.color_pick?(args)
-        args.size == 2 && args.first == 'color' &&
-          Dudes.color.match?(args[1])
+        args.size == 2 && args.first == 'color' && COLOR.match?(args[1])
       end
 
       def self.shell? = Env.session.nil?

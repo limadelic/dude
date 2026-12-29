@@ -20,6 +20,7 @@ module Dude
         DudeRegistry = Transcript::DudeRegistry
 
         Sort = Dom::Jobs::Sort
+        Aside = Dudes::Aside
         Move = Dudes::Moves::Relocate::Move
 
         def initialize(words)
@@ -36,10 +37,10 @@ module Dude
           Rename.new(dudes, name, registry).check
         end
 
-        def aside(registry) = Dudes.aside.plan(registry, @words)
+        def aside(registry) = Aside.plan(registry, @words)
 
         def takeover(registry)
-          Dudes.aside.takeover(registry, @words)
+          Aside.takeover(registry, @words)
         end
 
         def rename(dudes, name, registry)

@@ -7,6 +7,8 @@ require_relative '../dude/refusal'
 require_relative '../dude/terminal'
 require_relative '../dude/helpers/target/move_target'
 require_relative '../dude/helpers/usage'
+require_relative '../dude/dudes/claude'
+require_relative '../dude/dudes/paint'
 require_relative '../dude/status_line/format'
 require_relative '../dude/status_line/status_file'
 
@@ -15,6 +17,9 @@ module Spec
 
   module Helpers
     Clock = Dude::Clock
+    COLOR = Dude::Dudes::Paint::COLOR
+    Claude = Dude::Dudes::Claude
+    Dudes = Dude::Dudes
     Commands = Dude::Commands
     Filters = Dude::Filters
     Filter = Dude::Filters::Filter
@@ -40,13 +45,13 @@ module Spec
     def move_target(...) = MoveTarget.new(...)
     def ink_colors = COLORS
     def usage = Usage
-    def paint_color = Dude.dudes.color
+    def paint_color = COLOR
     def named_type = NAMED
     def open_names = Spec.open_check.names
     def path_guard = Spec.path.guard
-    def claude_class = Dude.dudes.claude
+    def claude_class = Claude
     def status_file = StatusFile
-    def dudes_module = Dude.dudes
+    def dudes_module = Dudes
 
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')

@@ -8,6 +8,9 @@ module Dude
       class Relaunch
         Sleep = Dudes::Sleep
         include Sleep
+        Failed = Dudes::Claude::Failed
+        NoState = Dudes::Claude::NoState
+        Named = Dudes::Claude::Named
         LIMIT = Revive::LIMIT
 
         def initialize(targets)
@@ -28,13 +31,13 @@ module Dude
 
           job = Wake.new(name, id, folder).call
           [name, job ? :launched : :on, job]
-        rescue Dudes.failed => e
+        rescue Failed => e
           [name, :failed, failure(name, e)]
         end
 
         def failure(name, error)
-          return error.message if error.is_a?(Dudes.stateless)
-          return error.message if error.is_a?(Dudes.claude_named)
+          return error.message if error.is_a?(NoState)
+          return error.message if error.is_a?(Named)
 
           "#{name}: #{error.message}"
         end

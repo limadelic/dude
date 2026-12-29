@@ -10,6 +10,7 @@ module Dude
       class Unpark
         TranscriptFile = Birth::TranscriptFile
         Id = Run::Id
+        Named = Claude::Named
 
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
           transcripts = TranscriptFile)
@@ -65,7 +66,7 @@ module Dude
         def verify(id)
           return if @transcripts.new(id).exist?
 
-          raise Claude.named, "#{@name} has no session to bring back"
+          raise Named, "#{@name} has no session to bring back"
         end
       end
     end

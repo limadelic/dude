@@ -38,7 +38,7 @@ module Dude
         stub(registry).parentage { parentage }
         stub(Target::Targets).new(words, registry) { targets }
         stub(Selection).new(words, registry) { selection }
-        stub(Dudes).roster { roster }
+        stub(Dudes::Roster).new { roster }
       end
 
       def run_sut

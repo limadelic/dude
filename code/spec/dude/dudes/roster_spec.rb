@@ -261,21 +261,17 @@ module Dude
         it('makes the row a solo') { mock(store).save(rows(dudes)) }
 
         context 'with the real cores' do
-          let(:sut) do
-            described_class.new(store: store, cores: real, lock: lock)
-          end
-          let(:real) { described_class.cores(locals) }
-          let(:locals) { Object.new }
-          let(:local) { Object.new }
+          let(:sut) { described_class.new('/fig', store: store, lock: lock) }
+          let(:core) { Object.new }
 
           before do
-            mock(store).save(rows(dudes)).ordered
-            mock(locals).new('oak', dudes) { local }.ordered
+            stub(Roster::Cores).new { core }
+            mock(core).follow(anything, 'dudes', ['fig']) do |*, &work|
+              work.call
+            end
           end
 
-          it('writes the old parent after the save') do
-            mock(local).call.ordered
-          end
+          it('saves the row in the follow') { mock(store).save(rows(dudes)) }
         end
       end
 

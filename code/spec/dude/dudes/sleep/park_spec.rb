@@ -536,7 +536,7 @@ module Dude
           end
 
           it('raises that it has no session') do
-            expect(caught).to eq([Claude.named, 'robin has no session'])
+            expect(caught).to eq([Claude::Named, 'robin has no session'])
           end
 
           context 'with a block' do

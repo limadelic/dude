@@ -8,6 +8,8 @@ require_relative 'roster_file'
 module Dude
   module Transcript
     class DudeRegistry
+      Parentage = Dudes::Parentage
+      Shape = Dudes::Roster::Shape
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
       class << self
@@ -75,7 +77,7 @@ module Dude
       end
 
       def parentage
-        Dudes.parentage(@all)
+        Parentage.new(@all)
       end
 
       def dude_id(name)
@@ -91,7 +93,7 @@ module Dude
       private
 
       def assign(raw)
-        data = Dudes.shape(raw).call
+        data = Shape.new(raw).call
         @all = data.dig('dudes') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed_rows = views(@all)
@@ -99,7 +101,7 @@ module Dude
       end
 
       def views(dudes)
-        owner = Dudes.parentage(dudes)
+        owner = Parentage.new(dudes)
         gone, kept = dudes.partition { |name, row| gone?(row, owner.dom(name)) }
         [kept.to_h, gone.to_h]
       end

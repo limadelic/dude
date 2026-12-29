@@ -10,6 +10,7 @@ module Dude
     module Sleep
       class Restore
         Keep = Run::Keep
+        NoState = Claude::NoState
 
         def initialize(name, job, parked)
           @name = name
@@ -32,7 +33,7 @@ module Dude
 
         def restore_keys(row)
           unless Files.exist?(state_path)
-            raise Claude.stateless, Claude.no_state
+            raise NoState, 'the session did not start'
           end
 
           Keep.new(state_path).restore(row)

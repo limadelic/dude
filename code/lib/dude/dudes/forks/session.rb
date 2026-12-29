@@ -10,6 +10,7 @@ module Dude
     module Forks
       class Session
         include Birth
+        Failed = Claude::Failed
 
         def initialize(name, dude, registry)
           @name = name
@@ -28,7 +29,7 @@ module Dude
         def wait(id)
           return if TranscriptWait.new(id).call
 
-          raise Claude.failed, 'the session did not start'
+          raise Failed, 'the session did not start'
         end
 
         def drop = @jobs.drop
@@ -37,13 +38,13 @@ module Dude
 
         def folder
           home = StartFolder.of(@dude.name, @dude.dom, @registry)
-          raise Claude.failed, 'no folder' unless home
+          raise Failed, 'no folder' unless home
 
           File.expand_path(home)
         end
 
         def fail_same
-          raise Claude.failed, "#{@name} got no own session"
+          raise Failed, "#{@name} got no own session"
         end
       end
     end

@@ -8,6 +8,7 @@ module Dude
       class Stop
         Agents = Loops::Agents
         Row = Run::Row
+        Named = Claude::Named
 
         def initialize(name, session)
           @name = name
@@ -17,7 +18,7 @@ module Dude
         def call
           row = live
           return unless row
-          raise Claude.named, "#{@name} has no session" unless row['id']
+          raise Named, "#{@name} has no session" unless row['id']
 
           yield if block_given?
           Claude.run('stop', row['id'])

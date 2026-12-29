@@ -5,20 +5,22 @@ require_relative '../terminal'
 module Dude
   module Dom
     class Retirement
+      Roster = Dudes::Roster
+
       def initialize(name, registry)
         @name = name
         @registry = registry
       end
 
       def remove
-        Dudes.roster.remove('doms', @name)
+        Roster.new.remove('doms', @name)
         Terminal.puts "removed: #{text}"
       end
 
       def restore
         return unless marked?
 
-        Dudes.roster.restore('doms', @name)
+        Roster.new.restore('doms', @name)
         Terminal.puts "back: #{text}"
       end
 

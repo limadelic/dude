@@ -6,6 +6,8 @@ require_relative '../files'
 module Dude
   module Disk
     class Store
+      Shape = Dudes::Roster::Shape
+
       LINES = 200
 
       def initialize(dir = File.join(Env.claude, 'dude'))
@@ -15,7 +17,7 @@ module Dude
       def state = read('disk.json')
 
       def dudes
-        Dudes.shape(read('roster.json')).call.fetch('dudes', {})
+        Shape.new(read('roster.json')).call.fetch('dudes', {})
       end
 
       def save(state) = replace('disk.json', JSON.pretty_generate(state))

@@ -33,7 +33,7 @@ module Dude
         end
 
         before do
-          stub(Dudes).roster { writer }
+          stub(Dudes::Roster).new { writer }
           stub(DropStruck).new(words, registry) { struck }
         end
 

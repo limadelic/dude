@@ -5,6 +5,8 @@ module Dude
     module Sleep
       module Run
         module Row
+          Busy = Claude::Busy
+
           def self.find(rows, session, name)
             refuse(name, of(rows, name))
             return unless session
@@ -26,7 +28,7 @@ module Dude
             return if jobs.size < 2
 
             ids = jobs.map { |job| job['id'] }.join(', ')
-            raise Claude.busy, "#{name} has #{jobs.size} sessions: #{ids}"
+            raise Busy, "#{name} has #{jobs.size} sessions: #{ids}"
           end
         end
       end

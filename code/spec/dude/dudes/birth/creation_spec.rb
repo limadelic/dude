@@ -198,13 +198,13 @@ module Dude
 
           context 'when the start fails' do
             it_behaves_like 'a failed start', 'no room',
-              Claude.failed, 'no room'
+              Claude::Failed, 'no room'
           end
 
           context 'when claude gives no trust' do
             it_behaves_like 'a failed start',
               'Workspace not trusted. Run `claude` once.',
-              Claude.failed,
+              Claude::Failed,
               'Workspace not trusted. Run `claude` once.'
           end
 

@@ -17,7 +17,7 @@ module Dude
           stub(registry).removed_rows { forks }
           stub(Dudes::Lists::Known).new(registry) { known }
           stub(known).hidden { hidden }
-          stub(Dudes).roster { roster }
+          stub(Dudes::Roster).new { roster }
         end
 
         describe '#call' do

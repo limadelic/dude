@@ -47,7 +47,7 @@ module Dude
 
             before do
               stub(Dom::Jobs::Move).new('plum', 'wren') { job }
-              stub(Dudes).roster { roster }
+              stub(Dudes::Roster).new { roster }
             end
 
             it_behaves_like 'a move with a row'

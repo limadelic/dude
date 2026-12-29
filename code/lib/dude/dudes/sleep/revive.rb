@@ -9,6 +9,7 @@ module Dude
     module Sleep
       class Revive
         Agents = Loops::Agents
+        Failed = Claude::Failed
 
         LIMIT = 60
         STEP = 0.5
@@ -51,7 +52,7 @@ module Dude
 
         def revive(name, job)
           Restore.new(name, job, @parked).call
-        rescue Claude.failed => e
+        rescue Failed => e
           failed[name] = e.message
         end
 

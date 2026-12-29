@@ -7,7 +7,6 @@ module Dude
       let(:desk) { Object.new }
       let(:own) { Object.new }
       let(:gate) { Object.new }
-      let(:address) { Object.new }
       let(:talk_reason) { nil }
       let(:name) { 'reed' }
       let(:tool) { 'Bash' }
@@ -22,8 +21,7 @@ module Dude
         stub(desk).own('reed') { own }
         stub(own).local? { false }
         stub(desk).pictures { [] }
-        stub(Dudes).address { address }
-        stub(address).call('dune.sage') { 'dune.sage' }
+        stub(Dudes::Address).call('dune.sage') { 'dune.sage' }
         stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
         stub(gate).reason { talk_reason }
       end

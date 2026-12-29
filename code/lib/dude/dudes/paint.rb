@@ -4,14 +4,8 @@ require_relative '../job/state_file'
 
 module Dude
   module Dudes
-    def self.color = Paint.color
-    def self.paint(...) = Paint.new(...)
-    def self.paint_class = Paint
-
     class Paint
       include Job
-
-      def self.color = COLOR
 
       COLOR = /\A(red|blue|green|yellow|purple|orange|pink|cyan|default)\z/
 

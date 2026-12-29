@@ -66,6 +66,19 @@ module Dude
 
           it('regenerates nothing') { dont_allow(locals).new }
         end
+
+        context 'when a fork is made solo' do
+          let(:fig) { { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
+          let(:oak) { { 'id' => 'o1' } }
+          let(:solo) { { 'id' => 'f1', 'type' => 'solo', 'home' => '/new' } }
+          let(:old) { { 'fig' => fig, 'oak' => oak } }
+          let(:new) { { 'fig' => solo, 'oak' => oak } }
+          let(:names) { ['fig'] }
+
+          it('regenerates the old parent core') do
+            mock(locals).new('oak', new).mock!.call
+          end
+        end
       end
     end
   end

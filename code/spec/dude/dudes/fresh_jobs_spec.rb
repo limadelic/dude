@@ -47,7 +47,7 @@ module Dude
 
       context 'when the agents are missing' do
         before do
-          stub(agents).rows('--all') { raise Claude.missing }
+          stub(agents).rows('--all') { raise Claude::Missing }
           dont_allow(Claude).run
         end
 
@@ -64,7 +64,7 @@ module Dude
 
         before do
           stub(Claude).run('stop', 'job1') do
-            raise Claude.failed, 'busy'
+            raise Claude::Failed, 'busy'
           end
           mock(Claude).run('rm', 'job1').ordered
           mock(Claude).run('stop', 'job2').ordered

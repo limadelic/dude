@@ -17,6 +17,8 @@ module Dude
       class ColorCommand
         include Usage
         SessionColors = Dudes::Lists::SessionColors
+        Paint = Dudes::Paint
+        COLOR = Paint::COLOR
         Targets = Helpers::Target::Targets
 
         NO_SESSION = Local::Block::NO_SESSION
@@ -25,7 +27,7 @@ module Dude
         TARGET = Grammar::DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT
 
-        SHAPES = [[Dudes.color], []]
+        SHAPES = [[COLOR], []]
 
         def self.shapes = SHAPES
 
@@ -53,7 +55,7 @@ module Dude
         def show_dude
           dude = default_dude
           Terminal.abort no_dude unless dude
-          job = Dudes.paint_class.job_of(dude.id)
+          job = Paint.job_of(dude.id)
           Terminal.abort Attempt.line(dude.name) unless job
 
           show(job, dude.id)
@@ -83,10 +85,10 @@ module Dude
 
         def own
           id = Env.session
-          job = Dudes.paint_class.job_of(id)
+          job = Paint.job_of(id)
           Terminal.abort NO_SESSION unless job
 
-          @color ? Dudes.paint(id, @color).call : show(job, id)
+          @color ? Paint.new(id, @color).call : show(job, id)
         end
 
         def show(job, id)
@@ -96,7 +98,7 @@ module Dude
         end
 
         def paint(dude)
-          painted = dude.id && Dudes.paint(dude.id, @color).call
+          painted = dude.id && Paint.new(dude.id, @color).call
           Attempt.found(dude.name, painted)
         end
       end

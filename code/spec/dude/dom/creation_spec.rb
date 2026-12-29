@@ -86,7 +86,7 @@ module Dude
           end
 
           before do
-            stub(Dudes).roster.with_no_args { roster }
+            stub(Dudes::Roster).new.with_no_args { roster }
             stub(folder).path { '/fixture/here' }
             stub(folder).link(links)
             stub(Terminal).puts

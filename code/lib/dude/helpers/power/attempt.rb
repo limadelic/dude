@@ -5,16 +5,19 @@ module Dude
   module Helpers
     module Power
       module Attempt
+        Failed = Dudes::Claude::Failed
+        Named = Dudes::Claude::Named
+
         def self.call(name)
           yield
           true
-        rescue Dudes.failed => e
+        rescue Failed => e
           Terminal.puts message(name, e)
           false
         end
 
         def self.message(name, error)
-          return error.message if error.is_a?(Dudes.claude_named)
+          return error.message if error.is_a?(Named)
 
           "#{name}: #{error.message}"
         end

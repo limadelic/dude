@@ -6,8 +6,10 @@ require_relative '../terminal'
 module Dude
   module Dom
     class Creation
+      Roster = Dudes::Roster
+
       def initialize(
-        name, emoji, registry, folder = Folder.new, roster = Dudes.roster
+        name, emoji, registry, folder = Folder.new, roster = Roster.new
       )
         @name = name
         @emoji = emoji

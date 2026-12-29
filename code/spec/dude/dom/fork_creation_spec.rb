@@ -77,7 +77,7 @@ module Dude
             stub(folder).link
             stub(default).add
             stub(Terminal).puts
-            mock(Dudes).roster { default }
+            mock(Dudes::Roster).new { default }
           end
 
           it('takes the default roster') { sut.call }

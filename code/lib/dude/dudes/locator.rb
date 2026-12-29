@@ -4,8 +4,6 @@ require_relative '../files'
 
 module Dude
   module Dudes
-    def self.locator(...) = Locator.new(...)
-
     class Locator
       ROOT = 'CLAUDE.local.md'
 

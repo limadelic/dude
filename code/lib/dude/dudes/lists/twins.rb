@@ -17,6 +17,7 @@ module Dude
         Agents = Loops::Agents
 
         Reader = Job::Reader
+        Missing = Claude::Missing
 
         def run
           rows = Agents.new.rows('--all')
@@ -25,7 +26,7 @@ module Dude
             twins: TwinGroups.new(rows, jobs).call,
             strays: Strays.new(rows, jobs, doms).call
           )
-        rescue Claude.missing => e
+        rescue Missing => e
           Terminal.abort e.message
         end
 

@@ -18,6 +18,7 @@ module Dude
         include Dom
         Agents = Loops::Agents
         Parked = Dudes::Sleep::Parked
+        Aside = Dudes::Aside
 
         def initialize(words, registry, takeover: true)
           @words = words
@@ -27,7 +28,7 @@ module Dude
 
         def call
           refuse_all
-          Dudes.aside.takeover(@registry, @words) if @takeover
+          Aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
             .partition { |dude| dude.id == Env.session }
           others + mine

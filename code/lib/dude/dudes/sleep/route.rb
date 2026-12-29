@@ -8,6 +8,7 @@ module Dude
       class Route
         Agents = Loops::Agents
         Row = Run::Row
+        Named = Claude::Named
 
         def initialize(name, session, agents = Agents.new)
           @name = name
@@ -32,7 +33,7 @@ module Dude
           return found.first if found.size < 2
 
           ids = found.map { |row| row['id'] }.join(', ')
-          raise Claude.named, "#{@name} has #{found.size} sessions: #{ids}"
+          raise Named, "#{@name} has #{found.size} sessions: #{ids}"
         end
       end
     end

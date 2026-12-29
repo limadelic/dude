@@ -7,6 +7,7 @@ module Dude
   module Helpers
     module Acts
       class Family
+        Parentage = Dudes::Parentage
         MoveTarget = Helpers::Target::MoveTarget
         def initialize(dom, registry, mover = Mover.new(dom, registry))
           @dom = dom
@@ -40,7 +41,7 @@ module Dude
         end
 
         def fork_names(dude, rows)
-          owner = Dudes.parentage(rows)
+          owner = Parentage.new(rows)
           rows.keys
             .select { |name| owner.parent(name) == dude.name }
             .select { |name| owner.dom(name) == dude.dom }

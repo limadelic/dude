@@ -5,6 +5,8 @@ module Dude
     module Moves
       class Rename
         class Family
+          MARK = Parentage::MARK
+
           def initialize(name, new_name, rows, live)
             @name = name
             @new = new_name
@@ -60,7 +62,7 @@ module Dude
           end
 
           def marked?(name)
-            name.start_with?("#{@name}#{Parentage.mark}")
+            name.start_with?("#{@name}#{MARK}")
           end
 
           def all_names

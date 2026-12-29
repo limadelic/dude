@@ -5,6 +5,8 @@ module Dude
   module Dudes
     class FreshJobs
       Agents = Loops::Agents
+      Failed = Claude::Failed
+      Missing = Claude::Missing
 
       def self.live = Agents.new.rows('--all')
 
@@ -23,7 +25,7 @@ module Dude
 
       def fresh
         self.class.live.select { |row| mine?(row) }.map { |row| row['id'] }
-      rescue Claude.missing
+      rescue Missing
         []
       end
 
@@ -31,7 +33,7 @@ module Dude
 
       def quietly(*arguments)
         Claude.run(*arguments)
-      rescue Claude.failed, Claude.missing
+      rescue Failed, Missing
         nil
       end
     end

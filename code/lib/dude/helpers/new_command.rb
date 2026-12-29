@@ -27,10 +27,11 @@ module Dude
       Sentence = Grammar::Sentence
       DefaultName = Grammar::DefaultName
       SINGLE = Grammar::Name::SINGLE
+      COLOR = Dudes::Paint::COLOR
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      COLORED = ['color', Dudes.color]
+      COLORED = ['color', COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
         [SINGLE], COLORED, []

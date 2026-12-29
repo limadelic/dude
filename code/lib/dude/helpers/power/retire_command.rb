@@ -11,6 +11,9 @@ module Dude
     module Power
       class RetireCommand
         Park = Dudes::Sleep::Park
+        Failed = Dudes::Claude::Failed
+        Busy = Dudes::Claude::Busy
+        Roster = Dudes::Roster
         Targets = Helpers::Target::Targets
 
         def initialize(words, registry)
@@ -41,13 +44,13 @@ module Dude
 
         def park(name, id)
           Park.new(name, id, dead: true).call
-        rescue Dudes.failed => e
-          mark(name, id) unless e.is_a?(Dudes.busy)
+        rescue Failed => e
+          mark(name, id) unless e.is_a?(Busy)
           raise
         end
 
         def mark(name, id)
-          Dudes.roster.remove('dudes', name, id)
+          Roster.new.remove('dudes', name, id)
         end
 
         def run(targets)

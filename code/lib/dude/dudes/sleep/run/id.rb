@@ -5,13 +5,15 @@ module Dude
     module Sleep
       module Run
         class Id
+          Failed = Claude::Failed
+
           def self.parse(out)
             out[/backgrounded\W+(\h+)/, 1]
           end
 
           def self.launch(*arguments, chdir:)
             out = Claude.start(*arguments, chdir: chdir)
-            parse(out) || raise(Claude.failed, 'claude gave no job id')
+            parse(out) || raise(Failed, 'claude gave no job id')
           end
         end
       end

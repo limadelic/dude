@@ -5,6 +5,8 @@ require_relative '../terminal'
 module Dude
   module Launch
     class Boot
+      Missing = Dudes::Claude::Missing
+
       def initialize(argv, encoding: Encoding)
         @argv = argv
         @encoding = encoding
@@ -23,7 +25,7 @@ module Dude
         cli.start(words)
       rescue Refusal => e
         Terminal.abort e.message
-      rescue Dudes.missing => e
+      rescue Missing => e
         Terminal.abort e.message
       end
 

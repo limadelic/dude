@@ -10,6 +10,7 @@ module Dude
     class Folder
       DonName = Dom::DonName
       DudeRegistry = Transcript::DudeRegistry
+      Parentage = Dudes::Parentage
 
       ROOT = 'CLAUDE.local.md'
 
@@ -33,7 +34,7 @@ module Dude
       private
 
       def owner
-        Dudes.parentage(roster).parent(@name) || @name
+        Parentage.new(roster).parent(@name) || @name
       end
 
       def exist?(dir)

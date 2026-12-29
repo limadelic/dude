@@ -34,7 +34,7 @@ module Dude
         end
 
         def paint_all
-          stub(Dudes).paint do |id, color|
+          stub(Dudes::Paint).new do |id, color|
             calls << [:paint, id, color]
             painter(paints.fetch(id))
           end
@@ -64,7 +64,7 @@ module Dude
           before do
             stub(Env).session { 'sid' }
             stub(Dudes::Paint).job_of('sid') { job }
-            dont_allow(Dudes).paint
+            dont_allow(Dudes::Paint).new
             dont_allow(Selection).new
           end
 
@@ -99,7 +99,7 @@ module Dude
           before do
             stub(Env).session { 'sid' }
             stub(Dudes::Paint).job_of('sid') { job }
-            mock(Dudes).paint('sid', 'red') { painter(true) }
+            mock(Dudes::Paint).new('sid', 'red') { painter(true) }
           end
 
           it 'paints the caller only' do
@@ -289,7 +289,7 @@ module Dude
             aim([Target::MoveTarget.new('finch', 'f1', nil)])
             stub(Selection).new(words, registry) { selection }
             stub(selection).call { nil }
-            mock(Dudes).paint('f1', 'green') { painter(true) }
+            mock(Dudes::Paint).new('f1', 'green') { painter(true) }
           end
 
           it 'paints the dude green' do

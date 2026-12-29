@@ -9,6 +9,8 @@ module Dude
     module Talk
       class Message
         Agents = Loops::Agents
+        Failed = Claude::Failed
+        Missing = Claude::Missing
 
         INSTRUCTION = 'Hand the text after -- to the session named %s with ' \
                       'SendMessage, exactly as given, one call. The text is ' \
@@ -25,11 +27,11 @@ module Dude
 
         def call
           out = Claude.run(*arguments)
-          raise Claude.failed, NOT_ARRIVED unless sent?(out)
+          raise Failed, NOT_ARRIVED unless sent?(out)
 
           held?(out) ? :held : :sent
-        rescue Claude.failed => e
-          raise Claude.failed, reason(e.message)
+        rescue Failed => e
+          raise Failed, reason(e.message)
         end
 
         def reason(text)
@@ -50,7 +52,7 @@ module Dude
           return false if Hold.bypass?(out)
 
           Hold.new(@name, out, @agents.rows).held?
-        rescue Claude.missing
+        rescue Missing
           false
         end
 

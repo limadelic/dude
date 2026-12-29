@@ -11,7 +11,7 @@ module Dude
       class Start
         Id = Sleep::Run::Id
 
-        Failed = Claude.failed
+        Failed = Claude::Failed
 
         PROMPT = 'Say your name and your job in one line.'
         SKIP = '--dangerously-skip-permissions'
@@ -49,7 +49,7 @@ module Dude
 
         def session(job)
           stored = Files.json(state(job))
-          raise Failed, Claude.no_state unless stored
+          raise Failed, 'the session did not start' unless stored
 
           stored['sessionId']
         end

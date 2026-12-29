@@ -13,6 +13,7 @@ module Dude
           Section = Local::Key::Section
           HEADING = Index::HEADING
           ROW = Index::ROW
+          MARK = Parentage::MARK
 
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
@@ -123,7 +124,7 @@ module Dude
           end
 
           def last_fork(name)
-            name.split(Parentage.mark).last
+            name.split(MARK).last
           end
 
           def row_path(path)

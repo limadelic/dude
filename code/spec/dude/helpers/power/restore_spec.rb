@@ -12,19 +12,17 @@ module Dude
         let(:writer) { Object.new }
         let(:dom) { Object.new }
         let(:pending) { Object.new }
-        let(:aside) { Object.new }
         let(:relaunch) { Object.new }
         let(:targets) { [['otter', 'o1', '/fixture/plum']] }
         let(:results) { [['otter', :ok, nil]] }
 
         before do
           stub(Env).session { 'g1' }
-          mock(Dudes).aside { aside }.ordered
-          mock(aside).takeover(registry, words).ordered
+          mock(Dudes::Aside).takeover(registry, words).ordered
           mock(registry).retired { retired }.ordered
           stub(Pending).new(words, retired, 'g1') { pending }
           stub(pending).call { targets }
-          stub(Dudes).roster { writer }
+          stub(Dudes::Roster).new { writer }
         end
 
         def mock_unmarks

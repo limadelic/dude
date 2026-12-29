@@ -9,6 +9,7 @@ module Dude
     module Talk
       class HomeFile
         DudeRegistry = Transcript::DudeRegistry
+        Shape = Roster::Shape
 
         LIMIT = 10_000
         LABELS = {
@@ -54,7 +55,7 @@ module Dude
           text = Files.found(@registry, encoding: 'UTF-8')
           return {} unless text
 
-          Roster.shape(JSON.parse(text)).call.fetch('dudes', {})
+          Shape.new(JSON.parse(text)).call.fetch('dudes', {})
         end
       end
     end
