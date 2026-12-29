@@ -127,7 +127,7 @@ module Dude
               let(:local) { Object.new }
 
               before do
-                stub(LocalLines).new(registry) { local }
+                stub(Local).new(registry) { local }
                 mock(local).call { 2 }
                 dont_allow(Native).new
               end
@@ -172,7 +172,7 @@ module Dude
 
               before do
                 mock(Terminal).warn(Usage::TEXT)
-                dont_allow(LocalLines).new
+                dont_allow(Local).new
               end
 
               it('exits 1') { run.to raise_error(having_attributes(status: 1)) }

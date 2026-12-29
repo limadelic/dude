@@ -16,6 +16,7 @@ module Dude
     class Desk
       include Settings
       DudeRegistry = Transcript::DudeRegistry
+      Session = Local::Session
 
       def initialize(asked, home = Env.claude)
         @asked = asked
@@ -23,7 +24,7 @@ module Dude
       end
 
       def name(id)
-        session = Local.session(id, @home)
+        session = Session.new(id, @home)
         Target.new(@asked, session, roster, parked).name
       end
 

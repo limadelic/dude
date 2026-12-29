@@ -18,9 +18,10 @@ module Dude
       class CatCommand
         include Usage
         include Grammar
+        include Local
 
         FILES = %w[CLAUDE.md CLAUDE.local.md]
-        SHAPES = [[Set.new(Local.body_class.words)], []]
+        SHAPES = [[Set.new(Body.words)], []]
 
         def self.shapes = SHAPES
 
@@ -46,7 +47,7 @@ module Dude
 
         def section?
           command = Sentence.new(@words).command
-          Local.body_class.words.include?(command)
+          Body.words.include?(command)
         end
 
         def own = @own ||= CallerLocal.new(@registry)
@@ -54,16 +55,16 @@ module Dude
         def own_local
           name = own.name
           path = own.path
-          Terminal.abort Local.block_class.missing(name) unless path &&
+          Terminal.abort Block.missing(name) unless path &&
             Files.exist?(path)
 
-          Terminal.print Local.text.read(path)
+          Terminal.print Text.read(path)
         end
 
         def chain
           files.uniq.select { |path| Files.file?(path) }.each do |path|
             Terminal.puts "Contents of #{path}:",
-              Local.text.read(path), ''
+              Text.read(path), ''
           end
         end
 

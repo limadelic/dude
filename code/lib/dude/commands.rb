@@ -5,6 +5,8 @@ module Dude
   def self.commands = Commands
 
   module Commands
+    Body = Local::Body
+
     def self.commands = COMMANDS
     def self.list = LIST
     def self.message = MESSAGE
@@ -33,7 +35,7 @@ module Dude
       BUILT_IN.merge(words.to_h { [_1, SECTION] }) { |_, built, _| built }
     end
 
-    COMMANDS = Table.new(paths(Local.body_class.words), ['minion'])
+    COMMANDS = Table.new(paths(Body.words), ['minion'])
     LIST = 'list'
     MESSAGE = 'message'
   end

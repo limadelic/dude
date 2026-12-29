@@ -11,15 +11,19 @@ module Dude
   module Helpers
     module Notes
       module Eli
-        class LocalLines
+        class Local
+          Session = Dude::Local::Session
+          Resolver = Dude::Local::Resolver
+          Block = Dude::Local::Block
+
           def initialize(registry)
             @registry = registry
           end
 
           def call
-            session = Local.the_session.current.name
+            session = Session.current.name
             name = session || 'dude'
-            path = Local.the_resolver.path_of(name)
+            path = Resolver.path_of(name)
             Terminal.abort missing(name, path, session) unless found?(path)
             Dude.eli.local(eli_argv(name, path))
           end
@@ -30,7 +34,7 @@ module Dude
 
           def missing(name, path, session)
             return "no local at #{Homes.tilde(path)}" if path
-            return Local.block_class.missing(name) if session
+            return Block.missing(name) if session
 
             "no dude named #{name}"
           end

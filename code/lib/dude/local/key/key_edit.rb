@@ -7,13 +7,11 @@ require_relative '../../refusal'
 
 module Dude
   module Local
-    def self.key_edit(...) = Key.key_edit(...)
-
     module Key
-      def self.key_edit(...) = KeyEdit.new(...)
-
       class KeyEdit
-        def initialize(path, key, words, lock: Recap.lock)
+        Lock = Local::Recap::Lock
+
+        def initialize(path, key, words, lock: Lock)
           @path = path
           @key = key
           @words = words

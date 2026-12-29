@@ -8,9 +8,12 @@ require_relative 'text'
 
 module Dude
   module Local
-    def self.locals = Locals
-
     class Locals
+      Section = Key::Section
+
+      ROOT = Resolver::ROOT
+      HEADING = Index::HEADING
+
       def initialize(core, dudes)
         @core = core
         @dudes = dudes
@@ -31,11 +34,11 @@ module Dude
       end
 
       def path
-        File.join(folder, Resolver.root)
+        File.join(folder, ROOT)
       end
 
       def replaced(lines)
-        section = Key.section(lines, Index.heading)
+        section = Section.new(lines, HEADING)
         return [*block, *lines] unless section.start
 
         lines[section.start...section.stop] = block

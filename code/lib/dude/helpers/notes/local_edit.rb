@@ -17,6 +17,10 @@ module Dude
 
       class LocalEdit
         include Grammar
+        include Local
+        KeyEdit = Local::Key::KeyEdit
+        GateRefusal = Local::Gate::Refusal
+        NO_SESSION = Block::NO_SESSION
 
         RILEY = 'only the human writes the riley'
 
@@ -31,10 +35,10 @@ module Dude
           raise Refusal, RILEY if key.downcase == 'riley'
 
           check_name
-          Terminal.abort Local.no_session unless name
+          Terminal.abort NO_SESSION unless name
           raise Refusal, refusal if refused?
 
-          Local.key_edit(path, key, value).call
+          KeyEdit.new(path, key, value).call
         end
 
         private
@@ -63,14 +67,14 @@ module Dude
 
         def refusal
           own = @own.path && Homes.tilde(@own.path)
-          Local.refusal(own, nil).reason
+          GateRefusal.new(own, nil).reason
         end
 
         def path
-          found = Local.the_resolver.path_of(name)
-          return found if found && Local.text.exist?(found)
+          found = Resolver.path_of(name)
+          return found if found && Text.exist?(found)
 
-          raise Refusal, Local.block_class.missing(name)
+          raise Refusal, Block.missing(name)
         end
       end
     end

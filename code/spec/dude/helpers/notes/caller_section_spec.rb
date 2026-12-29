@@ -11,8 +11,6 @@ module Dude
         let(:reader) { Object.new }
         let(:body) { Object.new }
         let(:session) { Object.new }
-        let(:sessions) { Object.new }
-        let(:resolver) { Object.new }
         let(:caller_name) { 'wren ⑂ sprig' }
         let(:named) { %w[@ wren ⑂ sprig todo] }
         let(:jobs) { [] }
@@ -25,19 +23,17 @@ module Dude
         end
 
         before do
-          stub(Local).the_session { sessions }
-          stub(sessions).current { session }
+          stub(Local::Session).current { session }
           stub(session).name { caller_name }
           stub(registry).roster { roster }
           stub(Job).reader { reader }
           stub(reader).call { jobs }
           stub(Selection).new(named, registry) { selection }
           stub(selection).dude_names { ['wren ⑂ sprig'] }
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('wren ⑂ sprig') do
+          stub(Local::Resolver).path_of('wren ⑂ sprig') do
             'wren ⑂ sprig.md'
           end
-          stub(Local).body('wren ⑂ sprig.md', 'todo') { body }
+          stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { body }
           stub(body).lines { ["- call\n"] }
         end
 

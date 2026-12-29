@@ -4,12 +4,8 @@ require_relative 'tidy'
 
 module Dude
   module Local
-    def self.block(...) = Block.new(...)
-    def self.block_class = Block
-    def self.no_session = Block.no_session
-
     class Block
-      def self.no_session = NO_SESSION
+      ROOT = Resolver::ROOT
 
       PARENT = "Your parent's local is not yours."
       NO_SESSION = "run this in a dude's session, with ! in front"
@@ -59,7 +55,7 @@ module Dude
 
       def dude_file?
         @resolver.dude_dir &&
-          path == File.join(@resolver.dude_dir, Resolver.root)
+          path == File.join(@resolver.dude_dir, ROOT)
       end
 
       def missing

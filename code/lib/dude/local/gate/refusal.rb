@@ -1,10 +1,6 @@
 module Dude
   module Local
-    def self.refusal(...) = Gate.refusal(...)
-
     module Gate
-      def self.refusal(...) = Refusal.new(...)
-
       class Refusal
         def initialize(own, target)
           @own = own

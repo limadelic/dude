@@ -7,11 +7,8 @@ module Dude
       let(:own) { '/dune/CLAUDE.local.md' }
       let(:sut) { described_class.new('dune') }
 
-      let(:resolver) { Object.new }
-
       before do
-        stub(Local).the_resolver { resolver }
-        stub(resolver).path_of('dune') { own }
+        stub(Local::Resolver).path_of('dune') { own }
       end
 
       def local?(tool, path) = sut.local?(tool, { 'file_path' => path })

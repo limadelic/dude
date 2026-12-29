@@ -15,6 +15,7 @@ module Dude
     module Notes
       class SectionCommand < LineCommand
         include Grammar
+        NO_SESSION = Block::NO_SESSION
 
         def call
           return (Terminal.puts "no #{word}" if super.empty?) unless bare?
@@ -30,8 +31,8 @@ module Dude
 
         def caller_name
           name = own.name
-          Terminal.abort Local.no_session unless name
-          Terminal.abort Local.block_class.missing(name) unless own.path
+          Terminal.abort NO_SESSION unless name
+          Terminal.abort Block.missing(name) unless own.path
 
           name
         end
@@ -43,8 +44,8 @@ module Dude
         def names = Selection.new(@words, @registry).dude_names
 
         def line(owner)
-          path = Local.the_resolver.path_of(owner)
-          lines = Local.body(path, verb).lines
+          path = Resolver.path_of(owner)
+          lines = Body.new(path, verb).lines
           return "#{heading(owner)}\n#{lines.join}" if lines.any?
 
           "#{heading(owner)}\nno #{word}" if alone?

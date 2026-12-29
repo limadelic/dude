@@ -11,6 +11,11 @@ module Dude
         def self.rename(...) = Rename.new(...)
 
         class Rename
+          include Local
+          Section = Local::Key::Section
+          HEADING = Index::HEADING
+          ROW = Index::ROW
+
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
@@ -97,15 +102,15 @@ module Dude
 
           def rename_rows(text)
             lines = text.lines
-            section = Local.section(lines, Local.heading)
+            section = Section.new(lines, HEADING)
             section.body.each { |i| lines[i] = rename_row(lines[i]) }
             lines.join
           end
 
           def rename_row(line)
-            line.sub(Local.row) do
+            line.sub(ROW) do
               name, path = $1, $2
-              next $& unless Local.index.local?(path)
+              next $& unless Index.local?(path)
 
               "- #{row_name(name)}: #{row_path(path)}"
             end

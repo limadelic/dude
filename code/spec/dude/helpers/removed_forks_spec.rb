@@ -164,14 +164,12 @@ module Dude
       let(:registry) { Object.new }
       let(:parentage) { Object.new }
       let(:session) { Object.new }
-      let(:sessions) { Object.new }
       let(:dom) { described_class.new(registry).dom }
 
       before do
         stub(registry).parentage { parentage }
         stub(parentage).dom('oak ⑂ fig') { 'plum' }
-        stub(Local).the_session { sessions }
-        stub(sessions).current { session }
+        stub(Local::Session).current { session }
         stub(session).name { 'oak ⑂ fig' }
       end
 

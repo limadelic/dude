@@ -6,8 +6,10 @@ module Dude
   module Dudes
     module Checks
       class Paths
+        Resolver = Local::Resolver
+
         def initialize(
-          agents: Loops.agents, resolver: Local.the_resolver
+          agents: Loops.agents, resolver: Resolver
         )
           @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
           @resolver = resolver

@@ -7,17 +7,20 @@ require_relative '../../pomo/phase'
 require_relative '../../grammar/command_shapes'
 require_relative '../../grammar/sentence_help'
 require_relative '../transcript_command'
+require_relative '../../local/body'
 
 module Dude
   module Helpers
     module Entry
       class BareCommand
+        Body = Local::Body
+
         SentenceHelp = Grammar::SentenceHelp
         FILTERS = Grammar::Sentence::FILTERS
         include Texts
 
         MINUTES = Pomo::Phase::MINUTES
-        SECTIONS = Local.body_class.words
+        SECTIONS = Body.words
         WORDS = {
           'bar' => ->(tail) { tail.all? { Bar.word?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },

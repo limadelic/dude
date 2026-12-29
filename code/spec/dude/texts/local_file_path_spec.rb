@@ -10,7 +10,6 @@ module Dude
       let(:own) { Object.new }
       let(:document) { Object.new }
       let(:recap) { Object.new }
-      let(:resolver) { Object.new }
       let(:typed) { '' }
       let(:hook) { '{"hook_event_name":"Stop"}' }
       let(:caller_name) { nil }
@@ -28,7 +27,6 @@ module Dude
         stub(own).name { caller_name }
         stub(own).path { caller_path }
         stub(Helpers).recap { recap }
-        stub(Local).the_resolver { resolver }
         stub(Grammar::SectionName).default { section }
         stub(Homes).tilde(anything) { |path| path.sub('/fixture', '~') }
       end
@@ -41,7 +39,7 @@ module Dude
         let(:unreadable) { 'cannot read ~/sprig/CLAUDE.local.md' }
 
         before do
-          dont_allow(resolver).path_of
+          dont_allow(Local::Resolver).path_of
           mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
@@ -72,7 +70,7 @@ module Dude
 
       context 'in a plain shell' do
         before do
-          stub(resolver).path_of('dude') { file }
+          stub(Local::Resolver).path_of('dude') { file }
           mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
@@ -89,7 +87,7 @@ module Dude
         let(:unreadable) { 'cannot read ~/moss/CLAUDE.local.md' }
 
         before do
-          stub(resolver).path_of('moss') { file }
+          stub(Local::Resolver).path_of('moss') { file }
           mock(Document).new(file, missing, unreadable) { document }
           stub(document).run(%w[todo]) { 'todo' }
         end
@@ -103,7 +101,7 @@ module Dude
         let(:message) { 'No local for dude: ask dude to add your row.' }
 
         before do
-          stub(resolver).path_of('dude') { nil }
+          stub(Local::Resolver).path_of('dude') { nil }
           dont_allow(Document).new
         end
 
@@ -115,7 +113,7 @@ module Dude
       context 'with no session and no default' do
         let(:section) { nil }
 
-        before { dont_allow(resolver).path_of }
+        before { dont_allow(Local::Resolver).path_of }
 
         it 'aborts with the session refusal' do
           expect_abort(failed) { sut.run(%w[todo]) }
@@ -123,7 +121,7 @@ module Dude
       end
 
       describe '#run with no words' do
-        before { dont_allow(resolver).path_of }
+        before { dont_allow(Local::Resolver).path_of }
 
         it 'aborts with the session refusal in a plain shell' do
           expect_abort(failed) { sut.run([]) }

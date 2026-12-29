@@ -1,7 +1,7 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/helpers/notes/eli/local_lines'
+require_relative '../../../../../lib/dude/helpers/notes/eli/local'
 
-describe Dude::Helpers::Notes::Eli::LocalLines do
+describe Dude::Helpers::Notes::Eli::Local do
   let(:sut) { described_class.new(registry) }
   let(:run) { expect { sut.call } }
   let(:registry) { Object.new }
@@ -9,9 +9,6 @@ describe Dude::Helpers::Notes::Eli::LocalLines do
     { 'moth.wasp' => { 'dom' => 'moth', 'type' => 'solo' } }
   end
   let(:session) { Object.new }
-  let(:sessions) { Object.new }
-  let(:resolver) { Object.new }
-  let(:block_class) { Object.new }
   let(:name) { 'moth.wasp' }
   let(:path) { '/fixture/wasp/CLAUDE.local.md' }
   let(:argv) { ['local', path] }
@@ -19,11 +16,9 @@ describe Dude::Helpers::Notes::Eli::LocalLines do
 
   before do
     stub(registry).roster { roster }
-    stub(Dude::Local).the_session { sessions }
-    stub(sessions).current { session }
+    stub(Dude::Local::Session).current { session }
     stub(session).name { name }
-    stub(Dude::Local).the_resolver { resolver }
-    stub(resolver).path_of(name) { path }
+    stub(Dude::Local::Resolver).path_of(name) { path }
     stub(Dude::Dudes).eli_argv(roster) { eli_argv }
     stub(eli_argv).call(name, path) { argv }
     stub(Dude::Files).exist?(path) { true }
@@ -64,8 +59,7 @@ describe Dude::Helpers::Notes::Eli::LocalLines do
       let(:message) { 'No local: ask dude.' }
 
       before do
-        stub(Dude::Local).block_class { block_class }
-        stub(block_class).missing(name) { 'No local: ask dude.' }
+        stub(Dude::Local::Block).missing(name) { 'No local: ask dude.' }
         mock(Dude::Terminal).abort(message) do
           raise SystemExit.new(1, message)
         end
@@ -80,7 +74,7 @@ describe Dude::Helpers::Notes::Eli::LocalLines do
       let(:name) { nil }
 
       before do
-        mock(resolver).path_of('dude') { path }
+        mock(Dude::Local::Resolver).path_of('dude') { path }
         stub(eli_argv).call('dude', path) { argv }
       end
 

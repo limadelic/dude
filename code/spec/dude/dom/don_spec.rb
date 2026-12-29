@@ -11,7 +11,7 @@ module Dude
 
       before do
         stub(Files).exist?(file) { exists }
-        stub(Local.text).read(file) { text }
+        stub(Local::Text).read(file) { text }
       end
 
       describe '#name' do

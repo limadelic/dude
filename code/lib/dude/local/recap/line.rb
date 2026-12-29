@@ -4,11 +4,7 @@ require_relative 'compact'
 
 module Dude
   module Local
-    def self.line(...) = Recap.line(...)
-
     module Recap
-      def self.line(...) = Line.new(...)
-
       class Line
         PRE_COMPACT = 'PreCompact'
         NEW_CONTEXT = %w[startup clear compact]

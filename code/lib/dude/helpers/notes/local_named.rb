@@ -10,6 +10,7 @@ module Dude
 
       class LocalNamed
         include Texts
+        Resolver = Local::Resolver
 
         def initialize(words, registry)
           @words = words
@@ -23,7 +24,7 @@ module Dude
         private
 
         def show(name)
-          path = Local.the_resolver.path_of(name)
+          path = Resolver.path_of(name)
           missing = "no local at #{Homes.tilde(path)}"
           Document.new(path, missing, missing).run([])
         end

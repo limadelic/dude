@@ -10,16 +10,8 @@ require_relative '../dudes/locator'
 
 module Dude
   module Local
-    def self.fork_mark = Resolver.fork_mark
-    def self.resolver(...) = Resolver.new(...)
-    def self.the_resolver = Resolver
-    def self.root = Resolver.root
-
     class Resolver
       Don = Dom::Don
-
-      def self.fork_mark = FORK
-      def self.root = ROOT
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'

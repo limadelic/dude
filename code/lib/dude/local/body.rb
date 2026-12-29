@@ -4,10 +4,9 @@ require_relative 'text'
 
 module Dude
   module Local
-    def self.body(...) = Body.new(...)
-    def self.body_class = Body
-
     class Body
+      Section = Key::Section
+
       ALIASES = { 'todos' => 'todo' }
       LEVEL = '##'
       DEPTH = '#{1,2}'
@@ -28,7 +27,7 @@ module Dude
         return [] unless @path
 
         text = Text.read(@path).lines
-        body = text[Key.section(text, @heading, LEVEL, DEPTH).body]
+        body = text[Section.new(text, @heading, LEVEL, DEPTH).body]
         trim(trim(body).reverse).reverse
       end
 

@@ -104,7 +104,7 @@ module Dude
           before do
             stub(dude).name { 'otter' }
             stub(Row).new(name, dude, 'kit') { row }
-            stub(LocalCopy).new(name) { local }
+            stub(Local).new(name) { local }
             stub(Session).new(name, dude, registry) { session }
             stub(Look).new(dude) { look }
             stub(undo).call do |&work|

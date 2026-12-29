@@ -45,7 +45,7 @@ module Dude
           stub(Env).home { home }
           stub(Loops).agents { agents }
           mock(agents).rows('--all') { rows }
-          stub(Local).resolver { resolver }
+          stub(Local::Resolver).new { resolver }
           stub(resolver).path { path }
           stub(resolver).parent { parent }
           stub(resolver).indexed_key(parent) { key }
@@ -115,7 +115,7 @@ module Dude
 
           context 'when the row names the resolver input' do
             before do
-              mock(Local).resolver(
+              mock(Local::Resolver).new(
                 { 'session_id' => 'sid', 'cwd' => '/fixture/nag' },
                 home_claude
               ) { resolver }
@@ -135,7 +135,7 @@ module Dude
             end
 
             before do
-              mock(Local).resolver(
+              mock(Local::Resolver).new(
                 { 'session_id' => 'sid', 'cwd' => nil },
                 home_claude
               ) { resolver }
@@ -153,7 +153,7 @@ module Dude
             end
 
             before do
-              mock(Local).resolver(
+              mock(Local::Resolver).new(
                 { 'session_id' => nil, 'cwd' => '/fixture/nag' },
                 home_claude
               ) { resolver }

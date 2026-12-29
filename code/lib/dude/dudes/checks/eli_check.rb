@@ -11,6 +11,7 @@ module Dude
       def self.eli_check(...) = EliCheck.new(...)
 
       class EliCheck
+        FORK = Local::Resolver::FORK
         SKIP = :skip
         NONE = :none
 
@@ -49,7 +50,7 @@ module Dude
           path = @paths.of(name)
           return @eli.check(@argv.call(name, path)) if path
 
-          name.match?(Local.fork_mark) ? SKIP : NONE
+          name.match?(FORK) ? SKIP : NONE
         end
 
         def failing

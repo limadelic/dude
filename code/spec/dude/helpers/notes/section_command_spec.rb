@@ -11,8 +11,6 @@ module Dude
         let(:registry) { Object.new }
         let(:selection) { Object.new }
         let(:session) { Object.new }
-        let(:sessions) { Object.new }
-        let(:resolver) { Object.new }
         let(:callee) { Object.new }
         let(:reader) { Object.new }
         let(:jobs) { [] }
@@ -38,16 +36,15 @@ module Dude
           stub(registry).roster { roster }
           stub(Selection).new(words, registry) { selection }
           stub(selection).dude_names { names }
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('wren') { 'wren.md' }
-          stub(resolver).path_of('wren ⑂ sprig') do
+          stub(Local::Resolver).path_of('wren') { 'wren.md' }
+          stub(Local::Resolver).path_of('wren ⑂ sprig') do
             'wren ⑂ sprig.md'
           end
-          stub(resolver).path_of('oak') { 'oak.md' }
+          stub(Local::Resolver).path_of('oak') { 'oak.md' }
           sections.each do |(path, verb), section|
             body = Object.new
             stub(body).lines { section }
-            stub(Local).body(path, verb) { body }
+            stub(Local::Body).new(path, verb) { body }
           end
         end
 
@@ -168,8 +165,7 @@ module Dude
             end
 
             before do
-              stub(Local).the_session { sessions }
-              stub(sessions).current { session }
+              stub(Local::Session).current { session }
               stub(session).name { 'wren ⑂ sprig' }
               stub(CallerSection).new(
                 %w[@ wren ⑂ sprig todo], registry

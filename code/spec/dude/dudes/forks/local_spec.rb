@@ -1,21 +1,21 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/forks/local_copy'
+require_relative '../../../../lib/dude/dudes/forks/local'
 
 module Dude
   module Dudes
     module Forks
-      describe LocalCopy do
+      describe Local do
         let(:sut) { described_class.new('otter ⑂ kit') }
         let(:path) { '/fixture/home/CLAUDE.local.kit.md' }
         let(:resolved) { path }
-        let(:resolver) { Object.new }
         let(:folder) { true }
         let(:there) { false }
         let(:text) { "# otter ⑂ kit\n" }
 
         before do
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('otter ⑂ kit', known: true) { resolved }
+          stub(Local::Resolver).path_of(
+            'otter ⑂ kit', known: true
+          ) { resolved }
           stub(Files).directory?('/fixture/home') { folder }
           stub(Files).exist?(path) { there }
         end

@@ -18,14 +18,11 @@ module Dude
         let(:missing) { 'No local for fig: ask dude to add your row.' }
         let(:unknown) { 'no dude named ghost' }
         let(:session) { "run this in a dude's session, with ! in front" }
-        let(:resolver) { Object.new }
-
-        before { stub(Local).the_resolver { resolver } }
 
         context 'when the key is the riley' do
           before do
             stub(own).name { 'ox' }
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           context 'as riley' do
@@ -66,9 +63,9 @@ module Dude
 
           before do
             stub(own).name { 'ox' }
-            stub(resolver).path_of('ox') { path }
+            stub(Local::Resolver).path_of('ox') { path }
             stub(Local::Text).exist?(path) { true }
-            mock(Local).key_edit(path, 'task', 'write it') { write }
+            mock(Local::Key::KeyEdit).new(path, 'task', 'write it') { write }
             mock(write).call
           end
 
@@ -80,9 +77,9 @@ module Dude
 
           before do
             stub(own).name { 'ox' }
-            stub(resolver).path_of('ox') { path }
+            stub(Local::Resolver).path_of('ox') { path }
             stub(Local::Text).exist?(path) { true }
-            mock(Local).key_edit(path, 'role', 'nest') { write }
+            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -94,9 +91,9 @@ module Dude
 
           before do
             stub(own).name { 'ox' }
-            stub(resolver).path_of('ox') { path }
+            stub(Local::Resolver).path_of('ox') { path }
             stub(Local::Text).exist?(path) { true }
-            mock(Local).key_edit(path, 'role', nil) { write }
+            mock(Local::Key::KeyEdit).new(path, 'role', nil) { write }
             mock(write).call
           end
 
@@ -110,9 +107,9 @@ module Dude
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['ox'] }
             stub(own).name { 'ox' }
-            stub(resolver).path_of('ox') { path }
+            stub(Local::Resolver).path_of('ox') { path }
             stub(Local::Text).exist?(path) { true }
-            mock(Local).key_edit(path, 'role', 'nest') { write }
+            mock(Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -127,7 +124,7 @@ module Dude
             stub(selection).dude_names { ['fig'] }
             stub(own).name { 'ox' }
             stub(own).path { path }
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           it('refuses') { expect { run }.to raise_error(Refusal, own_only) }
@@ -140,9 +137,9 @@ module Dude
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
-            stub(resolver).path_of('fig') { fig }
+            stub(Local::Resolver).path_of('fig') { fig }
             stub(Local::Text).exist?(fig) { true }
-            mock(Local).key_edit(fig, 'role', 'nest') { write }
+            mock(Local::Key::KeyEdit).new(fig, 'role', 'nest') { write }
             mock(write).call
           end
 
@@ -156,9 +153,9 @@ module Dude
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
-            stub(resolver).path_of('fig') { fig }
+            stub(Local::Resolver).path_of('fig') { fig }
             stub(Local::Text).exist?(fig) { false }
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           it('says missing') { expect { run }.to raise_error(Refusal, missing) }
@@ -171,9 +168,9 @@ module Dude
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
-            stub(resolver).path_of('fig') { nil }
+            stub(Local::Resolver).path_of('fig') { nil }
             dont_allow(Local::Text).exist?
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           it('says missing') { expect { run }.to raise_error(Refusal, missing) }
@@ -185,7 +182,7 @@ module Dude
           before do
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { [] }
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           it('refuses ghost') do
@@ -198,7 +195,7 @@ module Dude
 
           before do
             stub(own).name { nil }
-            dont_allow(Local).key_edit
+            dont_allow(Local::Key::KeyEdit).new
           end
 
           it('needs a session') { expect_abort(session) { run } }

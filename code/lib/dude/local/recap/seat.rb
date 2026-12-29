@@ -3,11 +3,7 @@ require_relative '../../dudes/roster'
 
 module Dude
   module Local
-    def self.seat(...) = Recap.seat(...)
-
     module Recap
-      def self.seat(...) = Seat.new(...)
-
       class Seat
         def initialize(id, claude: Env.claude, roster: Dudes.roster)
           @id = id

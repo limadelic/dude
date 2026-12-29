@@ -2,13 +2,8 @@ require_relative 'key/section'
 
 module Dude
   module Local
-    def self.heading = Index.heading
-    def self.index = Index
-    def self.row = Index.row
-
     class Index
-      def self.heading = HEADING
-      def self.row = ROW
+      Section = Key::Section
 
       HEADING = 'Locals'
       ROW = /^- ([^:\n]+): (.+)$/
@@ -21,7 +16,7 @@ module Dude
 
       def initialize(text)
         @lines = text.lines
-        @section = Key.section(@lines, HEADING)
+        @section = Section.new(@lines, HEADING)
       end
 
       def rows

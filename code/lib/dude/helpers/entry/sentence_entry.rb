@@ -10,6 +10,7 @@ require_relative 'sentence_command'
 require_relative '../usage'
 require_relative '../book_shell'
 require_relative '../registry'
+require_relative '../../local/body'
 
 module Dude
   module Helpers
@@ -20,13 +21,14 @@ module Dude
       module SentenceEntry
         include Usage
         include Grammar
+        Body = Local::Body
 
         FILTERS = Sentence::FILTERS
         SINGLE = Name::SINGLE
         NUMBER = CommandShapes::NUMBER
 
         NAME_VERBS = [
-          *Local.body_class.words, 'on', 'off', 'rm',
+          *Body.words, 'on', 'off', 'rm',
           'ls'
         ].freeze
         WORDS = [

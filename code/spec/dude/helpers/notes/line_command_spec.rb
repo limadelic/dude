@@ -11,7 +11,6 @@ module Dude
         let(:registry) { Object.new }
         let(:selection) { Object.new }
         let(:parentage) { Object.new }
-        let(:resolver) { Object.new }
         let(:names) { ['wren', 'wren ⑂ sprig', 'lark', 'oak'] }
         let(:lines) { "wren  tends the yard\nlark  sings alone\n" }
         let(:texts) do
@@ -32,14 +31,13 @@ module Dude
           stub(parentage).kind('wren') { 'solo' }
           stub(parentage).kind('lark') { 'solo' }
           stub(parentage).kind('oak') { 'core' }
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('wren') { 'wren.md' }
-          stub(resolver).path_of('lark') { 'lark.md' }
-          stub(resolver).path_of('oak') { 'oak.md' }
-          stub(resolver).parent_path('wren') { 'parent.md' }
+          stub(Local::Resolver).path_of('wren') { 'wren.md' }
+          stub(Local::Resolver).path_of('lark') { 'lark.md' }
+          stub(Local::Resolver).path_of('oak') { 'oak.md' }
+          stub(Local::Resolver).parent_path('wren') { 'parent.md' }
           texts.each do |path, text|
             field = Object.new
-            stub(Local).field(path, 'gig') { field }
+            stub(Local::Field).new(path, 'gig') { field }
             stub(field).text { text }
           end
         end

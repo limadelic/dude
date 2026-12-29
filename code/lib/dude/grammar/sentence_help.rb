@@ -6,6 +6,7 @@ module Dude
   module Grammar
     module SentenceHelp
       include Helpers
+      Body = Local::Body
 
       LINES = {
         'ls' => ['ls', 'List your dudes'],
@@ -75,7 +76,7 @@ module Dude
         end
       end
 
-      def self.section?(word) = Local.body_class.words.include?(word)
+      def self.section?(word) = Body.words.include?(word)
 
       def self.section(word) = ["[NAME] #{word}", "Print the #{word} of a dude"]
 

@@ -9,7 +9,6 @@ module Dude
         let(:words) { %w[@ ox local] }
         let(:registry) { Object.new }
         let(:selection) { Object.new }
-        let(:resolver) { Object.new }
         let(:document) { Object.new }
         let(:path) { '/fig/ox/CLAUDE.local.md' }
         let(:missing) { 'no local at /fig/ox/CLAUDE.local.md' }
@@ -17,8 +16,7 @@ module Dude
         before do
           stub(Selection).new(words, registry) { selection }
           stub(selection).dude_names { ['ox'] }
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('ox') { path }
+          stub(Local::Resolver).path_of('ox') { path }
         end
 
         describe '#call' do
@@ -40,7 +38,7 @@ module Dude
 
             before do
               stub(selection).dude_names { %w[ox fig] }
-              stub(resolver).path_of('fig') { fig_path }
+              stub(Local::Resolver).path_of('fig') { fig_path }
               mock(Texts::Document).new(path, missing, missing) do
                 document
               end.ordered

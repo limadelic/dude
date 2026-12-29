@@ -11,8 +11,9 @@ module Dude
     class SectionName
       DEFAULT = Name::DEFAULT
       include Helpers
+      Body = Local::Body
 
-      VERBS = [*Local.body_class.words, 'plan']
+      VERBS = [*Body.words, 'plan']
 
       def initialize(args, registry)
         @words = args.flat_map(&:split) - ['cat']

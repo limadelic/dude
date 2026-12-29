@@ -9,8 +9,6 @@ module Dude
         let(:sut) { described_class.new(%w[cat], registry) }
         let(:registry) { Object.new }
         let(:session) { Object.new }
-        let(:sessions) { Object.new }
-        let(:resolver) { Object.new }
         let(:caller_name) { 'wren' }
         let(:roster) { { 'wren' => { 'dom' => 'fig', 'type' => 'solo' } } }
         let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
@@ -20,8 +18,7 @@ module Dude
 
         before do
           stub(registry).roster { roster }
-          stub(Local).the_session { sessions }
-          stub(sessions).current { session }
+          stub(Local::Session).current { session }
           stub(Env).claude { '/home/fig/.claude' }
           stub(session).name { caller_name }
         end
@@ -68,8 +65,7 @@ module Dude
 
           context 'when the caller has a row' do
             before do
-              stub(Local).the_resolver { resolver }
-              stub(resolver).path_of('wren') { path }
+              stub(Local::Resolver).path_of('wren') { path }
             end
 
             context 'and a local file' do

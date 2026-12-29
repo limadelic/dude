@@ -8,13 +8,11 @@ module Dude
         let(:sut) { described_class.new('lana', 'matrix') }
         let(:plans) { ["- matrix: /data/plans/matrix.md\n"] }
         let(:body) { Object.new }
-        let(:resolver) { Object.new }
         let(:want) { '/data/plans/matrix.md' }
 
         before do
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('lana') { '/data/lana/lana.md' }
-          stub(Local).body('/data/lana/lana.md', 'plans') { body }
+          stub(Local::Resolver).path_of('lana') { '/data/lana/lana.md' }
+          stub(Local::Body).new('/data/lana/lana.md', 'plans') { body }
           stub(body).lines { plans }
         end
 

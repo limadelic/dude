@@ -17,7 +17,6 @@ module Dude
         let(:bold) { "**target:** a\n**steps**: b\nexpected: c" }
         let(:caps) { "TARGET: a\nSteps: b\nExpected: c" }
         let(:dew_file) { '' }
-        let(:text) { Object.new }
         let(:dune_file) { "- does: charts\n- needs: target, steps, expected\n" }
         let(:disk) do
           {
@@ -44,8 +43,7 @@ module Dude
         before do
           stub(registry).load
           stub(registry).roster { rows }
-          stub(Local).text { text }
-          stub(text).read { |path| disk.fetch(path, '') }
+          stub(Local::Text).read { |path| disk.fetch(path, '') }
         end
 
         def gate(from: sender, to: receiver, msg: full)

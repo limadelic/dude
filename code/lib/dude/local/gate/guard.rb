@@ -8,11 +8,7 @@ require_relative 'statements'
 
 module Dude
   module Local
-    def self.guard(...) = Gate.guard(...)
-
     module Gate
-      def self.guard(...) = Guard.new(...)
-
       class Guard
         REDIRECT = />>?&?\|?(.*)\z/
         INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/

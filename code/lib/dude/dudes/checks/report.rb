@@ -14,6 +14,10 @@ module Dude
       def self.report(...) = Report.new(...)
 
       class Report
+        Resolver = Local::Resolver
+        ROOT = Resolver::ROOT
+        FORK = Resolver::FORK
+
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
 
@@ -78,7 +82,7 @@ module Dude
           "#{parent_file}:#{resolver.line(row, parent_dir)}"
         end
 
-        def parent_file = File.join(parent_dir, Local.root)
+        def parent_file = File.join(parent_dir, ROOT)
 
         def parked?
           Sleep.parked.read.key?(@name)
@@ -89,7 +93,7 @@ module Dude
         end
 
         def fork
-          @name[Local.fork_mark, 1]
+          @name[FORK, 1]
         end
 
         def path
@@ -115,7 +119,7 @@ module Dude
         end
 
         def resolver
-          @resolver ||= Local.resolver(input, Env.claude)
+          @resolver ||= Resolver.new(input, Env.claude)
         end
 
         def input

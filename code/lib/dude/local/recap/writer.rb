@@ -5,6 +5,8 @@ module Dude
   module Local
     module Recap
       class Writer
+        Section = Key::Section
+
         HEADING = 'New'
         LEVEL = '##'
 
@@ -33,7 +35,7 @@ module Dude
 
         def merged(text, rows)
           lines = terminated(text.lines)
-          section = Key.section(lines, HEADING, LEVEL)
+          section = Section.new(lines, HEADING, LEVEL)
           return appended(lines, rows) unless section.start
 
           lines.insert(section_end(lines, section), *rows)

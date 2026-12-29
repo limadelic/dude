@@ -3,7 +3,7 @@ require_relative '../../../filters'
 require_relative '../../../grammar/sentence'
 require_relative '../../../dudes/checks/eli_check'
 require_relative 'native'
-require_relative 'local_lines'
+require_relative 'local'
 require_relative '../../selection'
 require_relative '../../usage'
 
@@ -62,7 +62,7 @@ module Dude
           end
 
           def local
-            Terminal.exit LocalLines.new(@registry).call
+            Terminal.exit Local.new(@registry).call
           end
         end
       end

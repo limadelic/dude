@@ -167,11 +167,9 @@ module Dude
       context 'when the caller is a fork with no dom' do
         let(:words) { %w[new robin] }
         let(:session) { Object.new }
-        let(:sessions) { Object.new }
 
         before do
-          stub(Local).the_session { sessions }
-          stub(sessions).current { session }
+          stub(Local::Session).current { session }
           stub(session).name { 'wren ⑂ tern' }
           stub(parentage).dom('wren ⑂ tern') { 'fig' }
           solo_made('robin', fig, nil)

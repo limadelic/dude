@@ -8,16 +8,13 @@ module Dude
       let(:registry) { Object.new }
       let(:parentage) { Object.new }
       let(:session) { Object.new }
-      let(:sessions) { Object.new }
-      let(:resolvers) { Object.new }
       let(:roster) { { 'wren' => { 'type' => 'solo' } } }
       let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
 
       before do
         stub(registry).roster { roster }
         stub(registry).parentage { parentage }
-        stub(Local).the_session { sessions }
-        stub(sessions).current { session }
+        stub(Local::Session).current { session }
         stub(session).name { 'wren' }
       end
 
@@ -59,8 +56,7 @@ module Dude
       describe '#path' do
         context 'when the caller has a row' do
           before do
-            stub(Local).the_resolver { resolvers }
-            stub(resolvers).path_of('wren') { local }
+            stub(Local::Resolver).path_of('wren') { local }
           end
 
           it('is the local path of the resolver') do
@@ -71,7 +67,7 @@ module Dude
         context 'when the caller has no row' do
           let(:roster) { {} }
 
-          before { dont_allow(Local).the_resolver }
+          before { dont_allow(Local::Resolver).path_of }
 
           it('is nil') { expect(sut.path).to be_nil }
         end

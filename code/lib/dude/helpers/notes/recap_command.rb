@@ -18,6 +18,10 @@ module Dude
 
       class RecapCommand < Command
         include Grammar
+        include Local
+        Line = Local::Recap::Line
+        Seat = Local::Recap::Seat
+        Guard = Local::Gate::Guard
 
         default_task :line
 
@@ -56,10 +60,10 @@ module Dude
         end
 
         def self.show(data)
-          block = Local.block(data, Env.claude)
-          text = Local.line(data, block).call
+          block = Block.new(data, Env.claude)
+          text = Line.new(data, block).call
           Terminal.puts text unless text.to_s.empty?
-          seat = Local.seat(data['session_id'], claude: Env.claude)
+          seat = Seat.new(data['session_id'], claude: Env.claude)
           seat.call
         end
 
@@ -75,7 +79,7 @@ module Dude
         end
 
         def refusal_for(data)
-          Local.guard(data, Env.claude).refusal
+          Guard.new(data, Env.claude).refusal
         end
       end
     end

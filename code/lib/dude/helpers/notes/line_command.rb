@@ -10,6 +10,7 @@ module Dude
     module Notes
       class LineCommand
         include Grammar
+        include Local
 
         def self.shapes = [[]]
 
@@ -40,16 +41,16 @@ module Dude
         def parentage = @registry.parentage
 
         def line(owner)
-          text = Local.field(path_of(owner), key).text
+          text = Field.new(path_of(owner), key).text
           return unless text && kind?(owner)
 
           "#{owner}  #{text}"
         end
 
         def path_of(owner)
-          return Local.the_resolver.path_of(owner) if names.include?(owner)
+          return Resolver.path_of(owner) if names.include?(owner)
 
-          Local.the_resolver.parent_path(owner)
+          Resolver.parent_path(owner)
         end
 
         def kind?(owner) = kinds.include?(parentage.kind(owner))

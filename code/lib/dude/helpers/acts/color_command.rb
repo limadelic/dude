@@ -17,6 +17,7 @@ module Dude
       class ColorCommand
         include Usage
 
+        NO_SESSION = Local::Block::NO_SESSION
         Sentence = Grammar::Sentence
         TARGET = Grammar::DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT
@@ -82,7 +83,7 @@ module Dude
         def own
           id = Env.session
           job = Dudes.paint_class.job_of(id)
-          Terminal.abort Local.no_session unless job
+          Terminal.abort NO_SESSION unless job
 
           @color ? Dudes.paint(id, @color).call : show(job, id)
         end

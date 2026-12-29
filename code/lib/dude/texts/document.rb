@@ -5,6 +5,7 @@ require_relative '../files'
 module Dude
   module Texts
     class Document
+      Section = Local::Key::Section
       FENCE = /\A\s*(`{3,}|~{3,})/
       Heading = Struct.new(:at, :level, :title)
 
@@ -77,7 +78,7 @@ module Dude
 
       def heading(raw, at)
         line = raw.dup.force_encoding('UTF-8').scrub
-        return unless Local.the_section.heading?(line)
+        return unless Section.heading?(line)
 
         Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
       end

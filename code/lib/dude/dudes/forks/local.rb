@@ -4,13 +4,15 @@ require_relative '../../files'
 module Dude
   module Dudes
     module Forks
-      class LocalCopy
+      class Local
+        Resolver = Dude::Local::Resolver
+
         def initialize(name)
           @name = name
         end
 
         def make
-          path = Local.the_resolver.path_of(@name, known: true)
+          path = Resolver.path_of(@name, known: true)
           return unless path && Files.directory?(File.dirname(path))
           return if Files.exist?(path)
 

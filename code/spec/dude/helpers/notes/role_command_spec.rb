@@ -10,7 +10,6 @@ module Dude
         let(:registry) { Object.new }
         let(:selection) { Object.new }
         let(:parentage) { Object.new }
-        let(:resolver) { Object.new }
         let(:names) { %w[benito oak lark] }
         let(:texts) do
           {
@@ -29,13 +28,12 @@ module Dude
           stub(parentage).kind('benito') { 'idol' }
           stub(parentage).kind('oak') { 'core' }
           stub(parentage).kind('lark') { 'solo' }
-          stub(Local).the_resolver { resolver }
-          stub(resolver).path_of('benito') { 'benito.md' }
-          stub(resolver).path_of('oak') { 'oak.md' }
-          stub(resolver).path_of('lark') { 'lark.md' }
+          stub(Local::Resolver).path_of('benito') { 'benito.md' }
+          stub(Local::Resolver).path_of('oak') { 'oak.md' }
+          stub(Local::Resolver).path_of('lark') { 'lark.md' }
           texts.each do |path, text|
             field = Object.new
-            stub(Local).field(path, 'role') { field }
+            stub(Local::Field).new(path, 'role') { field }
             stub(field).text { text }
           end
         end

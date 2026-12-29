@@ -4,6 +4,8 @@ require_relative 'text'
 module Dude
   module Local
     class Tidy
+      Section = Key::Section
+
       LINES = 40
       BYTES = 6144
       HEADING = 'New'
@@ -40,7 +42,7 @@ module Dude
       def order(body) = "#{fresh?(body.lines) ? MERGE : 'Tidy'} #{ORDER}"
 
       def fresh?(lines)
-        lines[Key.section(lines, HEADING, '##').body]
+        lines[Section.new(lines, HEADING, '##').body]
           .any? { |line| !line.strip.empty? }
       end
     end

@@ -3,9 +3,6 @@ require_relative '../files'
 
 module Dude
   module Local
-    def self.session(...) = Session.new(...)
-    def self.the_session = Session
-
     class Session
       def self.current = new(Env.session, Env.claude)
 

@@ -61,7 +61,7 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            stub(Local).guard(anything, anything) { guard }
+            stub(Local::Gate::Guard).new(anything, anything) { guard }
             stub(guard).refusal { refusal }
             dont_allow(Terminal).warn
           end
@@ -97,8 +97,8 @@ module Dude
             context "when #{label}" do
               before do
                 stub(stdin).read { input }
-                stub(Local).block(anything, anything) { raise error }
-                stub(Local).guard(anything, anything) { raise error }
+                stub(Local::Block).new(anything, anything) { raise error }
+                stub(Local::Gate::Guard).new(anything, anything) { raise error }
                 dont_allow(Terminal).puts
               end
 
@@ -120,7 +120,7 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            mock(Local).guard(data, '/fixture/.claude') { guard }
+            mock(Local::Gate::Guard).new(data, '/fixture/.claude') { guard }
             stub(guard).refusal { cannot }
             mock(Terminal).warn(cannot)
           end
@@ -135,7 +135,7 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            mock(Local).guard(data, '/fixture/.claude') { guard }
+            mock(Local::Gate::Guard).new(data, '/fixture/.claude') { guard }
             stub(guard).refusal { nil }
             dont_allow(Terminal).warn
           end
@@ -149,15 +149,17 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            stub(Local).seat(anything, claude: anything) { seat }
+            stub(Local::Recap::Seat).new(anything, claude: anything) { seat }
           end
 
           context 'when the line is built' do
             before do
-              mock(Local).block(data, '/fixture/.claude') { block }
-              mock(Local).line(data, block) { line }
+              mock(Local::Block).new(data, '/fixture/.claude') { block }
+              mock(Local::Recap::Line).new(data, block) { line }
               stub(line).call { local }
-              mock(Local).seat('sid', claude: '/fixture/.claude') { seat }
+              mock(Local::Recap::Seat).new(
+                'sid', claude: '/fixture/.claude'
+              ) { seat }
               mock(seat).call
               mock(Terminal).puts(local)
             end
@@ -167,8 +169,8 @@ module Dude
 
           context 'when there is no line' do
             before do
-              stub(Local).block(anything, anything) { block }
-              stub(Local).line(anything, anything) { line }
+              stub(Local::Block).new(anything, anything) { block }
+              stub(Local::Recap::Line).new(anything, anything) { line }
               stub(line).call { nil }
               stub(seat).call
               dont_allow(Terminal).puts
@@ -181,8 +183,8 @@ module Dude
             let(:input) { '{"cwd":"/fixture/gone"}' }
 
             before do
-              stub(Local).block(anything, anything) { block }
-              stub(Local).line(anything, anything) { line }
+              stub(Local::Block).new(anything, anything) { block }
+              stub(Local::Recap::Line).new(anything, anything) { line }
               stub(line).call { local }
               dont_allow(Terminal).puts
             end
@@ -192,8 +194,8 @@ module Dude
 
           context 'when the work raises' do
             before do
-              stub(Local).block(anything, anything) { block }
-              stub(Local).line(anything, anything) { line }
+              stub(Local::Block).new(anything, anything) { block }
+              stub(Local::Recap::Line).new(anything, anything) { line }
               stub(line).call { raise 'boom' }
               dont_allow(Terminal).puts
             end
@@ -207,7 +209,7 @@ module Dude
             subject(:status) { exit_status { run } }
 
             before do
-              mock(Local).guard(data, '/fixture/.claude') { guard }
+              mock(Local::Gate::Guard).new(data, '/fixture/.claude') { guard }
               stub(guard).refusal { nil }
               dont_allow(Terminal).warn
             end
@@ -220,7 +222,7 @@ module Dude
             subject(:status) { exit_status { run } }
 
             before do
-              mock(Local).guard(data, '/fixture/.claude') { guard }
+              mock(Local::Gate::Guard).new(data, '/fixture/.claude') { guard }
               stub(guard).refusal { refusal }
               mock(Terminal).warn(refusal)
             end
@@ -245,7 +247,7 @@ module Dude
               subject(:status) { exit_status { run } }
 
               before do
-                stub(Local).guard(anything, anything) { guard }
+                stub(Local::Gate::Guard).new(anything, anything) { guard }
                 stub(guard).refusal { refusal }
                 dont_allow(Terminal).warn
               end
@@ -261,8 +263,8 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            mock(Local).block(data, '/fixture/.claude') { block }
-            mock(Local).line(data, block) { line }
+            mock(Local::Block).new(data, '/fixture/.claude') { block }
+            mock(Local::Recap::Line).new(data, block) { line }
             stub(line).call { local }
             mock(Terminal).puts(local)
           end
@@ -275,8 +277,8 @@ module Dude
 
           before do
             mock($stdin).read { input }
-            mock(Local).block(data, '/fixture/.claude') { block }
-            mock(Local).line(data, block) { line }
+            mock(Local::Block).new(data, '/fixture/.claude') { block }
+            mock(Local::Recap::Line).new(data, block) { line }
             stub(line).call { local }
             mock(Terminal).puts(local)
           end
@@ -289,8 +291,8 @@ module Dude
 
           context 'with the user home' do
             before do
-              mock(Local).block(data, '/fixture/.claude') { block }
-              mock(Local).line(data, block) { line }
+              mock(Local::Block).new(data, '/fixture/.claude') { block }
+              mock(Local::Recap::Line).new(data, block) { line }
               stub(line).call { local }
               mock(Terminal).puts(local)
             end
@@ -300,8 +302,8 @@ module Dude
 
           context 'when the work raises' do
             before do
-              stub(Local).block(anything, anything) { block }
-              stub(Local).line(anything, anything) { line }
+              stub(Local::Block).new(anything, anything) { block }
+              stub(Local::Recap::Line).new(anything, anything) { line }
               stub(line).call { raise 'boom' }
             end
 
@@ -326,7 +328,7 @@ module Dude
             stub(stdin).read { input }
             stub(StatusLine::StatusFile).home { '/fixture/.claude' }
             stub(StatusLine::StatusFile).load(anything) { stored.dup }
-            stub(Local).block(anything, anything) { block }
+            stub(Local::Block).new(anything, anything) { block }
             stub(block).header { nil }
           end
 

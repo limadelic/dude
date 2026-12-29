@@ -17,6 +17,7 @@ module Dude
 
       class Gate
         DudeRegistry = Transcript::DudeRegistry
+        Field = Local::Field
 
         Broken = Files::Broken
 
@@ -102,7 +103,7 @@ module Dude
         def to_field(key) = field(home_of(@receiver), key)
 
         def field(home, key)
-          Local.field(home && File.join(home, FILE), key).text
+          Field.new(home && File.join(home, FILE), key).text
         end
       end
     end

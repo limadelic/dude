@@ -2,8 +2,6 @@ require_relative 'text'
 
 module Dude
   module Local
-    def self.field(...) = Field.new(...)
-
     class Field
       def initialize(path, key)
         @path = path
@@ -13,7 +11,7 @@ module Dude
       def text
         return unless @path
 
-        Local.text.read(@path)[/^- #{@key}: (.+)$/, 1]
+        Text.read(@path)[/^- #{@key}: (.+)$/, 1]
       end
     end
   end

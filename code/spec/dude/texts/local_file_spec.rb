@@ -9,7 +9,6 @@ module Dude
       let(:own) { Object.new }
       let!(:document) { Object.new }
       let(:recap) { Object.new }
-      let(:resolver) { Object.new }
       let(:file) { '/fixture/dude/CLAUDE.local.md' }
       let(:home_file) { '/fixture/home/lanes/walter/CLAUDE.local.md' }
       let(:hook) { '{"hook_event_name":"SessionStart","cwd":"/tmp"}' }
@@ -29,7 +28,6 @@ module Dude
         stub(Helpers::Registry).loaded { :registry }
         stub(Helpers::CallerLocal).new(:registry) { own }
         stub(Env).home { '/fixture/home' }
-        stub(Local).the_resolver { resolver }
       end
 
       def run_with(words) = expect { sut.run(words) }
@@ -45,7 +43,7 @@ module Dude
           stub(own).name { 'dude' }
           stub(own).path { file }
           dont_allow(Grammar::SectionName).default
-          dont_allow(resolver).path_of
+          dont_allow(Local::Resolver).path_of
         end
 
         context 'with hook JSON on input and no words' do
@@ -163,7 +161,7 @@ module Dude
           stub(own).name { nil }
           stub(input).read { '' }
           dont_allow(Grammar::SectionName).default
-          dont_allow(resolver).path_of
+          dont_allow(Local::Resolver).path_of
         end
 
         it('exits') { exits([], none) }
@@ -173,7 +171,7 @@ module Dude
         before do
           stub(own).name { nil }
           stub(Grammar::SectionName).default { 'dude' }
-          stub(resolver).path_of('dude') { nil }
+          stub(Local::Resolver).path_of('dude') { nil }
           dont_allow(input).read
         end
 
@@ -186,7 +184,7 @@ module Dude
         before do
           stub(own).name { nil }
           stub(Grammar::SectionName).default { 'dude' }
-          stub(resolver).path_of('dude') { file }
+          stub(Local::Resolver).path_of('dude') { file }
           dont_allow(input).read
           mock(Document).new(file, no_local, cannot_read) { document }
           mock(document).run(['riley'])
@@ -201,7 +199,7 @@ module Dude
         before do
           stub(own).name { nil }
           stub(Grammar::SectionName).default { 'dude' }
-          stub(resolver).path_of('dude') { file }
+          stub(Local::Resolver).path_of('dude') { file }
           dont_allow(input).read
           mock(Document).new(file, no_local, cannot_read) { document }
           mock(document).run(['riley'])
@@ -216,7 +214,7 @@ module Dude
         before do
           stub(own).name { nil }
           stub(Grammar::SectionName).default { 'dude' }
-          stub(resolver).path_of('dude') { file }
+          stub(Local::Resolver).path_of('dude') { file }
           dont_allow(input).read
           mock(Document).new(file, no_elsewhere, unread) { document }
           mock(document).run(['riley'])

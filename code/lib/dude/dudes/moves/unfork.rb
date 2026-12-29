@@ -12,6 +12,8 @@ module Dude
       def self.unfork(...) = Unfork.new(...)
 
       class Unfork
+        Resolver = Local::Resolver
+
         def initialize(name, new_name, dom, registry)
           @new = new_name
           @dom = dom
@@ -50,7 +52,7 @@ module Dude
 
         def local
           parent = @registry.roster.dig(@row['parent'], 'home')
-          @local ||= Local.the_resolver.fork_path(parent, @row['fork'])
+          @local ||= Resolver.fork_path(parent, @row['fork'])
         end
       end
     end

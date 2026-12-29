@@ -5,6 +5,8 @@ module Dude
   module Helpers
     module Notes
       class PlanFile
+        include Local
+
         def initialize(owner, id)
           @owner = owner
           @id = id
@@ -21,10 +23,10 @@ module Dude
           line.delete_prefix("- #{@id}: ").rpartition(', ').last.strip
         end
 
-        def folder = File.dirname(Local.the_resolver.path_of(@owner))
+        def folder = File.dirname(Resolver.path_of(@owner))
 
         def plans
-          Local.body(Local.the_resolver.path_of(@owner), 'plans').lines
+          Body.new(Resolver.path_of(@owner), 'plans').lines
         end
       end
     end

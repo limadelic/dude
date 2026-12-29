@@ -8,12 +8,15 @@ require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
 require_relative '../grammar/section_name'
 require_relative '../bar/input'
+require_relative '../local/resolver'
 
 module Dude
   module Texts
     class LocalFile
       include Helpers
       include Grammar
+      include Local
+      NO_SESSION = Block::NO_SESSION
 
       def initialize(input = Bar.input)
         @input = input
@@ -45,9 +48,9 @@ module Dude
       def path(words)
         own = CallerLocal.new(Registry.loaded)
         name = own.name || default_name(words)
-        Terminal.abort Local.no_session unless name
-        file = own.name ? own.path : Local.the_resolver.path_of(name)
-        file || Terminal.abort(Local.block_class.missing(name))
+        Terminal.abort NO_SESSION unless name
+        file = own.name ? own.path : Resolver.path_of(name)
+        file || Terminal.abort(Block.missing(name))
       end
 
       def default_name(words)
