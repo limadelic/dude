@@ -81,6 +81,27 @@ module Dude
       it('denies') { sut.run }
     end
 
+    context 'with a PermissionRequest of a minion' do
+      let(:ask) do
+        '{"hookSpecificOutput":{"hookEventName":"PermissionRequest",' \
+          '"decision":{"behavior":"deny","message":"why"}}}'
+      end
+      let(:call) do
+        '{"hook_event_name":"PermissionRequest","session_id":"sid"}'
+      end
+
+      before do
+        stub(input).read { call }
+        mock(rule).reason(
+          { 'hook_event_name' => 'PermissionRequest', 'session_id' => 'sid' }
+        ) { 'why' }
+        mock(launcher).start
+        mock(Terminal).puts(ask)
+      end
+
+      it('denies the prompt') { sut.run }
+    end
+
     context 'with a reason that must be flushed before the start' do
       before do
         stub(input).read { '{"session_id":"sid"}' }

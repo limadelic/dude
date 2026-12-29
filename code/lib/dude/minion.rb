@@ -20,8 +20,8 @@ module Dude
     end
 
     def run
-      reason = call_reason
-      answer(reason) if reason
+      data = call_data
+      answer(data, call_reason(data))
       @launcher.start
     rescue StandardError
       nil
@@ -29,15 +29,38 @@ module Dude
 
     private
 
-    def answer(reason)
-      Terminal.puts JSON.generate(deny(reason))
+    def answer(data, reason)
+      return unless reason
+
+      Terminal.puts JSON.generate(output(data, reason))
       Terminal.flush
     end
 
-    def call_reason
-      @rule.reason(JSON.parse(@input.read))
+    def call_data
+      JSON.parse(@input.read)
     rescue StandardError
       nil
+    end
+
+    def call_reason(data)
+      @rule.reason(data) if data
+    rescue StandardError
+      nil
+    end
+
+    def output(data, reason)
+      return ask(reason) if data['hook_event_name'] == 'PermissionRequest'
+
+      deny(reason)
+    end
+
+    def ask(reason)
+      {
+        hookSpecificOutput: {
+          hookEventName: 'PermissionRequest',
+          decision: { behavior: 'deny', message: reason }
+        }
+      }
     end
 
     def deny(reason)

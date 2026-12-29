@@ -22,6 +22,7 @@ module Dude
       RECAP = Hook.new('PreCompact', nil, 'recap', nil)
       HOOKS = [
         Hook.new('PreToolUse', nil, 'minion', %w[*]),
+        Hook.new('PermissionRequest', nil, 'minion', nil),
         RECAP,
         Hook.new('SessionStart', 'compact', 'recap', %w[compact]),
         Hook.new('SessionStart', 'clear', 'recap', %w[clear]),

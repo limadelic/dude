@@ -25,12 +25,16 @@ module Dude
         'hooks' => [old_line]
       }
     end
-    let(:events) { %w[PreToolUse PreCompact SessionStart UserPromptSubmit] }
+    let(:events) do
+      %w[PreToolUse PermissionRequest PreCompact SessionStart UserPromptSubmit]
+    end
     let(:bare) { { 'hooks' => [recap] } }
     let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
     let(:clear) { { 'matcher' => 'clear', 'hooks' => [recap] } }
     let(:placed) do
-      all_hooks([minion_group], [bare], [compact, clear], [bare])
+      all_hooks(
+        [minion_group], [minion_group], [bare], [compact, clear], [bare]
+      )
     end
 
     def all_hooks(*lists) = { 'hooks' => events.zip(lists).to_h }
@@ -72,6 +76,16 @@ module Dude
           'theme' => 'dark',
           'hooks' => {
             'PreToolUse' => [
+              {
+                'hooks' => [
+                  {
+                    'type' => 'command',
+                    'command' => '/opt/tools/dude minion'
+                  }
+                ]
+              }
+            ],
+            'PermissionRequest' => [
               {
                 'hooks' => [
                   {
@@ -340,13 +354,18 @@ module Dude
         { 'hooks' => { 'PreToolUse' => [old_group, minion_group] } }
       end
       let(:user_only) do
-        { 'hooks' => { 'PreToolUse' => [{ 'hooks' => [user] }] } }
+        {
+          'hooks' => {
+            'PreToolUse' => [{ 'hooks' => [user] }],
+            'PermissionRequest' => [{ 'hooks' => [user] }]
+          }
+        }
       end
       let(:null_data) do
         { 'hooks' => { 'PreToolUse' => [null_group], 'PreCompact' => nil } }
       end
       let(:mixed) { { 'hooks' => [minion, user] } }
-      let(:data) { all_hooks([mixed], [bare], [compact], [bare]) }
+      let(:data) { all_hooks([mixed], [mixed], [bare], [compact], [bare]) }
 
       it 'takes out only ours and keeps the user hooks' do
         expect(sut.clear(data)).to eq(user_only)

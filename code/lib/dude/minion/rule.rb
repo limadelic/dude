@@ -19,11 +19,16 @@ module Dude
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
                 'smaller and send a new minion'
 
+      PROMPT = 'no prompt for a minion: use one plain command per call, ' \
+               'or report it to your owner'
+
       def initialize(desk)
         @desk = desk
       end
 
       def reason(data)
+        return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
+
         name = @desk.name(data['session_id'])
         return unless name
 
@@ -41,6 +46,10 @@ module Dude
       end
 
       def text(input) = input['message'] || input['content']
+
+      def prompt(data)
+        PROMPT if data.key?('agent_id')
+      end
 
       def dude_reason(data, name)
         return refusal(data, name) unless data.key?('agent_id')

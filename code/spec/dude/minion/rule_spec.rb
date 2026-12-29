@@ -151,6 +151,27 @@ module Dude
       end
     end
 
+    context 'with a PermissionRequest of a minion' do
+      let(:prompt) do
+        'no prompt for a minion: use one plain command per call, ' \
+          'or report it to your owner'
+      end
+
+      before do
+        data.merge!(
+          'hook_event_name' => 'PermissionRequest', 'agent_id' => 'a1'
+        )
+      end
+
+      it('denies the prompt') { expect(reason).to eq prompt }
+    end
+
+    context 'with a PermissionRequest of a dude' do
+      before { data['hook_event_name'] = 'PermissionRequest' }
+
+      it('is silent') { expect(reason).to be_nil }
+    end
+
     context 'with a JSON array' do
       let(:rule) { described_class.new(desk) }
 

@@ -19,5 +19,5 @@ Feature: Hooks on a second time says they are on already
       | hooks are on already |
     * > grep -c command ~/.claude/settings.json
       """
-      10
+      12
       """
