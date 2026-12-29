@@ -16,6 +16,13 @@ module Dude
       let(:one) { [1] }
       let(:sent) { [] }
       let(:order) { %w[wren plum] }
+      let(:live) { [] }
+      let(:agents) { Object.new }
+
+      before do
+        stub(Agents).new { agents }
+        stub(agents).rows.with_no_args { live }
+      end
 
       def sender(name, kind)
         Object.new.tap do |object|
@@ -97,6 +104,25 @@ module Dude
 
         it('prints held') { sut.call(one) }
         it('returns true when held') { expect(sut.call(one)).to eq([true]) }
+      end
+
+      describe 'rm 1 when wren waits on a permission prompt' do
+        let(:wait) do
+          {
+            'name' => 'wren', 'status' => 'waiting',
+            'waitingFor' => 'permission prompt'
+          }
+        end
+        let(:live) { [wait] }
+
+        before do
+          dont_allow(Dudes::Talk::Message).new
+          mock(Terminal).puts('wren waits on a prompt, attach to answer')
+        end
+
+        it('returns false and sends nothing') do
+          expect(sut.call(one)).to eq([false])
+        end
       end
 
       describe 'rm 1 in a terminal of width 29' do

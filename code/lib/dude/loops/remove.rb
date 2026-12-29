@@ -3,10 +3,13 @@ require_relative '../helpers/power/attempt'
 require_relative '../helpers/acts/message_command'
 require_relative '../dudes/talk/message'
 require_relative 'line'
+require_relative 'agents'
+require_relative 'attach'
 
 module Dude
   module Loops
     class Remove
+      include Attach
       MessageCommand = Helpers::Acts::MessageCommand
       Attempt = Helpers::Power::Attempt
       Message = Dudes::Talk::Message
@@ -17,7 +20,7 @@ module Dude
 
       def call(numbers)
         rows = numbers.map { |number| row_for(number) }
-        rows.map { |row| send_delete(row) }
+        rows.map { |row| prompt?(row[0]) ? attach(row[0]) : send_delete(row) }
       end
 
       private
@@ -34,6 +37,20 @@ module Dude
 
         announce(row, kind)
         true
+      end
+
+      def attach(name)
+        Terminal.puts "#{name} #{TEXT}"
+        false
+      end
+
+      def prompt?(name)
+        row = live.find { |found| found['name'] == name }
+        row && Attach.prompt?(row)
+      end
+
+      def live
+        @live ||= Agents.new.rows
       end
 
       def announce(row, kind)
