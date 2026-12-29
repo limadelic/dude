@@ -32,9 +32,9 @@ module Dude
         def run_on = expect { sut.on }
 
         def launch(launches)
-          mock(Dudes).wake('otter', 's1', folder) { wake }.ordered
+          mock(Dudes::Sleep::Wake).new('otter', 's1', folder) { wake }.ordered
           mock(wake).call { woken }
-          mock(Dudes).revive(launches) { revive }.ordered
+          mock(Dudes::Sleep::Revive).new(launches) { revive }.ordered
         end
 
         before do
@@ -48,9 +48,9 @@ module Dude
           let(:words) { %w[* off] }
 
           before do
-            dont_allow(Dudes).park
-            dont_allow(Dudes).wake
-            dont_allow(Dudes).revive
+            dont_allow(Dudes::Sleep::Park).new
+            dont_allow(Dudes::Sleep::Wake).new
+            dont_allow(Dudes::Sleep::Revive).new
           end
 
           it('refuses off and stops nothing') do
@@ -75,8 +75,8 @@ module Dude
           let(:caller_id) { 'g1' }
 
           before do
-            stub(Dudes).park('otter', 's1') { parked }
-            stub(Dudes).park('gull', 'g1') { gull_parked }
+            stub(Dudes::Sleep::Park).new('otter', 's1') { parked }
+            stub(Dudes::Sleep::Park).new('gull', 'g1') { gull_parked }
             stub(parked).live? { stopped }
             stub(gull_parked).live? { stopped }
           end
@@ -223,8 +223,8 @@ module Dude
             end
 
             before do
-              dont_allow(Dudes).wake
-              mock(Dudes).revive({}) { revive }.ordered
+              dont_allow(Dudes::Sleep::Wake).new
+              mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
               mock(Terminal).puts('otter has no session')
             end
 
@@ -240,9 +240,9 @@ module Dude
 
             before do
               stub(starts).of('otter', nil, registry) { nil }
-              stub(Dudes).wake('otter', 's1', nil) { failing }
+              stub(Dudes::Sleep::Wake).new('otter', 's1', nil) { failing }
               stub(failing).call { raise Dudes::Claude::Failed, 'no folder' }
-              mock(Dudes).revive({}) { revive }.ordered
+              mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
               mock(Terminal).puts('otter: no folder')
             end
 
@@ -254,7 +254,7 @@ module Dude
 
             before do
               stub(starts).of('gull', 'plum', registry) { folder }
-              stub(Dudes).wake('gull', 'g1', folder) { failing }
+              stub(Dudes::Sleep::Wake).new('gull', 'g1', folder) { failing }
               stub(failing).call { raise Dudes::Claude::Failed, 'no room' }
               launch({ 'otter' => 'job1' })
               mock(Terminal).puts('gull: no room').ordered
@@ -271,8 +271,8 @@ module Dude
 
             before do
               stub(gate).check('otter', nil, registry) { reason }
-              dont_allow(Dudes).wake
-              mock(Dudes).revive({}) { revive }.ordered
+              dont_allow(Dudes::Sleep::Wake).new
+              mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
               mock(Terminal).puts(reason)
             end
 
@@ -287,7 +287,7 @@ module Dude
 
             before do
               stub(gate).check('gull', nil, registry) { reason }
-              dont_allow(Dudes).wake('gull', 'g1', folder)
+              dont_allow(Dudes::Sleep::Wake).new('gull', 'g1', folder)
               launch({ 'otter' => 'job1' })
               mock(Terminal).puts(reason).ordered
               mock(Terminal).puts('on: otter').ordered

@@ -22,6 +22,7 @@ module Dude
       class Targets
         include Dom
         Agents = Loops::Agents
+        Parked = Dudes::Sleep::Parked
 
         def initialize(words, registry, takeover: true)
           @words = words
@@ -75,7 +76,7 @@ module Dude
         end
 
         def parked(name)
-          row = Dudes.parked.read.fetch(name)
+          row = Parked.new.read.fetch(name)
           MoveTarget.new(name, row['id'], nil)
         end
 

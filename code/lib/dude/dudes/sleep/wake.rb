@@ -10,13 +10,11 @@ require_relative 'unpark'
 
 module Dude
   module Dudes
-    def self.wake(...) = Sleep.wake(...)
-
     module Sleep
-      def self.wake(...) = Wake.new(...)
-
       class Wake
-        def initialize(name, session, folder, parked = Dudes.parked,
+        Id = Run::Id
+
+        def initialize(name, session, folder, parked = Parked.new,
           registry = nil)
           @name = name
           @session = session
@@ -59,7 +57,7 @@ module Dude
 
           folder = File.expand_path(@folder)
           verify
-          Run.id.launch(
+          Id.launch(
             '--bg', '--name', @name, '--resume', @session,
             *ResumeFlags.flags(@name, registry, @session), chdir: folder
           )

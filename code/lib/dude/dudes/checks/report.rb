@@ -18,6 +18,7 @@ module Dude
         ROOT = Resolver::ROOT
         FORK = Resolver::FORK
         Agents = Loops::Agents
+        Parked = Sleep::Parked
 
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
@@ -86,7 +87,7 @@ module Dude
         def parent_file = File.join(parent_dir, ROOT)
 
         def parked?
-          Sleep.parked.read.key?(@name)
+          Parked.new.read.key?(@name)
         end
 
         def bad_rows

@@ -7,6 +7,7 @@ module Dude
     module Sleep
       class Route
         Agents = Loops::Agents
+        Row = Run::Row
 
         def initialize(name, session, agents = Agents.new)
           @name = name
@@ -16,12 +17,12 @@ module Dude
 
         def live
           @agents.rows.find { |row| row['name'] == @name } ||
-            Run.row.find(@agents.rows, @session, @name)
+            Row.find(@agents.rows, @session, @name)
         end
 
         def stopped
           rows = @agents.rows('--all').select { |row| row['id'] }
-          Run.row.find(rows, @session, @name) || by_name(rows)
+          Row.find(rows, @session, @name) || by_name(rows)
         end
 
         private

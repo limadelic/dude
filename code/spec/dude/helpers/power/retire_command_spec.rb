@@ -59,7 +59,7 @@ module Dude
             context 'when the dude is parked and marked' do
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 mock(park).call.ordered
                 mock(writer).remove('dudes', 'otter', 'o1').ordered
                 mock(Terminal).puts('removed: otter').ordered
@@ -73,7 +73,7 @@ module Dude
             context 'when the dude is parked dead' do
               before do
                 stub(targets).call { dudes }
-                mock(Dudes).park('otter', 'o1', dead: true) { park }
+                mock(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 stub(writer).remove
                 mock(Terminal).puts('removed: otter')
@@ -87,7 +87,7 @@ module Dude
             context 'when the dude is marked in the dudes group' do
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
@@ -101,7 +101,7 @@ module Dude
             context 'when the park finds no live row' do
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call { nil }
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
@@ -120,7 +120,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                mock(Dudes).park(kit, nil, dead: true) { park }
+                mock(Dudes::Sleep::Park).new(kit, nil, dead: true) { park }
                 stub(park).call
                 mock(writer).remove('dudes', kit, nil)
                 mock(Terminal).puts('removed: otter ⑂ kit')
@@ -134,7 +134,7 @@ module Dude
             context 'when the dom of the dude is gone' do
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 stub(writer).remove
                 stub(registry).doms { {} }
@@ -163,11 +163,11 @@ module Dude
             context 'when the dude has a live fork' do
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 stub(writer).remove
                 stub(registry).roster { { fork => { 'id' => 'd1' } } }
-                dont_allow(Dudes).park(fork, anything, anything)
+                dont_allow(Dudes::Sleep::Park).new(fork, anything, anything)
                 dont_allow(writer).remove('dudes', fork, anything)
                 mock(Terminal).puts('removed: otter')
               end
@@ -182,9 +182,9 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call { raise Dudes::Claude::Failed, 'no room' }
-                stub(Dudes).park('gull', 'g1', dead: true) do
+                stub(Dudes::Sleep::Park).new('gull', 'g1', dead: true) do
                   gull_park
                 end
                 stub(gull_park).call
@@ -219,7 +219,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call { raise Dudes::Claude::Busy, busy }
                 dont_allow(writer).remove
                 mock(Terminal).puts(busy)
@@ -248,7 +248,7 @@ module Dude
 
               context 'when the dom has dudes' do
                 before do
-                  stub(Dudes).park('otter', 'o1', dead: true) do
+                  stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) do
                     park
                   end
                   mock(retirement).remove.ordered
@@ -281,7 +281,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
@@ -298,7 +298,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
@@ -315,7 +315,7 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dudes).park('otter', 'o1', dead: true) { park }
+                stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
                 dont_allow(Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')

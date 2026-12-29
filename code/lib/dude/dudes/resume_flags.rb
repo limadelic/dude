@@ -7,10 +7,12 @@ require_relative '../transcript/dude_registry'
 module Dude
   module Dudes
     module ResumeFlags
+      SkipFlag = Resume::SkipFlag
+
       DudeRegistry = Transcript::DudeRegistry
 
       def self.flags(name, registry, session,
-        skip: Resume.skip_flag(session))
+        skip: SkipFlag.new(session))
         settings(name, registry) + skip.call
       end
 

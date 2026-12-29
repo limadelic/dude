@@ -26,7 +26,7 @@ module Dude
 
         context 'when the state file is there' do
           before do
-            mock(Run).keep(state_path) { keep }
+            mock(Run::Keep).new(state_path) { keep }
             stub(keep).restore
             stub(Scratch).new(anything) { scratch }
             stub(scratch).restore
@@ -41,7 +41,7 @@ module Dude
 
         context 'when the row has a job whose scratch folder waits' do
           before do
-            stub(Run).keep(state_path) { keep }
+            stub(Run::Keep).new(state_path) { keep }
             stub(keep).restore
             mock(Scratch).new('5e6f7a8b') { scratch }
             mock(scratch).restore(job)
@@ -55,7 +55,7 @@ module Dude
           let(:row) { { 'id' => '5e6f7a8b', 'color' => 'green' } }
 
           before do
-            stub(Run).keep(state_path) { keep }
+            stub(Run::Keep).new(state_path) { keep }
             stub(keep).restore
             dont_allow(Scratch).new(nil)
             mock(parked).forget('robin') { :forgot }
@@ -71,7 +71,7 @@ module Dude
 
           before do
             stub(Files).exist?(state_path) { false }
-            dont_allow(Run).keep
+            dont_allow(Run::Keep).new
             dont_allow(parked).forget
           end
 
@@ -84,7 +84,7 @@ module Dude
           let(:rows) { {} }
 
           before do
-            dont_allow(Run).keep
+            dont_allow(Run::Keep).new
             mock(parked).forget('robin') { :forgot }
           end
 

@@ -30,7 +30,7 @@ module Dude
         stub(store).load { doms }
         stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { live }
-        stub(Dudes).parked { parked }
+        stub(Dudes::Sleep::Parked).new { parked }
         stub(parked).read { off }
         stub(registry).removed { removed }
         stub(registry).roster { rows }

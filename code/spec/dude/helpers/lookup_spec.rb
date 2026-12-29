@@ -12,7 +12,7 @@ module Dude
       let(:other_id) { '66666666-7777-8888-9999-000000000000' }
 
       before do
-        stub(Dudes).parked { parked }
+        stub(Dudes::Sleep::Parked).new { parked }
       end
 
       describe '#id' do

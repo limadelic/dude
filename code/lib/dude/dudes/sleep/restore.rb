@@ -9,6 +9,8 @@ module Dude
   module Dudes
     module Sleep
       class Restore
+        Keep = Run::Keep
+
         def initialize(name, job, parked)
           @name = name
           @job = job
@@ -33,7 +35,7 @@ module Dude
             raise Claude.stateless, Claude.no_state
           end
 
-          Run.keep(state_path).restore(row)
+          Keep.new(state_path).restore(row)
         end
 
         def state_path

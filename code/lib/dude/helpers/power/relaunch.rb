@@ -6,13 +6,17 @@ module Dude
   module Helpers
     module Power
       class Relaunch
+        Sleep = Dudes::Sleep
+        include Sleep
+        LIMIT = Revive::LIMIT
+
         def initialize(targets)
           @targets = targets
         end
 
         def call
           starts = @targets.map { |name, id, folder| start(name, id, folder) }
-          revive = Dudes.revive(launches(starts))
+          revive = Revive.new(launches(starts))
           waits = revive.call
           starts.map { |start| settle(start, waits, revive.failed) }
         end
@@ -22,7 +26,7 @@ module Dude
         def start(name, id, folder)
           return [name, :failed, "#{name} has no session"] unless id
 
-          job = Dudes.wake(name, id, folder).call
+          job = Wake.new(name, id, folder).call
           [name, job ? :launched : :on, job]
         rescue Dudes.failed => e
           [name, :failed, failure(name, e)]
@@ -44,7 +48,7 @@ module Dude
           return [name, :failed, failed[name]] if failed.key?(name)
           return [name, status, value] unless waits.key?(name)
 
-          limit = Dudes.limit
+          limit = LIMIT
           text = "#{name}: not live after #{limit} s, state #{waits[name]}"
           [name, :failed, text]
         end

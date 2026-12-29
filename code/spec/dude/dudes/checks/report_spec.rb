@@ -51,7 +51,7 @@ module Dude
           stub(resolver).indexed_key(parent) { key }
           stub(Files).exist?(anything) { false }
           stub(Files).exist?(path) { exists }
-          stub(Sleep).parked { parked }
+          stub(Sleep::Parked).new { parked }
           stub(parked).read { parked_rows }
           stub(EliArgv).new(roster) { eli_argv }
           stub(eli_argv).call(name, path) { argv }

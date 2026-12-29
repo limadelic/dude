@@ -15,6 +15,8 @@ module Dude
 
     class Desk
       include Settings
+      Parked = Dudes::Sleep::Parked
+
       DudeRegistry = Transcript::DudeRegistry
       Session = Local::Session
 
@@ -57,7 +59,7 @@ module Dude
       end
 
       def parked
-        Dudes.parked(File.join(@home, 'dude', 'off.json'))
+        Parked.new(File.join(@home, 'dude', 'off.json'))
       end
 
       def settings

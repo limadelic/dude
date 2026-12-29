@@ -79,7 +79,7 @@ module Dude
           stub(registry).plain_roster.with_no_args do
             roster.merge(removed_rows.reject { |_, row| row['fork'] })
           end
-          stub(Sleep).parked.with_no_args { parked }
+          stub(Sleep::Parked).new.with_no_args { parked }
           stub(parked).read.with_no_args { parked_rows }
           stub(store).load.with_no_args { doms }
           mock(jobs).call.with_no_args { job_list }

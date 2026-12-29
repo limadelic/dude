@@ -5,8 +5,6 @@ module Dude
   module Dudes
     module Sleep
       module Run
-        def self.keep(...) = Keep.new(...)
-
         class Keep
           StateFile = Job::StateFile
 

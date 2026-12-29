@@ -26,7 +26,7 @@ module Dude
           end
 
           before do
-            mock(Sleep).parked { parked }.ordered
+            mock(Sleep::Parked).new { parked }.ordered
             mock(parked).rename(names, homes, agents).ordered
             mock(SessionRename)
               .new('o1', 'wren', homes, agents) { first_leg }.ordered

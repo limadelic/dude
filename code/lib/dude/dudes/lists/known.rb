@@ -13,6 +13,7 @@ module Dude
 
       class Known
         Agents = Loops::Agents
+        Parked = Sleep::Parked
 
         def self.pool(registry)
           new(registry).pool
@@ -25,7 +26,7 @@ module Dude
         end
 
         def names
-          live | @registry.known | Dudes.parked.read.keys
+          live | @registry.known | Parked.new.read.keys
         end
 
         def pool

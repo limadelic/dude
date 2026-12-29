@@ -17,6 +17,7 @@ module Dude
     class Selection
       include Grammar
       Agents = Loops::Agents
+      Parked = Dudes::Sleep::Parked
 
       Store = Dom::Store
 
@@ -110,7 +111,7 @@ module Dude
       end
 
       def parked_names
-        Dudes.parked.read.keys
+        Parked.new.read.keys
       end
 
       def rows

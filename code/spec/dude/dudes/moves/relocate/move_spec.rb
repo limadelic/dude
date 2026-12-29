@@ -245,7 +245,7 @@ module Dude
           context 'the default parked rows' do
             let(:move) { build(merge: merger_class, roster:, rename: sessions) }
 
-            before { mock(Sleep).parked { parked } }
+            before { mock(Sleep::Parked).new { parked } }
 
             it('takes the parked rows from the real parked class') { move }
           end

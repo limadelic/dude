@@ -94,7 +94,7 @@ module Dude
 
       context 'when the skip flag is not given' do
         before do
-          mock(Resume).skip_flag(session) { asker }
+          mock(Resume::SkipFlag).new(session) { asker }
           mock(Birth.start).settings(home, names) { hook_json }
         end
 

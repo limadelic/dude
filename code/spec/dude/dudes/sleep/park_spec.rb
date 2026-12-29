@@ -53,7 +53,7 @@ module Dude
           stub(Job::State).read(state_path) { state_file }
           stub(Job::Find).session(session) { found || resumed }
           stub(Scratch).new(job) { scratch_job }
-          stub(Run).keep(state_path) { keeper }
+          stub(Run::Keep).new(state_path) { keeper }
           stub(keeper).snapshot(state_file) { snapshot }
         end
 

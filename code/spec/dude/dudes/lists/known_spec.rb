@@ -16,7 +16,7 @@ module Dude
         let(:removed_rows) { {} }
 
         before do
-          stub(Sleep).parked.with_no_args { parked_list }
+          stub(Sleep::Parked).new.with_no_args { parked_list }
           stub(parked_list).read { parked_names }
           stub(Loops::Agents).new { agents }
           stub(agents).rows('--all') { rows }

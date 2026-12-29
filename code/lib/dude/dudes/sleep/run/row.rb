@@ -3,11 +3,7 @@ require_relative '../../claude'
 module Dude
   module Dudes
     module Sleep
-      def self.row = Run.row
-
       module Run
-        def self.row = Row
-
         module Row
           def self.find(rows, session, name)
             refuse(name, of(rows, name))

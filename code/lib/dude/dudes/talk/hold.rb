@@ -6,6 +6,8 @@ module Dude
   module Dudes
     module Talk
       class Hold
+        Row = Sleep::Run::Row
+
         BYPASS = 'bypassPermissions'
         SKIP = '--dangerously-skip-permissions'
         MODE = '--permission-mode'
@@ -44,7 +46,7 @@ module Dude
         private
 
         def state
-          jobs = Sleep.row.of(@rows, @name)
+          jobs = Row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
           text = id && Files.text("#{Env.claude}/jobs/#{id}/state.json")
           text && self.class.parsed(text)

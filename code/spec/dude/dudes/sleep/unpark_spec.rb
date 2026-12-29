@@ -51,7 +51,7 @@ module Dude
 
         before do
           stub(Env).bin { bin }
-          stub(Resume).skip_flag(session) { skip_flag }
+          stub(Resume::SkipFlag).new(session) { skip_flag }
           stub(Files).directory?(cwd) { exists }
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |file| disk.include?(file) }

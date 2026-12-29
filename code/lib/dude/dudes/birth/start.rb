@@ -13,6 +13,8 @@ module Dude
       def self.start = Start
 
       class Start
+        Id = Sleep::Run::Id
+
         def self.failed = Failed
         def self.files = FILES
         def self.skip = SKIP
@@ -30,7 +32,7 @@ module Dude
         end
 
         def call
-          session(Sleep.id.launch(*command, chdir: @folder))
+          session(Id.launch(*command, chdir: @folder))
         end
 
         private

@@ -11,7 +11,6 @@ module Dude
         let(:folder) { '/fixture/dom/fig' }
         let(:parent) { Object.new }
         let(:registry) { Object.new }
-        let(:launcher) { Object.new }
         let(:user) { '/fixture/home/otter' }
         let(:job) { '1a2b3c4d' }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
@@ -38,12 +37,12 @@ module Dude
           stub(Env).home { user }
           stub(ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
           stub(Files).json(state) { stored }
-          stub(Sleep).id { launcher }
+          stub(Sleep::Run::Id).launch
         end
 
         context 'when claude is run' do
           before do
-            mock(launcher).launch(*argv, chdir: folder) { job }
+            mock(Sleep::Run::Id).launch(*argv, chdir: folder) { job }
           end
 
           it('runs claude to fork the parent session in the folder') do
@@ -53,7 +52,7 @@ module Dude
 
         context 'when the job is launched' do
           before do
-            stub(launcher).launch(*argv, chdir: folder) { job }
+            stub(Sleep::Run::Id).launch(*argv, chdir: folder) { job }
           end
 
           it 'returns the session id of the job' do
@@ -75,7 +74,7 @@ module Dude
           let(:skip) { ['--dangerously-skip-permissions'] }
 
           before do
-            mock(launcher).launch(*argv, chdir: folder) { job }
+            mock(Sleep::Run::Id).launch(*argv, chdir: folder) { job }
           end
 
           it('adds the skip flag after the fork session') { sut.call }

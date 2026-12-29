@@ -254,7 +254,7 @@ module Dude
           let(:red) { painted("#{black}#{colors['red']}") }
 
           before do
-            mock(Sleep).parked { parked }
+            mock(Sleep::Parked).new { parked }
             stub(parked).read { { 'nag' => { 'id' => 'sid-1' } } }
           end
 

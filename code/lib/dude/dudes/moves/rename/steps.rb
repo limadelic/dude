@@ -7,6 +7,8 @@ module Dude
     module Moves
       class Rename
         class Steps
+          Parked = Sleep::Parked
+
           def initialize(folder)
             @folder = folder
           end
@@ -18,7 +20,7 @@ module Dude
           private
 
           def park(names, homes, agents)
-            Sleep.parked.rename(names, homes, agents)
+            Parked.new.rename(names, homes, agents)
           end
 
           def session(id, new, homes, agents)

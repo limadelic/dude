@@ -42,7 +42,7 @@ module Dude
         stub(Dom::Store).new { store }
         stub(Loops::Agents).new { agents }
         stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
-        stub(Dudes).parked { parked }
+        stub(Dudes::Sleep::Parked).new { parked }
         stub(parked).read { {} }
         stub(renderer).new { dude_list }
         stub(dude_list).call { listing }

@@ -6,6 +6,7 @@ module Dude
   module Helpers
     class Lookup
       include Job
+      Parked = Dudes::Sleep::Parked
 
       def initialize(rows)
         @rows = rows
@@ -33,7 +34,7 @@ module Dude
       end
 
       def parked(name)
-        Dudes.parked.read.dig(name, 'id')
+        Parked.new.read.dig(name, 'id')
       end
 
       def stopped(name)

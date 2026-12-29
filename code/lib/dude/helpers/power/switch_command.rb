@@ -15,6 +15,7 @@ module Dude
       class SwitchCommand
         include Usage
         include Grammar
+        Park = Dudes::Sleep::Park
 
         def initialize(words, registry)
           @words = words
@@ -66,13 +67,13 @@ module Dude
           Terminal.puts "off: #{dude.name}" unless caller?(dude)
         end
 
-        def running?(dude) = Dudes.park(
+        def running?(dude) = Park.new(
           dude.name,
           dude.id
         ).live?
 
         def park(dude)
-          Dudes.park(dude.name, dude.id).call do
+          Park.new(dude.name, dude.id).call do
             announce(dude) if caller?(dude)
           end
         end

@@ -115,8 +115,8 @@ module Dude
             stub(Files).exist?(
               '/fixture/.claude/jobs/1a2b3c4d/state.json'
             ) { true }
-            mock(Run)
-              .keep('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
+            mock(Run::Keep)
+              .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
             mock(keep).restore(parked_row)
             mock(parked).forget('robin')
           end
@@ -140,7 +140,7 @@ module Dude
             stub(Files).exist?(
               '/fixture/.claude/jobs/1a2b3c4d/state.json'
             ) { true }
-            stub(Run).keep(anything) { keep }
+            stub(Run::Keep).new(anything) { keep }
             stub(keep).restore
             mock(Scratch).new('7f1a2b30') { scratch }
             mock(scratch).restore('1a2b3c4d')

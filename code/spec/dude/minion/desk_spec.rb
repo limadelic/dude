@@ -33,7 +33,7 @@ module Dude
         before do
           stub(Local::Session).new('sid', '/h') { session }
           stub(Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
-          stub(Dudes).parked('/h/dude/off.json') { parked }
+          stub(Dudes::Sleep::Parked).new('/h/dude/off.json') { parked }
           stub(session).name { name }
           stub(roster).load
           stub(roster).known { ['reed'] }

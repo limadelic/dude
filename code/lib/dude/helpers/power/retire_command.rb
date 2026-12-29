@@ -10,6 +10,8 @@ module Dude
   module Helpers
     module Power
       class RetireCommand
+        Park = Dudes::Sleep::Park
+
         def initialize(words, registry)
           @words = words
           @registry = registry
@@ -37,7 +39,7 @@ module Dude
         end
 
         def park(name, id)
-          Dudes.park(name, id, dead: true).call
+          Park.new(name, id, dead: true).call
         rescue Dudes.failed => e
           mark(name, id) unless e.is_a?(Dudes.busy)
           raise

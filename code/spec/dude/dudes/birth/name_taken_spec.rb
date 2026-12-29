@@ -146,7 +146,7 @@ module Dude
         before do
           stub(registry).roster { {} }
           stub(registry).removed { [] }
-          mock(Sleep).parked.with_no_args { fallback }
+          mock(Sleep::Parked).new.with_no_args { fallback }
           stub(fallback).read { { 'wren' => { 'id' => 'w1' } } }
         end
 

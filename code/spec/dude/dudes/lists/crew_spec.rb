@@ -22,7 +22,7 @@ module Dude
           stub(family).call(known) { parentage }
           stub(parentage).fork? { |name| name.include?('⑂') }
           stub(parentage).dom { |name| { 'fig' => 'oak' }[name] }
-          stub(Sleep).parked { parked }
+          stub(Sleep::Parked).new { parked }
           stub(parked).read { {} }
         end
 

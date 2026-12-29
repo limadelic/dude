@@ -11,13 +11,10 @@ require_relative 'stop'
 
 module Dude
   module Dudes
-    def self.park(...) = Sleep.park(...)
-
     module Sleep
-      def self.park(...) = Park.new(...)
-
       class Park < Stop
         include Job
+        Keep = Run::Keep
 
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
@@ -43,7 +40,7 @@ module Dude
         private
 
         def live
-          Run.row.find(@agents.rows, @session, @name) || stopped || corpse
+          Row.find(@agents.rows, @session, @name) || stopped || corpse
         end
 
         def corpse
@@ -97,7 +94,7 @@ module Dude
         end
 
         def keep(path, job)
-          path ? Run.keep(path).snapshot(job) : {}
+          path ? Keep.new(path).snapshot(job) : {}
         end
 
         def check(row, job)

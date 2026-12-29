@@ -6,7 +6,9 @@ module Dude
       def self.name_taken(...) = NameTaken.new(...)
 
       class NameTaken
-        def initialize(name, registry, live, parked = Sleep.parked)
+        Parked = Sleep::Parked
+
+        def initialize(name, registry, live, parked = Parked.new)
           @name = name
           @registry = registry
           @live = live

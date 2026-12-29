@@ -14,7 +14,7 @@ module Dude
         let(:live) { [] }
 
         before do
-          stub(Dudes).parked { parked }
+          stub(Dudes::Sleep::Parked).new { parked }
           stub(Env).home { '/fixture' }
           stub(status).success? { true }
           stub(Shell).capture2('claude', 'agents', '--json') do
@@ -55,13 +55,13 @@ module Dude
           before do
             stub(robin_wake).call { 'job1' }
             stub(wren_wake).call { 'job2' }
-            stub(Dudes).wake('robin', session, folder) do
+            stub(Dudes::Sleep::Wake).new('robin', session, folder) do
               robin_wake
             end
-            stub(Dudes).wake('wren', '9c8d7e6f-x', folder) do
+            stub(Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
               wren_wake
             end
-            stub(Dudes).revive(
+            stub(Dudes::Sleep::Revive).new(
               {
                 'robin' => 'job1',
                 'wren' => 'job2'
@@ -82,10 +82,10 @@ module Dude
           let(:expected) { [['otter', :failed, 'otter has no session']] }
 
           before do
-            stub(Dudes).revive({}) { revive }
+            stub(Dudes::Sleep::Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
-            dont_allow(Dudes).wake
+            dont_allow(Dudes::Sleep::Wake).new
           end
 
           it('fails the dude with no session') do
@@ -103,9 +103,9 @@ module Dude
           let(:expected) { [['otter', :failed, message]] }
 
           before do
-            stub(Dudes).wake('otter', session, folder) { wake }
+            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
             stub(wake).call { job }
-            stub(Dudes).revive({ 'otter' => job }) { revive }
+            stub(Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
             stub(revive).call { { 'otter' => 'no session' } }
             stub(revive).failed { {} }
           end
@@ -122,9 +122,9 @@ module Dude
           let(:expected) { [['otter', :failed, 'otter: no room']] }
 
           before do
-            stub(Dudes).wake('otter', session, folder) { wake }
+            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
             stub(wake).call { raise Dudes::Claude::Failed, 'no room' }
-            stub(Dudes).revive({}) { revive }
+            stub(Dudes::Sleep::Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
           end
@@ -141,9 +141,9 @@ module Dude
           let(:expected) { [['otter', :on, false]] }
 
           before do
-            stub(Dudes).wake('otter', session, folder) { wake }
+            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
             mock(wake).call { false }
-            stub(Dudes).revive({}) { revive }
+            stub(Dudes::Sleep::Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
             dont_allow(Dudes::Claude).run

@@ -8,6 +8,8 @@ module Dude
   module Dudes
     module Sleep
       class Unpark
+        Id = Run::Id
+
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
           transcripts = Birth.log_class)
           @name = name
@@ -36,7 +38,7 @@ module Dude
 
         def resume(row)
           verify(row['id'])
-          Run.id.launch(
+          Id.launch(
             '--bg', *name(row), '--resume', row['id'],
             *flags(row),
             chdir: File.expand_path(@folder || row['cwd'])
