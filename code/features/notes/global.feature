@@ -92,11 +92,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
   @roster:checked
   Scenario: No global file says so
     * > dude global
-      | no ~/.claude/CLAUDE.md |
+      | no global yet, write your rules in ~/.claude/CLAUDE.md |
 
   @roster:none
   Scenario: No global file says so from an empty home
     * > dude global
-      | no ~/.claude/CLAUDE.md |
+      | no global yet, write your rules in ~/.claude/CLAUDE.md |
     * > dude global short
-      | no ~/.claude/CLAUDE.md |
+      | no global yet, write your rules in ~/.claude/CLAUDE.md |
