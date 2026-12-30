@@ -2,6 +2,7 @@ require_relative '../../dom/store'
 require_relative '../../dom/selection'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
+require_relative '../target/selection'
 
 module Dude
   module Helpers
@@ -9,6 +10,7 @@ module Dude
       class DomsSwitch
         Store = Dom::Store
         DomSelection = Dom::Selection
+        DudeSelection = Target::Selection
 
         def self.for?(sentence)
           kinds = sentence.terms.map(&:kind)
@@ -29,7 +31,13 @@ module Dude
           found
         end
 
+        def dudes = names.flat_map { dom_dudes(_1) }.uniq
+
         private
+
+        def dom_dudes(dom)
+          DudeSelection.new(['dom', dom], @registry).all_names
+        end
 
         def live_names
           Store.new(@registry).load.reject { _1['removed'] }.map { _1['name'] }

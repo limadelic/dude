@@ -89,6 +89,13 @@ Feature: On and off start and stop dudes
       on: reed ⑂ feat
       """
 
+  @roster:busy
+  Scenario: A busy dude in the first dom does not stop the later doms
+    * > dude doms * off
+      | heron is busy, try again when the work is done |
+      | off: elm |
+      | off: elm.fern |
+
   Scenario: A pattern that matches no dom says so
     * > dude doms zz* off
       | No dom matches zz*. Type dude doms to see the doms. |

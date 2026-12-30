@@ -259,6 +259,30 @@ module Dude
             it('gives an empty list') { expect(found).to eq(wanted) }
           end
 
+          context 'when the dudes come from outside' do
+            let(:sut) { described_class.new(words, registry, dudes: %w[dew]) }
+            let(:roster) { pair }
+
+            it('takes the names as given, not from the words') do
+              expect(called).to eq(%w[dew])
+            end
+          end
+
+          context 'when the dudes come from outside in two doms' do
+            let(:sut) do
+              described_class.new(words, registry, dudes: %w[wren dew])
+            end
+            let(:session) { 'w1' }
+            let(:roster) do
+              {
+                'wren' => { 'id' => 'w1', 'dom' => 'fig' },
+                'dew' => { 'id' => 'd1', 'dom' => 'plum' }
+              }
+            end
+
+            it('keeps the caller last') { expect(called).to eq(%w[dew wren]) }
+          end
+
           context 'when two live rows have the name of a roster row' do
             let(:roster) { { 'wren' => { 'id' => 'w9', 'dom' => 'fig' } } }
             let(:agent_rows) do

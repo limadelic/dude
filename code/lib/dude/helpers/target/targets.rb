@@ -24,11 +24,13 @@ module Dude
         Sentence = Grammar::Sentence
         Lookup = Dudes::Lookup
 
-        def initialize(words, registry, takeover: true, leave_out: false)
+        def initialize(words, registry, takeover: true, leave_out: false,
+          dudes: nil)
           @words = words
           @registry = registry
           @takeover = takeover
           @leave_out = leave_out
+          @dudes = dudes
         end
 
         def call
@@ -45,7 +47,7 @@ module Dude
           @leave_out && dude.id == Env.session && Sentence.every?(@words)
         end
 
-        def names = Selection.new(@words, @registry).all_names
+        def names = @dudes || Selection.new(@words, @registry).all_names
 
         def refuse_all = names.each { |name| refuse_many(name) }
 

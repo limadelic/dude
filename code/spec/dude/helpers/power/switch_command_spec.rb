@@ -153,6 +153,18 @@ module Dude
           end
         end
 
+        describe '#targets with dudes from outside' do
+          let(:sut) { described_class.new(words, registry, dudes: %w[gull]) }
+
+          before do
+            mock(Target::Targets).new(
+              words, registry, takeover: true, leave_out: true, dudes: %w[gull]
+            ) { targets }
+          end
+
+          it('gives the dudes to the targets') { sut.targets(leave_out: true) }
+        end
+
         describe '#on when the dude is removed' do
           let(:words) { %w[otter on] }
           let(:restore) { Object.new }

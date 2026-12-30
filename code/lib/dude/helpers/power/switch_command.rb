@@ -25,10 +25,11 @@ module Dude
         Targets = Helpers::Target::Targets
         Attempt = Dudes::Talk::Attempt
 
-        def initialize(words, registry)
+        def initialize(words, registry, dudes: nil)
           @words = words
           @registry = registry
           @sentence = Sentence.new(words)
+          @dudes = dudes
         end
 
         def off
@@ -46,7 +47,8 @@ module Dude
 
         def targets(takeover: true, leave_out: false)
           check
-          Targets.new(@words, @registry, takeover:, leave_out:).call
+          Targets.new(@words, @registry, takeover:, leave_out:, dudes: @dudes)
+            .call
         end
 
         private

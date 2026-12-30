@@ -63,6 +63,33 @@ module Dude
           end
         end
 
+        describe '#dudes' do
+          let(:sut) { described_class.new(input, :reg) }
+          let(:input) { sentence_of('off', 'doms', '[eo]*') }
+          let(:selection) { described_class::DudeSelection }
+          let(:elm) { Object.new }
+          let(:oak) { Object.new }
+          let(:oak_dudes) { %w[jay] }
+          let(:dudes) { %w[elm.fern elm.reed jay] }
+
+          before do
+            stub(described_class::Store).new { store }
+            stub(store).load { rows }
+            stub(selection).new(['dom', 'elm'], :reg) { elm }
+            stub(selection).new(['dom', 'oak'], :reg) { oak }
+            stub(elm).all_names { %w[elm.fern elm.reed] }
+            stub(oak).all_names { oak_dudes }
+          end
+
+          it('gives each dude of the doms') { expect(sut.dudes).to eq dudes }
+
+          context 'when two doms give one dude' do
+            let(:oak_dudes) { %w[elm.fern jay] }
+
+            it('gives each dude one time') { expect(sut.dudes).to eq dudes }
+          end
+        end
+
         describe '#names' do
           let(:sut) { described_class.new(input, :reg) }
 

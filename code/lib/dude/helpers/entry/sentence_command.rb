@@ -11,6 +11,7 @@ require_relative '../notes/local_named'
 require_relative '../notes/local_set'
 require_relative '../target/selection'
 require_relative '../power/doms_switch'
+require_relative '../power/switch_command'
 require_relative '../../interface/bar'
 require_relative '../usage'
 
@@ -29,6 +30,7 @@ module Dude
         SWITCHES = Bar::SWITCHES
         SORT = Bar::SORT
         DomsSwitch = Power::DomsSwitch
+        SwitchCommand = Power::SwitchCommand
 
         def initialize(words, registry)
           @words = words
@@ -104,7 +106,7 @@ module Dude
 
         def unknown? = !COMMANDS.key?(@sentence.command)
 
-        def dispatch = doms_switch? ? each_dom : run
+        def dispatch = doms_switch? ? doms_run : run
 
         def run
           return LocalNamed.new(@words, @registry).call if named_local?
@@ -114,11 +116,10 @@ module Dude
           COMMANDS[@sentence.command].new(words, @registry).call
         end
 
-        def each_dom
-          verb = @sentence.command
-          DomsSwitch.new(@sentence, @registry).names.each do |name|
-            SentenceCommand.new(['dom', name, verb], @registry).call
-          end
+        def doms_run
+          dudes = DomsSwitch.new(@sentence, @registry).dudes
+          switch = SwitchCommand.new(@words, @registry, dudes:)
+          @sentence.command == 'on' ? switch.on : switch.off
         end
 
         def doms_switch? = DomsSwitch.for?(@sentence)

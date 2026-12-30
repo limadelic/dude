@@ -134,20 +134,33 @@ module Dude
         end
 
         describe 'doms switch' do
-          let(:words) { %w[doms rec* off] }
-          let!(:sut) { described_class.new(words, registry) }
           let(:switch) { Object.new }
-          let(:command) { Object.new }
+          let(:doms) { Object.new }
 
           before do
-            stub(Power::DomsSwitch).new(anything, registry) { switch }
-            stub(switch).names { %w[plum] }
-            mock(Power::OffCommand).new(%w[dom plum off], registry) { command }
-            mock(command).call
-            guard(Power::OffCommand)
+            stub(Power::DomsSwitch).new(anything, registry) { doms }
+            stub(doms).dudes { %w[reed] }
+            stub(Power::SwitchCommand).new(words, registry, dudes: %w[reed]) do
+              switch
+            end
+            guard
           end
 
-          it('runs off for each dom that matches') { sut.call }
+          context 'when the sentence is off' do
+            let(:words) { %w[doms rec* off] }
+
+            before { mock(switch).off }
+
+            it('switches off the dudes of the doms once') { sut.call }
+          end
+
+          context 'when the sentence is on' do
+            let(:words) { %w[doms rec* on] }
+
+            before { mock(switch).on }
+
+            it('switches on the dudes of the doms once') { sut.call }
+          end
         end
 
         describe 'routes' do
