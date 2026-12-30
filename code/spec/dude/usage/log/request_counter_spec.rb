@@ -472,7 +472,7 @@ module Dude
           let(:sut) { described_class.new }
 
           before do
-            mock(Disk).new { disk }
+            mock(Source).new { disk }
             holds(disk, path, 0, [first])
           end
 

@@ -6,7 +6,7 @@ module Dude
     describe Roster::Listener do
       Listener = Roster::Listener
       let(:fork) { Object.new }
-      let(:none) { Roster::Nobody }
+      let(:none) { Roster::Quiet }
 
       before { Listener.hear(fork: none, other: none) }
 

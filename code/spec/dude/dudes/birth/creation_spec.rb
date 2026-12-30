@@ -419,7 +419,7 @@ module Dude
 
             before do
               stub(Env).here { walter }
-              stub(Homes).start(walter) { '/plum' }
+              stub(Place).start(walter) { '/plum' }
               starts
               dont_allow(kit).place
             end
@@ -469,7 +469,7 @@ module Dude
 
             before do
               stub(Env).here { '/plum/.claude/dudes/walter' }
-              mock(Homes).start('/plum/.claude/dudes/walter') { '/plum' }
+              mock(Place).start('/plum/.claude/dudes/walter') { '/plum' }
             end
 
             it('is the folder of the terminal') do

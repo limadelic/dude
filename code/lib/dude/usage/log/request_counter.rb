@@ -1,7 +1,7 @@
 require 'json'
 require_relative '../families'
 require_relative 'line_parser'
-require_relative 'disk'
+require_relative 'source'
 
 module Dude
   module Usage
@@ -13,7 +13,7 @@ module Dude
         KEEP = 16
         BUDGET = 32 << 20
 
-        def initialize(budget = BUDGET, disk: Disk.new)
+        def initialize(budget = BUDGET, disk: Source.new)
           @budget = budget
           @disk = disk
         end

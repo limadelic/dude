@@ -28,12 +28,12 @@ require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
 require_relative 'pomo/command'
 require_relative '../dudes/roster/listener'
-require_relative '../local/locals/heard'
+require_relative '../local/section/heard'
 
 module Dude
   module Interface
     class Cli < Help::Command
-      Heard = Local::Locals::Heard
+      Heard = Local::Section::Heard
       HEARD = Heard::ALL
       Entry = Grammar::Entry
       Usage = Interface::Commands::Usage

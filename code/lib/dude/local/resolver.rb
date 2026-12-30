@@ -3,7 +3,7 @@ require_relative '../files'
 require_relative '../claude/session'
 require_relative 'text'
 require_relative 'location'
-require_relative 'locals/index'
+require_relative 'section/index'
 require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
@@ -14,7 +14,7 @@ module Dude
       Session = Claude::Session
       Don = Dudes::Dom::Don
       Locator = Dudes::Locator
-      Index = Locals::Index
+      Index = Section::Index
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'

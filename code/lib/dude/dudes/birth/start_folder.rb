@@ -1,4 +1,4 @@
-require_relative '../homes'
+require_relative '../place'
 
 module Dude
   module Dudes
@@ -8,7 +8,7 @@ module Dude
           return dom_folder(registry.doms[dom] || {}) if dom
 
           home = registry.roster.dig(name, 'home')
-          Homes.start(home) if home
+          Place.start(home) if home
         end
 
         def self.dom_folder(row)

@@ -202,7 +202,7 @@ module Dude
           end
 
           describe 'call with a listener' do
-            let(:listener) { Roster::Nobody }
+            let(:listener) { Roster::Quiet }
             let(:rename) { Object.new }
             let(:heard_target) { target }
 

@@ -1,7 +1,7 @@
 require_relative '../../claude/failure/missing'
 require_relative 'hush'
 require_relative '../../env'
-require_relative '../homes'
+require_relative '../place'
 require_relative '../../terminal'
 require_relative '../home'
 require_relative 'jobs'
@@ -34,7 +34,9 @@ module Dude
 
         def name = @name ||= choice.free
 
-        def folder = @dom ? StartFolder.dom_folder(@dom) : Homes.start(Env.here)
+        def folder
+          @dom ? StartFolder.dom_folder(@dom) : Place.start(Env.here)
+        end
 
         def home_folder = @dom ? @dom['path'] : folder
 

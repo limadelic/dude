@@ -1,5 +1,5 @@
 require_relative '../../../files'
-require_relative '../../homes'
+require_relative '../../place'
 require_relative '../../roster/listener'
 
 module Dude
@@ -56,7 +56,7 @@ module Dude
           end
 
           def moves?
-            !@shared && Homes.home?(@home) &&
+            !@shared && Place.home?(@home) &&
               old_names.include?(File.basename(@home))
           end
 

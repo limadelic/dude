@@ -1,4 +1,4 @@
-require_relative 'nobody'
+require_relative 'quiet'
 
 module Dude
   module Dudes
@@ -11,7 +11,7 @@ module Dude
         end
 
         def self.for(event)
-          @heard.fetch(event, Nobody)
+          @heard.fetch(event, Quiet)
         end
       end
     end

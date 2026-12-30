@@ -1,4 +1,4 @@
-require_relative '../../homes'
+require_relative '../../place'
 require_relative 'merge'
 require_relative '../../sleep/parked'
 require_relative '../../roster'
@@ -35,7 +35,7 @@ module Dude
 
           def old = row&.dig('home')
 
-          def new = Homes.make(@dom_path, @name)
+          def new = Place.make(@dom_path, @name)
 
           def repoint
             @parked.rename(group.to_h { [_1, _1] }, homes, {})

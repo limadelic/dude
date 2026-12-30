@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require 'dude/start/uninstall/roster_file'
-require 'dude/start/uninstall/dudes'
+require 'dude/start/uninstall/eviction'
 
 module Dude
   module Start

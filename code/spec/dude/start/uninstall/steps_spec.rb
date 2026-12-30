@@ -24,7 +24,7 @@ module Dude
         mock(Uninstall::SettingsCleanup)
           .new('/h/settings.json', '/h/dude/settings.json', '/f') { cleanup }
         mock(cleanup).run { ['settings'] }.ordered
-        mock(Uninstall::Dudes).at('/h', '/f', '/d', live) { dudes }.ordered
+        mock(Uninstall::Eviction).at('/h', '/f', '/d', live) { dudes }.ordered
         mock(dudes).run { ['ann'] }.ordered
         part(Uninstall::Steps::Parked, 'parked', ['ann'])
         part(Uninstall::Steps::Bars, 'bars')
