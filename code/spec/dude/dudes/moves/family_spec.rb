@@ -99,6 +99,15 @@ module Dude
           it('is nil') { expect(sut.move(heron)).to be_nil }
         end
 
+        describe 'settle of a dude in the dom' do
+          let(:sut) { described_class.new('fig', registry, mover) }
+          let(:dom) { 'fig' }
+
+          before { mock(mover).move(heron) }
+
+          it('moves the job of the dude') { sut.settle(heron) }
+        end
+
         describe 'the forks of a dude in its dom' do
           let(:dom) { 'fig' }
           let(:names) { sut.forks(heron).map(&:name) }

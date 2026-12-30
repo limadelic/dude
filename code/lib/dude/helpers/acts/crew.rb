@@ -54,7 +54,7 @@ module Dude
         def rehome(dude, name, dom)
           @kit.unfork(dude.name, name, dom, @registry)
           reload
-          @kit.rehome(name, dom, @registry)
+          @kit.rehome(name, dom, @registry) if dom
           MoveTarget.new(name, dude.id, dude.dom)
         end
 
@@ -63,6 +63,8 @@ module Dude
           moved = dudes.select { |dude| family.move(dude) }
           @kit.sort(dom) if moved.any?
         end
+
+        def settle(dude) = Family.new(dude.dom, @registry).settle(dude)
 
         private
 

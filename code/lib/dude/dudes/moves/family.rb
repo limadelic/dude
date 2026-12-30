@@ -32,6 +32,11 @@ module Dude
           true
         end
 
+        def settle(dude)
+          @moved << dude.name
+          @mover.move(dude)
+        end
+
         def forks(dude)
           rows = @registry.roster
           fork_names(dude, rows).map do |name|
@@ -53,8 +58,7 @@ module Dude
         def say_in(dude) = Terminal.puts("#{dude.name} is in #{@dom} already")
 
         def transfer(dude)
-          @moved << dude.name
-          @mover.move(dude)
+          settle(dude)
           from = label(dude.dom)
           Terminal.puts "moved #{dude.name}: #{from} → #{label(@dom)}"
         end

@@ -20,13 +20,21 @@ module Dude
         def call
           return unless fork?
 
-          local? ? move_local : make
-          Roster.new.unfork('dudes', @new, home.path)
+          files
+          Roster.new.unfork('dudes', @new, home_path)
         end
 
         private
 
         def fork? = @row&.key?('fork') && !@new.include?('⑂')
+
+        def files
+          return unless @dom
+
+          local? ? move_local : make
+        end
+
+        def home_path = @dom && home.path
 
         def local? = Files.exist?(local)
 

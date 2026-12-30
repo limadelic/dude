@@ -74,7 +74,8 @@ module Dude
         def unfork(dude, name)
           return if name.include?('⑂') || !@crew.fork?(dude)
 
-          @crew.rehome(dude, name, dude.dom)
+          moved = @crew.rehome(dude, name, dude.dom)
+          @crew.settle(moved) if dude.dom
         end
 
         def move
