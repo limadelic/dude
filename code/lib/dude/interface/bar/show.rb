@@ -1,7 +1,7 @@
 require 'json'
 require_relative '../../terminal'
-require_relative '../../status_line/runner'
-require_relative '../../status_line/bar_snapshot'
+require_relative 'line/runner'
+require_relative 'snapshot'
 require_relative '../../claude/agents'
 require_relative 'session'
 require_relative 'state'
@@ -11,11 +11,11 @@ module Dude
   module Interface
     class Bar
       class Show
-        include StatusLine
+        include Line
         Agents = Claude::Agents
 
         def initialize(
-          state, snapshot: BarSnapshot,
+          state, snapshot: Snapshot,
           runner: Runner, input: Terminal, session: Session.new,
           switch: Switch.new(state)
         )

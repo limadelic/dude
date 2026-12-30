@@ -3,12 +3,12 @@ require_relative 'bar/pieces'
 require_relative 'bar/show'
 require_relative 'bar/state'
 require_relative 'bar/switch'
-require_relative '../status_line/section_builder'
+require_relative 'bar/line/section_builder'
 
 module Dude
   module Interface
     class Bar
-      PIECES = StatusLine::SectionBuilder::PIECES
+      PIECES = Line::SectionBuilder::PIECES
 
       SHOWN = PIECES.keys.map { State.shown(_1) }
       USAGE = <<~TEXT.chomp

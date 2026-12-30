@@ -1,14 +1,14 @@
 require_relative '../../files'
 require_relative '../../env'
 require_relative '../../settings/settings_file'
-require_relative '../../status_line/section_builder'
+require_relative 'line/section_builder'
 
 module Dude
   module Interface
     class Bar
       class State
         include Settings
-        PIECES = StatusLine::SectionBuilder::PIECES
+        PIECES = Line::SectionBuilder::PIECES
 
         def initialize(
           path = File.join(Env.claude, 'dude', 'bar.json'),

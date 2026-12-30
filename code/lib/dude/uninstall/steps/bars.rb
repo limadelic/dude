@@ -1,6 +1,6 @@
 require 'pathname'
 require_relative '../../shell'
-require_relative '../../status_line/bar_snapshot'
+require_relative '../../interface/bar/snapshot'
 require_relative '../../files'
 require_relative '../mover'
 
@@ -8,13 +8,14 @@ module Dude
   class Uninstall
     class Steps
       class Bars
-        BarSnapshot = StatusLine::BarSnapshot
-        ID = StatusLine::BarSnapshot::ID
+        Bar = Interface::Bar
+        Snapshot = Bar::Snapshot
+        ID = Snapshot::ID
         Gone = Files::Gone
 
         SHAPES = [
           %w[input window], %w[input window log],
-          BarSnapshot.snapshot({}, {}, {}, {}).keys
+          Snapshot.snapshot({}, {}, {}, {}).keys
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
