@@ -22,6 +22,32 @@ module Dude
     end
     it('is late at 2 minutes of 2') { expect(late('03:02', 2)).to be true }
 
+    def left(time, minutes = 5)
+      stub(Clock).now { Time.iso8601("2026-01-02T#{time}:00Z") }
+      described_class.new(lines, minutes).seconds_left
+    end
+
+    it('has 60 seconds left at 4 minutes') { expect(left('03:04')).to eq 60 }
+    it('has no seconds left at 5 minutes') { expect(left('03:05')).to eq 0 }
+    it('has no seconds left with no limit') do
+      expect(left('03:04', nil)).to be_nil
+    end
+
+    it('is not late with no limit') { expect(late('03:09', nil)).to be false }
+
+    context 'with no log' do
+      let(:lines) { [] }
+
+      it('has no seconds left') { expect(left('03:04')).to be_nil }
+      it('is not late') { expect(late('03:09')).to be false }
+    end
+
+    context 'when the log is read' do
+      before { lines.each { mock.proxy(Files).data(_1).once } }
+
+      it('parses each line once') { expect(late('03:05')).to be true }
+    end
+
     context 'when no line is an order' do
       let(:rows) { [at('03:00'), at('03:08')] }
 
@@ -60,6 +86,12 @@ module Dude
       let(:rows) { [start, at('03:08').merge(task)] }
 
       it('counts from the order') { expect(late('03:10')).to be true }
+    end
+
+    context 'when a stamp is not a time' do
+      let(:rows) { [start.merge('timestamp' => 'x')] }
+
+      it('is not late') { expect(late('03:10')).to be false }
     end
 
     context 'when a line is broken' do

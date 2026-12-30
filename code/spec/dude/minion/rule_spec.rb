@@ -244,6 +244,39 @@ module Dude
         end
       end
 
+      describe 'hard_kill' do
+        let(:kill) { Object.new }
+        let(:sub) do
+          data.merge('agent_id' => 'a1', 'transcript_path' => '/t.jsonl')
+        end
+
+        before do
+          stub(desk).left('reed', '/t.jsonl', 'a1') { 60 }
+          stub(Minion::Rule::HardKill).new(sub, 60) { kill }
+          stub(kill).input { 'in' }
+        end
+
+        it('is the input of the kill of a sub') do
+          expect(rule.hard_kill(sub)).to eq 'in'
+        end
+
+        context 'when no dude has the session' do
+          let(:name) { nil }
+
+          before { dont_allow(Minion::Rule::HardKill).new }
+
+          it('is silent') { expect(rule.hard_kill(sub)).to be_nil }
+        end
+
+        context 'for a main session' do
+          before { dont_allow(Minion::Rule::HardKill).new }
+
+          it('is silent') do
+            expect(rule.hard_kill(data.except('agent_id'))).to be_nil
+          end
+        end
+      end
+
       context 'with StructuredOutput' do
         let(:tool) { 'StructuredOutput' }
 

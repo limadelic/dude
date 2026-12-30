@@ -4,6 +4,7 @@ require_relative '../claude/session'
 require_relative '../claude/settings/settings_record'
 require_relative '../dudes/roster/reader'
 require_relative 'saved'
+require_relative 'stint'
 require_relative 'target'
 
 module Dude
@@ -37,6 +38,10 @@ module Dude
       def log(transcript, agent)
         base = File.join(transcript.delete_suffix('.jsonl'), 'subagents')
         Files.found(File.join(base, "agent-#{agent}.jsonl"))&.lines || []
+      end
+
+      def left(name, transcript, agent)
+        Stint.new(log(transcript, agent), limit(name)).seconds_left
       end
 
       private

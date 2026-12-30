@@ -53,10 +53,27 @@ module Dude
       before do
         stub(input).read { '{"session_id":"sid"}' }
         mock(rule).reason({ 'session_id' => 'sid' }) { nil }
+        stub(rule).hard_kill({ 'session_id' => 'sid' }) { nil }
         dont_allow(Terminal).puts
       end
 
       it('prints nothing') { sut.run }
+    end
+
+    context 'with a call and no reason but a kill' do
+      let(:updated) do
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse",' \
+          '"updatedInput":{"command":"x"}}}'
+      end
+
+      before do
+        stub(input).read { '{"session_id":"sid"}' }
+        stub(rule).reason({ 'session_id' => 'sid' }) { nil }
+        stub(rule).hard_kill({ 'session_id' => 'sid' }) { { 'command' => 'x' } }
+        mock(Terminal).puts(updated)
+      end
+
+      it('prints the updated input') { sut.run }
     end
 
     context 'with a call and a reason' do

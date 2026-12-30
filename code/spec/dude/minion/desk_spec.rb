@@ -131,6 +131,20 @@ module Dude
 
         it('is 5 minutes') { expect(sut.limit('crow')).to eq 5 }
       end
+
+      describe '#left' do
+        let(:stint) { Object.new }
+
+        before do
+          stub(Files).found('/t/sid/subagents/agent-a1.jsonl') { '' }
+          stub(Minion::Stint).new([], 3) { stint }
+          stub(stint).seconds_left { 42 }
+        end
+
+        it('is the seconds left of the minion') do
+          expect(sut.left('otter', '/t/sid.jsonl', 'a1')).to eq 42
+        end
+      end
     end
 
     describe '#home' do

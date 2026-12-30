@@ -1,10 +1,11 @@
 require_relative 'agent'
+require_relative 'bash/hard_kill'
+require_relative 'bash/shell'
 require_relative 'definitions'
 require_relative 'owner'
 require_relative 'refusal'
 require_relative 'own'
 require_relative 'path'
-require_relative 'shell'
 require_relative 'stint'
 require_relative '../dudes/talk/address'
 require_relative '../dudes/talk/gate'
@@ -13,10 +14,12 @@ module Dude
   class Minion
     class Rule
       Address = Dudes::Talk::Address
+      Bash = Minion::Bash
       Gate = Dudes::Talk::Gate
+      HardKill = Bash::HardKill
       Own = Minion::Own
       Path = Minion::Path
-      Shell = Minion::Shell
+      Shell = Bash::Shell
 
       TIME_UP = 'time is up: stop now, report what is done and ' \
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
@@ -36,6 +39,14 @@ module Dude
         return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
         talk(data, name) || dude_reason(data, name)
+      end
+
+      def hard_kill(data)
+        name = @desk.name(data['session_id'])
+        return unless name && data.key?('agent_id')
+
+        left = @desk.left(name, data.fetch('transcript_path'), data['agent_id'])
+        HardKill.new(data, left).input
       end
 
       private

@@ -11,18 +11,28 @@ module Dude
       end
 
       def late?
+        left = seconds_left
+        !left.nil? && left.to_i <= 0
+      end
+
+      def seconds_left
         start = job_start
-        !start.nil? && Clock.now - start >= @minutes * 60
+        return if start.nil? || @minutes.nil?
+
+        @minutes * 60 - (Clock.now - start)
       end
 
       private
 
-      def job_start
-        @lines.reduce(nil) { |start, line| next_start(start, line) }
+      def rows
+        @rows ||= @lines.map { Files.data(_1) }
       end
 
-      def next_start(start, line)
-        row = Files.data(line)
+      def job_start
+        rows.reduce(nil) { |start, row| next_start(start, row) }
+      end
+
+      def next_start(start, row)
         return start unless row.is_a?(Hash)
 
         start = nil if coordinator?(row)

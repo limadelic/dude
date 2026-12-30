@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/minion'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/minion'
 
 module Dude
-  describe Minion::Shell do
+  describe Minion::Bash::Shell do
     let(:tool) { 'Bash' }
     let(:input) { { 'command' => 'ls', 'run_in_background' => true } }
     let(:data) { { 'tool_name' => tool, 'tool_input' => input } }
