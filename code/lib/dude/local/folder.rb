@@ -1,13 +1,14 @@
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster/reader'
 require_relative '../dudes/dom/don_name'
-require_relative '../homes'
+require_relative '../dudes/homes'
 require_relative '../files'
 require_relative 'location'
 
 module Dude
   module Local
     class Folder
+      Homes = Dudes::Homes
       DonName = Dudes::Dom::DonName
       Reader = Dudes::Roster::Reader
       Parentage = Dudes::Parentage

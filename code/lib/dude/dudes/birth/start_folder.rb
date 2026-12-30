@@ -1,4 +1,4 @@
-require_relative '../../homes'
+require_relative '../homes'
 
 module Dude
   module Dudes

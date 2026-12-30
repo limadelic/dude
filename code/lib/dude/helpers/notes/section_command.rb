@@ -1,5 +1,4 @@
 require_relative '../../env'
-require_relative '../../homes'
 require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
@@ -37,7 +36,7 @@ module Dude
 
         def read_own
           file = own.path || Terminal.abort(NO_FOLDER)
-          Terminal.puts Homes.tilde(file)
+          Terminal.puts Env.tilde(file)
           lines = Body.new(file, verb).lines
           Terminal.puts(lines.any? ? lines.join : "no #{word}")
         end

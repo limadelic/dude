@@ -1,7 +1,7 @@
 require_relative '../terminal'
 require 'json'
 require_relative 'document'
-require_relative '../homes'
+require_relative '../env'
 require_relative '../helpers/registry'
 require_relative '../local/block'
 require_relative '../helpers/caller_local'
@@ -38,13 +38,13 @@ module Dude
 
       def print_folder(words)
         file = own.path || Terminal.abort(NO_FOLDER)
-        Terminal.puts Homes.tilde(file)
+        Terminal.puts Env.tilde(file)
         document(file).run(words)
       end
 
       def document(file)
-        missing = "no local at #{Homes.tilde(file)}"
-        unreadable = "cannot read #{Homes.tilde(file)}"
+        missing = "no local at #{Env.tilde(file)}"
+        unreadable = "cannot read #{Env.tilde(file)}"
         Document.new(file, missing, unreadable)
       end
 

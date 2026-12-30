@@ -1,7 +1,7 @@
 require_relative '../../claude/failure/missing'
 require_relative '../hush'
 require_relative '../../env'
-require_relative '../../homes'
+require_relative '../homes'
 require_relative '../../terminal'
 require_relative '../home'
 require_relative 'jobs'

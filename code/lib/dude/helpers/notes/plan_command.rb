@@ -1,7 +1,7 @@
 require_relative 'section_command'
 require_relative 'plan_file'
 require_relative '../usage'
-require_relative '../../homes'
+require_relative '../../env'
 require_relative '../../grammar/section_name'
 require_relative '../../terminal'
 require_relative '../../files'
@@ -36,7 +36,7 @@ module Dude
         end
 
         def fail_file(file)
-          message = "no file at #{Homes.tilde(file)}"
+          message = "no file at #{Env.tilde(file)}"
           alone? ? Terminal.abort(message) : Terminal.puts(message)
         end
 

@@ -1,6 +1,6 @@
 require 'json'
 require_relative '../../files'
-require_relative '../../homes'
+require_relative '../../env'
 require_relative '../../shell'
 require_relative '../../terminal'
 
@@ -19,7 +19,7 @@ module Dude
         end
 
         def call
-          Terminal.abort "no folder at #{Homes.tilde(@folder)}" unless folder?
+          Terminal.abort "no folder at #{Env.tilde(@folder)}" unless folder?
 
           cards = read
           return 'no cards' if cards.empty?

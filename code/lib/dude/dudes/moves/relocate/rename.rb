@@ -2,7 +2,7 @@ require_relative '../../../files'
 require_relative '../../../local/index'
 require_relative '../../../local/key/section'
 require_relative '../../parentage'
-require_relative '../../../homes'
+require_relative '../../homes'
 
 module Dude
   module Dudes

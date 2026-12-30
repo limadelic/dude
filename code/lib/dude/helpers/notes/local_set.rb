@@ -2,7 +2,6 @@ require_relative '../../grammar/sentence'
 require_relative '../../local/key/key_set'
 require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
-require_relative '../../homes'
 require_relative '../../local/resolver'
 require_relative '../../files'
 require_relative '../../dudes/no_dude'
@@ -71,13 +70,13 @@ module Dude
         def refused? = @own.name && @own.name != name
 
         def refusal
-          own = @own.path && Homes.tilde(@own.path)
+          own = @own.path && Env.tilde(@own.path)
           GateRefusal.new(own, nil).reason
         end
 
         def write
           file = path
-          Terminal.puts Homes.tilde(file) unless name
+          Terminal.puts Env.tilde(file) unless name
           KeySet.new(file, key, value).call
         end
 

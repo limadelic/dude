@@ -24,7 +24,7 @@ module Dude
         stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
         stub(own).name { caller_name }
         stub(own).path { caller_path }
-        stub(Homes).tilde(anything) { |path| path.sub('/fixture', '~') }
+        stub(Env).tilde(anything) { |path| path.sub('/fixture', '~') }
       end
 
       context 'with a session name' do

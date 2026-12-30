@@ -1,4 +1,4 @@
-require_relative '../../../homes'
+require_relative '../../homes'
 require_relative 'merge'
 require_relative '../../sleep/parked'
 require_relative '../../roster'

@@ -2,7 +2,7 @@ require_relative 'key_line'
 require_relative '../recap/lock'
 require_relative '../text'
 require_relative '../../files'
-require_relative '../../homes'
+require_relative '../../env'
 require_relative '../../refusal'
 
 module Dude
@@ -31,7 +31,7 @@ module Dude
         def read
           Text.read!(@path)
         rescue SystemCallError
-          raise Refusal, "cannot read #{Homes.tilde(@path)}"
+          raise Refusal, "cannot read #{Env.tilde(@path)}"
         end
       end
     end

@@ -1,5 +1,5 @@
 require_relative '../env'
-require_relative '../homes'
+require_relative 'homes'
 require_relative '../files'
 
 module Dude

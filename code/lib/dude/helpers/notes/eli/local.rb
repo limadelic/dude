@@ -5,7 +5,7 @@ require_relative '../../../claude/session'
 require_relative '../../../dudes/checks/eli_argv'
 require_relative '../../../dudes/no_dude'
 require_relative '../../../eli'
-require_relative '../../../homes'
+require_relative '../../../env'
 require_relative '../../../files'
 
 module Dude
@@ -36,7 +36,7 @@ module Dude
           def found?(path) = path && Files.exist?(path)
 
           def missing(name, path, session)
-            return "no local at #{Homes.tilde(path)}" if path
+            return "no local at #{Env.tilde(path)}" if path
             return Block.missing(name) if session
 
             raise NoDude, "no dude named #{name}"

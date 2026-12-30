@@ -1,12 +1,13 @@
 require_relative '../../dudes/parentage'
 require_relative '../../files'
-require_relative '../../homes'
+require_relative '../../dudes/homes'
 require_relative '../own_text'
 
 module Dude
   class Uninstall
     class Dudes
       class Shape
+        Homes = Dude::Dudes::Homes
         Parentage = Dude::Dudes::Parentage
 
         def initialize(texts = OwnText)
