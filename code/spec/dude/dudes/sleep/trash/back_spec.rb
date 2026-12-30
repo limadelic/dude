@@ -72,6 +72,7 @@ module Dude
               stub(check).call { true }
               stub(kit).taken?('dude1', []) { true }
               stub(kit).taken?('dude2', []) { false }
+              stub(Files).exist?('/p/.claude/dudes/dude2') { false }
               stub(registry).removed { [] }
               stub(registry).removed_rows { {} }
               mock(roster).add('dudes', 'dude2', came.merge('was' => 'dude'))
@@ -92,7 +93,7 @@ module Dude
           context 'when the name is taken by a new dude' do
             before do
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit) do
+              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               mock(roster).add('dudes', 'otter1', named)
@@ -109,7 +110,7 @@ module Dude
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit) do
+              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               stub(Files).mkdir_p('/p/.claude/dudes')
@@ -118,6 +119,42 @@ module Dude
             end
 
             it('moves the home to the numbered place') { sut.call }
+          end
+
+          context 'when the name is free and its folder is there' do
+            before do
+              stub(Files).exist?('/tmp/d/rm/o1/home') { true }
+              stub(Files).exist?(home) { true }
+              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
+                'otter1'
+              end
+              stub(Files).mkdir_p('/p/.claude/dudes')
+              mock(Files).mv('/tmp/d/rm/o1/home', '/p/.claude/dudes/otter1')
+              mock(roster).add('dudes', 'otter1', named.merge('home' => to))
+            end
+
+            let(:to) { '/p/.claude/dudes/otter1' }
+
+            it('moves the home to a free number') { sut.call }
+          end
+
+          context 'when a number is a folder with no row' do
+            let(:two) { named.merge('home' => '/p/.claude/dudes/otter2') }
+
+            before do
+              stub(Files).exist?('/tmp/d/rm/o1/home') { true }
+              stub(Files).exist?(home) { true }
+              stub(Files).exist?('/p/.claude/dudes/otter1') { true }
+              stub(Files).exist?('/p/.claude/dudes/otter2') { false }
+              stub(check).call { true }
+              stub(kit).taken? { false }
+              stub(registry).removed_rows { {} }
+              stub(Files).mkdir_p('/p/.claude/dudes')
+              mock(Files).mv('/tmp/d/rm/o1/home', '/p/.claude/dudes/otter2')
+              mock(roster).add('dudes', 'otter2', two)
+            end
+
+            it('moves the home to the number with no folder') { sut.call }
           end
 
           context 'when the row has an off session' do

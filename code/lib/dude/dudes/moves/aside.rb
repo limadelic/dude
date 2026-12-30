@@ -35,8 +35,11 @@ module Dude
             registry.removed_rows.values.filter_map { |row| row['was'] }
         end
 
-        def self.free_name(name, registry, taken, kit = Kit.new(registry))
-          Number.new(registry, kit.live, kit).free_name(name, taken)
+        def self.free_name(
+          name, registry, taken, kit = Kit.new(registry),
+          home = registry.removed_rows.dig(name, 'home')
+        )
+          Number.new(registry, kit.live, kit).free_name(name, taken, home)
         end
 
         def initialize(name, registry, kit = Kit.new(registry))

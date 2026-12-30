@@ -65,6 +65,13 @@ module Dude
             end
           end
 
+          context 'when the home of the name is given' do
+            let(:number) { described_class.new(registry, live, kit) }
+            let(:free) { number.free_name(name, held, '/fig/dude') }
+
+            it('gives the next one') { expect(free).to eq('dude2') }
+          end
+
           context 'when the name ends in a number of two digits' do
             let(:name) { 'dude10' }
 

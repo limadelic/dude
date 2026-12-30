@@ -35,21 +35,32 @@ module Dude
           private
 
           def give(folder, row)
-            name = @name
-            name = Aside.free_name(@name, @registry, [], @kit) if taken?(row)
+            name = name_for(folder, row['roster'])
             @roster.add('dudes', name, back_row(folder, name, row['roster']))
             @parked.put(name, row['off']) if row['off']
             Files.mv(folder, Files.mktmpdir)
           end
 
-          def taken?(row)
-            @registry.removed.include?(@name) ||
-              NameTaken.new(@name, @registry, others(row)).call
+          def name_for(folder, roster)
+            return @name unless taken?(folder, roster)
+
+            Aside.free_name(@name, @registry, [], @kit, roster['home'])
           end
 
-          def others(row)
-            id = row.dig('roster', 'id')
-            @kit.live.reject { |live| live['sessionId'] == id }
+          def taken?(folder, roster)
+            @registry.removed.include?(@name) ||
+              NameTaken.new(@name, @registry, others(roster)).call ||
+              clash?(folder, roster)
+          end
+
+          def clash?(folder, roster)
+            return false unless moved?(folder)
+
+            Files.exist?(File.join(File.dirname(roster['home']), @name))
+          end
+
+          def others(roster)
+            @kit.live.reject { |live| live['sessionId'] == roster['id'] }
           end
 
           def back_row(folder, name, roster)
@@ -61,16 +72,10 @@ module Dude
           def moved?(folder) = Files.exist?(File.join(folder, 'home'))
 
           def carry(folder, name, row)
-            to = home_for(name, row['home'])
+            to = File.join(File.dirname(row['home']), name)
             Files.mkdir_p(File.dirname(to))
             Files.mv(File.join(folder, 'home'), to)
             row.merge('home' => to)
-          end
-
-          def home_for(name, home)
-            return home unless Files.exist?(home)
-
-            File.join(File.dirname(home), name)
           end
         end
       end
