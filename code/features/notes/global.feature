@@ -69,6 +69,10 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       - push the branch when done
       """
 
+  Scenario: A new dude named like a heading makes the dude and not the section
+    * > dude new git
+      | made: git |
+
   Scenario: A heading equal to the words wins over a heading with the words in it
     * > dude global git
       """

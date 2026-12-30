@@ -64,7 +64,7 @@ module Dude
           def gone? = GONE.include?(command)
 
           def global_word?
-            return false unless word && tail.empty?
+            return false unless word && tail.empty? && message?
             return false if @sentence.filters.any? || taken?(word)
 
             @global.section?([word], whole: true)
@@ -75,6 +75,8 @@ module Dude
           private
 
           def tail = @sentence.words.drop(1)
+
+          def message? = @sentence.command == MESSAGE
 
           def taken?(word)
             command_word?(word) || FILTERS.key?(word)

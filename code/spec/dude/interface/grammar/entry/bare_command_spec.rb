@@ -106,6 +106,14 @@ module Dude
             it('is not a section') { expect(word_alone('')).to be false }
           end
 
+          context 'when a command other than a message takes the word' do
+            before { dont_allow(global).section? }
+
+            it('is no section') do
+              expect(bare('git', [], 'new').global_word?).to be false
+            end
+          end
+
           context 'when a section word is run' do
             before { mock(global).run(%w[git]) }
 
