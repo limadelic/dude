@@ -1,7 +1,7 @@
+require 'simplecov'
 require_relative '../lib/spec/home'
 Spec::Home.install
 
-require 'simplecov'
 require 'rr'
 require_relative '../lib/spec/path/guard'
 SimpleCov.command_name 'rspec'
