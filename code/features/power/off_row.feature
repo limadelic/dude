@@ -22,3 +22,12 @@ Feature: Off of a dude the daemon no longer lists takes its job folder out
       | wren is off already |
     * > dude wren on
       | on: wren |
+
+  @roster:clearoff
+  Scenario: Off of a cleared dude parks the session that resumes
+    * > dude lark off
+      | lark is off already |
+    * > dude lark on
+      | on: lark |
+    * > cat ~/.claude/launches
+      | --resume 7d3e9a10-4000-4000-8000-000000000002 |

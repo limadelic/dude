@@ -40,7 +40,8 @@ module Dude
 
         def row(id, job)
           {
-            'id' => id, 'sessionId' => job['sessionId'], 'cwd' => job['cwd']
+            'id' => id, 'cwd' => job['cwd'],
+            'sessionId' => job['resumeSessionId'] || job['sessionId']
           }
         end
 

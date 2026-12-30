@@ -36,6 +36,24 @@ module Dude
           it('parks the row and moves the job folder') { sut.call }
         end
 
+        context 'when the job was cleared' do
+          let(:resume) { '7e7e7e7e-2000-4000-8000-000000000001' }
+          let(:job_state) do
+            {
+              'sessionId' => session, 'resumeSessionId' => resume,
+              'cwd' => cwd, 'state' => 'done'
+            }
+          end
+
+          before do
+            mock(parked).save('robin', resume, cwd, nil, { 'job' => job })
+            mock(Scratch).new(job) { scratch }
+            mock(scratch).shelve(job_dir)
+          end
+
+          it('parks the resume session') { sut.call }
+        end
+
         context 'when a row is parked already' do
           before do
             stub(parked).read { { 'robin' => {} } }
