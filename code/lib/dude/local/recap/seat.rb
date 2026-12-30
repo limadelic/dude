@@ -21,11 +21,15 @@ module Dude
           row = @roster.row('dudes', name)
           return unless row && moved?(row)
 
+          move(name, row['id'])
           @roster.reseat('dudes', name, @id)
-          ForkFiles.new(name).rename(row['id'], @id)
         end
 
         private
+
+        def move(name, old)
+          ForkFiles.new(name).rename(old, @id) if old
+        end
 
         def moved?(row)
           return false if row['removed'] || row['id'] == @id

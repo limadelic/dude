@@ -28,7 +28,18 @@ module Dude
             before { stub(previous).live? { false } }
 
             context 'when the row has the id of a session that is gone' do
-              before { mock(files).rename('old', 'new') }
+              before { mock(files).rename('old', 'new').ordered }
+
+              it { mock(roster).reseat('dudes', 'silo', 'new').ordered }
+            end
+
+            context 'when the row has no id' do
+              let(:row) { {} }
+
+              before do
+                stub(Claude::Session).new(nil, '/fig') { previous }
+                dont_allow(files).rename
+              end
 
               it('sets the id') { mock(roster).reseat('dudes', 'silo', 'new') }
             end
