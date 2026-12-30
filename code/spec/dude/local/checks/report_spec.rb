@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/checks/report'
+require_relative '../../../../lib/dude/local/checks/report'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       describe Report do
         let(:sut) { described_class.new(name, roster) }
@@ -45,13 +45,13 @@ module Dude
           stub(Env).home { home }
           stub(Claude::Agents).new { agents }
           mock(agents).rows('--all') { rows }
-          stub(Local::Resolver).new { resolver }
+          stub(Resolver).new { resolver }
           stub(resolver).path { path }
           stub(resolver).parent { parent }
           stub(resolver).indexed_key(parent) { key }
           stub(Files).exist?(anything) { false }
           stub(Files).exist?(path) { exists }
-          stub(Sleep::Parked).new { parked }
+          stub(Dudes::Sleep::Parked).new { parked }
           stub(parked).read { parked_rows }
           stub(EliArgv).new(roster) { eli_argv }
           stub(eli_argv).call(name, path) { argv }
@@ -115,7 +115,7 @@ module Dude
 
           context 'when the row names the resolver input' do
             before do
-              mock(Local::Resolver).new(
+              mock(Resolver).new(
                 { 'session_id' => 'sid', 'cwd' => '/fixture/nag' },
                 home_claude
               ) { resolver }
@@ -135,7 +135,7 @@ module Dude
             end
 
             before do
-              mock(Local::Resolver).new(
+              mock(Resolver).new(
                 { 'session_id' => 'sid', 'cwd' => nil },
                 home_claude
               ) { resolver }
@@ -153,7 +153,7 @@ module Dude
             end
 
             before do
-              mock(Local::Resolver).new(
+              mock(Resolver).new(
                 { 'session_id' => nil, 'cwd' => '/fixture/nag' },
                 home_claude
               ) { resolver }

@@ -2,19 +2,19 @@ require_relative '../../claude/agents'
 require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
-require_relative '../sleep/parked'
+require_relative '../../dudes/sleep/parked'
 require_relative '../../env'
 require_relative '../../files'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       class Report
         Resolver = Local::Resolver
         ROOT = Resolver::ROOT
         FORK = Resolver::FORK
         Agents = Claude::Agents
-        Parked = Sleep::Parked
+        Parked = Dudes::Sleep::Parked
 
         NO_LOCAL = 'no local: a session at ~ has no local by rule'
         HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/

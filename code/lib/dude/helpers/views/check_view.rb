@@ -1,6 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../interface/grammar/sentence'
-require_relative '../../dudes/checks/report'
+require_relative '../../local/checks/report'
 
 module Dude
   module Helpers
@@ -8,7 +8,7 @@ module Dude
       class CheckView
         Grammar = Interface::Grammar
         include Grammar
-        Report = Dudes::Checks::Report
+        Report = Local::Checks::Report
 
         def initialize(words, registry)
           @words = words

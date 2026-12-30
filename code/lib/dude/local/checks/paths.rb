@@ -3,7 +3,7 @@ require_relative '../../local/resolver'
 require_relative '../../files'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       class Paths
         Resolver = Local::Resolver

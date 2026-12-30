@@ -19,7 +19,7 @@ describe Dude::Helpers::Notes::Eli::Local do
     stub(Dude::Claude::Session).current { session }
     stub(session).name { name }
     stub(Dude::Local::Resolver).path_of(name) { path }
-    stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }
+    stub(Dude::Local::Checks::EliArgv).new(roster) { eli_argv }
     stub(eli_argv).call(name, path) { argv }
     stub(Dude::Files).exist?(path) { true }
   end

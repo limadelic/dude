@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/checks/eli'
+require_relative '../../../../lib/dude/local/checks/eli'
 
 module Dude
-  module Dudes
+  module Local
     describe Checks::Eli do
       let(:sut) { described_class.new(argv) }
       let(:path) { '/fixture/nag/CLAUDE.local.md' }

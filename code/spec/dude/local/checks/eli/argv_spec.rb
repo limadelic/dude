@@ -1,8 +1,8 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/checks/eli_argv'
+require_relative '../../../../../lib/dude/local/checks/eli_argv'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       describe EliArgv do
         let(:sut) { described_class.new(roster) }
@@ -11,7 +11,7 @@ module Dude
         let(:path) { '/fixture/moth/CLAUDE.local.md' }
 
         before do
-          stub(Parentage).new(roster) { parentage }
+          stub(Dudes::Parentage).new(roster) { parentage }
           stub(parentage).local_word('moth') { 'gig' }
         end
 

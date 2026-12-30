@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/checks/paths'
+require_relative '../../../../lib/dude/local/checks/paths'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       describe Paths do
         let(:agents) { Object.new }

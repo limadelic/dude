@@ -1,11 +1,12 @@
 require_relative '../../eli'
-require_relative '../parentage'
+require_relative '../../dudes/parentage'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       class EliArgv
         DudeEli = Dude::Eli
+        Parentage = Dudes::Parentage
 
         def initialize(roster)
           @parentage = Parentage.new(roster)

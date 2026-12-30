@@ -4,7 +4,7 @@ require_relative 'eli_argv'
 require_relative 'paths'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       class EliCheck
         DudeEli = Dude::Eli

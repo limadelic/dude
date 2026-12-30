@@ -1,7 +1,7 @@
 require_relative '../../eli'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       class Eli
         DudeEli = Dude::Eli

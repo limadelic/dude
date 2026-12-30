@@ -1,7 +1,7 @@
 require_relative '../../../terminal'
 require_relative '../../../filters'
 require_relative '../../../interface/grammar/sentence'
-require_relative '../../../dudes/checks/eli_check'
+require_relative '../../../local/checks/eli_check'
 require_relative 'native'
 require_relative 'local'
 require_relative '../../../interface/target/selection'
@@ -17,7 +17,7 @@ module Dude
           include Usage
           include Grammar
           NAMED = Filters::NAMED
-          EliCheck = Dudes::Checks::EliCheck
+          EliCheck = Local::Checks::EliCheck
 
           def self.shapes = [['global'], ['pr'], ['local'], []]
           def self.tail = { 'local' => [:name] }

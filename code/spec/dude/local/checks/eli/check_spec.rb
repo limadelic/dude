@@ -1,8 +1,8 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/checks/eli_check'
+require_relative '../../../../../lib/dude/local/checks/eli_check'
 
 module Dude
-  module Dudes
+  module Local
     module Checks
       describe EliCheck do
         let(:sut) { described_class.new(blocks, roster, locals, eli) }
