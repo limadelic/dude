@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/item_edit'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/section/item_edit'
 
 module Dude
   module Local
-    describe ItemEdit do
+    describe Section::ItemEdit do
       let(:text) { "# lark\n\n## Todo\n\n- grow\n  and slow\n- call\n- done\n" }
       let(:sut) { described_class.new(text, 'Todo') }
       let(:kept) { "# lark\n\n## Todo\n\n- grow\n  and slow\n- done\n" }

@@ -6,13 +6,14 @@ require_relative '../../../dudes/lists/session_colors'
 require_relative '../../../claude/job/reader'
 require_relative '../../../local/block'
 require_relative '../../../local/body'
-require_relative '../../../local/items'
+require_relative '../../../local/section/items'
 require_relative '../../../local/resolver'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/names/edit_name'
 require_relative '../../../local/caller_local'
 require_relative '../../../terminal'
-require_relative '../global_part'
+require_relative '../../../local/section/global_part'
+require_relative 'global'
 
 module Dude
   module Interface
@@ -21,6 +22,9 @@ module Dude
         class SectionCommand < LineCommand
           Grammar = Interface::Grammar
           CallerLocal = Local::CallerLocal
+          LocalSection = Local::Section
+          Items = LocalSection::Items
+          GlobalPart = LocalSection::GlobalPart
           Selection = Interface::Target::Selection
           include Grammar
           NAMED = Filters::NAMED
@@ -56,7 +60,8 @@ module Dude
           end
 
           def global_lines
-            GlobalPart.new([Body.section_of(verb)], local_lines).lines
+            global = Global.new
+            GlobalPart.new([Body.section_of(verb)], local_lines, global).lines
           end
 
           def local_lines = Body.new(own.path, verb).lines

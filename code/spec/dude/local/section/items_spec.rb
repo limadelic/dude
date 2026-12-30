@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/items'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/section/items'
 
 module Dude
   module Local
-    describe Items do
+    describe Section::Items do
       let(:sut) { described_class.new(lines) }
       let(:lines) { ["- grow\n", "- call\n"] }
 

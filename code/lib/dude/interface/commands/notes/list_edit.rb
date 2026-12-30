@@ -2,7 +2,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../target/selection'
 require_relative '../../../local/caller_local'
 require_relative '../../../local/gate/right'
-require_relative '../../../local/item_edit'
+require_relative '../../../local/section/item_edit'
 require_relative '../../../local/body'
 require_relative '../../../local/block'
 require_relative '../../../local/resolver'
@@ -23,7 +23,8 @@ module Dude
           CallerLocal = Local::CallerLocal
           Selection = Interface::Target::Selection
           Right = Local::Gate::Right
-          ItemEdit = Local::ItemEdit
+          LocalSection = Local::Section
+          ItemEdit = LocalSection::ItemEdit
           Lock = Local::Recap::Lock
           Body = Local::Body
           Text = Local::Text

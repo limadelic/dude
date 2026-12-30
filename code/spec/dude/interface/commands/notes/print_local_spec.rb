@@ -11,8 +11,8 @@ module Dude
           let(:own) { Object.new }
           let!(:document) { Object.new }
           let(:file) { '/fixture/dude/CLAUDE.local.md' }
-          let(:source) { Path.new(file) }
-          let(:home_source) { Path.new(home_file) }
+          let(:source) { Local::Path.new(file) }
+          let(:home_source) { Local::Path.new(home_file) }
           let(:home_file) { '/fixture/home/lanes/walter/CLAUDE.local.md' }
           let(:hook) { '{"hook_event_name":"SessionStart","cwd":"/tmp"}' }
           let(:cwd_hook) { '{"cwd":"/tmp"}' }

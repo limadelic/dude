@@ -1,12 +1,13 @@
 require_relative '../../../env'
 require_relative 'document'
-require_relative 'path'
+require_relative '../../../local/path'
 
 module Dude
   module Interface
     module Commands
       module Notes
         class Global
+          Path = Local::Path
           FILE = 'CLAUDE.md'
 
           def initialize(path = File.join(Env.claude, FILE))

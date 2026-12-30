@@ -208,7 +208,9 @@ module Dude
               stub(own).path { 'wren ⑂ sprig.md' }
               stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { body }
               stub(body).lines { lines }
-              stub(GlobalPart).new(['todo'], lines) { global }
+              stub(Local::Section::GlobalPart).new(
+                ['todo'], lines, anything
+              ) { global }
               stub(global).lines { global_lines }
             end
 

@@ -1,6 +1,6 @@
 require_relative '../../../terminal'
 require_relative '../../../local/key/section'
-require_relative '../../../local/items'
+require_relative '../../../local/section/items'
 require_relative '../../../files'
 
 module Dude
@@ -9,7 +9,8 @@ module Dude
       module Notes
         class Document
           Section = Local::Key::Section
-          Items = Local::Items
+          LocalSection = Local::Section
+          Items = LocalSection::Items
           Heading = Struct.new(:at, :level, :title)
 
           def initialize(source, missing, unreadable, numbered: false)

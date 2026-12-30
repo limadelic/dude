@@ -1,5 +1,5 @@
-require_relative '../../../local/items'
-require_relative '../../../local/item_edit'
+require_relative '../../../local/section/items'
+require_relative '../../../local/section/item_edit'
 require_relative '../../../local/key/section'
 require_relative '../../../local/recap/lock'
 require_relative '../../../files'
@@ -12,8 +12,9 @@ module Dude
     module Commands
       class Rug
         class Lines
-          Items = Local::Items
-          ItemEdit = Local::ItemEdit
+          LocalSection = Local::Section
+          Items = LocalSection::Items
+          ItemEdit = LocalSection::ItemEdit
           Section = Local::Key::Section
           Place = Local::Key::Place
           Recap = Local::Recap

@@ -1,5 +1,5 @@
 require_relative 'document'
-require_relative 'path'
+require_relative '../../../local/path'
 require_relative '../../../env'
 require_relative '../../../local/resolver'
 require_relative '../../target/selection'
@@ -12,6 +12,7 @@ module Dude
           Selection = Interface::Target::Selection
           include Notes
           Resolver = Local::Resolver
+          Path = Local::Path
 
           def initialize(words, registry)
             @words = words

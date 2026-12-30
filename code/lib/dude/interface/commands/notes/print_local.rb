@@ -1,7 +1,7 @@
 require_relative '../../../terminal'
 require 'json'
 require_relative 'document'
-require_relative 'path'
+require_relative '../../../local/path'
 require_relative '../../../env'
 require_relative '../../registry'
 require_relative '../../../local/block'
@@ -15,6 +15,7 @@ module Dude
         class PrintLocal
           include Local
           CallerLocal = Local::CallerLocal
+          Path = Local::Path
           LOADED = Registry::LOADED
           NO_FOLDER = Block::NO_FOLDER
 

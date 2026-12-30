@@ -15,7 +15,7 @@ module Dude
           let(:caller_name) { nil }
           let(:caller_path) { nil }
           let(:file) { '/fixture/dude/CLAUDE.local.md' }
-          let(:source) { Path.new(file) }
+          let(:source) { Local::Path.new(file) }
           let(:missing) { 'no local at ~/dude/CLAUDE.local.md' }
           let(:unreadable) { 'cannot read ~/dude/CLAUDE.local.md' }
           let(:failed) do

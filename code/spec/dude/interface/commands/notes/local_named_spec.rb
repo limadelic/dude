@@ -12,7 +12,7 @@ module Dude
           let(:selection) { Object.new }
           let(:document) { Object.new }
           let(:path) { '/fig/ox/CLAUDE.local.md' }
-          let(:source) { Path.new(path) }
+          let(:source) { Local::Path.new(path) }
           let(:missing) { 'no local at /fig/ox/CLAUDE.local.md' }
 
           before do
@@ -36,7 +36,7 @@ module Dude
             context 'when two dudes have names' do
               let(:second) { Object.new }
               let(:fig_path) { '/fig/fig/CLAUDE.local.md' }
-              let(:fig_source) { Path.new(fig_path) }
+              let(:fig_source) { Local::Path.new(fig_path) }
               let(:fig_missing) { 'no local at /fig/fig/CLAUDE.local.md' }
 
               before do

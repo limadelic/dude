@@ -1,12 +1,8 @@
-require_relative 'notes/global'
-
 module Dude
-  module Interface
-    module Commands
+  module Local
+    module Section
       class GlobalPart
-        Global = Notes::Global
-
-        def initialize(words, local, global = Global.new)
+        def initialize(words, local, global)
           @words = words
           @local = local
           @global = global
