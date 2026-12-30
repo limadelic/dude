@@ -1,9 +1,9 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/rows'
+require_relative '../../../../../lib/dude/dudes/moves/trash/rows'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::Rows do
         let(:sut) { described_class.new('/tmp/x') }
 

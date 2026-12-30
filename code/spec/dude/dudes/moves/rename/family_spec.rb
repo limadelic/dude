@@ -10,7 +10,7 @@ module Dude
         let(:name) { 'otter' }
 
         before do
-          stub(Sleep::Trash::Rows).new { trash }
+          stub(Trash::Rows).new { trash }
           stub(trash).row { nil }
         end
         let(:new_name) { 'wren' }

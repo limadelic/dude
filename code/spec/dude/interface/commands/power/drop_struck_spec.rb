@@ -24,7 +24,7 @@ module Dude
           describe '#call' do
             context 'when the words name a struck dude' do
               before do
-                mock(Dudes::Sleep::Trash::Bin).new('walter', nil) { bin }
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil) { bin }
               end
 
               it 'trashes the dude for good and returns its name' do
@@ -36,9 +36,9 @@ module Dude
               let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
 
               before do
-                mock(Dudes::Sleep::Trash::Bin).new('walter ⑂ dew', nil)
+                mock(Dudes::Moves::Trash::Bin).new('walter ⑂ dew', nil)
                   .ordered { bin }
-                mock(Dudes::Sleep::Trash::Bin).new('walter', nil)
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil)
                   .ordered { bin }
               end
 
@@ -51,8 +51,8 @@ module Dude
               let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
 
               before do
-                mock(Dudes::Sleep::Trash::Bin).new('walter', nil) { bin }
-                dont_allow(Dudes::Sleep::Trash::Bin).new('reed ⑂ dew', nil)
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil) { bin }
+                dont_allow(Dudes::Moves::Trash::Bin).new('reed ⑂ dew', nil)
               end
 
               it 'leaves that fork in the roster' do
@@ -63,7 +63,7 @@ module Dude
             context 'when the name has a live session' do
               let(:hidden) { [] }
 
-              before { dont_allow(Dudes::Sleep::Trash::Bin).new }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil
@@ -73,7 +73,7 @@ module Dude
             context 'when the words mix a struck dude with a live one' do
               let(:words) { %w[@ walter kent rm] }
 
-              before { dont_allow(Dudes::Sleep::Trash::Bin).new }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and leaves the set to the refusal' do
                 expect(sut.call).to be_nil
@@ -83,7 +83,7 @@ module Dude
             context 'when a glob comes beside the struck dude' do
               let(:words) { %w[@ walter *zz* rm] }
 
-              before { dont_allow(Dudes::Sleep::Trash::Bin).new }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil
@@ -93,7 +93,7 @@ module Dude
             context 'when no name is given' do
               let(:words) { %w[rm] }
 
-              before { dont_allow(Dudes::Sleep::Trash::Bin).new }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil

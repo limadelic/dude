@@ -1,9 +1,9 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/out'
+require_relative '../../../../../lib/dude/dudes/moves/trash/out'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::Out do
         let(:sut) { described_class.new('otter', 'o1', roster, off, home) }
         let(:roster) { { 'id' => 'o1', 'dom' => 'plum' } }

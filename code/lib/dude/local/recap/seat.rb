@@ -1,6 +1,6 @@
 require_relative '../../claude/session'
 require_relative '../../dudes/roster'
-require_relative '../../dudes/sleep/trash/fork_files'
+require_relative '../../dudes/moves/trash/fork_files'
 
 module Dude
   module Local
@@ -8,7 +8,7 @@ module Dude
       class Seat
         Session = Claude::Session
         Roster = Dudes::Roster
-        ForkFiles = Dudes::Sleep::Trash::ForkFiles
+        ForkFiles = Dudes::Moves::Trash::ForkFiles
 
         def initialize(id, claude: Env.claude, roster: Roster.new)
           @id = id

@@ -1,9 +1,9 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/bin'
+require_relative '../../../../../lib/dude/dudes/moves/trash/bin'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::Bin do
         let(:sut) { described_class.new('otter', 'o1', git) }
         let(:git) { Object.new }
@@ -20,7 +20,7 @@ module Dude
 
         before do
           stub(Roster).new { roster }
-          stub(Parked).new { parked }
+          stub(Sleep::Parked).new { parked }
           stub(parked).read { { 'otter' => off } }
           stub(roster).row('dudes', 'otter') { row }
           stub(roster).sharers(home) { ['otter'] }

@@ -20,7 +20,7 @@ module Dude
           let(:back) { Object.new }
 
           before do
-            stub(Dudes::Sleep::Trash::Back).new(anything, registry) { back }
+            stub(Dudes::Moves::Trash::Back).new(anything, registry) { back }
             stub(back).call { false }
             stub(Env).session { 'g1' }
             stub(Pending).new(words, retired, 'g1') { pending }
@@ -65,7 +65,7 @@ module Dude
                 let(:trash_dom) { Object.new }
 
                 before do
-                  stub(Dudes::Sleep::Trash::Dom).new('plum', registry) do
+                  stub(Dudes::Moves::Trash::Dom).new('plum', registry) do
                     trash_dom
                   end
                   stub(trash_dom).call { ['plum.fern'] }
@@ -126,7 +126,7 @@ module Dude
                 stub(back).call { true }
                 stub(registry).retired { retired }
                 dont_allow(Dudes::Moves::Aside).takeover
-                mock(Dudes::Sleep::Trash::Back).new('otter', registry) { back }
+                mock(Dudes::Moves::Trash::Back).new('otter', registry) { back }
                 mock_unmarks
                 mock(Terminal).puts('back: otter')
               end

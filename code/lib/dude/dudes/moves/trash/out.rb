@@ -4,7 +4,7 @@ require_relative 'rows'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       class Trash
         class Out
           Rows = Trash::Rows

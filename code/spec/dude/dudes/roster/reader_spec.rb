@@ -86,7 +86,7 @@ module Dude
         let(:rows) { Object.new }
 
         before do
-          stub(Sleep::Trash::Rows).new { rows }
+          stub(Moves::Trash::Rows).new { rows }
           stub(rows).names { ['otter'] }
         end
 
@@ -99,7 +99,7 @@ module Dude
         let(:rows) { Object.new }
 
         before do
-          stub(Sleep::Trash::Rows).new { rows }
+          stub(Moves::Trash::Rows).new { rows }
           stub(rows).rows { [{ 'name' => 'otter', 'roster' => dude }] }
         end
 
@@ -114,7 +114,7 @@ module Dude
         let(:rows) { Object.new }
 
         before do
-          stub(Sleep::Trash::Rows).new { rows }
+          stub(Moves::Trash::Rows).new { rows }
           stub(rows).names { ['otter'] }
         end
 

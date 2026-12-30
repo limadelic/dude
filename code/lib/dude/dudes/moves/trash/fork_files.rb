@@ -4,7 +4,7 @@ require_relative '../../roster'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       class Trash
         class ForkFiles
           include Files

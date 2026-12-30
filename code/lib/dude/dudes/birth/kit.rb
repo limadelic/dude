@@ -7,7 +7,7 @@ require_relative '../paint'
 require_relative '../parentage'
 require_relative '../roster'
 require_relative '../sleep/parked'
-require_relative '../sleep/trash/bin'
+require_relative '../moves/trash/bin'
 require_relative 'start'
 require_relative 'transcript_wait'
 
@@ -20,7 +20,7 @@ module Dude
         Agents = Claude::Agents
         Parentage = Dudes::Parentage
         Parked = Sleep::Parked
-        Bin = Sleep::Trash::Bin
+        Bin = Dudes::Moves::Trash::Bin
 
         def initialize(registry)
           @registry = registry

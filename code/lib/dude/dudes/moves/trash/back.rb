@@ -4,13 +4,13 @@ require_relative '../../moves/aside'
 require_relative '../../moves/renamed_flags'
 require_relative '../../birth/name_taken'
 require_relative '../../roster'
-require_relative '../parked'
+require_relative '../../sleep/parked'
 require_relative 'rows'
 require_relative 'fork_files'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       class Trash
         class Back
           Aside = Dudes::Moves::Aside
@@ -18,7 +18,7 @@ module Dude
           NameTaken = Dudes::Birth::NameTaken
           Roster = Dudes::Roster
           Parked = Dudes::Sleep::Parked
-          Rows = Dudes::Sleep::Trash::Rows
+          Rows = Dudes::Moves::Trash::Rows
           ForkFiles = Trash::ForkFiles
           Kit = Aside::Kit
 

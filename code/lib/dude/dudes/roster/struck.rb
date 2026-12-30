@@ -1,11 +1,11 @@
 require_relative '.'
-require_relative '../sleep/trash/bin'
+require_relative '../moves/trash/bin'
 
 module Dude
   module Dudes
     class Roster
       class Struck
-        Bin = Sleep::Trash::Bin
+        Bin = Dudes::Moves::Trash::Bin
 
         def initialize(registry)
           @registry = registry

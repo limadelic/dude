@@ -2,18 +2,18 @@ require_relative '../../../start/uninstall/git_check'
 require_relative '../../parentage'
 require_relative '../../place'
 require_relative '../../roster'
-require_relative '../parked'
+require_relative '../../sleep/parked'
 require_relative 'out'
 require_relative 'fork_files'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       class Trash
         class Bin
           Out = Trash::Out
           ForkFiles = Trash::ForkFiles
-          Parked = Sleep::Parked
+          Parked = Dudes::Sleep::Parked
           Uninstall = Start::Uninstall
           Git = Uninstall::GitCheck
 

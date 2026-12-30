@@ -3,7 +3,7 @@ require_relative '../../../files'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       class Trash
         class Rows
           Broken = Files::Broken

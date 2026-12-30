@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/unfork'
-require_relative '../../../../lib/dude/dudes/sleep/trash/fork_files'
+require_relative '../../../../lib/dude/dudes/moves/trash/fork_files'
 
 module Dude
   module Dudes
@@ -41,7 +41,7 @@ module Dude
           stub(home).path { '/plum/pine' }
           stub(Files).exist?('/plum/pine') { false }
           stub(Roster::Listener).for(:unfork) { klass }
-          stub(Sleep::Trash::ForkFiles).new { files }
+          stub(Trash::ForkFiles).new { files }
           mock(files).move('w1')
           mock(klass).new('otter', 'dew', '/plum/pine') { heir }
           mock(heir).aside.ordered
@@ -77,7 +77,7 @@ module Dude
           stub(heir).aside
           stub(heir).move
           stub(home).make
-          dont_allow(Sleep::Trash::ForkFiles).new
+          dont_allow(Trash::ForkFiles).new
         end
 
         it('moves no copy of the fork') { sut.call }

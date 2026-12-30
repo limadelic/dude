@@ -3,7 +3,7 @@ require_relative '../parentage'
 require_relative 'shape'
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../sleep/trash/rows'
+require_relative '../moves/trash/rows'
 require_relative 'saved'
 
 module Dude
@@ -11,7 +11,7 @@ module Dude
     class Roster
       class Reader
         Parentage = Dudes::Parentage
-        Rows = Dudes::Sleep::Trash::Rows
+        Rows = Dudes::Moves::Trash::Rows
         Saved = Dudes::Roster::Saved
         Shape = Dudes::Roster::Shape
         OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze

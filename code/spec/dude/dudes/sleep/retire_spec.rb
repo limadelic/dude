@@ -8,7 +8,7 @@ module Dude
         let(:sut) { described_class.new('otter', 'o1') }
         let(:park) { Object.new }
         let(:bin) { Object.new }
-        Bin = Trash::Bin
+        Bin = Moves::Trash::Bin
 
         before do
           stub(Park).new('otter', 'o1', dead: true) { park }

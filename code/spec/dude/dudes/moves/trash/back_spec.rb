@@ -1,10 +1,10 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/back'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/fork_files'
+require_relative '../../../../../lib/dude/dudes/moves/trash/back'
+require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::Back do
         let(:sut) do
           described_class.new(
@@ -99,7 +99,7 @@ module Dude
           context 'when the name is taken by a new dude' do
             before do
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
+              stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               mock(roster).add('dudes', 'otter1', named)
@@ -117,7 +117,7 @@ module Dude
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
+              stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               stub(Files).mkdir_p('/p/.claude/dudes')
@@ -132,7 +132,7 @@ module Dude
             before do
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
+              stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               stub(Files).mkdir_p('/p/.claude/dudes')
@@ -197,7 +197,7 @@ module Dude
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit, home) do
+              stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
               stub(Files).mkdir_p('/p/.claude/dudes')
@@ -225,11 +225,11 @@ module Dude
 
             before do
               stub(check).call { true }
-              stub(Moves::Aside).free_name('otter', registry, [], kit, nil) do
+              stub(Aside).free_name('otter', registry, [], kit, nil) do
                 'otter1'
               end
               stub(roster).add
-              mock(Moves::RenamedFlags).new('otter1', {}, {}) { renamer }
+              mock(RenamedFlags).new('otter1', {}, {}) { renamer }
               mock(parked).put('otter1', kept)
             end
 

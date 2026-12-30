@@ -1,9 +1,9 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/dom'
+require_relative '../../../../../lib/dude/dudes/moves/trash/dom'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::Dom do
         let(:sut) { described_class.new('elm', registry, rows: rows) }
         let(:registry) { Object.new }

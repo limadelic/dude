@@ -1,9 +1,9 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/sleep/trash/fork_files'
+require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
 
 module Dude
   module Dudes
-    module Sleep
+    module Moves
       describe Trash::ForkFiles do
         let(:sut) { described_class.new('otter', home, roster) }
         let(:roster) { Object.new }

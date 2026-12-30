@@ -1,12 +1,12 @@
 require_relative '../../claude/failure/busy'
 require_relative 'park'
-require_relative 'trash/bin'
+require_relative '../moves/trash/bin'
 
 module Dude
   module Dudes
     module Sleep
       class Retire
-        Bin = Trash::Bin
+        Bin = Dudes::Moves::Trash::Bin
         Failed = Claude::Failure::Failed
         Busy = Claude::Failure::Busy
 

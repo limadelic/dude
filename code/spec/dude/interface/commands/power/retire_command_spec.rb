@@ -39,7 +39,7 @@ module Dude
 
           before do
             stub(Dudes::Roster).new { writer }
-            stub(Dudes::Sleep::Trash::Out).new(*[anything] * 5) { out }
+            stub(Dudes::Moves::Trash::Out).new(*[anything] * 5) { out }
             stub(Dudes::Sleep::Parked).new { parked }
             stub(DropStruck).new(words, registry) { struck }
             stub(out).put

@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/struck'
-require_relative '../../../../lib/dude/dudes/sleep/trash/bin'
+require_relative '../../../../lib/dude/dudes/moves/trash/bin'
 
 module Dude
   module Dudes
@@ -17,7 +17,7 @@ module Dude
 
       describe '#drop' do
         context 'when the dude has no removed fork' do
-          before { mock(Sleep::Trash::Bin).new('walter', nil) { bin } }
+          before { mock(Moves::Trash::Bin).new('walter', nil) { bin } }
 
           it('trashes the dude') { sut.drop('walter') }
         end
@@ -26,8 +26,8 @@ module Dude
           let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
 
           before do
-            mock(Sleep::Trash::Bin).new('walter ⑂ dew', nil).ordered { bin }
-            mock(Sleep::Trash::Bin).new('walter', nil).ordered { bin }
+            mock(Moves::Trash::Bin).new('walter ⑂ dew', nil).ordered { bin }
+            mock(Moves::Trash::Bin).new('walter', nil).ordered { bin }
           end
 
           it('trashes the fork before the dude') { sut.drop('walter') }
@@ -37,8 +37,8 @@ module Dude
           let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
 
           before do
-            mock(Sleep::Trash::Bin).new('walter', nil) { bin }
-            dont_allow(Sleep::Trash::Bin).new('reed ⑂ dew', nil)
+            mock(Moves::Trash::Bin).new('walter', nil) { bin }
+            dont_allow(Moves::Trash::Bin).new('reed ⑂ dew', nil)
           end
 
           it('leaves that fork in the roster') { sut.drop('walter') }

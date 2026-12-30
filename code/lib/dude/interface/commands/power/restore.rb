@@ -6,8 +6,8 @@ require_relative '../../../dudes/roster/off'
 require_relative 'only_dom'
 require_relative 'pending'
 require_relative '../../../dudes/sleep/relaunch'
-require_relative '../../../dudes/sleep/trash/back'
-require_relative '../../../dudes/sleep/trash/dom'
+require_relative '../../../dudes/moves/trash/back'
+require_relative '../../../dudes/moves/trash/dom'
 
 module Dude
   module Interface
@@ -16,8 +16,8 @@ module Dude
         class Restore
           Aside = Dudes::Moves::Aside
           Relaunch = Dudes::Sleep::Relaunch
-          Back = Dudes::Sleep::Trash::Back
-          DomBack = Dudes::Sleep::Trash::Dom
+          Back = Dudes::Moves::Trash::Back
+          DomBack = Dudes::Moves::Trash::Dom
           Off = Dudes::Roster::Off
           Filters = Interface::Filters
           NAMED = Filters::NAMED

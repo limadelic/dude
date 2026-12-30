@@ -1,9 +1,9 @@
-require_relative 'sleep/trash/rows'
+require_relative 'moves/trash/rows'
 
 module Dude
   module Dudes
     class Parentage
-      Rows = Dudes::Sleep::Trash::Rows
+      Rows = Dudes::Moves::Trash::Rows
       MARK = ' ⑂ '
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 

@@ -204,7 +204,7 @@ module Dude
         let(:existing) { ['/fixture/moss/CLAUDE.local.md'] }
 
         before do
-          stub(Dudes::Sleep::Trash::Rows).new { trash }
+          stub(Dudes::Moves::Trash::Rows).new { trash }
           stub(trash).row('moss') do
             { 'type' => 'solo', 'home' => '/fixture/moss' }
           end

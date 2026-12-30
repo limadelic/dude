@@ -39,7 +39,7 @@ module Dude
           let(:trash) { Object.new }
 
           before do
-            stub(Sleep::Trash::Rows).new { trash }
+            stub(Moves::Trash::Rows).new { trash }
             stub(trash).row('oak') { { 'dom' => 'plum' } }
           end
 
