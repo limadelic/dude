@@ -15,6 +15,7 @@ Give your Claude Code sessions a name, notes that survive a compact, and a bar t
 ```sh
 gem install duder
 dude new        # make a dude in this folder and start him
+dude hooks on   # notes that survive a compact
 dude bar on     # the bar: how full he is
 dude yolo       # the agent view: open his row and talk to him
 ```
