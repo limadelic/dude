@@ -1,15 +1,16 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative '../../loops/agents'
 
 module Dude
   module Dudes
     module Birth
       class Jobs
+        Cli = Claude::Cli
         Agents = Loops::Agents
         Failed = Claude::Failed
         Missing = Claude::Missing
 
-        def initialize(name, agents = Agents.new, claude = Claude)
+        def initialize(name, agents = Agents.new, claude = Cli)
           @name = name
           @agents = agents
           @claude = claude

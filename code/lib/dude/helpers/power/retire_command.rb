@@ -1,3 +1,4 @@
+require_relative '../../claude/busy'
 require_relative '../../terminal'
 require_relative '../../refusal'
 require_relative '../../grammar/sentence'
@@ -13,8 +14,8 @@ module Dude
     module Power
       class RetireCommand
         Park = Dudes::Sleep::Park
-        Failed = Dudes::Claude::Failed
-        Busy = Dudes::Claude::Busy
+        Failed = Claude::Failed
+        Busy = Claude::Busy
         Roster = Dudes::Roster
         Targets = Helpers::Target::Targets
         Sentence = Grammar::Sentence

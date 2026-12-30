@@ -204,7 +204,7 @@ module Dude
         context 'when a dead dude has respawnFlags' do
           let(:all) { [row.except('pid')] }
 
-          before { mock(Claude).start('respawn', job, chdir: cwd) }
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
 
           it('respawns the job once') { expect(sut.call).to eq(job) }
         end
@@ -219,7 +219,7 @@ module Dude
           end
           let(:all) { [old, row.except('pid')] }
 
-          before { mock(Claude).start('respawn', job, chdir: cwd) }
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
 
           it('respawns the own job id, not the old job') do
             expect(sut.call).to eq(job)
@@ -326,7 +326,7 @@ module Dude
 
           before do
             mock(Move).new('fig', name, place: folder, job: job) { mover }
-            mock(Claude).start('respawn', job, chdir: folder)
+            mock(Claude::Cli).start('respawn', job, chdir: folder)
           end
 
           it('moves the job to the dom folder and respawns it') do
@@ -359,7 +359,7 @@ module Dude
 
           before do
             dont_allow(Move).new
-            mock(Claude).start('respawn', job, chdir: folder)
+            mock(Claude::Cli).start('respawn', job, chdir: folder)
           end
 
           it('respawns it with no move') { expect(sut.call).to eq(job) }
@@ -375,7 +375,7 @@ module Dude
             end
           end
 
-          before { mock(Claude).start('respawn', job, chdir: cwd) }
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
 
           it('respawns it in its own folder') { expect(sut.call).to eq(job) }
         end

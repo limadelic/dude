@@ -1,7 +1,7 @@
 require_relative '../../job/find'
 require_relative '../../job/state'
 require_relative '../../loops/agents'
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/keep'
 require_relative 'run/row'
 require_relative 'parked'
@@ -14,9 +14,8 @@ module Dude
     module Sleep
       class Park < Stop
         include Job
+        include Claude
         Keep = Run::Keep
-        Busy = Claude::Busy
-        Failed = Claude::Failed
 
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
@@ -107,9 +106,9 @@ module Dude
         end
 
         def remove(row)
-          Claude.run('stop', row['id']) unless halted?(row)
+          Cli.run('stop', row['id']) unless halted?(row)
           move(row['id'])
-          Claude.run('rm', row['id'])
+          Cli.run('rm', row['id'])
           @seat.call(@name, @session, row)
           true
         end

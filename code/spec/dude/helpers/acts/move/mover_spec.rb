@@ -1,7 +1,7 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/helpers/acts/mover'
 require_relative '../../../../../lib/dude/helpers/target/move_target'
-require_relative '../../../../../lib/dude/dudes/claude'
+require_relative '../../../../../lib/dude/claude/cli'
 
 module Dude
   module Helpers

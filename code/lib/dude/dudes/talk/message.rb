@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative '../../files'
 require_relative '../../loops/agents'
 require_relative 'hold'
@@ -8,6 +8,7 @@ module Dude
   module Dudes
     module Talk
       class Message
+        Cli = Claude::Cli
         Agents = Loops::Agents
         Failed = Claude::Failed
         Missing = Claude::Missing
@@ -27,7 +28,7 @@ module Dude
         end
 
         def call
-          out = Claude.run(*arguments)
+          out = Cli.run(*arguments)
           raise Failed, NOT_ARRIVED unless sent?(out)
 
           held?(out) ? :held : :sent

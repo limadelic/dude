@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'parked'
 require_relative '../resume_flags'

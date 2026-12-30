@@ -1,5 +1,5 @@
 require_relative '../../loops/agents'
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative '../../clock'
 require_relative 'parked'
 require_relative 'restore'

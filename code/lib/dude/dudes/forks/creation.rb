@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'local'
 require_relative 'look'
 require_relative 'row'

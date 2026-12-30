@@ -45,6 +45,7 @@ module Dude
         let(:scratch_job) { Object.new }
         let(:keeper) { Object.new }
         let(:yielded) { Object.new }
+        let(:cli) { Claude::Cli }
 
         before do
           stub(Loops::Agents).new.with_no_args { agents }
@@ -59,7 +60,7 @@ module Dude
 
         def park_all(id: session, flags: nil, kept: {}, seated: live.first)
           saved(id, flags, kept)
-          mock(Claude).run('stop', job).ordered
+          mock(Claude::Cli).run('stop', job).ordered
           removed(seated)
         end
 
@@ -76,7 +77,7 @@ module Dude
 
         def removed(seated)
           mock(scratch_job).park.ordered
-          mock(Claude).run('rm', job).ordered
+          mock(Claude::Cli).run('rm', job).ordered
           mock(seat).call('robin', session, seated).ordered
         end
 
@@ -207,9 +208,9 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered
+            mock(Claude::Cli).run('stop', job).ordered
             mock(scratch_job).park.ordered { raise Files::Refused, 'off' }
-            dont_allow(Claude).run('rm', job)
+            dont_allow(Claude::Cli).run('rm', job)
           end
 
           it('raises a failure') { expect(error).to be_a(Claude::Failed) }
@@ -222,9 +223,9 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered
+            mock(cli).run('stop', job).ordered
             mock(scratch_job).park.ordered
-            mock(Claude).run('rm', job).ordered { raise Claude::Failed, 'gone' }
+            mock(cli).run('rm', job).ordered { raise Claude::Failed, 'gone' }
             dont_allow(seat).call
           end
 
@@ -240,7 +241,7 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered do
+            mock(Claude::Cli).run('stop', job).ordered do
               raise Claude::Failed, 'gone'
             end
             dont_allow(scratch_job).park
@@ -271,7 +272,7 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
           it('raises that it is busy') { expect(error).to be_a(Claude::Busy) }
@@ -307,7 +308,7 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
           let(:words) { 'robin is busy, try again when the work is done' }
@@ -373,7 +374,7 @@ module Dude
               'robin', later, cwd, nil, { 'job' => session[0, 8] }
             ).ordered
             mock(scratch_job).park.ordered
-            mock(Claude).run('rm', session[0, 8]).ordered
+            mock(Claude::Cli).run('rm', session[0, 8]).ordered
             mock(seat).call('robin', session, stopped_row).ordered
           end
 
@@ -385,7 +386,7 @@ module Dude
           let(:all) { [row.merge('state' => 'stopped')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.first)
           end
 
@@ -407,7 +408,7 @@ module Dude
           let(:all) { [row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.first)
           end
 
@@ -426,7 +427,7 @@ module Dude
           let(:all) { [other, row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.last)
           end
 
@@ -495,7 +496,7 @@ module Dude
         context 'when there is no row to stop or remove' do
           let(:live) { [] }
 
-          before { dont_allow(Claude).run }
+          before { dont_allow(Claude::Cli).run }
 
           it('runs no claude') { expect(result).to be_nil }
         end
@@ -542,7 +543,7 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
           it('raises that it has no session') do

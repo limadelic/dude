@@ -20,8 +20,8 @@ module Dude
           stub(Scratch).new('j9') { helper }
           stub(helper).park
           mock(parked).save('dude', 'x9', nil, nil, { 'job' => 'j9' }).ordered
-          mock(Claude).run('stop', 'j9').ordered
-          mock(Claude).run('rm', 'j9').ordered
+          mock(Claude::Cli).run('stop', 'j9').ordered
+          mock(Claude::Cli).run('rm', 'j9').ordered
           mock(seat).call('dude', 'x9', live).ordered
         end
 

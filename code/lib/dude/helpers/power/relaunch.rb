@@ -1,4 +1,4 @@
-require_relative '../../dudes/claude'
+require_relative '../../claude/cli'
 require_relative '../../dudes/sleep/revive'
 require_relative '../../dudes/sleep/wake'
 require_relative '../../dudes/sleep/arrive'
@@ -8,9 +8,9 @@ module Dude
     module Power
       class Relaunch
         include Dudes::Sleep
-        Failed = Dudes::Claude::Failed
-        NoState = Dudes::Claude::NoState
-        Named = Dudes::Claude::Named
+        Failed = Claude::Failed
+        NoState = Claude::NoState
+        Named = Claude::Named
         LIMIT = Revive::LIMIT
 
         def initialize(targets)

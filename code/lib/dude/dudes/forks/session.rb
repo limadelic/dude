@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'start'
 require_relative '../fresh_jobs'
 require_relative '../resume_flags'

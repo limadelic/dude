@@ -1,12 +1,12 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/at_name'
-require_relative '../../../lib/dude/dudes/claude'
+require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   module Grammar
     describe AtName do
       def refuse(word)
-        dont_allow(Dudes::Claude).run(anything, anything)
+        dont_allow(Claude::Cli).run(anything, anything)
         must_refuse("#{word} is a command, use @#{word}\n") do
           described_class.new(['new', word], %w[yolo]).special
         end

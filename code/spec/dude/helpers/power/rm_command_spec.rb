@@ -32,7 +32,7 @@ module Dude
 
             before do
               dont_allow(retire).remove
-              dont_allow(Dudes::Claude).run
+              dont_allow(Claude::Cli).run
             end
 
             it 'refuses it and takes nothing out' do

@@ -1,10 +1,11 @@
-require_relative '../../claude'
+require_relative '../../../claude/cli'
 
 module Dude
   module Dudes
     module Sleep
       module Run
         class Id
+          Cli = Claude::Cli
           Failed = Claude::Failed
 
           def self.parse(out)
@@ -12,7 +13,7 @@ module Dude
           end
 
           def self.launch(*arguments, chdir:)
-            out = Claude.start(*arguments, chdir: chdir)
+            out = Cli.start(*arguments, chdir: chdir)
             parse(out) || raise(Failed, 'claude gave no job id')
           end
         end

@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/launch/boot'
-require_relative '../../../lib/dude/dudes/claude'
+require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   module Launch
@@ -102,7 +102,7 @@ module Dude
       context 'when the start raises Claude::Missing' do
         before do
           mock(encoding).default_external = 'UTF-8'
-          mock(cli).start(['walter']) { raise Dudes::Claude::Missing }
+          mock(cli).start(['walter']) { raise Claude::Missing }
           mock(Terminal).abort('claude is not on PATH')
         end
 

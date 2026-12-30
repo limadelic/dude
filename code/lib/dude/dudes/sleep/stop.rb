@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/row'
 require_relative '../../loops/agents'
 
@@ -6,6 +6,7 @@ module Dude
   module Dudes
     module Sleep
       class Stop
+        Cli = Claude::Cli
         Agents = Loops::Agents
         Row = Run::Row
         Named = Claude::Named
@@ -21,7 +22,7 @@ module Dude
           raise Named, "#{@name} has no session" unless row['id']
 
           yield if block_given?
-          Claude.run('stop', row['id'])
+          Cli.run('stop', row['id'])
         end
 
         private

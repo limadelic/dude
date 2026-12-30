@@ -1,9 +1,10 @@
-require_relative 'claude'
+require_relative '../claude/cli'
 require_relative '../loops/agents'
 
 module Dude
   module Dudes
     class FreshJobs
+      Cli = Claude::Cli
       Agents = Loops::Agents
       Failed = Claude::Failed
       Missing = Claude::Missing
@@ -32,7 +33,7 @@ module Dude
       def mine?(row) = row['name'] == @name && !@before.include?(row['id'])
 
       def quietly(*arguments)
-        Claude.run(*arguments)
+        Cli.run(*arguments)
       rescue Failed, Missing
         nil
       end

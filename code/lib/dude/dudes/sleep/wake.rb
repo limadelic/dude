@@ -1,4 +1,4 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'run/row'
 require_relative 'parked'
@@ -16,6 +16,7 @@ module Dude
   module Dudes
     module Sleep
       class Wake
+        Cli = Claude::Cli
         TranscriptFile = Birth::TranscriptFile
         StartFolder = Birth::StartFolder
         Parentage = Dudes::Parentage
@@ -60,7 +61,7 @@ module Dude
         def respawn(row)
           folder = folder_of(row)
           move(row['id'], folder) if dom && folder != row['cwd']
-          Claude.start('respawn', row['id'], chdir: folder)
+          Cli.start('respawn', row['id'], chdir: folder)
           row['id']
         end
 

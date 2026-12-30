@@ -86,7 +86,7 @@ module Dude
               mock(agents).rows('--all') { old }.ordered
               sut.note
               listed_after
-              stops(Claude)
+              stops(Claude::Cli)
             end
 
             it('runs the claude') { sut.drop }

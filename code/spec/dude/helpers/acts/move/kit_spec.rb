@@ -1,6 +1,6 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/helpers/acts/kit'
-require_relative '../../../../../lib/dude/dudes/claude'
+require_relative '../../../../../lib/dude/claude/cli'
 
 module Dude
   module Helpers

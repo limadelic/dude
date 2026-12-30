@@ -1,4 +1,4 @@
-require_relative '../claude/missing'
+require_relative '../../claude/missing'
 require_relative '../hush'
 require_relative '../../env'
 require_relative '../../homes'

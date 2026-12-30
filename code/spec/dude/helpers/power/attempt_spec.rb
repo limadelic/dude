@@ -17,7 +17,7 @@ module Dude
           context 'when the block fails' do
             let(:result) do
               described_class.call('otter') do
-                raise Dudes::Claude::Failed, 'no room'
+                raise Claude::Failed, 'no room'
               end
             end
 

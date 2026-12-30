@@ -1,4 +1,4 @@
-require_relative '../../claude'
+require_relative '../../../claude/cli'
 
 module Dude
   module Dudes

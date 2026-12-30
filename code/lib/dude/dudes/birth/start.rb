@@ -1,6 +1,6 @@
 require 'json'
 require 'shellwords'
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative '../sleep/run/id'
 require_relative '../../env'
 require_relative '../../files'

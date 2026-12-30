@@ -1,3 +1,4 @@
+require_relative '../../claude/missing'
 require_relative '../sleep/parked'
 require_relative '../aside'
 require_relative '../../loops/agents'

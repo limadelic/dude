@@ -1,7 +1,7 @@
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../claude'
-require_relative '../claude/no_state'
+require_relative '../../claude/cli'
+require_relative '../../claude/no_state'
 require_relative 'run/keep'
 require_relative 'scratch'
 

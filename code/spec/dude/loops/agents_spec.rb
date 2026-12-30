@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/agents'
-require_relative '../../../lib/dude/dudes/claude'
+require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   module Loops
@@ -16,7 +16,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Dudes::Claude::Missing)
+          expect { go }.to raise_error(Claude::Missing)
         end
       end
 
@@ -32,7 +32,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Dudes::Claude::Missing, 'oops more')
+          expect { go }.to raise_error(Claude::Missing, 'oops more')
         end
       end
 
@@ -49,7 +49,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Dudes::Claude::Missing, text)
+          expect { go }.to raise_error(Claude::Missing, text)
         end
       end
 

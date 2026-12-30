@@ -83,7 +83,7 @@ module Dude
           before do
             stub(Loops::Agents).new.with_no_args { agents }
             stub(Env).claude { '/fixture/.claude' }
-            stub(Claude).run(*run_args) { outcome }
+            stub(Claude::Cli).run(*run_args) { outcome }
           end
 
           context 'when the reply proves the send' do

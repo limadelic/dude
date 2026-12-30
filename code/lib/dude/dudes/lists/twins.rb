@@ -1,3 +1,4 @@
+require_relative '../../claude/missing'
 require 'json'
 require_relative '../../helpers/registry'
 require_relative '../../job/reader'

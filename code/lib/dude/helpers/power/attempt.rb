@@ -1,12 +1,12 @@
 require_relative '../../terminal'
-require_relative '../../dudes/claude'
+require_relative '../../claude/cli'
 
 module Dude
   module Helpers
     module Power
       module Attempt
-        Failed = Dudes::Claude::Failed
-        Named = Dudes::Claude::Named
+        Failed = Claude::Failed
+        Named = Claude::Named
 
         def self.call(name)
           yield

@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/switch_name'
-require_relative '../../../lib/dude/dudes/claude'
+require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   module Grammar
@@ -312,13 +312,13 @@ module Dude
       end
 
       context 'when claude is not on PATH' do
-        let(:known_pool) { raise Dudes::Claude::Missing }
+        let(:known_pool) { raise Claude::Missing }
         let(:args) { %w[kiwi on] }
 
         before { stub(registry).known { roster.keys } }
 
         it('raises Missing') do
-          expect { rewrite(args) }.to raise_error(Dudes::Claude::Missing)
+          expect { rewrite(args) }.to raise_error(Claude::Missing)
         end
         it('reads a bare name') { expect(rewrite(%w[kiwi])).to eq(%w[@ kiwi]) }
       end

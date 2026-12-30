@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/value_group'
 require_relative '../../../lib/dude/dudes/paint'
-require_relative '../../../lib/dude/dudes/claude'
+require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   module Grammar

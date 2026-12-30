@@ -1,11 +1,11 @@
-require_relative '../dudes/claude/missing'
+require_relative '../claude/missing'
 require_relative '../files'
 require_relative '../shell'
 
 module Dude
   module Loops
     class Agents
-      Missing = Dudes::Claude::Missing
+      Missing = Claude::Missing
 
       def rows(*flags)
         all = parsed(*flags)
