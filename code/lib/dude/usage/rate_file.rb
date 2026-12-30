@@ -2,7 +2,7 @@ require 'json'
 require_relative '../files'
 
 module Dude
-  module StatusLine
+  module Usage
     class RateFile
       PATH = File.join(__dir__, 'price_rates.json')
 

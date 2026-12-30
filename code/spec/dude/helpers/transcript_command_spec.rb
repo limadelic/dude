@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/transcript_command'
 require_relative '../../../lib/dude/usage/tally/cache_store'
 require_relative '../../../lib/dude/usage/tally/scanner'
-require_relative '../../../lib/dude/status_line/price_table'
+require_relative '../../../lib/dude/usage/price_table'
 
 module Dude
   describe Helpers::TranscriptCommand do
@@ -29,7 +29,7 @@ module Dude
     def scan_help = described_class.start(%w[help scan])
 
     def stub_store
-      stub(StatusLine::PriceTable).new.with_no_args { price }
+      stub(Usage::PriceTable).new.with_no_args { price }
       stub(Usage::Tally::CacheStore).new.with_no_args { store }
       stub(store).load(price) { cache }
       stub(store).save(cache)
@@ -52,7 +52,7 @@ module Dude
 
     context 'when scanning' do
       before do
-        stub(StatusLine::PriceTable).new.with_no_args { price }
+        stub(Usage::PriceTable).new.with_no_args { price }
         stub(Usage::Tally::CacheStore).new.with_no_args { store }
         mock(store).load(price) { cache }
         stub(Env).home { '/fixture' }

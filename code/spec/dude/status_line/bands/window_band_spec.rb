@@ -137,7 +137,7 @@ module Dude
 
             before do
               mock(Usage::Tally::CacheStore).new { store }
-              mock(store).load(is_a(PriceTable)) { cache }
+              mock(store).load(is_a(Usage::PriceTable)) { cache }
             end
 
             it('loads the cache it makes') { sut.call }

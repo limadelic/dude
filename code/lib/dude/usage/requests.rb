@@ -1,7 +1,7 @@
-require_relative '../usage/log/request_counter'
+require_relative 'log/request_counter'
 
 module Dude
-  module StatusLine
+  module Usage
     class Requests
       RequestCounter = Usage::Log::RequestCounter
 

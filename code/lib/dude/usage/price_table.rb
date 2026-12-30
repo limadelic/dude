@@ -1,9 +1,9 @@
 require_relative '../terminal'
-require_relative '../usage/model_families'
+require_relative 'model_families'
 require_relative 'rate_file'
 
 module Dude
-  module StatusLine
+  module Usage
     class PriceTable
       ALL = Usage::ModelFamilies::ALL
 

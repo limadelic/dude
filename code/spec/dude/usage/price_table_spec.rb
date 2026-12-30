@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/price_table'
+require_relative '../../../lib/dude/usage/price_table'
 
 module Dude
-  module StatusLine
+  module Usage
     describe PriceTable do
       let(:rates) do
         {

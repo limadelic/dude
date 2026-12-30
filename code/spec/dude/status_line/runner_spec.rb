@@ -29,7 +29,7 @@ module Dude
         stub(context).tick { 30 }
         stub(context).peek { 10 }
         stub(context).state { {} }
-        stub(Requests).new { requests }
+        stub(Usage::Requests).new { requests }
         stub(requests).counts { {} }
         stub(requests).tick { {} }
         stub(requests).state { {} }
@@ -228,7 +228,7 @@ module Dude
         let(:saved) { { 'models' => { 'x' => 1 } } }
 
         before do
-          mock(Requests).new(input, { 'x' => 1 }) { requests }
+          mock(Usage::Requests).new(input, { 'x' => 1 }) { requests }
           mock(Terminal).puts('🧠 🎭')
         end
 
@@ -245,7 +245,7 @@ module Dude
         let(:saved) { { 'models' => { 'x' => 1 } } }
 
         before do
-          mock(Requests).new(input, { 'y' => 2 }) { requests }
+          mock(Usage::Requests).new(input, { 'y' => 2 }) { requests }
           mock(Terminal).puts('🧠 🎭')
         end
 

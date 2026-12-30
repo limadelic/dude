@@ -43,7 +43,7 @@ module Dude
         stub(context).tick { 30 }
         stub(context).peek { 10 }
         stub(context).state { {} }
-        stub(Requests).new(session, given) { requests }
+        stub(Usage::Requests).new(session, given) { requests }
         stub(requests).counts { counts }
         stub(requests).tick { ticked }
         stub(requests).state { state }

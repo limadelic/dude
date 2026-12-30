@@ -6,7 +6,7 @@ require_relative 'tokens/base'
 require_relative 'tokens/percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
-require_relative 'requests'
+require_relative '../usage/requests'
 require_relative '../bar/state'
 
 module Dude
@@ -15,6 +15,7 @@ module Dude
       include Format
       include Tokens
       State = Bar::State
+      Requests = Usage::Requests
       WINDOW = Percentage::WINDOW
 
       def initialize(json_input,

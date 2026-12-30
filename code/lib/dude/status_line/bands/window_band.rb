@@ -4,7 +4,7 @@ require_relative '../../dudes/roster/current'
 require_relative '../../usage/dude_usage'
 require_relative '../../usage/band'
 require_relative '../../usage/cache_staleness_checker'
-require_relative '../price_table'
+require_relative '../../usage/price_table'
 
 module Dude
   module StatusLine

@@ -1,7 +1,7 @@
 require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
-require_relative '../status_line/price_table'
+require_relative '../usage/price_table'
 require_relative '../usage/tally/cache_store'
 require_relative '../usage/tally/scanner'
 require_relative 'command'
@@ -9,7 +9,7 @@ require_relative 'command'
 module Dude
   module Helpers
     class TranscriptCommand < Command
-      include StatusLine
+      include Dude::Usage
       include Dude::Usage::Tally
 
       def self.handle_no_command_error(*)
