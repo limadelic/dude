@@ -1,0 +1,66 @@
+[
+  {
+    "id": "7f1a2b3c-0900-4000-8000-000000000900",
+    "name": "oak.wren",
+    "state": "idle",
+    "pid": 4900,
+    "sessionId": "7f1a2b3c-0900-4000-8000-000000000900",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "id": "7f1a2b3c-0901-4000-8000-000000000901",
+    "name": "robin",
+    "state": "idle",
+    "pid": 4901,
+    "sessionId": "7f1a2b3c-0901-4000-8000-000000000901",
+    "cwd": "$HOME/figfeat"
+  },
+  {
+    "id": "7f1a2b3c-0902-4000-8000-000000000902",
+    "name": "fig.finch",
+    "state": "idle",
+    "pid": 4902,
+    "sessionId": "7f1a2b3c-0902-4000-8000-000000000902",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b3c-0903-4000-8000-000000000903",
+    "name": "fig.heron",
+    "state": "idle",
+    "pid": 4903,
+    "sessionId": "7f1a2b3c-0903-4000-8000-000000000903",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b3c-0904-4000-8000-000000000904",
+    "name": "fig.heron ⑂ feat",
+    "state": "idle",
+    "pid": 4904,
+    "sessionId": "7f1a2b3c-0904-4000-8000-000000000904",
+    "cwd": "$HOME/figfeat"
+  },
+  {
+    "id": "7f1a2b3c-0905-4000-8000-000000000905",
+    "name": "fig.heron ⑂ reed",
+    "state": "idle",
+    "pid": 4905,
+    "sessionId": "7f1a2b3c-0905-4000-8000-000000000905",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b3c-0906-4000-8000-000000000906",
+    "name": "lark",
+    "state": "idle",
+    "pid": 4906,
+    "sessionId": "7f1a2b3c-0906-4000-8000-000000000906",
+    "cwd": "$HOME/oakfeat"
+  },
+  {
+    "id": "7f1a2b3c-0907-4000-8000-000000000907",
+    "name": "gnat",
+    "state": "idle",
+    "pid": 4907,
+    "sessionId": "7f1a2b3c-0907-4000-8000-000000000907",
+    "cwd": "$HOME/figdew"
+  }
+]

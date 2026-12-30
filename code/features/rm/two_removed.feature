@@ -4,8 +4,7 @@ Feature: -rm brings back the last of two removed dudes of one name
   Scenario: -rm takes the last removed dude and leaves the other removed
     * > dude ls
       """
-        ~1  dude1
-        ~2  dude2
+      no dudes yet, start with: dude yolo
       """
     * > dude -rm dude
       """
@@ -13,8 +12,7 @@ Feature: -rm brings back the last of two removed dudes of one name
       """
     * > dude ls
       """
-        ~1  dude1
-        2  dude2
+        1  dude2
       """
     * > cat ~/.claude/dude/roster.json
       """

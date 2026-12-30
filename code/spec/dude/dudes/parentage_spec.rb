@@ -31,6 +31,22 @@ module Dude
         it('gives no dom for an unknown name') do
           expect(sut.dom('zed')).to be_nil
         end
+
+        context 'with the parent in the scratch folder' do
+          let(:roster) do
+            { 'oak ⑂ fir' => { 'parent' => 'oak', 'fork' => 'fir' } }
+          end
+          let(:trash) { Object.new }
+
+          before do
+            stub(Sleep::Trash::Rows).new { trash }
+            stub(trash).row('oak') { { 'dom' => 'plum' } }
+          end
+
+          it('takes the dom of the parent there') do
+            expect(sut.dom('oak ⑂ fir')).to eq('plum')
+          end
+        end
       end
 
       let(:roster) do

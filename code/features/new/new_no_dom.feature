@@ -70,7 +70,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * > dude heron rm
       | removed: heron |
     * > dude ls heron
-      | ~heron |
+      | heron is removed, bring it back with: dude heron on |
     * > dude heron -rm
       | back: heron |
 

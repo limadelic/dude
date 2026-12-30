@@ -17,6 +17,7 @@ module Dude
         let(:known) { Object.new }
         let(:known_pool) { roster.keys }
         let(:removed) { {} }
+        let(:trashed) { [] }
         let(:commands) { %w[abide yolo tell] }
         let(:switches) { [] }
         let(:typed) { commands }
@@ -27,6 +28,8 @@ module Dude
           stub(registry).roster { roster }
           stub(registry).removed { removed.keys }
           stub(registry).removed_rows { removed }
+          stub(registry).trashed { trashed }
+          stub(registry).restorable { removed.keys + trashed }
         end
 
         def rewrite(args)
@@ -178,6 +181,14 @@ module Dude
               [['Maple attic', '-rm'], ['@', 'Maple attic', '-rm']]
           }.each do |name, (args, expected)|
             it(name) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
+        context 'when -rm names a trashed dude' do
+          let(:trashed) { ['otter'] }
+
+          it('finds it in the trash') do
+            expect(rewrite(%w[otter -rm])).to eq(%w[@ otter -rm])
           end
         end
 

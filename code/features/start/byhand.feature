@@ -8,7 +8,7 @@ Feature: A session made by hand is a dude too
       """
     * > dude ls
       """
-        ~1  wren
+      no dudes yet, start with: dude yolo
       """
 
   Scenario: -rm brings back a session made by hand

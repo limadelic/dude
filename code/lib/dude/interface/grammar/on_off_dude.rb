@@ -23,7 +23,7 @@ module Dude
         private
 
         def dude?(name)
-          @registry.roster.key?(name) || @registry.removed.include?(name)
+          @registry.roster.key?(name) || @registry.restorable.include?(name)
         end
 
         def on_off?(word, rest) = ON_OFF.include?(word) && rest.empty?

@@ -1,6 +1,7 @@
 @roster:painted
 Feature: A removed dom shows its forks struck, and -rm brings them back
 
+  @roster:faded
   Scenario: A removed dom keeps its forks in the list
     * > dude dom plum rm
       """
@@ -13,9 +14,6 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
       """
       fig
         fig.finch ⑂ egret
-      ~plum
-        ~plum.finch ⑂ tern
-        ~plum.wren ⑂ moth
       """
     * > dude dom plum -rm
       """
@@ -26,13 +24,14 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
       """
     * > dude forks
       """
+      fig
+        fig.finch ⑂ egret
       plum
         plum.finch ⑂ tern
         ~plum.wren ⑂ moth
-      fig
-        fig.finch ⑂ egret
       """
 
+  @roster:faded
   Scenario: A fork with no dom of its own goes and comes back with its parent
     * > dude dom plum rm
       """
@@ -49,9 +48,6 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
         2  fig.finch
         3  fig.finch ⑂ egret
         4  fig.lark
-      ~plum
-        ~5  plum.finch
-        ~6  plum.wren
       """
     * > dude dom plum -rm
       """
@@ -64,14 +60,22 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
       """
       ash
         1  ash.heron
-      plum
-        2  plum.finch
-        3  plum.finch ⑂ tern
-        4  plum.wren
       fig
-        5  fig.finch
-        6  fig.finch ⑂ egret
-        7  fig.lark
+        2  fig.finch
+        3  fig.finch ⑂ egret
+        4  fig.lark
+      plum
+        5  plum.finch
+        6  plum.finch ⑂ tern
+        7  plum.wren
+      """
+    * > dude forks
+      """
+      fig
+        fig.finch ⑂ egret
+      plum
+        plum.finch ⑂ tern
+        ~plum.wren ⑂ moth
       """
 
   @roster:forkdom
@@ -92,7 +96,4 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
         3  fig.finch
         4  fig.finch ⑂ egret
         5  fig.lark
-      ~plum
-        ~6  plum.finch
-        ~7  plum.wren
       """

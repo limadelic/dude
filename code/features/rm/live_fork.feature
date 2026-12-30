@@ -5,6 +5,5 @@ Feature: Rm of a dude with a live fork
     * > dude heron rm
       | removed: heron |
     * > dude dom plum
-      | ~heron |
       | heron ⑂ dew |
       | heron ⑂ mist |

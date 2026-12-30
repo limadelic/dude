@@ -15,8 +15,10 @@ module Dude
         let(:held) { [] }
         let(:row) { {} }
         let(:taken) { [] }
+        let(:removed) { [] }
 
         before do
+          stub(registry).removed { removed }
           stub(registry).removed_rows { { 'dude' => row } }
           stub(kit).taken?(anything, live) do |number, _live|
             taken.include?(number)
@@ -37,6 +39,12 @@ module Dude
 
               it('counts up from it') { expect(free).to eq('dude2') }
             end
+          end
+
+          context 'when a removed dude has the number' do
+            let(:removed) { %w[dude1] }
+
+            it('gives the next one') { expect(free).to eq('dude2') }
           end
 
           context 'when the plan has the number' do

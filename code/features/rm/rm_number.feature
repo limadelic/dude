@@ -32,10 +32,9 @@ Feature: Ls rm N takes out the row of that number
       | removed: plum |
     * > dude ls
       | 🎳 plum                   |
-      | ~1  plum                  |
-      | 2  Maple attic disk full  |
-      | 3  otter                  |
-      | 4  otter ⑂ feat           |
+      | 1  Maple attic disk full  |
+      | 2  otter                  |
+      | 3  otter ⑂ feat           |
 
   @roster:rmnumber
   Scenario: Ls rm 1 takes out plum and no other dude, whole output
@@ -46,10 +45,9 @@ Feature: Ls rm N takes out the row of that number
     * > dude ls
       """
       🎳 plum
-        ~1  plum
-        2  Maple attic disk full
-        3  otter
-        4  otter ⑂ feat
+        1  Maple attic disk full
+        2  otter
+        3  otter ⑂ feat
       """
 
   @roster:rmnumber
@@ -105,10 +103,8 @@ Feature: Ls rm N takes out the row of that number
     * > dude ls
       """
       🎳 plum
-        ~1  plum
-        2  Maple attic disk full
-        ~3  otter
-        4  otter ⑂ feat
+        1  Maple attic disk full
+        2  otter ⑂ feat
       """
 
   @roster:rmtwin
@@ -123,30 +119,27 @@ Feature: Ls rm N takes out the row of that number
       | no dudes yet, start with: dude yolo |
 
   @roster:removedlive
-  Scenario: Ls rm 1 on a struck row takes that row out and the live dude stands
-    * > dude ls
-      """
-        ~1  dude
-        2  dude
-      """
-    * > dude ls rm 1
-      """
-      removed: dude
-      """
+  Scenario: Ls rm 1 takes the only dude off the list and no dude is left
     * > dude ls
       """
         1  dude
       """
-
-  @roster:removedlive
-  Scenario: Ls rm 2 takes the live dude off the list and the struck row stays
-    * > dude ls rm 2
+    * > dude ls rm 1
       """
       off the list: dude
       """
     * > dude ls
+      | no dudes yet, start with: dude yolo |
+
+  @roster:removedlive
+  Scenario: Ls rm 2 on a missing row says no dude 2 and the dude stays
+    * > dude ls rm 2
       """
-        ~1  dude
+      no dude 2
+      """
+    * > dude ls
+      """
+        1  dude
       """
 
   @roster:rmnumber

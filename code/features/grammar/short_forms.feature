@@ -8,7 +8,6 @@ Feature: Rm, -rm and mv take a dude by its name alone
       """
       🌰 oak
         ~fig.maple
-        ~lime.birch
         ~pear.maple
         ~wren.egret
       """

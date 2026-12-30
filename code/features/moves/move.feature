@@ -122,7 +122,7 @@ Feature: Move a dude to another dom
     * > dude wren mv dom fig
       | dom fig is removed |
     * > dude dom fig
-      | wren |
+      | unknown dom: fig |
 
   Scenario Outline: Move refuses a set that is everybody and moves nothing
     * > dude <words>

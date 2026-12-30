@@ -5,7 +5,7 @@
     ["fork NAME mv NEW", "Make a fork a dude with a new name"],
     ["fork NAME mv dom DOM", "Move a fork to another dom"],
     ["fork NAME color blue", "Set the color of a fork"],
-    ["fork NAME rm", "Stop a fork and strike it through"]
+    ["fork NAME rm", "Move a fork to /tmp"]
   ],
   "pomo": [
     ["pomo", "Start 25 min of work"],

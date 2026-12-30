@@ -10,7 +10,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude fork NAME mv NEW      # Make a fork a dude with a new name
       dude fork NAME mv dom DOM  # Move a fork to another dom
       dude fork NAME color blue  # Set the color of a fork
-      dude fork NAME rm          # Stop a fork and strike it through
+      dude fork NAME rm          # Move a fork to /tmp
       """
 
   Scenario: Help of pomo gives its line, then one line for each form

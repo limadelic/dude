@@ -10,10 +10,9 @@ Feature: Off and rm keep a dude with no roster row in the list
     * > dude ls
       """
         1  dude
-        ~2  dude1
       """
 
-  Scenario: A removed dude with no row shows struck beside the other
+  Scenario: A removed dude with no row shows nothing beside the other
     * > dude rm dude
       """
       dude is dude1 now
@@ -21,8 +20,7 @@ Feature: Off and rm keep a dude with no roster row in the list
       """
     * > dude ls
       """
-        ~1  dude
-        ~2  dude1
+      no dudes yet, start with: dude yolo
       """
 
   @roster:nodomlive

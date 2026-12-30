@@ -25,6 +25,11 @@ module Dude
         @store.read.dig(group, name)
       end
 
+      def sharers(home)
+        rows = @store.read.fetch('dudes', {})
+        rows.select { |_, row| row['home'] == home }.keys
+      end
+
       def claim(group, name, row)
         @lock.hold { claim_locked(group, name, row) }
       end

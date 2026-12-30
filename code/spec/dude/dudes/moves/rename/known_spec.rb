@@ -81,6 +81,16 @@ module Dude
               stub(Lookup).new(live) { lookup }
               stub(lookup).id('otter', { 'id' => 'o1' }) { 'o9' }
               mock(Birth::NameTaken).new('wren', registry, rest) { check }
+              stub(registry).removed { [] }
+            end
+
+            context 'when the name is removed' do
+              before do
+                stub(registry).removed { ['wren'] }
+                mock(check).call { false }
+              end
+
+              it('is true') { expect(sut.taken?('wren', 'otter')).to be true }
             end
 
             context 'when the name is in use' do

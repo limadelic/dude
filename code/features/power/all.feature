@@ -36,7 +36,6 @@ Feature: All takes every dude on the list, and no removed dude or fork
       fig
         fig.finch
         fig.finch ⑂ egret
-        ~fig.lark
       """
     * > dude ls color
       """

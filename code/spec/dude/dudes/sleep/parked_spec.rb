@@ -108,6 +108,15 @@ module Dude
           it('deletes only the named row') { sut.delete('fig') }
         end
 
+        describe '#put' do
+          before do
+            disk.merge!('oak' => oak)
+            mock(Files).save(path, { 'oak' => oak, 'fig' => fig })
+          end
+
+          it('adds the row under the name') { sut.put('fig', fig) }
+        end
+
         describe '#rename' do
           let(:home) { '/fixture/fig/.claude/silos/fig' }
           let(:target) { '/fixture/fig/.claude/silos/wren' }

@@ -11,7 +11,7 @@ Feature: Help shows the commands and the words of a sentence
         dude [NAME] on                 # Bring a dude back with his session
         dude [NAME] off                # Stop a dude and keep his session
         dude NAME mv NEW               # Give a dude a new name
-        dude [NAME] rm                 # Stop a dude and strike it through in dude ls
+        dude [NAME] rm                 # Move a dude to /tmp
         dude bar [PIECE...] [on|off]   # Print the bar or pieces: brain, sun, moon, usage or models; on and off switch it
         dude global [SECTION]          # Print the global CLAUDE.md or one section of it
         dude local [SECTION]           # Print the local or one section
@@ -58,7 +58,7 @@ Feature: Help shows the commands and the words of a sentence
       | off    | dude [NAME] off  # Stop a dude and keep his session                                                    |
       | sort   | dude dom NAME sort  # Sort the dudes of a dom, the don first                                           |
       | eli    | dude eli [global\|local]  # Check a rules file for faults, by line                                     |
-      | rm     | dude [NAME] rm  # Stop a dude and strike it through in dude ls                                         |
+      | rm     | dude [NAME] rm  # Move a dude to /tmp                                                                 |
       | -rm    | dude [NAME] -rm  # Bring a removed dude back                                                           |
       | color  | dude [NAME] color [COLOR]  # Show or set the color of a dude                                           |
       | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |

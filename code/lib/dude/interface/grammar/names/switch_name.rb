@@ -26,7 +26,7 @@ module Dude
           GROUPS = ['mv', *PATTERNS.keys]
           REMOVED = '-rm'
           def self.rewrite(args, registry, commands, typed, switches)
-            pool = -> { Known.pool(registry) + registry.removed }
+            pool = -> { Known.pool(registry) + registry.restorable }
             leads = LeadingName.new(args, typed, pool).call
             new(leads, registry, commands, switches).call
           end
@@ -80,9 +80,11 @@ module Dude
           def front_dom?(word, rest) =
             word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
-          def pool = @pool ||= Known.new(@registry).pool + @registry.removed
+          def pool = @pool ||= Known.new(@registry).pool + @registry.restorable
 
-          def removed_pool = Aside.names(@registry) + Off.new.names
+          def removed_pool
+            Aside.names(@registry) + Off.new.names + @registry.trashed
+          end
 
           def command?
             word = words.first

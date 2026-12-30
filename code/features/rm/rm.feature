@@ -5,10 +5,16 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude ls otter
-      | ~otter |
+      | otter is removed, bring it back with: dude otter on |
     * > dude dom plum
-      | ~otter |
-      | heron  |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+      """
 
   Scenario: -rm brings the dude back
     * > dude otter rm
@@ -35,7 +41,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude ls otter
-      | ~otter |
+      | otter is removed, bring it back with: dude otter on |
     * > dude otter -rm
       | back: otter |
     * > dude ls otter
@@ -44,11 +50,11 @@ Feature: Rm takes dudes out, and -rm brings them back
         otter
       """
 
-  Scenario: A dude that does not stop fails and shows struck
+  Scenario: A dude that does not stop fails and shows as a normal row
     * > dude gull rm
       | gull: Could not stop gull |
     * > dude dom plum
-      | ~gull |
+      | gull |
       | heron |
 
   @claude:stuck
@@ -108,8 +114,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom elm rm
       | removed: elm.fern |
     * > dude ls
-      | ~7  elm      |
-      | ~8  elm.fern |
       | 3  heron     |
 
   Scenario: Rm after a dom shows the dom struck in every list
@@ -118,19 +122,14 @@ Feature: Rm takes dudes out, and -rm brings them back
       | removed: elm      |
       | removed: elm.fern |
     * > dude ls
-      | ~🌳 elm    |
-      | ~7  elm      |
-      | ~8  elm.fern |
       | 3  heron     |
     * > dude doms
       """
       🎳 plum 6
-      ~🌳 elm  2
+      ~🌳 elm  0
       """
     * > dude dom elm
-      | ~🌳 elm    |
-      | ~elm      |
-      | ~elm.fern |
+      | unknown dom: elm |
 
   Scenario: A dom that is not in the roster is unknown
     * > dude dom gecko
@@ -171,7 +170,6 @@ Feature: Rm takes dudes out, and -rm brings them back
         6  otter
       🌳 elm
         7  elm
-        ~8  elm.fern
       """
 
   Scenario: Rm with an unknown name fails
@@ -203,7 +201,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude <words>
       | that means more than one dude: name one |
     * > dude ls otter
-      | ~otter |
+      | otter is removed, bring it back with: dude otter on |
 
     Examples:
       | words           |
@@ -213,3 +211,4 @@ Feature: Rm takes dudes out, and -rm brings them back
       | * -rm           |
       | ls -*otter* -rm |
       | ls -color -rm   |
+

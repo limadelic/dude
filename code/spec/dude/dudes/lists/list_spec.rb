@@ -109,8 +109,6 @@ module Dude
 
         describe '#call' do
           let(:otters) { sut.call.split("\n").grep(/otter/) }
-          let(:struck_otter) { "  \e[2;9motter\e[0m" }
-          let(:pair) { ['  otter', struck_otter] }
           let(:text) { sut.call }
           let(:rows) { text.split("\n") }
           let(:alpha_one) { '  alpha.one' }
@@ -202,9 +200,7 @@ module Dude
               }
             end
 
-            let(:once) { [struck_otter] }
-
-            it('prints it once, struck') { expect(otters).to eq(once) }
+            it('prints nothing') { expect(otters).to eq([]) }
           end
 
           context 'when a removed dude name is live in another session' do
@@ -222,7 +218,7 @@ module Dude
             end
 
             describe '#otters', 'prints other session' do
-              it { expect(otters).to contain_exactly(*pair) }
+              it { expect(otters).to eq(['  otter']) }
             end
           end
 
@@ -246,7 +242,7 @@ module Dude
             end
 
             describe '#otters', 'prints other session' do
-              it { expect(otters).to contain_exactly(*pair) }
+              it { expect(otters).to eq(['  otter']) }
             end
           end
 
@@ -503,9 +499,9 @@ module Dude
               }
             end
 
-            let(:pair) { ["  \e[1mdude\e[0m", "  \e[2;9mdude1\e[0m"] }
+            let(:pair) { ["  \e[1mdude\e[0m"] }
 
-            it('prints dude, then struck dude1') { expect(lines).to eq(pair) }
+            it('prints only dude') { expect(lines).to eq(pair) }
           end
 
           context 'when a removed dude1 is there and a live dude2 has no row' do
@@ -520,9 +516,9 @@ module Dude
               }
             end
 
-            let(:pair) { ["  \e[2;9mdude1\e[0m", "  \e[1mdude2\e[0m"] }
+            let(:pair) { ["  \e[1mdude2\e[0m"] }
 
-            it('prints dude1 first, then dude2') { expect(lines).to eq(pair) }
+            it('prints only dude2') { expect(lines).to eq(pair) }
           end
 
           context 'when two live dudes with no row come in the wrong order' do
@@ -1100,7 +1096,6 @@ module Dude
           let(:plain_text) do
             [
               '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork',
-              "  \e[2;9motter\e[0m",
               '🎳 beta', "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
               "  \e[2;9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
             ].join("\n")
@@ -1117,26 +1112,10 @@ module Dude
 
           context 'when struck' do
             let(:struck) { true }
-            let(:struck_text) do
-              [
-                '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork',
-                "  \e[2;9m#{kit}\e[0m", "  \e[2;9motter\e[0m", '🎳 beta',
-                "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
-                "  \e[2;9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
-              ].join("\n")
-            end
-            let(:fork_text) do
-              [
-                '🐶 alpha', '  alpha.one ⑂ fork', "  \e[2;9m#{kit}\e[0m"
-              ].join("\n")
-            end
-
-            let(:listed) { sut.call }
-
-            it('strikes the removed dude') { expect(listed).to eq(struck_text) }
+            let(:fork_text) { ['🐶 alpha', '  alpha.one ⑂ fork'].join("\n") }
             let(:forks) { sut.call(forks: true) }
 
-            it('strikes the removed fork') { expect(forks).to eq(fork_text) }
+            it('leaves the removed fork out') { expect(forks).to eq(fork_text) }
 
             context 'when the removed fork has no dom of its own' do
               let(:removed_rows) do
@@ -1151,11 +1130,9 @@ module Dude
               end
 
               let(:dom_forks) { sut.call(forks: true, dom: 'alpha') }
-              let(:shown) do
-                "🐶 alpha\n  alpha.one ⑂ fork\n  \e[2;9m#{kit}\e[0m"
-              end
+              let(:shown) { "🐶 alpha\n  alpha.one ⑂ fork" }
 
-              it('shows it under its parent') { expect(dom_forks).to eq(shown) }
+              it('leaves it out') { expect(dom_forks).to eq(shown) }
             end
 
             context 'when the dom of the removed fork is unknown' do
@@ -1169,15 +1146,13 @@ module Dude
               end
 
               let(:listed) { sut.call(forks: true) }
-              let(:shown) do
-                "🐶 alpha\n  alpha.one ⑂ fork\n❔ no dom\n  \e[2;9m#{kit}\e[0m"
-              end
+              let(:shown) { "🐶 alpha\n  alpha.one ⑂ fork" }
 
-              it('shows it under no dom') { expect(listed).to eq(shown) }
+              it('leaves the removed fork out') { expect(listed).to eq(shown) }
             end
           end
 
-          it('strikes it in plain') { expect(sut.call).to eq(plain_text) }
+          it('leaves it out of plain') { expect(sut.call).to eq(plain_text) }
 
           context 'when the dom of a removed dude is removed' do
             let(:all_doms) { { 'gull' => { 'label' => '~/dom/gull🐦' } } }
@@ -1186,8 +1161,8 @@ module Dude
             end
             let(:struck_kite) { "  \e[2;9mkite\e[0m" }
 
-            it('prints the dom label') { expect(rows).to include('🐦 gull') }
-            it('prints it struck') { expect(rows).to include(struck_kite) }
+            it('prints no dom label') { expect(rows).not_to include('🐦 gull') }
+            it('prints no kite') { expect(rows).not_to include(struck_kite) }
           end
 
           let(:forked) { 'heron ⑂ kit' }
@@ -1204,10 +1179,10 @@ module Dude
             context 'when struck' do
               let(:struck) { true }
 
-              it('live row struck') { expect(rows).to include(struck_otter) }
+              it('leaves it out') { expect(rows).not_to include(struck_otter) }
             end
 
-            it('strikes the otter') { expect(rows).to include(struck_otter) }
+            it('shows the live otter') { expect(rows).to include('  otter') }
           end
         end
       end

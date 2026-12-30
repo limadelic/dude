@@ -170,7 +170,6 @@ Feature: The Locals section of a core lists its live forks
       """
       🔴 fig
         ~lark ⑂ dew
-        ~otter ⑂ dew
         ~otter ⑂ fog
       lark ⑂ dew is a fork
       otter ⑂ fog is a fork

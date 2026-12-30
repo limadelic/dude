@@ -1,5 +1,6 @@
 [
   {
+    "id": "5e7c0a10-0101-4000-8000-000000000101",
     "name": "ash.heron",
     "state": "idle",
     "pid": 4601,
@@ -7,6 +8,7 @@
     "cwd": "$HOME/ash"
   },
   {
+    "id": "5e7c0a10-0102-4000-8000-000000000102",
     "name": "plum.finch",
     "state": "idle",
     "pid": 4602,
@@ -14,6 +16,7 @@
     "cwd": "$HOME/plum"
   },
   {
+    "id": "5e7c0a10-0103-4000-8000-000000000103",
     "name": "fig.finch",
     "state": "idle",
     "pid": 4603,
@@ -21,6 +24,7 @@
     "cwd": "$HOME/fig"
   },
   {
+    "id": "5e7c0a10-0104-4000-8000-000000000104",
     "name": "plum.wren",
     "state": "idle",
     "pid": 4604,
@@ -28,6 +32,7 @@
     "cwd": "$HOME/plum"
   },
   {
+    "id": "5e7c0a10-0105-4000-8000-000000000105",
     "name": "plum.finch ⑂ tern",
     "state": "idle",
     "pid": 4605,
@@ -35,6 +40,7 @@
     "cwd": "$HOME/plum"
   },
   {
+    "id": "5e7c0a10-0106-4000-8000-000000000106",
     "name": "fig.finch ⑂ egret",
     "state": "idle",
     "pid": 4606,
@@ -42,6 +48,7 @@
     "cwd": "$HOME/fig"
   },
   {
+    "id": "5e7c0a10-0107-4000-8000-000000000107",
     "name": "fig.lark",
     "state": "idle",
     "pid": 4607,
@@ -49,6 +56,7 @@
     "cwd": "$HOME/fig"
   },
   {
+    "id": "5e7c0a10-0109-4000-8000-000000000109",
     "name": "plum.finch ⑂ kite",
     "state": "idle",
     "pid": 4609,

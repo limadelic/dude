@@ -82,6 +82,47 @@ module Dude
         it('is empty before load') { expect(sut.removed_rows).to eq({}) }
       end
 
+      describe '#trashed' do
+        let(:rows) { Object.new }
+
+        before do
+          stub(Sleep::Trash::Rows).new { rows }
+          stub(rows).names { ['otter'] }
+        end
+
+        it('gives the names in the trash') do
+          expect(sut.trashed).to eq(['otter'])
+        end
+      end
+
+      describe '#trashed_rows' do
+        let(:rows) { Object.new }
+
+        before do
+          stub(Sleep::Trash::Rows).new { rows }
+          stub(rows).rows { [{ 'name' => 'otter', 'roster' => dude }] }
+        end
+
+        let(:dude) { { 'dom' => 'sun' } }
+
+        it('gives each trashed name with its roster row') do
+          expect(sut.trashed_rows).to eq('otter' => dude)
+        end
+      end
+
+      describe '#restorable' do
+        let(:rows) { Object.new }
+
+        before do
+          stub(Sleep::Trash::Rows).new { rows }
+          stub(rows).names { ['otter'] }
+        end
+
+        it('gives the trashed names with the removed ones') do
+          expect(sut.restorable).to eq(['otter'])
+        end
+      end
+
       describe 'default source' do
         let(:fresh) { described_class.new.tap(&:load) }
 
@@ -165,7 +206,7 @@ module Dude
         end
 
         let(:otter) { data['silos']['otter'] }
-        let(:shown) { reg.plain_roster.keys }
+        let(:shown) { reg.roster.keys }
 
         let(:marked) { { 'otter' => otter } }
 
@@ -184,14 +225,14 @@ module Dude
         it('knows every row') do
           expect(reg.known_rows.keys).to eq(%w[heron otter])
         end
-        it('shows the marked dude') { expect(shown).to eq(%w[heron otter]) }
+        it('hides the marked dude') { expect(shown).to eq(%w[heron]) }
 
         context 'with a removed row made by hand' do
           let(:data) do
             { 'silos' => { 'wren' => { 'id' => 'uuid-w', 'removed' => true } } }
           end
 
-          it('shows it in the plain roster') { expect(shown).to eq(['wren']) }
+          it('hides it from the plain roster') { expect(shown).to eq([]) }
         end
 
         context 'when the marked row is a fork' do
@@ -265,9 +306,7 @@ module Dude
           end
 
           it('keeps the dude in rows') { expect(reg.known).to eq(%w[otter]) }
-          it('shows the dude') do
-            expect(reg.plain_roster.keys).to eq(['otter'])
-          end
+          it('hides the dude') { expect(reg.roster.keys).to eq([]) }
         end
 
         context 'when the dom of a dude is removed' do
@@ -289,11 +328,10 @@ module Dude
             }
           end
           let(:dropped) { %w[fern otter] }
-          let(:plain) { %w[heron fern otter] }
+          let(:plain) { %w[heron] }
 
-          it('takes the dude out') { expect(reg.roster.keys).to eq(['heron']) }
+          it('takes the dude out') { expect(reg.roster.keys).to eq(plain) }
           it('gives the dude as removed') { expect(reg.removed).to eq(dropped) }
-          it('shows it in plain') { expect(reg.plain_roster.keys).to eq(plain) }
         end
 
         context 'when the dom of a dude has no row' do

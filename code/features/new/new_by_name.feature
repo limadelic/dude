@@ -84,7 +84,6 @@ Feature: New makes a dude in the dom of its caller
     * > dude dom elm
       """
       elm
-        ~gull
         robin
         swift
         wren
@@ -102,7 +101,6 @@ Feature: New makes a dude in the dom of its caller
       """
       elm
         dude
-        ~gull
         swift
         wren
       """

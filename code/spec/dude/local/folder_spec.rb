@@ -195,6 +195,26 @@ module Dude
         end
       end
 
+      describe '#path of a fork of a core in the scratch folder' do
+        let(:name) { 'moss ⑂ zim' }
+        let(:roster) do
+          { 'moss ⑂ zim' => { 'parent' => 'moss', 'fork' => 'zim' } }
+        end
+        let(:trash) { Object.new }
+        let(:existing) { ['/fixture/moss/CLAUDE.local.md'] }
+
+        before do
+          stub(Dudes::Sleep::Trash::Rows).new { trash }
+          stub(trash).row('moss') do
+            { 'type' => 'solo', 'home' => '/fixture/moss' }
+          end
+        end
+
+        it 'takes the folder where the local of the core is found' do
+          expect(sut.path).to eq('/fixture/moss')
+        end
+      end
+
       describe '#path of a solo or core that is not a don' do
         let(:name) { 'moss' }
         let(:roster) do

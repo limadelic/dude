@@ -45,9 +45,9 @@ module Dude
 
         private
 
-        def parentage = @parentage ||= @family.call(shown)
+        def parentage = @parentage ||= @family.call(@registry.known_rows)
 
-        def shown = @struck ? @registry.known_rows : @registry.plain_roster
+        def shown = @registry.roster
       end
     end
   end

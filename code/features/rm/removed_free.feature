@@ -1,17 +1,16 @@
 @roster:removedfree @claude:trusts_fig
 Feature: The name of a removed dude is free, and the removed dude comes back
 
-  Scenario: Rm dude, then new makes dude and sets the removed one aside as dude1
+  Scenario: Rm dude, then new makes dude
     * > dude rm dude
       | removed: dude |
     * > dude new
       | made: dude |
     * > dude ls
       | dude |
-      | dude1 |
-    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
       """
-      You are dude1.
+      You are dude.
       """
 
   Scenario: -rm dude brings the removed dude back as dude1
@@ -26,11 +25,11 @@ Feature: The name of a removed dude is free, and the removed dude comes back
     * > dude rm dude
       | removed: dude |
     * > dude new
-      | dude is dude1 now |
-      | dude ⑂ feat is dude1 ⑂ feat now |
-      | made: dude |
+      """
+      made: dude
+      """
     * > dude forks
-      | dude1 ⑂ feat |
+      | dude ⑂ feat |
 
   @roster:removedlive
   Scenario: A live session renamed to dude takes the name
@@ -41,11 +40,10 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       """
 
   @roster:removedlive
-  Scenario: A live dude named dude shows beside the removed one
+  Scenario: A live dude named dude is the only one listed
     * > dude ls
       """
-        ~1  dude
-        2  dude
+        1  dude
       """
 
   @roster:removedlive
@@ -73,10 +71,71 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       """
     * > dude ls
       """
-        ~1  dude2
-        2  quill
+        1  quill
       """
-    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.local.md
+
+  @roster:removedfree
+  Scenario: -rm dude right after rm brings the dude back as dude
+    * > dude rm dude
+      | removed: dude |
+    * > dude -rm dude
+      | back: dude |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
       """
-      - riley: the rug ties the room
+      You are dude.
+      """
+
+  @roster:removedfree
+  Scenario: Rm, then new keeps the name dude, and -rm dude brings the removed one back as dude1
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      | made: dude |
+    * > dude -rm dude
+      | back: dude1 |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:oldremoved
+  Scenario: Rm, then new prints only made, and -rm dude leaves the old removed dude1 alone
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude -rm dude
+      | back: dude2 |
+    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
+      """
+      You are dude1.
+      """
+    * > cat ~/fig/.claude/dudes/dude2/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:oldsilos
+  Scenario: Rm, then new prints only made, and -rm dude brings the removed dude back as dude2
+    * > dude ls
+      """
+        1  dude
+      """
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude ls
+      """
+        1  dude
+      """
+    * > dude -rm dude
+      | back: dude2 |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
       """

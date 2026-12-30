@@ -16,7 +16,6 @@ Feature: A dude with no dom
       ❔ no dom
         2  finch
         3  heron
-        ~4  wren
       """
 
   @roster:nodomlive
@@ -59,11 +58,13 @@ Feature: A dude with no dom
       | on: finch |
 
   @roster:nodom
-  Scenario: Rm takes a dude with no dom out and shows it struck
+  Scenario: Rm takes a dude with no dom out and shows nothing
     * > dude finch rm
       | removed: finch |
     * > dude ls finch
-      | ~finch |
+      """
+      no dudes yet, start with: dude yolo
+      """
 
   @roster:nodom
   Scenario: -rm brings a dude with no dom back

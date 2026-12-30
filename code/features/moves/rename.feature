@@ -9,7 +9,6 @@ Feature: Mv gives a dude a new name
       🔴 fig
         fig.oak
         ~finch
-        ~heron
         reed
         wren
         wren ⑂ dew
@@ -23,13 +22,12 @@ Feature: Mv gives a dude a new name
       🔴 fig
         1  fig.oak
         ~2  finch
-        ~3  heron
-        4  reed
-        5  wren
-        6  wren ⑂ dew
+        3  reed
+        4  wren
+        5  wren ⑂ dew
       🎳 plum
-        7  crow
-        8  jay
+        6  crow
+        7  jay
       """
 
     Examples:
@@ -61,7 +59,6 @@ Feature: Mv gives a dude a new name
       🔴 fig
         fig.oak
         ~finch
-        ~heron
         otter
         otter ⑂ fog
         reed
@@ -76,7 +73,6 @@ Feature: Mv gives a dude a new name
       🔴 fig
         fig.oak
         ~finch
-        ~heron
         otter
         otter ⑂ dew
         reed
@@ -107,7 +103,6 @@ Feature: Mv gives a dude a new name
       🔴 fig
         fig.elm
         ~finch
-        ~heron
         otter
         otter ⑂ dew
         reed
@@ -121,7 +116,6 @@ Feature: Mv gives a dude a new name
     * > dude forks
       """
       🔴 fig
-        ~lark ⑂ dew
         moss ⑂ fix
         otter ⑂ dew
       """
@@ -136,7 +130,6 @@ Feature: Mv gives a dude a new name
     * > dude forks
       """
       🔴 fig
-        ~lark ⑂ dew
         otter ⑂ dew
         wren ⑂ fix
       """

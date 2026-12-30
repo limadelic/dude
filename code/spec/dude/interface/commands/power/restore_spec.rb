@@ -17,8 +17,11 @@ module Dude
           let(:relaunch) { Object.new }
           let(:targets) { [['otter', 'o1', '/fixture/plum']] }
           let(:results) { [['otter', :ok, nil]] }
+          let(:back) { Object.new }
 
           before do
+            stub(Dudes::Sleep::Trash::Back).new(anything, registry) { back }
+            stub(back).call { false }
             stub(Env).session { 'g1' }
             stub(Pending).new(words, retired, 'g1') { pending }
             stub(pending).call { targets }
@@ -56,6 +59,21 @@ module Dude
                 before { mock(Terminal).puts('back: otter') }
 
                 it('unmarks the dude and prints its line') { sut.call }
+              end
+
+              context 'when a dude of the dom comes back from the trash' do
+                let(:trash_dom) { Object.new }
+
+                before do
+                  stub(Dudes::Sleep::Trash::Dom).new('plum', registry) do
+                    trash_dom
+                  end
+                  stub(trash_dom).call { ['plum.fern'] }
+                  mock(writer).restore('dudes', 'plum.fern')
+                  mock(Terminal).puts('back: otter')
+                end
+
+                it('unmarks the trashed dude too') { sut.call }
               end
 
               context 'when no dude is retired in the dom' do
@@ -99,6 +117,35 @@ module Dude
               end
 
               it('restores the dude only and prints its line') { sut.call }
+            end
+
+            context 'when the on word is in the words' do
+              let(:words) { %w[otter on] }
+
+              before do
+                stub(back).call { true }
+                stub(registry).retired { retired }
+                dont_allow(Dudes::Moves::Aside).takeover
+                mock(Dudes::Sleep::Trash::Back).new('otter', registry) { back }
+                mock_unmarks
+                mock(Terminal).puts('back: otter')
+              end
+
+              it('looks up the dude without the on word') { sut.call }
+            end
+
+            context 'when the dude is back from the trash' do
+              let(:words) { %w[otter] }
+
+              before do
+                stub(back).call { true }
+                stub(registry).retired { retired }
+                dont_allow(Dudes::Moves::Aside).takeover
+                mock_unmarks
+                mock(Terminal).puts('back: otter')
+              end
+
+              it('restores it and skips the takeover') { sut.call }
             end
 
             context 'when the name is an off dude' do

@@ -32,7 +32,9 @@ Feature: On and off start and stop dudes
   @roster:listed @off:listed
   Scenario: On brings back a removed dude, as -rm does
     * > dude ls
-      | ~1  dude |
+      """
+      no dudes yet, start with: dude yolo
+      """
     * > dude on
       | back: dude |
     * > dude ls
@@ -43,7 +45,9 @@ Feature: On and off start and stop dudes
   @roster:listed @off:listed
   Scenario: On by the removed dude's own name brings it back the same way
     * > dude ls
-      | ~1  dude |
+      """
+      no dudes yet, start with: dude yolo
+      """
     * > dude dude on
       | back: dude |
     * > dude ls

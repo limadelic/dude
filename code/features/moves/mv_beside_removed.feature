@@ -11,7 +11,6 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
       ❔ no dom
         1  sage
-        ~2  walter1
       """
     * > cat ~/.claude/dude/roster.json
       """

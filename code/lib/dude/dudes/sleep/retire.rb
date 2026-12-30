@@ -1,11 +1,12 @@
 require_relative '../../claude/failure/busy'
-require_relative '../roster'
 require_relative 'park'
+require_relative 'trash/bin'
 
 module Dude
   module Dudes
     module Sleep
       class Retire
+        Bin = Trash::Bin
         Failed = Claude::Failure::Failed
         Busy = Claude::Failure::Busy
 
@@ -28,9 +29,7 @@ module Dude
           raise
         end
 
-        def mark
-          Roster.new.remove('dudes', @name, @id)
-        end
+        def mark = Bin.new(@name, @id).call
       end
     end
   end

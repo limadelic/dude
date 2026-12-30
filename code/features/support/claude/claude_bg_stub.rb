@@ -48,7 +48,7 @@ module ClaudeBgStub
       row = { id: id, name: name, state: 'idle', status: 'idle', pid: Process.pid, sessionId: sid, cwd: cwd }
       %w[live.json all.json].each do |file|
         path = File.join('#{@bin}', file)
-        rows = JSON.parse(File.read(path)).reject { |job| job['id'] == id }
+        rows = JSON.parse(File.read(path)).reject { |job| job['sessionId'] == sid }
         File.write(path, JSON.generate(rows << row))
       end
       FileUtils.touch(File.join(dir, "\#{sid}.jsonl"))

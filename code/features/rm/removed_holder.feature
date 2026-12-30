@@ -78,7 +78,6 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
     * > cd ~/fig
     * > dude dude new fork feat
       """
-        ~dude
         dude
       dude is dude2 now
       dude ⑂ feat: no folder

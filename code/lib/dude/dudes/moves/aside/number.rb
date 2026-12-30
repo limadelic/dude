@@ -20,6 +20,7 @@ module Dude
 
           def free?(free, name, taken)
             !taken.include?(free) && !@kit.taken?(free, @live) &&
+              !@registry.removed.include?(free) &&
               !folder?(free, @registry.removed_rows.dig(name, 'home'))
           end
 

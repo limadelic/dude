@@ -305,7 +305,8 @@ module Dude
 
         before do
           stub(Registry::LOADED).all_doms { {} }
-          stub(Registry::LOADED).plain_roster { roster }
+          stub(Registry::LOADED).roster { roster }
+          stub(Registry::LOADED).known_rows { roster }
           stub(Registry::LOADED).parentage { parentage }
           stub(Dudes::Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }

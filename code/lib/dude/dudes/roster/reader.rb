@@ -3,6 +3,7 @@ require_relative '../parentage'
 require_relative 'shape'
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../sleep/trash/rows'
 require_relative 'saved'
 
 module Dude
@@ -10,6 +11,7 @@ module Dude
     class Roster
       class Reader
         Parentage = Dudes::Parentage
+        Rows = Dudes::Sleep::Trash::Rows
         Saved = Dudes::Roster::Saved
         Shape = Dudes::Roster::Shape
         OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
@@ -58,16 +60,24 @@ module Dude
           @removed_rows
         end
 
+        def trashed
+          Rows.new.names
+        end
+
+        def trashed_rows
+          Rows.new.rows.to_h { |row| [row['name'], row['roster']] }
+        end
+
+        def restorable
+          removed + trashed
+        end
+
         def retired
           Retired.new(saved: @saved).tap(&:load)
         end
 
         def all_doms
           @all_doms
-        end
-
-        def plain_roster
-          @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
         end
 
         def known_rows

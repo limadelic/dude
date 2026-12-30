@@ -8,12 +8,20 @@ module Dude
       end
 
       def self.text(name, registry)
-        return "no dude named #{name}" unless registry.removed_rows.key?(name)
+        return "no dude named #{name}" unless gone?(name, registry)
 
-        dom = registry.parentage.dom(name)
+        dom = dom_of(name, registry)
         return back(name, "dude dom #{dom} -rm") if dom_gone?(registry, dom)
 
         back(name, "dude #{name} on")
+      end
+
+      def self.gone?(name, registry)
+        registry.removed_rows.key?(name) || registry.trashed_rows.key?(name)
+      end
+
+      def self.dom_of(name, registry)
+        registry.trashed_rows.dig(name, 'dom') || registry.parentage.dom(name)
       end
 
       def self.back(name, cmd)

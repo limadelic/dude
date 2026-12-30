@@ -6,6 +6,8 @@ require_relative '../../../dudes/roster/off'
 require_relative 'only_dom'
 require_relative 'pending'
 require_relative '../../../dudes/sleep/relaunch'
+require_relative '../../../dudes/sleep/trash/back'
+require_relative '../../../dudes/sleep/trash/dom'
 
 module Dude
   module Interface
@@ -14,6 +16,8 @@ module Dude
         class Restore
           Aside = Dudes::Moves::Aside
           Relaunch = Dudes::Sleep::Relaunch
+          Back = Dudes::Sleep::Trash::Back
+          DomBack = Dudes::Sleep::Trash::Dom
           Off = Dudes::Roster::Off
           Filters = Interface::Filters
           NAMED = Filters::NAMED
@@ -27,6 +31,7 @@ module Dude
 
           def call
             return back_off if off_back?
+            return back_dudes if Back.new(name, @registry).call
 
             Aside.takeover(@registry, @words)
             back_dudes
@@ -35,13 +40,19 @@ module Dude
           private
 
           def back_dudes
+            given = back_dom
             retired = @registry.retired
             targets = Pending.new(@words, retired, Env.session).call
-            unmark_all(targets, retired)
+            unmark_all(targets, retired, given)
             report(Relaunch.new(targets).call)
           end
 
-          def name = (@words - [NAMED, '-rm']).join(' ')
+          def back_dom
+            dom = OnlyDom.new(@words).name
+            dom ? DomBack.new(dom, @registry).call : []
+          end
+
+          def name = (@words - [NAMED, '-rm', 'on']).join(' ')
 
           def off_back? = @off.show(name)
 
@@ -49,9 +60,9 @@ module Dude
             Terminal.puts "back: #{name}"
           end
 
-          def unmark_all(targets, retired)
+          def unmark_all(targets, retired, given)
             OnlyDom.new(@words).row(retired)&.restore
-            targets.each { |name, _id, _folder| unmark(name) }
+            (given + targets.map(&:first)).each { |name| unmark(name) }
           end
 
           def unmark(name)

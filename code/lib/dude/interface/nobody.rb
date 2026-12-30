@@ -16,6 +16,12 @@ module Dude
       def none? = @known.names.empty? && @known.removed.empty?
 
       def text = @yes.yes? ? TEXT : YOLO
+
+      def list_text
+        return '' unless (@known.names - @known.removed).empty?
+
+        @known.names.empty? ? text : YOLO
+      end
     end
   end
 end

@@ -93,7 +93,9 @@ module Dude
           context 'when struck' do
             let(:struck) { true }
 
-            it('gives every known dude') { expect(rows).to eq(known.keys) }
+            it('gives every roster dude, no removed one') do
+              expect(rows).to eq(roster.keys)
+            end
           end
         end
 

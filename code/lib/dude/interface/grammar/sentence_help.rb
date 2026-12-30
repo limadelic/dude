@@ -30,7 +30,7 @@ module Dude
           'eli' => [
             'eli [global|local]', 'Check a rules file for faults, by line'
           ],
-          'rm' => ['[NAME] rm', 'Stop a dude and strike it through in dude ls'],
+          'rm' => ['[NAME] rm', 'Move a dude to /tmp'],
           '-rm' => ['[NAME] -rm', 'Bring a removed dude back'],
           'color' => [
             '[NAME] color [COLOR]', 'Show or set the color of a dude'
