@@ -28,13 +28,13 @@ require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
 require_relative 'pomo/command'
 require_relative '../dudes/roster/listener'
-require_relative '../local/locals/fork'
-require_relative '../local/locals/writer'
-require_relative '../local/locals/unfork'
+require_relative '../local/locals/heard'
 
 module Dude
   module Interface
     class Cli < Helpers::Command
+      Heard = Local::Locals::Heard
+      ALL = Heard::ALL
       Entry = Grammar::Entry
       Registry = Helpers::Registry
       Usage = Helpers::Usage
@@ -61,13 +61,9 @@ module Dude
       Loaded = Registry::LOADED
       PomoCommand = Pomo::Command
       Listener = Dudes::Roster::Listener
-      Fork = Local::Locals::Fork
-      Writer = Local::Locals::Writer
-      Unfork = Local::Locals::Unfork
-      HEARD = { fork: Fork, forks: Writer, unfork: Unfork }.freeze
 
       def self.start(*)
-        Listener.hear(**HEARD)
+        Listener.hear(**ALL)
         super
       rescue NoDude
         refuse

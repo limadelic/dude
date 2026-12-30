@@ -1,21 +1,13 @@
 require_relative '../../../files'
-require_relative '../../../local/key/section'
-require_relative '../../../local/locals/index'
-require_relative '../../parentage'
 require_relative '../../homes'
+require_relative '../../roster/listener'
 
 module Dude
   module Dudes
     module Moves
       module Relocate
         class Rename
-          include Local
-          Section = Local::Key::Section
-          Index = Local::Locals::Index
-          HEADING = Index::HEADING
-          ROW = Index::ROW
-          MARK = Parentage::MARK
-
+          Listener = Roster::Listener
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
@@ -35,11 +27,13 @@ module Dude
 
           def call
             agents.each { |old, new| rename_agent(old, new) }
-            edit_local
+            Listener.for(:rename).new(@home, target, @names).call
             homes.each { |from, to| Files.mv(from, to) }
           end
 
           private
+
+          def target = moves? ? folder_path : nil
 
           def old_name
             @names.keys.first
@@ -91,50 +85,6 @@ module Dude
             text.sub(FRONTMATTER) do |front|
               front.sub(NAME_LINE, "name: #{name}")
             end
-          end
-
-          def edit_local
-            path = File.join(@home, 'CLAUDE.local.md')
-            return unless Files.exist?(path)
-
-            Files.write(path, rename_rows(read(path)))
-          end
-
-          def rename_rows(text)
-            lines = text.lines
-            section = Section.new(lines, HEADING)
-            section.body.each { |i| lines[i] = rename_row(lines[i]) }
-            lines.join
-          end
-
-          def rename_row(line)
-            line.sub(ROW) do
-              name, path = $1, $2
-              next $& unless Index.local?(path)
-
-              "- #{row_name(name)}: #{row_path(path)}"
-            end
-          end
-
-          def row_name(name)
-            @names.fetch(name) { short_names.fetch(name, name) }
-          end
-
-          def short_names
-            @names.to_h { |old, new| [last_fork(old), last_fork(new)] }
-          end
-
-          def last_fork(name)
-            name.split(MARK).last
-          end
-
-          def row_path(path)
-            return path unless moves? && Files.identical?(
-              File.dirname(path),
-              @home
-            )
-
-            File.join(folder_path, File.basename(path))
           end
 
           def read(path) = Files.read(path, encoding: 'UTF-8')

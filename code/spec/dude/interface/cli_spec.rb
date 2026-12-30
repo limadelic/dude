@@ -5,9 +5,6 @@ require_relative '../../../lib/dude/start/commit/tcr'
 require_relative '../../../lib/dude/start/guide'
 require_relative '../../../lib/dude/start/yolo'
 require_relative '../../../lib/dude/dudes/roster/listener'
-require_relative '../../../lib/dude/local/locals/fork'
-require_relative '../../../lib/dude/local/locals/writer'
-require_relative '../../../lib/dude/local/locals/unfork'
 
 module Dude
   module Helpers
@@ -15,6 +12,7 @@ module Dude
       Tcr = Start::Commit::Tcr
       Listener = Dudes::Roster::Listener
       let(:sut) { described_class.new }
+      let(:heard) { described_class.const_get(:ALL) }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
       let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
@@ -55,11 +53,7 @@ module Dude
 
       context 'when a command starts' do
         before do
-          mock(Listener).hear(
-            fork: described_class::Fork,
-            forks: described_class::Writer,
-            unfork: described_class::Unfork
-          )
+          mock(Listener).hear(**heard)
         end
 
         it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }
