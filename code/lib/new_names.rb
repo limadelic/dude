@@ -8,9 +8,9 @@ class NewNames
   NAME = /\AMethod (\S+) /
 
   def self.check
-    cop = %w[bundle exec rubocop --only Eli/MethodName --format json]
+    check = %w[bundle exec rubocop --only Eli/MethodName --format json]
     grep = ['git', 'grep', '-hoE', '[A-Za-z0-9_]+', BASE, '--', '*.rb']
-    found = new(JSON.parse(run(cop, [0, 1])), run(grep, [0]).lines).lines
+    found = new(JSON.parse(run(check, [0, 1])), run(grep, [0]).lines).lines
     Terminal.puts found
     Terminal.exit 1 if found.any?
   end
