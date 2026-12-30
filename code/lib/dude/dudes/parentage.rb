@@ -23,6 +23,12 @@ module Dude
         !@roster.dig(name, 'fork').nil?
       end
 
+      def answering(word)
+        @roster.keys.select do |name|
+          name == word || name.end_with?(".#{word}", "⑂ #{word}")
+        end
+      end
+
       def fork_named?(name, query)
         fork?(name) && [name, @roster[name]['fork']].any? do |value|
           File.fnmatch(query, value)

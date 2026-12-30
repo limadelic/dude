@@ -17,17 +17,32 @@ module Dude
         end
 
         {
-          'otter dom plum' => 'move it with: dude otter mv dom plum',
-          '@otter dom plum' => 'move it with: dude otter mv dom plum'
+          %w[otter dom plum] => 'move it with: dude otter mv dom plum',
+          ['@otter', 'dom', 'plum'] => 'move it with: dude otter mv dom plum',
+          %w[birch dom plum] => 'move it with: dude birch mv dom plum'
         }.each do |args, text|
-          it("refuses #{args}") { expect(check(args.split)).to eq(text) }
+          it("refuses #{args}") { expect(check(args)).to eq(text) }
         end
 
         [
-          'otter mv dom plum', 'dom plum', 'nope dom plum', 'on dom plum',
-          'new dom plum', 'cat dom plum', 'otter dom ls'
+          %w[otter mv dom plum], %w[dom plum], %w[nope dom plum],
+          %w[on dom plum], %w[new dom plum], %w[cat dom plum],
+          %w[otter dom ls], ['otter', 'dom plum']
         ].each do |args|
-          it("lets #{args} pass") { expect(check(args.split)).to be_nil }
+          it("lets #{args} pass") { expect(check(args)).to be_nil }
+        end
+
+        context 'with a role of two dudes' do
+          let(:roster) { { 'lime.birch' => {}, 'fig.birch' => {} } }
+
+          it('lets birch pass') { expect(check(%w[birch dom plum])).to be_nil }
+        end
+
+        context 'with a full name and a role of it' do
+          let(:roster) { { 'otter' => {}, 'fig.otter' => {} } }
+          let(:move) { 'move it with: dude otter mv dom plum' }
+
+          it('refuses') { expect(check(%w[otter dom plum])).to eq(move) }
         end
       end
     end

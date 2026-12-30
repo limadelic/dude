@@ -2,6 +2,7 @@ require_relative '../../../env'
 require_relative '../../filters'
 require_relative '../../cli'
 require_relative '../../../local/body'
+require_relative '../../../dudes/parentage'
 require_relative '../name'
 require_relative '../../../refusal'
 require_relative '../sentence'
@@ -14,6 +15,7 @@ module Dude
           NAMED = Filters::NAMED
           DEFAULT = Name::DEFAULT
           Body = Local::Body
+          Parentage = Dudes::Parentage
 
           VERBS = [*Body.words, 'plan']
 
@@ -71,9 +73,7 @@ module Dude
               Cli.all_commands.key?(group.first)
           end
 
-          def ending_in(word)
-            dudes.select { |name| name.end_with?(".#{word}", "⑂ #{word}") }
-          end
+          def ending_in(word) = Parentage.new(@registry.roster).answering(word)
 
           def dudes = @registry.roster.keys
         end

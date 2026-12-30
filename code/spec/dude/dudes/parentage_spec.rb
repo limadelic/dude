@@ -82,6 +82,21 @@ module Dude
         end
       end
 
+      describe '#answering' do
+        let(:roster) do
+          { 'otter' => {}, 'fig.oak' => {}, 'oak ⑂ feat' => {} }
+        end
+
+        {
+          'answers by the full name' => ['otter', ['otter']],
+          'answers by a role' => ['oak', ['fig.oak']],
+          'answers by a fork' => ['feat', ['oak ⑂ feat']],
+          'answers to nobody' => ['fig', []]
+        }.each do |name, (given, want)|
+          it(name) { expect(sut.answering(given)).to eq(want) }
+        end
+      end
+
       describe '#fork_named?' do
         {
           'matches a fork by its full name' =>

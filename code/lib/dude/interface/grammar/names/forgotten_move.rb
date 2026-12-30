@@ -1,4 +1,5 @@
 require_relative '../../../refusal'
+require_relative '../../../dudes/parentage'
 require_relative '../sentence'
 
 module Dude
@@ -6,8 +7,10 @@ module Dude
     module Grammar
       module Names
         class ForgottenMove
+          Parentage = Dudes::Parentage
+
           def initialize(args, registry)
-            @words = args.flat_map(&:split)
+            @words = args
             @registry = registry
           end
 
@@ -24,7 +27,9 @@ module Dude
               !Sentence.known?(target)
           end
 
-          def dude? = @registry.roster.key?(name)
+          def dude? = @registry.roster.key?(name) || answering.size == 1
+
+          def answering = Parentage.new(@registry.roster).answering(name)
 
           def name = @words.first.delete_prefix('@')
 

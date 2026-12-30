@@ -1,6 +1,7 @@
 require_relative '../../../terminal'
 require_relative '../../filters'
 require_relative '../../../dudes/no_dude'
+require_relative '../../../dudes/parentage'
 require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
@@ -20,6 +21,7 @@ module Dude
       module Entry
         module SentenceEntry
           NoDude = Dudes::NoDude
+          Parentage = Dudes::Parentage
           include Interface::Commands::Usage
           include Grammar::Names
           include Filters
@@ -87,9 +89,7 @@ module Dude
           end
 
           def owned?(word, registry)
-            registry.roster.keys.any? do |name|
-              name == word || name.end_with?(".#{word}", "⑂ #{word}")
-            end
+            Parentage.new(registry.roster).answering(word).any?
           end
 
           def free?(word)
