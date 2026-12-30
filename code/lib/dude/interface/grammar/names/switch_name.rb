@@ -89,7 +89,7 @@ module Dude
 
           def switch_group
             at = words.index { |word| WORDS.include?(word) }
-            at && group_at(at)
+            at && !words.take(at).include?('set') && group_at(at)
           end
 
           def group_at(at)
@@ -109,8 +109,6 @@ module Dude
           end
 
           def mv_group(before, after)
-            return if before.include?('set')
-
             [before, 'mv', after] if move?(after) || mid?(after, 'dom')
           end
 

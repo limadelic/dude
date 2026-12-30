@@ -247,6 +247,20 @@ Feature: Set writes or cuts a key line in the local of a dude
       """
 
   @roster:reader
+  Scenario: A dude named with @ cuts a key that is a command word
+    * > dude new walter
+      | made: walter |
+    * > dude @walter set task write the sheet
+    * > dude @walter set task off
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Todo
+
+      """
+
+  @roster:reader
   Scenario: A named dude gets a key with words in its own local
     * > dude new walter
       | made: walter |

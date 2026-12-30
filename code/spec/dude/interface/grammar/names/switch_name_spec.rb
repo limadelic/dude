@@ -122,7 +122,11 @@ module Dude
           {
             ['set', 'mv', 'off'] => %w[set mv off],
             ['set', 'mv', 'dom', 'fig'] => %w[set mv dom fig],
-            ['set', 'mv', 'sage'] => %w[set mv sage]
+            ['set', 'mv', 'sage'] => %w[set mv sage],
+            ['@walter', 'set', 'task', 'off'] =>
+              ['@', 'walter', 'set', 'task', 'off'],
+            ['@walter', 'set', 'color', 'green'] =>
+              ['@', 'walter', 'set', 'color', 'green']
           }.each do |args, expected|
             it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
           end
