@@ -1,6 +1,6 @@
 require_relative 'cache'
-require_relative '../transcript_usage'
-require_relative '../session_id_extractor'
+require_relative '../log/entry'
+require_relative '../log/session_id'
 require_relative '../../clock'
 require_relative '../../files'
 
@@ -9,11 +9,13 @@ module Dude
     module Tally
       class Scanner
         Gone = Files::Gone
+        Entry = Log::Entry
+        SessionId = Log::SessionId
 
         MAX_AGE = 7 * 24 * 3600
 
-        def initialize(usage: TranscriptUsage.new,
-          extractor: SessionIdExtractor.new)
+        def initialize(usage: Entry.new,
+          extractor: SessionId.new)
           @usage = usage
           @extractor = extractor
         end

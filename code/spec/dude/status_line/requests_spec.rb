@@ -15,7 +15,7 @@ module Dude
         let(:want) { { 'opus' => 2 } }
 
         before do
-          stub(Usage::RequestCounter).new.with_no_args { counter }
+          stub(Usage::Log::RequestCounter).new.with_no_args { counter }
           mock(counter).advance(path, {}) { drawn }
         end
 
@@ -26,7 +26,7 @@ module Dude
         let(:want) { { 'opus' => 3 } }
 
         before do
-          stub(Usage::RequestCounter).new.with_no_args { counter }
+          stub(Usage::Log::RequestCounter).new.with_no_args { counter }
           mock(counter).advance(path, {}) { drawn }
           mock(counter).advance(path, drawn) { later }
           requests.tick
@@ -40,7 +40,7 @@ module Dude
         let(:kept) { described_class.new(session, requests.state) }
 
         before do
-          stub(Usage::RequestCounter).new.with_no_args { counter }
+          stub(Usage::Log::RequestCounter).new.with_no_args { counter }
           mock(counter).advance(path, {}) { drawn }
           requests.tick
         end
@@ -55,7 +55,7 @@ module Dude
         let(:kept) { described_class.new(session, saved) }
         let(:saved) { { 'counts' => want } }
 
-        before { dont_allow(Usage::RequestCounter).new }
+        before { dont_allow(Usage::Log::RequestCounter).new }
 
         it('shows saved counts, reads no log') do
           expect(kept.counts).to eq(want)
@@ -73,7 +73,7 @@ module Dude
         let(:nothing) { { 'files' => {}, 'counts' => {} } }
 
         before do
-          stub(Usage::RequestCounter).new.with_no_args { counter }
+          stub(Usage::Log::RequestCounter).new.with_no_args { counter }
           mock(counter).advance(nil, {}) { nothing }
         end
 

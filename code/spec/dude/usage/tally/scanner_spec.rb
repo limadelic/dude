@@ -352,7 +352,7 @@ module Dude
 
             before do
               stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
-              mock(TranscriptUsage).new { usage }
+              mock(Log::Entry).new { usage }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)
@@ -366,7 +366,7 @@ module Dude
 
             before do
               stub(Files).open(file_path, 'rb') { |&block| block.call(handle) }
-              mock(SessionIdExtractor).new { extractor }
+              mock(Log::SessionId).new { extractor }
               stub(cache).add('5h', first_record)
               stub(cache).add('5h', last_record)
               stub(cache).mark_file(file_path, mtime, file_size)

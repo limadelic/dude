@@ -1,12 +1,12 @@
 require 'json'
 require_relative '../../files'
-require_relative '../../usage/whole_lines'
+require_relative '../../usage/log/whole_lines'
 
 module Dude
   module StatusLine
     module Tokens
       class Log
-        include Usage::WholeLines
+        include Usage::Log::WholeLines
 
         COMPACT = '"subtype":"compact_boundary"'
         USAGE = '"usage"'

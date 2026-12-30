@@ -1,9 +1,9 @@
-require_relative '../usage/request_counter'
+require_relative '../usage/log/request_counter'
 
 module Dude
   module StatusLine
     class Requests
-      RequestCounter = Usage::RequestCounter
+      RequestCounter = Usage::Log::RequestCounter
 
       attr_reader :state
 
