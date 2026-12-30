@@ -21,7 +21,7 @@ module Dude
 
       def capture(*flags)
         out, status = Shell.capture2('claude', 'agents', *flags, '--json')
-        raise Missing unless status
+        raise Missing unless status&.success?
 
         out
       end

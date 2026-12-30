@@ -8,6 +8,24 @@ module Dude
       let(:sut) { described_class.new }
       let(:status) { Object.new }
 
+      before { stub(status).success? { true } }
+
+      context 'when claude exits with an error and prints a list' do
+        let(:go) { sut.rows('--all') }
+        let(:failed) { Object.new }
+
+        before do
+          stub(failed).success? { false }
+          stub(Shell).capture2(
+            'claude', 'agents', '--all', '--json'
+          ) { ['[]', failed] }
+        end
+
+        it('raises Missing') do
+          expect { go }.to raise_error(Failure::Missing)
+        end
+      end
+
       context 'when claude is not on the PATH' do
         let(:go) { sut.rows }
 

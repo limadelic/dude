@@ -63,12 +63,15 @@ module Dude
         def self.already(name) = "#{name} is off already"
 
         def stop(dude)
-          unless running?(dude)
-            return Terminal.puts(SwitchCommand.already(dude.name))
-          end
+          return shelve(dude) unless running?(dude)
 
           park(dude)
           Terminal.puts "off: #{dude.name}" unless caller?(dude)
+        end
+
+        def shelve(dude)
+          Park.new(dude.name, dude.id).shelve unless caller?(dude)
+          Terminal.puts(SwitchCommand.already(dude.name))
         end
 
         def running?(dude) = Park.new(

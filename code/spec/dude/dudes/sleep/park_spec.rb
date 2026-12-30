@@ -578,6 +578,58 @@ module Dude
           end
         end
 
+        describe '#shelve' do
+          let(:job_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+          let(:job_dir) { '/fixture/.claude/jobs/1a2b3c4d' }
+          let(:job_state) do
+            { 'sessionId' => session, 'cwd' => cwd, 'state' => 'done' }
+          end
+          let(:scratch) { Object.new }
+          let(:keeper) { Object.new }
+
+          before do
+            stub(Claude::Job::Find).session(session) { job_path }
+            stub(Claude::Job::State).read(job_path) { job_state }
+            stub(parked).read { {} }
+            stub(Run::Keep).new(job_path) { keeper }
+            stub(keeper).snapshot(job_state) { {} }
+          end
+
+          context 'when the job has no open work' do
+            before do
+              mock(parked).save('robin', session, cwd, nil, { 'job' => job })
+              mock(Scratch).new(job) { scratch }
+              mock(scratch).shelve(job_dir)
+            end
+
+            it('parks the row and moves the job folder') { sut.shelve }
+          end
+
+          context 'when a row is parked already' do
+            before do
+              stub(parked).read { { 'robin' => {} } }
+              dont_allow(parked).save
+              mock(Scratch).new(job) { scratch }
+              mock(scratch).shelve(job_dir)
+            end
+
+            it('keeps the parked row and moves the job folder') { sut.shelve }
+          end
+
+          context 'when the job is working' do
+            let(:job_state) do
+              { 'sessionId' => session, 'cwd' => cwd, 'state' => 'working' }
+            end
+
+            before do
+              dont_allow(parked).save
+              dont_allow(Scratch).new
+            end
+
+            it('leaves the job folder where it is') { sut.shelve }
+          end
+        end
+
         context 'when dead is not passed and the row has no pid' do
           let(:sut) { described_class.new('robin', session, parked, seat) }
           let(:live) { [] }

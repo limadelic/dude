@@ -66,6 +66,7 @@ module Dude
         end
         let(:ok) { true }
         let(:status) { Object.new.tap { |done| stub(done).success? { ok } } }
+        let(:listed) { Object.new.tap { |done| stub(done).success? { true } } }
         let(:out) { "backgrounded · #{job} · robin\n" }
         let(:err) { '' }
         let(:gone) { [] }
@@ -80,10 +81,10 @@ module Dude
           stub(Files).directory? { |path| !gone.include?(path) }
           stub(Env).bin { bin }
           stub(Shell).capture2('claude', 'agents', '--json') do
-            [JSON.generate(live), '', status]
+            [JSON.generate(live), listed]
           end
           stub(Shell).capture2('claude', 'agents', '--all', '--json') do
-            [JSON.generate(all), '', status]
+            [JSON.generate(all), listed]
           end
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |path| disk.include?(path) }

@@ -21,6 +21,7 @@ module Dude
         end
         let(:status) { Object.new }
         let(:ok) { true }
+        let(:listed) { Object.new }
         let(:err) { '' }
         let(:out) { "stopped #{job}\n" }
         let(:seen) { [] }
@@ -30,8 +31,9 @@ module Dude
 
         before do
           mock(Shell).capture2('claude', 'agents', '--json') do
-            [JSON.generate(live), status]
+            [JSON.generate(live), listed]
           end
+          stub(listed).success? { true }
           stub(status).success? { ok }
         end
 

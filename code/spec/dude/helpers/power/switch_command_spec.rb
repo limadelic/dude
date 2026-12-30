@@ -86,6 +86,7 @@ module Dude
 
             before do
               dont_allow(parked).call
+              mock(parked).shelve
               mock(Terminal).puts('otter is off already')
             end
 
@@ -112,6 +113,7 @@ module Dude
 
             before do
               dont_allow(gull_parked).call
+              dont_allow(gull_parked).shelve
               mock(Terminal).puts('gull is off already')
             end
 

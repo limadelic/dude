@@ -8,6 +8,7 @@ require_relative 'parked'
 require_relative 'scratch'
 require_relative 'seat'
 require_relative 'stop'
+require_relative 'shelf'
 
 module Dude
   module Dudes
@@ -16,7 +17,7 @@ module Dude
         include Claude
         include Failure
         include Job
-        Keep = Run::Keep
+        include Run::Saving
 
         def initialize(
           name, session, parked = Parked.new, seat = Seat.new, dead: false
@@ -36,6 +37,8 @@ module Dude
 
           park(row, Find.session(row['sessionId']), &announce)
         end
+
+        def shelve = Shelf.new(@name, @session, @parked).call
 
         private
 
@@ -87,17 +90,6 @@ module Dude
           remove(row)
         end
 
-        def save(row, job, path)
-          @parked.save(
-            @name, row['sessionId'], row['cwd'], flags(job),
-            keep(path, job).merge('job' => row['id'])
-          )
-        end
-
-        def keep(path, job)
-          path ? Keep.new(path).snapshot(job) : {}
-        end
-
         def check(row, job)
           raise Named, "#{@name} has no session" unless row['id']
           return unless busy?(row, job)
@@ -124,21 +116,6 @@ module Dude
         rescue SystemCallError => e
           raise Failed, e.message
         end
-
-        def flags(job)
-          respawn = job && job['respawnFlags']
-          respawn && without_name(respawn)
-        end
-
-        def without_name(flags)
-          at = flags.index { |word| name?(word) }
-          return flags unless at
-
-          size = flags[at] == '--name' ? 2 : 1
-          flags.reject.with_index { |_, i| (at...at + size).cover?(i) }
-        end
-
-        def name?(word) = word == '--name' || word.start_with?('--name=')
       end
     end
   end
