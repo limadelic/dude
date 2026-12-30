@@ -11,19 +11,19 @@ require_relative '../dudes/nobody'
 require_relative '../helpers/registry'
 require_relative 'grammar/sentence'
 require_relative 'grammar/sentence_help'
-require_relative '../helpers/notes/recap_command'
+require_relative 'commands/notes/recap_command'
 require_relative '../helpers/transcript_command'
 require_relative '../helpers/command'
 require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
 require_relative '../usage/disk/hdd'
 require_relative '../start/commit/tcr'
-require_relative '../texts/global'
+require_relative 'commands/notes/global'
 require_relative '../minion/no_worktree'
 require_relative '../start/yolo'
 require_relative '../start/guide'
 require_relative '../start/update'
-require_relative '../texts/local_file'
+require_relative 'commands/notes/print_local'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
 require_relative 'pomo/command'
@@ -38,7 +38,7 @@ module Dude
       Entry = Grammar::Entry
       Registry = Helpers::Registry
       Usage = Helpers::Usage
-      Notes = Helpers::Notes
+      Notes = Dude::Interface::Commands::Notes
       TranscriptCommand = Helpers::TranscriptCommand
       Hooks = Interface::Hooks
       Bar = Interface::Bar
@@ -48,7 +48,7 @@ module Dude
       extend SentenceHelp
       include Start::Commit
       include Dude::Usage::Disk
-      include Texts
+      include Notes
       include Start
       HomeFile = Dudes::Talk::HomeFile
       RecapCommand = Notes::RecapCommand
@@ -131,7 +131,7 @@ module Dude
       def global(*words) = Global.new.run(words)
 
       desc "local [SECTION]", "Print the local or one section"
-      def local(*words) = LocalFile.new.run(words)
+      def local(*words) = PrintLocal.new.run(words)
 
       desc "set KEY [WORDS|off]", "Write a line of your local; off cuts it"
       def set(*) = Terminal.abort(TEXT)

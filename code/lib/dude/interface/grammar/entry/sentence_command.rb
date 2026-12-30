@@ -7,8 +7,8 @@ require_relative '../../../dudes/dom/unknown'
 require_relative '../../../dudes/dom/cards'
 require_relative '../../commands'
 require_relative 'bare_command'
-require_relative '../../../helpers/notes/local_named'
-require_relative '../../../helpers/notes/local_set'
+require_relative '../../commands/notes/local_named'
+require_relative '../../commands/notes/local_set'
 require_relative '../../target/selection'
 require_relative '../../commands/power/doms_switch'
 require_relative '../../commands/power/switch_command'
@@ -27,7 +27,7 @@ module Dude
           include Grammar
           include Grammar::Names
           include Dudes::Dom
-          include Helpers::Notes
+          include Dude::Interface::Commands::Notes
           include Commands
           NAMED = Filters::NAMED
           SWITCHES = Bar::SWITCHES

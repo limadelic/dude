@@ -2,12 +2,12 @@ require_relative '../../../../spec_helper'
 require_relative(
   '../../../../../lib/dude/interface/grammar/entry/sentence_command'
 )
-require_relative '../../../../../lib/dude/helpers/notes/cat_command'
+require_relative '../../../../../lib/dude/interface/commands/notes/cat_command'
 require_relative '../../../../../lib/dude/interface/commands/power/rm_command'
 require_relative '../../../../../lib/dude/interface/commands/power/on_command'
 require_relative '../../../../../lib/dude/interface/commands/power/off_command'
 require_relative '../../../../../lib/dude/helpers/acts/sort_command'
-require_relative '../../../../../lib/dude/helpers/notes/eli/command'
+require_relative '../../../../../lib/dude/interface/commands/notes/eli/command'
 require_relative(
   '../../../../../lib/dude/interface/commands/power/restore_command'
 )
@@ -17,10 +17,10 @@ require_relative '../../../../../lib/dude/helpers/acts/timeout_command'
 require_relative '../../../../../lib/dude/helpers/new_command'
 require_relative '../../../../../lib/dude/interface/commands/views/show_command'
 require_relative '../../../../../lib/dude/helpers/acts/message_command'
-require_relative '../../../../../lib/dude/helpers/notes/role_command'
-require_relative '../../../../../lib/dude/helpers/notes/gig_command'
-require_relative '../../../../../lib/dude/helpers/notes/plan_command'
-require_relative '../../../../../lib/dude/helpers/notes/section_command'
+require_relative '../../../../../lib/dude/interface/commands/notes/role_command'
+require_relative '../../../../../lib/dude/interface/commands/notes/gig_command'
+require_relative '../../../../../lib/dude/interface/commands/notes/plan_command'
+require 'dude/interface/commands/notes/section_command'
 require_relative(
   '../../../../../lib/dude/interface/grammar/entry/minion_sentence'
 )
@@ -45,7 +45,7 @@ module Dude
             'on' => Commands::Power::OnCommand,
             'off' => Commands::Power::OffCommand,
             'sort' => Helpers::Acts::SortCommand,
-            'eli' => Helpers::Notes::Eli::Command,
+            'eli' => Commands::Notes::Eli::Command,
             '-rm' => Commands::Power::RestoreCommand,
             'rm' => Commands::Power::RmCommand,
             'color' => Helpers::Acts::ColorCommand,
@@ -54,18 +54,18 @@ module Dude
             'new' => Helpers::NewCommand,
             'list' => Commands::Views::ShowCommand,
             'message' => Helpers::Acts::MessageCommand,
-            'role' => Helpers::Notes::RoleCommand,
-            'gig' => Helpers::Notes::GigCommand,
-            'plan' => Helpers::Notes::PlanCommand,
-            'cat' => Helpers::Notes::CatCommand,
+            'role' => Commands::Notes::RoleCommand,
+            'gig' => Commands::Notes::GigCommand,
+            'plan' => Commands::Notes::PlanCommand,
+            'cat' => Commands::Notes::CatCommand,
             'minion' => MinionSentence,
-            'riley' => Helpers::Notes::SectionCommand,
-            'todo' => Helpers::Notes::SectionCommand,
-            'todos' => Helpers::Notes::SectionCommand,
-            'rules' => Helpers::Notes::SectionCommand,
-            'plans' => Helpers::Notes::SectionCommand,
-            'cards' => Helpers::Notes::SectionCommand,
-            'locals' => Helpers::Notes::SectionCommand
+            'riley' => Commands::Notes::SectionCommand,
+            'todo' => Commands::Notes::SectionCommand,
+            'todos' => Commands::Notes::SectionCommand,
+            'rules' => Commands::Notes::SectionCommand,
+            'plans' => Commands::Notes::SectionCommand,
+            'cards' => Commands::Notes::SectionCommand,
+            'locals' => Commands::Notes::SectionCommand
           }
 
           let(:routes) { table }
@@ -105,7 +105,7 @@ module Dude
               end
               mock(list).call
               guard(Commands::Views::ShowCommand)
-              dont_allow(Helpers::Notes::LocalNamed).new
+              dont_allow(Commands::Notes::LocalNamed).new
               dont_allow(Terminal).warn
             end
 
@@ -132,10 +132,10 @@ module Dude
 
             before do
               dont_allow(Dudes::Dom::Cards).new
-              stub(Helpers::Notes::SectionCommand)
+              stub(Commands::Notes::SectionCommand)
                 .new(words, registry) { command }
               mock(command).call
-              guard(Helpers::Notes::SectionCommand)
+              guard(Commands::Notes::SectionCommand)
             end
 
             it('is not the cards of the dom') { sut.call }
@@ -174,7 +174,7 @@ module Dude
             let(:command) { Object.new }
             let(:keys) { routes.keys }
 
-            before { dont_allow(Helpers::Notes::LocalNamed).new }
+            before { dont_allow(Commands::Notes::LocalNamed).new }
 
             it('pins every command word') do
               expect(keys).to match_array(Commands::COMMANDS.words)
@@ -385,7 +385,7 @@ module Dude
                 let(:words) { sentence }
 
                 before do
-                  mock(Helpers::Notes::LocalNamed)
+                  mock(Commands::Notes::LocalNamed)
                     .new(words, registry) { local }
                   mock(local).call
                   guard
@@ -405,7 +405,7 @@ module Dude
                 stub(Helpers::NewCommand).new(words, registry) { command }
                 mock(command).call
                 guard(Helpers::NewCommand)
-                dont_allow(Helpers::Notes::LocalNamed).new
+                dont_allow(Commands::Notes::LocalNamed).new
               end
 
               it('runs the command') { sut.call }
@@ -420,7 +420,7 @@ module Dude
                 mock(Helpers::Acts::MessageCommand)
                   .new(words, registry) { command }
                 mock(command).call
-                dont_allow(Helpers::Notes::LocalNamed).new
+                dont_allow(Commands::Notes::LocalNamed).new
               end
 
               it('runs the message command') { sut.call }
@@ -434,7 +434,7 @@ module Dude
               let(:words) { %w[@ walter set role nest] }
 
               before do
-                mock(Helpers::Notes::LocalSet).new(words, registry) { write }
+                mock(Commands::Notes::LocalSet).new(words, registry) { write }
                 mock(write).call
                 guard
               end
@@ -446,7 +446,7 @@ module Dude
               let(:words) { %w[set role nest] }
 
               before do
-                mock(Helpers::Notes::LocalSet).new(words, registry) { write }
+                mock(Commands::Notes::LocalSet).new(words, registry) { write }
                 mock(write).call
                 guard
               end

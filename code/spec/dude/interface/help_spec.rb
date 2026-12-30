@@ -151,64 +151,66 @@ module Dude
 end
 
 module Dude
-  module Helpers
-    module Notes
-      describe RecapCommand, '.help' do
-        let(:shell) { Object.new }
+  module Interface
+    module Commands
+      module Notes
+        describe RecapCommand, '.help' do
+          let(:shell) { Object.new }
 
-        before { stub(shell).say }
+          before { stub(shell).say }
 
-        def lacks(list, names)
-          names.reject do |name|
-            list.any? { |row| row.first.split.include?(name) }
-          end
-        end
-
-        describe 'the rows of recap' do
-          before do
-            mock(shell).print_table(
-              satisfy do |list|
-                list.none? { |r| r.first.include?('_command') }
-              end,
-              indent: 2, truncate: false
-            )
+          def lacks(list, names)
+            names.reject do |name|
+              list.any? { |row| row.first.split.include?(name) }
+            end
           end
 
-          it 'prints no _command of recap' do
-            described_class.help(shell, true)
-          end
-        end
+          describe 'the rows of recap' do
+            before do
+              mock(shell).print_table(
+                satisfy do |list|
+                  list.none? { |r| r.first.include?('_command') }
+                end,
+                indent: 2, truncate: false
+              )
+            end
 
-        describe 'the cut of recap' do
-          let(:descriptions) do
-            [
-              '# Describe subcommands or one specific subcommand',
-              '# Print a tree of all available commands'
-            ]
-          end
-
-          before do
-            mock(shell).print_table(
-              satisfy { |list| list.map(&:last) == descriptions },
-              indent: 2, truncate: false
-            )
+            it 'prints no _command of recap' do
+              described_class.help(shell, true)
+            end
           end
 
-          it 'asks for whole recap lines' do
-            described_class.help(shell, true)
-          end
-        end
+          describe 'the cut of recap' do
+            let(:descriptions) do
+              [
+                '# Describe subcommands or one specific subcommand',
+                '# Print a tree of all available commands'
+              ]
+            end
 
-        describe 'the commands of recap' do
-          before do
-            mock(shell).print_table(
-              satisfy { |list| lacks(list, %w[help tree]).empty? },
-              indent: 2, truncate: false
-            )
+            before do
+              mock(shell).print_table(
+                satisfy { |list| list.map(&:last) == descriptions },
+                indent: 2, truncate: false
+              )
+            end
+
+            it 'asks for whole recap lines' do
+              described_class.help(shell, true)
+            end
           end
 
-          it 'names recap commands' do
-            described_class.help(shell, true)
+          describe 'the commands of recap' do
+            before do
+              mock(shell).print_table(
+                satisfy { |list| lacks(list, %w[help tree]).empty? },
+                indent: 2, truncate: false
+              )
+            end
+
+            it 'names recap commands' do
+              described_class.help(shell, true)
+            end
           end
         end
       end

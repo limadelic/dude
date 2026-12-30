@@ -57,7 +57,7 @@ module Dude
 
           context 'when no global is given' do
             before do
-              mock(Texts::Global).new { global }
+              mock(Commands::Notes::Global).new { global }
               mock(global).section?(%w[shortcuts]) { true }
             end
 

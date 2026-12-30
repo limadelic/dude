@@ -8,7 +8,7 @@ module Dude
         let(:paths) { described_class.paths(%w[cat ideas]) }
 
         it 'keeps the built-in command over a section with its word' do
-          expect(paths['cat']).to eq('helpers/notes/cat_command')
+          expect(paths['cat']).to eq('interface/commands/notes/cat_command')
         end
 
         it 'maps a section word to SectionCommand' do
@@ -33,8 +33,10 @@ module Dude
         expect(names['sort']).to eq('Dude::Helpers::Acts::SortCommand')
       end
 
+      let(:eli) { 'Dude::Interface::Commands::Notes::Eli::Command' }
+
       it 'maps eli to Command' do
-        expect(names['eli']).to eq('Dude::Helpers::Notes::Eli::Command')
+        expect(names['eli']).to eq(eli)
       end
 
       let(:restore) { 'Dude::Interface::Commands::Power::RestoreCommand' }

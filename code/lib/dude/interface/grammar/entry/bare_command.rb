@@ -1,7 +1,7 @@
 require_relative '../sentence'
 require_relative '../../commands'
 require_relative '../../bar'
-require_relative '../../../texts/global'
+require_relative '../../commands/notes/global'
 require_relative '../../hooks'
 require_relative '../../pomo/phase'
 require_relative '../command_shapes'
@@ -15,7 +15,7 @@ module Dude
       module Entry
         class BareCommand
           Grammar = Interface::Grammar
-          include Texts
+          include Dude::Interface::Commands::Notes
           include Commands
           Body = Local::Body
           SentenceHelp = Grammar::SentenceHelp
