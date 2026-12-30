@@ -5,7 +5,7 @@ module Dude
   module Dudes
     module Birth
       module Forks
-        class Start < Birth::Start
+        class Launch < Start
           ResumeFlags = Sleep::Run::ResumeFlags
           def initialize(name, folder, parent, registry)
             super(name, folder, nil)

@@ -1,11 +1,11 @@
 require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/birth/forks/start'
+require_relative '../../../../../lib/dude/dudes/birth/forks/launch'
 
 module Dude
   module Dudes
     module Birth
       module Forks
-        describe Start do
+        describe Launch do
           let(:sut) do
             described_class.new('otter ⑂ kit', folder, parent, registry)
           end

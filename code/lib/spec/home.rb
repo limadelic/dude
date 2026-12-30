@@ -3,7 +3,8 @@ require 'tmpdir'
 
 module Spec
   class Home
-    SEPARATOR = File::PATH_SEPARATOR
+    include RbConfig
+    SEPARATOR = CONFIG['PATH_SEPARATOR']
 
     class << self
       attr_reader :dir

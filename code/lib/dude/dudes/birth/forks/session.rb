@@ -1,5 +1,5 @@
 require_relative '../../../claude/cli'
-require_relative 'start'
+require_relative 'launch'
 require_relative 'fresh_jobs'
 require_relative '../../sleep/run/resume_flags'
 require_relative '../start_folder'
@@ -23,7 +23,7 @@ module Dude
 
           def start
             registry = ResumeFlags.loaded
-            id = Start.new(@name, folder, @dude, registry).call
+            id = Launch.new(@name, folder, @dude, registry).call
             fail_same if id == @dude.id
             id
           end
