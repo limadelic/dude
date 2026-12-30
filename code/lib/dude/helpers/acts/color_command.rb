@@ -55,7 +55,7 @@ module Dude
 
         def show_dude
           dude = default_dude
-          raise NoDude, no_dude unless dude
+          raise NoDude.named(DEFAULT, @registry) unless dude
 
           job = Paint.job_of(dude.id)
           Terminal.abort Attempt.line(dude.name) unless job
@@ -66,8 +66,6 @@ module Dude
         def default_dude
           Targets.new(TARGET, @registry, takeover: false).call.first
         end
-
-        def no_dude = @registry.missing(DEFAULT)
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?

@@ -247,13 +247,15 @@ module Dude
 
             before do
               stub(registry).removed_rows { {} }
-              stub(registry).missing(Grammar::Name::DEFAULT) do
-                "no dude named #{Grammar::Name::DEFAULT}"
+              stub(Dudes::NoDude).named(Grammar::Name::DEFAULT, registry) do
+                StandardError.new("no dude named #{Grammar::Name::DEFAULT}")
               end
             end
 
+            let(:text) { "no dude named #{Grammar::Name::DEFAULT}" }
+
             it('refuses with no dude named the default') do
-              must_refuse("no dude named #{Grammar::Name::DEFAULT}") { run }
+              expect { run }.to raise_error(StandardError, text)
             end
           end
         end

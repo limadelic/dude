@@ -528,14 +528,16 @@ module Dude
             before do
               stub(registry).removed { ['otter'] }
               stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
-              stub(registry).missing('otter') { gone }
+              stub(Dudes::NoDude).named('otter', registry) do
+                StandardError.new(gone)
+              end
             end
 
             context 'when the list has no row for it' do
               before { stub(dude_list).blocks { [] } }
 
               it 'names it as removed' do
-                must_refuse("#{gone}\n") { sut.all_names }
+                expect { sut.all_names }.to raise_error(StandardError, gone)
               end
             end
 
@@ -543,7 +545,7 @@ module Dude
               before { stub(dude_list).blocks { [['plum', [['otter', 'x']]]] } }
 
               it 'refuses the removed dude even when the list has its row' do
-                must_refuse("#{gone}\n") { sut.all_names }
+                expect { sut.all_names }.to raise_error(StandardError, gone)
               end
             end
           end

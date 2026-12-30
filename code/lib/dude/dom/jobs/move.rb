@@ -86,7 +86,7 @@ module Dude
           registry = Reader.new.tap(&:load)
           raise Unknown, "#{@name} is off" if registry.roster.key?(@name)
 
-          raise NoDude, registry.missing(@name)
+          raise NoDude.named(@name, registry)
         end
 
         def move(id, target)

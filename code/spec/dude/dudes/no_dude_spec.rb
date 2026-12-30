@@ -1,9 +1,9 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/roster/removed_sentence'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/dudes/no_dude'
 
 module Dude
   module Dudes
-    describe Roster::RemovedSentence do
+    describe NoDude do
       let(:rows) do
         {
           'dude' => {},
@@ -28,7 +28,7 @@ module Dude
         stub(parentage).dom(fork) { 'plum' }
       end
 
-      def sentence(name) = described_class.new(name, registry).call
+      def sentence(name) = NoDude.named(name, registry).message
 
       def back(name) = "#{name} is removed, bring it back with: #{cmd}"
 

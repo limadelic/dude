@@ -362,10 +362,12 @@ module Dude
         describe 'unknown job name' do
           let(:name) { 'nobody' }
           let(:text) { 'no dude named nobody' }
-          let(:unknown) { raise_error(Dudes::NoDude, text) }
+          let(:unknown) { raise_error(StandardError, text) }
 
           before do
-            stub(registry).missing(name) { text }
+            stub(Dudes::NoDude).named(name, registry) do
+              StandardError.new(text)
+            end
             files[state_path] = JSON.generate(state.merge('name' => 'other'))
             dont_allow(Claude::Job::StateFile).new
           end

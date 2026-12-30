@@ -53,7 +53,7 @@ module Dude
 
         def check_named(args, registry)
           name = unnamed(args, registry)
-          raise NoDude, registry.missing(name) if name
+          raise NoDude.named(name, registry) if name
         end
 
         def unnamed(args, registry)

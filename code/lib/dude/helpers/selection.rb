@@ -65,7 +65,7 @@ module Dude
 
       def check_hidden
         gone = (@selector.dudes & hidden).first
-        raise NoDude, @registry.missing(gone) if gone
+        raise NoDude.named(gone, @registry) if gone
       end
 
       def dude_names(every: false)
