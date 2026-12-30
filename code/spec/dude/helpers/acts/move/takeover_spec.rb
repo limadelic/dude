@@ -8,14 +8,14 @@ module Dude
         let(:sut) { described_class.new(:old, kit) }
         let(:kit) { Object.new }
         let(:family) { Object.new }
-        let(:walter) { Target::MoveTarget.new('walter', 'w2', nil) }
+        let(:walter) { Dudes::Moves::MoveTarget.new('walter', 'w2', nil) }
 
         before { stub(kit).aside(:old) { aside } }
 
         shared_examples 'a dude of the roster' do |rows|
           before do
             mock(Dudes::Moves::MvNames).rename([walter], 'sage', rows)
-            mock(Family).new('plum', rows) { family }
+            mock(Dudes::Moves::Family).new('plum', rows) { family }
             mock(family).move(walter)
             sut.takeover
           end

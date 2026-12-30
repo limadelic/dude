@@ -23,7 +23,7 @@ module Dude
       let(:targets) { Object.new }
       let(:selection) { Object.new }
       let(:roster) { Object.new }
-      let(:otter) { Target::MoveTarget.new('otter', 'o1', 'fig') }
+      let(:otter) { Dudes::Moves::MoveTarget.new('otter', 'o1', 'fig') }
       let(:refused) { Dudes::NoDude }
       let(:hint) do
         "run this in a dude's session, with ! in front, " \
@@ -42,7 +42,7 @@ module Dude
         stub(registry).known_rows { rows }
         stub(registry).parentage { parentage }
         stub(Target::Targets).new(words, registry) { targets }
-        stub(Selection).new(words, registry) { selection }
+        stub(Target::Selection).new(words, registry) { selection }
         stub(Dudes::Roster).new { roster }
       end
 
@@ -372,7 +372,7 @@ module Dude
           stub(targets).call { [otter] }
           stub(Dudes::Lists::Named).new(anything, registry) { listed }
           stub(listed).refuse
-          stub(Selection).new(own, registry) { selection }
+          stub(Target::Selection).new(own, registry) { selection }
           stub(selection).call
           mock(NewForks).new([otter], 'zorro', registry) { forks }
           stub(forks).call { [] }

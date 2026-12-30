@@ -7,10 +7,10 @@ module Dude
       describe MoveCommand do
         let(:sut) { described_class.new(words, nil, crew) }
         let(:crew) { Object.new }
-        let(:reed) { Target::MoveTarget.new('reed', 'id-reed', 'fig') }
-        let(:oak) { Target::MoveTarget.new('oak', 'id-oak', 'fig') }
+        let(:reed) { Dudes::Moves::MoveTarget.new('reed', 'id-reed', 'fig') }
+        let(:oak) { Dudes::Moves::MoveTarget.new('oak', 'id-oak', 'fig') }
         let(:renamed) do
-          Target::MoveTarget.new('pine', 'id-reed', 'fig')
+          Dudes::Moves::MoveTarget.new('pine', 'id-reed', 'fig')
         end
         let(:dudes) { [reed] }
         let(:fork_off) { [Dom::Unknown, 'crow is off'] }

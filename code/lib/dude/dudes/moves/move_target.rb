@@ -1,6 +1,6 @@
 module Dude
-  module Helpers
-    module Target
+  module Dudes
+    module Moves
       MoveTarget = Struct.new(:name, :id, :dom)
     end
   end

@@ -11,13 +11,14 @@ require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
 require_relative 'entry/own_fork'
-require_relative 'selection'
+require_relative 'target/selection'
 require_relative 'target/targets'
 require_relative 'usage'
 
 module Dude
   module Helpers
     class NewCommand
+      Selection = Target::Selection
       include Usage
       include Dom
       include Grammar

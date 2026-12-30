@@ -22,7 +22,7 @@ module Dude
 
         before do
           stub(registry).parentage { parentage }
-          stub(Selection).new(words, registry) { selection }
+          stub(Target::Selection).new(words, registry) { selection }
           stub(selection).dude_names { names }
           stub(parentage).origin('wren') { 'wren' }
           stub(parentage).origin('wren ⑂ sprig') { 'wren' }

@@ -27,7 +27,7 @@ module Dude
           stub(registry).roster { roster }
           stub(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
-          stub(Selection).new(named, registry) { selection }
+          stub(Target::Selection).new(named, registry) { selection }
           stub(selection).dude_names { ['wren ⑂ sprig'] }
           stub(Local::Resolver).path_of('wren ⑂ sprig') do
             'wren ⑂ sprig.md'

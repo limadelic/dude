@@ -23,8 +23,8 @@ module Dude
         let(:paints) { { 'l1' => true, 'f1' => true } }
         let(:dudes) do
           [
-            Target::MoveTarget.new('lark', 'l1', 'fig'),
-            Target::MoveTarget.new('finch', 'f1', 'fig')
+            Dudes::Moves::MoveTarget.new('lark', 'l1', 'fig'),
+            Dudes::Moves::MoveTarget.new('finch', 'f1', 'fig')
           ]
         end
 
@@ -41,7 +41,7 @@ module Dude
         end
 
         def list_all
-          stub(Selection).new(words, registry) { selection }
+          stub(Target::Selection).new(words, registry) { selection }
           stub(selection).call { calls << [:list] }
         end
 
@@ -63,7 +63,7 @@ module Dude
             stub(Env).session { 'sid' }
             stub(Dudes::Paint).job_of('sid') { job }
             dont_allow(Dudes::Paint).new
-            dont_allow(Selection).new
+            dont_allow(Target::Selection).new
           end
 
           context 'when the caller has a color' do
@@ -152,7 +152,7 @@ module Dude
 
           context 'when a dude has no id' do
             let(:dudes) do
-              [Target::MoveTarget.new('lark', nil, 'fig')]
+              [Dudes::Moves::MoveTarget.new('lark', nil, 'fig')]
             end
 
             before do
@@ -190,7 +190,7 @@ module Dude
 
           before do
             dont_allow(Target::Targets).new
-            dont_allow(Selection).new
+            dont_allow(Target::Selection).new
           end
 
           it 'refuses it before it paints anything' do
@@ -203,7 +203,7 @@ module Dude
 
           before do
             aim([])
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).call { nil }
           end
 
@@ -214,7 +214,7 @@ module Dude
 
         describe 'bare color outside a session' do
           let(:words) { %w[color] }
-          let(:ann) { Target::MoveTarget.new('ann', 'sid', nil) }
+          let(:ann) { Dudes::Moves::MoveTarget.new('ann', 'sid', nil) }
           let(:here) { [ann] }
 
           before do
@@ -264,7 +264,7 @@ module Dude
           before do
             stub(Env).session { nil }
             dont_allow(Target::Targets).new
-            dont_allow(Selection).new
+            dont_allow(Target::Selection).new
           end
 
           context 'with a set and no color' do
@@ -293,8 +293,8 @@ module Dude
           let(:words) { %w[idol finch color green] }
 
           before do
-            aim([Target::MoveTarget.new('finch', 'f1', nil)])
-            stub(Selection).new(words, registry) { selection }
+            aim([Dudes::Moves::MoveTarget.new('finch', 'f1', nil)])
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).call { nil }
             mock(Dudes::Paint).new('f1', 'green') { painter(true) }
           end

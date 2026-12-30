@@ -1,14 +1,15 @@
 require_relative '../../refusal'
 require_relative '../../dom/store'
 require_relative '../../dudes/moves/mv_names'
-require_relative '../target/move_target'
-require_relative 'family'
+require_relative '../../dudes/moves/move_target'
+require_relative '../../dudes/moves/family'
 
 module Dude
   module Helpers
     module Acts
       class Crew
-        MoveTarget = Helpers::Target::MoveTarget
+        Family = Dudes::Moves::Family
+        MoveTarget = Dudes::Moves::MoveTarget
         Store = Dom::Store
         MvNames = Dudes::Moves::MvNames
         def initialize(registry, kit)

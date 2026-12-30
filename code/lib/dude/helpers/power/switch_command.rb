@@ -7,7 +7,7 @@ require_relative '../../dudes/talk/gate'
 require_relative 'attempt'
 require_relative '../../dudes/sleep/relaunch'
 require_relative 'restore_command'
-require_relative '../selection'
+require_relative '../target/selection'
 require_relative '../target/targets'
 require_relative '../usage'
 
@@ -15,6 +15,7 @@ module Dude
   module Helpers
     module Power
       class SwitchCommand
+        Selection = Target::Selection
         Relaunch = Dudes::Sleep::Relaunch
         include Usage
         include Grammar

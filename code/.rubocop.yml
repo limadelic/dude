@@ -30,7 +30,7 @@ Eli/StepList:
 Eli/RealObject:
   Ours: Dude
   Values:
-    - Dude::Helpers::Target::MoveTarget
+    - Dude::Dudes::Moves::MoveTarget
     - Dude::Filters::Filter
 
 Eli/FewFiles:

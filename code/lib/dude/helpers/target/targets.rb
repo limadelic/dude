@@ -9,8 +9,8 @@ require_relative '../../refusal'
 require_relative '../../grammar/sentence'
 require_relative 'known_target'
 require_relative '../../dudes/lookup'
-require_relative 'move_target'
-require_relative '../selection'
+require_relative '../../dudes/moves/move_target'
+require_relative 'selection'
 
 module Dude
   module Helpers
@@ -18,6 +18,7 @@ module Dude
       class Targets
         include Dom
         Agents = Claude::Agents
+        MoveTarget = Dudes::Moves::MoveTarget
         Parked = Dudes::Sleep::Parked
         Aside = Dudes::Aside
         Sentence = Grammar::Sentence

@@ -1,21 +1,21 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/helpers/acts/mover'
-require_relative '../../../../../lib/dude/helpers/target/move_target'
-require_relative '../../../../../lib/dude/claude/cli'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/mover'
+require_relative '../../../../lib/dude/dudes/moves/move_target'
+require_relative '../../../../lib/dude/claude/cli'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       describe Mover do
         let(:sut) { described_class.new('plum', registry, **roles) }
         let(:roles) do
-          { jobs: jobs, roster: roster, homes: Dudes::Moves::Relocate::Dom }
+          { jobs: jobs, roster: roster, homes: Relocate::Dom }
         end
         let(:registry) { Object.new }
         let(:jobs) { Object.new }
         let(:job) { Object.new }
         let(:roster) { Object.new }
-        let(:wren) { Target::MoveTarget.new('wren', 'w1', 'fig') }
+        let(:wren) { MoveTarget.new('wren', 'w1', 'fig') }
         let(:rows) { { 'wren' => { 'id' => 'w1' } } }
 
         before do
@@ -34,7 +34,7 @@ module Dude
             before do
               mock(job).call.ordered
               mock(roster).move('dudes', 'wren', 'plum').ordered
-              mock(Dudes::Moves::Relocate::Dom).move(wren, 'plum').ordered
+              mock(Relocate::Dom).move(wren, 'plum').ordered
             end
 
             it('moves the job, the row, then the home') { sut.move(wren) }
@@ -47,7 +47,7 @@ module Dude
 
             before do
               stub(Dom::Jobs::Move).new('plum', 'wren') { job }
-              stub(Dudes::Roster).new { roster }
+              stub(Roster).new { roster }
             end
 
             it_behaves_like 'a move with a row'
@@ -58,7 +58,7 @@ module Dude
 
             before do
               mock(job).call.ordered
-              mock(Dudes::Moves::Relocate::Dom).move(wren, 'plum').ordered
+              mock(Relocate::Dom).move(wren, 'plum').ordered
               dont_allow(roster).move
             end
 

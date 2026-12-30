@@ -1,12 +1,12 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
-require_relative '../../../../lib/dude/helpers/target/move_target'
+require_relative '../../../../lib/dude/dudes/moves/move_target'
 
 module Dude
   module Dudes
     module Moves
       describe MvNames do
-        let(:move) { Helpers::Target::MoveTarget.new('otter', 'o1', 'fig') }
+        let(:move) { MoveTarget.new('otter', 'o1', 'fig') }
         let(:dudes) { [move] }
         let(:new_name) { 'wren' }
         let(:home) { "/fig/#{new_name}" }
@@ -54,7 +54,7 @@ module Dude
           end
 
           context 'when a dude is renamed a second time' do
-            let(:move) { Helpers::Target::MoveTarget.new('wren', 'o1', 'fig') }
+            let(:move) { MoveTarget.new('wren', 'o1', 'fig') }
             let(:new_name) { 'walt' }
 
             before do

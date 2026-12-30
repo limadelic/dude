@@ -27,7 +27,7 @@ module Dude
         end
         let(:parked_rows) { {} }
         let(:fork) { 'wren ⑂ tern' }
-        let(:wanted) { [MoveTarget.new('wren', 'w1', 'fig')] }
+        let(:wanted) { [Dudes::Moves::MoveTarget.new('wren', 'w1', 'fig')] }
 
         before do
           stub(Env).session { session }
@@ -84,7 +84,7 @@ module Dude
             let(:agent_rows) do
               [{ 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }]
             end
-            let(:wanted) { [MoveTarget.new('wren', 'w9', 'fig')] }
+            let(:wanted) { [Dudes::Moves::MoveTarget.new('wren', 'w9', 'fig')] }
 
             it('gives the id of the new session') do
               expect(found).to eq(wanted)
@@ -106,7 +106,7 @@ module Dude
                 { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }
               ]
             end
-            let(:wanted) { [MoveTarget.new('wren', 'w9', 'fig')] }
+            let(:wanted) { [Dudes::Moves::MoveTarget.new('wren', 'w9', 'fig')] }
 
             it('refuses nothing') { expect(found).to eq(wanted) }
           end
@@ -127,7 +127,9 @@ module Dude
               let(:agent_rows) do
                 [stopped, live]
               end
-              let(:wanted) { [MoveTarget.new('heron', 'h1', 'plum')] }
+              let(:wanted) do
+                [Dudes::Moves::MoveTarget.new('heron', 'h1', 'plum')]
+              end
 
               it('skips the stopped row') { expect(found).to eq(wanted) }
             end
@@ -135,7 +137,9 @@ module Dude
             context 'when the only row is stopped' do
               let(:live) { stopped }
               let(:agent_rows) { [live] }
-              let(:wanted) { [MoveTarget.new('heron', 'h0', 'plum')] }
+              let(:wanted) do
+                [Dudes::Moves::MoveTarget.new('heron', 'h0', 'plum')]
+              end
 
               it('gives the only stopped session') do
                 expect(found).to eq(wanted)
@@ -147,7 +151,9 @@ module Dude
               let(:agent_rows) do
                 [live, stopped.merge('sessionId' => 'h2')]
               end
-              let(:wanted) { [MoveTarget.new('heron', 'h0', 'plum')] }
+              let(:wanted) do
+                [Dudes::Moves::MoveTarget.new('heron', 'h0', 'plum')]
+              end
 
               it('gives the first stopped session') do
                 expect(found).to eq(wanted)
@@ -177,7 +183,9 @@ module Dude
                   live
                 ]
               end
-              let(:wanted) { [MoveTarget.new('otter', 'o9', 'plum')] }
+              let(:wanted) do
+                [Dudes::Moves::MoveTarget.new('otter', 'o9', 'plum')]
+              end
 
               it('gives only the live session') { expect(found).to eq(wanted) }
             end
@@ -192,7 +200,7 @@ module Dude
             end
             let(:names) { [fork] }
             let(:parked_rows) { { fork => { 'id' => 't1' } } }
-            let(:wanted) { [MoveTarget.new(fork, 't1', 'fig')] }
+            let(:wanted) { [Dudes::Moves::MoveTarget.new(fork, 't1', 'fig')] }
 
             it('gives the parked id of the fork') do
               expect(found).to eq(wanted)
@@ -202,7 +210,7 @@ module Dude
           context 'when the dude is parked and not live' do
             let(:names) { ['wick'] }
             let(:parked_rows) { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
-            let(:wanted) { [MoveTarget.new('wick', 'p1', nil)] }
+            let(:wanted) { [Dudes::Moves::MoveTarget.new('wick', 'p1', nil)] }
 
             it('gives the parked id and no dom') { expect(found).to eq(wanted) }
           end
@@ -351,7 +359,9 @@ module Dude
 
           context 'when the dude is live with no roster row' do
             let(:names) { ['heron'] }
-            let(:wanted) { [MoveTarget.new('heron', 'h1', 'plum')] }
+            let(:wanted) do
+              [Dudes::Moves::MoveTarget.new('heron', 'h1', 'plum')]
+            end
 
             before do
               stub(Dom::Store).new(registry) { store }

@@ -17,8 +17,8 @@ module Dude
         let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
         let(:dudes) do
           [
-            Target::MoveTarget.new('elm.fern', 'f1', 'elm'),
-            Target::MoveTarget.new('elm.reed', 'r1', 'elm')
+            Dudes::Moves::MoveTarget.new('elm.fern', 'f1', 'elm'),
+            Dudes::Moves::MoveTarget.new('elm.reed', 'r1', 'elm')
           ]
         end
         let(:fern_sent) { '“please push your work” → sent to elm.fern' }

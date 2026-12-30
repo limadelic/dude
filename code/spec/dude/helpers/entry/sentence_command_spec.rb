@@ -306,7 +306,7 @@ module Dude
           let(:pieces) { [] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { %w[lark] }
             mock(Interface::Bar).new { bar }
             mock(bar).named('lark', *pieces)

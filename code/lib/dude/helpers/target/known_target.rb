@@ -1,9 +1,10 @@
-require_relative 'move_target'
+require_relative '../../dudes/moves/move_target'
 
 module Dude
   module Helpers
     module Target
       class KnownTarget
+        MoveTarget = Dudes::Moves::MoveTarget
         def initialize(lookup, parentage)
           @lookup = lookup
           @parentage = parentage

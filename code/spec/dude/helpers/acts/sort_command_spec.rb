@@ -13,8 +13,8 @@ module Dude
         let(:sorter) { Object.new }
         let(:dudes) do
           [
-            Target::MoveTarget.new('wren', 'w1', 'fig'),
-            Target::MoveTarget.new('dew', 'd1', 'fig')
+            Dudes::Moves::MoveTarget.new('wren', 'w1', 'fig'),
+            Dudes::Moves::MoveTarget.new('dew', 'd1', 'fig')
           ]
         end
 
@@ -51,8 +51,8 @@ module Dude
           context 'when the set has dudes of two doms' do
             let(:dudes) do
               [
-                Target::MoveTarget.new('wren', 'w1', 'fig'),
-                Target::MoveTarget.new('heron', 'h1', 'plum')
+                Dudes::Moves::MoveTarget.new('wren', 'w1', 'fig'),
+                Dudes::Moves::MoveTarget.new('heron', 'h1', 'plum')
               ]
             end
 
@@ -70,8 +70,8 @@ module Dude
           context 'when a dude has no dom' do
             let(:dudes) do
               [
-                Target::MoveTarget.new('wren', 'w1', nil),
-                Target::MoveTarget.new('dew', 'd1', 'fig')
+                Dudes::Moves::MoveTarget.new('wren', 'w1', nil),
+                Dudes::Moves::MoveTarget.new('dew', 'd1', 'fig')
               ]
             end
 

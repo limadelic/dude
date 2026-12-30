@@ -30,7 +30,7 @@ module Dude
 
         before do
           stub(Filters).sources { { 'nags' => nags, 'loops' => loops } }
-          stub(Selection).new { selection }
+          stub(Target::Selection).new { selection }
           stub(selection).blocks { blocks }
           stub(registry).removed { [] }
           stub(registry).removed_rows { {} }

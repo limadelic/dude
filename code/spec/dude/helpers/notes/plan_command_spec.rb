@@ -19,7 +19,7 @@ module Dude
         let(:colors) { Object.new }
 
         before do
-          stub(Selection).new(words, registry) { selection }
+          stub(Target::Selection).new(words, registry) { selection }
           stub(selection).dude_names { names }
           stub(registry).roster { {} }
           stub(PlanFile).new('lana', id) { file }

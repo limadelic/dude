@@ -8,7 +8,7 @@ require_relative '../../dudes/paint'
 require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
-require_relative '../selection'
+require_relative '../target/selection'
 require_relative '../target/targets'
 require_relative '../usage'
 
@@ -16,6 +16,7 @@ module Dude
   module Helpers
     module Acts
       class ColorCommand
+        Selection = Target::Selection
         NoDude = Dudes::NoDude
         include Usage
         SessionColors = Dudes::Lists::SessionColors

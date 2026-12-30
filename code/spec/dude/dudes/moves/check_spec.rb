@@ -1,14 +1,14 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/helpers/acts/family'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/family'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       describe Family do
         let(:sut) { described_class.new('plum', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:reed) { Target::MoveTarget.new('reed', 'r1', 'fig') }
+        let(:reed) { MoveTarget.new('reed', 'r1', 'fig') }
         let(:roster) do
           {
             'reed' => { 'id' => 'r1', 'dom' => 'fig' },
@@ -31,7 +31,7 @@ module Dude
         end
 
         describe 'a dude in the dom already' do
-          let(:dude) { Target::MoveTarget.new('pine', 'p1', 'plum') }
+          let(:dude) { MoveTarget.new('pine', 'p1', 'plum') }
 
           before { dont_allow(mover).check }
 

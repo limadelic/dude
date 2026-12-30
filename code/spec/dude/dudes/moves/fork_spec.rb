@@ -1,15 +1,15 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/helpers/acts/family'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/family'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       describe Family do
         let(:sut) { described_class.new('plum', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:reed) { Target::MoveTarget.new('reed', 'r1', 'fig') }
-        let(:crow) { Target::MoveTarget.new('crow', 'c1', 'fig') }
+        let(:reed) { MoveTarget.new('reed', 'r1', 'fig') }
+        let(:crow) { MoveTarget.new('crow', 'c1', 'fig') }
         let(:set) { [reed] }
         let(:moved) { [reed, crow] }
         let(:roster) do
@@ -63,7 +63,7 @@ module Dude
           let(:tern) { { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' } }
           let(:roster) { super().merge('tern' => tern) }
           let(:moved) { [reed, crow, target] }
-          let(:target) { Target::MoveTarget.new('tern', 't1', 'fig') }
+          let(:target) { MoveTarget.new('tern', 't1', 'fig') }
 
           before do
             mock_moves(reed_line, crow_line, 'moved tern: dom/fig🔴 → dom/plum🎳')
@@ -81,8 +81,8 @@ module Dude
         end
 
         describe 'a parent and its fork after a rename' do
-          let(:pine) { Target::MoveTarget.new('pine', 'r1', 'fig') }
-          let(:dew) { Target::MoveTarget.new(fork, 'd1', 'fig') }
+          let(:pine) { MoveTarget.new('pine', 'r1', 'fig') }
+          let(:dew) { MoveTarget.new(fork, 'd1', 'fig') }
           let(:set) { [pine] }
           let(:moved) { [pine, dew] }
           let(:fork) { 'pine ⑂ dew' }

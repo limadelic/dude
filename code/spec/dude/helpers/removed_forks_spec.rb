@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/roster/reader'
-require_relative '../../../lib/dude/helpers/target/move_target'
+require_relative '../../../lib/dude/dudes/moves/move_target'
 require_relative '../../../lib/dude/dudes/lists/list'
 require_relative '../../../lib/dude/dudes/roster'
 require_relative '../../../lib/dude/helpers/caller_local'

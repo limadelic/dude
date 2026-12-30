@@ -14,7 +14,7 @@ module Dude
         let(:missing) { 'no local at /fig/ox/CLAUDE.local.md' }
 
         before do
-          stub(Selection).new(words, registry) { selection }
+          stub(Target::Selection).new(words, registry) { selection }
           stub(selection).dude_names { ['ox'] }
           stub(Local::Resolver).path_of('ox') { path }
         end

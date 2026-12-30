@@ -1,14 +1,14 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/helpers/acts/family'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/family'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       describe Family do
         let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
         let(:registry) { Object.new }
         let(:mover) { Object.new }
-        let(:heron) { Target::MoveTarget.new('heron', 'h1', dom) }
+        let(:heron) { MoveTarget.new('heron', 'h1', dom) }
         let(:line) { 'moved heron: dom/fig🔴 → dom/fig🔴⑂feat' }
         let(:doms) do
           {

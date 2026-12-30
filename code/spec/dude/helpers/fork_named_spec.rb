@@ -33,7 +33,7 @@ module Dude
         stub(parentage).fork_named?('oak ⑂ gone', 'live') { false }
         stub(parentage).fork_named?('oak ⑂ live', 'gone') { false }
         stub(parentage).fork_named?('oak ⑂ live', 'live') { true }
-        dont_allow(Selection).new
+        dont_allow(Target::Selection).new
         dont_allow(NewForks).new
       end
 

@@ -15,6 +15,7 @@ module Dude
   module Helpers
     module Notes
       class SectionCommand < LineCommand
+        Selection = Target::Selection
         include Grammar
         NAMED = Filters::NAMED
         SessionColors = Dudes::Lists::SessionColors

@@ -37,7 +37,7 @@ module Dude
           context 'when nags is the only term' do
             let(:words) { %w[nags] }
 
-            before { dont_allow(Selection).new }
+            before { dont_allow(Target::Selection).new }
 
             it('lists every row of the source') do
               expect(sut.call).to eq(every)
@@ -49,7 +49,7 @@ module Dude
 
             before do
               stub(known).hidden { ['moss.pike'] }
-              dont_allow(Selection).new
+              dont_allow(Target::Selection).new
             end
 
             it('takes out the removed dude') do
@@ -59,7 +59,7 @@ module Dude
 
           context 'when there is more than one term' do
             before do
-              mock(Selection).new(words, registry, sources) do
+              mock(Target::Selection).new(words, registry, sources) do
                 selection
               end
               stub(selection).blocks { blocks }
@@ -83,7 +83,7 @@ module Dude
             let(:words) { %w[dom bay loops] }
 
             before do
-              mock(Selection).new(words, registry, sources) do
+              mock(Target::Selection).new(words, registry, sources) do
                 selection
               end
               stub(selection).blocks { blocks }

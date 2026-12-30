@@ -3,8 +3,8 @@ require_relative '../../dudes/moves/relocate/dom'
 require_relative '../../dudes/roster'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       class Mover
         Move = Dom::Jobs::Move
         Roster = Dudes::Roster

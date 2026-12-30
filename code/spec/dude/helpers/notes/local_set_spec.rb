@@ -118,7 +118,7 @@ module Dude
           let(:words) { %w[@ ox set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['ox'] }
             stub(own).name { 'ox' }
             stub(Local::Resolver).path_of('ox') { path }
@@ -134,7 +134,7 @@ module Dude
           let(:words) { %w[@ fig set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { 'ox' }
             stub(own).path { path }
@@ -148,7 +148,7 @@ module Dude
           let(:words) { %w[@ fig set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { fig }
@@ -164,7 +164,7 @@ module Dude
           let(:words) { %w[@ fig set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { fig }
@@ -182,7 +182,7 @@ module Dude
           let(:words) { %w[@ fig set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { ['fig'] }
             stub(own).name { nil }
             stub(Local::Resolver).path_of('fig') { nil }
@@ -199,7 +199,7 @@ module Dude
           let(:words) { %w[@ ghost set role nest] }
 
           before do
-            stub(Selection).new(words, registry) { selection }
+            stub(Target::Selection).new(words, registry) { selection }
             stub(selection).dude_names { [] }
             dont_allow(Local::Key::KeySet).new
           end

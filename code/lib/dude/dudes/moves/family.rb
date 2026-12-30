@@ -1,14 +1,13 @@
 require_relative '../../terminal'
 require_relative '../../dudes/parentage'
-require_relative '../target/move_target'
+require_relative 'move_target'
 require_relative 'mover'
 
 module Dude
-  module Helpers
-    module Acts
+  module Dudes
+    module Moves
       class Family
         Parentage = Dudes::Parentage
-        MoveTarget = Helpers::Target::MoveTarget
         def initialize(dom, registry, mover = Mover.new(dom, registry))
           @dom = dom
           @registry = registry

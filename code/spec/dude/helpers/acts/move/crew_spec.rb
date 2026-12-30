@@ -10,12 +10,12 @@ module Dude
         let(:kit) { Object.new }
         let(:family) { Object.new }
         let(:store) { Object.new }
-        let(:wren) { Target::MoveTarget.new('wren', 'w1', 'fig') }
-        let(:dew) { Target::MoveTarget.new('dew', 'd1', 'fig') }
-        let(:pine) { Target::MoveTarget.new('pine', 'w1', 'fig') }
+        let(:wren) { Dudes::Moves::MoveTarget.new('wren', 'w1', 'fig') }
+        let(:dew) { Dudes::Moves::MoveTarget.new('dew', 'd1', 'fig') }
+        let(:pine) { Dudes::Moves::MoveTarget.new('pine', 'w1', 'fig') }
 
         before do
-          stub(Family).new('plum', :old) { family }
+          stub(Dudes::Moves::Family).new('plum', :old) { family }
           stub(Dom::Store).new(:old) { store }
         end
 
@@ -164,7 +164,7 @@ module Dude
 
           context 'when it moves after the rename' do
             before do
-              mock(Family).new('plum', :new) { family }
+              mock(Dudes::Moves::Family).new('plum', :new) { family }
               mock(family).move(pine)
             end
 

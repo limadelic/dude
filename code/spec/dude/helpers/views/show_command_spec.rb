@@ -17,7 +17,7 @@ module Dude
         let(:listed) { false }
 
         before do
-          stub(Selection)
+          stub(Target::Selection)
             .new(words, registry, renderer: Dudes::Lists::List) { selection }
           stub(selection).call { rows }
           stub(ListCommand).new(words, registry) { lists }
@@ -36,7 +36,7 @@ module Dude
         end
 
         def list_call
-          mock(Selection)
+          mock(Target::Selection)
             .new(words, registry, renderer: Dudes::Lists::List) { selection }
           sut.call
         end
