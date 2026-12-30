@@ -1,12 +1,12 @@
-require_relative '../../../spec_helper'
-require 'dude/interface/commands/rug_lines'
+require_relative '../../../../spec_helper'
+require 'dude/interface/commands/rug/lines'
 require 'dude/interface/commands/notes/document'
 require 'dude/local/recap/lock'
 
 module Dude
   module Interface
     module Commands
-      describe RugLines do
+      describe Rug::Lines do
         Heading = Notes::Document::Heading
         Recap = Local::Recap
         Lock = Recap::Lock

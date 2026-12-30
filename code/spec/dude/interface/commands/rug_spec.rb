@@ -5,7 +5,7 @@ module Dude
   module Interface
     module Commands
       describe Rug do
-        Unreachable = Github::Unreachable
+        Unreachable = Rug::Unreachable
         let(:github) { Object.new }
         let(:sut) { described_class.new }
         let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
@@ -18,15 +18,15 @@ module Dude
         let(:rug_repo) { 'limadelic/dude' }
 
         before do
-          stub(Github).new { github }
-          stub(RugChoice).repo { rug_repo }
+          stub(Rug::Github).new { github }
+          stub(Rug::Choice).repo { rug_repo }
         end
 
         context 'with a repo word that is the rug' do
           let(:rug_repo) { 'walter/rug' }
 
           before do
-            dont_allow(RugChoice).save
+            dont_allow(Rug::Choice).save
             mock(Terminal).puts('rug: walter/rug')
           end
 
@@ -36,7 +36,7 @@ module Dude
         context 'with a repo word that is another repo' do
           before do
             stub(github).file('walter/rug', 'CLAUDE.md') { 'text' }
-            mock(RugChoice).save('walter/rug')
+            mock(Rug::Choice).save('walter/rug')
             mock(Terminal).puts('rug: walter/rug')
           end
 
@@ -49,7 +49,7 @@ module Dude
           before do
             stub(github).file('walter/nope', 'CLAUDE.md') { nil }
             stub(github).file('walter/nope', '.claude/CLAUDE.md') { nil }
-            dont_allow(RugChoice).save
+            dont_allow(Rug::Choice).save
           end
 
           it('says no CLAUDE.md and keeps the rug') do
@@ -60,7 +60,7 @@ module Dude
         context 'with a repo word and GitHub not answering' do
           before do
             stub(github).file { raise Unreachable }
-            dont_allow(RugChoice).save
+            dont_allow(Rug::Choice).save
           end
 
           it('says GitHub does not answer') do
@@ -82,10 +82,11 @@ module Dude
         context 'with the cp word and the picked repo' do
           let(:rug_repo) { 'walter/rug' }
           let(:copy) { Object.new }
-          let(:src) { Rug::Source.new('walter/rug') }
+          let(:src) { Object.new }
 
           before do
-            stub(RugCopy).new(src, 'no CLAUDE.md in walter/rug') { copy }
+            stub(Rug::Source).new('walter/rug') { src }
+            stub(Rug::Copy).new(src, 'no CLAUDE.md in walter/rug') { copy }
             mock(copy).run
           end
 
@@ -150,10 +151,11 @@ module Dude
 
         context 'with the cp word' do
           let(:copy) { Object.new }
-          let(:src) { Rug::Source.new('limadelic/dude') }
+          let(:src) { Object.new }
 
           before do
-            stub(RugCopy).new(src, no_md) { copy }
+            stub(Rug::Source).new('limadelic/dude') { src }
+            stub(Rug::Copy).new(src, no_md) { copy }
             mock(copy).run
           end
 
@@ -164,7 +166,7 @@ module Dude
           let(:lines) { Object.new }
 
           before do
-            stub(RugLines).new { lines }
+            stub(Rug::Lines).new { lines }
             mock(lines).run(%w[rules], [3, 7])
           end
 
@@ -178,7 +180,7 @@ module Dude
             stub(own).path { '/tmp/t/local.md' }
             stub(Local::CallerLocal).new { own }
             stub(Local::Body).heading('todos') { 'Todo' }
-            stub(RugLines).new(anything, **to) { lines }
+            stub(Rug::Lines).new(anything, **to) { lines }
             mock(lines).run(%w[rules], [3, 7])
           end
 
@@ -192,7 +194,7 @@ module Dude
             stub(own).path { '/tmp/t/local.md' }
             stub(Local::CallerLocal).new { own }
             stub(Local::Body).heading('todos') { 'Todo' }
-            stub(RugLines).new(anything, **to) { lines }
+            stub(Rug::Lines).new(anything, **to) { lines }
             mock(lines).run(%w[rules], [])
           end
 

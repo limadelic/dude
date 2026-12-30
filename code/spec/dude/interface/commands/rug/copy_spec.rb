@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require 'dude/interface/commands/rug_copy'
+require_relative '../../../../spec_helper'
+require 'dude/interface/commands/rug/copy'
 
 module Dude
   module Interface
     module Commands
-      describe RugCopy do
+      describe Rug::Copy do
         let(:dir) { '/fixture/home/.claude' }
         let(:path) { '/fixture/home/.claude/CLAUDE.md' }
         let(:source) { Object.new }

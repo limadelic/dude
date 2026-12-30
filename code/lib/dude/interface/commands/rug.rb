@@ -1,13 +1,13 @@
-require_relative '../../github'
+require_relative 'rug/github'
 require_relative '../../terminal'
 require_relative 'notes/document'
-require_relative 'rug_copy'
-require_relative 'rug_lines'
+require_relative 'rug/copy'
+require_relative 'rug/lines'
 require_relative '../../local/body'
 require_relative '../../local/block'
 require_relative '../../local/caller_local'
-require_relative '../../rug_choice'
-require_relative '../../rug_source'
+require_relative 'rug/choice'
+require_relative 'rug/source'
 require_relative '../registry'
 
 module Dude
@@ -24,7 +24,6 @@ module Dude
         NO_FOLDER = Block::NO_FOLDER
         USAGE = 'Usage: dude rug [global] SECTION cp [N...] [local SECTION]'
         UNREADABLE = 'cannot read the rug CLAUDE.md'
-        Source = RugSource
 
         def run(words)
           case words
@@ -36,7 +35,7 @@ module Dude
 
         private
 
-        def repo = RugChoice.repo
+        def repo = Choice.repo
 
         def route(words)
           return choose(words.first) if words.size == 1 && repo?(words.first)
@@ -54,7 +53,7 @@ module Dude
 
         def keep(pick)
           Terminal.abort missing(pick) unless Source.new(pick).present?
-          RugChoice.save(pick)
+          Choice.save(pick)
           Terminal.puts "rug: #{pick}"
         end
 
@@ -94,14 +93,14 @@ module Dude
 
         def to_global(title, numbers)
           Terminal.abort USAGE unless numbered?(title, numbers)
-          answer { RugLines.new(rug_document).run(title, numbers.map(&:to_i)) }
+          answer { Lines.new(rug_document).run(title, numbers.map(&:to_i)) }
         end
 
         def to_local(title, numbers, name)
           Terminal.abort USAGE unless numbered?(title, numbers)
           to = { section: local_title(name), file: local_file }
           answer do
-            RugLines.new(rug_document, **to).run(title, numbers.map(&:to_i))
+            Lines.new(rug_document, **to).run(title, numbers.map(&:to_i))
           end
         end
 
@@ -128,7 +127,7 @@ module Dude
           Document.new(Source.new(repo), missing(repo), UNREADABLE, numbered:)
         end
 
-        def copy = answer { RugCopy.new(Source.new(repo), missing(repo)).run }
+        def copy = answer { Copy.new(Source.new(repo), missing(repo)).run }
 
         def answer
           yield
