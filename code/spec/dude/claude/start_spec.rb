@@ -4,20 +4,20 @@ require_relative '../../../lib/dude/claude/cli'
 module Dude
   describe Claude::Start do
     let(:call) { Object.new }
-    let(:ask) { Object.new }
+    let(:trust) { Object.new }
     let(:question) { Object.new }
     let(:folder) { '/fixture/dom/fig' }
     let(:arguments) { ['--bg', '--name', 'robin'] }
     let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
     let(:reply) { raise Claude::Failure::Failed, refusal }
     let(:terminal) { true }
-    let(:sut) { described_class.new(call, ask) }
+    let(:sut) { described_class.new(call, trust) }
     let(:result) { sut.run(*arguments, chdir: folder) }
 
     before do
       stub(call).run(*arguments, chdir: folder) { reply }
-      stub(ask).terminal? { terminal }
-      stub(ask).new(arguments, folder, refusal) { question }
+      stub(trust).terminal? { terminal }
+      stub(trust).new(arguments, folder, refusal) { question }
       stub(question).call { 'backgrounded · 2b3c4d5e' }
     end
 

@@ -6,7 +6,7 @@ require_relative '../terminal'
 
 module Dude
   module Claude
-    class Ask
+    class Trust
       Failed = Failure::Failed
       UNSET = Call::UNSET
 

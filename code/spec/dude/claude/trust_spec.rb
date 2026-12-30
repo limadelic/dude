@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/claude/cli'
 
 module Dude
-  describe Claude::Ask do
+  describe Claude::Trust do
     let(:sut) { described_class.new(arguments, folder, refusal) }
     let(:arguments) { ['--bg', '--name', 'robin'] }
     let(:folder) { '/fixture/dom/fig' }
@@ -19,7 +19,7 @@ module Dude
       stub(Claude::Agents).new { agents }
       stub(agents).rows('--all') { listings.shift }
       stub(Shell)
-        .run(Claude::Ask::UNSET, 'claude', *arguments, chdir: folder) do
+        .run(Claude::Trust::UNSET, 'claude', *arguments, chdir: folder) do
         answer
       end
     end

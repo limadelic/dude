@@ -14,8 +14,8 @@ module Dude
       stub(Files).directory?('/fig') { true }
       stub(Shell).capture3(*command, chdir: '/fig') { [*output, failure] }
       stub(failure).success? { false }
-      stub(Claude::Ask).terminal? { true }
-      stub(Claude::Ask).new(
+      stub(Claude::Trust).terminal? { true }
+      stub(Claude::Trust).new(
         arguments, '/fig', 'warning: slow start'
       ) { question }
       stub(question).call { 'backgrounded · 2b3c4d5e' }

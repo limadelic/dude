@@ -1,4 +1,4 @@
-require_relative 'ask'
+require_relative 'trust'
 require_relative 'call'
 require_relative 'failure/failed'
 
@@ -8,18 +8,18 @@ module Dude
       Failed = Failure::Failed
       YOLO = 'run `dude yolo` first'
 
-      def initialize(call = Call.new, ask = Ask)
+      def initialize(call = Call.new, trust = Trust)
         @call = call
-        @ask = ask
+        @trust = trust
       end
 
       def run(*arguments, chdir: '.')
         @call.run(*arguments, chdir: chdir)
       rescue Failed => e
         raise Failed, YOLO if disclaimed?(e)
-        raise unless refused?(e) && @ask.terminal?
+        raise unless refused?(e) && @trust.terminal?
 
-        @ask.new(arguments, chdir, e.message).call
+        @trust.new(arguments, chdir, e.message).call
       end
 
       private
