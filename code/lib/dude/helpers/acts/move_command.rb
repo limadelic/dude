@@ -63,7 +63,18 @@ module Dude
           dudes = @crew.dudes
           @crew.free!(dudes, name)
           @crew.takeover
+          rename_all(dudes, name)
+        end
+
+        def rename_all(dudes, name)
           @crew.rename(dudes, name)
+          dudes.each { |dude| unfork(dude, name) }
+        end
+
+        def unfork(dude, name)
+          return if name.include?('⑂') || !@crew.fork?(dude)
+
+          @crew.rehome(dude, name, dude.dom)
         end
 
         def move

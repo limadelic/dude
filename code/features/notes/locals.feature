@@ -35,6 +35,18 @@ Feature: The Locals section of a core lists its live forks
       - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
       """
 
+  Scenario: Mv of a fork to a name of its own drops its row
+    * > dude otter ⑂ dew mv crow
+      | otter ⑂ dew is crow now |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+      """
+      # otter
+
+      ## Locals
+
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      """
+
   Scenario: Mv of a core moves its fork rows to the Locals of the new name
     * > dude otter mv wren
       | otter is wren now |

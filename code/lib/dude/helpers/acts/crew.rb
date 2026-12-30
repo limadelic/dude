@@ -3,6 +3,7 @@ require_relative '../../dudes/dom/store'
 require_relative '../../dudes/moves/mv_names'
 require_relative '../../dudes/moves/move_target'
 require_relative '../../dudes/moves/family'
+require_relative '../../dudes/parentage'
 
 module Dude
   module Helpers
@@ -12,6 +13,7 @@ module Dude
         MoveTarget = Dudes::Moves::MoveTarget
         Store = Dudes::Dom::Store
         MvNames = Dudes::Moves::MvNames
+        Parentage = Dudes::Parentage
         def initialize(registry, kit)
           @registry = registry
           @kit = kit
@@ -46,6 +48,8 @@ module Dude
           MvNames.rename(dudes, name, @registry)
           @kit.sort(dudes.first.dom) if dudes.first.dom
         end
+
+        def fork?(dude) = Parentage.new(@registry.roster).fork?(dude.name)
 
         def rehome(dude, name, dom)
           @kit.unfork(dude.name, name, dom, @registry)

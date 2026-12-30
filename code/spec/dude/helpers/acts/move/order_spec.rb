@@ -267,6 +267,7 @@ module Dude
 
           context 'when the name is free' do
             before do
+              stub(crew).fork? { false }
               dont_allow(crew).rehome
               mock(crew).free!(dudes, 'pine').ordered
               mock(crew).takeover.ordered

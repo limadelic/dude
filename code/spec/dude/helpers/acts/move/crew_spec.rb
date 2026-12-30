@@ -149,6 +149,20 @@ module Dude
           it('checks each dude') { sut.check([wren, dew], 'plum') }
         end
 
+        describe '#fork?' do
+          let(:registry) { Object.new }
+          let(:parentage) { Object.new }
+          let(:sut) { described_class.new(registry, kit) }
+
+          before do
+            stub(registry).roster { :roster }
+            mock(Dudes::Parentage).new(:roster) { parentage }
+            stub(parentage).fork?('wren') { true }
+          end
+
+          it('is true for a fork') { expect(sut.fork?(wren)).to be(true) }
+        end
+
         describe '#rehome' do
           before do
             mock(kit).unfork('wren', 'pine', 'plum', :old).ordered
