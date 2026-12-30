@@ -25,6 +25,11 @@ module Dude
         @store.read.dig(group, name)
       end
 
+      def forks(name)
+        rows = @store.read.fetch('dudes', {}).values
+        rows.select { |row| row['parent'] == name && !row['removed'] }
+      end
+
       def sharers(home)
         rows = @store.read.fetch('dudes', {})
         rows.select { |_, row| row['home'] == home }.keys

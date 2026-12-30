@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/unfork'
+require_relative '../../../../lib/dude/dudes/sleep/trash/fork_files'
 
 module Dude
   module Dudes
@@ -28,11 +29,11 @@ module Dude
         let(:home) { Object.new }
         let(:heir) { Object.new }
         let(:klass) { Object.new }
+        let(:files) { Object.new }
+        let(:row) { { 'parent' => 'otter', 'fork' => 'dew', 'id' => 'w1' } }
 
         before do
-          stub(registry).roster do
-            { 'wren' => { 'parent' => 'otter', 'fork' => 'dew' } }
-          end
+          stub(registry).roster { { 'wren' => row } }
           stub(registry).doms { { 'plum' => { 'path' => '/plum' } } }
           stub(Roster).new { roster }
           stub(roster).unfork
@@ -40,6 +41,8 @@ module Dude
           stub(home).path { '/plum/pine' }
           stub(Files).exist?('/plum/pine') { false }
           stub(Roster::Listener).for(:unfork) { klass }
+          stub(Sleep::Trash::ForkFiles).new { files }
+          mock(files).move('w1')
           mock(klass).new('otter', 'dew', '/plum/pine') { heir }
           mock(heir).aside.ordered
           mock(home).make.ordered
@@ -47,6 +50,8 @@ module Dude
         end
 
         it('sets aside, makes, then moves') { sut.call }
+
+        it('moves the copies of the fork to scratch') { sut.call }
       end
     end
   end

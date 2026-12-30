@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/sleep/trash/back'
+require_relative '../../../../../lib/dude/dudes/sleep/trash/fork_files'
 
 module Dude
   module Dudes
@@ -17,6 +18,7 @@ module Dude
         let(:parked) { Object.new }
         let(:rows) { Object.new }
         let(:check) { Object.new }
+        let(:files) { Object.new }
         let(:home) { '/p/.claude/dudes/otter' }
         let(:roster_row) { { 'id' => 'o1', 'home' => home } }
         let(:off_row) { { 'id' => 'o1', 'cwd' => '/p' } }
@@ -35,6 +37,8 @@ module Dude
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
           stub(Files).mktmpdir { '/tmp/t' }
           stub(Files).mv('/tmp/d/rm/o1', '/tmp/t')
+          stub(Trash::ForkFiles).new { files }
+          stub(files).back
         end
 
         describe '#call' do
@@ -50,6 +54,7 @@ module Dude
           context 'when the name is free and the home stays' do
             before do
               mock(roster).add('dudes', 'otter', came)
+              mock(files).back
             end
 
             it('gives the dude back under its name') do
@@ -76,6 +81,7 @@ module Dude
               stub(registry).removed { [] }
               stub(registry).removed_rows { {} }
               mock(roster).add('dudes', 'dude2', came.merge('was' => 'dude'))
+              dont_allow(files).back
             end
 
             it('gives the trashed dude back as dude2') { sut.call }
@@ -97,6 +103,7 @@ module Dude
                 'otter1'
               end
               mock(roster).add('dudes', 'otter1', named)
+              dont_allow(files).back
             end
 
             it('gives the dude back under the free number') { sut.call }

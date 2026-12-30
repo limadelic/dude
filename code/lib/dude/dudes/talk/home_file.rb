@@ -3,6 +3,7 @@ require_relative '../roster/reader'
 require_relative '../roster/shape'
 require_relative '../../terminal'
 require_relative '../../files'
+require_relative '../../env'
 
 module Dude
   module Dudes
@@ -18,20 +19,40 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(path, registry = Reader.path)
+        def self.session
+          JSON.parse(Terminal.read)['session_id']
+        rescue StandardError
+          nil
+        end
+
+        def initialize(path, registry = Reader.path,
+          session = self.class.session)
           @path = File.expand_path(path)
           @registry = registry
+          @session = session
         end
 
         def call
+          return fork_file if fork?
           return unless Files.exist?(@path)
           return Terminal.puts(stranger) unless home?
 
           Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
-          Terminal.puts(text)
+          Terminal.puts(text(@path))
         end
 
         private
+
+        def fork?
+          @session && Files.directory?(fork_folder)
+        end
+
+        def fork_file
+          copy = File.join(fork_folder, File.basename(@path))
+          Terminal.puts(text(copy)) if Files.exist?(copy)
+        end
+
+        def fork_folder = File.join(Env.forks, @session)
 
         def home?
           folder = File.dirname(@path)
@@ -39,10 +60,10 @@ module Dude
             .any? { |home| File.expand_path(home) == folder }
         end
 
-        def text
-          return Files.read(@path) unless Files.size(@path) > LIMIT
+        def text(file)
+          return Files.read(file) unless Files.size(file) > LIMIT
 
-          "Read #{@path} now, all of it, before you do anything else."
+          "Read #{file} now, all of it, before you do anything else."
         end
 
         def stranger

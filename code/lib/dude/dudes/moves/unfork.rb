@@ -2,14 +2,17 @@ require_relative '../../files'
 require_relative '../roster'
 require_relative '../roster/listener'
 require_relative '../home'
+require_relative '../sleep/trash/fork_files'
 
 module Dude
   module Dudes
     module Moves
       class Unfork
         Listener = Roster::Listener
+        ForkFiles = Sleep::Trash::ForkFiles
 
         def initialize(name, new_name, dom, registry)
+          @name = name
           @new = new_name
           @dom = dom
           @registry = registry
@@ -33,6 +36,7 @@ module Dude
           heir.aside
           make
           heir.move
+          ForkFiles.new(@name).move(@row['id'])
         end
 
         def home_path = @dom && home.path

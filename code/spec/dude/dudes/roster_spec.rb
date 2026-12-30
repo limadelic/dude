@@ -324,6 +324,17 @@ module Dude
         it('is empty for a stray home') { expect(sut.sharers('/x')).to eq([]) }
       end
 
+      describe '#forks' do
+        let(:kid) { { 'id' => 'k1', 'parent' => 'fig' } }
+        let(:gone) { { 'id' => 'k2', 'parent' => 'fig', 'removed' => true } }
+        let(:dudes) { { 'fig' => fig, 'kid' => kid, 'gone' => gone } }
+        let(:data) { { 'dudes' => dudes } }
+
+        it('gives the live forks') { expect(sut.forks('fig')).to eq([kid]) }
+
+        it('is empty with no fork') { expect(sut.forks('oak')).to eq([]) }
+      end
+
       describe '#row' do
         it('takes the row') { expect(sut.row('dudes', 'fig')).to eq(fig) }
       end

@@ -126,7 +126,11 @@ module Dude
         let(:hook) { 'settings with the hook of CLAUDE.md' }
         let(:settings) { described_class.settings('robin ⑂ kit', registry) }
 
-        before { stub(Birth::Start).settings(home, ['CLAUDE.md']) { hook } }
+        before do
+          stub(Env).forks { '/forks' }
+          stub(Files).exist?('/forks/k9') { false }
+          stub(Birth::Start).settings(home, ['CLAUDE.md']) { hook }
+        end
 
         it 'gives the settings with the hook of the parent CLAUDE.md only' do
           expect(settings).to eq(['--settings', hook])
@@ -151,6 +155,16 @@ module Dude
           it 'gives no settings with no parent CLAUDE.md' do
             expect(settings).to eq([])
           end
+        end
+
+        context 'when the fork has its own folder' do
+          before do
+            stub(Files).exist?('/forks/k9') { true }
+            stub(Files).file?('/forks/k9/CLAUDE.md') { true }
+            mock(Birth::Start).settings('/forks/k9', ['CLAUDE.md']) { hook }
+          end
+
+          it('gives its hook') { expect(settings).to eq(['--settings', hook]) }
         end
       end
     end

@@ -14,6 +14,8 @@ module Dude
 
     def self.claude = "#{home}/.claude"
 
+    def self.forks = File.join(claude, 'dude', 'forks')
+
     def self.session = ENV['CLAUDE_CODE_SESSION_ID']
 
     def self.bin = File.expand_path($PROGRAM_NAME)

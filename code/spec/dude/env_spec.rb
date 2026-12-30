@@ -33,6 +33,12 @@ module Dude
       end
     end
 
+    describe 'forks' do
+      let(:folder) { "#{described_class.claude}/dude/forks" }
+
+      it('is the forks folder of the dude') { expect(Env.forks).to eq(folder) }
+    end
+
     describe 'home' do
       let(:folder) { '/home/robin' }
 

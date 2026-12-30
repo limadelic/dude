@@ -1,4 +1,5 @@
 require_relative '../../birth/start'
+require_relative '../../../env'
 require_relative '../../../files'
 require_relative 'skip_flag'
 require_relative '../../roster/reader'
@@ -30,7 +31,18 @@ module Dude
             row = registry.known_rows.fetch(name, {})
             return [row['home'], FILES] unless row['parent']
 
-            [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
+            [fork_home(row) || parent_home(registry, row), ['CLAUDE.md']]
+          end
+
+          def self.fork_home(row)
+            return unless row['id']
+
+            folder = File.join(Env.forks, row['id'])
+            folder if Files.exist?(folder)
+          end
+
+          def self.parent_home(registry, row)
+            registry.known_rows.dig(row['parent'], 'home')
           end
 
           def self.existing(home, files)

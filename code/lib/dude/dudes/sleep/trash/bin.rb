@@ -4,6 +4,7 @@ require_relative '../../place'
 require_relative '../../roster'
 require_relative '../parked'
 require_relative 'out'
+require_relative 'fork_files'
 
 module Dude
   module Dudes
@@ -11,6 +12,7 @@ module Dude
       class Trash
         class Bin
           Out = Trash::Out
+          ForkFiles = Trash::ForkFiles
           Parked = Sleep::Parked
           Uninstall = Start::Uninstall
           Git = Uninstall::GitCheck
@@ -22,6 +24,7 @@ module Dude
           end
 
           def call
+            ForkFiles.new(@name, home).call
             Out.new(@name, @id, row, off, home).put
             Roster.new.drop('dudes', @name)
             Parked.new.forget(@name)

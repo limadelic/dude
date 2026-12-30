@@ -24,6 +24,7 @@ module Dude
           stub(parked).read { { 'otter' => off } }
           stub(roster).row('dudes', 'otter') { row }
           stub(roster).sharers(home) { ['otter'] }
+          stub(roster).forks('otter') { [] }
           stub(git).tracked?(home) { false }
         end
 

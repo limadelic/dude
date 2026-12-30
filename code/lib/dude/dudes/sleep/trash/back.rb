@@ -6,6 +6,7 @@ require_relative '../../birth/name_taken'
 require_relative '../../roster'
 require_relative '../parked'
 require_relative 'rows'
+require_relative 'fork_files'
 
 module Dude
   module Dudes
@@ -18,6 +19,7 @@ module Dude
           Roster = Dudes::Roster
           Parked = Dudes::Sleep::Parked
           Rows = Dudes::Sleep::Trash::Rows
+          ForkFiles = Trash::ForkFiles
           Kit = Aside::Kit
 
           def initialize(name, registry, kit: Kit.new(registry),
@@ -40,8 +42,13 @@ module Dude
             name = name_for(folder, row['roster'])
             back = back_row(folder, name, row['roster'])
             @roster.add('dudes', name, back)
-            @parked.put(name, parked_row(name, row, back)) if row['off']
+            restore(name, row, back)
             Files.mv(folder, Files.mktmpdir)
+          end
+
+          def restore(name, row, back)
+            @parked.put(name, parked_row(name, row, back)) if row['off']
+            ForkFiles.new(name, back['home'], @roster).back if name == @name
           end
 
           def parked_row(name, row, back)
