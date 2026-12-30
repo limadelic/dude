@@ -14,8 +14,10 @@ module Dude
       def self.sections = @sections ||= Eli.sections('local')
       def self.words(names = sections) = [*names.map(&:downcase), *ALIASES.keys]
 
+      def self.section_of(word) = ALIASES.fetch(word, word)
+
       def self.heading(word, names = sections)
-        names.find { |name| name.casecmp?(ALIASES.fetch(word, word)) }
+        names.find { |name| name.casecmp?(section_of(word)) }
       end
 
       def initialize(path, verb)

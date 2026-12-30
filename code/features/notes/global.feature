@@ -130,3 +130,21 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       | no global yet, write your rules in ~/.claude/CLAUDE.md |
     * > dude global short
       | no global yet, write your rules in ~/.claude/CLAUDE.md |
+
+  @dude:sprig @roster:whoami
+  Scenario: The caller's rules come first, then the global rules that no local key has
+    * > dude rules
+      """
+      lark ⑂ sprig
+      1  keep the sprouts damp
+      global
+      - names: one word
+      """
+
+  @dude:sprig @roster:whoami
+  Scenario: A named dude gets its local section only
+    * > dude sprig rules
+      """
+      lark ⑂ sprig
+      1  keep the sprouts damp
+      """

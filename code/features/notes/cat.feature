@@ -43,6 +43,11 @@ Feature: Cat prints the local files the caller reads
       Contents of ~/.claude/CLAUDE.md:
       Home rule: write plain words.
 
+      # Rules
+
+      - keep the sprouts damp: twice a day
+      - names: one word
+
       Contents of ~/.claude/CLAUDE.local.md:
       Home local: keep the tide low.
 
@@ -68,12 +73,21 @@ Feature: Cat prints the local files the caller reads
       <line>
       """
 
-    Examples: riley, todo, rules, plans
+    Examples: riley, todo, plans
       | section | line                                   |
       | riley   | - riley: keep the sprouts in the light |
       | todo    | 1  water the sprouts                   |
-      | rules   | 1  keep the sprouts damp               |
       | plans   | 1  plant the beans                     |
+
+  @dude:sprig @roster:whoami
+  Scenario: Cat of rules adds the global rules that no local key has
+    * > dude cat rules
+      """
+      lark ⑂ sprig
+      1  keep the sprouts damp
+      global
+      - names: one word
+      """
 
   @dude:heron
   Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
@@ -94,6 +108,11 @@ Feature: Cat prints the local files the caller reads
       """
       Contents of ~/.claude/CLAUDE.md:
       Home rule: write plain words.
+
+      # Rules
+
+      - keep the sprouts damp: twice a day
+      - names: one word
 
       Contents of ~/.claude/CLAUDE.local.md:
       Home local: keep the tide low.

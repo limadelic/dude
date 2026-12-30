@@ -23,6 +23,8 @@ module Dude
             Document.new(file, '', '').found?(words, whole:)
           end
 
+          def take(words) = Document.new(file, '', '').take(words)
+
           private
 
           def file = Path.new(@path)

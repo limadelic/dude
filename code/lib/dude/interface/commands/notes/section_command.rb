@@ -12,6 +12,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../grammar/names/edit_name'
 require_relative '../../../local/caller_local'
 require_relative '../../../terminal'
+require_relative '../global_part'
 
 module Dude
   module Interface
@@ -41,8 +42,24 @@ module Dude
           def own_section
             require_relative 'caller_section'
             words = [NAMED, *caller_name.split(' '), verb]
+            return global_part if local_lines.empty? && global_lines.any?
+
             CallerSection.new(words, @registry).call
+            global_part
           end
+
+          def global_part
+            return if global_lines.empty?
+
+            Terminal.puts 'global'
+            Terminal.puts global_lines.join
+          end
+
+          def global_lines
+            GlobalPart.new([Body.section_of(verb)], local_lines).lines
+          end
+
+          def local_lines = Body.new(own.path, verb).lines
 
           private
 
