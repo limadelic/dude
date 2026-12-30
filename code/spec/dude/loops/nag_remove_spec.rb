@@ -1,63 +1,56 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/loops/nag_remove'
+require_relative '../../../lib/dude/claude/job/state_file'
 
 module Dude
   module Loops
     describe NagRemove do
       let(:path) { '/fixture/home/.claude/jobs/a1b2c3d4/state.json' }
       let(:other) { '/fixture/home/.claude/jobs/b2c3d4e5/state.json' }
-      let(:session) { 'a1b2c3d4-x' }
       let(:rows) {
         [['sonos', '1h', 'stuck', path], ['alpha', '2d', 'waits', other]]
       }
-      let(:state) {
-        {
-          'sessionId' => session, 'state' => 'blocked', 'tempo' => 'blocked',
-          'detail' => 'stuck', 'name' => 'sonos'
-        }
-      }
-      let(:texts) {
-        { path => JSON.generate(state), other => JSON.generate(state) }
-      }
-      let(:written) { {} }
-      let(:saved) { JSON.parse(written[path]) }
+      let(:file) { Object.new }
+      let(:finished) { NagRemove::FINISHED }
       let(:sut) { described_class.new(rows) }
 
-      before do
-        stub(Files).read { |file| texts.fetch(file) }
-        stub(Files).write { |file, text| written[file] = text }
-      end
-
       describe 'rm 1' do
-        before { sut.call([1]) }
+        before do
+          mock(Claude::Job::StateFile).new(path) { file }
+          mock(file).merge(finished)
+        end
 
-        it('sets the state to done') { expect(saved['state']).to eq('done') }
-        it('sets the tempo to idle') { expect(saved['tempo']).to eq('idle') }
-        it('clears the detail') { expect(saved['detail']).to eq('') }
-        it('keeps the session id') { expect(saved['sessionId']).to eq(session) }
-        it('keeps the name') { expect(saved['name']).to eq('sonos') }
+        it('clears the job') { expect(sut.call([1])).to eq([]) }
       end
 
       describe 'rm 1 2' do
-        before { sut.call([1, 2]) }
+        let(:go) { sut.call([1, 2]) }
 
-        it('writes every chosen job') do
-          expect(written.keys).to eq([path, other])
+        before do
+          mock(Claude::Job::StateFile).new(path) { file }.ordered
+          mock(Claude::Job::StateFile).new(other) { file }.ordered
+          mock(file).merge(finished).times(2)
         end
+
+        it('clears every chosen job, in order') { expect(go).to eq([]) }
       end
 
       describe 'rm 2 1' do
-        before { sut.call([2, 1]) }
+        let(:go) { sut.call([2, 1]) }
 
-        it('keeps the order given') do
-          expect(written.keys).to eq([other, path])
+        before do
+          mock(Claude::Job::StateFile).new(other) { file }.ordered
+          mock(Claude::Job::StateFile).new(path) { file }.ordered
+          mock(file).merge(finished).times(2)
         end
+
+        it('keeps the order given') { expect(go).to eq([]) }
       end
 
       describe 'no such nag' do
         let(:go) { sut.call(numbers) }
 
-        before { dont_allow(Files).write }
+        before { dont_allow(Claude::Job::StateFile).new }
 
         context 'past the last row' do
           let(:numbers) { [1, 9] }
@@ -111,18 +104,23 @@ module Dude
         let(:two) { sut.call([1, 2]) }
         let(:twice) { sut.call([1, 1]) }
 
-        before { dont_allow(Files).write(path, anything) }
+        before { dont_allow(Claude::Job::StateFile).new(path) }
 
         it('prints the attach line, writes nothing') do
           expect(one).to eq(attach)
         end
-        it('prints the attach line for two rows') { expect(two).to eq(attach) }
         it('prints a line for each repeat') { expect(twice).to eq(attach * 2) }
 
         describe 'rm 1 2' do
-          before { two }
+          before do
+            mock(Claude::Job::StateFile).new(other) { file }
+            mock(file).merge(finished)
+          end
 
-          it('clears the other row') { expect(written.keys).to eq([other]) }
+          it('prints the attach line for two rows') do
+            expect(two).to eq(attach)
+          end
+          it('clears the other row') { expect(two).to eq(attach) }
         end
       end
     end

@@ -1,10 +1,10 @@
-require 'json'
-require_relative '../files'
 require_relative 'attach'
+require_relative '../claude/job/state_file'
 
 module Dude
   module Loops
     class NagRemove
+      StateFile = Claude::Job::StateFile
       include Attach
 
       Error = Class.new(StandardError)
@@ -28,8 +28,7 @@ module Dude
       end
 
       def clear(path)
-        state = JSON.parse(Files.read(path))
-        Files.write(path, JSON.pretty_generate(state.merge(FINISHED)))
+        StateFile.new(path).merge(FINISHED)
       end
     end
   end
