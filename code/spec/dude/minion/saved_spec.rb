@@ -46,6 +46,30 @@ module Dude
 
         it('takes the time of the dude') { sut.change(:dude, 'otter', nil) }
       end
+
+      context 'with other dudes' do
+        let(:timeout) { { 'dudes' => { 'crow' => 4 } } }
+        let(:changed) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
+
+        before do
+          stub(record).part('timeout') { timeout }
+          mock(record).put('timeout', changed)
+        end
+
+        it('keeps the other dudes') { sut.change(:dude, 'otter', 3) }
+      end
+
+      context 'without minutes and other dudes' do
+        let(:timeout) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
+        let(:changed) { { 'dudes' => { 'crow' => 4 } } }
+
+        before do
+          stub(record).part('timeout') { timeout }
+          mock(record).put('timeout', changed)
+        end
+
+        it('keeps the other dudes') { sut.change(:dude, 'otter', nil) }
+      end
     end
 
     describe '#save' do
