@@ -6,7 +6,7 @@ module Dude
 
     GEMSPEC = File.expand_path('../../duder.gemspec', __dir__)
 
-    def_delegators :ENV, :[], :[]=, :fetch, :key?
+    def_delegators :ENV, :[], :[]=, :delete, :fetch, :key?
 
     def self.home = Dir.home
 

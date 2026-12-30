@@ -1,4 +1,5 @@
-ENV.delete('TERMINAL_EMULATOR')
+require_relative 'dude/env'
+Dude::Env.delete('TERMINAL_EMULATOR')
 
 require_relative 'spec/home'
 require_relative 'spec/path/guard'

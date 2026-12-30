@@ -57,7 +57,8 @@ module Dude
     end
 
     def self.replace(path, text)
-      temp = "#{path}.tmp.#{$$}"
+      require_relative 'shell'
+      temp = "#{path}.tmp.#{Shell.pid}"
       write(temp, text)
       rename(temp, path)
     end

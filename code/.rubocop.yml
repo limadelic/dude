@@ -67,7 +67,6 @@ Eli/Port:
       - spec/dude/clock_spec.rb
     terminal:
       - lib/dude/terminal.rb
-      - lib/rubygems_plugin.rb
       - lib/spec/helpers.rb
       - lib/spec/path/guard.rb
       - spec/dude/terminal_spec.rb
@@ -85,14 +84,12 @@ Eli/Port:
       - spec/spec_helper.rb
     env:
       - lib/dude/env.rb
-      - lib/cuke.rb
       - lib/spec/home.rb
       - lib/spec/home_guard.rb
       - lib/spec/path/guard.rb
       - spec/dude/env_spec.rb
     processes:
       - lib/dude/shell.rb
-      - lib/dude/files.rb
       - lib/spec/home.rb
       - lib/spec/path/host.rb
       - spec/dude/shell_spec.rb

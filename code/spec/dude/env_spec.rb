@@ -33,6 +33,12 @@ module Dude
       end
     end
 
+    describe 'delete' do
+      before { mock(ENV).delete('KEY') { 'value' } }
+
+      it('deletes a key') { expect(Env.delete('KEY')).to eq 'value' }
+    end
+
     describe 'forks' do
       let(:folder) { "#{described_class.claude}/dude/forks" }
 

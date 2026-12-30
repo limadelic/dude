@@ -1,3 +1,5 @@
+require_relative 'dude/terminal'
+
 module Dude
   module RubygemsPlugin
     include Gem
@@ -10,7 +12,7 @@ module Dude
         include Start
         Uninstall.run
       rescue StandardError, ScriptError => e
-        warn "dude uninstall: #{e.message.lines.first.to_s.strip}"
+        Terminal.warn "dude uninstall: #{e.message.lines.first.to_s.strip}"
       end
     end
   end
