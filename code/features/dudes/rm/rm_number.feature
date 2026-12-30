@@ -155,3 +155,48 @@ Feature: Ls rm N takes out the row of that number
         2  otter
         3  otter ⑂ feat
       """
+
+  @roster:removedfree @claude:trusts_fig
+  Scenario: Rm dude keeps the rules of its fork in forks, and new prints only made
+    * > dude rm dude
+      | removed: dude |
+    * > cat ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003002/CLAUDE.md
+      """
+      You are dude.
+      """
+    * > dude new
+      """
+      made: dude
+      """
+
+  @hook:removed @roster:removedfree @claude:trusts_fig
+  Scenario: The fork of a removed dude prints the old rules, with no label
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:faded
+  Scenario: A dude that is off leaves the list
+    * > dude plum.finch ⑂ tern rm
+      """
+      removed: plum.finch ⑂ tern
+      """
+    * > dude ls
+      """
+      ash
+        1  ash.heron
+      plum
+        2  plum.finch
+        3  plum.wren
+      fig
+        4  fig.finch
+        5  fig.finch ⑂ egret
+        6  fig.lark
+      """

@@ -12,7 +12,7 @@ module Spec
       end
 
       def self.files(dir)
-        Files.glob("#{dir}/**/*").select { |path| Files.file?(path) }
+        Files.glob(File.join(dir, '**/*')).select { |path| Files.file?(path) }
       end
 
       def self.binread(path)
@@ -33,7 +33,7 @@ module Spec
       end
 
       def self.which(name, path)
-        hits = path.split(':').map { |dir| "#{dir}/#{name}" }
+        hits = path.split(':').map { |dir| File.join(dir, name) }
         hits.find { |file| Files.executable?(file) }.to_s
       end
 

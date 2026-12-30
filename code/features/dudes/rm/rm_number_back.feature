@@ -41,3 +41,69 @@ Feature: -rm brings back a session that ls rm took off the list
       """
         1  dude
       """
+
+  @roster:removedfree @claude:trusts_fig
+  Scenario: -rm dude right after rm brings the dude back as dude
+    * > dude rm dude
+      | removed: dude |
+    * > dude -rm dude
+      | back: dude |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:removedfree @claude:trusts_fig
+  Scenario: Rm, then new keeps the name dude, and -rm dude brings the removed one back as dude1
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      | made: dude |
+    * > dude -rm dude
+      | back: dude1 |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:oldremoved @claude:trusts_fig
+  Scenario: Rm, then new prints only made, and -rm dude leaves the old removed dude1 alone
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude -rm dude
+      | back: dude2 |
+    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
+      """
+      You are dude1.
+      """
+    * > cat ~/fig/.claude/dudes/dude2/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  @roster:oldsilos @claude:trusts_fig
+  Scenario: Rm, then new prints only made, and -rm dude brings the removed dude back as dude2
+    * > dude ls
+      """
+        1  dude
+      """
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude ls
+      """
+        1  dude
+      """
+    * > dude -rm dude
+      | back: dude2 |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
