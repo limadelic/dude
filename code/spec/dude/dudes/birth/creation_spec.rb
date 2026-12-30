@@ -51,6 +51,7 @@ module Dude
           stub(kit).choice(dom, folder) { choice }
           stub(choice).twin('robin') { twin }
           stub(home).path { path }
+          stub(kit).idol_color { nil }
         end
 
         def opens
@@ -171,6 +172,17 @@ module Dude
             end
 
             it('paints nothing') { made { sut.call } }
+          end
+
+          context 'when the idol of the name has a color' do
+            before do
+              stub(kit).idol_color('robin') { 'green' }
+              starts
+              mock(kit).paint(id, 'green') { true }.ordered
+              places
+            end
+
+            it('paints it with its idol color') { made { sut.call } }
           end
 
           context 'when the dude is not placed' do

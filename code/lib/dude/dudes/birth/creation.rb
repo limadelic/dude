@@ -77,7 +77,7 @@ module Dude
           written = @kit.written?(@id)
           raise Failed, 'the session did not start' unless written
 
-          paint if @color
+          paint
           place
           Terminal.puts "made: #{@name}"
         end
@@ -85,7 +85,9 @@ module Dude
         def place = @dom && @kit.place(@dom['name'], @name)
 
         def paint
-          return if @kit.paint(@id, @color)
+          color = @color || @kit.idol_color(@name)
+          return unless color
+          return if @kit.paint(@id, color)
 
           raise Failed, "#{@name} has no session"
         end

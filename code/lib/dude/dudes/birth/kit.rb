@@ -4,7 +4,9 @@ require_relative '../../claude/agents'
 require_relative '../aside'
 require_relative '../choice'
 require_relative '../paint'
+require_relative '../parentage'
 require_relative '../roster'
+require_relative '../sleep/parked'
 require_relative 'start'
 require_relative 'transcript_wait'
 
@@ -14,6 +16,8 @@ module Dude
       class Kit
         include Dom::Jobs
         Agents = Claude::Agents
+        Parentage = Dudes::Parentage
+        Parked = Sleep::Parked
 
         def initialize(registry)
           @registry = registry
@@ -37,6 +41,14 @@ module Dude
         def written?(id) = TranscriptWait.new(id).call
 
         def paint(id, color) = Paint.new(id, color).call
+
+        def idol_color(name)
+          idol = Parentage.new(@registry.roster).role(name)
+          return unless idol
+
+          Paint.job_of(@registry.roster.dig(idol, 'id'))&.dig(:color) ||
+            Parked.new.read.dig(idol, 'color')
+        end
 
         def place(dom, name)
           Move.new(dom, name).call

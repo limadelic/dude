@@ -55,14 +55,14 @@ module Dude
           (owner == query || idol_role(name, owner, query, forks) == query)
       end
 
+      def role(name)
+        name.split('.', 2).last if name.include?('.')
+      end
+
       private
 
       def idol_role(name, owner, query, forks)
         role(owner) if kind(name) == 'idol' && (forks || kind(query) != 'idol')
-      end
-
-      def role(name)
-        name.split('.', 2).last if name.include?('.')
       end
     end
   end

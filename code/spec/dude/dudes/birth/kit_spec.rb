@@ -67,6 +67,41 @@ module Dude
           it('gives true') { expect(sut.paint('1f23', 'red')).to be(true) }
         end
 
+        describe '#idol_color' do
+          let(:parked) { Object.new }
+
+          before do
+            stub(registry).roster { { 'spud' => { 'id' => '1f23' } } }
+            stub(Paint).job_of('1f23') { job }
+            stub(Kit::Parked).new { parked }
+            stub(parked).read { {} }
+          end
+
+          context 'when the idol has a job with a color' do
+            let(:job) { { color: 'green' } }
+
+            it('gives the color of the job') do
+              expect(sut.idol_color('mule.spud')).to eq('green')
+            end
+          end
+
+          context 'when the idol is off with a color' do
+            let(:job) { nil }
+
+            before { stub(parked).read { { 'spud' => { 'color' => 'blue' } } } }
+
+            it('gives the color of the parked row') do
+              expect(sut.idol_color('mule.spud')).to eq('blue')
+            end
+          end
+
+          context 'when the name is no clone' do
+            let(:job) { { color: 'green' } }
+
+            it('gives no color') { expect(sut.idol_color('robin')).to be_nil }
+          end
+        end
+
         describe '#place' do
           let(:sorter) { Object.new }
 
