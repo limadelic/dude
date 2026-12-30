@@ -182,6 +182,8 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       """
       Home rule: write plain words.
 
+      # Rules
+
       ## Sub
       - sub rule
       """

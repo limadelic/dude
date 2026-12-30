@@ -32,6 +32,24 @@ module Dude
           let(:heads) { described_class.headings(lines) }
 
           it('skips the fenced headings') { expect(heads).to eq([0, 4]) }
+
+          context 'when a fence never closes' do
+            let(:lines) { ["# A\n", "  ```\n", "# B\n"] }
+
+            it('keeps the heading below it') { expect(heads).to eq([0, 2]) }
+          end
+
+          context 'when a fence has four spaces' do
+            let(:lines) { ["    ```\n", "# B\n", "```\n"] }
+
+            it('reads the fence as plain') { expect(heads).to eq([1]) }
+          end
+
+          context 'when a backtick line has a backtick later' do
+            let(:lines) { ["```x```\n", "# B\n"] }
+
+            it('reads the line as plain') { expect(heads).to eq([1]) }
+          end
         end
 
         describe '#start' do

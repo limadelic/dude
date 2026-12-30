@@ -4,6 +4,7 @@ require_relative '../../local/key/section'
 require_relative '../../files'
 require_relative '../../env'
 require_relative '../../terminal'
+require_relative '../../local/key/place'
 
 module Dude
   module Interface
@@ -12,6 +13,7 @@ module Dude
         Items = Local::Items
         ItemEdit = Local::ItemEdit
         Section = Local::Key::Section
+        Place = Local::Key::Place
         KEY = ItemEdit::KEY
 
         def initialize(document)
@@ -19,7 +21,7 @@ module Dude
         end
 
         def run(words, numbers)
-          head, part = @document.take(words)
+          head, part = take(words)
           items = Items.new(part)
           gone = numbers.find { |number| missing?(items, number) }
           Terminal.abort "no item #{gone} in #{head.title}" if gone
@@ -27,6 +29,11 @@ module Dude
         end
 
         private
+
+        def take(words)
+          head, part = @document.take(words)
+          [head, part.map { |line| line.end_with?("\n") ? line : "#{line}\n" }]
+        end
 
         def missing?(items, number)
           !number.positive? || items.positions[number - 1].nil?
@@ -58,27 +65,21 @@ module Dude
         end
 
         def split(picks, lines)
-          picks.partition { |_, _, group| !there?(group, lines) }
+          picks.partition { |_, path, group| !there?(path, group, lines) }
         end
 
         def write(copied, lines)
           Files.mkdir_p(File.dirname(target))
-          Files.replace(target, insert(copied, lines).join)
+          Files.replace(target, Place.insert(lines, copied).join)
         end
 
         def target = Files.real(path) || path
 
-        def insert(copied, lines)
-          sections = copied.group_by { |_, path, _| path }
-          sections.reduce(lines) do |text, (path, rows)|
-            placed(text, path, rows.flat_map { |_, _, group| group })
-          end
-        end
-
-        def there?(group, lines)
+        def there?(path, group, lines)
           line = group.first
           key = line[KEY, 1]
-          same = lines.any? { |row| row[KEY, 1] == key }
+          own = Place.section(lines, path.last)
+          same = lines[own.body].any? { |row| row[KEY, 1] == key }
           lines.include?(line) || (key && same)
         end
 
@@ -86,33 +87,6 @@ module Dude
           text = Files.found(path, encoding: 'UTF-8').to_s
           text.empty? || text.end_with?("\n") ? text.lines : "#{text}\n".lines
         end
-
-        def placed(lines, path, added)
-          own = Section.new(lines, title_of(path.last))
-          return inside(lines, own, added) if own.start
-
-          under(lines, path, added) || appended(lines, path.last, added)
-        end
-
-        def under(lines, path, added)
-          return unless path.size > 1
-
-          parent = Section.new(lines, title_of(path[-2]))
-          inside(lines, parent, ["\n", path.last, *added]) if parent.start
-        end
-
-        def inside(lines, section, added)
-          last = section.body.reject { |at| lines[at].strip.empty? }.last
-          stop = (last || section.start) + 1
-          [*lines[0...stop], *added, *lines[stop..]]
-        end
-
-        def appended(lines, heading, added)
-          gap = lines.empty? ? [] : ["\n"]
-          [*lines, *gap, heading, *added]
-        end
-
-        def title_of(heading) = heading.sub(/\A#+/, '').strip
 
         def report(copied, stayed)
           Terminal.puts "copied: #{copied.join(' ')}" if copied.any?

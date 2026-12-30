@@ -80,6 +80,20 @@ module Dude
           it('keeps the line with the key') { subject }
         end
 
+        context 'with the same key in another section' do
+          let(:part) { ["# Rules\n", "- key: a\n"] }
+          let(:text) { "# Other\n- key: b\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "# Other\n- key: b\n\n# Rules\n- key: a\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('copies it to its own section') { subject }
+        end
+
         context 'with a line of a subsection' do
           let(:part) { ["# Rules\n", "- one\n", "## Sub\n", "- two\n"] }
           let(:text) { "# Rules\n- one\n" }
@@ -103,6 +117,20 @@ module Dude
           end
 
           it('copies it to the end of the parent') { subject }
+        end
+
+        context 'with a sub line and no parent in the home' do
+          let(:part) { ["# Rules\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Zed\n- z\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "# Zed\n- z\n\n# Rules\n\n## Sub\n- two\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('makes the parent above the sub') { subject }
         end
 
         context 'with other text around the section' do
@@ -137,6 +165,19 @@ module Dude
           end
 
           it('ends the old text with a newline first') { subject }
+        end
+
+        context 'with a part with no newline at its end' do
+          let(:part) { ["# Rules\n", "- two"] }
+          let(:text) { "# Rules\n- old\n# Other\n" }
+          let(:numbers) { [1] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- old\n- two\n# Other\n")
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('ends the line with a newline') { subject }
         end
 
         context 'with a home that is not ascii' do
@@ -196,6 +237,47 @@ module Dude
           end
 
           it('makes the section below the block') { subject }
+        end
+
+        context 'with a sub line first and a parent line' do
+          let(:part) { ["# Rules\n", "- one\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Zed\n- z\n" }
+          let(:numbers) { [2, 1] }
+          let(:wrote) { "# Zed\n- z\n\n# Rules\n- one\n\n## Sub\n- two\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 2 1')
+          end
+
+          it('keeps the parent line above the sub') { subject }
+        end
+
+        context 'with a parent line and an old sub below it' do
+          let(:part) { ["# Rules\n", "- one\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Rules\n- old\n\n## Sub\n- s\n" }
+          let(:numbers) { [1] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- old\n- one\n\n## Sub\n- s\n")
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('puts the line under the old parent line') { subject }
+        end
+
+        context 'with a key only in the sub of the parent' do
+          let(:part) { ["# Rules\n", "- key: a\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Rules\n- old\n\n## Sub\n- key: b\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "# Rules\n- old\n- key: a\n\n## Sub\n- key: b\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('counts only the own lines of the parent') { subject }
         end
 
         context 'with a number not there' do
