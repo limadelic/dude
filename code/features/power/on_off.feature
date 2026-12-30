@@ -40,6 +40,17 @@ Feature: On and off start and stop dudes
         dude
       """
 
+  @roster:listed @off:listed
+  Scenario: On by the removed dude's own name brings it back the same way
+    * > dude ls
+      | ~dude |
+    * > dude dude on
+      | back: dude |
+    * > dude ls
+      """
+        dude
+      """
+
   Scenario: Off and on take each dude of the set
     * > dude dom elm off
       """

@@ -20,3 +20,32 @@ Feature: All takes every dude on the list, and no removed dude or fork
       heron is on already
       on: wren
       """
+
+  @roster:painted
+  Scenario: All color paints each dude on the list, no removed one and no fork
+    * > dude fig.lark rm
+      | removed: fig.lark |
+    * > dude all color orange
+      """
+      ash
+        ash.heron
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        ~fig.lark
+      """
+    * > dude ls color
+      """
+      ash
+        ash.heron
+      plum
+        plum.finch
+        plum.wren
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+      """
