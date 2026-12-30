@@ -1,5 +1,5 @@
 require_relative '../sentence'
-require_relative '../../../commands'
+require_relative '../../commands'
 require_relative '../../bar'
 require_relative '../../../texts/global'
 require_relative '../../hooks'

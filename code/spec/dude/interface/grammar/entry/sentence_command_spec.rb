@@ -3,17 +3,19 @@ require_relative(
   '../../../../../lib/dude/interface/grammar/entry/sentence_command'
 )
 require_relative '../../../../../lib/dude/helpers/notes/cat_command'
-require_relative '../../../../../lib/dude/helpers/power/rm_command'
-require_relative '../../../../../lib/dude/helpers/power/on_command'
-require_relative '../../../../../lib/dude/helpers/power/off_command'
+require_relative '../../../../../lib/dude/interface/commands/power/rm_command'
+require_relative '../../../../../lib/dude/interface/commands/power/on_command'
+require_relative '../../../../../lib/dude/interface/commands/power/off_command'
 require_relative '../../../../../lib/dude/helpers/acts/sort_command'
 require_relative '../../../../../lib/dude/helpers/notes/eli/command'
-require_relative '../../../../../lib/dude/helpers/power/restore_command'
+require_relative(
+  '../../../../../lib/dude/interface/commands/power/restore_command'
+)
 require_relative '../../../../../lib/dude/helpers/acts/color_command'
 require_relative '../../../../../lib/dude/helpers/acts/move_command'
 require_relative '../../../../../lib/dude/helpers/acts/timeout_command'
 require_relative '../../../../../lib/dude/helpers/new_command'
-require_relative '../../../../../lib/dude/helpers/views/show_command'
+require_relative '../../../../../lib/dude/interface/commands/views/show_command'
 require_relative '../../../../../lib/dude/helpers/acts/message_command'
 require_relative '../../../../../lib/dude/helpers/notes/role_command'
 require_relative '../../../../../lib/dude/helpers/notes/gig_command'
@@ -40,17 +42,17 @@ module Dude
       module Entry
         describe SentenceCommand do
           table = {
-            'on' => Helpers::Power::OnCommand,
-            'off' => Helpers::Power::OffCommand,
+            'on' => Commands::Power::OnCommand,
+            'off' => Commands::Power::OffCommand,
             'sort' => Helpers::Acts::SortCommand,
             'eli' => Helpers::Notes::Eli::Command,
-            '-rm' => Helpers::Power::RestoreCommand,
-            'rm' => Helpers::Power::RmCommand,
+            '-rm' => Commands::Power::RestoreCommand,
+            'rm' => Commands::Power::RmCommand,
             'color' => Helpers::Acts::ColorCommand,
             'mv' => Helpers::Acts::MoveCommand,
             'timeout' => Helpers::Acts::TimeoutCommand,
             'new' => Helpers::NewCommand,
-            'list' => Helpers::Views::ShowCommand,
+            'list' => Commands::Views::ShowCommand,
             'message' => Helpers::Acts::MessageCommand,
             'role' => Helpers::Notes::RoleCommand,
             'gig' => Helpers::Notes::GigCommand,
@@ -98,11 +100,11 @@ module Dude
             let(:list) { Object.new }
 
             before do
-              stub(Helpers::Views::ShowCommand).new(words, registry) do
+              stub(Commands::Views::ShowCommand).new(words, registry) do
                 list
               end
               mock(list).call
-              guard(Helpers::Views::ShowCommand)
+              guard(Commands::Views::ShowCommand)
               dont_allow(Helpers::Notes::LocalNamed).new
               dont_allow(Terminal).warn
             end
@@ -144,9 +146,9 @@ module Dude
             let(:doms) { Object.new }
 
             before do
-              stub(Helpers::Power::DomsSwitch).new(anything, registry) { doms }
+              stub(Commands::Power::DomsSwitch).new(anything, registry) { doms }
               stub(doms).dudes { %w[reed] }
-              stub(Helpers::Power::SwitchCommand)
+              stub(Commands::Power::SwitchCommand)
                 .new(words, registry, dudes: %w[reed]) { switch }
               guard
             end
@@ -201,11 +203,11 @@ module Dude
               let(:command) { Object.new }
 
               before do
-                stub(Helpers::Power::RmCommand).new(words, registry) do
+                stub(Commands::Power::RmCommand).new(words, registry) do
                   command
                 end
                 mock(command).call
-                guard(Helpers::Power::RmCommand)
+                guard(Commands::Power::RmCommand)
               end
 
               it('calls the command') { sut.call }
@@ -216,10 +218,10 @@ module Dude
               let(:command) { Object.new }
 
               before do
-                mock(Helpers::Power::OnCommand)
+                mock(Commands::Power::OnCommand)
                   .new(%w[on @ dude], registry) { command }
                 mock(command).call
-                guard(Helpers::Power::OnCommand)
+                guard(Commands::Power::OnCommand)
               end
 
               it('defaults the name') { sut.call }

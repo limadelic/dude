@@ -1,4 +1,4 @@
-require_relative '../../commands'
+require_relative '../commands'
 
 module Dude
   module Interface

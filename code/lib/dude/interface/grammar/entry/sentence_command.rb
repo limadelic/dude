@@ -5,13 +5,13 @@ require_relative '../names/default_name'
 require_relative '../sentence_help'
 require_relative '../../../dudes/dom/unknown'
 require_relative '../../../dudes/dom/cards'
-require_relative '../../../commands'
+require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../../../helpers/notes/local_named'
 require_relative '../../../helpers/notes/local_set'
 require_relative '../../target/selection'
-require_relative '../../../helpers/power/doms_switch'
-require_relative '../../../helpers/power/switch_command'
+require_relative '../../commands/power/doms_switch'
+require_relative '../../commands/power/switch_command'
 require_relative '../../bar'
 require_relative '../../../helpers/usage'
 
@@ -32,7 +32,7 @@ module Dude
           NAMED = Filters::NAMED
           SWITCHES = Bar::SWITCHES
           SORT = Bar::SORT
-          Power = Helpers::Power
+          Power = Interface::Commands::Power
           DomsSwitch = Power::DomsSwitch
           SwitchCommand = Power::SwitchCommand
 

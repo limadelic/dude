@@ -17,10 +17,10 @@ module Dude
     )
 
     VIEWS = Table.new(
-      NAMED => 'helpers/views/check_view',
-      'don' => 'helpers/views/don_view',
-      'doms' => 'helpers/views/doms_command',
-      'dons' => 'helpers/views/dons_view'
+      NAMED => 'interface/commands/views/check_view',
+      'don' => 'interface/commands/views/don_view',
+      'doms' => 'interface/commands/views/doms_command',
+      'dons' => 'interface/commands/views/dons_view'
     )
 
     def self.sources
