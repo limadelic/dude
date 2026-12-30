@@ -48,7 +48,7 @@ module Dude
         let(:cli) { Claude::Cli }
 
         before do
-          stub(Loops::Agents).new.with_no_args { agents }
+          stub(Claude::Agents).new.with_no_args { agents }
           stub(agents).rows.with_no_args { live }
           stub(agents).rows('--all') { all }
           stub(Job::State).read(state_path) { state_file }

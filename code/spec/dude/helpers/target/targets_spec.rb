@@ -33,7 +33,7 @@ module Dude
           stub(Env).session { session }
           stub(Selection).new(words, registry) { selection }
           stub(selection).all_names.with_no_args { names }
-          stub(Loops::Agents).new.with_no_args { agents }
+          stub(Claude::Agents).new.with_no_args { agents }
           stub(Dudes::Sleep::Parked).new.with_no_args { parked }
           stub(parked).read.with_no_args { parked_rows }
         end

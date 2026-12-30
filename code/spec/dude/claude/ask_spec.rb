@@ -16,7 +16,7 @@ module Dude
     let(:answer) { true }
 
     before do
-      stub(Loops::Agents).new { agents }
+      stub(Claude::Agents).new { agents }
       stub(agents).rows('--all') { listings.shift }
       stub(Shell)
         .run(Claude::Ask::UNSET, 'claude', *arguments, chdir: folder) do

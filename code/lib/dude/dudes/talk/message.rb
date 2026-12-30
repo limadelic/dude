@@ -1,6 +1,6 @@
 require_relative '../../claude/cli'
 require_relative '../../files'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative 'hold'
 require_relative 'reply'
 
@@ -9,7 +9,7 @@ module Dude
     module Talk
       class Message
         Cli = Claude::Cli
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Failed = Claude::Failed
         Missing = Claude::Missing
 

@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/jobs'
+require_relative '../../../lib/dude/claude/jobs'
 
 module Dude
-  module Loops
+  module Claude
     describe Jobs do
       let(:jobs) { described_class.new }
       let(:home) { '/home/robin/.claude' }

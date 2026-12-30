@@ -3,12 +3,14 @@ require_relative '../helpers/power/attempt'
 require_relative '../helpers/acts/message_command'
 require_relative '../dudes/talk/message'
 require_relative 'line'
-require_relative 'agents'
+require_relative '../claude/agents'
 require_relative 'attach'
 
 module Dude
   module Loops
     class Remove
+      Agents = Claude::Agents
+
       include Attach
       MessageCommand = Helpers::Acts::MessageCommand
       Attempt = Helpers::Power::Attempt

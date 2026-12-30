@@ -1,4 +1,4 @@
-require_relative '../../../loops/agents'
+require_relative '../../../claude/agents'
 require_relative '../../../helpers/lookup'
 require_relative '../../birth/name_taken'
 
@@ -8,7 +8,7 @@ module Dude
       class Rename
         class Known
           NameTaken = Birth::NameTaken
-          Agents = Loops::Agents
+          Agents = Claude::Agents
           Lookup = Helpers::Lookup
 
           attr_reader :rows, :live

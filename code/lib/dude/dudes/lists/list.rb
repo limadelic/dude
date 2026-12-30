@@ -1,4 +1,4 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../parentage'
 require_relative '../../dom/assignment'
 require_relative '../../dom/jobs/rank'
@@ -15,7 +15,7 @@ module Dude
     module Lists
       class List
         include Dom
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Reader = Job::Reader
         RosterReader = Dudes::Roster::Reader
         Rank = Dom::Jobs::Rank

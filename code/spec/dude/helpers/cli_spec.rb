@@ -38,7 +38,7 @@ module Dude
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes::Sleep::Parked).new { parked }
         stub(parked).read { {} }
-        stub(Loops::Agents).new { agents }
+        stub(Claude::Agents).new { agents }
         stub(agents).rows('--all') { live }
       end
 

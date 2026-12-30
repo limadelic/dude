@@ -14,7 +14,7 @@ module Dude
       let(:words) { nil }
 
       before do
-        stub(Loops::Agents).new { agents }
+        stub(Claude::Agents).new { agents }
         stub(agents).rows('--all') { [] }
         stub(Dudes::Forks::Refusal)
           .new(otter, 'otter ⑂ kit', registry, []) { refusal }

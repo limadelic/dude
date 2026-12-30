@@ -39,7 +39,7 @@ module Dude
         stub(store).verify!
         stub(store).verify!('nope') { raise Refusal, 'unknown dom: nope' }
         stub(Dom::Store).new { store }
-        stub(Loops::Agents).new { agents }
+        stub(Claude::Agents).new { agents }
         stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
         stub(Dudes::Sleep::Parked).new { parked }
         stub(parked).read { {} }

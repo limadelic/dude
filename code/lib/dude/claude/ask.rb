@@ -1,14 +1,12 @@
 require_relative 'call'
 require_relative 'failed'
-require_relative '../loops/agents'
+require_relative 'agents'
 require_relative '../shell'
 require_relative '../terminal'
 
 module Dude
   module Claude
     class Ask
-      Agents = Loops::Agents
-
       UNSET = Call::UNSET
 
       def self.terminal? = Terminal.input.tty? && Terminal.output.tty?

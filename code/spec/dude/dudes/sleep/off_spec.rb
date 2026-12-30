@@ -13,7 +13,7 @@ module Dude
         let(:gone) { { 'name' => 'dude1', 'sessionId' => 'd1', 'id' => 'j1' } }
 
         before do
-          stub(Loops::Agents).new { helper }
+          stub(Claude::Agents).new { helper }
           stub(helper).rows { [gone, live] }
           stub(Job::Find).session('x9') { nil }
           stub(helper).call

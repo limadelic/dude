@@ -23,7 +23,7 @@ module Dude
 
         before do
           stub(registry).retired { retired }
-          stub(Loops::Agents).new { source }
+          stub(Claude::Agents).new { source }
         end
 
         describe 'the reads' do

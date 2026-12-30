@@ -34,7 +34,7 @@ module Dude
           stub(selection).blocks { blocks }
           stub(registry).removed { [] }
           stub(registry).removed_rows { {} }
-          stub(Loops::Agents).new { live }
+          stub(Claude::Agents).new { live }
           stub(live).rows('--all') { [] }
           stub(nags).rows { [nag_row, other_nag] }
           stub(nags).clear { true }
@@ -201,7 +201,7 @@ module Dude
           end
 
           before do
-            stub(Loops::Agents).new { agents }
+            stub(Claude::Agents).new { agents }
             stub(registry).removed { ['bay.reed'] }
             stub(registry).removed_rows { { 'bay.reed' => { 'id' => 'old' } } }
           end

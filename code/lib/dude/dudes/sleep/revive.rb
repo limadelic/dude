@@ -1,4 +1,4 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../../claude/cli'
 require_relative '../../clock'
 require_relative 'parked'
@@ -8,7 +8,7 @@ module Dude
   module Dudes
     module Sleep
       class Revive
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Failed = Claude::Failed
 
         LIMIT = 60

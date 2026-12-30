@@ -20,7 +20,7 @@ module Dude
       let(:agents) { Object.new }
 
       before do
-        stub(Agents).new { agents }
+        stub(Claude::Agents).new { agents }
         stub(agents).rows.with_no_args { live }
       end
 

@@ -11,7 +11,7 @@ module Dude
 
       describe '#live' do
         before do
-          stub(Loops::Agents).new { helper }
+          stub(Claude::Agents).new { helper }
           stub(helper).rows('--all') { ['row'] }
         end
 

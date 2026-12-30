@@ -1,7 +1,7 @@
 require_relative '../../dom/assignment'
 require_relative '../../dom/store'
 require_relative '../../env'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/sleep/parked'
@@ -17,7 +17,7 @@ module Dude
     module Target
       class Targets
         include Dom
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Parked = Dudes::Sleep::Parked
         Aside = Dudes::Aside
         Sentence = Grammar::Sentence

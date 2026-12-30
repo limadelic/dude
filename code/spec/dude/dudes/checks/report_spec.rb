@@ -43,7 +43,7 @@ module Dude
 
         before do
           stub(Env).home { home }
-          stub(Loops::Agents).new { agents }
+          stub(Claude::Agents).new { agents }
           mock(agents).rows('--all') { rows }
           stub(Local::Resolver).new { resolver }
           stub(resolver).path { path }

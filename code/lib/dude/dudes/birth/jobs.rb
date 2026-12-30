@@ -1,12 +1,12 @@
 require_relative '../../claude/cli'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 
 module Dude
   module Dudes
     module Birth
       class Jobs
         Cli = Claude::Cli
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Failed = Claude::Failed
         Missing = Claude::Missing
 

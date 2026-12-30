@@ -1,6 +1,6 @@
 require_relative '../../dom/jobs/move'
 require_relative '../../dom/jobs/sort'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../aside'
 require_relative '../choice'
 require_relative '../paint'
@@ -13,7 +13,7 @@ module Dude
     module Birth
       class Kit
         include Dom::Jobs
-        Agents = Loops::Agents
+        Agents = Claude::Agents
 
         def initialize(registry)
           @registry = registry

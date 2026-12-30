@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/agents'
+require_relative '../../../lib/dude/claude/agents'
 require_relative '../../../lib/dude/claude/cli'
 
 module Dude
-  module Loops
+  module Claude
     describe Agents do
       let(:sut) { described_class.new }
       let(:status) { Object.new }
@@ -16,7 +16,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Claude::Missing)
+          expect { go }.to raise_error(Missing)
         end
       end
 
@@ -32,7 +32,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Claude::Missing, 'oops more')
+          expect { go }.to raise_error(Missing, 'oops more')
         end
       end
 
@@ -49,7 +49,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Claude::Missing, text)
+          expect { go }.to raise_error(Missing, text)
         end
       end
 

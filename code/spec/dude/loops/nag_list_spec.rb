@@ -28,7 +28,7 @@ module Dude
         }
         texts.each { |path, text| stub(Files).read(path) { text } }
         stub(Clock).now { now }
-        stub(Agents).new { agents }
+        stub(Claude::Agents).new { agents }
         stub(agents).rows('--all') { all_rows } if rows_stubbed
       end
 

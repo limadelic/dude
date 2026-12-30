@@ -1,6 +1,6 @@
 require_relative '../../job/find'
 require_relative '../../job/state'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../../claude/cli'
 require_relative 'run/keep'
 require_relative 'run/row'

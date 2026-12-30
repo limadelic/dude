@@ -3,7 +3,7 @@ require_relative '../env'
 require_relative '../files'
 
 module Dude
-  module Loops
+  module Claude
     class Jobs
       def states
         Files.glob("#{Env.claude}/jobs/*/state.json").map do |path|

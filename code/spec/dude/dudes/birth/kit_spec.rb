@@ -15,7 +15,7 @@ module Dude
           let(:dom) { { 'name' => 'fig' } }
 
           before do
-            stub(Loops::Agents).new { agents }
+            stub(Claude::Agents).new { agents }
             stub(agents).rows('--all') { rows }
             stub(Choice).new(registry, rows, dom, '/fig') { role }
           end

@@ -1,7 +1,7 @@
 require_relative '../terminal'
 require_relative '../dom/store'
 require_relative '../filters'
-require_relative '../loops/agents'
+require_relative '../claude/agents'
 require_relative '../dudes/lists/exact'
 require_relative '../dudes/no_dude'
 require_relative '../dudes/lists/known'
@@ -20,7 +20,7 @@ module Dude
       include Dudes
       include Dudes::Lists
       NAMED = Filters::NAMED
-      Agents = Loops::Agents
+      Agents = Claude::Agents
       Parked = Dudes::Sleep::Parked
       Store = Dom::Store
 

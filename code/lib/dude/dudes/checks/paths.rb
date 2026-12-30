@@ -1,4 +1,4 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../../local/resolver'
 require_relative '../../files'
 
@@ -7,7 +7,7 @@ module Dude
     module Checks
       class Paths
         Resolver = Local::Resolver
-        Agents = Loops::Agents
+        Agents = Claude::Agents
 
         def initialize(
           agents: Agents.new, resolver: Resolver

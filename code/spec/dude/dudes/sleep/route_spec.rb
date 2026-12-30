@@ -86,7 +86,7 @@ module Dude
           let(:sut) { described_class.new('walter', session) }
           let(:live) { [{ 'name' => 'walter', 'sessionId' => 'other' }] }
 
-          before { mock(Loops::Agents).new.with_no_args { agents } }
+          before { mock(Claude::Agents).new.with_no_args { agents } }
 
           it('asks the loops for the rows') do
             expect(sut.live).to eq live.first

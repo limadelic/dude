@@ -1,4 +1,4 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
@@ -13,7 +13,7 @@ module Dude
         Resolver = Local::Resolver
         ROOT = Resolver::ROOT
         FORK = Resolver::FORK
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Parked = Sleep::Parked
 
         NO_LOCAL = 'no local: a session at ~ has no local by rule'

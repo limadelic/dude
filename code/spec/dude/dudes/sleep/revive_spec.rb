@@ -118,7 +118,7 @@ module Dude
 
           before do
             mock(Parked).new { parked }
-            mock(Loops::Agents).new { agents }
+            mock(Claude::Agents).new { agents }
             mock(agents).rows { live }
             mock(Restore).new('robin', job, parked) { restore }
             mock(restore).call

@@ -81,7 +81,7 @@ module Dude
 
         describe 'call' do
           before do
-            stub(Loops::Agents).new.with_no_args { agents }
+            stub(Claude::Agents).new.with_no_args { agents }
             stub(Env).claude { '/fixture/.claude' }
             stub(Claude::Cli).run(*run_args) { outcome }
           end

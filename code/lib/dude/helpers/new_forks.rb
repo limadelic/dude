@@ -1,7 +1,7 @@
 require_relative '../terminal'
 require_relative '../dudes/forks/creation'
 require_relative '../dudes/forks/refusal'
-require_relative '../loops/agents'
+require_relative '../claude/agents'
 
 module Dude
   module Helpers
@@ -9,7 +9,7 @@ module Dude
       Forks = Dudes::Forks
       Creation = Forks::Creation
       Refusal = Forks::Refusal
-      Agents = Loops::Agents
+      Agents = Claude::Agents
 
       def initialize(dudes, suffix, registry)
         @dudes = dudes

@@ -19,7 +19,7 @@ module Dude
 
         context 'when the agents are left out' do
           before do
-            mock(Loops::Agents).new { agents }
+            mock(Claude::Agents).new { agents }
             mock(Dom::Store).new { store }
             mock(Job::Reader).new { jobs }
           end

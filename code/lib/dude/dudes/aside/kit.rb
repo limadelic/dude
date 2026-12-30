@@ -1,4 +1,4 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../birth/name_taken'
 require_relative '../moves/mv_names'
 require_relative '../moves/rename'
@@ -12,7 +12,7 @@ module Dude
         include Settings
         include Moves
         NameTaken = Birth::NameTaken
-        Agents = Loops::Agents
+        Agents = Claude::Agents
 
         Named = Struct.new(:name)
 

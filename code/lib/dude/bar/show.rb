@@ -2,7 +2,7 @@ require 'json'
 require_relative '../terminal'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
-require_relative '../loops/agents'
+require_relative '../claude/agents'
 require_relative 'input'
 require_relative 'session'
 require_relative 'state'
@@ -12,7 +12,7 @@ module Dude
   class Bar
     class Show
       include StatusLine
-      Agents = Loops::Agents
+      Agents = Claude::Agents
 
       def initialize(
         state, snapshot: BarSnapshot,

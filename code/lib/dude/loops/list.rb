@@ -1,6 +1,6 @@
 require_relative '../terminal'
-require_relative 'agents'
-require_relative 'jobs'
+require_relative '../claude/agents'
+require_relative '../claude/jobs'
 require_relative 'line'
 require_relative 'period'
 require_relative 'remove'
@@ -9,6 +9,9 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
+      Agents = Claude::Agents
+      Jobs = Claude::Jobs
+
       Error = Remove::Error
 
       def initialize(

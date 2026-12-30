@@ -4,12 +4,14 @@ require_relative '../clock'
 require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
-require_relative 'agents'
+require_relative '../claude/agents'
 require_relative 'nag_remove'
 
 module Dude
   module Loops
     class NagList
+      Agents = Claude::Agents
+
       Error = NagRemove::Error
 
       DAY = 86_400

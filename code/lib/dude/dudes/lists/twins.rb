@@ -3,7 +3,7 @@ require 'json'
 require_relative '../../helpers/registry'
 require_relative '../../job/reader'
 require_relative '../../uninstall/real_path'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
 require_relative '../../terminal'
@@ -14,7 +14,7 @@ module Dude
       class Twins
         include Helpers
         RealPath = Uninstall::RealPath
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         LOADED = Registry::LOADED
         Reader = Job::Reader
         Missing = Claude::Missing

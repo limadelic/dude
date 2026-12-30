@@ -49,7 +49,7 @@ module Dude
             targets
           end
           stub(targets).call { dudes }
-          stub(Loops::Agents).new { agents }
+          stub(Claude::Agents).new { agents }
           stub(agents).rows.with_no_args { live }
           stub(fern).call { :sent }
           stub(reed).call { :sent }
