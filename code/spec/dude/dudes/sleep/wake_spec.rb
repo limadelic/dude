@@ -3,6 +3,9 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
 require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 require_relative '../../../../lib/dude/job/find'
+require_relative '../../../../lib/dude/dom/jobs/move'
+
+Move = Dude::Dom::Jobs::Move
 
 module Dude
   module Dudes
@@ -318,9 +321,35 @@ module Dude
             end
           end
 
-          before { mock(Claude).start('respawn', job, chdir: folder) }
+          let(:mover) { Object.new.tap { |move| stub(move).call } }
 
-          it('respawns it in the dom folder') { expect(sut.call).to eq(job) }
+          before do
+            mock(Move).new('fig', name, place: folder, job: job) { mover }
+            mock(Claude).start('respawn', job, chdir: folder)
+          end
+
+          it('moves the job to the dom folder and respawns it') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when a stopped dude of a dom is in its dom folder' do
+          let(:all) { [row] }
+          let(:cwd) { folder }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before do
+            dont_allow(Move).new
+            mock(Claude).start('respawn', job, chdir: folder)
+          end
+
+          it('respawns it with no move') { expect(sut.call).to eq(job) }
         end
 
         context 'when a stopped dude of a removed dom comes back' do
@@ -336,6 +365,45 @@ module Dude
           before { mock(Claude).start('respawn', job, chdir: cwd) }
 
           it('respawns it in its own folder') { expect(sut.call).to eq(job) }
+        end
+
+        context 'when a dude of a dom resumes with no parked row' do
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before { dont_allow(Move).new }
+
+          it('moves nothing before the dude is live') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when a parked dude of a dom comes back' do
+          let(:rows) { { 'robin' => { 'id' => session, 'cwd' => cwd } } }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before { dont_allow(Move).new }
+
+          it('moves nothing before the dude is live') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when a dude with no dom resumes' do
+          before { dont_allow(Move).new }
+
+          it('moves nothing') { expect(sut.call).to eq(job) }
         end
 
         context 'when the session is not live and resumes' do

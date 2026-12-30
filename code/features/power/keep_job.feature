@@ -8,8 +8,8 @@ Feature: Off and rm keep the color, label and order of a job
       | on: otter |
     * > cat ~/.claude/jobs/7f1a2b20/state.json
       | "color":"green" |
-      | "cwd":"/made/label  🎳" |
-      | "originCwd":"/made/origin  🎳" |
+      | "cwd":"$HOME/dom/plum  🎳" |
+      | "originCwd":"$HOME/dom/plum  🎳" |
     * > cat ~/.claude/jobs/7f1a2b20/order
       | 6 |
 
@@ -21,7 +21,7 @@ Feature: Off and rm keep the color, label and order of a job
       | back: otter |
     * > cat ~/.claude/jobs/7f1a2b20/state.json
       | "color":"green" |
-      | "cwd":"/made/label  🎳" |
+      | "cwd":"$HOME/dom/plum  🎳" |
 
   @roster:switched @jobs:otter_bare
   Scenario: Off then on keeps the label of a bare job
@@ -30,4 +30,4 @@ Feature: Off and rm keep the color, label and order of a job
     * > dude otter on
       | on: otter |
     * > cat ~/.claude/jobs/7f1a2b20/state.json
-      | "cwd":"/made/label  🎳" |
+      | "cwd":"$HOME/dom/plum  🎳" |

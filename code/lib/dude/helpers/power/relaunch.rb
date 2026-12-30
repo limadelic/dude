@@ -1,6 +1,7 @@
 require_relative '../../dudes/claude'
 require_relative '../../dudes/sleep/revive'
 require_relative '../../dudes/sleep/wake'
+require_relative '../../dudes/sleep/arrive'
 
 module Dude
   module Helpers
@@ -20,10 +21,16 @@ module Dude
           starts = @targets.map { |name, id, folder| start(name, id, folder) }
           revive = Revive.new(launches(starts))
           waits = revive.call
-          starts.map { |start| settle(start, waits, revive.failed) }
+          seat(starts.map { |start| settle(start, waits, revive.failed) })
         end
 
         private
+
+        def seat(settled)
+          settled.each do |name, status, job|
+            Arrive.new(name, job).call if status == :launched
+          end
+        end
 
         def start(name, id, folder)
           return [name, :failed, "#{name} has no session"] unless id

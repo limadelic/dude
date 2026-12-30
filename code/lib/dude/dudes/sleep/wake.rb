@@ -8,6 +8,7 @@ require_relative 'route'
 require_relative '../birth/transcript_file'
 require_relative '../birth/start_folder'
 require_relative '../parentage'
+require_relative '../../dom/jobs/move'
 require_relative 'unpark'
 
 module Dude
@@ -17,6 +18,7 @@ module Dude
         TranscriptFile = Birth::TranscriptFile
         StartFolder = Birth::StartFolder
         Parentage = Dudes::Parentage
+        Move = Dom::Jobs::Move
         Id = Run::Id
         Failed = Claude::Failed
         Named = Claude::Named
@@ -44,10 +46,9 @@ module Dude
 
         def route = @route ||= Route.new(@name, @session)
 
-        def revive = Unpark.new(
-          @name, @parked, @folder,
-          @registry
-        ).call || resume
+        def revive
+          Unpark.new(@name, @parked, @folder, @registry).call || resume
+        end
 
         def on_already(row)
           Restore.new(@name, row['id'], @parked).call
@@ -55,14 +56,21 @@ module Dude
         end
 
         def respawn(row)
-          Claude.start('respawn', row['id'], chdir: folder_of(row))
+          folder = folder_of(row)
+          move(row['id'], folder) if dom && folder != row['cwd']
+          Claude.start('respawn', row['id'], chdir: folder)
           row['id']
         end
 
+        def move(job, folder)
+          Move.new(dom, @name, place: folder, job: job).call
+        end
+
         def folder_of(row)
-          dom = Parentage.new(registry.known_rows).dom(@name)
           (dom && StartFolder.of(@name, dom, registry)) || row['cwd']
         end
+
+        def dom = Parentage.new(registry.known_rows).dom(@name)
 
         def resume
           raise Failed, 'no folder' unless @folder

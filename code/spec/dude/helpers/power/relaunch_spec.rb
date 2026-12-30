@@ -61,6 +61,9 @@ module Dude
             stub(Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
               wren_wake
             end
+            stub(Dudes::Sleep::Arrive).new('wren', 'job2') do
+              Object.new.tap { |seat| stub(seat).call }
+            end
             stub(Dudes::Sleep::Revive).new(
               {
                 'robin' => 'job1',
@@ -108,11 +111,31 @@ module Dude
             stub(Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
             stub(revive).call { { 'otter' => 'no session' } }
             stub(revive).failed { {} }
+            dont_allow(Dudes::Sleep::Arrive).new
           end
 
           it('fails the dude with the time limit and its state') do
             expect(sut.call).to eq expected
           end
+        end
+
+        context 'when the launch comes up live' do
+          let(:targets) { [['otter', session, folder]] }
+          let(:wake) { Object.new }
+          let(:revive) { Object.new }
+          let(:seat) { Object.new }
+
+          before do
+            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+            stub(wake).call { job }
+            stub(Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
+            stub(revive).call { {} }
+            stub(revive).failed { {} }
+            mock(Dudes::Sleep::Arrive).new('otter', job) { seat }
+            mock(seat).call
+          end
+
+          it('seats the launched dude in its dom folder') { sut.call }
         end
 
         context 'when the wake of the dude fails' do
