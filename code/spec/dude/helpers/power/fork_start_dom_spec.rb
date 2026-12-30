@@ -22,7 +22,8 @@ module Dude
           stub(retired).doms { { 'plum' => { 'path' => '/fixture/plum' } } }
           stub(retired).parentage { parentage }
           stub(parentage).dom('oak ⑂ fig') { 'plum' }
-          stub(Target::Selection).new(['oak ⑂ fig'], retired) { selection }
+          stub(Interface::Target::Selection)
+            .new(['oak ⑂ fig'], retired) { selection }
           stub(selection).dude_names(every: true) { ['oak ⑂ fig'] }
         end
 

@@ -45,7 +45,8 @@ module Dude
         end
 
         before do
-          stub(Target::Targets).new(words, registry, leave_out: true) do
+          stub(Interface::Target::Targets)
+            .new(words, registry, leave_out: true) do
             targets
           end
           stub(targets).call { dudes }

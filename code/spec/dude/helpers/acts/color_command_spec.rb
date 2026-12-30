@@ -29,7 +29,7 @@ module Dude
         end
 
         def aim(set)
-          stub(Target::Targets).new(words, registry) { targets }
+          stub(Interface::Target::Targets).new(words, registry) { targets }
           stub(targets).call { set }
         end
 
@@ -41,7 +41,7 @@ module Dude
         end
 
         def list_all
-          stub(Target::Selection).new(words, registry) { selection }
+          stub(Interface::Target::Selection).new(words, registry) { selection }
           stub(selection).call { calls << [:list] }
         end
 
@@ -63,7 +63,7 @@ module Dude
             stub(Env).session { 'sid' }
             stub(Dudes::Paint).job_of('sid') { job }
             dont_allow(Dudes::Paint).new
-            dont_allow(Target::Selection).new
+            dont_allow(Interface::Target::Selection).new
           end
 
           context 'when the caller has a color' do
@@ -189,8 +189,8 @@ module Dude
           let(:refusal) { 'that means more than one dude: name one' }
 
           before do
-            dont_allow(Target::Targets).new
-            dont_allow(Target::Selection).new
+            dont_allow(Interface::Target::Targets).new
+            dont_allow(Interface::Target::Selection).new
           end
 
           it 'refuses it before it paints anything' do
@@ -203,7 +203,8 @@ module Dude
 
           before do
             aim([])
-            stub(Target::Selection).new(words, registry) { selection }
+            stub(Interface::Target::Selection)
+              .new(words, registry) { selection }
             stub(selection).call { nil }
           end
 
@@ -222,7 +223,7 @@ module Dude
             stub(Dudes::Paint).job_of('sid') { job }
             dont_allow(Dudes::Paint).job_of(nil)
             stub(targets).call { here }
-            mock(Target::Targets).new(
+            mock(Interface::Target::Targets).new(
               Grammar::DefaultName::TARGET, registry, takeover: false
             ) { targets }
             dont_allow(Dudes::Moves::Aside).takeover
@@ -263,8 +264,8 @@ module Dude
         describe 'outside a session' do
           before do
             stub(Env).session { nil }
-            dont_allow(Target::Targets).new
-            dont_allow(Target::Selection).new
+            dont_allow(Interface::Target::Targets).new
+            dont_allow(Interface::Target::Selection).new
           end
 
           context 'with a set and no color' do
@@ -294,7 +295,8 @@ module Dude
 
           before do
             aim([Dudes::Moves::MoveTarget.new('finch', 'f1', nil)])
-            stub(Target::Selection).new(words, registry) { selection }
+            stub(Interface::Target::Selection)
+              .new(words, registry) { selection }
             stub(selection).call { nil }
             mock(Dudes::Paint).new('f1', 'green') { painter(true) }
           end

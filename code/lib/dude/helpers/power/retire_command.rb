@@ -5,14 +5,14 @@ require_relative '../../dudes/sleep/retire'
 require_relative '../../dudes/talk/attempt'
 require_relative 'only_dom'
 require_relative 'drop_struck'
-require_relative '../target/targets'
+require_relative '../../interface/target/targets'
 
 module Dude
   module Helpers
     module Power
       class RetireCommand
         Retire = Dudes::Sleep::Retire
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
         Sentence = Grammar::Sentence
         Attempt = Dudes::Talk::Attempt
 

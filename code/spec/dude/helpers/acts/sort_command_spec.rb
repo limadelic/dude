@@ -19,7 +19,7 @@ module Dude
         end
 
         before do
-          stub(Target::Targets).new(words, registry) { targets }
+          stub(Interface::Target::Targets).new(words, registry) { targets }
           stub(targets).call { dudes }
         end
 

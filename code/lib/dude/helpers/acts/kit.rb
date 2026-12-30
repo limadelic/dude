@@ -5,14 +5,14 @@ require_relative '../../dudes/moves/relocate/move'
 require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/moves/unfork'
 require_relative '../../dudes/roster/reader'
-require_relative '../target/targets'
+require_relative '../../interface/target/targets'
 
 module Dude
   module Helpers
     module Acts
       class Kit
         include Dudes::Moves
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
         Reader = Dudes::Roster::Reader
         Sort = Dudes::Dom::Jobs::Sort
         Aside = Dudes::Moves::Aside

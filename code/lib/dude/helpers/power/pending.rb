@@ -1,11 +1,11 @@
 require_relative '../../dudes/birth/start_folder'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 
 module Dude
   module Helpers
     module Power
       class Pending
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         StartFolder = Dudes::Birth::StartFolder
 
         def initialize(words, retired, caller_id)

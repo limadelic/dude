@@ -34,7 +34,7 @@ module Dude
           stub(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
           stub(registry).roster { roster }
-          stub(Target::Selection).new(words, registry) { selection }
+          stub(Interface::Target::Selection).new(words, registry) { selection }
           stub(selection).dude_names { names }
           stub(Local::Resolver).path_of('wren') { 'wren.md' }
           stub(Local::Resolver).path_of('wren ⑂ sprig') do

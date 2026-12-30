@@ -1,11 +1,11 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/target/selection'
+require_relative '../../../../lib/dude/interface/target/selection'
 require_relative '../../../../lib/dude/dudes/talk/loops/nag_list'
 require_relative '../../../../lib/dude/dudes/talk/loops/list'
 require_relative '../../../../lib/dude/dudes/lists/colored'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       describe Selection do
         let(:sut) { described_class.new(*args, renderer: renderer) }
@@ -128,7 +128,7 @@ module Dude
             let(:listing) { '' }
 
             before do
-              stub(Dudes::Lists::Exact).new { exact }
+              stub(Exact).new { exact }
               stub(exact).verify!('idol', 'oak')
               mock(Terminal).puts('0 dudes')
             end
@@ -142,7 +142,7 @@ module Dude
             let(:text) { 'no idol named gecko' }
 
             before do
-              stub(Dudes::Lists::Exact).new { exact }
+              stub(Exact).new { exact }
               stub(exact).verify!('idol', 'gecko') { raise Refusal, text }
             end
 
@@ -478,7 +478,7 @@ module Dude
 
             before do
               stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
-              dont_allow(Dudes::Lists::Exact).refuse
+              dont_allow(Exact).refuse
               dont_allow(Terminal).puts
             end
 
@@ -490,7 +490,7 @@ module Dude
 
             before do
               stub(registry).known { ['otter'] }
-              dont_allow(Dudes::Lists::Exact).refuse
+              dont_allow(Exact).refuse
               mock(Terminal).puts('0 dudes')
             end
 
@@ -504,7 +504,7 @@ module Dude
               stub(parked).read do
                 { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } }
               end
-              dont_allow(Dudes::Lists::Exact).refuse
+              dont_allow(Exact).refuse
             end
 
             context 'when the list is shown' do

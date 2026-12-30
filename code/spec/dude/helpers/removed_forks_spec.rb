@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/dudes/moves/move_target'
 require_relative '../../../lib/dude/dudes/lists/list'
 require_relative '../../../lib/dude/dudes/roster'
 require_relative '../../../lib/dude/helpers/caller_local'
-require_relative '../../../lib/dude/helpers/target/known_target'
+require_relative '../../../lib/dude/interface/target/known_target'
 
 OAK_SILOS = {
   'oak' => {
@@ -179,7 +179,7 @@ module Dude
 end
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       describe KnownTarget do
         let(:registry) { Object.new }

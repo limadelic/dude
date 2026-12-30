@@ -28,7 +28,7 @@ module Dude
         let(:wren) { ['wren', 'w1', '/fixture/plum'] }
 
         before do
-          stub(Target::Selection).new(picked, retired) { selection }
+          stub(Interface::Target::Selection).new(picked, retired) { selection }
           stub(selection).dude_names(every: true) { names }
           stub(retired).roster { roster }
           stub(retired).parentage { parentage }

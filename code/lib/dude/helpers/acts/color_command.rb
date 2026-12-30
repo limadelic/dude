@@ -8,21 +8,21 @@ require_relative '../../dudes/paint'
 require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../../dudes/talk/attempt'
-require_relative '../target/selection'
-require_relative '../target/targets'
+require_relative '../../interface/target/selection'
+require_relative '../../interface/target/targets'
 require_relative '../usage'
 
 module Dude
   module Helpers
     module Acts
       class ColorCommand
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         NoDude = Dudes::NoDude
         include Usage
         SessionColors = Dudes::Lists::SessionColors
         Paint = Dudes::Paint
         COLOR = Paint::COLOR
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
         Sentence = Grammar::Sentence
         Attempt = Dudes::Talk::Attempt
         Block = Local::Block

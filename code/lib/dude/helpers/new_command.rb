@@ -6,28 +6,28 @@ require_relative '../dudes/dom/creation'
 require_relative '../dudes/dom/fork_creation'
 require_relative '../dudes/dom/store'
 require_relative '../dudes/birth/creation'
-require_relative '../dudes/lists/named'
+require_relative '../interface/target/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative '../dudes/birth/forks/new_forks'
 require_relative 'entry/own_fork'
-require_relative 'target/selection'
-require_relative 'target/targets'
+require_relative '../interface/target/selection'
+require_relative '../interface/target/targets'
 require_relative 'usage'
 
 module Dude
   module Helpers
     class NewCommand
-      Selection = Target::Selection
+      Selection = Interface::Target::Selection
       include Usage
       include Dudes::Dom
       include Grammar
-      Targets = Helpers::Target::Targets
+      Targets = Interface::Target::Targets
       NewForks = Dudes::Birth::Forks::NewForks
       OwnFork = Entry::OwnFork
       Creation = Dudes::Birth::Creation
       DomCreation = Dudes::Dom::Creation
-      Named = Dudes::Lists::Named
+      Named = Interface::Target::Named
       SINGLE = Grammar::Name::SINGLE
       COLOR = Dudes::Paint::COLOR
 

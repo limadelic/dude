@@ -23,7 +23,8 @@ module Dude
           end
 
           before do
-            stub(Target::Selection).new(words, registry) { selection }
+            stub(Interface::Target::Selection)
+              .new(words, registry) { selection }
             stub(selection).blocks { blocks }
             stub(registry).roster { roster }
             stub(Dudes::Checks::EliCheck).new(blocks, roster) { check }
@@ -97,8 +98,9 @@ module Dude
               let(:lines) { ['0 of 1 fail'] }
 
               before do
-                dont_allow(Target::Selection).new(words, registry)
-                stub(Target::Selection).new(%w[ls eli], registry) { selection }
+                dont_allow(Interface::Target::Selection).new(words, registry)
+                stub(Interface::Target::Selection)
+                  .new(%w[ls eli], registry) { selection }
                 stub(check).failed? { false }
                 mock(Terminal).puts(lines)
               end
@@ -111,8 +113,9 @@ module Dude
               let(:lines) { ['0 of 1 fail'] }
 
               before do
-                dont_allow(Target::Selection).new(words, registry)
-                stub(Target::Selection).new(%w[dom fig eli], registry) do
+                dont_allow(Interface::Target::Selection).new(words, registry)
+                stub(Interface::Target::Selection)
+                  .new(%w[dom fig eli], registry) do
                   selection
                 end
                 stub(check).failed? { false }
@@ -142,7 +145,8 @@ module Dude
               let(:lines) { ['0 of 1 fail'] }
 
               before do
-                stub(Target::Selection).new(%w[@ lark eli], registry) do
+                stub(Interface::Target::Selection)
+                  .new(%w[@ lark eli], registry) do
                   selection
                 end
                 stub(check).failed? { false }
@@ -157,7 +161,8 @@ module Dude
               let(:lines) { ['0 of 1 fail'] }
 
               before do
-                stub(Target::Selection).new(%w[@ lark], registry) { selection }
+                stub(Interface::Target::Selection)
+                  .new(%w[@ lark], registry) { selection }
                 stub(check).failed? { false }
                 mock(Terminal).puts(lines)
               end

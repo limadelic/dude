@@ -38,9 +38,9 @@ module Dude
 
         before do
           stub(Env).session { caller_id }
-          stub(Target::Targets).new.with_any_args { targets }
+          stub(Interface::Target::Targets).new.with_any_args { targets }
           stub(targets).call { dudes }
-          stub(Target::Selection).new(words, registry) { selection }
+          stub(Interface::Target::Selection).new(words, registry) { selection }
           stub(selection).gone_named? { false }
         end
 
@@ -157,7 +157,7 @@ module Dude
           let(:sut) { described_class.new(words, registry, dudes: %w[gull]) }
 
           before do
-            mock(Target::Targets).new(
+            mock(Interface::Target::Targets).new(
               words, registry, takeover: true, leave_out: true, dudes: %w[gull]
             ) { targets }
           end

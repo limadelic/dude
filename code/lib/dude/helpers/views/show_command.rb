@@ -2,13 +2,13 @@ require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/list'
 require_relative 'list_command'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 
 module Dude
   module Helpers
     module Views
       class ShowCommand
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         include Grammar
         VIEWS = Filters::VIEWS
         DudeList = Dudes::Lists::List

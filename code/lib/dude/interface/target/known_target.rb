@@ -1,7 +1,7 @@
 require_relative '../../dudes/moves/move_target'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       class KnownTarget
         MoveTarget = Dudes::Moves::MoveTarget

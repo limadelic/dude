@@ -2,8 +2,8 @@ require_relative 'selector'
 require_relative '../../refusal'
 
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       class Named
         def initialize(terms, registry)
           @selector = Selector.new(terms)

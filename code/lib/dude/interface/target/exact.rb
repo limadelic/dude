@@ -1,13 +1,15 @@
 require_relative '../../filters'
-require_relative '../parentage'
+require_relative '../../dudes/parentage'
 require_relative '../../grammar/sentence'
-require_relative '../no_dude'
+require_relative '../../dudes/no_dude'
 
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       class Exact
         NAMED = Filters::NAMED
+        Parentage = Dudes::Parentage
+        NoDude = Dudes::NoDude
 
         def initialize(roster, names = roster.keys)
           @roster = roster

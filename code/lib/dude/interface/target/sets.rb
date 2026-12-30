@@ -1,7 +1,7 @@
 require_relative '../../dudes/dom/don_name'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       class Sets
         DonName = Dudes::Dom::DonName

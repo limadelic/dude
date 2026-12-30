@@ -2,7 +2,7 @@ require_relative '../../dudes/dom/store'
 require_relative '../../dudes/dom/selection'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 
 module Dude
   module Helpers
@@ -10,7 +10,7 @@ module Dude
       class DomsSwitch
         Store = Dudes::Dom::Store
         DomSelection = Dudes::Dom::Selection
-        DudeSelection = Target::Selection
+        DudeSelection = Interface::Target::Selection
 
         def self.for?(sentence)
           kinds = sentence.terms.map(&:kind)

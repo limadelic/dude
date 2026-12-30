@@ -7,22 +7,22 @@ require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/attempt'
 require_relative '../../dudes/sleep/relaunch'
 require_relative 'restore_command'
-require_relative '../target/selection'
-require_relative '../target/targets'
+require_relative '../../interface/target/selection'
+require_relative '../../interface/target/targets'
 require_relative '../usage'
 
 module Dude
   module Helpers
     module Power
       class SwitchCommand
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         Relaunch = Dudes::Sleep::Relaunch
         include Usage
         include Grammar
         Park = Dudes::Sleep::Park
         StartFolder = Dudes::Birth::StartFolder
         Gate = Dudes::Talk::Gate
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
         Attempt = Dudes::Talk::Attempt
 
         def initialize(words, registry, dudes: nil)

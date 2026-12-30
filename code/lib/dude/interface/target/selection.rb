@@ -2,19 +2,19 @@ require_relative '../../terminal'
 require_relative '../../dudes/dom/store'
 require_relative '../../filters'
 require_relative '../../claude/agents'
-require_relative '../../dudes/lists/exact'
+require_relative 'exact'
 require_relative '../../dudes/no_dude'
 require_relative '../../dudes/lists/known'
 require_relative '../../dudes/nobody'
 require_relative '../../dudes/lists/list'
 require_relative '../../dudes/sleep/parked'
 require_relative '../../grammar/sentence'
-require_relative '../../dudes/lists/selector'
+require_relative 'selector'
 require_relative '../../dudes/roster/reader'
 require_relative 'sets'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       class Selection
         include Grammar

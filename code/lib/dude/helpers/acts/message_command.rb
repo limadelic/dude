@@ -5,7 +5,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
 require_relative '../../dudes/talk/attempt'
-require_relative '../target/targets'
+require_relative '../../interface/target/targets'
 require_relative '../usage'
 
 module Dude
@@ -19,7 +19,7 @@ module Dude
         Attach = Dudes::Talk::Loops::Attach
         include Attach
         Attempt = Dudes::Talk::Attempt
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
 
         def self.shapes = []
 

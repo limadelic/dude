@@ -9,7 +9,7 @@ require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
 require_relative '../notes/local_set'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 require_relative '../power/doms_switch'
 require_relative '../power/switch_command'
 require_relative '../../interface/bar'
@@ -20,7 +20,7 @@ module Dude
     module Entry
       class SentenceCommand
         Bar = Interface::Bar
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         include Usage
         include Grammar
         include Dudes::Dom

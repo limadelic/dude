@@ -42,7 +42,7 @@ module Dude
             let(:words) { %w[all] }
             let(:refusal) { 'rm takes one dude at a time: name one' }
 
-            before { dont_allow(Target::Targets).new }
+            before { dont_allow(Interface::Target::Targets).new }
 
             it 'refuses it and takes nothing out' do
               expect { sut.remove }.to raise_error(Refusal, refusal)
@@ -52,7 +52,7 @@ module Dude
           context 'when the struck dudes are all taken out' do
             before do
               stub(struck).call { ['walter'] }
-              dont_allow(Target::Targets).new
+              dont_allow(Interface::Target::Targets).new
               mock(Terminal).puts('removed: walter')
             end
 
@@ -64,7 +64,7 @@ module Dude
           context 'when no dude is struck' do
             before do
               stub(struck).call
-              stub(Target::Targets).new(words, registry) { targets }
+              stub(Interface::Target::Targets).new(words, registry) { targets }
             end
 
             context 'when the dude is parked and marked' do

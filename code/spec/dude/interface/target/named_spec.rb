@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/named'
+require_relative '../../../../lib/dude/interface/target/named'
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       describe Named do
         let(:registry) { Object.new }
         let(:parentage) { Object.new }

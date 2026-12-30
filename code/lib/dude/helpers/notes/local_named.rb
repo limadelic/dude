@@ -1,13 +1,13 @@
 require_relative '../../texts/document'
 require_relative '../../env'
 require_relative '../../local/resolver'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 
 module Dude
   module Helpers
     module Notes
       class LocalNamed
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         include Texts
         Resolver = Local::Resolver
 

@@ -13,7 +13,7 @@ require_relative '../../dudes/moves/move_target'
 require_relative 'selection'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       class Targets
         include Dudes::Dom

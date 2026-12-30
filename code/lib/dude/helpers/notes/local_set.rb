@@ -6,7 +6,7 @@ require_relative '../../local/resolver'
 require_relative '../../files'
 require_relative '../../dudes/no_dude'
 require_relative '../caller_local'
-require_relative '../target/selection'
+require_relative '../../interface/target/selection'
 require_relative '../../terminal'
 require_relative '../../env'
 
@@ -14,7 +14,7 @@ module Dude
   module Helpers
     module Notes
       class LocalSet
-        Selection = Target::Selection
+        Selection = Interface::Target::Selection
         NoDude = Dudes::NoDude
         include Grammar
         include Local

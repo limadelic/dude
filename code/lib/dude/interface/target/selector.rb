@@ -2,8 +2,8 @@ require_relative '../../filters'
 require_relative '../../grammar/sentence'
 
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       class Selector
         FILTERS_NAMED = Filters::NAMED
         SETS = Filters::SETS

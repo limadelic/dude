@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/exact'
+require_relative '../../../../lib/dude/interface/target/exact'
 
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       describe Exact do
         let(:sut) { described_class.new(roster, names) }
         let(:roster) do

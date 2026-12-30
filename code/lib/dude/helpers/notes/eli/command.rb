@@ -4,7 +4,7 @@ require_relative '../../../grammar/sentence'
 require_relative '../../../dudes/checks/eli_check'
 require_relative 'native'
 require_relative 'local'
-require_relative '../../target/selection'
+require_relative '../../../interface/target/selection'
 require_relative '../../usage'
 
 module Dude
@@ -12,7 +12,7 @@ module Dude
     module Notes
       module Eli
         class Command
-          Selection = Target::Selection
+          Selection = Interface::Target::Selection
           include Usage
           include Grammar
           NAMED = Filters::NAMED

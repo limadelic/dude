@@ -1,7 +1,7 @@
 require_relative '../../terminal'
 require_relative '../../dudes/dom/jobs/sort'
 require_relative '../../grammar/sentence'
-require_relative '../target/targets'
+require_relative '../../interface/target/targets'
 require_relative '../usage'
 
 module Dude
@@ -10,7 +10,7 @@ module Dude
       class SortCommand
         include Usage
         include Grammar
-        Targets = Helpers::Target::Targets
+        Targets = Interface::Target::Targets
         Sort = Dudes::Dom::Jobs::Sort
 
         def self.shapes = [[]]

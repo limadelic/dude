@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/known'
-require_relative '../../dudes/lists/selector'
+require_relative '../../interface/target/selector'
 require_relative '../../dudes/roster/struck'
 
 module Dude
@@ -10,6 +10,7 @@ module Dude
         include Grammar
         include Dudes::Lists
         Struck = Dudes::Roster::Struck
+        Selector = Interface::Target::Selector
 
         def initialize(words, registry)
           @registry = registry

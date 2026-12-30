@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/selector'
+require_relative '../../../../lib/dude/interface/target/selector'
 require_relative '../../../../lib/dude/grammar/sentence'
 
 module Dude
-  module Dudes
-    module Lists
+  module Interface
+    module Target
       describe Selector do
         let(:sut) { described_class.new(terms) }
         let(:opts) { sut.options }

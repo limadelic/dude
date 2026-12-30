@@ -41,8 +41,8 @@ module Dude
         stub(registry).roster { rows }
         stub(registry).known_rows { rows }
         stub(registry).parentage { parentage }
-        stub(Target::Targets).new(words, registry) { targets }
-        stub(Target::Selection).new(words, registry) { selection }
+        stub(Interface::Target::Targets).new(words, registry) { targets }
+        stub(Interface::Target::Selection).new(words, registry) { selection }
         stub(Dudes::Roster).new { roster }
       end
 
@@ -349,7 +349,7 @@ module Dude
         let(:refusal) { 'dew is a fork' }
 
         before do
-          mock(Dudes::Lists::Named).new(anything, registry) { named }
+          mock(Interface::Target::Named).new(anything, registry) { named }
           mock(named).refuse { raise Refusal, 'dew is a fork' }
         end
 
@@ -370,11 +370,11 @@ module Dude
 
         before do
           caller_named('otter', true)
-          stub(Target::Targets).new(own, registry) { targets }
+          stub(Interface::Target::Targets).new(own, registry) { targets }
           stub(targets).call { [otter] }
-          stub(Dudes::Lists::Named).new(anything, registry) { listed }
+          stub(Interface::Target::Named).new(anything, registry) { listed }
           stub(listed).refuse
-          stub(Target::Selection).new(own, registry) { selection }
+          stub(Interface::Target::Selection).new(own, registry) { selection }
           stub(selection).call
           mock(Dudes::Birth::Forks::NewForks)
             .new([otter], 'zorro', registry) { forks }
@@ -400,7 +400,7 @@ module Dude
         before do
           stub(targets).call { [otter] }
           stub(selection).call
-          stub(Dudes::Lists::Named).new(anything, registry) { named }
+          stub(Interface::Target::Named).new(anything, registry) { named }
           stub(named).refuse
           stub(Dudes::Birth::Forks::NewForks)
             .new([otter], 'kit', registry) { forks }

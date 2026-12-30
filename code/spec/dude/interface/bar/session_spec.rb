@@ -65,7 +65,7 @@ module Dude
           let(:sut) { described_class.new }
 
           before do
-            mock(Helpers::Target::Targets)
+            mock(Target::Targets)
               .new(%w[@ dude], Helpers::Registry::LOADED, takeover: false) do
                 found
               end

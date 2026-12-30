@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/target/sets'
+require_relative '../../../../lib/dude/interface/target/sets'
 
 module Dude
-  module Helpers
+  module Interface
     module Target
       describe Sets do
         let(:sut) { described_class.new(sources, registry) }
