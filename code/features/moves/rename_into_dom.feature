@@ -58,7 +58,6 @@ Feature: Mv renames a dude and moves it into a dom in one command
       🔴 fig
         fig.oak
         ~finch
-        ~heron
         otter
         otter ⑂ dew
         reed
@@ -97,7 +96,6 @@ Feature: Mv renames a dude and moves it into a dom in one command
       🔴 fig
         fig.oak
         ~finch
-        ~heron
         otter
         otter ⑂ dew
         reed
