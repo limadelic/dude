@@ -1,48 +1,46 @@
-require_relative '../../../../lib/dude/files'
-require_relative '../../../../lib/dude/shell'
+require 'fileutils'
+require 'open3'
+require 'tmpdir'
 
 module Spec
   module Path
     module Host
-      Files = Dude::Files
-      Shell = Dude::Shell
-
       def self.mktmpdir(prefix)
-        Files.mktmpdir(prefix)
+        Dir.mktmpdir(prefix)
       end
 
       def self.files(dir)
-        Files.glob(File.join(dir, '**/*')).select { |path| Files.file?(path) }
+        Dir.glob(File.join(dir, '**', '*')).select { |path| File.file?(path) }
       end
 
       def self.binread(path)
-        Files.binread(path)
+        File.binread(path)
       end
 
       def self.read(path)
-        Files.exist?(path) ? Files.read(path) : ''
+        File.exist?(path) ? File.read(path) : ''
       end
 
       def self.script(path, text)
-        Files.write(path, text)
-        Files.chmod(0o755, path)
+        File.write(path, text)
+        File.chmod(0o755, path)
       end
 
       def self.remove(path)
-        Files.rm_rf(path)
+        FileUtils.rm_rf(path)
       end
 
       def self.which(name, path)
         hits = path.split(':').map { |dir| File.join(dir, name) }
-        hits.find { |file| Files.executable?(file) }.to_s
+        hits.find { |file| File.executable?(file) }.to_s
       end
 
       def self.shell(env, *argv)
-        Shell.capture3(env, *argv).first
+        Open3.capture3(env, *argv).first
       end
 
       def self.at_exit(&block)
-        Shell.at_exit(&block)
+        Kernel.at_exit(&block)
       end
     end
   end
