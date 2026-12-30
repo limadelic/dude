@@ -50,6 +50,18 @@ module Dude
         it('returns nil') { expect(sut.call).to be_nil }
       end
 
+      context 'without a readable map file' do
+        let(:text) { raise Files::Refused, map_json }
+
+        it('returns nil') { expect(sut.call).to be_nil }
+      end
+
+      context 'with a map file that is not JSON' do
+        let(:text) { '{"ham":' }
+
+        it('returns nil') { expect(sut.call).to be_nil }
+      end
+
       context 'without an email' do
         let(:email) { nil }
 
