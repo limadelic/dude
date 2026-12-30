@@ -26,3 +26,20 @@ Feature: -rm brings back a session that ls rm took off the list
   Scenario: -rm of a name that is in no list says what it said before
     * > dude gecko -rm
       | no dude named gecko |
+
+  @roster:removedlive
+  Scenario: -rm of a name that is struck and off leaves the list as it was
+    * > dude ls
+      """
+        ~1  dude
+        2  dude
+      """
+    * > dude ls rm 2
+      | off the list: dude |
+    * > dude -rm dude
+      | back: dude |
+    * > dude ls
+      """
+        ~1  dude
+        2  dude
+      """

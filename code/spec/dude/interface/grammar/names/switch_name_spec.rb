@@ -142,7 +142,8 @@ module Dude
             ['color', 'kiwi', 'x'] => %w[color kiwi x],
             ['kiwi', 'color', 'x'] => %w[kiwi color x],
             ['kiwi', 'color', 'green', 'red'] => %w[kiwi color green red],
-            ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red]
+            ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red],
+            ['color', 'kiwi', '-rm'] => %w[color kiwi -rm]
           }.each do |args, expected|
             it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
           end
@@ -175,6 +176,19 @@ module Dude
               [%w[egret on], %w[@ wren.egret on]],
             'keeps a name with spaces as one word' =>
               [['Maple attic', '-rm'], ['@', 'Maple attic', '-rm']]
+          }.each do |name, (args, expected)|
+            it(name) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
+        context 'when -rm names a removed dude with command words' do
+          let(:removed) { { 'Fix color of bar' => {} } }
+
+          {
+            'keeps the words as one name' =>
+              [['Fix color of bar', '-rm'], ['@', 'Fix color of bar', '-rm']],
+            'keeps split words as one name' =>
+              [%w[Fix color of bar -rm], ['@', 'Fix color of bar', '-rm']]
           }.each do |name, (args, expected)|
             it(name) { expect(rewrite(args)).to eq(expected) }
           end

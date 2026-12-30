@@ -23,7 +23,7 @@ module Dude
 
         def show(name) = @lock.hold { unhide(name) }
 
-        def names = @store.read.fetch('off', {}).values
+        def names = @store.read.fetch('off', {}).values.compact
 
         def off?(id) = (@off ||= @store.read.fetch('off', {})).key?(id)
 

@@ -1,14 +1,13 @@
 require_relative '../../filters'
 require_relative '../../commands'
 require_relative '../command_shapes'
-require_relative '../sentence'
 require_relative 'at_name'
+require_relative 'dude_set'
 require_relative 'leading_name'
 require_relative 'group_name'
 require_relative '../../../dudes/moves/aside'
 require_relative '../../../dudes/lists/known'
 require_relative '../../../dudes/roster/off'
-require_relative '../../../dudes/parentage'
 require_relative '../on_off_dude'
 require_relative '../value_group'
 
@@ -20,7 +19,6 @@ module Dude
           include Dudes
           Aside = Dudes::Moves::Aside
           NAMED = Filters::NAMED
-          LIST = Commands::LIST
           Known = Lists::Known
           Off = Dudes::Roster::Off
           PATTERNS = ValueGroup::PATTERNS
@@ -58,7 +56,7 @@ module Dude
 
             on_off = OnOffDude.new(@registry, @switches, @at)
             return @args if command? || on_off.taken?(group, word, rest)
-            return @args if dude_set?(@at.strip(group))
+            return @args if DudeSet.new(@registry).list?(@at.strip(group))
 
             named_args(group, word, rest)
           end
@@ -93,8 +91,14 @@ module Dude
           end
 
           def switch_group
-            at = words.index { |word| WORDS.include?(word) }
+            at = switch_at
             at && !words.take(at).include?('set') && group_at(at)
+          end
+
+          def switch_at
+            verb = words.index { |word| WORDS.include?(word) }
+            removed = words.last == REMOVED && !@commands.include?(words.first)
+            removed ? words.size - 1 : verb
           end
 
           def group_at(at)
@@ -133,22 +137,6 @@ module Dude
           def dom_name?(after) = after.size == 2 && after.first == 'dom'
 
           def mid?(after, mark) = after.size == 3 && after[1] == mark
-
-          def dude_set?(group)
-            sentence = Sentence.new(group)
-            sentence.command == LIST &&
-              sentence.terms.any? { |term| dude?(term) }
-          end
-
-          def dude?(term)
-            return false unless term.name
-
-            parentage = Parentage.new(@registry.roster)
-            @registry.roster.any? do |name, _row|
-              [name, parentage.dom(name), name.split('.').first]
-                .include?(term.name)
-            end
-          end
         end
       end
     end

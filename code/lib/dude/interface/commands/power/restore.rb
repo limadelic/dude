@@ -26,9 +26,9 @@ module Dude
           end
 
           def call
-            Aside.takeover(@registry, @words)
-            return back_off if off_only?
+            return back_off if off_back?
 
+            Aside.takeover(@registry, @words)
             back_dudes
           end
 
@@ -43,7 +43,7 @@ module Dude
 
           def name = (@words - [NAMED, '-rm']).join(' ')
 
-          def off_only? = !@registry.removed.include?(name) && @off.show(name)
+          def off_back? = @off.show(name)
 
           def back_off
             Terminal.puts "back: #{name}"

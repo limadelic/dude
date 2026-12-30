@@ -39,6 +39,12 @@ module Dude
         it('lists the off names') { expect(sut.names).to eq ['Maple'] }
       end
 
+      context 'when an off session has no name' do
+        let(:data) { { 'off' => { 'sid' => nil } } }
+
+        it('lists no name') { expect(sut.names).to eq [] }
+      end
+
       context 'when a session is not off' do
         it('says it is not off') { expect(sut.off?('sid')).to be false }
       end

@@ -20,7 +20,6 @@ module Dude
 
           before do
             stub(Env).session { 'g1' }
-            mock(Dudes::Moves::Aside).takeover(registry, words).ordered
             stub(Pending).new(words, retired, 'g1') { pending }
             stub(pending).call { targets }
             stub(Dudes::Roster).new { writer }
@@ -45,6 +44,7 @@ module Dude
           describe '#call' do
             context 'when the words name a dom' do
               before do
+                mock(Dudes::Moves::Aside).takeover(registry, words)
                 mock(registry).retired { retired }.ordered
                 mock(Dudes::Dom::Retirement)
                   .new('plum', retired) { dom }.ordered
@@ -91,6 +91,7 @@ module Dude
               let(:words) { %w[otter] }
 
               before do
+                mock(Dudes::Moves::Aside).takeover(registry, words)
                 mock(registry).retired { retired }.ordered
                 dont_allow(Dudes::Dom::Retirement).new
                 mock_unmarks
@@ -110,6 +111,19 @@ module Dude
               end
 
               it('prints its back line') { sut.call }
+            end
+
+            context 'when the name is struck and also off' do
+              let(:words) { %w[dude] }
+
+              before do
+                stub(off).show('dude') { true }
+                dont_allow(Dudes::Moves::Aside).takeover
+                dont_allow(Dudes::Sleep::Relaunch).new
+                mock(Terminal).puts('back: dude')
+              end
+
+              it('brings the off session back only') { sut.call }
             end
           end
         end
