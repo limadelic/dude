@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require 'dude/helpers/entry/bare_command'
-require 'dude/helpers/cli'
+require 'dude/interface/cli'
 
 module Dude
   module Helpers

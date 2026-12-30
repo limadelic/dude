@@ -10,13 +10,14 @@ require_relative 'bare_command'
 require_relative '../notes/local_named'
 require_relative '../notes/local_set'
 require_relative '../selection'
-require_relative '../../bar'
+require_relative '../../interface/bar'
 require_relative '../usage'
 
 module Dude
   module Helpers
     module Entry
       class SentenceCommand
+        Bar = Interface::Bar
         include Usage
         include Grammar
         include Dom

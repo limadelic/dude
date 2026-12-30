@@ -291,7 +291,7 @@ module Dude
           before do
             stub(Selection).new(words, registry) { selection }
             stub(selection).dude_names { %w[lark] }
-            mock(Bar).new { bar }
+            mock(Interface::Bar).new { bar }
             mock(bar).named('lark', *pieces)
             guard
           end
@@ -325,7 +325,7 @@ module Dude
           let(:command) { Object.new }
 
           before do
-            dont_allow(Bar).new
+            dont_allow(Interface::Bar).new
             guard(Acts::MessageCommand)
             mock(Acts::MessageCommand).new(words, registry) { command }
             mock(command).call

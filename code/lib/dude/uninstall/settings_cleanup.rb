@@ -1,7 +1,7 @@
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
-require_relative '../hooks/recorded'
-require_relative '../hooks/lines'
+require_relative '../interface/hooks/recorded'
+require_relative '../interface/hooks/lines'
 require_relative '../files'
 
 module Dude
@@ -9,6 +9,7 @@ module Dude
     class SettingsCleanup
       include Settings
 
+      Hooks = Interface::Hooks
       Lines = Hooks::Lines
       Recorded = Hooks::Recorded
 

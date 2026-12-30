@@ -1,4 +1,4 @@
-require 'dude/helpers/cli'
+require 'dude/interface/cli'
 require 'dude/grammar/sentence_help'
 
 module Dude

@@ -1,6 +1,6 @@
 require_relative '../env'
 require_relative '../filters'
-require_relative '../helpers/cli'
+require_relative '../interface/cli'
 require_relative '../local/body'
 require_relative 'name'
 require_relative '../refusal'
@@ -10,6 +10,7 @@ module Dude
   module Grammar
     class SectionName
       include Helpers
+      include Interface
       NAMED = Filters::NAMED
       DEFAULT = Name::DEFAULT
       Body = Local::Body

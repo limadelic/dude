@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/cli'
+require_relative '../../../../lib/dude/interface/cli'
 
 module Dude
   module Helpers
-    describe Cli, '.help' do
+    describe Interface::Cli, '.help' do
       let(:shell) { described_class.new.shell }
       let(:help) { described_class.help(shell) }
 
@@ -21,7 +21,7 @@ end
 
 module Dude
   module Helpers
-    describe Cli, '.checked' do
+    describe Interface::Cli, '.checked' do
       let(:registry) { Object.new }
       let(:args) { %w[bar lark] }
       let(:roster) { { 'lark' => {} } }

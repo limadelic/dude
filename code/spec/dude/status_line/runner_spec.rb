@@ -272,7 +272,7 @@ module Dude
         end
 
         before do
-          stub(Bar::State).new { bar }
+          stub(Interface::Bar::State).new { bar }
           stub(bar).enabled { %w[sun moon] }
           mock(builder).build(%w[sun moon]) { %w[🧠 🎭] }
           mock(Terminal).puts('🧠 🎭')

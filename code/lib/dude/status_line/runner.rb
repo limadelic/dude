@@ -8,7 +8,7 @@ require_relative 'section_builder'
 require_relative 'bar_snapshot'
 require_relative '../claude/account'
 require_relative '../usage/requests'
-require_relative '../bar/state'
+require_relative '../interface/bar/state'
 
 module Dude
   module StatusLine
@@ -16,6 +16,7 @@ module Dude
       include Format
       include Tokens
       Account = Claude::Account
+      Bar = Interface::Bar
       State = Bar::State
       Requests = Usage::Requests
       WINDOW = Percentage::WINDOW

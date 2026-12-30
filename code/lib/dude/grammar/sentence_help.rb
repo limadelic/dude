@@ -1,11 +1,13 @@
 require_relative '../local/body'
 require_relative '../terminal'
 require_relative '../helpers/usage'
+require_relative '../interface/bar'
 
 module Dude
   module Grammar
     module SentenceHelp
       include Helpers
+      include Interface
       Body = Local::Body
 
       LINES = {

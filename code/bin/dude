@@ -2,6 +2,6 @@
 require_relative '../lib/dude/launch/boot'
 
 Dude::Launch::Boot.new(ARGV).run do
-  require_relative '../lib/dude/helpers/cli'
-  Dude::Helpers::Cli
+  require_relative '../lib/dude/interface/cli'
+  Dude::Interface::Cli
 end

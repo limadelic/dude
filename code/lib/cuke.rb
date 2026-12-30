@@ -10,7 +10,7 @@ SimpleCov.command_name 'cucumber'
 Spec::Path::Guard.install
 
 require 'open3'
-require_relative 'dude/helpers/cli'
+require_relative 'dude/interface/cli'
 
 module Cuke
 end

@@ -16,6 +16,7 @@ module Dude
   module Helpers
     module Entry
       module SentenceEntry
+        include Interface
         NoDude = Dudes::NoDude
         include Usage
         include Grammar
@@ -77,10 +78,7 @@ module Dude
         end
 
         def nobody?(word, registry)
-          return false unless word && SINGLE.match?(word)
-          return false if word.match?(NUMBER)
-
-          free?(word) && !registry.doms.key?(word) && !owned?(word, registry)
+          named?(word) && !registry.doms.key?(word) && !owned?(word, registry)
         end
 
         def owned?(word, registry)

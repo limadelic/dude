@@ -1,6 +1,8 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
 require_relative '../../../lib/dude/usage/spend/token'
+require 'dude/usage/spend/provider'
+require 'dude/usage/spend/client'
 
 module Dude
   module StatusLine
@@ -475,6 +477,77 @@ module Dude
             expect(models_out).to eq([models_text])
           end
         end
+      end
+    end
+  end
+end
+
+module Dude
+  module StatusLine
+    describe SectionBuilder do
+      let(:session) { {} }
+      let(:account) { Object.new }
+      let(:provider) { Object.new }
+      let(:spend_class) { Object.new }
+      let(:builder) do
+        described_class.new(session, 0, 0, {}, account:, spend: spend_class)
+      end
+      let(:usage) { builder.build(%w[sun moon]) }
+
+      describe 'with an enterprise account' do
+        before do
+          stub(account).subscription?.with_no_args { false }
+          stub(account).enterprise?.with_no_args { true }
+          stub(spend_class).new.with_no_args { provider }
+        end
+
+        context 'with a spend' do
+          let(:bars) { ['🌞 $0.00', '🌛 $12.50'] }
+          let(:shown) { [SectionBuilder::ENTERPRISE_MARK, *bars] }
+
+          before do
+            stub(provider).get.with_no_args { [12.5, 0, nil, nil] }
+          end
+
+          it('shows the mark, day and month') { expect(usage).to eq shown }
+        end
+
+        context 'with no spend' do
+          let(:other) { builder.build(%w[context sun moon]) }
+          let(:pieces) { [brain, SectionBuilder::ENTERPRISE_MARK, nil, nil] }
+          let(:colors) do
+            {
+              red: "\033[31m", green: "\033[32m", yellow: "\033[38;5;226m",
+              reset: "\033[0m", bg_green: "\033[42m", bg_red: "\033[41m",
+              bg_yellow: "\033[48;5;226m"
+            }
+          end
+          let(:brain) do
+            "#{colors[:green]}🧠 " \
+        "░░░░░░░░░#{colors[:reset]}"
+          end
+
+          before do
+            stub(provider).get.with_no_args { nil }
+            stub(Env).[]('TERMINAL_EMULATOR') { nil }
+          end
+
+          it('shows only the mark') do
+            expect(usage).to eq [SectionBuilder::ENTERPRISE_MARK, nil, nil]
+          end
+
+          it('shows the other pieces') { expect(other).to eq pieces }
+        end
+      end
+
+      describe 'with a subscription' do
+        before do
+          stub(account).subscription?.with_no_args { true }
+          stub(account).enterprise?.with_no_args { false }
+          dont_allow(spend_class).new.with_no_args
+        end
+
+        it('never asks for the spend') { usage }
       end
     end
   end

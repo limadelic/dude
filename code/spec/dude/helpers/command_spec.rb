@@ -1,5 +1,5 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/cli'
+require_relative '../../../lib/dude/interface/cli'
 require_relative '../../../lib/dude/helpers/transcript_command'
 
 module Dude
@@ -22,7 +22,7 @@ module Dude
       end
     end
 
-    describe Cli, '.start' do
+    describe Interface::Cli, '.start' do
       let(:quit) { having_attributes(status: 1) }
 
       describe 'a top-level command that takes no name' do

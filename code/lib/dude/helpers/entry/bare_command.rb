@@ -1,8 +1,8 @@
 require_relative '../../grammar/sentence'
 require_relative '../../commands'
-require_relative '../../bar'
+require_relative '../../interface/bar'
 require_relative '../../texts/global'
-require_relative '../../hooks'
+require_relative '../../interface/hooks'
 require_relative '../../pomo/phase'
 require_relative '../../grammar/command_shapes'
 require_relative '../../grammar/sentence_help'
@@ -13,6 +13,7 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        include Interface
         include Texts
         include Commands
         Body = Local::Body
