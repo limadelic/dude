@@ -18,7 +18,7 @@
     ["rug SECTION", "Print one section of your rug, numbered"],
     ["rug global [SECTION]", "Print the global of your rug, or one section of it"],
     ["rug global cp", "Copy the global of your rug to ~/.claude when there is none"],
-    ["rug SECTION cp N...", "Copy the lines with these numbers to your global"]
+    ["rug [global] SECTION cp [N...] [local SECTION]", "Copy the lines with these numbers, or all, to your global or to a section of your local"]
   ],
   "new": [
     ["new", "Make a dude named dude"],

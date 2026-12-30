@@ -187,3 +187,46 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       ## Sub
       - sub rule
       """
+
+  @roster:whoami @dude:sprig
+  Scenario: Rug global rules copies all its lines to the todo of your local
+    * > dude rug global rules cp local todos
+      """
+      copied: 1 2 3
+      """
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - one rule
+      - two rule
+      - sub rule
+      """
+
+  @roster:whoami @dude:sprig
+  Scenario: Rug global rules copies a numbered line to the todo of your local
+    * > dude rug global rules cp 2 local todos
+      """
+      copied: 2
+      """
+    * > dude rug global rules cp 2 local todos
+      | there already: 2 |
+
+  Scenario: Rug global rules says when there is no local to copy to
+    * > dude rug global rules cp local todos
+      | no local here or above, start one with: dude set KEY WORDS |

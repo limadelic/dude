@@ -16,16 +16,18 @@ module Dude
         Place = Local::Key::Place
         KEY = ItemEdit::KEY
 
-        def initialize(document)
+        def initialize(document, file: global_file, section: nil)
           @document = document
+          @file = file
+          @section = section
         end
 
         def run(words, numbers)
           head, part = take(words)
           items = Items.new(part)
-          gone = numbers.find { |number| missing?(items, number) }
-          Terminal.abort "no item #{gone} in #{head.title}" if gone
-          add(numbers.uniq.map { |number| pick(part, items, number) })
+          wanted = numbers.empty? ? (1..items.positions.size).to_a : numbers
+          check(head, items, wanted)
+          add(wanted.uniq.map { |number| pick(part, items, number) })
         end
 
         private
@@ -33,6 +35,11 @@ module Dude
         def take(words)
           head, part = @document.take(words)
           [head, part.map { |line| line.end_with?("\n") ? line : "#{line}\n" }]
+        end
+
+        def check(head, items, numbers)
+          gone = numbers.find { |number| missing?(items, number) }
+          Terminal.abort "no item #{gone} in #{head.title}" if gone
         end
 
         def missing?(items, number)
@@ -46,6 +53,8 @@ module Dude
         end
 
         def chain(part, groups, at)
+          return ["## #{@section}\n"] if @section
+
           start = groups.take(at).sum(&:size)
           heads = Section.headings(part).take_while { |index| index < start }
           heads.reverse.reduce([]) { |path, index| climb(path, part[index]) }
@@ -73,7 +82,7 @@ module Dude
           Files.replace(target, Place.insert(lines, copied).join)
         end
 
-        def target = Files.real(path) || path
+        def target = Files.real(@file) || @file
 
         def there?(path, group, lines)
           line = group.first
@@ -84,7 +93,7 @@ module Dude
         end
 
         def local
-          text = Files.found(path, encoding: 'UTF-8').to_s
+          text = Files.found(@file, encoding: 'UTF-8').to_s
           text.empty? || text.end_with?("\n") ? text.lines : "#{text}\n".lines
         end
 
@@ -93,7 +102,7 @@ module Dude
           Terminal.puts "there already: #{stayed.join(' ')}" if stayed.any?
         end
 
-        def path = File.join(Env.claude, 'CLAUDE.md')
+        def global_file = File.join(Env.claude, 'CLAUDE.md')
       end
     end
   end

@@ -10,8 +10,10 @@ module Dude
         let(:sut) { described_class.new }
         let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
         let(:usage) do
-          'Usage: dude rug [SECTION [cp N...]|global [cp|SECTION]]'
+          'Usage: dude rug [global] SECTION cp [N...] [local SECTION]'
         end
+        let(:own) { Object.new }
+        let(:lines) { Object.new }
         let(:global) { %w[global] }
 
         before { stub(Github).new { github } }
@@ -93,6 +95,57 @@ module Dude
           end
 
           it('copies the lines') { sut.run(%w[rules cp 3 7]) }
+        end
+
+        context 'with numbers and a local section' do
+          let(:to) { { file: '/tmp/t/local.md', section: 'Todo' } }
+
+          before do
+            stub(own).path { '/tmp/t/local.md' }
+            stub(Local::CallerLocal).new { own }
+            stub(Local::Body).heading('todos') { 'Todo' }
+            stub(RugLines).new(anything, **to) { lines }
+            mock(lines).run(%w[rules], [3, 7])
+          end
+
+          it('copies the lines') { sut.run(%w[rules cp 3 7 local todos]) }
+        end
+
+        context 'with no numbers and a local section' do
+          let(:to) { { file: '/tmp/t/local.md', section: 'Todo' } }
+
+          before do
+            stub(own).path { '/tmp/t/local.md' }
+            stub(Local::CallerLocal).new { own }
+            stub(Local::Body).heading('todos') { 'Todo' }
+            stub(RugLines).new(anything, **to) { lines }
+            mock(lines).run(%w[rules], [])
+          end
+
+          it('copies all lines') { sut.run(%w[rules cp local todos]) }
+        end
+
+        context 'with the riley section as the local section' do
+          before { stub(Local::Body).heading('riley') { 'Riley' } }
+
+          it('aborts on the usage') do
+            expect_abort(usage) { sut.run(%w[rules cp 1 local riley]) }
+          end
+        end
+
+        context 'with no local for the caller' do
+          let(:no_folder) { Local::Block::NO_FOLDER }
+
+          before do
+            stub(own).path { nil }
+            stub(own).name { nil }
+            stub(Local::CallerLocal).new { own }
+            stub(Local::Body).heading('todos') { 'Todo' }
+          end
+
+          it('says where to start a local') do
+            expect_abort(no_folder) { sut.run(%w[rules cp 1 local todos]) }
+          end
         end
 
         it('aborts on a word that is no number') do

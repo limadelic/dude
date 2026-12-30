@@ -280,6 +280,40 @@ module Dude
           it('counts only the own lines of the parent') { subject }
         end
 
+        context 'with no numbers' do
+          let(:numbers) { [] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- one\n- two\n")
+            mock(Terminal).puts('copied: 1 2')
+          end
+
+          it('copies all the lines') { subject }
+        end
+
+        context 'with a local section' do
+          let(:sut) { described_class.new(doc, file: path, section: 'Todo') }
+          let(:text) { "## Todo\n- old\n" }
+
+          before do
+            mock(Files).replace(path, "## Todo\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('copies the line to that section') { subject }
+        end
+
+        context 'with a local section that is not there' do
+          let(:sut) { described_class.new(doc, file: path, section: 'Todo') }
+
+          before do
+            mock(Files).replace(path, "## Todo\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('makes the section at the end') { subject }
+        end
+
         context 'with a number not there' do
           let(:numbers) { [9] }
 
