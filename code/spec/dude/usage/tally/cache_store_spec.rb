@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/transcript/tally/cache_store'
-require_relative '../../../../lib/dude/transcript/tally/cache'
+require_relative '../../../../lib/dude/usage/tally/cache_store'
+require_relative '../../../../lib/dude/usage/tally/cache'
 
 module Dude
-  module Transcript
+  module Usage
     module Tally
       describe CacheStore do
         let(:path) { '/home/user/.claude/dude/usage_cache.json' }

@@ -1,7 +1,7 @@
 require_relative '../files'
 
 module Dude
-  module Transcript
+  module Usage
     module WholeLines
       def whole_lines(path, from, stop, &)
         Files.open(path, 'rb') do |file|

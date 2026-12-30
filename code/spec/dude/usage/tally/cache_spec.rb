@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
 require 'json'
-require_relative '../../../../lib/dude/transcript/tally/cache'
+require_relative '../../../../lib/dude/usage/tally/cache'
 
 module Dude
-  module Transcript
+  module Usage
     module Tally
       describe Cache do
         let(:sut) { described_class.new(price_table) }

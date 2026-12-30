@@ -5,7 +5,7 @@ require_relative '../../clock'
 require_relative '../../files'
 
 module Dude
-  module Transcript
+  module Usage
     module Tally
       class Scanner
         Gone = Files::Gone

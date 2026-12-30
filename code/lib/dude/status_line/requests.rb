@@ -1,9 +1,9 @@
-require_relative '../transcript/request_counter'
+require_relative '../usage/request_counter'
 
 module Dude
   module StatusLine
     class Requests
-      RequestCounter = Transcript::RequestCounter
+      RequestCounter = Usage::RequestCounter
 
       attr_reader :state
 

@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/request_counter'
+require_relative '../../../lib/dude/usage/request_counter'
 
 module Dude
-  module Transcript
+  module Usage
     describe RequestCounter do
       let(:path) { '/log/session.jsonl' }
       let(:glob) { '/log/session/subagents/agent-*.jsonl' }

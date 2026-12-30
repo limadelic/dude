@@ -57,7 +57,7 @@ module Dude
           let(:usage) { Object.new }
 
           before do
-            mock(Transcript::DudeUsage).new(cache, anything, '7d') { usage }
+            mock(Usage::DudeUsage).new(cache, anything, '7d') { usage }
           end
 
           it('reads the week window') { sut.list_data }

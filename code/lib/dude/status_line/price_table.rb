@@ -1,11 +1,11 @@
 require_relative '../terminal'
-require_relative '../transcript/model_families'
+require_relative '../usage/model_families'
 require_relative 'rate_file'
 
 module Dude
   module StatusLine
     class PriceTable
-      ALL = Transcript::ModelFamilies::ALL
+      ALL = Usage::ModelFamilies::ALL
 
       def initialize
         @rates = RateFile.new.read

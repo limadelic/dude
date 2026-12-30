@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/cache_staleness_checker'
-require_relative '../../../lib/dude/transcript/tally/cache'
+require_relative '../../../lib/dude/usage/cache_staleness_checker'
+require_relative '../../../lib/dude/usage/tally/cache'
 
 module Dude
-  module Transcript
+  module Usage
     describe CacheStalenessChecker do
       let(:sut) { described_class.new(cache_path) }
 

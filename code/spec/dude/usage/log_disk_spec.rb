@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/log_disk'
+require_relative '../../../lib/dude/usage/log_disk'
 
 module Dude
-  module Transcript
+  module Usage
     describe LogDisk do
       let(:sut) { described_class.new }
       let(:log) { '/log/session.jsonl' }

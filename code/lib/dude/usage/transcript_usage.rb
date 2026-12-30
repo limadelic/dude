@@ -3,7 +3,7 @@ require 'time'
 require_relative 'line_parser'
 
 module Dude
-  module Transcript
+  module Usage
     class TranscriptUsage
       include LineParser
 

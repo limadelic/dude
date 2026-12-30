@@ -2,15 +2,15 @@ require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
 require_relative '../status_line/price_table'
-require_relative '../transcript/tally/cache_store'
-require_relative '../transcript/tally/scanner'
+require_relative '../usage/tally/cache_store'
+require_relative '../usage/tally/scanner'
 require_relative 'command'
 
 module Dude
   module Helpers
     class TranscriptCommand < Command
       include StatusLine
-      include Transcript::Tally
+      include Dude::Usage::Tally
 
       def self.handle_no_command_error(*)
         Terminal.abort('transcript takes no name')

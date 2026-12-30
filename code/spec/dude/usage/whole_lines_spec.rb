@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/whole_lines'
+require_relative '../../../lib/dude/usage/whole_lines'
 require 'stringio'
 
 module Dude
-  module Transcript
+  module Usage
     describe WholeLines do
       let(:reader) { Object.new.extend(described_class) }
       let(:path) { '/log/log.jsonl' }

@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/dude_usage'
+require_relative '../../../lib/dude/usage/dude_usage'
 
 module Dude
-  module Transcript
+  module Usage
     describe DudeUsage do
       let(:cache) do
         Object.new.tap do |d|

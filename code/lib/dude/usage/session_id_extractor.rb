@@ -1,5 +1,5 @@
 module Dude
-  module Transcript
+  module Usage
     class SessionIdExtractor
       def call(path)
         if path.include?('/subagents/')

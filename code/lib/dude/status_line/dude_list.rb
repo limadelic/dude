@@ -1,11 +1,11 @@
-require_relative '../transcript/band'
+require_relative '../usage/band'
 require_relative 'format'
 
 module Dude
   module StatusLine
     class DudeList
       include Format
-      Band = Transcript::Band
+      Band = Usage::Band
 
       def initialize(dude_usage, registry)
         @dude_usage = dude_usage

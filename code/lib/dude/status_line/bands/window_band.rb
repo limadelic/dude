@@ -1,16 +1,16 @@
-require_relative '../../transcript/tally/cache_store'
+require_relative '../../usage/tally/cache_store'
 require_relative '../../dudes/roster/reader'
 require_relative '../../dudes/roster/current'
-require_relative '../../transcript/dude_usage'
-require_relative '../../transcript/band'
-require_relative '../../transcript/cache_staleness_checker'
+require_relative '../../usage/dude_usage'
+require_relative '../../usage/band'
+require_relative '../../usage/cache_staleness_checker'
 require_relative '../price_table'
 
 module Dude
   module StatusLine
     module Bands
       class WindowBand
-        include Transcript
+        include Usage
         CacheStore = Tally::CacheStore
         Current = Dudes::Roster::Current
         Reader = Dudes::Roster::Reader

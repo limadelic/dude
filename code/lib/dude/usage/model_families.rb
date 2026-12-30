@@ -1,5 +1,5 @@
 module Dude
-  module Transcript
+  module Usage
     module ModelFamilies
       ALL = [
         ['haiku', '🐸'], ['opus', '🎭'], ['sonnet', '🎸'],

@@ -91,7 +91,7 @@ module Dude
 
             before do
               stub(band).color { :yellow }
-              mock(Transcript::Band).new(2.0, 3) { band }
+              mock(Usage::Band).new(2.0, 3) { band }
             end
 
             it('has the color of the band') { expect(sut.call).to eq(:yellow) }
@@ -136,7 +136,7 @@ module Dude
             let(:store) { Object.new }
 
             before do
-              mock(Transcript::Tally::CacheStore).new { store }
+              mock(Usage::Tally::CacheStore).new { store }
               mock(store).load(is_a(PriceTable)) { cache }
             end
 
@@ -153,7 +153,7 @@ module Dude
 
             before do
               stub(Env).claude { '/fixture/.claude' }
-              mock(Transcript::CacheStalenessChecker).new(path) { staleness }
+              mock(Usage::CacheStalenessChecker).new(path) { staleness }
             end
 
             it('checks the default cache') { sut.call }
@@ -173,7 +173,7 @@ module Dude
 
             context 'with the usage' do
               before do
-                mock(Transcript::DudeUsage).new(anything, anything, anything) do
+                mock(Usage::DudeUsage).new(anything, anything, anything) do
                   usage
                 end
               end
@@ -189,7 +189,7 @@ module Dude
 
             context 'when the usage is made' do
               before do
-                mock(Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
               end
 
               it('makes the usage once') { 2.times { sut.list_data } }
@@ -207,7 +207,7 @@ module Dude
               end
 
               before do
-                mock(Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
               end
 
               it('maps the session to the current dude') { sut.list_data }
@@ -218,7 +218,7 @@ module Dude
               let(:costs) { super().merge('session-x' => 30) }
 
               before do
-                mock(Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
               end
 
               it('leaves the session out') { sut.list_data }

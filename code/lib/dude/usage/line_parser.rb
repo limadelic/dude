@@ -1,7 +1,7 @@
 require_relative '../files'
 
 module Dude
-  module Transcript
+  module Usage
     module LineParser
       def parse_line(line)
         Files.data(line.scrub.strip)

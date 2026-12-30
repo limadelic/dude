@@ -2,7 +2,7 @@ require_relative 'whole_lines'
 require_relative '../files'
 
 module Dude
-  module Transcript
+  module Usage
     class LogDisk
       include WholeLines
 

@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/band'
+require_relative '../../../lib/dude/usage/band'
 
 module Dude
-  module Transcript
+  module Usage
     describe Band do
       let(:sut) { described_class.new(ratio, active_count) }
 

@@ -4,7 +4,7 @@ require_relative 'line_parser'
 require_relative 'log_disk'
 
 module Dude
-  module Transcript
+  module Usage
     class RequestCounter
       include LineParser
       include ModelFamilies

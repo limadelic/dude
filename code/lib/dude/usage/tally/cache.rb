@@ -1,5 +1,5 @@
 module Dude
-  module Transcript
+  module Usage
     module Tally
       class Cache
         INFINITY = 1 / 0.0

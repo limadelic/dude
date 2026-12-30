@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/transcript_usage'
+require_relative '../../../lib/dude/usage/transcript_usage'
 
 module Dude
-  module Transcript
+  module Usage
     describe TranscriptUsage do
       let(:sut) { described_class.new }
       let(:result) { sut.parse(line) }

@@ -1,5 +1,5 @@
 module Dude
-  module Transcript
+  module Usage
     class Band
       YELLOW_THRESHOLD = 2
       RED_THRESHOLD = 3
