@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/index'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/locals/index'
 
 module Dude
   module Local
-    describe Index do
+    describe Locals::Index do
       let(:sut) { described_class.new(text) }
       let(:text) { "# Locals\n\n- pro: #{entry}\n" }
 

@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/locals'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/locals/writer'
 
 module Dude
   module Local
-    describe Locals do
+    describe Locals::Writer do
       let(:sut) { described_class.new('otter', dudes) }
       let(:dir) { '/fixture/fig/.claude/silos/otter' }
       let(:path) { "#{dir}/CLAUDE.local.md" }
@@ -26,7 +26,7 @@ module Dude
         stub(folder).path { dir }
         stub(Folder).new('otter') { folder }
         stub(local_block).lines { lines }
-        stub(LocalsBlock).new('otter', dudes, dir) { local_block }
+        stub(Locals::Block).new('otter', dudes, dir) { local_block }
         stub(Files).directory?(dir) { true }
         stub(Files).text { |file| files[file] }
         stub(Files).write { |file, content| files[file] = content }

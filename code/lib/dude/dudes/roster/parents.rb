@@ -1,12 +1,12 @@
-require_relative '../../local/locals'
+require_relative '../../local/locals/writer'
 
 module Dude
   module Dudes
     class Roster
       class Parents
-        Locals = Local::Locals
+        Writer = Local::Locals::Writer
 
-        def initialize(locals = Locals)
+        def initialize(locals = Writer)
           @locals = locals
         end
 

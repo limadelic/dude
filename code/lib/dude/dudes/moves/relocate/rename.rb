@@ -1,6 +1,6 @@
 require_relative '../../../files'
-require_relative '../../../local/index'
 require_relative '../../../local/key/section'
+require_relative '../../../local/locals/index'
 require_relative '../../parentage'
 require_relative '../../homes'
 
@@ -11,6 +11,7 @@ module Dude
         class Rename
           include Local
           Section = Local::Key::Section
+          Index = Local::Locals::Index
           HEADING = Index::HEADING
           ROW = Index::ROW
           MARK = Parentage::MARK
