@@ -1,26 +1,18 @@
 require 'json'
 require_relative 'terminal'
-require_relative 'disk/launcher'
 require_relative 'minion/desk'
 require_relative 'minion/rule'
 
 module Dude
   class Minion
-    include Disk
-
-    def initialize(
-      name, input = Terminal, rule = Rule.new(Desk.new(name)),
-      launcher = Launcher.new
-    )
+    def initialize(name, input = Terminal, rule = Rule.new(Desk.new(name)))
       @input = input
       @rule = rule
-      @launcher = launcher
     end
 
     def run
       data = call_data
       answer(data, call_reason(data))
-      @launcher.start
     rescue StandardError
       nil
     end

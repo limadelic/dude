@@ -1,4 +1,5 @@
 require_relative '../../../minion'
+require_relative '../../../disk/launcher'
 require_relative '../sentence'
 
 module Dude
@@ -7,6 +8,7 @@ module Dude
       module Entry
         class MinionSentence
           Grammar = Interface::Grammar
+          Launcher = Disk::Launcher
           include Grammar
 
           def self.shapes = [[:name], []]
@@ -15,9 +17,18 @@ module Dude
             @sentence = Sentence.new(words)
           end
 
-          def call = Minion.new(name).run
+          def call
+            Minion.new(name).run
+            start_disk
+          end
 
           private
+
+          def start_disk
+            Launcher.new.start
+          rescue StandardError
+            nil
+          end
 
           def name
             return @sentence.words.join(' ') if @sentence.words.any?

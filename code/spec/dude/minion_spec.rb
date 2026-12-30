@@ -1,12 +1,12 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/minion'
+require_relative '../../lib/dude/disk/launcher'
 
 module Dude
   describe Minion do
     let(:input) { Object.new }
     let(:rule) { Object.new }
-    let(:launcher) { Object.new }
-    let(:sut) { described_class.new('dune.sage', input, rule, launcher) }
+    let(:sut) { described_class.new('dune.sage', input, rule) }
     let(:json) do
       '{"hookSpecificOutput":{"hookEventName":"PreToolUse",' \
       '"permissionDecision":"deny","permissionDecisionReason":"why"}}'
@@ -14,7 +14,6 @@ module Dude
 
     def quiet(&)
       stub(input).read(&)
-      stub(launcher).start
       dont_allow(Terminal).puts
       dont_allow(Terminal).warn
     end
@@ -50,20 +49,10 @@ module Dude
       it('is quiet on stderr') { sut.run }
     end
 
-    context 'with broken JSON' do
-      before do
-        stub(input).read { '{' }
-        mock(launcher).start
-      end
-
-      it('starts the measurement') { sut.run }
-    end
-
     context 'with a call and no reason' do
       before do
         stub(input).read { '{"session_id":"sid"}' }
         mock(rule).reason({ 'session_id' => 'sid' }) { nil }
-        mock(launcher).start
         dont_allow(Terminal).puts
       end
 
@@ -74,7 +63,6 @@ module Dude
       before do
         stub(input).read { '{"session_id":"sid"}' }
         mock(rule).reason({ 'session_id' => 'sid' }) { 'why' }
-        mock(launcher).start
         mock(Terminal).puts(json)
       end
 
@@ -95,46 +83,32 @@ module Dude
         mock(rule).reason(
           { 'hook_event_name' => 'PermissionRequest', 'session_id' => 'sid' }
         ) { 'why' }
-        mock(launcher).start
         mock(Terminal).puts(ask)
       end
 
       it('denies the prompt') { sut.run }
     end
 
-    context 'with a reason that must be flushed before the start' do
+    context 'with a reason that must be flushed' do
       before do
         stub(input).read { '{"session_id":"sid"}' }
         stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
         stub(Terminal).puts
-        mock(Terminal).flush.ordered
-        mock(launcher).start.ordered
+        mock(Terminal).flush
       end
 
-      it('flushes the answer before the start') { sut.run }
+      it('flushes the answer') { sut.run }
     end
 
-    context 'with a reason that must be printed before the start' do
+    context 'with a reason that must be printed' do
       before do
         stub(input).read { '{"session_id":"sid"}' }
         stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
         stub(Terminal).flush
-        mock(Terminal).puts(json).ordered
-        mock(launcher).start.ordered
-      end
-
-      it('prints the answer before the start') { sut.run }
-    end
-
-    context 'when the launcher fails after a reason' do
-      before do
-        stub(input).read { '{"session_id":"sid"}' }
-        stub(rule).reason({ 'session_id' => 'sid' }) { 'why' }
-        stub(launcher).start { raise IOError }
         mock(Terminal).puts(json)
       end
 
-      it('still denies') { sut.run }
+      it('prints the answer') { sut.run }
     end
 
     context 'with the default input' do
@@ -144,8 +118,6 @@ module Dude
       before do
         mock(Minion::Desk).new('dune.sage') { desk }
         mock(Minion::Rule).new(desk) { rule }
-        stub(Disk::Launcher).new { launcher }
-        stub(launcher).start
         stub($stdin).tty? { false }
         stub($stdin).wait_readable(1) { true }
         stub($stdin).read { '{"session_id":"sid"}' }
@@ -163,14 +135,18 @@ module Dude
       before do
         mock(Minion::Desk).new('dune.sage') { desk }
         mock(Minion::Rule).new(desk) { rule }
-        stub(Disk::Launcher).new { launcher }
-        stub(launcher).start
         stub(input).read { '{}' }
         stub(rule).reason({}) { 'why' }
         mock(Terminal).puts(json)
       end
 
       it('denies the reason') { minion.run }
+    end
+
+    context 'with no disk of its own' do
+      before { dont_allow(Disk::Launcher).new }
+
+      it('starts no disk') { described_class.new('dune.sage', input, rule).run }
     end
   end
 end
