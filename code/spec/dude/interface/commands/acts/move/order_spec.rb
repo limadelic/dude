@@ -186,6 +186,7 @@ module Dude
 
             context 'when the fork is off' do
               before do
+                stub(crew).label('fig')
                 mock(crew).free!(dudes, 'pine')
                 dont_allow(crew).rename
                 dont_allow(crew).rehome
@@ -205,6 +206,7 @@ module Dude
 
             context 'when the name is free' do
               before do
+                stub(crew).label('fig')
                 mock(crew).open!('plum').ordered
                 mock(crew).free!(dudes, 'pine').ordered
                 mock(crew).label('plum').ordered
@@ -216,6 +218,19 @@ module Dude
               end
 
               it('moves the new name') { sut.call }
+            end
+
+            context 'when the old dom has no label' do
+              before do
+                mock(crew).open!('plum').ordered
+                mock(crew).free!(dudes, 'pine').ordered
+                mock(crew).label('fig') { raise Refusal, 'no label' }.ordered
+                dont_allow(crew).takeover
+                dont_allow(crew).rename
+                dont_allow(crew).rehome
+              end
+
+              it('refuses') { expect { sut.call }.to raise_error(Refusal) }
             end
           end
 
@@ -272,6 +287,7 @@ module Dude
             context 'when the name is free' do
               before do
                 stub(crew).fork? { false }
+                stub(crew).label('fig')
                 dont_allow(crew).rehome
                 mock(crew).free!(dudes, 'pine').ordered
                 mock(crew).takeover.ordered
@@ -279,6 +295,19 @@ module Dude
               end
 
               it('renames without a move') { sut.call }
+            end
+
+            context 'when the old dom has no label' do
+              before do
+                stub(crew).fork? { false }
+                mock(crew).free!(dudes, 'pine').ordered
+                mock(crew).label('fig') { raise Refusal, 'no label' }.ordered
+                dont_allow(crew).takeover
+                dont_allow(crew).rename
+                dont_allow(crew).rehome
+              end
+
+              it('refuses') { expect { sut.call }.to raise_error(Refusal) }
             end
           end
         end

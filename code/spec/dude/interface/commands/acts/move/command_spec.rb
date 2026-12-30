@@ -35,6 +35,7 @@ module Dude
             stub(crew).free!([dude], 'crow')
             stub(crew).takeover
             stub(crew).rename([dude], 'crow')
+            stub(crew).label('fig')
           end
 
           context 'when the dude is a fork' do
@@ -73,6 +74,7 @@ module Dude
             stub(crew).free!([dude], 'otter ⑂ mist')
             stub(crew).takeover
             stub(crew).rename([dude], 'otter ⑂ mist')
+            stub(crew).label('fig')
             stub(crew).fork?(dude) { true }
             dont_allow(crew).rehome
             dont_allow(crew).settle
@@ -113,6 +115,7 @@ module Dude
           before do
             stub(crew).open!('plum')
             stub(crew).dudes { [dude] }
+            stub(crew).label('fig')
             stub(crew).label('plum') { raise Refusal, 'no label for plum' }
             stub(crew).free!([dude], 'crow')
             stub(crew).check([dude], 'plum')

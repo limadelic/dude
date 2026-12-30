@@ -49,7 +49,7 @@ module Dude
 
             dudes = @crew.dudes
             @crew.open!(@dom)
-            @crew.free!(dudes, name)
+            check_name(dudes, name)
             enter(ready(dudes).first, name)
           end
 
@@ -62,7 +62,7 @@ module Dude
             return usage unless Name.good?(name)
 
             dudes = @crew.dudes
-            @crew.free!(dudes, name)
+            check_name(dudes, name)
             @crew.takeover
             rename_all(dudes, name)
           end
@@ -70,6 +70,11 @@ module Dude
           def rename_all(dudes, name)
             @crew.rename(dudes, name)
             dudes.each { |dude| unfork(dude, name) }
+          end
+
+          def check_name(dudes, name)
+            @crew.free!(dudes, name)
+            @crew.label(dudes.first.dom) if dudes.first.dom
           end
 
           def unfork(dude, name)
