@@ -5,12 +5,12 @@ require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 require_relative '../../../../lib/dude/job/find'
 require_relative '../../../../lib/dude/dom/jobs/move'
 
-Move = Dude::Dom::Jobs::Move
-
 module Dude
   module Dudes
     module Sleep
       describe Wake do
+        Move = Dom::Jobs::Move
+
         let(:sut) do
           described_class.new(name, session, folder, parked, registry)
         end
@@ -26,6 +26,12 @@ module Dude
         let(:known) { { 'robin' => { 'home' => home } } }
         let(:registry) do
           Object.new.tap { |roster| stub(roster).known_rows { known } }
+        end
+        let(:fig_registry) do
+          Object.new.tap do |roster|
+            stub(roster).known_rows { known }
+            stub(roster).doms { { 'fig' => { 'path' => folder } } }
+          end
         end
         let(:bin) { '/fixture/bin/dude' }
         let(:disk) { ["#{home}/CLAUDE.md"] }
@@ -314,12 +320,7 @@ module Dude
         context 'when a stopped dude of a dom comes back' do
           let(:all) { [row] }
           let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
-          let(:registry) do
-            Object.new.tap do |roster|
-              stub(roster).known_rows { known }
-              stub(roster).doms { { 'fig' => { 'path' => folder } } }
-            end
-          end
+          let(:registry) { fig_registry }
 
           let(:mover) { Object.new.tap { |move| stub(move).call } }
 
@@ -337,12 +338,7 @@ module Dude
           let(:all) { [row] }
           let(:cwd) { folder }
           let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
-          let(:registry) do
-            Object.new.tap do |roster|
-              stub(roster).known_rows { known }
-              stub(roster).doms { { 'fig' => { 'path' => folder } } }
-            end
-          end
+          let(:registry) { fig_registry }
 
           before do
             dont_allow(Move).new
