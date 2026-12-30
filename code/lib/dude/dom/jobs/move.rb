@@ -4,8 +4,8 @@ require_relative '../../files'
 require_relative '../unknown'
 require_relative '../../dudes/no_dude'
 require_relative '../../dudes/roster/reader'
-require_relative '../../job/state_file'
-require_relative '../../job/find'
+require_relative '../../claude/job/state_file'
+require_relative '../../claude/job/find'
 require_relative 'label'
 
 module Dude
@@ -13,7 +13,7 @@ module Dude
     module Jobs
       class Move
         NoDude = Dudes::NoDude
-        include Job
+        include Claude::Job
         Reader = Dudes::Roster::Reader
 
         def initialize(dom, name, place: nil, job: nil)

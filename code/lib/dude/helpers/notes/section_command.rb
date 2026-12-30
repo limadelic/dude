@@ -3,7 +3,7 @@ require_relative '../../homes'
 require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
-require_relative '../../job/reader'
+require_relative '../../claude/job/reader'
 require_relative '../../local/block'
 require_relative '../../local/body'
 require_relative '../../local/resolver'
@@ -18,7 +18,7 @@ module Dude
         include Grammar
         NAMED = Filters::NAMED
         SessionColors = Dudes::Lists::SessionColors
-        Reader = Job::Reader
+        Reader = Claude::Job::Reader
         NO_FOLDER = Block::NO_FOLDER
 
         def call

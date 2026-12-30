@@ -51,8 +51,8 @@ module Dude
           stub(Claude::Agents).new.with_no_args { agents }
           stub(agents).rows.with_no_args { live }
           stub(agents).rows('--all') { all }
-          stub(Job::State).read(state_path) { state_file }
-          stub(Job::Find).session(session) { found || resumed }
+          stub(Claude::Job::State).read(state_path) { state_file }
+          stub(Claude::Job::Find).session(session) { found || resumed }
           stub(Scratch).new(job) { scratch_job }
           stub(Run::Keep).new(state_path) { keeper }
           stub(keeper).snapshot(state_file) { snapshot }
@@ -260,7 +260,7 @@ module Dude
           let(:live) { [row.merge('sessionId' => later)] }
 
           before do
-            stub(Job::Find).session(later) { found || resumed }
+            stub(Claude::Job::Find).session(later) { found || resumed }
             park_all(id: later)
           end
 
@@ -368,7 +368,7 @@ module Dude
           let(:all) { [row.except('pid'), stopped_row] }
 
           before do
-            stub(Job::Find).session(later) { found || resumed }
+            stub(Claude::Job::Find).session(later) { found || resumed }
             stub(Scratch).new(session[0, 8]) { scratch_job }
             mock(parked).save(
               'robin', later, cwd, nil, { 'job' => session[0, 8] }

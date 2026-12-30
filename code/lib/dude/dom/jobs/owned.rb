@@ -1,4 +1,4 @@
-require_relative '../../job/reader'
+require_relative '../../claude/job/reader'
 require_relative '../../dudes/birth/transcript_file'
 
 module Dude
@@ -6,7 +6,7 @@ module Dude
     module Jobs
       class Owned
         TranscriptFile = Dudes::Birth::TranscriptFile
-        Reader = Job::Reader
+        Reader = Claude::Job::Reader
 
         def initialize(dom, owner)
           @dom = dom

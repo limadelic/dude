@@ -139,11 +139,11 @@ module Dude
           let(:no_finder) { described_class.new(session) }
 
           before do
-            mock(Job::Find).session(session) { job_path }
+            mock(Claude::Job::Find).session(session) { job_path }
             stub(Files).text(job_path) { json }
           end
 
-          it('finds the job with Job::Find') do
+          it('finds the job with Claude::Job::Find') do
             expect(no_finder.flags).to eq(flags)
           end
         end

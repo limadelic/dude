@@ -1,4 +1,4 @@
-require_relative '../../job/find'
+require_relative '../../claude/job/find'
 require_relative '../../uninstall/real_path'
 
 module Dude
@@ -6,7 +6,7 @@ module Dude
     module Lists
       class Strays
         RealPath = Uninstall::RealPath
-        Find = Job::Find
+        Find = Claude::Job::Find
 
         def initialize(rows, jobs, doms)
           @rows = rows

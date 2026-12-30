@@ -1,10 +1,10 @@
 require_relative '../files'
-require_relative '../job/find'
+require_relative '../claude/job/find'
 
 module Dude
   module Disk
     class Owners
-      Find = Job::Find
+      Find = Claude::Job::Find
 
       ID = 8
 

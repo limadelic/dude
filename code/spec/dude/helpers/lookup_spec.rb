@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/lookup'
-require_relative '../../../lib/dude/job/find'
-require_relative '../../../lib/dude/job/state'
+require_relative '../../../lib/dude/claude/job/find'
+require_relative '../../../lib/dude/claude/job/state'
 
 module Dude
   module Helpers
@@ -68,7 +68,7 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(Job::Find).session(anything) { nil }
+            stub(Claude::Job::Find).session(anything) { nil }
           end
 
           it 'gives the roster id' do
@@ -81,8 +81,8 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(Job::Find).session('w1') { '/jobs/w1/state.json' }
-            stub(Job::State).read('/jobs/w1/state.json') do
+            stub(Claude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+            stub(Claude::Job::State).read('/jobs/w1/state.json') do
               { 'resumeSessionId' => 'w2' }
             end
           end
@@ -97,8 +97,8 @@ module Dude
 
           before do
             stub(parked).read { {} }
-            stub(Job::Find).session('w1') { '/jobs/w1/state.json' }
-            stub(Job::State).read('/jobs/w1/state.json') { {} }
+            stub(Claude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+            stub(Claude::Job::State).read('/jobs/w1/state.json') { {} }
           end
 
           it 'gives the id of the row' do
@@ -121,7 +121,7 @@ module Dude
 
           before do
             stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
-            stub(Job::Find).session(anything) { nil }
+            stub(Claude::Job::Find).session(anything) { nil }
           end
 
           it 'gives the stopped session id' do
@@ -139,7 +139,7 @@ module Dude
 
           before do
             stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
-            stub(Job::Find).session(anything) { nil }
+            stub(Claude::Job::Find).session(anything) { nil }
           end
 
           it 'gives nothing' do

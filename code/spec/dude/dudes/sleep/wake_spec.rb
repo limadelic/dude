@@ -2,7 +2,7 @@ require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
 require_relative '../../../../lib/dude/dudes/birth/transcript_file'
-require_relative '../../../../lib/dude/job/find'
+require_relative '../../../../lib/dude/claude/job/find'
 require_relative '../../../../lib/dude/dom/jobs/move'
 
 module Dude
@@ -86,8 +86,8 @@ module Dude
           end
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |path| disk.include?(path) }
-          stub(Job::Find).new(anything, anything) { no_job }
-          stub(Job::Find).session(anything) { nil }
+          stub(Claude::Job::Find).new(anything, anything) { no_job }
+          stub(Claude::Job::Find).session(anything) { nil }
         end
 
         context 'when the session is live' do
@@ -541,7 +541,7 @@ module Dude
           let(:job_path) { '/fixture/jobs/1a2b3c4d/state.json' }
 
           before do
-            stub(Job::Find).session(session) { job_path }
+            stub(Claude::Job::Find).session(session) { job_path }
             stub(Files).read(job_path) do
               JSON.generate('respawnFlags' => [skip])
             end

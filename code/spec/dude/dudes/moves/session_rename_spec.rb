@@ -71,9 +71,9 @@ module Dude
 
         context 'with a job' do
           before do
-            mock(Job::StateFile).new(job) { job_file }
+            mock(Claude::Job::StateFile).new(job) { job_file }
             mock(job_file).merge(job_changes)
-            mock(Job::StateFile).new(session) { session_file }
+            mock(Claude::Job::StateFile).new(session) { session_file }
             mock(session_file).merge(named)
           end
 
@@ -174,7 +174,7 @@ module Dude
           describe 'session' do
             before do
               stub(Files).write(transcript, written, mode: 'a') { 0 }
-              dont_allow(Job::StateFile).new(other_file)
+              dont_allow(Claude::Job::StateFile).new(other_file)
             end
 
             it('gets the new name too') { sut.call }
@@ -188,7 +188,7 @@ module Dude
 
             before do
               stub(Files).write(transcript, written, mode: 'a') { 0 }
-              mock(Job::StateFile).new(other_file) { other_state }
+              mock(Claude::Job::StateFile).new(other_file) { other_state }
               mock(other_state).merge(named)
             end
 
@@ -271,9 +271,9 @@ module Dude
           end
 
           before do
-            mock(Job::StateFile).new(session) { session_file }
+            mock(Claude::Job::StateFile).new(session) { session_file }
             mock(session_file).merge(named)
-            dont_allow(Job::StateFile).new(job)
+            dont_allow(Claude::Job::StateFile).new(job)
           end
 
           context 'the session' do
@@ -310,7 +310,7 @@ module Dude
 
           before do
             dont_allow(Files).write
-            dont_allow(Job::StateFile).new
+            dont_allow(Claude::Job::StateFile).new
           end
 
           it('changes nothing') { sut.call }

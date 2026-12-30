@@ -15,7 +15,7 @@ module Dude
         before do
           stub(Claude::Agents).new { helper }
           stub(helper).rows { [gone, live] }
-          stub(Job::Find).session('x9') { nil }
+          stub(Claude::Job::Find).session('x9') { nil }
           stub(helper).call
           stub(Scratch).new('j9') { helper }
           stub(helper).park

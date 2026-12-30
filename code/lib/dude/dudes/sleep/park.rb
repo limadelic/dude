@@ -1,5 +1,5 @@
-require_relative '../../job/find'
-require_relative '../../job/state'
+require_relative '../../claude/job/find'
+require_relative '../../claude/job/state'
 require_relative '../../claude/agents'
 require_relative '../../claude/cli'
 require_relative 'run/keep'
@@ -13,8 +13,8 @@ module Dude
   module Dudes
     module Sleep
       class Park < Stop
-        include Job
         include Claude
+        include Job
         Keep = Run::Keep
 
         def initialize(

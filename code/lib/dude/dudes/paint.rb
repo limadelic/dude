@@ -1,11 +1,11 @@
-require_relative '../job/find'
-require_relative '../job/reader'
-require_relative '../job/state_file'
+require_relative '../claude/job/find'
+require_relative '../claude/job/reader'
+require_relative '../claude/job/state_file'
 
 module Dude
   module Dudes
     class Paint
-      include Job
+      include Claude::Job
 
       COLOR = /\A(red|blue|green|yellow|purple|orange|pink|cyan|default)\z/
 

@@ -15,7 +15,7 @@ module Dude
           registry = Helpers::Registry::LOADED
           stub(registry).doms { { 'fig' => { 'label' => label } } }
           mock(Claude::Agents).new.mock!.rows('--all') { rows }
-          stub(Job::Reader).new.stub!.call { [] }
+          stub(Claude::Job::Reader).new.stub!.call { [] }
         end
 
         def row(id, name = 'finch', cwd = '/fig')

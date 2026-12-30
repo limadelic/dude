@@ -1,11 +1,11 @@
 require_relative '../dudes/sleep/parked'
-require_relative '../job/find'
-require_relative '../job/state'
+require_relative '../claude/job/find'
+require_relative '../claude/job/state'
 
 module Dude
   module Helpers
     class Lookup
-      include Job
+      include Claude::Job
       Parked = Dudes::Sleep::Parked
 
       def initialize(rows)

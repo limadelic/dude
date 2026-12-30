@@ -1,7 +1,7 @@
 require_relative '../../claude/missing'
 require 'json'
 require_relative '../../helpers/registry'
-require_relative '../../job/reader'
+require_relative '../../claude/job/reader'
 require_relative '../../uninstall/real_path'
 require_relative '../../claude/agents'
 require_relative 'strays'
@@ -16,7 +16,7 @@ module Dude
         RealPath = Uninstall::RealPath
         Agents = Claude::Agents
         LOADED = Registry::LOADED
-        Reader = Job::Reader
+        Reader = Claude::Job::Reader
         Missing = Claude::Missing
 
         def run

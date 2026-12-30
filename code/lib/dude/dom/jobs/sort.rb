@@ -1,5 +1,5 @@
 require_relative '../../files'
-require_relative '../../job/reader'
+require_relative '../../claude/job/reader'
 require_relative '../../dudes/roster/reader'
 require_relative '../don_name'
 require_relative 'label'
@@ -12,7 +12,7 @@ module Dude
     module Jobs
       class Sort
         RosterReader = Dudes::Roster::Reader
-        Reader = Job::Reader
+        Reader = Claude::Job::Reader
 
         def initialize(dom)
           @dom = dom

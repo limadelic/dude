@@ -31,7 +31,7 @@ module Dude
         end
 
         before do
-          stub(Job::Reader).new { reader }
+          stub(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
           stub(registry).roster { roster }
           stub(Selection).new(words, registry) { selection }

@@ -23,7 +23,7 @@ module Dude
         end
 
         before do
-          mock(Job::Reader).new { reader }
+          mock(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
           stub(parentage).dom('oak ⑂ fig') { 'plum' }
           stub(parentage).dom('ash') { 'elm' }

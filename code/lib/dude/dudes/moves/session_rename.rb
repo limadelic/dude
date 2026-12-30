@@ -1,6 +1,6 @@
 require 'json'
-require_relative '../../job/state_file'
-require_relative '../../job/find'
+require_relative '../../claude/job/state_file'
+require_relative '../../claude/job/find'
 require_relative '../../env'
 require_relative '../../files'
 require_relative 'renamed_flags'
@@ -9,7 +9,7 @@ module Dude
   module Dudes
     module Moves
       class SessionRename
-        include Job
+        include Claude::Job
 
         def initialize(id, new, homes, agents, lines: true)
           @id = id

@@ -33,7 +33,7 @@ module Dude
         end
 
         def mock_reader
-          mock(Job::Reader).new { reader }
+          mock(Claude::Job::Reader).new { reader }
           mock(reader).call { jobs }
         end
 

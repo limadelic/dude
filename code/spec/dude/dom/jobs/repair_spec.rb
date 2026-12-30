@@ -33,7 +33,7 @@ module Dude
           stub(owner).dom('oak ⑂ fig') { owner_dom }
           stub(Place).new('zoo🦁', '/z') { place }
           stub(place).of('/z/den') { 'zoo🦁/den' }
-          stub(Job::Reader).new { reader }
+          stub(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
           stub(Dudes::Birth::TranscriptFile).new('s1') { file }
           stub(file).exist? { true }
