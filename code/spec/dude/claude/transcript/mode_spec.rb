@@ -1,11 +1,11 @@
 require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/resume/transcript_mode'
+require_relative '../../../../lib/dude/claude/transcript/mode'
 
 module Dude
-  module Dudes
-    module Resume
-      describe TranscriptMode do
+  module Claude
+    module Transcript
+      describe Mode do
         let(:session) { '1f23195b-1111-4222-8333-444444444444' }
         let(:home) { '/fixture' }
         let(:pattern) { "#{home}/.claude/projects/*/#{session}.jsonl" }
@@ -85,7 +85,7 @@ module Dude
 
           before do
             stub(Files).mtime(older) { Time.at(0) }
-            mock(Transcript::PermissionMode).new(older) { reader }
+            mock(PermissionMode).new(older) { reader }
           end
 
           it('reads the mode with the reader') do

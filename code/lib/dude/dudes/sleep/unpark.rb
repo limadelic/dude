@@ -2,18 +2,18 @@ require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'parked'
 require_relative '../resume_flags'
-require_relative '../birth/transcript_file'
+require_relative '../../claude/transcript/record'
 
 module Dude
   module Dudes
     module Sleep
       class Unpark
-        TranscriptFile = Birth::TranscriptFile
+        Record = Claude::Transcript::Record
         Id = Run::Id
         Named = Claude::Named
 
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
-          transcripts = TranscriptFile)
+          transcripts = Record)
           @name = name
           @parked = parked
           @folder = folder

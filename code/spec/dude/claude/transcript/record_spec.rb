@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/birth/transcript_file'
+require_relative '../../../../lib/dude/claude/transcript/record'
 
 module Dude
-  module Dudes
-    module Birth
-      describe TranscriptFile do
+  module Claude
+    module Transcript
+      describe Record do
         let(:id) { '1f23195b-1111-4222-8333-444455556666' }
         let(:sut) { described_class.new(id) }
         let(:home) { '/fixture/home' }

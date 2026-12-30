@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/env'
 require_relative '../../../../lib/dude/dudes/sleep/unpark'
-require_relative '../../../../lib/dude/dudes/resume/skip_flag'
+require_relative '../../../../lib/dude/dudes/skip_flag'
 
 module Dude
   module Dudes
@@ -51,7 +51,7 @@ module Dude
 
         before do
           stub(Env).bin { bin }
-          stub(Resume::SkipFlag).new(session) { skip_flag }
+          stub(SkipFlag).new(session) { skip_flag }
           stub(Files).directory?(cwd) { exists }
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |file| disk.include?(file) }

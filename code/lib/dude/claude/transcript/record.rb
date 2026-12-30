@@ -2,9 +2,9 @@ require_relative '../../env'
 require_relative '../../files'
 
 module Dude
-  module Dudes
-    module Birth
-      class TranscriptFile
+  module Claude
+    module Transcript
+      class Record
         def initialize(id)
           @id = id
         end

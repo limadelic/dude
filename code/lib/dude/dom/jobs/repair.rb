@@ -1,5 +1,4 @@
 require_relative '../../dudes/parentage'
-require_relative '../../dudes/birth/transcript_file'
 require_relative '../../claude/job/reader'
 require_relative 'move'
 require_relative 'owned'

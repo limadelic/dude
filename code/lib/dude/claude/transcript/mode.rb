@@ -1,11 +1,11 @@
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../../transcript/permission_mode'
+require_relative 'permission_mode'
 
 module Dude
-  module Dudes
-    module Resume
-      class TranscriptMode
+  module Claude
+    module Transcript
+      class Mode
         PermissionMode = Transcript::PermissionMode
 
         def initialize(session, permission: PermissionMode)

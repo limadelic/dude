@@ -1,11 +1,11 @@
 require_relative '../../claude/job/reader'
-require_relative '../../dudes/birth/transcript_file'
+require_relative '../../claude/transcript/record'
 
 module Dude
   module Dom
     module Jobs
       class Owned
-        TranscriptFile = Dudes::Birth::TranscriptFile
+        Record = Claude::Transcript::Record
         Reader = Claude::Job::Reader
 
         def initialize(dom, owner)
@@ -16,7 +16,7 @@ module Dude
         def call
           Reader.new.call.select do |job|
             @owner.dom(job[:name]) == @dom &&
-              TranscriptFile.new(job[:sessionId]).exist?
+              Record.new(job[:sessionId]).exist?
           end
         end
       end

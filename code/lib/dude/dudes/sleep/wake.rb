@@ -5,7 +5,7 @@ require_relative 'parked'
 require_relative '../resume_flags'
 require_relative 'restore'
 require_relative 'route'
-require_relative '../birth/transcript_file'
+require_relative '../../claude/transcript/record'
 require_relative '../birth/start_folder'
 require_relative '../parentage'
 require_relative '../../dom/jobs/move'
@@ -17,7 +17,7 @@ module Dude
     module Sleep
       class Wake
         Cli = Claude::Cli
-        TranscriptFile = Birth::TranscriptFile
+        Record = Claude::Transcript::Record
         StartFolder = Birth::StartFolder
         Parentage = Dudes::Parentage
         Move = Dom::Jobs::Move
@@ -89,7 +89,7 @@ module Dude
         end
 
         def verify
-          return if TranscriptFile.new(@session).exist?
+          return if Record.new(@session).exist?
 
           raise Named, "#{@name} has no session to bring back"
         end

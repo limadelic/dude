@@ -24,7 +24,7 @@ module Dude
           stub(registry).roster { roster }
           stub(Parentage).new(roster) { parentage }
           stub(parentage).fork?('otter') { forked }
-          stub(Birth::TranscriptFile).new(id) { log_file }
+          stub(Claude::Transcript::Record).new(id) { log_file }
           stub(log_file).exist? { transcript }
           stub(Birth::NameTaken).new('otter ⑂ kit', registry, live) {
             name_taken

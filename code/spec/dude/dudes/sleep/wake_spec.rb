@@ -1,7 +1,7 @@
 require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
-require_relative '../../../../lib/dude/dudes/birth/transcript_file'
+require_relative '../../../../lib/dude/claude/transcript/record'
 require_relative '../../../../lib/dude/claude/job/find'
 require_relative '../../../../lib/dude/dom/jobs/move'
 
@@ -75,7 +75,7 @@ module Dude
         let(:no_job) { Object.new.tap { |found| stub(found).call { nil } } }
 
         before do
-          stub(Birth::TranscriptFile).new(session) { transcript }
+          stub(Claude::Transcript::Record).new(session) { transcript }
           stub(Files).directory? { |path| !gone.include?(path) }
           stub(Env).bin { bin }
           stub(Shell).capture2('claude', 'agents', '--json') do
@@ -564,7 +564,7 @@ module Dude
             stub(Env).home { '/fixture' }
             stub(Files).glob(pattern) { [jsonl] }
             stub(Files).mtime(jsonl) { Time.at(0) }
-            stub(Transcript::PermissionMode).new(jsonl) { reader }
+            stub(Claude::Transcript::PermissionMode).new(jsonl) { reader }
             mock(Shell).capture3(
               *start, '--settings', settings, skip, chdir: folder
             ) { [out, err, status] }

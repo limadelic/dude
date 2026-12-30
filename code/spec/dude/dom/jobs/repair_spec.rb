@@ -35,7 +35,7 @@ module Dude
           stub(place).of('/z/den') { 'zoo🦁/den' }
           stub(Claude::Job::Reader).new { reader }
           stub(reader).call { jobs }
-          stub(Dudes::Birth::TranscriptFile).new('s1') { file }
+          stub(Claude::Transcript::Record).new('s1') { file }
           stub(file).exist? { true }
           stub(mover).call
         end

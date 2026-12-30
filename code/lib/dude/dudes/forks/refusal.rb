@@ -1,11 +1,12 @@
 require_relative '../birth/name_taken'
 require_relative '../parentage'
-require_relative '../birth/transcript_file'
+require_relative '../../claude/transcript/record'
 
 module Dude
   module Dudes
     module Forks
       class Refusal
+        Record = Claude::Transcript::Record
         include Birth
 
         def initialize(dude, name, registry, live)
@@ -26,7 +27,7 @@ module Dude
 
         def fork? = Parentage.new(@registry.roster).fork?(@dude.name)
 
-        def session? = @dude.id && TranscriptFile.new(@dude.id).exist?
+        def session? = @dude.id && Record.new(@dude.id).exist?
 
         def taken? = NameTaken.new(@name, @registry, @live).call
       end

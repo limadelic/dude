@@ -1,10 +1,11 @@
-require_relative 'transcript_file'
+require_relative '../../claude/transcript/record'
 require_relative '../../clock'
 
 module Dude
   module Dudes
     module Birth
       class TranscriptWait
+        Record = Claude::Transcript::Record
         LOOKS = 100
         STEP = 0.1
 
@@ -22,7 +23,7 @@ module Dude
         private
 
         def found?
-          TranscriptFile.new(@id).exist?
+          Record.new(@id).exist?
         end
       end
     end

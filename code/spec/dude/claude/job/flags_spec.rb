@@ -1,11 +1,11 @@
 require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/resume/job_state'
+require_relative '../../../../lib/dude/claude/job/flags'
 
 module Dude
-  module Dudes
-    module Resume
-      describe JobState do
+  module Claude
+    module Job
+      describe Flags do
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:home) { '/fixture' }
         let(:own_path) { "#{home}/.claude/jobs/1f23195b/state.json" }
@@ -139,7 +139,7 @@ module Dude
           let(:no_finder) { described_class.new(session) }
 
           before do
-            mock(Claude::Job::Find).session(session) { job_path }
+            mock(Find).session(session) { job_path }
             stub(Files).text(job_path) { json }
           end
 

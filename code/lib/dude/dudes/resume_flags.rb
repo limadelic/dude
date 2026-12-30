@@ -1,6 +1,6 @@
 require_relative 'birth/start'
 require_relative '../files'
-require_relative 'resume/skip_flag'
+require_relative 'skip_flag'
 require_relative '../local/session'
 require_relative 'roster/reader'
 
@@ -9,7 +9,7 @@ module Dude
     module ResumeFlags
       Start = Birth::Start
       FILES = Birth::Start::FILES
-      SkipFlag = Resume::SkipFlag
+      SkipFlag = Dudes::SkipFlag
       Reader = Dudes::Roster::Reader
 
       def self.flags(name, registry, session,

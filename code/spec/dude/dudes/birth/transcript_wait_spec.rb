@@ -11,7 +11,7 @@ module Dude
         let(:step) { 0.1 }
 
         before do
-          mock(TranscriptFile).new(id) { file }
+          mock(Claude::Transcript::Record).new(id) { file }
             .times(answers.size)
           mock(file).exist? { answers.shift }.times(answers.size)
         end

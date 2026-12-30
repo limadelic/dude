@@ -1,11 +1,11 @@
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../../claude/job/find'
+require_relative 'find'
 
 module Dude
-  module Dudes
-    module Resume
-      class JobState
+  module Claude
+    module Job
+      class Flags
         Find = Claude::Job::Find
 
         def initialize(session, finder: Find)
