@@ -263,7 +263,8 @@ module Dude
       describe '.no_piece' do
         let(:refusal) { described_class.no_piece('star') }
         let(:want) do
-          'no piece named star, pick from: brain, sun, moon, usage, models'
+          'no piece named star, pick from: brain, pomo, sun, moon, ' \
+          'models, account'
         end
 
         it('names the word and the pick list') { expect(refusal).to eq(want) }

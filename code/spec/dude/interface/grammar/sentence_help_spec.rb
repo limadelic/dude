@@ -21,8 +21,8 @@ module Dude
         let(:guide_line) { 'dude guide  # Open the guide of the book' }
         let(:bar_line) do
           'dude bar [PIECE...] [on|off]  # ' \
-      'Print the bar or pieces: brain, sun, moon, usage or models; ' \
-      'on and off switch it'
+          'Print the bar or pieces: brain, pomo, sun, moon, models, account; ' \
+          'on and off switch it'
         end
         let(:trans_line) { 'dude transcript  # Manage transcripts' }
         let(:local_line) do

@@ -112,7 +112,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   Scenario: An unknown piece says so
     * > dude bar nope on
-      | no piece named nope, pick from: brain, sun, moon, usage, models |
+      | no piece named nope, pick from: brain, pomo, sun, moon, models, account |
 
   Scenario: Sort lists the pieces
     * > dude bar sort
@@ -171,7 +171,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario Outline: A word that is no piece is named, for <line>
     * > dude <line>
       """
-      no piece named nope, pick from: brain, sun, moon, usage, models
+      no piece named nope, pick from: brain, pomo, sun, moon, models, account
       """
 
     Examples:

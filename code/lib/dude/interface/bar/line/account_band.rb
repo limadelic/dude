@@ -14,10 +14,14 @@ module Dude
             email = @account.email
             return nil unless email
 
-            marks.find { |prefix, _| email.start_with?(prefix) }&.last
+            mark(email) || email[/\A[^@]+/]
           end
 
           private
+
+          def mark(email)
+            marks.find { |prefix, _| email.start_with?(prefix) }&.last
+          end
 
           def marks
             path = File.join(Env.claude, 'dude/accounts.json')

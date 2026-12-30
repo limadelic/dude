@@ -33,37 +33,47 @@ module Dude
       context 'with no key that matches' do
         let(:email) { 'zed@example.test' }
 
-        it('returns nil') { expect(sut.call).to be_nil }
+        it('returns the name before the at') { expect(sut.call).to eq('zed') }
       end
 
       context 'with a key inside the email' do
         let(:email) { 'xham@example.test' }
 
-        it('returns nil when key is not a prefix') do
-          expect(sut.call).to be_nil
-        end
+        it('skips a key inside the email') { expect(sut.call).to eq('xham') }
       end
 
       context 'without a map file' do
         let(:text) { raise Files::Gone, map_json }
 
-        it('returns nil') { expect(sut.call).to be_nil }
+        it('returns the name before the at') { expect(sut.call).to eq('ham') }
       end
 
       context 'without a readable map file' do
         let(:text) { raise Files::Refused, map_json }
 
-        it('returns nil') { expect(sut.call).to be_nil }
+        it('returns the name before the at') { expect(sut.call).to eq('ham') }
       end
 
       context 'with a map file that is not JSON' do
         let(:text) { '{"ham":' }
 
-        it('returns nil') { expect(sut.call).to be_nil }
+        it('returns the name before the at') { expect(sut.call).to eq('ham') }
       end
 
       context 'without an email' do
         let(:email) { nil }
+
+        it('returns nil') { expect(sut.call).to be_nil }
+      end
+
+      context 'with an email with no at' do
+        let(:email) { 'example' }
+
+        it('returns the whole email') { expect(sut.call).to eq('example') }
+      end
+
+      context 'with an email that starts with at' do
+        let(:email) { '@example.test' }
 
         it('returns nil') { expect(sut.call).to be_nil }
       end

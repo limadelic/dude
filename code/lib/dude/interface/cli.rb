@@ -130,9 +130,7 @@ module Dude
       desc "set KEY [WORDS|off]", "Write a line of your local; off cuts it"
       def set(*) = Terminal.abort(TEXT)
 
-      desc "bar [PIECE...] [on|off]",
-        "Print the bar or pieces: brain, sun, moon, usage or models; " \
-        "on and off switch it"
+      desc "bar [PIECE...] [on|off]", Bar.summary
       def bar(*words) = Bar.new.run(words)
       map 'status_line' => :bar
 

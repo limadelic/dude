@@ -10,7 +10,7 @@ module Dude
     class Bar
       PIECES = Line::SectionBuilder::PIECES
 
-      SHOWN = PIECES.keys.map { State.shown(_1) }
+      SHOWN = State::PICK
       USAGE = <<~TEXT.chomp
         Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]
         pieces: #{SHOWN.join(' ')}
@@ -20,6 +20,10 @@ module Dude
 
       def self.piece?(word) = State.expand(word).all? { PIECES.key?(_1) }
       def self.word?(word) = piece?(word) || [*SWITCHES, SORT].include?(word)
+
+      def self.summary
+        "Print the bar or pieces: #{SHOWN.join(', ')}; on and off switch it"
+      end
 
       def initialize(
         state: State.new, switch: Switch.new(state),
