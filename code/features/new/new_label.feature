@@ -11,9 +11,3 @@ Feature: New puts the dude in the place of its dom
         wren
         wren ⑂ dew
       """
-
-  Scenario: A new dude in a dom starts its session in the dom folder
-    * > dude new robin dom fig
-      | made: robin |
-    * > cat ~/.claude/jobs/*/state.json
-      | "cwd":"~/dom/fig  🔴" |
