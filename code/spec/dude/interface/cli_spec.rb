@@ -14,9 +14,6 @@ module Dude
     describe Interface::Cli do
       Tcr = Start::Commit::Tcr
       Listener = Dudes::Roster::Listener
-      Fork = Local::Locals::Fork
-      Writer = Local::Locals::Writer
-      Unfork = Local::Locals::Unfork
       let(:sut) { described_class.new }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
@@ -58,7 +55,11 @@ module Dude
 
       context 'when a command starts' do
         before do
-          mock(Listener).hear(fork: Fork, forks: Writer, unfork: Unfork)
+          mock(Listener).hear(
+            fork: described_class::Fork,
+            forks: described_class::Writer,
+            unfork: described_class::Unfork
+          )
         end
 
         it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }
