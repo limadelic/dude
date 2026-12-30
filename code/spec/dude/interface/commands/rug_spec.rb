@@ -9,7 +9,7 @@ module Dude
         let(:github) { Object.new }
         let(:sut) { described_class.new }
         let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
-        let(:usage) { 'Usage: dude rug [global] [SECTION]' }
+        let(:usage) { 'Usage: dude rug [global [cp|SECTION]]' }
         let(:global) { %w[global] }
         let(:other) { %w[walter] }
 
@@ -49,6 +49,18 @@ module Dude
           end
 
           it('says no CLAUDE.md') { expect_abort(no_md) { sut.run(global) } }
+        end
+
+        context 'with the cp word' do
+          let(:copy) { Object.new }
+          let(:src) { Rug::Source.new('limadelic/dude') }
+
+          before do
+            stub(RugCopy).new(src, no_md) { copy }
+            mock(copy).run
+          end
+
+          it('copies the global') { sut.run(%w[global cp]) }
         end
 
         context 'with GitHub not answering' do

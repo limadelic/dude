@@ -22,6 +22,44 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       GitHub does not answer
       """
 
+  @rug:down
+  Scenario: Rug global cp says when GitHub does not answer
+    * > dude rug global cp
+      """
+      GitHub does not answer
+      """
+
+  Scenario: Rug global cp copies the global of the rug into an empty home
+    * > dude rug global cp
+      """
+      copied: global
+      """
+    * > dude global
+      """
+      # Rules
+
+      - one rule
+      """
+
+  Scenario: Rug global cp says so the second time
+    * > dude rug global cp
+      """
+      copied: global
+      """
+    * > dude rug global cp
+      | there is a global already, nothing copied |
+
+  @roster:sections
+  Scenario: Rug global cp keeps the global of a home that has one
+    * > dude rug global cp
+      | there is a global already, nothing copied |
+    * > dude global baby
+      """
+      ## BABY STEPS
+
+      - break it small 🌊
+      """
+
   Scenario: Rug global prints one section of the global of the rug repo
     * > dude rug global rules
       """
