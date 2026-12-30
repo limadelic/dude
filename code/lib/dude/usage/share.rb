@@ -7,6 +7,10 @@ module Dude
         @window = window
       end
 
+      def dudes
+        @sessions_to_dudes.values
+      end
+
       def cost(dude_id)
         @sessions_to_dudes.sum do |session_id, mapped_dude|
           mapped_dude == dude_id ? @cache.cost(@window, session_id) : 0

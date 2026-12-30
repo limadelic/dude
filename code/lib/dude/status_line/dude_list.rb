@@ -20,10 +20,7 @@ module Dude
       private
 
       def hottest
-        @share
-          .instance_variable_get(:@sessions_to_dudes)
-          .values
-          .select { |id| hot?(id) }
+        @share.dudes.select { |id| hot?(id) }
       end
 
       def hot?(dude_id)
@@ -59,7 +56,7 @@ module Dude
       end
 
       def names_of(hot_dude_ids)
-        all_dudes = @registry.instance_variable_get(:@roster)
+        all_dudes = @registry.roster
         all_dudes.select do |_, data|
           hot_dude_ids.include?(data.dig('id'))
         end.keys

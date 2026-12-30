@@ -20,9 +20,7 @@ module Dude
 
       let(:share) do
         Object.new.tap do |usage|
-          stub(usage).instance_variable_get(:@sessions_to_dudes) do
-            dudes.keys.to_h { |id| ["session-#{id}", id] }
-          end
+          stub(usage).dudes { dudes.keys }
           dudes.each { |id, (_, ratio)| stub(usage).ratio(id) { ratio } }
           stub(usage).active_count do
             dudes.values.count { |cost, _| cost.positive? }
@@ -32,7 +30,7 @@ module Dude
 
       let(:registry) do
         Object.new.tap do |reg|
-          stub(reg).instance_variable_get(:@roster) { roster }
+          stub(reg).roster { roster }
           roster.each do |name, row|
             stub(reg).emoji(name) { row['emoji'] }
             stub(reg).dude_id(name) { row['id'] }

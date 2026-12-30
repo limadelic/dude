@@ -26,6 +26,10 @@ module Dude
 
       let(:sut) { described_class.new(cache, owners, window) }
 
+      describe '#dudes' do
+        it('gives the dudes') { expect(sut.dudes).to eq(owners.values) }
+      end
+
       describe '#cost' do
         it 'returns cost for a dude' do
           expect(sut.cost('dude_a')).to eq(6)
