@@ -4,6 +4,7 @@ require_relative '../roster/shape'
 require_relative '../../terminal'
 require_relative '../../files'
 require_relative '../../env'
+require_relative '../../local/recap/seat'
 
 module Dude
   module Dudes
@@ -11,6 +12,7 @@ module Dude
       class HomeFile
         Reader = Dudes::Roster::Reader
         Shape = Roster::Shape
+        Seat = Local::Recap::Seat
 
         LIMIT = 10_000
         LABELS = {
@@ -33,15 +35,22 @@ module Dude
         end
 
         def call
+          seat if seat?
           return fork_file if fork?
           return unless Files.exist?(@path)
           return Terminal.puts(stranger) unless home?
 
+          print_home
+        end
+
+        private
+
+        def print_home
           Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
           Terminal.puts(text(@path))
         end
 
-        private
+        def seat? = @session && !fork? && Files.directory?(Env.forks)
 
         def fork?
           @session && Files.directory?(fork_folder)
@@ -53,6 +62,8 @@ module Dude
         end
 
         def fork_folder = File.join(Env.forks, @session)
+
+        def seat = Seat.new(@session, claude: Env.claude).call
 
         def home?
           folder = File.dirname(@path)

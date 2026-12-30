@@ -36,7 +36,7 @@ module Dude
           heir.aside
           make
           heir.move
-          ForkFiles.new(@name).move(@row['id'])
+          ForkFiles.new(@name).move(@row['id']) if @row['id']
         end
 
         def home_path = @dom && home.path

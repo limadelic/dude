@@ -10,10 +10,13 @@ module Dude
         let(:current) { Object.new }
         let(:previous) { Object.new }
         let(:row) { { 'id' => 'old' } }
+        let(:files) { Object.new }
 
         before do
           stub(Claude::Session).new('new', '/fig') { current }
           stub(Claude::Session).new('old', '/fig') { previous }
+          stub(Dudes::Sleep::Trash::ForkFiles).new('silo') { files }
+          stub(files).rename
           stub(current).name { 'silo' }
           stub(roster).row('dudes', 'silo') { row }
         end
@@ -25,6 +28,8 @@ module Dude
             before { stub(previous).live? { false } }
 
             context 'when the row has the id of a session that is gone' do
+              before { mock(files).rename('old', 'new') }
+
               it('sets the id') { mock(roster).reseat('dudes', 'silo', 'new') }
             end
 

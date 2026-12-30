@@ -7,6 +7,8 @@ module Dude
     module Sleep
       class Trash
         class ForkFiles
+          include Files
+
           FILE = 'CLAUDE.md'
 
           def initialize(name, home = nil, roster = Roster.new)
@@ -30,6 +32,13 @@ module Dude
           def move(id)
             folder = File.join(Env.forks, id)
             Files.mv(folder, Files.mktmpdir) if Files.exist?(folder)
+          end
+
+          def rename(from, to)
+            folder = File.join(Env.forks, from)
+            Files.mv(folder, File.join(Env.forks, to)) if Files.exist?(folder)
+          rescue Gone
+            nil
           end
 
           private

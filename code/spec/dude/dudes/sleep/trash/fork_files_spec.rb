@@ -11,6 +11,7 @@ module Dude
         let(:source) { "#{home}/CLAUDE.md" }
         let(:forks) { [{ 'id' => 'k1' }] }
         let(:folder) { '/forks/k1' }
+        NotFound = Errno.const_get(:ENOENT)
 
         before do
           stub(Env).forks { '/forks' }
@@ -107,6 +108,26 @@ module Dude
           end
 
           it('moves the folder of the fork to scratch') { sut.move('k1') }
+        end
+
+        describe '#rename' do
+          before { stub(Files).exist?(folder) { true } }
+
+          context 'when the folder is there' do
+            before { mock(Files).mv(folder, '/forks/k2') }
+
+            it('moves the folder of the old id to the new id') do
+              sut.rename('k1', 'k2')
+            end
+          end
+
+          context 'when the other hook moved the folder already' do
+            before do
+              stub(Files).mv(folder, '/forks/k2') { raise NotFound }
+            end
+
+            it('moves nothing and does not raise') { sut.rename('k1', 'k2') }
+          end
         end
       end
     end

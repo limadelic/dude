@@ -121,6 +121,35 @@ module Dude
           end
         end
 
+        context 'when the session has no fork folder yet' do
+          let(:sut) { described_class.new(path, registry, 'f1') }
+          let(:seat) { Object.new }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Env).claude { '/fig' }
+            stub(Files).directory?('/forks') { true }
+            stub(Files).directory?('/forks/f1') { false }
+            mock(described_class::Seat).new('f1', claude: '/fig') { seat }
+            mock(seat).call
+          end
+
+          it('seats the session, then prints the file') { sut.call }
+        end
+
+        context 'when the forks folder is not there' do
+          let(:sut) { described_class.new(path, registry, 'f1') }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Files).directory?('/forks/f1') { false }
+            stub(Files).directory?('/forks') { false }
+            dont_allow(described_class::Seat).new
+          end
+
+          it('seats nothing') { sut.call }
+        end
+
         context 'when the fork folder has no file of that name' do
           let(:path) { "#{home}/CLAUDE.local.md" }
           let(:sut) { described_class.new(path, registry, 'f1') }

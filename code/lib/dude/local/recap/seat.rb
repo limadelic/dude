@@ -1,5 +1,6 @@
 require_relative '../../claude/session'
 require_relative '../../dudes/roster'
+require_relative '../../dudes/sleep/trash/fork_files'
 
 module Dude
   module Local
@@ -7,6 +8,7 @@ module Dude
       class Seat
         Session = Claude::Session
         Roster = Dudes::Roster
+        ForkFiles = Dudes::Sleep::Trash::ForkFiles
 
         def initialize(id, claude: Env.claude, roster: Roster.new)
           @id = id
@@ -17,7 +19,10 @@ module Dude
         def call
           name = Session.new(@id, @claude).name
           row = @roster.row('dudes', name)
-          @roster.reseat('dudes', name, @id) if row && moved?(row)
+          return unless row && moved?(row)
+
+          @roster.reseat('dudes', name, @id)
+          ForkFiles.new(name).rename(row['id'], @id)
         end
 
         private

@@ -27,7 +27,9 @@ module Dude
 
       def forks(name)
         rows = @store.read.fetch('dudes', {}).values
-        rows.select { |row| row['parent'] == name && !row['removed'] }
+        rows.select do |row|
+          row['parent'] == name && row['id'] && !row['removed']
+        end
       end
 
       def sharers(home)

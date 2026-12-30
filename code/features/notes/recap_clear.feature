@@ -71,3 +71,16 @@ Feature: Recap after a clear
         }
       }
       """
+
+  @roster:removedclear @hook:clearfork
+  Scenario: A clear of a fork of a removed dude gives the new session its rules
+    * > dude rm dude
+      | removed: dude |
+    * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+    * > cat ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003003/CLAUDE.md
+      """
+      You are dude.
+      """

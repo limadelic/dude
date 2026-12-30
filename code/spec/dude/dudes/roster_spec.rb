@@ -327,7 +327,10 @@ module Dude
       describe '#forks' do
         let(:kid) { { 'id' => 'k1', 'parent' => 'fig' } }
         let(:gone) { { 'id' => 'k2', 'parent' => 'fig', 'removed' => true } }
-        let(:dudes) { { 'fig' => fig, 'kid' => kid, 'gone' => gone } }
+        let(:born) { { 'parent' => 'fig' } }
+        let(:dudes) do
+          { 'fig' => fig, 'kid' => kid, 'gone' => gone, 'born' => born }
+        end
         let(:data) { { 'dudes' => dudes } }
 
         it('gives the live forks') { expect(sut.forks('fig')).to eq([kid]) }

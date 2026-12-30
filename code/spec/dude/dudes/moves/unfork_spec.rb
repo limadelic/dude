@@ -53,6 +53,35 @@ module Dude
 
         it('moves the copies of the fork to scratch') { sut.call }
       end
+
+      describe Unfork, 'with a dom and no id' do
+        let(:sut) { described_class.new('wren', 'pine', 'plum', registry) }
+        let(:registry) { Object.new }
+        let(:roster) { Object.new }
+        let(:home) { Object.new }
+        let(:heir) { Object.new }
+        let(:klass) { Object.new }
+        let(:files) { Object.new }
+        let(:row) { { 'parent' => 'otter', 'fork' => 'dew' } }
+
+        before do
+          stub(registry).roster { { 'wren' => row } }
+          stub(registry).doms { { 'plum' => { 'path' => '/plum' } } }
+          stub(Roster).new { roster }
+          stub(roster).unfork
+          stub(Home).new { home }
+          stub(home).path { '/plum/pine' }
+          stub(Files).exist?('/plum/pine') { false }
+          stub(Roster::Listener).for(:unfork) { klass }
+          stub(klass).new { heir }
+          stub(heir).aside
+          stub(heir).move
+          stub(home).make
+          dont_allow(Sleep::Trash::ForkFiles).new
+        end
+
+        it('moves no copy of the fork') { sut.call }
+      end
     end
   end
 end
