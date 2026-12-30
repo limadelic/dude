@@ -30,6 +30,7 @@ require_relative 'pomo/command'
 require_relative '../dudes/roster/listener'
 require_relative '../local/locals/fork'
 require_relative '../local/locals/writer'
+require_relative '../local/locals/unfork'
 
 module Dude
   module Interface
@@ -62,7 +63,8 @@ module Dude
       Listener = Dudes::Roster::Listener
       Fork = Local::Locals::Fork
       Writer = Local::Locals::Writer
-      HEARD = { fork: Fork, forks: Writer }.freeze
+      Unfork = Local::Locals::Unfork
+      HEARD = { fork: Fork, forks: Writer, unfork: Unfork }.freeze
 
       def self.start(*)
         Listener.hear(**HEARD)

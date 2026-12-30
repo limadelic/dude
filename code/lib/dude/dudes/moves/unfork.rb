@@ -1,14 +1,13 @@
 require_relative '../../files'
-require_relative '../../local/resolver'
-require_relative 'bak'
-require_relative '../home'
 require_relative '../roster'
+require_relative '../roster/listener'
+require_relative '../home'
 
 module Dude
   module Dudes
     module Moves
       class Unfork
-        Resolver = Local::Resolver
+        Listener = Roster::Listener
 
         def initialize(name, new_name, dom, registry)
           @new = new_name
@@ -31,32 +30,25 @@ module Dude
         def files
           return unless @dom
 
-          local? ? move_local : make
+          heir.aside
+          make
+          heir.move
         end
 
         def home_path = @dom && home.path
-
-        def local? = Files.exist?(local)
 
         def make
           home.make unless Files.exist?(home.path)
         end
 
-        def move_local
-          Bak.aside(own)
-          make
-          Files.mv(local, own)
+        def heir
+          @heir ||= Listener.for(:unfork).new(parent, @row['fork'], home.path)
         end
+
+        def parent = @registry.roster.dig(@row['parent'], 'home')
 
         def home
           @home ||= Home.new(@registry.doms.dig(@dom, 'path'), @dom, @new)
-        end
-
-        def own = File.join(home.path, 'CLAUDE.local.md')
-
-        def local
-          parent = @registry.roster.dig(@row['parent'], 'home')
-          @local ||= Resolver.fork_path(parent, @row['fork'])
         end
       end
     end

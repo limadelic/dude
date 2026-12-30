@@ -6,6 +6,8 @@ module Dude
         def make = nil
         def drop = nil
         def call = nil
+        def aside = nil
+        def move = nil
       end
     end
   end

@@ -17,6 +17,8 @@ module Dude
         it('makes nothing') { expect(made.make).to be_nil }
         it('drops nothing') { expect(made.drop).to be_nil }
         it('calls nothing') { expect(made.call).to be_nil }
+        it('sets nothing aside') { expect(made.aside).to be_nil }
+        it('moves nothing') { expect(made.move).to be_nil }
       end
 
       context 'when a class hears fork' do
