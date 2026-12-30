@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/current_dude'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/roster/current'
 
 module Dude
-  module Transcript
-    describe CurrentDude do
+  module Dudes
+    describe Roster::Current do
       let(:registry) { Object.new }
       let(:ids) do
         {

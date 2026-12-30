@@ -105,7 +105,7 @@ module Dude
               stub(current).call(
                 session_name: 'walter', customTitle: nil, agentName: nil
               ) { 'walter-id' }
-              mock(Transcript::CurrentDude).new(registry) { current }.once
+              mock(Dudes::Roster::Current).new(registry) { current }.once
             end
 
             it('finds the current dude once') { sut.call }

@@ -1,6 +1,6 @@
 require_relative '../../transcript/tally/cache_store'
 require_relative '../../transcript/dude_registry'
-require_relative '../../transcript/current_dude'
+require_relative '../../dudes/roster/current'
 require_relative '../../transcript/dude_usage'
 require_relative '../../transcript/band'
 require_relative '../../transcript/cache_staleness_checker'
@@ -12,6 +12,7 @@ module Dude
       class WindowBand
         include Transcript
         CacheStore = Tally::CacheStore
+        Current = Dudes::Roster::Current
 
         def initialize(session_data, window:, cache: nil, registry: nil,
           staleness: CacheStalenessChecker.new(CacheStore.cache_path))
@@ -48,7 +49,7 @@ module Dude
 
         def current_dude
           @current_dude ||=
-            CurrentDude.new(registry).call(
+            Current.new(registry).call(
               session_name: @session['session_name'],
               customTitle: @session['customTitle'],
               agentName: @session['agentName']
