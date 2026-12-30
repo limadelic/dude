@@ -53,8 +53,8 @@
     }
   },
   "doms": {
-    "ash": { "label": "ash", "path": "~/ash", "don": "ash" },
-    "plum": { "label": "plum", "path": "~/plum", "don": "plum" },
-    "fig": { "label": "fig", "path": "~/fig", "don": "fig" }
+    "ash": { "label": "$HOME/dom/ash", "path": "~/ash", "don": "ash" },
+    "plum": { "label": "$HOME/dom/plum", "path": "~/plum", "don": "plum" },
+    "fig": { "label": "$HOME/dom/fig", "path": "~/fig", "don": "fig" }
   }
 }

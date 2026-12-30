@@ -5,6 +5,7 @@ module Dude
   module Dudes
     module Sleep
       describe Stop do
+        let(:failed) { Claude::Failure::Failed }
         let(:sut) { described_class.new('robin', session) }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:job) { '1a2b3c4d' }
@@ -20,6 +21,7 @@ module Dude
         end
         let(:status) { Object.new }
         let(:ok) { true }
+        let(:listed) { Object.new }
         let(:err) { '' }
         let(:out) { "stopped #{job}\n" }
         let(:seen) { [] }
@@ -29,8 +31,9 @@ module Dude
 
         before do
           mock(Shell).capture2('claude', 'agents', '--json') do
-            [JSON.generate(live), status]
+            [JSON.generate(live), listed]
           end
+          stub(listed).success? { true }
           stub(status).success? { ok }
         end
 
@@ -85,7 +88,7 @@ module Dude
             let(:err) { "starting\nno room ⑂🦦\n" }
 
             it('raises the last line claude printed') do
-              expect { sut.call }.to raise_error(Claude::Failed, 'no room ⑂🦦')
+              expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
             end
           end
         end
@@ -99,7 +102,7 @@ module Dude
           end
 
           it('raises no folder') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -141,7 +144,7 @@ module Dude
             let(:text) { 'robin has no session' }
 
             it('raises no session before it stops') do
-              expect { sut.call }.to raise_error(Claude::Failed, text)
+              expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
             end
           end
         end

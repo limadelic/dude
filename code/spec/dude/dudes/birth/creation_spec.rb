@@ -51,6 +51,7 @@ module Dude
           stub(kit).choice(dom, folder) { choice }
           stub(choice).twin('robin') { twin }
           stub(home).path { path }
+          stub(kit).idol_color { nil }
         end
 
         def opens
@@ -173,6 +174,17 @@ module Dude
             it('paints nothing') { made { sut.call } }
           end
 
+          context 'when the idol of the name has a color' do
+            before do
+              stub(kit).idol_color('robin') { 'green' }
+              starts
+              mock(kit).paint(id, 'green') { true }.ordered
+              places
+            end
+
+            it('paints it with its idol color') { made { sut.call } }
+          end
+
           context 'when the dude is not placed' do
             before do
               starts
@@ -198,13 +210,13 @@ module Dude
 
           context 'when the start fails' do
             it_behaves_like 'a failed start', 'no room',
-              Claude::Failed, 'no room'
+              Claude::Failure::Failed, 'no room'
           end
 
           context 'when claude gives no trust' do
             it_behaves_like 'a failed start',
               'Workspace not trusted. Run `claude` once.',
-              Claude::Failed,
+              Claude::Failure::Failed,
               'Workspace not trusted. Run `claude` once.'
           end
 
@@ -241,10 +253,10 @@ module Dude
           end
 
           context 'when claude is not on the path' do
-            before { breaks([Claude::Missing]) }
+            before { breaks([Claude::Failure::Missing]) }
 
             it('undoes it') do
-              expect { sut.call }.to raise_error(Claude::Missing)
+              expect { sut.call }.to raise_error(Claude::Failure::Missing)
             end
           end
 
@@ -407,7 +419,7 @@ module Dude
 
             before do
               stub(Env).here { walter }
-              stub(Homes).start(walter) { '/plum' }
+              stub(Place).start(walter) { '/plum' }
               starts
               dont_allow(kit).place
             end
@@ -439,12 +451,25 @@ module Dude
         describe '#folder' do
           it('is the folder of the dom') { expect(sut.folder).to eq(folder) }
 
+          context 'when the dom has a label' do
+            let(:dom) do
+              {
+                'name' => dom_name, 'path' => folder,
+                'label' => '~/dom/fig  🔴'
+              }
+            end
+
+            it('is the label of the dom expanded') do
+              expect(sut.folder).to eq(File.expand_path('~/dom/fig  🔴'))
+            end
+          end
+
           context 'when there is no dom' do
             let(:dom) { nil }
 
             before do
               stub(Env).here { '/plum/.claude/dudes/walter' }
-              mock(Homes).start('/plum/.claude/dudes/walter') { '/plum' }
+              mock(Place).start('/plum/.claude/dudes/walter') { '/plum' }
             end
 
             it('is the folder of the terminal') do
@@ -458,6 +483,21 @@ module Dude
                 expect(sut.send(:home)).to be(home)
               end
             end
+          end
+        end
+
+        describe '#home' do
+          context 'when the dom has a label' do
+            let(:dom) do
+              {
+                'name' => dom_name, 'path' => folder,
+                'label' => '~/dom/fig  🔴'
+              }
+            end
+
+            before { mock(Home).new(folder, dom_name, 'robin') { home } }
+
+            it('is below the path') { expect(sut.send(:home)).to be(home) }
           end
         end
 

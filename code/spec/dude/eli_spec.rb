@@ -81,7 +81,7 @@ module Dude
         let(:short) { "~/plum:3 plum/pit too ripe\n" }
 
         before do
-          stub(Homes).tilde(out) { short }
+          stub(Env).tilde(out) { short }
           mock(Terminal).print(short)
         end
 
@@ -111,7 +111,7 @@ module Dude
         let(:out) { "/fixture/home/plum:3 plum/pit too ripe\n" }
         let(:short) { '~/plum:3 plum/pit too ripe' }
 
-        before { stub(Homes).tilde(out) { "#{short}\n" } }
+        before { stub(Env).tilde(out) { "#{short}\n" } }
 
         it 'returns the hits with the home as a tilde' do
           expect(check).to eq([short])

@@ -1,14 +1,14 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/row'
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 
 module Dude
   module Dudes
     module Sleep
       class Route
-        Agents = Loops::Agents
+        Agents = Claude::Agents
         Row = Run::Row
-        Named = Claude::Named
+        Named = Claude::Failure::Named
 
         def initialize(name, session, agents = Agents.new)
           @name = name

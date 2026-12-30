@@ -61,12 +61,12 @@
   },
   "doms": {
     "plum": {
-      "label": "🎳 plum",
+      "label": "$HOME/dom/🎳 plum",
       "path": "$HOME/plum",
       "don": "plum"
     },
     "elm": {
-      "label": "🌳 elm",
+      "label": "$HOME/dom/🌳 elm",
       "path": "$HOME/elm",
       "don": "elm"
     }

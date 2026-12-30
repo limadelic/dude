@@ -18,7 +18,7 @@ module Dude
         before do
           stub(Sleep::Parked).new.with_no_args { parked_list }
           stub(parked_list).read { parked_names }
-          stub(Loops::Agents).new { agents }
+          stub(Claude::Agents).new { agents }
           stub(agents).rows('--all') { rows }
           stub(registry).known { roster_names }
           stub(registry).removed { dropped }

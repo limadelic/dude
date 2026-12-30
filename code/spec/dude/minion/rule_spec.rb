@@ -13,14 +13,16 @@ module Dude
     let(:data) {
       { 'session_id' => 'sid', 'tool_name' => tool, 'tool_input' => input }
     }
-    let(:reason) { described_class.new(desk).reason(data) }
+    let(:factory) { Object.new }
+    let(:rule) { described_class.new(desk, definitions: factory) }
+    let(:reason) { rule.reason(data) }
 
     before do
       stub(desk).name('sid') { name }
       stub(Minion::Own).new('reed') { own }
       stub(own).local? { false }
       stub(desk).pictures { [] }
-      stub(Dudes::Address).call('dune.sage') { 'dune.sage' }
+      stub(Dudes::Talk::Address).call('dune.sage') { 'dune.sage' }
       stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
       stub(gate).reason { talk_reason }
     end
@@ -131,17 +133,52 @@ module Dude
 
       before do
         data['cwd'] = '/work'
-        stub(desk).definitions('/work') { definitions }
+        stub(desk).home { '/h' }
+        stub(factory).new('/h', '/work') { definitions }
         mock(definitions).text('scout') { text }
       end
 
       it('is silent with a file on haiku') { expect(reason).to be_nil }
+
+      context 'with an owner in its file' do
+        let(:text) { "- @reed: keeps the keys\n" }
+        let(:input) { { 'subagent_type' => 'scout', 'model' => 'haiku' } }
+
+        it('asks for the owner') { expect(reason).to match(/one of @reed/) }
+      end
 
       context 'with no file' do
         let(:text) { '' }
 
         it('asks for haiku') { expect(reason).to match(/with model haiku/) }
       end
+    end
+
+    context 'with a PermissionRequest of a minion' do
+      let(:prompt) do
+        'no prompt for a minion: use one plain command per call, ' \
+          'or report it to your owner'
+      end
+
+      before do
+        data.merge!(
+          'hook_event_name' => 'PermissionRequest', 'agent_id' => 'a1'
+        )
+      end
+
+      it('denies the prompt') { expect(reason).to eq prompt }
+
+      context 'when no dude has the session' do
+        let(:name) { nil }
+
+        it('is silent') { expect(reason).to be_nil }
+      end
+    end
+
+    context 'with a PermissionRequest of a dude' do
+      before { data['hook_event_name'] = 'PermissionRequest' }
+
+      it('is silent') { expect(reason).to be_nil }
     end
 
     context 'with a JSON array' do

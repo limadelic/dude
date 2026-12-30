@@ -1,19 +1,20 @@
 require_relative '../dudes/sleep/parked'
 require_relative '../files'
-require_relative '../local/session'
-require_relative '../settings/settings_file'
-require_relative '../transcript/dude_registry'
-require_relative 'definitions'
-require_relative 'limits'
+require_relative '../claude/session'
+require_relative '../claude/settings/settings_record'
+require_relative '../dudes/roster/reader'
+require_relative 'saved'
 require_relative 'target'
 
 module Dude
   class Minion
     class Desk
-      include Settings
+      include Claude::Settings
       Parked = Dudes::Sleep::Parked
-      DudeRegistry = Transcript::DudeRegistry
-      Session = Local::Session
+      Reader = Dudes::Roster::Reader
+      Session = Claude::Session
+
+      attr_reader :home
 
       def initialize(asked, home = Env.claude)
         @asked = asked
@@ -25,17 +26,12 @@ module Dude
         Target.new(@asked, session, roster, parked).name
       end
 
-      def definitions(cwd) = Definitions.new(@home, cwd)
-
-      def pictures
-        Array((settings.read || {})['pictures'])
-      end
+      def pictures = saved.pictures
 
       def limit(name)
         registry = roster
         registry.load
-        timeout = (settings.read || {})['timeout']
-        Limits.new(timeout).of(name, registry.parentage.dom(name)).first
+        saved.of(name, registry.parentage.dom(name)).first
       end
 
       def log(transcript, agent)
@@ -46,15 +42,15 @@ module Dude
       private
 
       def roster
-        DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
+        Reader.new(File.join(@home, 'dude', 'roster.json'))
       end
 
       def parked
         Parked.new(File.join(@home, 'dude', 'off.json'))
       end
 
-      def settings
-        SettingsFile.new(File.join(@home, 'dude', 'settings.json'))
+      def saved
+        Saved.new(SettingsRecord.new(File.join(@home, 'dude', 'settings.json')))
       end
     end
   end

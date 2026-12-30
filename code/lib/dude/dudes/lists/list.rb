@@ -1,10 +1,10 @@
-require_relative '../../loops/agents'
+require_relative '../../claude/agents'
 require_relative '../parentage'
-require_relative '../../dom/assignment'
-require_relative '../../dom/jobs/rank'
-require_relative '../../dom/store'
-require_relative '../../transcript/dude_registry'
-require_relative '../../job/reader'
+require_relative '../dom/assignment'
+require_relative '../dom/jobs/rank'
+require_relative '../dom/store'
+require_relative '../roster/reader'
+require_relative '../../claude/job/reader'
 require_relative 'crew'
 require_relative 'keep'
 require_relative 'no_dom'
@@ -15,9 +15,9 @@ module Dude
     module Lists
       class List
         include Dom
-        Agents = Loops::Agents
-        Reader = Job::Reader
-        DudeRegistry = Transcript::DudeRegistry
+        Agents = Claude::Agents
+        Reader = Claude::Job::Reader
+        RosterReader = Dudes::Roster::Reader
         Rank = Dom::Jobs::Rank
 
         EVERY = Keep.new([])
@@ -25,7 +25,7 @@ module Dude
         def initialize(
           agents = Agents.new,
           store = Store.new,
-          registry = DudeRegistry.new.tap(&:load),
+          registry = RosterReader.new.tap(&:load),
           jobs = Reader.new,
           struck: false, parentage: Parentage.method(:new),
           assignment: Assignment.method(:new)
@@ -42,12 +42,8 @@ module Dude
         end
 
         def blocks(type = nil, minus: [], **query)
-          kept = subtract(of(type: type, **query), minus)
-          doms, rows, placed = gather(kept)
-          no_dom = NoDom.new(doms)
-          pairs = roster_rows(nil, rows, kept) + live_pairs(placed, nil)
-          no_dom.head(pairs) +
-            dom_blocks(doms, rows, placed, kept) + no_dom.tail(pairs)
+          predicates = @crew.predicates.call(type: type, **query)
+          sections(subtract(Keep.new(predicates), minus))
         end
 
         def counts
@@ -69,8 +65,20 @@ module Dude
             .join("\n")
         end
 
+        def sections(kept)
+          doms, rows, placed = gather(kept)
+          no_dom = NoDom.new(doms)
+          pairs = roster_rows(nil, rows, kept) + live_pairs(placed, nil)
+          no_dom.head(pairs) +
+            dom_blocks(doms, rows, placed, kept) + no_dom.tail(pairs)
+        end
+
         def subtract(kept, minus) =
-          minus.reduce(kept) { |acc, group| acc.without(of(**group)) }
+          minus.reduce(kept) { |acc, group| drop(acc, group) }
+
+        def drop(kept, group)
+          kept.without(Keep.new(@crew.predicates.call(**group)))
+        end
 
         def gather(kept)
           @colors = SessionColors.new(@jobs.call)
@@ -125,8 +133,6 @@ module Dude
         end
 
         def live_line(row) = @colors.live(row)
-
-        def of(**query) = Keep.new(@crew.predicates.call(**query))
       end
     end
   end

@@ -2,7 +2,7 @@ RSpec.describe 'duder.gemspec' do
   let(:sut) do
     Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__))
   end
-  let(:json) { 'lib/dude/status_line/price_rates.json' }
+  let(:json) { 'lib/dude/usage/price_rates.json' }
   let(:source) { 'https://github.com/limadelic/dude' }
   let(:bare) { sut.files.reject { |f| f.end_with?('.rb') } }
   let(:kept) do

@@ -5,17 +5,17 @@ module Dude
   module Dudes
     module Lists
       describe Twins do
-        let(:sut) { described_class.new }
+        let(:registry) { Object.new }
+        let(:sut) { described_class.new(registry) }
         let(:rows) { [] }
         let(:failed) { 'claude is not on PATH' }
         let(:label) { '/fig' }
 
         before do
           stub(Files).realpath { |path| path }
-          registry = Helpers::Registry::LOADED
           stub(registry).doms { { 'fig' => { 'label' => label } } }
-          mock(Loops::Agents).new.mock!.rows('--all') { rows }
-          stub(Job::Reader).new.stub!.call { [] }
+          mock(Claude::Agents).new.mock!.rows('--all') { rows }
+          stub(Claude::Job::Reader).new.stub!.call { [] }
         end
 
         def row(id, name = 'finch', cwd = '/fig')
@@ -111,7 +111,7 @@ module Dude
         end
 
         context 'without claude' do
-          let(:rows) { raise Claude::Missing }
+          let(:rows) { raise Claude::Failure::Missing }
 
           before { mock(Terminal).abort(failed) { raise SystemExit } }
 

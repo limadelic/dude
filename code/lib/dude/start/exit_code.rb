@@ -1,0 +1,9 @@
+module Dude
+  module Start
+    module ExitCode
+      def self.of(status)
+        status.signaled? ? 128 + status.termsig : status.exitstatus
+      end
+    end
+  end
+end

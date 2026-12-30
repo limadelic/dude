@@ -20,6 +20,12 @@ module Dude
           Files.mv(tmp, parked)
         end
 
+        def shelve(dir)
+          Files.mkdir_p(base, mode: 0o700)
+          park
+          Files.mv(dir, rest)
+        end
+
         def restore(job)
           from = [parked, old_place].find { |dir| Files.directory?(dir) }
           move_back(job, from) if from
@@ -38,6 +44,11 @@ module Dude
 
         def aside
           File.join(base, "#{@job}.#{Clock.now.to_i}")
+        end
+
+        def rest
+          to = File.join(base, "#{@job}.job")
+          Files.exist?(to) ? "#{to}.#{Clock.now.to_i}" : to
         end
 
         def move_back(job, from)

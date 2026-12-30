@@ -9,13 +9,13 @@ Feature: A verb with no name acts on the caller's own dude
       <line>
       """
     Examples:
-      | verb  | line                            |
-      | todo  | - water the sprouts             |
-      | riley | - keep the sprouts in the light |
-      | rules | - keep the sprouts damp         |
-      | plans | - plant the beans               |
+      | verb  | line                                   |
+      | todo  | - water the sprouts                    |
+      | riley | - riley: keep the sprouts in the light |
+      | rules | - keep the sprouts damp                |
+      | plans | - plant the beans                      |
 
   @dude:moth
-  Scenario: A caller with no row is told to ask for one
+  Scenario: A caller with no row and no local above is told to start one
     * > dude todo
-      | No local for moth: ask dude to add your row. |
+      | no local here or above, start one with: dude set KEY WORDS |

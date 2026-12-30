@@ -1,21 +1,31 @@
-require_relative '../claude'
+require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'run/row'
 require_relative 'parked'
-require_relative '../resume_flags'
+require_relative 'run/resume_flags'
 require_relative 'restore'
 require_relative 'route'
-require_relative '../birth/transcript_file'
+require_relative '../../claude/transcript/record'
+require_relative '../birth/start_folder'
+require_relative '../parentage'
+require_relative '../dom/jobs/move'
+require_relative '../dom/unknown'
 require_relative 'unpark'
 
 module Dude
   module Dudes
     module Sleep
       class Wake
-        TranscriptFile = Birth::TranscriptFile
+        ResumeFlags = Run::ResumeFlags
+        Cli = Claude::Cli
+        Record = Claude::Transcript::Record
+        StartFolder = Birth::StartFolder
+        Parentage = Dudes::Parentage
+        Move = Dom::Jobs::Move
+        Unknown = Dom::Unknown
         Id = Run::Id
-        Failed = Claude::Failed
-        Named = Claude::Named
+        Failed = Claude::Failure::Failed
+        Named = Claude::Failure::Named
 
         def initialize(name, session, folder, parked = Parked.new,
           registry = nil)
@@ -40,10 +50,9 @@ module Dude
 
         def route = @route ||= Route.new(@name, @session)
 
-        def revive = Unpark.new(
-          @name, @parked, @folder,
-          @registry
-        ).call || resume
+        def revive
+          Unpark.new(@name, @parked, @folder, @registry).call || resume
+        end
 
         def on_already(row)
           Restore.new(@name, row['id'], @parked).call
@@ -51,9 +60,23 @@ module Dude
         end
 
         def respawn(row)
-          Claude.start('respawn', row['id'], chdir: row['cwd'])
+          folder = folder_of(row)
+          move(row['id'], folder) if dom && folder != row['cwd']
+          Cli.start('respawn', row['id'], chdir: folder)
           row['id']
         end
+
+        def move(job, folder)
+          Move.new(dom, @name, place: folder, job: job).call
+        rescue Unknown => e
+          raise Failed, e.message
+        end
+
+        def folder_of(row)
+          (dom && StartFolder.of(@name, dom, registry)) || row['cwd']
+        end
+
+        def dom = Parentage.new(registry.known_rows).dom(@name)
 
         def resume
           raise Failed, 'no folder' unless @folder
@@ -67,7 +90,7 @@ module Dude
         end
 
         def verify
-          return if TranscriptFile.new(@session).exist?
+          return if Record.new(@session).exist?
 
           raise Named, "#{@name} has no session to bring back"
         end

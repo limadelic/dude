@@ -1,14 +1,16 @@
+require_relative '../../claude/failure/missing'
 require_relative '../sleep/parked'
-require_relative '../aside'
-require_relative '../../loops/agents'
+require_relative '../moves/aside'
+require_relative '../../claude/agents'
 
 module Dude
   module Dudes
     module Lists
       class Known
-        Agents = Loops::Agents
+        Agents = Claude::Agents
+        Aside = Dudes::Moves::Aside
         Parked = Sleep::Parked
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def self.pool(registry)
           new(registry).pool
@@ -28,8 +30,12 @@ module Dude
           names - hidden
         end
 
+        def dudes = @registry.roster.reject { |_, row| row['fork'] }.keys
+
+        def removed = @registry.removed
+
         def hidden
-          @registry.removed.select do |name|
+          removed.select do |name|
             rows = agents.select { |row| row['name'] == name }
             rows.all? { |row| Aside.hidden?(@registry, agents, row) }
           end

@@ -15,7 +15,7 @@ module Dude
       describe 'defaults' do
         let(:plain) { described_class.new(folder, nil, 'walter') }
 
-        before { mock(Homes).existing(folder, 'walter') { path } }
+        before { mock(Place).existing(folder, 'walter') { path } }
 
         it('finds the home on the disk') { expect(plain.path).to eq(path) }
       end
@@ -31,7 +31,7 @@ module Dude
         let(:claude_empty) { true }
 
         before do
-          stub(Homes).existing(folder, 'walter') { path }
+          stub(Place).existing(folder, 'walter') { path }
           stub(Files).exist?(path) { home_there }
           stub(Files).exist?(claude_dir) { claude_there }
           stub(Files).exist?(claude_md) { md_there }

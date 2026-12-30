@@ -1,13 +1,13 @@
-require_relative '../../job/reader'
-require_relative '../../loops/agents'
+require_relative '../../claude/job/reader'
+require_relative '../../claude/agents'
 require_relative 'session_colors'
 
 module Dude
   module Dudes
     module Lists
       class Colored
-        Agents = Loops::Agents
-        Reader = Job::Reader
+        Agents = Claude::Agents
+        Reader = Claude::Job::Reader
 
         def initialize(agents = Agents.new, jobs = Reader.new)
           @agents = agents

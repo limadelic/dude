@@ -13,15 +13,15 @@ module Dude
         let(:gone) { { 'name' => 'dude1', 'sessionId' => 'd1', 'id' => 'j1' } }
 
         before do
-          stub(Loops::Agents).new { helper }
+          stub(Claude::Agents).new { helper }
           stub(helper).rows { [gone, live] }
-          stub(Job::Find).session('x9') { nil }
+          stub(Claude::Job::Find).session('x9') { nil }
           stub(helper).call
           stub(Scratch).new('j9') { helper }
           stub(helper).park
           mock(parked).save('dude', 'x9', nil, nil, { 'job' => 'j9' }).ordered
-          mock(Claude).run('stop', 'j9').ordered
-          mock(Claude).run('rm', 'j9').ordered
+          mock(Claude::Cli).run('stop', 'j9').ordered
+          mock(Claude::Cli).run('rm', 'j9').ordered
           mock(seat).call('dude', 'x9', live).ordered
         end
 

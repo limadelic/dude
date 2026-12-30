@@ -1,4 +1,4 @@
-require_relative '../lib/dude/uninstall'
+require_relative '../lib/dude/start/uninstall'
 
 RSpec.describe 'rubygems plugin' do
   let(:uninstaller) { Object.new }
@@ -21,7 +21,7 @@ RSpec.describe 'rubygems plugin' do
   context 'when one duder is installed' do
     before do
       stub(Gem::Specification).find_all_by_name('duder') { [:one] }
-      mock(Dude::Uninstall).run
+      mock(Dude::Start::Uninstall).run
     end
 
     it('runs the uninstall') { run }
@@ -30,10 +30,10 @@ RSpec.describe 'rubygems plugin' do
   context 'when two duders are installed' do
     before do
       stub(Gem::Specification).find_all_by_name('duder') { [:one, :two] }
-      stub(Dude::Uninstall).run
+      stub(Dude::Start::Uninstall).run
     end
 
-    after { received(Dude::Uninstall).run.with_any_args.times(0).call }
+    after { received(Dude::Start::Uninstall).run.with_any_args.times(0).call }
 
     it('skips the uninstall') { run }
 
@@ -45,10 +45,10 @@ RSpec.describe 'rubygems plugin' do
 
     before do
       dont_allow(Gem::Specification).find_all_by_name
-      stub(Dude::Uninstall).run
+      stub(Dude::Start::Uninstall).run
     end
 
-    after { received(Dude::Uninstall).run.with_any_args.times(0).call }
+    after { received(Dude::Start::Uninstall).run.with_any_args.times(0).call }
 
     it('skips the uninstall') { run }
   end
@@ -56,7 +56,7 @@ RSpec.describe 'rubygems plugin' do
   context 'when the uninstall fails' do
     before do
       stub(Gem::Specification).find_all_by_name('duder') { [:one] }
-      mock(Dude::Uninstall).run { raise "boom\nmore" }
+      mock(Dude::Start::Uninstall).run { raise "boom\nmore" }
     end
 
     it('warns the first line of the error') do

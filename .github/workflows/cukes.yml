@@ -37,8 +37,7 @@ jobs:
       - name: Install elint
         working-directory: code
         run: |
-          (cd "$(bundle show elint)" && gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem")
-          bundle exec gem install --local "$RUNNER_TEMP/elint.gem"
+          gem install elint -v "$(bundle exec ruby -e 'print Gem.loaded_specs["elint"].version')"
 
       - run: bundle exec rspec --format progress --format json --out specs.json --format html --out specs.html
 
@@ -85,9 +84,7 @@ jobs:
       - name: Install elint
         working-directory: code
         run: |
-          cd "$(bundle show elint)"
-          gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem"
-          gem install --local "$RUNNER_TEMP/elint.gem"
+          gem install elint -v "$(bundle exec ruby -e 'print Gem.loaded_specs["elint"].version')"
 
       - name: Install dude
         working-directory: code

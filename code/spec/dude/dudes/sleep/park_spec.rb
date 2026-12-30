@@ -5,6 +5,9 @@ module Dude
   module Dudes
     module Sleep
       describe Park do
+        let(:failed) { Claude::Failure::Failed }
+        let(:busy) { Claude::Failure::Busy }
+        let(:named) { Claude::Failure::Named }
         let(:sut) do
           described_class.new('robin', session, parked, seat, dead: dead)
         end
@@ -45,13 +48,14 @@ module Dude
         let(:scratch_job) { Object.new }
         let(:keeper) { Object.new }
         let(:yielded) { Object.new }
+        let(:cli) { Claude::Cli }
 
         before do
-          stub(Loops::Agents).new.with_no_args { agents }
+          stub(Claude::Agents).new.with_no_args { agents }
           stub(agents).rows.with_no_args { live }
           stub(agents).rows('--all') { all }
-          stub(Job::State).read(state_path) { state_file }
-          stub(Job::Find).session(session) { found || resumed }
+          stub(Claude::Job::State).read(state_path) { state_file }
+          stub(Claude::Job::Find).session(session) { found || resumed }
           stub(Scratch).new(job) { scratch_job }
           stub(Run::Keep).new(state_path) { keeper }
           stub(keeper).snapshot(state_file) { snapshot }
@@ -59,7 +63,7 @@ module Dude
 
         def park_all(id: session, flags: nil, kept: {}, seated: live.first)
           saved(id, flags, kept)
-          mock(Claude).run('stop', job).ordered
+          mock(Claude::Cli).run('stop', job).ordered
           removed(seated)
         end
 
@@ -76,7 +80,7 @@ module Dude
 
         def removed(seated)
           mock(scratch_job).park.ordered
-          mock(Claude).run('rm', job).ordered
+          mock(Claude::Cli).run('rm', job).ordered
           mock(seat).call('robin', session, seated).ordered
         end
 
@@ -207,12 +211,12 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered
+            mock(Claude::Cli).run('stop', job).ordered
             mock(scratch_job).park.ordered { raise Files::Refused, 'off' }
-            dont_allow(Claude).run('rm', job)
+            dont_allow(Claude::Cli).run('rm', job)
           end
 
-          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
+          it('raises a failure') { expect(error).to be_a(failed) }
 
           it('says the move failed') { expect(error.message).to eq(denied) }
         end
@@ -222,9 +226,9 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered
+            mock(cli).run('stop', job).ordered
             mock(scratch_job).park.ordered
-            mock(Claude).run('rm', job).ordered { raise Claude::Failed, 'gone' }
+            mock(cli).run('rm', job).ordered { raise failed, 'gone' }
             dont_allow(seat).call
           end
 
@@ -232,7 +236,7 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
+          it('raises a failure') { expect(error).to be_a(failed) }
         end
 
         context 'when the stop fails' do
@@ -240,8 +244,8 @@ module Dude
             mock(parked).save(
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
-            mock(Claude).run('stop', job).ordered do
-              raise Claude::Failed, 'gone'
+            mock(Claude::Cli).run('stop', job).ordered do
+              raise Claude::Failure::Failed, 'gone'
             end
             dont_allow(scratch_job).park
             dont_allow(seat).call
@@ -251,7 +255,7 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('writes no seat row') { expect(error).to be_a(Claude::Failed) }
+          it('writes no seat row') { expect(error).to be_a(failed) }
         end
 
         context 'when the session changed and the job id is the same' do
@@ -259,7 +263,7 @@ module Dude
           let(:live) { [row.merge('sessionId' => later)] }
 
           before do
-            stub(Job::Find).session(later) { found || resumed }
+            stub(Claude::Job::Find).session(later) { found || resumed }
             park_all(id: later)
           end
 
@@ -271,10 +275,10 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
-          it('raises that it is busy') { expect(error).to be_a(Claude::Busy) }
+          it('raises that it is busy') { expect(error).to be_a(busy) }
 
           let(:words) { 'robin is busy, try again when the work is done' }
 
@@ -290,7 +294,7 @@ module Dude
             dont_allow(parked).save
           end
 
-          it('raises before it yields') { expect(error).to be_a(Claude::Busy) }
+          it('raises before it yields') { expect(error).to be_a(busy) }
         end
 
         context 'when the dude is busy and has no seat row' do
@@ -298,7 +302,7 @@ module Dude
 
           before { dont_allow(seat).call }
 
-          it('writes no seat row') { expect(error).to be_a(Claude::Busy) }
+          it('writes no seat row') { expect(error).to be_a(busy) }
         end
 
         context 'when the job has a sub that still runs' do
@@ -307,12 +311,22 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
           let(:words) { 'robin is busy, try again when the work is done' }
 
           it('says busy for a live sub') { expect(error.message).to eq(words) }
+        end
+
+        context 'when the dude waits on a prompt of its sub' do
+          let(:found) { state_path }
+          let(:state_file) { { 'inFlight' => { 'kinds' => ['local_agent'] } } }
+          let(:live) { [row.merge('status' => 'waiting')] }
+
+          before { park_all }
+
+          it('parks a waiting dude') { expect(result).to be(true) }
         end
 
         context 'when the job has only other kinds in flight' do
@@ -357,13 +371,13 @@ module Dude
           let(:all) { [row.except('pid'), stopped_row] }
 
           before do
-            stub(Job::Find).session(later) { found || resumed }
+            stub(Claude::Job::Find).session(later) { found || resumed }
             stub(Scratch).new(session[0, 8]) { scratch_job }
             mock(parked).save(
               'robin', later, cwd, nil, { 'job' => session[0, 8] }
             ).ordered
             mock(scratch_job).park.ordered
-            mock(Claude).run('rm', session[0, 8]).ordered
+            mock(Claude::Cli).run('rm', session[0, 8]).ordered
             mock(seat).call('robin', session, stopped_row).ordered
           end
 
@@ -375,7 +389,7 @@ module Dude
           let(:all) { [row.merge('state' => 'stopped')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.first)
           end
 
@@ -397,7 +411,7 @@ module Dude
           let(:all) { [row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.first)
           end
 
@@ -416,7 +430,7 @@ module Dude
           let(:all) { [other, row.except('pid').merge('state' => 'done')] }
 
           before do
-            dont_allow(Claude).run('stop', job)
+            dont_allow(Claude::Cli).run('stop', job)
             remove_only(all.last)
           end
 
@@ -485,7 +499,7 @@ module Dude
         context 'when there is no row to stop or remove' do
           let(:live) { [] }
 
-          before { dont_allow(Claude).run }
+          before { dont_allow(Claude::Cli).run }
 
           it('runs no claude') { expect(result).to be_nil }
         end
@@ -532,11 +546,11 @@ module Dude
 
           before do
             dont_allow(parked).save
-            dont_allow(Claude).run
+            dont_allow(Claude::Cli).run
           end
 
           it('raises that it has no session') do
-            expect(caught).to eq([Claude::Named, 'robin has no session'])
+            expect(caught).to eq([named, 'robin has no session'])
           end
 
           context 'with a block' do
@@ -561,6 +575,58 @@ module Dude
 
           it('parks through the default collaborators') do
             expect(result).to be(true)
+          end
+        end
+
+        describe '#shelve' do
+          let(:job_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+          let(:job_dir) { '/fixture/.claude/jobs/1a2b3c4d' }
+          let(:job_state) do
+            { 'sessionId' => session, 'cwd' => cwd, 'state' => 'done' }
+          end
+          let(:scratch) { Object.new }
+          let(:keeper) { Object.new }
+
+          before do
+            stub(Claude::Job::Find).session(session) { job_path }
+            stub(Claude::Job::State).read(job_path) { job_state }
+            stub(parked).read { {} }
+            stub(Run::Keep).new(job_path) { keeper }
+            stub(keeper).snapshot(job_state) { {} }
+          end
+
+          context 'when the job has no open work' do
+            before do
+              mock(parked).save('robin', session, cwd, nil, { 'job' => job })
+              mock(Scratch).new(job) { scratch }
+              mock(scratch).shelve(job_dir)
+            end
+
+            it('parks the row and moves the job folder') { sut.shelve }
+          end
+
+          context 'when a row is parked already' do
+            before do
+              stub(parked).read { { 'robin' => {} } }
+              dont_allow(parked).save
+              mock(Scratch).new(job) { scratch }
+              mock(scratch).shelve(job_dir)
+            end
+
+            it('keeps the parked row and moves the job folder') { sut.shelve }
+          end
+
+          context 'when the job is working' do
+            let(:job_state) do
+              { 'sessionId' => session, 'cwd' => cwd, 'state' => 'working' }
+            end
+
+            before do
+              dont_allow(parked).save
+              dont_allow(Scratch).new
+            end
+
+            it('leaves the job folder where it is') { sut.shelve }
           end
         end
 

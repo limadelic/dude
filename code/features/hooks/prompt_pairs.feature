@@ -37,6 +37,16 @@ Feature: Hooks keep a user prompt hook beside our prompt recap
               ]
             }
           ],
+          "PermissionRequest": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "current minion"
+                }
+              ]
+            }
+          ],
           "PreCompact": [
             {
               "hooks": [

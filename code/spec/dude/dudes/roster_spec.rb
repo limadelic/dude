@@ -5,10 +5,10 @@ module Dude
   module Dudes
     describe Roster do
       let(:sut) do
-        described_class.new('/fig', store: store, cores: cores, lock: lock)
+        described_class.new('/fig', store: store, parents: parents, lock: lock)
       end
       let(:store) { Object.new }
-      let(:cores) { Object.new }
+      let(:parents) { Object.new }
       let(:lock) { Object.new }
       let(:fig) { { 'id' => 'f1' } }
       let(:oak) { { 'id' => 'o1' } }
@@ -25,7 +25,7 @@ module Dude
       def hold_lock = stub(lock).hold { |&work| work.call }
 
       def stub_write
-        stub(cores).follow { |*, &work| work.call }
+        stub(parents).follow { |*, &work| work.call }
         hold_lock
       end
 
@@ -42,7 +42,7 @@ module Dude
         after { sut.add('dudes', 'otter', otter) }
 
         it('puts the new row last') { mock(store).save(added) }
-        it('follows its core') { mock(cores).follow(data, 'dudes', ['otter']) }
+        it('follows core') { mock(parents).follow(data, 'dudes', ['otter']) }
       end
 
       describe '#claim' do
@@ -54,8 +54,8 @@ module Dude
           after { sut.claim('dudes', 'otter', otter) }
 
           it('saves the new row last') { mock(store).save(added) }
-          it('follows its core') do
-            mock(cores).follow(data, 'dudes', ['otter'])
+          it('follows core') do
+            mock(parents).follow(data, 'dudes', ['otter'])
           end
         end
 
@@ -75,7 +75,7 @@ module Dude
 
           before do
             hold_lock
-            dont_allow(cores).follow
+            dont_allow(parents).follow
             dont_allow(store).save
           end
 
@@ -112,7 +112,7 @@ module Dude
         after { sut.remove('dudes', 'fig') }
 
         it('sets removed on the row') { mock(store).save(removed) }
-        it('follows its core') { mock(cores).follow(data, 'dudes', ['fig']) }
+        it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
       end
 
       describe '#remove of a dude with no row' do
@@ -162,7 +162,7 @@ module Dude
         context 'when the row is there' do
           before { stub_write }
 
-          it('follows its core') { mock(cores).follow(data, 'dudes', ['fig']) }
+          it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
 
           context 'when a row is left' do
             before { dont_allow(store).discard }
@@ -224,7 +224,7 @@ module Dude
         end
 
         it('takes removed off') { mock(store).save(restored) }
-        it('follows its core') { mock(cores).follow(data, 'dudes', ['fig']) }
+        it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
 
         context 'when the row is a solo' do
           let(:fig) { { 'id' => 'f1', 'type' => 'solo', 'removed' => true } }
@@ -247,7 +247,7 @@ module Dude
         after { sut.mark_was('fig', 'elm') }
 
         it('puts the old name on the row') { mock(store).save(marked) }
-        it('follows its core') { mock(cores).follow(data, 'dudes', ['fig']) }
+        it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
       end
 
       describe '#unfork' do
@@ -262,11 +262,11 @@ module Dude
 
         context 'when the cores follow' do
           let(:sut) { described_class.new('/fig', store: store, lock: lock) }
-          let(:core) { Object.new }
+          let(:parent) { Object.new }
 
           before do
-            stub(Roster::Cores).new { core }
-            mock(core).follow(data, 'dudes', ['fig']) do |*, &work|
+            stub(Roster::Parents).new { parent }
+            mock(parent).follow(data, 'dudes', ['fig']) do |*, &work|
               work.call
             end
           end
@@ -280,9 +280,9 @@ module Dude
 
         before do
           stub_write
-          stub(Transcript::DudeRegistry).path { '/fig' }
+          stub(Roster::Reader).path { '/fig' }
           stub(Roster::Store).new('/fig') { store }
-          stub(Roster::Cores).new { cores }
+          stub(Roster::Parents).new { parents }
           stub(Roster::Lock).new('/fig') { lock }
         end
 
@@ -300,7 +300,7 @@ module Dude
         after { sut.rehome('dudes', %w[fig oak], '/new') }
 
         it('sets the home of each row') { mock(store).save(rehomed) }
-        it('follows them') { mock(cores).follow(data, 'dudes', %w[fig oak]) }
+        it('follows them') { mock(parents).follow(data, 'dudes', %w[fig oak]) }
       end
 
       describe '#move' do
@@ -311,7 +311,7 @@ module Dude
         after { sut.move('dudes', 'fig', 'plum') }
 
         it('sets the dom of the row') { mock(store).save(moved) }
-        it('follows no core') { mock(cores).follow(data, 'dudes', []) }
+        it('follows no core') { mock(parents).follow(data, 'dudes', []) }
       end
 
       describe '#row' do
@@ -325,7 +325,7 @@ module Dude
         after { sut.reseat('dudes', 'fig', 'f2') }
 
         it('sets the id of the row') { mock(store).save(reseated) }
-        it('follows its core') { mock(cores).follow(data, 'dudes', ['fig']) }
+        it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
 
         context 'when the row has another key' do
           let(:fig) { { 'id' => 'f1', 'home' => '/old' } }
@@ -347,14 +347,14 @@ module Dude
         it('saves the new name and home') { mock(store).save(renamed) }
 
         it 'follows the cores of the old and the new name' do
-          mock(cores).follow(data, 'dudes', %w[oak bark])
+          mock(parents).follow(data, 'dudes', %w[oak bark])
         end
       end
 
       describe 'a write that the cores do not start' do
         before do
           hold_lock
-          stub(cores).follow
+          stub(parents).follow
         end
 
         after { sut.remove('dudes', 'fig') }

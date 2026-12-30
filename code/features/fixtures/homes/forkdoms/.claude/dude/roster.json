@@ -1,0 +1,48 @@
+{
+  "silos": {
+    "otter": {
+      "id": "7f1a2b40-3000-4000-8000-000000003001",
+      "emoji": "🦦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/otter"
+    },
+    "reed": {
+      "id": "7f1a2b40-3000-4000-8000-000000003002",
+      "emoji": "🌾",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/reed"
+    },
+    "reed ⑂ feat": {
+      "id": "7f1a2b40-3000-4000-8000-000000003003",
+      "emoji": "🌱",
+      "dom": "fig ⑂ feat",
+      "fork": "feat",
+      "parent": "reed",
+      "home": "$HOME/figfeat/.claude/silos/reed"
+    },
+    "crow": {
+      "id": "7f1a2b40-3000-4000-8000-000000003004",
+      "emoji": "🐦",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/crow"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "$HOME/dom/fig  🔴",
+      "path": "$HOME/fig"
+    },
+    "fig ⑂ feat": {
+      "label": "$HOME/dom/fig ⑂ feat",
+      "parent": "fig",
+      "path": "$HOME/figfeat"
+    },
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  }
+}

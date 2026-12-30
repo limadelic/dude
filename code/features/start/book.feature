@@ -46,9 +46,9 @@ Feature: Part 1 of the book, one chapter after another
     * > dude bar on
       | bar is on |
     * > dude bar
-      | no bar yet for dude |
+      | no bar yet for dude, it comes after the next turn |
     * > dude bar brain
-      | no bar yet for dude |
+      | no bar yet for dude, it comes after the next turn |
     * > dude bar brain off
       | brain is off |
     * > dude bar brain on
@@ -91,7 +91,7 @@ Feature: Part 1 of the book, one chapter after another
     * > dude on
       | on: dude |
     * > dude local
-      | run this in a dude's session, with ! in front |
+      | no local here or above, start one with: dude set KEY WORDS |
     * > dude eli global
 
   @roster:ruler

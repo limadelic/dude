@@ -1,6 +1,7 @@
 @roster:empty
 Feature: A verb with no name says it needs one
 
+  @roster:sent
   Scenario Outline: A verb with no name means dude
     * > dude <sentence>
       | no dude named dude |

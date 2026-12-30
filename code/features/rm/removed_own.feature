@@ -5,13 +5,12 @@ Feature: A removed dude stays out while only its own job has its name
     * > cd ~/fig
     * > dude dude <command>
       """
-      no dude named dude
+      dude is removed, bring it back with: dude dude on
       """
 
     Examples:
       | command   |
       | off       |
-      | on        |
       | hi there  |
       | color red |
       | mv dude5  |
@@ -21,13 +20,12 @@ Feature: A removed dude stays out while only its own job has its name
     * > cd ~/fig
     * > dude dude <command>
       """
-      no dude named dude
+      dude is removed, bring it back with: dude dude on
       """
 
     Examples:
       | command   |
       | off       |
-      | on        |
       | hi there  |
       | color red |
       | mv dude5  |

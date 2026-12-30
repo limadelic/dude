@@ -26,10 +26,10 @@ module Dude
       let(:owl) { Object.new }
 
       before do
-        stub(Job::Reader).new { reader }
+        stub(Claude::Job::Reader).new { reader }
         stub(reader).call { jobs }
-        stub(Job::StateFile).new('/fixture/jobs/fan/state.json') { fan }
-        stub(Job::StateFile).new('/fixture/jobs/owl/state.json') { owl }
+        stub(Claude::Job::StateFile).new('/fixture/jobs/fan/state.json') { fan }
+        stub(Claude::Job::StateFile).new('/fixture/jobs/owl/state.json') { owl }
       end
 
       describe '#call' do

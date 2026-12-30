@@ -60,6 +60,16 @@ Feature: Hooks on and off keep one recap line for each event
               ]
             }
           ],
+          "PermissionRequest": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "current minion"
+                }
+              ]
+            }
+          ],
           "UserPromptSubmit": [
             {
               "hooks": [

@@ -12,7 +12,7 @@ Feature: Help shows the commands and the words of a sentence
         dude [NAME] off                # Stop a dude and keep his session
         dude NAME mv NEW               # Give a dude a new name
         dude [NAME] rm                 # Stop a dude and strike it through in dude ls
-        dude bar [PIECE...] [on|off]   # Print the bar or pieces: brain, usage or models; on and off switch it
+        dude bar [PIECE...] [on|off]   # Print the bar or pieces: brain, sun, moon, usage or models; on and off switch it
         dude global [SECTION]          # Print the global CLAUDE.md or one section of it
         dude local [SECTION]           # Print the local or one section
         dude eli [global|local]        # Check a rules file for faults, by line
@@ -20,19 +20,20 @@ Feature: Help shows the commands and the words of a sentence
         dude recap                     # Before a compact, save what you typed in the local (dude hooks on runs it)
 
       More:
-        dude doms                  # List doms: emoji, name, row count
-        dude don                   # Show the don of a dom
-        dude edit KEY [WORDS|off]  # Write a line of your local; off cuts it
-        dude guide                 # Open the guide of the book
-        dude hdd                   # Show the size of the dude and tmp folders
-        dude help [COMMAND]        # Describe available commands or one specific command
-        dude pomo [PHASE]          # Start the timer: work, break, long break; -sound -msg
-        dude tcr FILES             # Test && commit || revert
-        dude tree                  # Print a tree of all available commands
-        dude version               # Print the version of dude
+        dude doms                 # List doms: emoji, name, row count
+        dude don                  # Show the don of a dom
+        dude guide                # Open the guide of the book
+        dude hdd                  # Show the size of the dude and tmp folders
+        dude help [COMMAND]       # Describe available commands or one specific command
+        dude pomo [PHASE]         # Start the timer: work, break, long break; -sound -msg
+        dude set KEY [WORDS|off]  # Write a line of your local; off cuts it
+        dude tcr FILES            # Test && commit || revert
+        dude tree                 # Print a tree of all available commands
+        dude update               # Update dude to the newest version
+        dude version              # Print the version of dude
 
       Sentence: dude FILTERS [COMMAND]
-      Sentence filters: doms dons ls solos idols forks nags loops color NAME solo NAME idol NAME fork NAME dom NAME don NAME
+      Sentence filters: all doms dons ls solos idols forks nags loops color NAME solo NAME idol NAME fork NAME dom NAME don NAME
       Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat locals riley todo plans cards rules todos
       """
 
@@ -72,10 +73,10 @@ Feature: Help shows the commands and the words of a sentence
       | plans  | dude [NAME] plans  # Print the plans of a dude                                                         |
       | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
       | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
-      | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, usage or models; on and off switch it |
+      | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, sun, moon, usage or models; on and off switch it |
       | global | dude global [SECTION]  # Print the global CLAUDE.md or one section of it                               |
       | local  | dude local [SECTION]  # Print the local or one section |
-      | edit   | dude edit KEY [WORDS\|off]  # Write a line of your local; off cuts it |
+      | set    | dude set KEY [WORDS\|off]  # Write a line of your local; off cuts it |
       | hooks  | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json                                  |
       | yolo   | dude yolo  # Agent view with no permission prompts                                                     |
       | guide  | dude guide  # Open the guide of the book                                                               |
@@ -91,7 +92,7 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of a sentence word and a command word prints both lines
     * > dude help bar on
       """
-      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, usage or models; on and off switch it
+      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, sun, moon, usage or models; on and off switch it
       dude [NAME] on  # Bring a dude back with his session
       """
 

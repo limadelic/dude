@@ -1,0 +1,35 @@
+require_relative '../../parentage'
+require_relative '../../../claude/job/reader'
+require_relative 'move'
+require_relative 'owned'
+require_relative 'place'
+
+module Dude
+  module Dudes
+    module Dom
+      module Jobs
+        class Repair
+          def initialize(dom, registry, label)
+            @dom = dom
+            @jobs = Owned.new(dom, registry.parentage)
+            @place = Place.new(label, registry.doms[dom]['path'])
+          end
+
+          def call
+            @jobs.call.each { |job| repair(job) }
+          end
+
+          private
+
+          def repair(job)
+            place = @place.of(job[:cwd])
+            return unless place
+
+            id = File.basename(job[:dir])
+            Move.new(@dom, job[:name], place: place, job: id).call
+          end
+        end
+      end
+    end
+  end
+end

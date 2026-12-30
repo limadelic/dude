@@ -209,6 +209,17 @@ module Dude
             end
           end
 
+          context 'when the base has the scratch and the job is put away' do
+            before do
+              stub(Files).directory?(parked) { true }
+              stub(Files).directory?(target) { false }
+              mock(Files).mv(parked, target)
+              dont_allow(Files).mv("#{base}/#{job}.job", anything)
+            end
+
+            it('moves only the scratch back to the job') { result }
+          end
+
           context 'when the base and the old place are both there' do
             before do
               stub(Files).directory?(parked) { true }
@@ -443,6 +454,35 @@ module Dude
             it('moves to the whole scratch path') do
               expect(sut.park).to be(:moved)
             end
+          end
+        end
+
+        describe '#shelve' do
+          let(:dir) { '/h/.claude/jobs/1a2b3c4d' }
+          let(:rest) { '/s/1a2b3c4d.job' }
+
+          before do
+            stub(Clock).now { Time.at(1700000000) }
+            stub(Files).mkdir_p(base, mode: 0o700)
+            stub(Files).directory?(tmp) { false }
+          end
+
+          context 'when the rest name is free' do
+            before do
+              stub(Files).exist?(rest) { false }
+              mock(Files).mv(dir, rest)
+            end
+
+            it('moves the job folder to the rest name') { sut.shelve(dir) }
+          end
+
+          context 'when the rest name is taken' do
+            before do
+              stub(Files).exist?(rest) { true }
+              mock(Files).mv(dir, "#{rest}.1700000000")
+            end
+
+            it('stamps a new name when taken') { sut.shelve(dir) }
           end
         end
       end

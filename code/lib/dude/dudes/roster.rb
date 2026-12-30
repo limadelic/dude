@@ -1,6 +1,6 @@
-require_relative '../transcript/dude_registry'
+require_relative 'roster/reader'
 require_relative 'parentage'
-require_relative 'roster/cores'
+require_relative 'roster/parents'
 require_relative 'roster/lock'
 require_relative 'roster/renamer'
 require_relative 'roster/store'
@@ -8,14 +8,12 @@ require_relative 'roster/store'
 module Dude
   module Dudes
     class Roster
-      DudeRegistry = Transcript::DudeRegistry
-
       def initialize(
-        path = DudeRegistry.path,
-        store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
+        path = Reader.path,
+        store: Store.new(path), parents: Parents.new, lock: Lock.new(path)
       )
         @store = store
-        @cores = cores
+        @parents = parents
         @lock = lock
       end
 
@@ -113,7 +111,7 @@ module Dude
 
       def change(group, names, &edit)
         data = @store.read
-        @cores.follow(data, group, names) do
+        @parents.follow(data, group, names) do
           edit.call(data)
           @store.save(data)
         end

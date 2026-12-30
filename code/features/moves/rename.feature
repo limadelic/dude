@@ -147,3 +147,10 @@ Feature: Mv gives a dude a new name
       | lark is robin now |
     * > cat ~/.claude/jobs/7d3e9a10/state.json
       | "name": "robin" |
+
+  @roster:folders
+  Scenario: A dude in a dom with no label keeps its name
+    * > dude elm.wren mv crow
+      | no label for elm |
+    * > cat ~/.claude/dude/roster.json
+      | "elm.wren" |

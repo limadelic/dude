@@ -73,7 +73,7 @@ module Dude
           let(:text) { 'the session did not start' }
 
           it('raises for no state') do
-            expect { start }.to raise_error(Claude::Failed, text)
+            expect { start }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -91,7 +91,7 @@ module Dude
           let(:text) { 'no room' }
 
           it('raises the last line') do
-            expect { start }.to raise_error(Claude::Failed, text)
+            expect { start }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -100,7 +100,7 @@ module Dude
           let(:text) { 'claude gave no job id' }
 
           it('raises for no job id') do
-            expect { start }.to raise_error(Claude::Failed, text)
+            expect { start }.to raise_error(Claude::Failure::Failed, text)
           end
         end
       end

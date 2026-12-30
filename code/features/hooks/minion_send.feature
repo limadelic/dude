@@ -22,6 +22,16 @@ Feature: How to send a minion
       | agent                 | reason                           |
       | a minion not on haiku | send the minion with model haiku |
 
+    @hook:agent_no_owner
+    Examples:
+      | agent                  | reason                                             |
+      | a minion with no owner | open the prompt with owner: NAME, one of @reed |
+
+    @hook:agent_other_owner
+    Examples:
+      | agent                        | reason                                  |
+      | a minion for the job of reed | that is the job of @reed, send it there |
+
   @roster:stops
   Scenario Outline: The main session of a dude can <tool>
     * > dude minion

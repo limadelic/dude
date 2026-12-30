@@ -3,17 +3,17 @@ require_relative 'rename/folder'
 require_relative 'rename/known'
 require_relative 'rename/plan'
 require_relative 'rename/steps'
-require_relative '../../settings/settings_record'
+require_relative '../../minion/saved'
 require_relative '../../terminal'
 
 module Dude
   module Dudes
     module Moves
       class Rename
-        include Settings
+        Saved = Minion::Saved
 
         def initialize(
-          dudes, new_name, registry, settings: SettingsRecord.new
+          dudes, new_name, registry, settings: Saved.new
         )
           @dudes = dudes
           @new = new_name

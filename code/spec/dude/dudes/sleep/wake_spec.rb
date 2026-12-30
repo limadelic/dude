@@ -1,13 +1,17 @@
 require_relative '../../../../lib/dude/env'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
-require_relative '../../../../lib/dude/dudes/birth/transcript_file'
-require_relative '../../../../lib/dude/job/find'
+require_relative '../../../../lib/dude/claude/transcript/record'
+require_relative '../../../../lib/dude/claude/job/find'
+require_relative '../../../../lib/dude/dudes/dom/jobs/move'
 
 module Dude
   module Dudes
     module Sleep
       describe Wake do
+        let(:failed) { Claude::Failure::Failed }
+        Move = Dom::Jobs::Move
+
         let(:sut) do
           described_class.new(name, session, folder, parked, registry)
         end
@@ -23,6 +27,12 @@ module Dude
         let(:known) { { 'robin' => { 'home' => home } } }
         let(:registry) do
           Object.new.tap { |roster| stub(roster).known_rows { known } }
+        end
+        let(:fig_registry) do
+          Object.new.tap do |roster|
+            stub(roster).known_rows { known }
+            stub(roster).doms { { 'fig' => { 'path' => folder } } }
+          end
         end
         let(:bin) { '/fixture/bin/dude' }
         let(:disk) { ["#{home}/CLAUDE.md"] }
@@ -56,6 +66,7 @@ module Dude
         end
         let(:ok) { true }
         let(:status) { Object.new.tap { |done| stub(done).success? { ok } } }
+        let(:listed) { Object.new.tap { |done| stub(done).success? { true } } }
         let(:out) { "backgrounded · #{job} · robin\n" }
         let(:err) { '' }
         let(:gone) { [] }
@@ -66,19 +77,19 @@ module Dude
         let(:no_job) { Object.new.tap { |found| stub(found).call { nil } } }
 
         before do
-          stub(Birth::TranscriptFile).new(session) { transcript }
+          stub(Claude::Transcript::Record).new(session) { transcript }
           stub(Files).directory? { |path| !gone.include?(path) }
           stub(Env).bin { bin }
           stub(Shell).capture2('claude', 'agents', '--json') do
-            [JSON.generate(live), '', status]
+            [JSON.generate(live), listed]
           end
           stub(Shell).capture2('claude', 'agents', '--all', '--json') do
-            [JSON.generate(all), '', status]
+            [JSON.generate(all), listed]
           end
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |path| disk.include?(path) }
-          stub(Job::Find).new(anything, anything) { no_job }
-          stub(Job::Find).session(anything) { nil }
+          stub(Claude::Job::Find).new(anything, anything) { no_job }
+          stub(Claude::Job::Find).session(anything) { nil }
         end
 
         context 'when the session is live' do
@@ -154,7 +165,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that there is no folder and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, 'no folder')
+            expect { sut.call }.to raise_error(failed, 'no folder')
           end
         end
 
@@ -165,7 +176,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -176,7 +187,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the dude has no session to bring back') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -188,14 +199,14 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the job folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
         context 'when a dead dude has respawnFlags' do
           let(:all) { [row.except('pid')] }
 
-          before { mock(Claude).start('respawn', job, chdir: cwd) }
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
 
           it('respawns the job once') { expect(sut.call).to eq(job) }
         end
@@ -210,7 +221,7 @@ module Dude
           end
           let(:all) { [old, row.except('pid')] }
 
-          before { mock(Claude).start('respawn', job, chdir: cwd) }
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
 
           it('respawns the own job id, not the old job') do
             expect(sut.call).to eq(job)
@@ -308,6 +319,108 @@ module Dude
           end
         end
 
+        context 'when a stopped dude of a dom comes back' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) { fig_registry }
+
+          let(:mover) { Object.new.tap { |move| stub(move).call } }
+
+          before do
+            mock(Move).new('fig', name, place: folder, job: job) { mover }
+            mock(Claude::Cli).start('respawn', job, chdir: folder)
+          end
+
+          it('moves the job to the dom folder and respawns it') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when the move of a stopped dude finds no transcript' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) { fig_registry }
+          let(:text) { "no transcript for #{job}" }
+          let(:error) { Claude::Failure::Failed }
+          let(:mover) { Object.new }
+
+          before do
+            stub(Move).new('fig', name, place: folder, job: job) { mover }
+            stub(mover).call { raise Dom::Unknown, text }
+            dont_allow(Shell).capture3
+          end
+
+          it('fails it') { expect { sut.call }.to raise_error(error, text) }
+        end
+
+        context 'when a stopped dude of a dom is in its dom folder' do
+          let(:all) { [row] }
+          let(:cwd) { folder }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) { fig_registry }
+
+          before do
+            dont_allow(Move).new
+            mock(Claude::Cli).start('respawn', job, chdir: folder)
+          end
+
+          it('respawns it with no move') { expect(sut.call).to eq(job) }
+        end
+
+        context 'when a stopped dude of a removed dom comes back' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { {} }
+            end
+          end
+
+          before { mock(Claude::Cli).start('respawn', job, chdir: cwd) }
+
+          it('respawns it in its own folder') { expect(sut.call).to eq(job) }
+        end
+
+        context 'when a dude of a dom resumes with no parked row' do
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before { dont_allow(Move).new }
+
+          it('moves nothing before the dude is live') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when a parked dude of a dom comes back' do
+          let(:rows) { { 'robin' => { 'id' => session, 'cwd' => cwd } } }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) do
+            Object.new.tap do |roster|
+              stub(roster).known_rows { known }
+              stub(roster).doms { { 'fig' => { 'path' => folder } } }
+            end
+          end
+
+          before { dont_allow(Move).new }
+
+          it('moves nothing before the dude is live') do
+            expect(sut.call).to eq(job)
+          end
+        end
+
+        context 'when a dude with no dom resumes' do
+          before { dont_allow(Move).new }
+
+          it('moves nothing') { expect(sut.call).to eq(job) }
+        end
+
         context 'when the session is not live and resumes' do
           it('returns the job id that claude printed') do
             expect(sut.call).to eq(job)
@@ -319,7 +432,7 @@ module Dude
           let(:text) { 'claude gave no job id' }
 
           it('raises that claude gave no job id') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -342,7 +455,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises the ids of both and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, message)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, message)
           end
         end
 
@@ -430,7 +543,7 @@ module Dude
           let(:job_path) { '/fixture/jobs/1a2b3c4d/state.json' }
 
           before do
-            stub(Job::Find).session(session) { job_path }
+            stub(Claude::Job::Find).session(session) { job_path }
             stub(Files).read(job_path) do
               JSON.generate('respawnFlags' => [skip])
             end
@@ -453,7 +566,7 @@ module Dude
             stub(Env).home { '/fixture' }
             stub(Files).glob(pattern) { [jsonl] }
             stub(Files).mtime(jsonl) { Time.at(0) }
-            stub(Transcript::PermissionMode).new(jsonl) { reader }
+            stub(Claude::Transcript::PermissionMode).new(jsonl) { reader }
             mock(Shell).capture3(
               *start, '--settings', settings, skip, chdir: folder
             ) { [out, err, status] }
@@ -467,7 +580,7 @@ module Dude
           let(:err) { "starting\nno room ⑂🦦\n" }
 
           it('raises the last line that claude printed') do
-            expect { sut.call }.to raise_error(Claude::Failed, 'no room ⑂🦦')
+            expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
           end
         end
 
@@ -475,7 +588,7 @@ module Dude
           let(:live) { [row] }
           let(:sut) { described_class.new(name, session, folder, parked) }
 
-          before { dont_allow(ResumeFlags).loaded }
+          before { dont_allow(Run::ResumeFlags).loaded }
 
           it('reads no roster') { expect(sut.call).to be false }
         end
@@ -512,7 +625,7 @@ module Dude
 
           before do
             mock(Parked).new { parked }
-            mock(ResumeFlags).loaded { registry }
+            mock(Run::ResumeFlags).loaded { registry }
             mock(Shell).capture3(
               *start, '--settings', settings, chdir: folder
             ) { [out, err, status] }
@@ -527,7 +640,7 @@ module Dude
           let(:sut) { described_class.new(name, session, folder, parked) }
 
           before do
-            mock(ResumeFlags).loaded { registry }
+            mock(Run::ResumeFlags).loaded { registry }
             mock(Shell).capture3(
               *start, '--settings', settings, chdir: folder
             ) { [out, err, status] }
@@ -542,7 +655,7 @@ module Dude
           end
 
           before do
-            dont_allow(ResumeFlags).loaded
+            dont_allow(Run::ResumeFlags).loaded
             mock(Shell).capture3(
               *start, '--model', 'opus', '--settings', settings, chdir: folder
             ) { [out, err, status] }

@@ -30,8 +30,8 @@ module Dude
       let(:name) { nil }
 
       before do
-        stub(Local::Session).new('sid', '/h') { session }
-        stub(Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
+        stub(Claude::Session).new('sid', '/h') { session }
+        stub(Dudes::Roster::Reader).new('/h/dude/roster.json') { roster }
         stub(Dudes::Sleep::Parked).new('/h/dude/off.json') { parked }
         stub(session).name { name }
         stub(roster).load
@@ -65,7 +65,8 @@ module Dude
       let(:read) { { 'pictures' => ['walter'] } }
 
       before do
-        stub(Settings::SettingsFile).new('/h/dude/settings.json') { file }
+        stub(Claude::Settings::SettingsFile)
+          .new('/h/dude/settings.json') { file }
         stub(file).read { read }
       end
 
@@ -108,9 +109,10 @@ module Dude
       end
 
       before do
-        stub(Settings::SettingsFile).new('/h/dude/settings.json') { file }
+        stub(Claude::Settings::SettingsFile)
+          .new('/h/dude/settings.json') { file }
         stub(file).read { read }
-        stub(Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
+        stub(Dudes::Roster::Reader).new('/h/dude/roster.json') { roster }
         mock(roster).load
         stub(roster).parentage { parents }
         stub(parents).dom { |name| doms[name] }
@@ -131,14 +133,8 @@ module Dude
       end
     end
 
-    describe 'the objects of a call' do
-      before do
-        stub(Minion::Own).new('reed') { :own }
-        stub(Minion::Path).new('x', '/w') { :path }
-        stub(Minion::Definitions).new('/h', '/w') { :agents }
-      end
-
-      it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
+    describe '#home' do
+      it('is the home') { expect(sut.home).to eq '/h' }
     end
   end
 end

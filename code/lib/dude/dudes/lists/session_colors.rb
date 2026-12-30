@@ -1,12 +1,12 @@
 require_relative '../sleep/parked'
-require_relative '../../dom/store'
-require_relative '../../job/find'
+require_relative '../dom/store'
+require_relative '../../claude/job/find'
 
 module Dude
   module Dudes
     module Lists
       class SessionColors
-        Find = Job::Find
+        Find = Claude::Job::Find
         Parked = Sleep::Parked
         REMOVED = Dom::Store::REMOVED
 

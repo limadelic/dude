@@ -53,16 +53,6 @@ module Dude
       it('is the working folder') { expect(here).to eq folder }
     end
 
-    describe 'gems' do
-      let(:folder) { '/gems' }
-
-      subject(:gems) { described_class.gems }
-
-      before { stub(Gem).bindir { folder } }
-
-      it('is the bin folder of the gems') { expect(gems).to eq folder }
-    end
-
     describe 'claude' do
       let(:folder) { '/h' }
 
@@ -89,24 +79,58 @@ module Dude
       it('is the full path of the program') { expect(bin).to eq path }
     end
 
-    describe 'version' do
-      let(:spec) { Gem::Specification.new('duder', '1.2.3') }
+    describe '.tilde' do
+      let(:home) { '/fixture/fig' }
 
-      subject(:version) { described_class.version }
+      before { stub(Dir).home { home } }
 
-      context 'when the gem is loaded' do
-        before { stub(Gem).loaded_specs { { 'duder' => spec } } }
-
-        it('is the version of the gem') { expect(version).to eq '1.2.3' }
+      {
+        'is a tilde for a path in the home' =>
+          ['/fixture/fig/.claude/dudes/robin', '~/.claude/dudes/robin'],
+        'keeps a folder that only starts like the home' =>
+          ['/fixture/fig-other/x', '/fixture/fig-other/x'],
+        'keeps a path outside the home' => ['/elsewhere/x', '/elsewhere/x'],
+        'keeps a home in the middle of a path' =>
+          ['/elsewhere/fixture/fig/x', '/elsewhere/fixture/fig/x'],
+        'is a tilde for a home after a space' =>
+          ['at /fixture/fig/x', 'at ~/x'],
+        'is a tilde for a home after a quote' => ['"/fixture/fig/y"', '"~/y"'],
+        'is a tilde for a home after a bracket' =>
+          ['(/fixture/fig/z)', '(~/z)'],
+        'is a tilde for a home after a colon' => ['a:/fixture/fig/w', 'a:~/w'],
+        'is a tilde for a home after an equals sign' =>
+          ['file=/fixture/fig/x', 'file=~/x'],
+        'is a tilde for a home after a comma' => ['a,/fixture/fig/y', 'a,~/y'],
+        'is a tilde for a home after a semicolon' =>
+          ['a;/fixture/fig/z', 'a;~/z'],
+        'is a tilde for a home at a line start' => [
+          "one\n/fixture/fig/x\n/fixture/fig-other/y",
+          "one\n~/x\n/fixture/fig-other/y"
+        ],
+        'is a tilde for a home after a colour code' =>
+          ["\e[31m/fixture/fig/x", "\e[31m~/x"],
+        'is a tilde for a home after a colour code with a semicolon' =>
+          ["\e[31;1m/fixture/fig/x", "\e[31;1m~/x"],
+        'is a tilde for every home in a text' =>
+          ['/fixture/fig/x and /fixture/fig/y', '~/x and ~/y'],
+        'keeps a home right after a slash' =>
+          ['file:///fixture/fig/x', 'file:///fixture/fig/x'],
+        'keeps a home after a dash' => ['a-/fixture/fig/x', 'a-/fixture/fig/x'],
+        'keeps a home in a longer path of a text' => [
+          'see /elsewhere/fixture/fig/x and /fixture/fig/y',
+          'see /elsewhere/fixture/fig/x and ~/y'
+        ]
+      }.each do |name, (text, wanted)|
+        it(name) { expect(described_class.tilde(text)).to eq(wanted) }
       end
 
-      context 'when the gem is not loaded' do
-        before do
-          stub(Gem).loaded_specs { {} }
-          stub(Gem::Specification).load(Env::GEMSPEC) { spec }
-        end
+      describe 'with a dot in the home' do
+        let(:home) { '/fix.ture' }
+        let(:text) { '/fixXture/x' }
 
-        it('is the version of the gemspec') { expect(version).to eq '1.2.3' }
+        subject { described_class.tilde(text) }
+
+        it('keeps a folder that a dot would match') { is_expected.to eq(text) }
       end
     end
   end

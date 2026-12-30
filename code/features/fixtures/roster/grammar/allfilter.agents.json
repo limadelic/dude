@@ -1,0 +1,52 @@
+[
+  {
+    "id": "7f1a2b30",
+    "name": "otter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5030,
+    "sessionId": "7f1a2b30-4000-4000-8000-000000004001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/otter"
+  },
+  {
+    "id": "7f1a2b31",
+    "name": "heron",
+    "state": "busy",
+    "status": "busy",
+    "pid": 5031,
+    "sessionId": "7f1a2b31-4000-4000-8000-000000004002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/heron"
+  },
+  {
+    "id": "7f1a2b32",
+    "name": "wren",
+    "state": "stopped",
+    "status": "stopped",
+    "pid": null,
+    "sessionId": "7f1a2b32-4000-4000-8000-000000004003",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/wren"
+  },
+  {
+    "id": "7f1a2b34",
+    "name": "otter ⑂ kite",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5034,
+    "sessionId": "7f1a2b34-4000-4000-8000-000000004005",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/otter"
+  },
+  {
+    "id": "7f1a2b35",
+    "name": "scout",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5035,
+    "sessionId": "7f1a2b35-4000-4000-8000-000000004006",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum"
+  }
+]

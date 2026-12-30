@@ -1,0 +1,47 @@
+require_relative 'state_file'
+require_relative '../../files'
+require_relative 'find'
+
+module Dude
+  module Claude
+    module Job
+      class Flags
+        Find = Claude::Job::Find
+
+        def initialize(session, finder: Find)
+          @session = session
+          @finder = finder
+        end
+
+        def broken?
+          return false if job_path
+
+          Files.file?(own_path) && !parsed?(own_path)
+        end
+
+        def flags
+          state = read_job(job_path)
+          state&.key?('respawnFlags') ? Array(state['respawnFlags']) : nil
+        end
+
+        private
+
+        def job_path
+          @finder.session(@session)
+        end
+
+        def own_path
+          StateFile.path(@session[0, 8])
+        end
+
+        def read_job(path)
+          Files.data(path && Files.text(path))
+        end
+
+        def parsed?(path)
+          !Files.data(Files.text(path)).nil?
+        end
+      end
+    end
+  end
+end

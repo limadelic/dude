@@ -1,5 +1,6 @@
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../../claude/job/state_file'
 require_relative '../sleep/run/row'
 
 module Dude
@@ -7,6 +8,7 @@ module Dude
     module Talk
       class Hold
         Row = Sleep::Run::Row
+        StateFile = Claude::Job::StateFile
 
         BYPASS = 'bypassPermissions'
         SKIP = '--dangerously-skip-permissions'
@@ -48,7 +50,7 @@ module Dude
         def state
           jobs = Row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
-          text = id && Files.text("#{Env.claude}/jobs/#{id}/state.json")
+          text = id && Files.text(StateFile.path(id))
           text && self.class.parsed(text)
         end
 

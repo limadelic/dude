@@ -3,6 +3,8 @@ require_relative 'terminal'
 
 module Dude
   module Shell
+    include File::Constants
+
     def self.capture2(*argv, chdir: '.')
       pipe(argv, chdir, nil)
     end
@@ -33,7 +35,7 @@ module Dude
     def self.launch(...) = Process.spawn(...)
 
     def self.launch_quiet(*argv, **options)
-      launch(*argv, in: File::NULL, out: File::NULL, err: File::NULL, **options)
+      launch(*argv, in: NULL, out: NULL, err: NULL, **options)
     end
 
     def self.wait(pid) = Process.wait2(pid).last
@@ -85,7 +87,7 @@ module Dude
     end
 
     def self.options(chdir, err)
-      { chdir: chdir, in: File::NULL, **(err ? { err: err } : {}) }
+      { chdir: chdir, in: NULL, **(err ? { err: err } : {}) }
     end
   end
 end

@@ -62,3 +62,14 @@ Feature: Local of a session found from its folder in the roster
       """
       Your local: ~/personas/lark/CLAUDE.local.md.
       """
+
+  @roster:folders
+  Scenario: Mv of a fork of a removed core moves its local to the new name
+    * > dude bay.reed rm
+      | removed: bay.reed |
+    * > dude bay.reed ⑂ tide mv crow dom bay
+      | bay.reed ⑂ tide is crow now |
+    * > cat ~/bay/.claude/dudes/crow/CLAUDE.local.md
+      """
+      # Bay tide
+      """

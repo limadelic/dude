@@ -1,6 +1,6 @@
 require_relative '../roster'
-require_relative '../../dom/assignment'
-require_relative '../../dom/store'
+require_relative '../dom/assignment'
+require_relative '../dom/store'
 
 module Dude
   module Dudes

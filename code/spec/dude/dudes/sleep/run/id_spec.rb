@@ -17,7 +17,7 @@ module Dude
           def launch = described_class.launch(*argv, chdir: folder)
 
           context 'when claude backgrounds a job' do
-            before { mock(Claude).start(*argv, chdir: folder) { out } }
+            before { mock(Claude::Cli).start(*argv, chdir: folder) { out } }
 
             it('gives the id of the job') { expect(launch).to eq job }
           end
@@ -25,10 +25,10 @@ module Dude
           context 'when claude gives no job id' do
             let(:out) { "no job here\n" }
 
-            before { stub(Claude).start(*argv, chdir: folder) { out } }
+            before { stub(Claude::Cli).start(*argv, chdir: folder) { out } }
 
             it 'raises that claude gave no job id' do
-              expect { launch }.to raise_error(Claude::Failed, message)
+              expect { launch }.to raise_error(Claude::Failure::Failed, message)
             end
           end
         end

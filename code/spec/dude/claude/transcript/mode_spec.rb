@@ -1,0 +1,98 @@
+require_relative '../../../../lib/dude/env'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/claude/transcript/mode'
+
+module Dude
+  module Claude
+    module Transcript
+      describe Mode do
+        let(:session) { '1f23195b-1111-4222-8333-444444444444' }
+        let(:home) { '/fixture' }
+        let(:pattern) { "#{home}/.claude/projects/*/#{session}.jsonl" }
+        let(:older) { "#{home}/.claude/projects/-fixture-a/#{session}.jsonl" }
+        let(:newer) { "#{home}/.claude/projects/-fixture-b/#{session}.jsonl" }
+        let(:transcripts) { [] }
+        let(:mode) { 'bypassPermissions' }
+        let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
+        let(:permission) { Object.new }
+        let(:sut) { described_class.new(session, permission: permission) }
+
+        before do
+          stub(Env).home.with_no_args { home }
+          stub(Files).glob(pattern) { transcripts }
+        end
+
+        context 'when the transcript is there' do
+          let(:transcripts) { [older] }
+
+          before do
+            stub(Files).mtime(older) { Time.at(0) }
+            stub(permission).new(older) { reader }
+          end
+
+          it('gives the mode of the transcript') do
+            expect(sut.mode).to eq(mode)
+          end
+        end
+
+        context 'when two folders hold a transcript' do
+          let(:transcripts) { [older, newer] }
+          let(:mode) { 'default' }
+
+          before do
+            stub(Files).mtime(older) { Time.at(1) }
+            stub(Files).mtime(newer) { Time.at(2) }
+            stub(permission).new(newer) { reader }
+          end
+
+          it('gives the mode of the last one') { expect(sut.mode).to eq(mode) }
+        end
+
+        context 'when one transcript has no mtime' do
+          let(:transcripts) { [older, newer] }
+          let(:mode) { 'default' }
+
+          before do
+            stub(Files).mtime(older) { raise Files::Gone }
+            stub(Files).mtime(newer) { Time.at(1) }
+            stub(permission).new(newer) { reader }
+          end
+
+          it('gives the mode of the timed one') { expect(sut.mode).to eq(mode) }
+        end
+
+        context 'when the only transcript has no mtime and no mode' do
+          let(:transcripts) { [older] }
+          let(:mode) { nil }
+
+          before do
+            stub(Files).mtime(older) { raise Files::Gone }
+            stub(permission).new(older) { reader }
+          end
+
+          it('gives no mode') { expect(sut.mode).to be_nil }
+        end
+
+        context 'when there is no transcript' do
+          before { dont_allow(permission).new }
+
+          it('gives no mode') { expect(sut.mode).to be_nil }
+        end
+
+        context 'when it is made with a session and no permission reader' do
+          let(:transcripts) { [older] }
+          let(:no_reader) { described_class.new(session) }
+
+          before do
+            stub(Files).mtime(older) { Time.at(0) }
+            mock(PermissionMode).new(older) { reader }
+          end
+
+          it('reads the mode with the reader') do
+            expect(no_reader.mode).to eq(mode)
+          end
+        end
+      end
+    end
+  end
+end

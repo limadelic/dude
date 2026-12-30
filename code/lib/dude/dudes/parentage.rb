@@ -23,6 +23,12 @@ module Dude
         !@roster.dig(name, 'fork').nil?
       end
 
+      def answering(word)
+        @roster.keys.select do |name|
+          name == word || name.end_with?(".#{word}", "⑂ #{word}")
+        end
+      end
+
       def fork_named?(name, query)
         fork?(name) && [name, @roster[name]['fork']].any? do |value|
           File.fnmatch(query, value)
@@ -40,7 +46,7 @@ module Dude
       def origin(name)
         owner = parent(name) || name
         idol = role(owner)
-        return idol if idol && kind(owner) == 'idol' && kind(idol) == 'idol'
+        return idol if idol && idol?(owner) && idol?(idol)
 
         owner
       end
@@ -55,11 +61,18 @@ module Dude
           (owner == query || idol_role(name, owner, query, forks) == query)
       end
 
+      def idol_of(name)
+        idol = role(name)
+        idol if idol && idol?(idol)
+      end
+
       private
 
       def idol_role(name, owner, query, forks)
-        role(owner) if kind(name) == 'idol' && (forks || kind(query) != 'idol')
+        role(owner) if idol?(name) && (forks || !idol?(query))
       end
+
+      def idol?(name) = kind(name) == 'idol'
 
       def role(name)
         name.split('.', 2).last if name.include?('.')

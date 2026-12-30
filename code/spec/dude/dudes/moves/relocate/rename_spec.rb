@@ -18,7 +18,6 @@ module Dude
             }
           end
           let(:locale) { Encoding.find('UTF-8') }
-          let(:aliases) { {} }
           let(:disk) { { agent_old => agent, locals_path => locals } }
           let(:written) do
             sut.call
@@ -26,7 +25,6 @@ module Dude
           end
           let(:agent_old) { "#{home}/.claude/agents/otter.md" }
           let(:agent_new) { "#{home}/.claude/agents/wren.md" }
-          let(:full_new) { "#{home}/.claude/agents/fig.wren.md" }
           let(:agent_keys) { written.keys.grep(/agents/) }
           let(:agent) { "---\nname: otter\ndescription: x\n---\nname: otter\n" }
           let(:agent_want) do
@@ -35,16 +33,8 @@ module Dude
           let(:agent_out) { written[agent_new] }
           let(:locals_path) { "#{home}/CLAUDE.local.md" }
           let(:locals) do
-            "# Locals\n\n- fig.otter ⑂ dew: #{home}/dew.md\n" \
-      "- fig.otter ⑂ ox: #{home}x/dew.md\n- plum: /fixture/plum.md\n" \
-      "\n# Notes\n- fig.otter: #{home}/x.md\n"
+            "# Locals\n\n- fig.otter ⑂ dew: #{home}/dew.md\n"
           end
-          let(:locals_want) do
-            "# Locals\n\n- fig.wren ⑂ dew: #{target}/dew.md\n" \
-      "- fig.wren ⑂ ox: #{home}x/dew.md\n- plum: /fixture/plum.md\n" \
-      "\n# Notes\n- fig.otter: #{home}/x.md\n"
-          end
-          let(:locals_out) { written[locals_path] }
 
           before { store(Files) }
 
@@ -57,9 +47,6 @@ module Dude
 
           def links(fs)
             stub(fs).rename { |from, to| disk[to] = disk.delete(from) }
-            stub(fs).identical? do |dir, folder|
-              aliases.fetch(dir, dir) == folder
-            end
           end
 
           def decode(path, opts)
@@ -189,85 +176,11 @@ module Dude
               end
             end
 
-            it('renames the Locals rows') do
-              expect(locals_out).to eq(locals_want)
-            end
-
-            context 'when the Locals heading has two hashes' do
-              let(:locals) do
-                "## Locals\n\n- fig.otter ⑂ dew: #{home}/dew.md\n"
-              end
-              let(:locals_want) do
-                "## Locals\n\n- fig.wren ⑂ dew: #{target}/dew.md\n"
-              end
-
-              it('renames the rows under it') do
-                expect(locals_out).to eq(locals_want)
-              end
-            end
-
-            context 'with a row that reaches the home through a symlink' do
-              let(:aliases) { { '/fixture/alias/otter' => home } }
-              let(:locals) do
-                "# Locals\n\n- fig.otter ⑂ dew: /fixture/alias/otter/dew.md\n"
-              end
-              let(:locals_want) do
-                "# Locals\n\n- fig.wren ⑂ dew: #{target}/dew.md\n"
-              end
-
-              it('moves the row path') { expect(locals_out).to eq(locals_want) }
-            end
-
-            context 'with a prose row named like a renamed fork' do
-              let(:aliases) { { '.' => home } }
-              let(:locals) do
-                "# Locals\n\n- dew: Get dew working first.\n" \
-          "- fig.otter ⑂ dew: #{home}/dew.md\n"
-              end
-              let(:locals_want) do
-                "# Locals\n\n- dew: Get dew working first.\n" \
-          "- fig.wren ⑂ dew: #{target}/dew.md\n"
-              end
-
-              it('keeps the prose row') do
-                expect(locals_out).to eq(locals_want)
-              end
-            end
-
-            context 'with a row under a symlink that is not the home' do
-              let(:locals) do
-                "# Locals\n\n- fig.otter ⑂ dew: /fixture/other/dew.md\n"
-              end
-              let(:locals_want) do
-                "# Locals\n\n- fig.wren ⑂ dew: /fixture/other/dew.md\n"
-              end
-
-              it('keeps the row path') { expect(locals_out).to eq(locals_want) }
-            end
-
-            context 'with a plain rename and a fork renamed under it' do
-              let(:names) do
-                { 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' }
-              end
-              let(:locals) do
-                "# Locals\n\n- dew: /fixture/dew.md\n" \
-          "- otter ⑂ dew: /fixture/dew.md\n- otter: /fixture/otter.md\n"
-              end
-              let(:locals_want) do
-                "# Locals\n\n- dew: /fixture/dew.md\n" \
-          "- wren ⑂ dew: /fixture/dew.md\n- wren: /fixture/otter.md\n"
-              end
-
-              it('keeps short, renames fork') do
-                expect(locals_out).to eq(locals_want)
-              end
-            end
-
             context 'with the full name agent file' do
               let(:disk) { { "#{home}/.claude/agents/fig.otter.md" => agent } }
 
               it('renames to full new name') do
-                expect(agent_keys).to eq([full_new])
+                expect(agent_keys).to eq(["#{home}/.claude/agents/fig.wren.md"])
               end
             end
 
@@ -286,28 +199,42 @@ module Dude
                 expect(written.keys).to eq([agent_new])
               end
             end
+          end
 
-            context 'with a C locale' do
-              let(:locale) { Encoding.find('BINARY') }
+          describe 'call with a listener' do
+            let(:listener) { Roster::Quiet }
+            let(:rename) { Object.new }
+            let(:heard_target) { target }
 
-              before do
-                mock(Files).read(locals_path, encoding: 'UTF-8') { locals }
-              end
+            before do
+              stub(Files).mv
+              stub(Roster::Listener).for(:rename) { listener }
+              mock(listener).new(home, heard_target, names) { rename }
+              mock(rename).call
+            end
 
-              it('reads Locals as UTF-8') do
-                expect(locals_out).to eq(locals_want)
-              end
+            it('tells the listener the new folder') { written }
+
+            context 'when the folder does not move' do
+              let(:home) { '/fixture/fig/otter' }
+              let(:heard_target) { nil }
+
+              it('tells the listener no target') { written }
             end
           end
 
-          describe 'call before the folder moves' do
+          describe 'call order' do
+            let(:heir) { Object.new }
+            let(:listener) { Object.new }
+
             before do
-              mock(Files).mv(home, target) do
-                expect(disk[locals_path]).to eq(locals_want)
-              end
+              stub(Roster::Listener).for(:rename) { heir }
+              mock(heir).new(home, target, names) { listener }.ordered
+              mock(listener).call.ordered
+              mock(Files).mv(home, target).ordered
             end
 
-            it('renames the Locals first') { written }
+            it('tells the listener before the folder moves') { written }
           end
 
           describe 'call without a folder move' do
@@ -322,48 +249,6 @@ module Dude
               it('keeps the agent file') do
                 expect(written[agent_old]).to eq(agent)
               end
-
-              it('renames rows, keeps paths') do
-                expect(locals_out).to eq(locals_want)
-              end
-            end
-
-            context(
-              'with a short fork name and the fork renamed to another fork'
-            ) do
-              let(:names) { { 'otter ⑂ dew' => 'otter ⑂ fig' } }
-              let(:locals) { "# Locals\n\n- dew: /fixture/dew.md\n" }
-              let(:locals_want) { "# Locals\n\n- fig: /fixture/dew.md\n" }
-
-              it('renames the short row') do
-                expect(locals_out).to eq(locals_want)
-              end
-
-              context 'with the full fork row' do
-                let(:locals) { "# Locals\n\n- otter ⑂ dew: /fixture/dew.md\n" }
-                let(:locals_want) do
-                  "# Locals\n\n- otter ⑂ fig: /fixture/dew.md\n"
-                end
-
-                it('renames the full row') do
-                  expect(locals_out).to eq(locals_want)
-                end
-              end
-            end
-
-            context(
-              'with a short fork name and the fork renamed to a plain name'
-            ) do
-              let(:names) { { 'otter ⑂ dew' => 'plum' } }
-              let(:locals) do
-                "# Locals\n\n- dew: /fixture/dew.md\n" \
-                  "- otter ⑂ dew: /fixture/dew.md\n"
-              end
-              let(:locals_want) do
-                "# Locals\n\n- plum: /fixture/dew.md\n- plum: /fixture/dew.md\n"
-              end
-
-              it('renames both rows') { expect(locals_out).to eq(locals_want) }
             end
           end
         end

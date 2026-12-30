@@ -9,6 +9,6 @@
     }
   },
   "doms": {
-    "fig": { "label": "fig", "path": "$HOME/fig", "don": "fig" }
+    "fig": { "label": "$HOME/dom/fig", "path": "$HOME/fig", "don": "fig" }
   }
 }

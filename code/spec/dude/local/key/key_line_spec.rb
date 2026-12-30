@@ -67,6 +67,48 @@ module Dude
           it('removes the line of the key') { expect(sut.call).to eq(result) }
         end
 
+        context 'when the key is riley and the Riley section has lines' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Riley\n- keep\n\n## Todo\n" }
+          let(:result) { "## Riley\n- keep\n- riley: nest\n\n## Todo\n" }
+
+          it('adds the riley to the Riley section') do
+            expect(sut.call).to eq(result)
+          end
+        end
+
+        context 'when the key is riley and there is no heading' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "# silo\n- dew: d\n" }
+          let(:result) { "# silo\n- dew: d\n\n## Riley\n- riley: nest\n" }
+
+          it('adds a Riley section at the end') do
+            expect(sut.call).to eq(result)
+          end
+        end
+
+        context 'when the key is riley and Todo is the first section' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Todo\n- dew: d\n" }
+          let(:result) { "## Riley\n- riley: nest\n\n## Todo\n- dew: d\n" }
+
+          it('adds a Riley section before Todo') do
+            expect(sut.call).to eq(result)
+          end
+        end
+
+        context 'when the key is riley and Locals is the first section' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Locals\n- dew: d\n\n## Todo\n" }
+          let(:result) do
+            "## Locals\n- dew: d\n\n## Riley\n- riley: nest\n\n## Todo\n"
+          end
+
+          it('adds a Riley section after Locals') do
+            expect(sut.call).to eq(result)
+          end
+        end
+
         context 'when the key to cut is not there' do
           let(:sut) { described_class.new(text, 'role', nil) }
           let(:text) { "## Todo\n- dew: d\n" }

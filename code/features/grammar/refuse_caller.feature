@@ -1,16 +1,17 @@
 @roster:whoami @dude:sprig
 Feature: A verb with no name acts on the caller's own dude
 
-  Scenario Outline: Off, rm and mv with no name need a name
+  Scenario Outline: Rm and mv with no name need a name
     * > dude <sentence>
       | <verb> needs a name |
 
     Examples:
       | sentence  | verb |
-      | off       | off  |
       | rm        | rm   |
       | mv walter | mv   |
 
-  Scenario: On with no name acts on the dude named dude in a session
+  Scenario: On with no name acts on the caller's own dude in a session
     * > dude on
-      | no dude named dude |
+      """
+      lark ⑂ sprig is on already
+      """

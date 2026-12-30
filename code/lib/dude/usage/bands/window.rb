@@ -1,0 +1,104 @@
+require_relative '../tally/cache_store'
+require_relative '../../dudes/roster/reader'
+require_relative '../../dudes/roster/current'
+require_relative '../share'
+require_relative '../band'
+require_relative '../tally/staleness'
+require_relative '../price_table'
+
+module Dude
+  module Usage
+    module Bands
+      class Window
+        CacheStore = Tally::CacheStore
+        Staleness = Tally::Staleness
+        Current = Dudes::Roster::Current
+        Reader = Dudes::Roster::Reader
+
+        def initialize(session_data, window:, cache: nil, registry: nil,
+          staleness: Staleness.new(CacheStore.cache_path))
+          @session = session_data
+          @window = window
+          @cache = cache
+          @registry = registry
+          @staleness = staleness
+        end
+
+        def call
+          return nil if stale?
+
+          band_of(current_dude)
+        end
+
+        def list_data
+          return nil if stale?
+
+          [share, registry]
+        end
+
+        private
+
+        def stale?
+          @staleness.stale?
+        end
+
+        def band_of(dude_id)
+          usage = share
+          ratio = usage.ratio(dude_id)
+          band_color(ratio, usage.active_count)
+        end
+
+        def current_dude
+          @current_dude ||=
+            Current.new(registry).call(
+              session_name: @session['session_name'],
+              customTitle: @session['customTitle'],
+              agentName: @session['agentName']
+            )
+        end
+
+        protected
+
+        def registry
+          @registry ||= Reader.new.tap(&:load)
+        end
+
+        def share
+          @share ||= Share.new(
+            cache_store, dude_map, @window
+          )
+        end
+
+        private
+
+        def cache_store
+          @cache ||= CacheStore.new.load(price_table)
+        end
+
+        def price_table
+          @price_table ||= PriceTable.new
+        end
+
+        def dude_map
+          roster = registry.roster
+
+          cache_store.session_ids.each_with_object({}) do |session_id, map|
+            dude_id = dude_for(session_id, roster)
+            map[session_id] = dude_id if dude_id
+          end
+        end
+
+        def dude_for(session_id, roster)
+          roster.each_value do |dude_data|
+            return dude_data['id'] if dude_data['id'] == session_id
+          end
+          current_dude
+        end
+
+        def band_color(ratio, active_count)
+          Band.new(ratio, active_count).color
+        end
+      end
+    end
+  end
+end

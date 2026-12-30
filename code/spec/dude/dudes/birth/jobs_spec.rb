@@ -5,6 +5,7 @@ module Dude
   module Dudes
     module Birth
       describe Jobs do
+        let(:missing) { Claude::Failure::Missing }
         let(:sut) { described_class.new('robin', agents, claude) }
         let(:agents) { Object.new }
         let(:claude) { Object.new }
@@ -53,7 +54,7 @@ module Dude
             context 'when claude fails on the stop' do
               before do
                 listed_after
-                stops(claude, Claude::Failed)
+                stops(claude, Claude::Failure::Failed)
               end
 
               it('removes the job after a failed stop') { sut.drop }
@@ -62,7 +63,7 @@ module Dude
             context 'when claude is gone on the stop' do
               before do
                 listed_after
-                stops(claude, Claude::Missing)
+                stops(claude, Claude::Failure::Missing)
               end
 
               it('returns the removed job') { expect(sut.drop).to eq(%w[job9]) }
@@ -70,7 +71,7 @@ module Dude
 
             context 'when the list is gone' do
               before do
-                mock(agents).rows('--all') { raise(Claude::Missing) }.ordered
+                mock(agents).rows('--all') { raise(missing) }.ordered
               end
 
               it('stops nothing once the list is gone') do
@@ -86,7 +87,7 @@ module Dude
               mock(agents).rows('--all') { old }.ordered
               sut.note
               listed_after
-              stops(Claude)
+              stops(Claude::Cli)
             end
 
             it('runs the claude') { sut.drop }
@@ -98,7 +99,7 @@ module Dude
             let(:sut) { described_class.new('robin') }
 
             before do
-              mock(Loops::Agents).new { agents }
+              mock(Claude::Agents).new { agents }
               mock(agents).rows('--all') { old }
             end
 

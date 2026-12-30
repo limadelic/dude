@@ -101,5 +101,38 @@ module Dude
 
       it('sends the three streams to the null file') { described_class.silence }
     end
+
+    describe '.read' do
+      let(:tty) { false }
+
+      before { stub($stdin).tty? { tty } }
+
+      context 'with a pipe that sends its input' do
+        before do
+          stub($stdin).wait_readable(1) { $stdin }
+          stub($stdin).read { '{}' }
+        end
+
+        it('reads it') { expect(described_class.read).to eq '{}' }
+      end
+
+      context 'with nothing to read' do
+        before { dont_allow($stdin).read }
+
+        context 'with an open pipe that sends nothing' do
+          before { stub($stdin).wait_readable(1) { nil } }
+
+          it('is empty') { expect(described_class.read).to eq '' }
+        end
+
+        context 'with a terminal' do
+          let(:tty) { true }
+
+          before { dont_allow($stdin).wait_readable }
+
+          it('is empty') { expect(described_class.read).to eq '' }
+        end
+      end
+    end
   end
 end

@@ -11,17 +11,17 @@ module Dude
         let(:jobs) { Object.new }
 
         before do
-          mock(Transcript::DudeRegistry).new { real }
+          mock(Roster::Reader).new { real }
           mock(real).load
         end
 
-        it('loads a DudeRegistry') { described_class.new(agents, store) }
+        it('loads a Reader') { described_class.new(agents, store) }
 
         context 'when the agents are left out' do
           before do
-            mock(Loops::Agents).new { agents }
+            mock(Claude::Agents).new { agents }
             mock(Dom::Store).new { store }
-            mock(Job::Reader).new { jobs }
+            mock(Claude::Job::Reader).new { jobs }
           end
 
           it('loads the Agents') { described_class.new }
@@ -30,14 +30,14 @@ module Dude
         context 'when the store is left out' do
           before do
             mock(Dom::Store).new { store }
-            mock(Job::Reader).new { jobs }
+            mock(Claude::Job::Reader).new { jobs }
           end
 
           it('loads the Store') { described_class.new(agents) }
         end
 
         context 'when the jobs are left out' do
-          before { mock(Job::Reader).new { jobs } }
+          before { mock(Claude::Job::Reader).new { jobs } }
 
           it('loads the Reader') { described_class.new(agents, store) }
         end

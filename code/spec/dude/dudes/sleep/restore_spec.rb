@@ -76,7 +76,7 @@ module Dude
           end
 
           it('raises no state') do
-            expect { result }.to raise_error(Claude::NoState, message)
+            expect { result }.to raise_error(Claude::Failure::NoState, message)
           end
         end
 

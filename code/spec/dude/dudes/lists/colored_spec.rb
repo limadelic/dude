@@ -87,8 +87,8 @@ module Dude
 
           before do
             stub(registry).roster { roster }
-            mock(Loops::Agents).new { agents }
-            mock(Job::Reader).new { jobs }
+            mock(Claude::Agents).new { agents }
+            mock(Claude::Job::Reader).new { jobs }
             stub(agents).rows('--all') { rows }
           end
 
@@ -103,7 +103,7 @@ module Dude
 
             before { mock(jobs).call { [job] } }
 
-            it('takes jobs from Job::Reader') { expect(names).to eq([]) }
+            it('takes jobs from the reader') { expect(names).to eq([]) }
           end
         end
       end

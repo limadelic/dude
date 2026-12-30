@@ -7,7 +7,7 @@ Feature: A fork whose parent is removed
 
   Scenario: A removed dude has no gig line
     * > dude wren gig
-      | no dude named wren |
+      | wren is removed, bring it back with: dude wren on |
 
   Scenario: A fork of a removed idol prints the role line of its parent
     * > dude rec.benito ⑂ pup role

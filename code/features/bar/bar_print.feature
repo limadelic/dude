@@ -24,6 +24,12 @@ Feature: dude bar prints the bar that a session drew
       🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
       """
 
+  Scenario: dude bar brain sun prints the brain and the sun
+    * > dude bar brain sun
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░
+      """
+
   @roster:barmodels
   Scenario: dude bar models prints only the models
     * > dude bar models
@@ -58,9 +64,9 @@ Feature: dude bar prints the bar that a session drew
       | context |
 
   @roster:barless
-  Scenario: With no saved bar of dude it says so
+  Scenario: With the bar off and no saved bar it says to put it on
     * > dude bar
-      | no bar yet for dude |
+      | the bar is off, put it on with: dude bar on |
 
   @roster:barless @hook:status_line
   Scenario: dude bar prints the bar that the status line drew

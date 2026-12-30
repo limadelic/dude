@@ -27,9 +27,9 @@ module Spec
     ensure
       $stdout, $stderr = old
     end
-  end
-end
 
-RSpec.configure do |config|
-  config.include Spec::Helpers
+    RSpec.configure do |config|
+      config.include self
+    end
+  end
 end

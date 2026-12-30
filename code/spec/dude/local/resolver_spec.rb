@@ -30,12 +30,12 @@ module Dude
       let(:want) { nil }
 
       before do
-        stub(Transcript::DudeRegistry).new { registry }
+        stub(Dudes::Roster::Reader).new { registry }
         stub(registry).load
         stub(registry).roster { roster }
         stub(registry).doms { doms }
         stub(registry).all_doms { doms }
-        stub(Session).new('sid', claude) { session }
+        stub(Claude::Session).new('sid', claude) { session }
         stub(session).name { name }
         stub(Files).exist?(anything) do |file|
           file.include?('/.claude/silos/') && !file.end_with?('.md')
@@ -51,7 +51,7 @@ module Dude
         stub(Text).read(root) { root_text }
         stub(Text).read(kent_root) { kent_text }
         stub(Files).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
-        stub(Text).read("#{home}/CLAUDE.md") { don_text }
+        stub(Files).text("#{home}/CLAUDE.md") { don_text }
       end
 
       describe '#name' do
@@ -78,7 +78,7 @@ module Dude
 
         before do
           stub(Env).home { '/user' }
-          mock(Session).new(nil, claude_path) { session }.at_least(1)
+          mock(Claude::Session).new(nil, claude_path) { session }.at_least(1)
         end
 
         it('reads the session at the claude path') do

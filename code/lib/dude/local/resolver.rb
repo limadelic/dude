@@ -1,18 +1,20 @@
 require_relative '../env'
 require_relative '../files'
-require_relative 'session'
+require_relative '../claude/session'
 require_relative 'text'
 require_relative 'location'
-require_relative 'index'
-require_relative '../dom/don'
+require_relative 'section/index'
+require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
 
 module Dude
   module Local
     class Resolver
-      Don = Dom::Don
+      Session = Claude::Session
+      Don = Dudes::Dom::Don
       Locator = Dudes::Locator
+      Index = Section::Index
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
@@ -72,7 +74,7 @@ module Dude
         return if listed? || !home
         return owner unless base.include?('.')
 
-        search.idol
+        Locator.new(home, base).idol
       end
 
       def dude_dir
@@ -91,31 +93,27 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        dir = search.owner || indexed_home
+        dir = Locator.new(home, base).owner || indexed_home
         Files.realpath(dir) if dir
       end
 
       private
 
-      def made_folder = Folder.new(name, known: @input['known'])
+      def folder = Folder.new(name, known: @input['known']).path
 
-      def folder = made_folder.path
-
-      def listed? = made_folder.listed?
+      def listed? = Folder.new(name, known: @input['known']).listed?
 
       def root_local
         File.join(root, ROOT) unless fork
       end
 
       def found_home
-        search.found unless listed?
+        Locator.new(home, base).found unless listed?
       end
 
       def indexed_home
         home if indexed_key
       end
-
-      def search = Locator.new(home, base)
 
       def locate
         owner_index || indexed([name], root) || fork_local ||

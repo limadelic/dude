@@ -1,0 +1,39 @@
+require_relative 'state_file'
+require_relative '../../files'
+
+module Dude
+  module Claude
+    module Job
+      class Reader
+        def call
+          states.sort_by { |_, state| age(state) }.reverse
+            .map { |path, state| job(File.dirname(path), state) }
+        end
+
+        private
+
+        def states
+          StateFile.paths
+            .to_h { |path| [path, read(path)] }.compact
+        end
+
+        def age(state)
+          [state['state'] == 'stopped' ? 0 : 1, state['createdAt'].to_s]
+        end
+
+        def read(path)
+          Files.data(Files.read(path))
+        end
+
+        def job(dir, state)
+          {
+            dir: dir, cwd: state['cwd'], name: state['name'],
+            createdAt: state['createdAt'], color: state['color'],
+            sessionId: state['sessionId'],
+            resumeSessionId: state['resumeSessionId']
+          }
+        end
+      end
+    end
+  end
+end

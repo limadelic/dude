@@ -1,15 +1,17 @@
 require_relative 'agent'
+require_relative 'definitions'
+require_relative 'owner'
 require_relative 'refusal'
 require_relative 'own'
 require_relative 'path'
 require_relative 'stint'
-require_relative '../dudes/address'
+require_relative '../dudes/talk/address'
 require_relative '../dudes/talk/gate'
 
 module Dude
   class Minion
     class Rule
-      Address = Dudes::Address
+      Address = Dudes::Talk::Address
       Gate = Dudes::Talk::Gate
       Own = Minion::Own
       Path = Minion::Path
@@ -18,13 +20,18 @@ module Dude
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
                 'smaller and send a new minion'
 
-      def initialize(desk)
+      PROMPT = 'no prompt for a minion: use one plain command per call, ' \
+               'or report it to your owner'
+
+      def initialize(desk, definitions: Definitions)
         @desk = desk
+        @definitions = definitions
       end
 
       def reason(data)
         name = @desk.name(data['session_id'])
         return unless name
+        return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
         talk(data, name) || dude_reason(data, name)
       end
@@ -41,6 +48,10 @@ module Dude
 
       def text(input) = input['message'] || input['content']
 
+      def prompt(data)
+        PROMPT if data.key?('agent_id')
+      end
+
       def dude_reason(data, name)
         return refusal(data, name) unless data.key?('agent_id')
 
@@ -50,7 +61,7 @@ module Dude
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)
         return if picture_read?(data, name)
-        return agent_reason(data) if data['tool_name'] == 'Agent'
+        return agent_reason(data, name) if data['tool_name'] == 'Agent'
 
         Refusal.new(data['tool_name']).reason
       end
@@ -69,8 +80,11 @@ module Dude
           Path.new(data.dig('tool_input', 'file_path'), data['cwd']).picture?
       end
 
-      def agent_reason(data)
-        Agent.new(data['tool_input'], @desk.definitions(data['cwd'])).reason
+      def agent_reason(data, name)
+        input = data['tool_input']
+        definitions = @definitions.new(@desk.home, data['cwd'])
+        text = definitions.text(input['subagent_type'])
+        Agent.new(input, text).reason || Owner.new(input, name, text).reason
       end
 
       def late?(data, name)

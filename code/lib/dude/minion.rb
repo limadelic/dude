@@ -1,43 +1,56 @@
 require 'json'
 require_relative 'terminal'
-require_relative 'bar/input'
-require_relative 'disk/launcher'
 require_relative 'minion/desk'
 require_relative 'minion/rule'
 
 module Dude
   class Minion
-    include Disk
-    Input = Bar::Input
-
-    def initialize(
-      name, input = Input.new, rule = Rule.new(Desk.new(name)),
-      launcher = Launcher.new
-    )
+    def initialize(name, input = Terminal, rule = Rule.new(Desk.new(name)))
       @input = input
       @rule = rule
-      @launcher = launcher
     end
 
     def run
-      reason = call_reason
-      answer(reason) if reason
-      @launcher.start
+      data = call_data
+      answer(data, call_reason(data))
     rescue StandardError
       nil
     end
 
     private
 
-    def answer(reason)
-      Terminal.puts JSON.generate(deny(reason))
+    def answer(data, reason)
+      return unless reason
+
+      Terminal.puts JSON.generate(output(data, reason))
       Terminal.flush
     end
 
-    def call_reason
-      @rule.reason(JSON.parse(@input.read))
+    def call_data
+      JSON.parse(@input.read)
     rescue StandardError
       nil
+    end
+
+    def call_reason(data)
+      @rule.reason(data) if data
+    rescue StandardError
+      nil
+    end
+
+    def output(data, reason)
+      return ask(reason) if data['hook_event_name'] == 'PermissionRequest'
+
+      deny(reason)
+    end
+
+    def ask(reason)
+      {
+        hookSpecificOutput: {
+          hookEventName: 'PermissionRequest',
+          decision: { behavior: 'deny', message: reason }
+        }
+      }
     end
 
     def deny(reason)

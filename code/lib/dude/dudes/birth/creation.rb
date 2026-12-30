@@ -1,19 +1,20 @@
-require_relative '../claude/missing'
-require_relative '../hush'
+require_relative '../../claude/failure/missing'
+require_relative 'hush'
 require_relative '../../env'
-require_relative '../../homes'
+require_relative '../place'
 require_relative '../../terminal'
 require_relative '../home'
 require_relative 'jobs'
 require_relative 'kit'
 require_relative 'start'
+require_relative 'start_folder'
 
 module Dude
   module Dudes
     module Birth
       class Creation
         Failed = Start::Failed
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
@@ -33,7 +34,11 @@ module Dude
 
         def name = @name ||= choice.free
 
-        def folder = @dom ? @dom['path'] : Homes.start(Env.here)
+        def folder
+          @dom ? StartFolder.dom_folder(@dom) : Place.start(Env.here)
+        end
+
+        def home_folder = @dom ? @dom['path'] : folder
 
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 
@@ -45,7 +50,7 @@ module Dude
           @kit.aside(choice.twin(@name)) if choice.twin(@name)
         end
 
-        def choice = @choice ||= @kit.choice(@dom, folder)
+        def choice = @choice ||= @kit.choice(@dom, home_folder)
 
         def removed?(name) = @registry.removed.include?(name)
 
@@ -74,7 +79,7 @@ module Dude
           written = @kit.written?(@id)
           raise Failed, 'the session did not start' unless written
 
-          paint if @color
+          paint
           place
           Terminal.puts "made: #{@name}"
         end
@@ -82,7 +87,9 @@ module Dude
         def place = @dom && @kit.place(@dom['name'], @name)
 
         def paint
-          return if @kit.paint(@id, @color)
+          color = @color || @kit.idol_color(@name)
+          return unless color
+          return if @kit.paint(@id, color)
 
           raise Failed, "#{@name} has no session"
         end
@@ -113,7 +120,7 @@ module Dude
 
         def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-        def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
+        def home = @home ||= Home.new(home_folder, @dom&.dig('name'), @name)
 
         def refuse = failed("#{@name} is there already")
 

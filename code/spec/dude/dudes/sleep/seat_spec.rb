@@ -97,13 +97,15 @@ module Dude
           end
 
           context 'when the cores are followed' do
-            let(:cores) { Object.new }
+            let(:parents) { Object.new }
             let(:sut) do
-              described_class.new(path, store: store, cores: cores, lock: lock)
+              described_class.new(
+                path, store: store, parents: parents, lock: lock
+              )
             end
 
             before do
-              mock(cores).follow(data, 'dudes', ['oak2'])
+              mock(parents).follow(data, 'dudes', ['oak2'])
             end
 
             it('follows the name') { sut.call('oak2', 'o2') }

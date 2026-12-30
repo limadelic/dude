@@ -12,3 +12,8 @@ Feature: A section word with no name means dude
       | plans | - plan the night |
       | todos | no todos         |
       | riley | no riley         |
+
+  @roster:none
+  Scenario: A section word with no dude at all follows the folder like local
+    * > dude todo
+      | no local here or above, start one with: dude set KEY WORDS |

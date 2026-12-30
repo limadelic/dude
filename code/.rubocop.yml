@@ -30,8 +30,8 @@ Eli/StepList:
 Eli/RealObject:
   Ours: Dude
   Values:
-    - Dude::Helpers::Target::MoveTarget
-    - Dude::Filters::Filter
+    - Dude::Dudes::Moves::MoveTarget
+    - Dude::Interface::Filters::Filter
 
 Eli/FewFiles:
   Skip:
@@ -96,13 +96,15 @@ Eli/Port:
       - lib/spec/path/host.rb
       - spec/dude/shell_spec.rb
     network:
-      - lib/dude/status_line/spend/http.rb
-      - spec/dude/status_line/spend/http_spec.rb
+      - lib/dude/usage/spend/http.rb
+      - spec/dude/usage/spend/http_spec.rb
     random:
-      - lib/dude/pomo/dice.rb
+      - lib/dude/interface/pomo/dice.rb
     gems:
       - lib/dude/eli.rb
-      - lib/dude/loops/period.rb
+      - lib/dude/dudes/talk/loops/period.rb
+      - lib/dude/start/gems.rb
       - spec/dude/eli_spec.rb
+      - spec/dude/start/gems_spec.rb
       - spec/gemspec_spec.rb
 

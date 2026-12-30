@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../../transcript/dude_registry'
+require_relative '../roster/reader'
 require_relative '../roster/shape'
 require_relative '../../terminal'
 require_relative '../../files'
@@ -8,7 +8,7 @@ module Dude
   module Dudes
     module Talk
       class HomeFile
-        DudeRegistry = Transcript::DudeRegistry
+        Reader = Dudes::Roster::Reader
         Shape = Roster::Shape
 
         LIMIT = 10_000
@@ -18,7 +18,7 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(path, registry = DudeRegistry.path)
+        def initialize(path, registry = Reader.path)
           @path = File.expand_path(path)
           @registry = registry
         end

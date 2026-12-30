@@ -31,6 +31,22 @@ module Dude
             end
           end
 
+          context 'when the dom has a label' do
+            let(:name) { 'otter' }
+            let(:dom) { 'zulu' }
+            let(:doms) do
+              {
+                'zulu' => {
+                  'path' => '/fixture/zulu', 'label' => '~/dom/zulu  🦓'
+                }
+              }
+            end
+
+            it('gives the label of the dom expanded') do
+              expect(folder).to eq(File.expand_path('~/dom/zulu  🦓'))
+            end
+          end
+
           context 'when the dude has no dom and a silos home' do
             let(:name) { 'finch' }
             let(:dom) { nil }

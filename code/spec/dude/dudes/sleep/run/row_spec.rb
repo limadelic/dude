@@ -65,7 +65,7 @@ module Dude
               before { fig['name'] = 'wren' }
 
               it('refuses, names both') do
-                expect { found }.to raise_error(Claude::Busy, msg)
+                expect { found }.to raise_error(Claude::Failure::Busy, msg)
               end
             end
 

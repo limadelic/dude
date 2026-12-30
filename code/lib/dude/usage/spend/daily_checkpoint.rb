@@ -1,0 +1,55 @@
+require 'json'
+require_relative '../../files'
+require_relative '../../env'
+
+module Dude
+  module Usage
+    module Spend
+      class DailyCheckpoint
+        def initialize(path = nil)
+          @path = path || File.join(Env.claude, 'status.json')
+        end
+
+        def read
+          data = read_all
+          fields(data)
+        end
+
+        def write(spent:, date:, month_spend_at_day_start: nil,
+          days_left: nil)
+          data = read_all
+          update_data(
+            data, spent, date, month_spend_at_day_start, days_left
+          )
+          write_file(data)
+        end
+
+        private
+
+        def read_all
+          Files.data(Files.found(@path)) || {}
+        end
+
+        def update_data(data, spent, date, month_spend_at_day_start,
+          days_left)
+          data['spent'] = spent
+          data['date'] = date
+          data['month_spend_at_day_start'] = month_spend_at_day_start if
+            month_spend_at_day_start
+          data['days_left'] = days_left if days_left
+        end
+
+        def write_file(data)
+          Files.replace(@path, JSON.generate(data))
+        end
+
+        def fields(data)
+          %w[spent date month_spend_at_day_start days_left]
+            .each_with_object({}) do |name, out|
+              out[name.to_sym] = data[name] if data.key?(name)
+            end
+        end
+      end
+    end
+  end
+end

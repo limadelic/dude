@@ -1,13 +1,14 @@
 Gem::Specification.new do |s|
   s.name        = 'duder'
   s.version     = '0.2.7'
-  s.summary     = 'Claude Code sessions with a name, notes and a bar.'
+  s.summary     = 'Claude Code sessions with a name, notes and a bar. ' \
+                  'The guide is at xvcd.org.'
   s.authors     = ['limadelic']
   s.homepage    = 'https://xvcd.org/'
   s.files       = Dir.glob(
     %w[
       lib/rubygems_plugin.rb lib/dude.rb lib/dude/**/*.rb bin/dude
-      lib/dude/status_line/price_rates.json
+      lib/dude/usage/price_rates.json
     ],
     base: __dir__
   )
@@ -17,7 +18,7 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 3.3'
   s.add_dependency 'thor'
   s.add_dependency 'cronex'
-  s.add_dependency 'elint', '~> 0.0.2'
+  s.add_dependency 'elint', '~> 0.0.3'
   s.add_development_dependency 'rubocop'
   s.add_development_dependency 'cucumber'
   s.add_development_dependency 'rr'

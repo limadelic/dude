@@ -1,4 +1,4 @@
-require_relative '../homes'
+require_relative 'place'
 require_relative '../files'
 
 module Dude
@@ -11,7 +11,7 @@ module Dude
       end
 
       def path
-        Homes.existing(@folder, @name)
+        Place.existing(@folder, @name)
       end
 
       def self.files(name, dom)

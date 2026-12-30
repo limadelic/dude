@@ -35,6 +35,18 @@ Feature: The Locals section of a core lists its live forks
       - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
       """
 
+  Scenario: Mv of a fork to a name of its own drops its row
+    * > dude otter ⑂ dew mv crow
+      | otter ⑂ dew is crow now |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+      """
+      # otter
+
+      ## Locals
+
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      """
+
   Scenario: Mv of a core moves its fork rows to the Locals of the new name
     * > dude otter mv wren
       | otter is wren now |
@@ -55,9 +67,15 @@ Feature: The Locals section of a core lists its live forks
     * > dude otter new fork kit
       | made: otter ⑂ kit |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
-      | - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md |
-      | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
-      | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+      """
+      # otter
+
+      ## Locals
+
+      - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
 
   Scenario: -rm of a fork restores its row
     * > dude otter new fork kit
@@ -69,9 +87,15 @@ Feature: The Locals section of a core lists its live forks
     * > dude otter ⑂ kit -rm
       | back: otter ⑂ kit |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
-      | - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md |
-      | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
-      | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+      """
+      # otter
+
+      ## Locals
+
+      - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
 
   Scenario: On of a new fork finds it on
     * > dude otter new fork kit
@@ -99,12 +123,24 @@ Feature: The Locals section of a core lists its live forks
       | made: otter ⑂ kit |
       | made: lark ⑂ kit  |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
-      | - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md |
-      | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
-      | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+      """
+      # otter
+
+      ## Locals
+
+      - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
-      | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
-      | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+      """
+      # lark
+
+      ## Locals
+
+      - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md
+      - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md
+      """
 
   Scenario: A new fork of a core with a removed fork is made
     * > dude otter ⑂ dew rm

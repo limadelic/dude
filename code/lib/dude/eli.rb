@@ -1,5 +1,5 @@
 require 'stringio'
-require_relative 'homes'
+require_relative 'env'
 require_relative 'terminal'
 
 module Dude
@@ -21,7 +21,7 @@ module Dude
     def self.local(argv)
       out = StringIO.new
       code = Terminal.swap(out) { lint(argv) }
-      Terminal.print Homes.tilde(out.string)
+      Terminal.print Env.tilde(out.string)
       code
     end
 
@@ -29,7 +29,7 @@ module Dude
       code, out, err = run(argv)
       return [] if code.zero?
 
-      hits = Homes.tilde(out).lines(chomp: true)
+      hits = Env.tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 

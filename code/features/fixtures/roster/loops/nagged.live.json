@@ -3,7 +3,7 @@
     "id": "7f1a2b3c-0021-4000-8000-000000000021",
     "name": "bay.reed",
     "status": "waiting",
-    "waitingFor": "permission",
+    "waitingFor": "permission prompt",
     "pid": 6205,
     "startedAt": 1796000000000,
     "cwd": "$HOME/bay"

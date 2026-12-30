@@ -1,8 +1,8 @@
+require_relative '../../claude/failure/missing'
 require 'json'
-require_relative '../../helpers/registry'
-require_relative '../../job/reader'
-require_relative '../../uninstall/real_path'
-require_relative '../../loops/agents'
+require_relative '../../claude/job/reader'
+require_relative '../../files'
+require_relative '../../claude/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
 require_relative '../../terminal'
@@ -11,12 +11,13 @@ module Dude
   module Dudes
     module Lists
       class Twins
-        include Helpers
-        RealPath = Uninstall::RealPath
-        Agents = Loops::Agents
-        LOADED = Registry::LOADED
-        Reader = Job::Reader
-        Missing = Claude::Missing
+        Agents = Claude::Agents
+        Reader = Claude::Job::Reader
+        Missing = Claude::Failure::Missing
+
+        def initialize(registry)
+          @registry = registry
+        end
 
         def run
           rows = Agents.new.rows('--all')
@@ -32,14 +33,14 @@ module Dude
         private
 
         def doms
-          LOADED.doms.values.map do |dom|
+          @registry.doms.values.map do |dom|
             folder(dom['label'])
           end
         end
 
         def folder(label)
           path = File.expand_path(label)
-          RealPath.folder(path)
+          Files.real(path) || path
         end
       end
     end

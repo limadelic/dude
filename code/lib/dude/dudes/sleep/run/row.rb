@@ -1,11 +1,11 @@
-require_relative '../../claude'
+require_relative '../../../claude/cli'
 
 module Dude
   module Dudes
     module Sleep
       module Run
         module Row
-          Busy = Claude::Busy
+          Busy = Claude::Failure::Busy
 
           def self.find(rows, session, name)
             refuse(name, of(rows, name))

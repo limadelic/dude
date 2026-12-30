@@ -150,6 +150,25 @@ module Dude
       it('asks Dir.exist?') { expect(directory).to be true }
     end
 
+    describe '.real' do
+      before do
+        stub(File).realpath('/link') { '/real' }
+        stub(File).realpath('/gone') { raise Errno::ENOENT }
+      end
+
+      subject(:real) { described_class.real(path) }
+
+      let(:path) { '/link' }
+
+      it('gives the real path') { expect(real).to eq '/real' }
+
+      context 'when the path is gone' do
+        let(:path) { '/gone' }
+
+        it('gives nil') { expect(real).to be_nil }
+      end
+    end
+
     describe '.mktmpdir' do
       before { mock(Dir).mktmpdir('claude') { 'folder' } }
 

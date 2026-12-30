@@ -1,10 +1,10 @@
-require_relative '../../job/find'
+require_relative '../../claude/job/find'
 
 module Dude
   module Dudes
     module Lists
       class TwinGroups
-        Find = Job::Find
+        Find = Claude::Job::Find
 
         KEYS = %w[name sessionId pid state status cwd startedAt]
 

@@ -18,6 +18,7 @@ Feature: On and off start and stop dudes
         otter
       """
 
+  @roster:diedon
   Scenario: On starts a dude that is off
     * > dude wren on
       | on: wren |
@@ -27,6 +28,28 @@ Feature: On and off start and stop dudes
   Scenario: On brings back a dude that has no job
     * > dude finch on
       | on: finch |
+
+  @roster:listed @off:listed
+  Scenario: On brings back a removed dude, as -rm does
+    * > dude ls
+      | ~dude |
+    * > dude on
+      | back: dude |
+    * > dude ls
+      """
+        dude
+      """
+
+  @roster:listed @off:listed
+  Scenario: On by the removed dude's own name brings it back the same way
+    * > dude ls
+      | ~dude |
+    * > dude dude on
+      | back: dude |
+    * > dude ls
+      """
+        dude
+      """
 
   Scenario: Off and on take each dude of the set
     * > dude dom elm off
@@ -39,6 +62,43 @@ Feature: On and off start and stop dudes
       on: elm.fern
       on: elm.reed
       """
+
+  @roster:forkdoms
+  Scenario: Off with a pattern stops each dom that it matches
+    * > dude doms fig* off
+      """
+      off: otter
+      off: reed
+      off: reed ⑂ feat
+      """
+    * > dude crow on
+      | crow is on already |
+
+  @roster:forkdoms
+  Scenario: On with a pattern starts each dom that it matches
+    * > dude doms fig* off
+      """
+      off: otter
+      off: reed
+      off: reed ⑂ feat
+      """
+    * > dude doms fig* on
+      """
+      on: otter
+      on: reed
+      on: reed ⑂ feat
+      """
+
+  @roster:busy
+  Scenario: A busy dude in the first dom does not stop the later doms
+    * > dude doms * off
+      | heron is busy, try again when the work is done |
+      | off: elm |
+      | off: elm.fern |
+
+  Scenario: A pattern that matches no dom says so
+    * > dude doms zz* off
+      | No dom matches zz*. Type dude doms to see the doms. |
 
   Scenario: Off does not stop a busy dude
     * > dude heron off

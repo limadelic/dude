@@ -3,13 +3,10 @@ require_relative '../../../lib/dude/minion'
 
 module Dude
   describe Minion::Agent do
-    let(:definitions) { Object.new }
     let(:text) { '' }
     let(:asked) { {} }
     let(:input) { { 'subagent_type' => 'walter' }.merge(asked) }
-    let(:reason) { described_class.new(input, definitions).reason }
-
-    before { stub(definitions).text('walter') { text } }
+    let(:reason) { described_class.new(input, text).reason }
 
     it 'asks for haiku' do
       expect(reason).to eq 'send the minion with model haiku'
