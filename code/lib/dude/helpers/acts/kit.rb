@@ -1,5 +1,5 @@
 require_relative '../../dudes/dom/jobs/sort'
-require_relative '../../dudes/aside'
+require_relative '../../dudes/moves/aside'
 require_relative '../../dudes/moves/mv_names'
 require_relative '../../dudes/moves/relocate/move'
 require_relative '../../dudes/moves/rename'
@@ -15,7 +15,7 @@ module Dude
         Targets = Helpers::Target::Targets
         Reader = Dudes::Roster::Reader
         Sort = Dudes::Dom::Jobs::Sort
-        Aside = Dudes::Aside
+        Aside = Dudes::Moves::Aside
         Move = Dudes::Moves::Relocate::Move
 
         def initialize(words)

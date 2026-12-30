@@ -1,6 +1,6 @@
 require_relative '../../claude/failure/missing'
 require_relative '../sleep/parked'
-require_relative '../aside'
+require_relative '../moves/aside'
 require_relative '../../claude/agents'
 
 module Dude
@@ -8,6 +8,7 @@ module Dude
     module Lists
       class Known
         Agents = Claude::Agents
+        Aside = Dudes::Moves::Aside
         Parked = Sleep::Parked
         Missing = Claude::Failure::Missing
 

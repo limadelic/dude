@@ -2,11 +2,12 @@ require_relative '../grammar/name'
 require_relative '../files'
 require_relative 'home'
 require_relative 'birth/name_taken'
-require_relative 'aside'
+require_relative 'moves/aside'
 
 module Dude
   module Dudes
     class Choice
+      Aside = Dudes::Moves::Aside
       NameTaken = Birth::NameTaken
       DEFAULT = Grammar::Name::DEFAULT
 

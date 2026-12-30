@@ -2,7 +2,7 @@ require_relative '../../dudes/dom/assignment'
 require_relative '../../dudes/dom/store'
 require_relative '../../env'
 require_relative '../../claude/agents'
-require_relative '../../dudes/aside'
+require_relative '../../dudes/moves/aside'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/sleep/parked'
 require_relative '../../refusal'
@@ -20,7 +20,7 @@ module Dude
         Agents = Claude::Agents
         MoveTarget = Dudes::Moves::MoveTarget
         Parked = Dudes::Sleep::Parked
-        Aside = Dudes::Aside
+        Aside = Dudes::Moves::Aside
         Sentence = Grammar::Sentence
         Lookup = Dudes::Lookup
 

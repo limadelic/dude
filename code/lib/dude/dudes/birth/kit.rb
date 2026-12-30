@@ -1,7 +1,7 @@
 require_relative '../dom/jobs/move'
 require_relative '../dom/jobs/sort'
 require_relative '../../claude/agents'
-require_relative '../aside'
+require_relative '../moves/aside'
 require_relative '../choice'
 require_relative '../paint'
 require_relative '../parentage'
@@ -15,6 +15,7 @@ module Dude
     module Birth
       class Kit
         include Dom::Jobs
+        Aside = Dudes::Moves::Aside
         Agents = Claude::Agents
         Parentage = Dudes::Parentage
         Parked = Sleep::Parked

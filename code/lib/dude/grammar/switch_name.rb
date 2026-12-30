@@ -5,7 +5,7 @@ require_relative 'sentence'
 require_relative 'at_name'
 require_relative 'leading_name'
 require_relative 'group_name'
-require_relative '../dudes/aside'
+require_relative '../dudes/moves/aside'
 require_relative '../dudes/lists/known'
 require_relative '../dudes/parentage'
 require_relative 'on_off_dude'
@@ -15,6 +15,7 @@ module Dude
   module Grammar
     class SwitchName
       include Dudes
+      Aside = Dudes::Moves::Aside
       NAMED = Filters::NAMED
       LIST = Commands::LIST
       Known = Lists::Known

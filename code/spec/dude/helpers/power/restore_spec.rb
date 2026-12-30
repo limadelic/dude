@@ -18,7 +18,7 @@ module Dude
 
         before do
           stub(Env).session { 'g1' }
-          mock(Dudes::Aside).takeover(registry, words).ordered
+          mock(Dudes::Moves::Aside).takeover(registry, words).ordered
           mock(registry).retired { retired }.ordered
           stub(Pending).new(words, retired, 'g1') { pending }
           stub(pending).call { targets }

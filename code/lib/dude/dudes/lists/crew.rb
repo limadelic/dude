@@ -1,4 +1,4 @@
-require_relative '../aside'
+require_relative '../moves/aside'
 require_relative '../sleep/parked'
 require_relative 'dons'
 require_relative 'predicates'
@@ -7,6 +7,7 @@ module Dude
   module Dudes
     module Lists
       class Crew
+        Aside = Dudes::Moves::Aside
         Parked = Sleep::Parked
 
         def initialize(registry, struck, parentage)

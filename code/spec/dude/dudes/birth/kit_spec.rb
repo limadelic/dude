@@ -49,7 +49,7 @@ module Dude
 
         describe '#aside' do
           before do
-            mock(Aside).new('robin', registry) { role }
+            mock(Moves::Aside).new('robin', registry) { role }
             mock(role).call { 'robin2' }
           end
 

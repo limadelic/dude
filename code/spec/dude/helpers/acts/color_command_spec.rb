@@ -225,7 +225,7 @@ module Dude
             mock(Target::Targets).new(
               Grammar::DefaultName::TARGET, registry, takeover: false
             ) { targets }
-            dont_allow(Dudes::Aside).takeover
+            dont_allow(Dudes::Moves::Aside).takeover
           end
 
           context 'when the holder has a session' do

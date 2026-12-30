@@ -60,7 +60,7 @@ module Dude
           before do
             stub(registry).roster.with_no_args { roster }
             stub(registry).parentage.with_no_args { parentage }
-            stub(Dudes::Aside).takeover(registry, words)
+            stub(Dudes::Moves::Aside).takeover(registry, words)
             stub(agents).rows('--all') { agent_rows }
             stub(Dudes::Dom::Store).new(registry) { store }
             stub(store).load.with_no_args { [] }
@@ -335,7 +335,7 @@ module Dude
         describe 'refusal' do
           before do
             stub(agents).rows('--all') { agent_rows }
-            dont_allow(Dudes::Aside).takeover(registry, words)
+            dont_allow(Dudes::Moves::Aside).takeover(registry, words)
           end
 
           context 'when two running sessions have the name of a roster row' do
@@ -372,7 +372,7 @@ module Dude
             stub(registry).roster.with_no_args { roster }
             stub(registry).parentage.with_no_args { parentage }
             stub_doms
-            stub(Dudes::Aside).takeover(registry, words)
+            stub(Dudes::Moves::Aside).takeover(registry, words)
           end
 
           context 'when the dude has a roster row' do
@@ -407,7 +407,7 @@ module Dude
           context 'when takeover is on' do
             before do
               mock(agents).rows('--all') { agent_rows }.ordered
-              mock(Dudes::Aside).takeover(registry, words).ordered
+              mock(Dudes::Moves::Aside).takeover(registry, words).ordered
               mock(registry).roster.with_no_args { roster }.ordered
               stub(registry).parentage.with_no_args { parentage }
               stub_doms
@@ -422,7 +422,7 @@ module Dude
               stub(registry).roster.with_no_args { roster }
               stub(registry).parentage.with_no_args { parentage }
               stub_doms
-              dont_allow(Dudes::Aside).takeover
+              dont_allow(Dudes::Moves::Aside).takeover
             end
 
             it('sets nothing aside') { off.call }

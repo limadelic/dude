@@ -44,7 +44,7 @@ module Dude
 
         describe '#takeover' do
           before do
-            mock(Dudes::Aside).takeover(:rows, ['wren']) { :done }
+            mock(Dudes::Moves::Aside).takeover(:rows, ['wren']) { :done }
           end
 
           it('sets the names aside') do
@@ -53,7 +53,7 @@ module Dude
         end
 
         describe '#aside' do
-          before { mock(Dudes::Aside).plan(:rows, ['wren']) { [:plan] } }
+          before { mock(Dudes::Moves::Aside).plan(:rows, ['wren']) { [:plan] } }
 
           it('plans for the words') { expect(sut.aside(:rows)).to eq([:plan]) }
         end

@@ -60,7 +60,7 @@ module Dude
           before do
             stub(homes).new(folder, 'fig', 'dude') { home }
             stub(homes).new(folder, 'fig', 'Dude') { home }
-            mock(Aside).taken?('Dude', registry, rows, home) { false }
+            mock(Moves::Aside).taken?('Dude', registry, rows, home) { false }
           end
 
           it('takes the default name') { expect(sut.free).to eq('dude') }
@@ -74,7 +74,7 @@ module Dude
             stub(homes).new(folder, 'fig', 'dude') { home }
             stub(homes).new(folder, 'fig', 'dude1') { home }
             stub(homes).new(folder, 'fig', 'Dude') { home }
-            mock(Aside).taken?('Dude', registry, rows, home) { true }
+            mock(Moves::Aside).taken?('Dude', registry, rows, home) { true }
           end
 
           it('skips the removed name it holds') do
@@ -108,7 +108,9 @@ module Dude
           let(:removed) { ['robin'] }
           let(:held) { Object.new }
 
-          before { mock(Aside).taken?('robin', registry, rows, home) { held } }
+          before do
+            mock(Moves::Aside).taken?('robin', registry, rows, home) { held }
+          end
 
           it('is what the aside says of his folder') do
             expect(taken).to be(held)

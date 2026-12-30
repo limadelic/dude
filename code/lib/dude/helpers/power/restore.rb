@@ -1,6 +1,6 @@
 require_relative '../../env'
 require_relative '../../terminal'
-require_relative '../../dudes/aside'
+require_relative '../../dudes/moves/aside'
 require_relative '../../dudes/roster'
 require_relative 'only_dom'
 require_relative 'pending'
@@ -10,6 +10,7 @@ module Dude
   module Helpers
     module Power
       class Restore
+        Aside = Dudes::Moves::Aside
         Relaunch = Dudes::Sleep::Relaunch
         include Dudes
 
