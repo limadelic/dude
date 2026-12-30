@@ -19,10 +19,10 @@ require_relative '../env'
 require_relative '../disk/hdd'
 require_relative '../commit/tcr'
 require_relative '../texts/global'
-require_relative '../launch/no_worktree'
-require_relative '../launch/yolo'
-require_relative '../launch/guide'
-require_relative '../launch/update'
+require_relative '../minion/no_worktree'
+require_relative '../start/yolo'
+require_relative '../start/guide'
+require_relative '../start/update'
 require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
@@ -38,13 +38,14 @@ module Dude
       TranscriptCommand = Helpers::TranscriptCommand
       Hooks = Interface::Hooks
       Bar = Interface::Bar
+      NoWorktree = Minion::NoWorktree
       extend Entry::SentenceEntry
       include Grammar
       extend SentenceHelp
       include Commit
       include Disk
       include Texts
-      include Launch
+      include Start
       HomeFile = Dudes::Talk::HomeFile
       RecapCommand = Notes::RecapCommand
       TEXT = Usage::TEXT

@@ -43,6 +43,12 @@ module Dude
       nil
     end
 
+    def self.real(path)
+      realpath(path)
+    rescue SystemCallError
+      nil
+    end
+
     def self.json(path)
       data = found(path, encoding: 'UTF-8')
       JSON.parse(data) if data

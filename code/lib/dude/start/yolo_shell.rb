@@ -1,0 +1,34 @@
+require 'shellwords'
+require_relative '../env'
+require_relative '../files'
+
+module Dude
+  module Start
+    class YoloShell
+      RC = { 'zsh' => '~/.zshrc', 'bash' => '~/.bashrc' }
+
+      def argv(line)
+        kind = name
+        return Shellwords.split(line) unless kind
+
+        [kind, '-c', "source #{RC[kind]}; #{line}"]
+      end
+
+      private
+
+      def name
+        path = Env['SHELL'].to_s
+        kind = File.basename(path)
+        kind if RC.key?(kind) && usable?(path) && on_path?(kind)
+      end
+
+      def usable?(path) = Files.file?(path) && Files.executable?(path)
+
+      def on_path?(kind)
+        Env.fetch('PATH', '').split(':').any? do |dir|
+          Files.executable?(File.join(dir, kind))
+        end
+      end
+    end
+  end
+end

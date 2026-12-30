@@ -2,7 +2,7 @@ require_relative '../../claude/failure/missing'
 require 'json'
 require_relative '../../helpers/registry'
 require_relative '../../claude/job/reader'
-require_relative '../../uninstall/real_path'
+require_relative '../../files'
 require_relative '../../claude/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
@@ -13,7 +13,6 @@ module Dude
     module Lists
       class Twins
         include Helpers
-        RealPath = Uninstall::RealPath
         Agents = Claude::Agents
         LOADED = Registry::LOADED
         Reader = Claude::Job::Reader
@@ -40,7 +39,7 @@ module Dude
 
         def folder(label)
           path = File.expand_path(label)
-          RealPath.folder(path)
+          Files.real(path) || path
         end
       end
     end

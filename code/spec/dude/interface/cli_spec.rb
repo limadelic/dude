@@ -2,8 +2,8 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/interface/cli'
 require_relative '../../examples/local_words'
 require_relative '../../../lib/dude/commit/tcr'
-require_relative '../../../lib/dude/launch/guide'
-require_relative '../../../lib/dude/launch/yolo'
+require_relative '../../../lib/dude/start/guide'
+require_relative '../../../lib/dude/start/yolo'
 
 module Dude
   module Helpers
@@ -147,7 +147,7 @@ module Dude
 
       describe 'yolo' do
         before do
-          dont_allow(Launch::Yolo).new
+          dont_allow(Start::Yolo).new
           mock_abort(usage_text)
         end
 
@@ -158,7 +158,7 @@ module Dude
 
       describe 'guide' do
         before do
-          dont_allow(Launch::Guide).new
+          dont_allow(Start::Guide).new
           mock_abort(usage_text)
         end
 
@@ -249,7 +249,7 @@ module Dude
       end
 
       describe 'update' do
-        before { mock(Launch::Update).new.mock!.run }
+        before { mock(Start::Update).new.mock!.run }
 
         it('runs the update') { cli(%w[update]) }
       end
