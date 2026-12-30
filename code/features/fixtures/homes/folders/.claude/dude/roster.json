@@ -68,7 +68,7 @@
   "doms": {
     "reef": { "path": "$HOME/reef" },
     "dune": { "path": "$HOME/dune" },
-    "bay": { "path": "$HOME/bay", "don": "bay.reed" },
+    "bay": { "path": "$HOME/bay", "don": "bay.reed", "label": "$HOME/dom/bay" },
     "moss": { "path": "$HOME/moss" },
     "elm": { "path": "$HOME/elm", "don": "elm.wren" },
     "fir": { "path": "$HOME/fir" }

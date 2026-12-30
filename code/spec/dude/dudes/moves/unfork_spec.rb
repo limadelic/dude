@@ -31,10 +31,7 @@ module Dude
 
         before do
           stub(registry).roster do
-            {
-              'wren' => { 'parent' => 'otter', 'fork' => 'dew' },
-              'otter' => { 'home' => '/fig/otter' }
-            }
+            { 'wren' => { 'parent' => 'otter', 'fork' => 'dew' } }
           end
           stub(registry).doms { { 'plum' => { 'path' => '/plum' } } }
           stub(Roster).new { roster }
@@ -43,7 +40,7 @@ module Dude
           stub(home).path { '/plum/pine' }
           stub(Files).exist?('/plum/pine') { false }
           stub(Roster::Listener).for(:unfork) { klass }
-          mock(klass).new('/fig/otter', 'dew', '/plum/pine') { heir }
+          mock(klass).new('otter', 'dew', '/plum/pine') { heir }
           mock(heir).aside.ordered
           mock(home).make.ordered
           mock(heir).move.ordered

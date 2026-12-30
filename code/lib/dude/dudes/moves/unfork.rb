@@ -45,7 +45,7 @@ module Dude
           @heir ||= Listener.for(:unfork).new(parent, @row['fork'], home.path)
         end
 
-        def parent = @registry.roster.dig(@row['parent'], 'home')
+        def parent = @row['parent']
 
         def home
           @home ||= Home.new(@registry.doms.dig(@dom, 'path'), @dom, @new)

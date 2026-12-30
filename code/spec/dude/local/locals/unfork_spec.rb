@@ -5,9 +5,15 @@ module Dude
   module Local
     module Locals
       describe Unfork do
-        let(:sut) { described_class.new('/plum/wren', 'dew', '/home/pine') }
+        let(:sut) { described_class.new('wren', 'dew', '/home/pine') }
+        let(:folder) { Object.new }
         let(:local) { '/plum/wren/CLAUDE.local.dew.md' }
         let(:own) { '/home/pine/CLAUDE.local.md' }
+
+        before do
+          stub(Folder).new('wren', known: true) { folder }
+          stub(folder).path { '/plum/wren' }
+        end
 
         describe '#aside' do
           context 'when the fork has a local' do
@@ -47,6 +53,17 @@ module Dude
 
             it('moves nothing') { sut.move }
           end
+        end
+
+        describe 'when the parent has no folder' do
+          before do
+            mock(Folder).new('wren', known: true) { folder }
+            stub(folder).path { nil }
+            dont_allow(Dudes::Moves::Bak).aside
+            dont_allow(Files).mv
+          end
+
+          it('sets nothing aside and moves nothing') { sut.aside; sut.move }
         end
       end
     end
