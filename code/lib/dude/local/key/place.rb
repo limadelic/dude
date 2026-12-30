@@ -12,8 +12,8 @@ module Dude
         end
 
         def self.body(lines, path)
-          at, _ = walk(lines, path)
-          at ? own(lines, at) : (0...0)
+          at, rest = walk(lines, path)
+          at && rest.empty? ? own(lines, at) : (0...0)
         end
 
         def self.placed(lines, path, added)

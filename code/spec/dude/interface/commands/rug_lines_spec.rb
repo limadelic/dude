@@ -273,6 +273,20 @@ module Dude
           it('puts the line under the old parent line') { subject }
         end
 
+        context 'with a key of a sub that the home lacks' do
+          let(:part) { ["# Rules\n", "## Sub\n", "- key: b\n"] }
+          let(:text) { "# Rules\n- key: a\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "# Rules\n- key: a\n\n## Sub\n- key: b\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('copies the line to the new sub') { subject }
+        end
+
         context 'with a key only in the sub of the parent' do
           let(:part) { ["# Rules\n", "- key: a\n", "## Sub\n", "- two\n"] }
           let(:text) { "# Rules\n- old\n\n## Sub\n- key: b\n" }
