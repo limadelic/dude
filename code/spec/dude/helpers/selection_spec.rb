@@ -523,16 +523,19 @@ module Dude
           end
 
           context 'when the parked dude is removed' do
+            let(:gone) { 'otter is removed, bring it back with: dude otter on' }
+
             before do
               stub(registry).removed { ['otter'] }
               stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
+              stub(registry).missing('otter') { gone }
             end
 
             context 'when the list has no row for it' do
               before { stub(dude_list).blocks { [] } }
 
-              it 'names it as no dude, as for a name not known' do
-                must_refuse("no dude named otter\n") { sut.all_names }
+              it 'names it as removed' do
+                must_refuse("#{gone}\n") { sut.all_names }
               end
             end
 
@@ -540,7 +543,7 @@ module Dude
               before { stub(dude_list).blocks { [['plum', [['otter', 'x']]]] } }
 
               it 'refuses the removed dude even when the list has its row' do
-                must_refuse("no dude named otter\n") { sut.all_names }
+                must_refuse("#{gone}\n") { sut.all_names }
               end
             end
           end

@@ -32,6 +32,7 @@ module Dude
           Object.new.tap do |r|
             stub(r).roster { roster }
             stub(r).doms { { dom => { 'label' => label } } }
+            stub(r).removed_rows { {} }
           end
         end
         let(:moved_state) {
@@ -364,6 +365,7 @@ module Dude
           let(:unknown) { raise_error(Dudes::NoDude, text) }
 
           before do
+            stub(registry).missing(name) { text }
             files[state_path] = JSON.generate(state.merge('name' => 'other'))
             dont_allow(Job::StateFile).new
           end

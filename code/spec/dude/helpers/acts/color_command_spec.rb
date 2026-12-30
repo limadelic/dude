@@ -245,6 +245,13 @@ module Dude
           context 'with no dude in the set' do
             let(:here) { [] }
 
+            before do
+              stub(registry).removed_rows { {} }
+              stub(registry).missing(Grammar::Name::DEFAULT) do
+                "no dude named #{Grammar::Name::DEFAULT}"
+              end
+            end
+
             it('refuses with no dude named the default') do
               must_refuse("no dude named #{Grammar::Name::DEFAULT}") { run }
             end

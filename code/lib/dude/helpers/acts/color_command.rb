@@ -67,7 +67,7 @@ module Dude
           Targets.new(TARGET, @registry, takeover: false).call.first
         end
 
-        def no_dude = "no dude named #{DEFAULT}"
+        def no_dude = @registry.missing(DEFAULT)
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?

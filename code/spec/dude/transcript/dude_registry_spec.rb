@@ -185,6 +185,11 @@ module Dude
           expect(reg.known_rows.keys).to eq(%w[heron otter])
         end
         it('shows the marked dude') { expect(shown).to eq(%w[heron otter]) }
+        let(:gone) { 'otter is removed, bring it back with: dude otter on' }
+        it('gives the gone line') { expect(reg.missing('otter')).to eq(gone) }
+        it('gives no dude for a name never there') do
+          expect(reg.missing('x')).to eq('no dude named x')
+        end
 
         context 'with a removed row made by hand' do
           let(:data) do

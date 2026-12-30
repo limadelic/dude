@@ -4,11 +4,13 @@ require_relative '../dudes/roster/shape'
 require_relative '../env'
 require_relative '../files'
 require_relative 'roster_file'
+require_relative '../dudes/roster/removed_sentence'
 
 module Dude
   module Transcript
     class DudeRegistry
       Parentage = Dudes::Parentage
+      RemovedSentence = Dudes::Roster::RemovedSentence
       Shape = Dudes::Roster::Shape
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
@@ -54,6 +56,10 @@ module Dude
 
       def removed_rows
         @removed_rows
+      end
+
+      def missing(name)
+        RemovedSentence.new(name, self).call
       end
 
       def retired

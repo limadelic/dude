@@ -79,14 +79,15 @@ module Dude
         def job_path
           return "#{claude}/jobs/#{@job}/state.json" if @job
 
-          path = Find.new('name', @name).call
-          return path if path
-          raise Unknown, "#{@name} is off" if roster.key?(@name)
-
-          raise NoDude, "no dude named #{@name}"
+          Find.new('name', @name).call || missing
         end
 
-        def roster = DudeRegistry.new.tap(&:load).roster
+        def missing
+          registry = DudeRegistry.new.tap(&:load)
+          raise Unknown, "#{@name} is off" if registry.roster.key?(@name)
+
+          raise NoDude, registry.missing(@name)
+        end
 
         def move(id, target)
           source = source_for(id)
