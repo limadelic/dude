@@ -221,6 +221,16 @@ module Dude
         it('is silent within it') { expect(reason).to be_nil }
       end
 
+      context 'with a Bash in the background' do
+        let(:tool) { 'Bash' }
+        let(:input) { { 'run_in_background' => true } }
+        let(:row) { %({"timestamp":"#{Time.now.iso8601}"}) }
+
+        it('asks for the foreground') do
+          expect(reason).to match(/\Ano shell in the background/)
+        end
+      end
+
       context 'with SendMessage' do
         let(:tool) { 'SendMessage' }
         let(:input) { { 'to' => 'dune.sage', 'message' => 'hi' } }

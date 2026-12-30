@@ -4,6 +4,7 @@ require_relative 'owner'
 require_relative 'refusal'
 require_relative 'own'
 require_relative 'path'
+require_relative 'shell'
 require_relative 'stint'
 require_relative '../dudes/talk/address'
 require_relative '../dudes/talk/gate'
@@ -15,6 +16,7 @@ module Dude
       Gate = Dudes::Talk::Gate
       Own = Minion::Own
       Path = Minion::Path
+      Shell = Minion::Shell
 
       TIME_UP = 'time is up: stop now, report what is done and ' \
                 'what is left. Tell the dude: BABY STEPS, cut the job ' \
@@ -55,7 +57,9 @@ module Dude
       def dude_reason(data, name)
         return refusal(data, name) unless data.key?('agent_id')
 
-        TIME_UP if late?(data, name)
+        return TIME_UP if late?(data, name)
+
+        Shell.new(data).reason
       end
 
       def refusal(data, name)
