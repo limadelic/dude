@@ -5,10 +5,10 @@ module Dude
   module Dudes
     describe Roster do
       let(:sut) do
-        described_class.new('/fig', store: store, cores: cores, lock: lock)
+        described_class.new('/fig', store: store, parents: parents, lock: lock)
       end
       let(:store) { Object.new }
-      let(:cores) { Object.new }
+      let(:parents) { Object.new }
       let(:lock) { Object.new }
       let(:fig) { { 'id' => 'f1' } }
       let(:oak) { { 'id' => 'o1' } }
@@ -29,8 +29,8 @@ module Dude
         stub(store).read { data }
       end
 
-      def cores_follow
-        stub(cores).follow { |*, &work| work.call }
+      def stub_follow
+        stub(parents).follow { |*, &work| work.call }
       end
 
       context 'when the lock does not run the work' do
@@ -68,7 +68,7 @@ module Dude
         before do
           runs_lock
           reads_data
-          cores_follow
+          stub_follow
         end
 
         after { sut.remove('dudes', 'fig') }
@@ -83,7 +83,7 @@ module Dude
         before do
           mock(lock).hold { |&work| work.call }
           reads_data
-          cores_follow
+          stub_follow
         end
 
         after { sut.claim('dudes', 'otter', otter) }
