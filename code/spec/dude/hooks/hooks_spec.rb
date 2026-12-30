@@ -4,11 +4,11 @@ require 'dude/hooks'
 module Dude
   describe Hooks do
     let(:sut) do
-      described_class.new(groups: groups, file: file, record: record)
+      described_class.new(groups: groups, file: file, lines: lines)
     end
     let(:groups) { Object.new }
     let(:file) { Object.new }
-    let(:record) { Object.new }
+    let(:lines) { Object.new }
     let(:data) { { 'theme' => 'dark' } }
     let(:other) { { 'theme' => 'dark', 'hooks' => {} } }
     let(:usage) { 'Usage: dude hooks [on|off]' }
@@ -38,7 +38,7 @@ module Dude
 
         before do
           mock(file).write(other).ordered
-          mock(record).add_hooks(data, other).ordered
+          mock(lines).add(data, other).ordered
           mock(Terminal).puts('hooks are on')
         end
 
@@ -54,7 +54,7 @@ module Dude
             stub(Env).claude { '/h' }
             stub(Hooks::Groups).new('/x/dude') { groups }
             stub(Settings::SettingsFile).new('/h/settings.json') { file }
-            stub(Settings::SettingsRecord).new { record }
+            stub(Hooks::Lines).new { lines }
           end
 
           it 'writes the settings of the home' do
@@ -68,7 +68,7 @@ module Dude
 
         before do
           dont_allow(file).write
-          dont_allow(record).add_hooks
+          dont_allow(lines).add
           mock(Terminal).puts('hooks are on already')
         end
 
@@ -85,7 +85,7 @@ module Dude
 
         before do
           dont_allow(file).write
-          dont_allow(record).add_hooks
+          dont_allow(lines).add
           mock(Terminal).puts('hooks are on already')
         end
 
@@ -103,7 +103,7 @@ module Dude
 
         before do
           mock(file).write(other).ordered
-          mock(record).forget_hooks.ordered
+          mock(lines).forget.ordered
           mock(Terminal).puts('hooks are off')
         end
 
@@ -116,7 +116,7 @@ module Dude
         let(:left) { data }
 
         before do
-          mock(record).forget_hooks
+          mock(lines).forget
           mock(Terminal).puts('hooks are off already')
         end
 
@@ -176,7 +176,7 @@ module Dude
 
       before do
         dont_allow(file).write
-        dont_allow(record).add_hooks
+        dont_allow(lines).add
       end
 
       it 'stops on' do

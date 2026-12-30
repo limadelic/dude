@@ -1,10 +1,11 @@
-require_relative 'settings_record'
-require_relative '../hooks'
+require_relative 'line'
+require_relative 'wiring'
+require_relative 'lines'
 
 module Dude
-  module Settings
-    class RecordedHooks
-      OLD_MINION = Hooks::OLD_MINION
+  class Hooks
+    class Recorded
+      OLD_MINION = Wiring::OLD_MINION
 
       def initialize(lines)
         @lines = lines
@@ -47,7 +48,7 @@ module Dude
 
       def recorded?(event, group, entry)
         writer_shape?(group, entry) &&
-          (@lines.include?(SettingsRecord.line_of(event, group, entry)) ||
+          (@lines.include?(Lines.line_of(event, group, entry)) ||
             old_minion?(event, group, entry))
       end
 

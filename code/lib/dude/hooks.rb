@@ -4,6 +4,7 @@ require_relative 'env'
 require_relative 'settings/settings_record'
 require_relative 'hooks/groups'
 require_relative 'hooks/wiring'
+require_relative 'hooks/lines'
 
 module Dude
   class Hooks
@@ -15,13 +16,13 @@ module Dude
 
     def initialize(
       path: File.join(Env.claude, 'settings.json'),
-      record: SettingsRecord.new,
+      lines: Lines.new,
       groups: Groups.new(Env.bin),
       file: SettingsFile.new(path)
     )
       @groups = groups
       @file = file
-      @record = record
+      @lines = lines
     end
 
     def run(words)
@@ -45,7 +46,7 @@ module Dude
 
     def save(before, after)
       @file.write(after)
-      @record.add_hooks(before, after)
+      @lines.add(before, after)
     end
 
     def off
@@ -58,7 +59,7 @@ module Dude
     end
 
     def forget(words)
-      @record.forget_hooks
+      @lines.forget
       Terminal.puts words
     end
   end

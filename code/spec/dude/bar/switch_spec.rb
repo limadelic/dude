@@ -37,7 +37,7 @@ module Dude
       context 'with no status line' do
         before do
           mock(file).write(bare.merge('statusLine' => ours))
-          mock(record).statusline(ours)
+          mock(record).put('statusLine', ours)
           mock(Terminal).puts('bar is on')
         end
 
@@ -49,7 +49,7 @@ module Dude
 
         before do
           mock(file).write({ 'statusLine' => ours, 'theme' => 'dark' })
-          mock(record).statusline(ours)
+          mock(record).put('statusLine', ours)
           mock(Terminal).puts('bar is on')
         end
 
@@ -61,7 +61,7 @@ module Dude
 
         before do
           dont_allow(file).write
-          dont_allow(record).statusline
+          dont_allow(record).put
           mock(Terminal).puts('bar is on already')
         end
 
@@ -75,7 +75,7 @@ module Dude
       context 'with a bar to forget' do
         before do
           mock(state).forget
-          mock(record).forget_bar
+          mock(record).put('statusLine', nil)
         end
 
         context 'with our status line' do
@@ -117,8 +117,7 @@ module Dude
       before do
         dont_allow(file).write
         dont_allow(state).forget
-        dont_allow(record).statusline
-        dont_allow(record).forget_bar
+        dont_allow(record).put
       end
 
       context 'with another status line' do
@@ -199,7 +198,7 @@ module Dude
       before do
         mock(Settings::SettingsRecord).new { record }
         mock(file).write(bare.merge('statusLine' => ours))
-        mock(record).statusline(ours)
+        mock(record).put('statusLine', ours)
         mock(Terminal).puts('bar is on')
       end
 

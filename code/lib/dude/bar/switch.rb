@@ -59,12 +59,12 @@ module Dude
 
       def save(settings, line)
         @file.write(settings.merge('statusLine' => line))
-        @record.statusline(line)
+        @record.put('statusLine', line)
       end
 
       def forget(words)
         @state.forget
-        @record.forget_bar
+        @record.put('statusLine', nil)
         Terminal.puts words
       end
     end

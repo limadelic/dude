@@ -14,7 +14,9 @@ module Dude
         mock(file).write({ 'statusLine' => bar })
       end
 
-      it('writes in the dude folder') { described_class.new.statusline(bar) }
+      it('writes in the dude folder') do
+        described_class.new.put('statusLine', bar)
+      end
     end
   end
 end

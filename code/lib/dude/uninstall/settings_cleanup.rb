@@ -1,12 +1,16 @@
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
-require_relative '../settings/recorded_hooks'
+require_relative '../hooks/recorded'
+require_relative '../hooks/lines'
 require_relative '../files'
 
 module Dude
   class Uninstall
     class SettingsCleanup
       include Settings
+
+      Lines = Hooks::Lines
+      Recorded = Hooks::Recorded
 
       INVALID = 'settings.json, which is not valid JSON'.freeze
       READ_ONLY = 'settings.json is read-only, so its dude lines stay'.freeze
@@ -37,7 +41,7 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = own_hooks & SettingsRecord.hook_lines(data)
+        hooks = own_hooks & Lines.of(data)
         status_left?(data) || hooks.any?
       end
 
@@ -57,7 +61,7 @@ module Dude
 
       def clean(data)
         data = data.except('statusLine') if own_status?(data)
-        RecordedHooks.new(own_hooks).strip(data)
+        Recorded.new(own_hooks).strip(data)
       end
 
       def own_hooks = @record.fetch('hooks', [])
@@ -84,7 +88,7 @@ module Dude
       end
 
       def hooks_note(data)
-        lines = SettingsRecord.hook_lines(data)
+        lines = Lines.of(data)
         HOOKS if lines.any? { dude?(_1['command']) }
       end
 
