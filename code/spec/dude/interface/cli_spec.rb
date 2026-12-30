@@ -4,11 +4,15 @@ require_relative '../../examples/local_words'
 require_relative '../../../lib/dude/start/commit/tcr'
 require_relative '../../../lib/dude/start/guide'
 require_relative '../../../lib/dude/start/yolo'
+require_relative '../../../lib/dude/dudes/roster/listener'
+require_relative '../../../lib/dude/local/locals/fork'
 
 module Dude
   module Helpers
     describe Interface::Cli do
       Tcr = Start::Commit::Tcr
+      Listener = Dudes::Roster::Listener
+      Fork = Local::Locals::Fork
       let(:sut) { described_class.new }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
@@ -35,6 +39,7 @@ module Dude
         stub(Registry::LOADED).removed_rows { {} }
         stub(Registry::LOADED).known { [] }
         stub(Registry::LOADED).removed { [] }
+        stub(Listener).hear
         stub(Dudes::Dom::List).new { dom_list }
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes::Sleep::Parked).new { parked }
@@ -46,6 +51,12 @@ module Dude
       def run(*args) = expect { sut.invoke(*args) }
 
       def start(words) = expect { described_class.start(words) }
+
+      context 'when a command starts' do
+        before { mock(Listener).hear(fork: Fork) }
+
+        it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }
+      end
 
       def cli(words)
         described_class.start(words)

@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/birth/forks/creation'
+require_relative '../../../../../lib/dude/dudes/roster/listener'
 
 module Dude
   module Dudes
@@ -14,6 +15,8 @@ module Dude
           let(:session) { Object.new }
           let(:look) { Object.new }
           let(:undo) { Object.new }
+          let(:maker) { Object.new }
+          Listener = Roster::Listener
 
           before do
             stub(Hush).run { |&work| work.call }
@@ -105,7 +108,8 @@ module Dude
             before do
               stub(dude).name { 'otter' }
               stub(Row).new(name, dude, 'kit') { row }
-              stub(Local).new(name) { local }
+              stub(Listener).for(:fork) { maker }
+              stub(maker).new(name) { local }
               stub(Session).new(name, dude, registry) { session }
               stub(Look).new(dude) { look }
               stub(undo).call do |&work|

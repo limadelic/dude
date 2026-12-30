@@ -27,6 +27,8 @@ require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
 require_relative 'pomo/command'
+require_relative '../dudes/roster/listener'
+require_relative '../local/locals/fork'
 
 module Dude
   module Interface
@@ -56,10 +58,17 @@ module Dude
       NoDude = Dudes::NoDude
       Loaded = Registry::LOADED
       PomoCommand = Pomo::Command
+      Listener = Dudes::Roster::Listener
+      Fork = Local::Locals::Fork
 
       def self.start(*)
+        Listener.hear(fork: Fork)
         super
       rescue NoDude
+        refuse
+      end
+
+      def self.refuse
         nobody = Nobody.new(Known.new(Loaded))
         raise Refusal, nobody.text if nobody.none?
 

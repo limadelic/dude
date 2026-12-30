@@ -1,5 +1,5 @@
 require_relative '../../../claude/cli'
-require_relative 'local'
+require_relative '../../roster/listener'
 require_relative 'look'
 require_relative 'row'
 require_relative '../../../terminal'
@@ -14,11 +14,12 @@ module Dude
         class Creation
           Hush = Birth::Hush
           Missing = Claude::Failure::Missing
+          Listener = Dudes::Roster::Listener
 
           def self.of(dude, suffix, registry)
             name = "#{dude.name} ⑂ #{suffix}"
             row = Row.new(name, dude, suffix)
-            local = Local.new(name)
+            local = Listener.for(:fork).new(name)
             session = Session.new(name, dude, registry)
             new(name, row, local, session, Look.new(dude))
           end
