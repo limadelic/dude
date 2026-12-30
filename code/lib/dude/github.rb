@@ -2,7 +2,7 @@ require_relative 'shell'
 
 module Dude
   class Github
-    REPO = %r{\A[\w.-]+/[\w.-]+\z}
+    REPO = %r{\A[\w-]+/(?!\.\.?\z)[\w.-]+\z}
     Unreachable = Class.new(StandardError)
     DOWN = [6, 7, 28].freeze
 

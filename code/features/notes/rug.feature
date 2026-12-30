@@ -7,6 +7,71 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       rug: limadelic/dude
       """
 
+  Scenario: Rug picks another repo and prints it
+    * > dude rug walter/rug
+      """
+      rug: walter/rug
+      """
+    * > dude rug
+      """
+      rug: walter/rug
+      """
+
+  Scenario: Rug global prints the global of the picked repo
+    * > dude rug walter/rug
+      """
+      rug: walter/rug
+      """
+    * > dude rug global
+      """
+      # Rules
+
+      - walter rule
+      """
+
+  Scenario: Rug section prints the section of the picked repo numbered
+    * > dude rug walter/rug
+      """
+      rug: walter/rug
+      """
+    * > dude rug rules
+      """
+      # Rules
+
+      1  walter rule
+      """
+
+  Scenario: Rug keeps the old pick when the repo has no CLAUDE.md
+    * > dude rug walter/rug
+      """
+      rug: walter/rug
+      """
+    * > dude rug walter/nope
+      | no CLAUDE.md in walter/nope |
+    * > dude rug
+      """
+      rug: walter/rug
+      """
+
+  Scenario: Rug goes back to the default repo
+    * > dude rug walter/rug
+      """
+      rug: walter/rug
+      """
+    * > dude rug limadelic/dude
+      """
+      rug: limadelic/dude
+      """
+
+  @rug:down
+  Scenario: Rug pick says when GitHub does not answer and keeps the old pick
+    * > dude rug walter/rug
+      | GitHub does not answer |
+    * > dude rug
+      """
+      rug: limadelic/dude
+      """
+
   Scenario: Rug global prints the global of the rug repo
     * > dude rug global
       """

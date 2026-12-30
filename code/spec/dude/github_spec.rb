@@ -16,6 +16,10 @@ module Dude
     let(:text) { sut.file('walter/rug', 'CLAUDE.md') }
     let(:bad_repo) { sut.file('walter rug', 'CLAUDE.md') }
 
+    it('takes no dot user') { expect('../x').not_to match(Github::REPO) }
+    it('takes no dot repo') { expect('a/..').not_to match(Github::REPO) }
+    it('takes a dot name') { expect('walter/.github').to match(Github::REPO) }
+
     context 'with curl giving the text' do
       before { mock(Shell).capture3(*curl) { ['text', '', ok] } }
 

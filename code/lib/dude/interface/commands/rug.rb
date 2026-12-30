@@ -6,6 +6,8 @@ require_relative 'rug_lines'
 require_relative '../../local/body'
 require_relative '../../local/block'
 require_relative '../../local/caller_local'
+require_relative '../../rug_choice'
+require_relative '../../rug_source'
 require_relative '../registry'
 
 module Dude
@@ -14,39 +16,49 @@ module Dude
       class Rug
         Document = Notes::Document
         Unreachable = Github::Unreachable
+        REPO_WORD = Github::REPO
         Body = Local::Body
         Block = Local::Block
         CallerLocal = Local::CallerLocal
         LOADED = Registry::LOADED
         NO_FOLDER = Block::NO_FOLDER
-        REPO = 'limadelic/dude'
-        MISSING = "no CLAUDE.md in #{REPO}"
         USAGE = 'Usage: dude rug [global] SECTION cp [N...] [local SECTION]'
         UNREADABLE = 'cannot read the rug CLAUDE.md'
-        PATHS = %w[CLAUDE.md .claude/CLAUDE.md].freeze
-        Source = Struct.new(:repo) do
-          def present? = !text.nil?
-
-          def text
-            @text = read unless defined?(@text)
-            @text
-          end
-
-          def read
-            text = PATHS.lazy.filter_map { Github.new.file(repo, _1) }.first
-            text&.dup&.force_encoding('UTF-8')
-          end
-        end
+        Source = RugSource
 
         def run(words)
           case words
-          in [] then Terminal.puts "rug: #{REPO}"
+          in [] then Terminal.puts "rug: #{repo}"
           in ['global', *rest] then global(rest)
-          else section(words)
+          else route(words)
           end
         end
 
         private
+
+        def repo = RugChoice.repo
+
+        def route(words)
+          return choose(words.first) if words.size == 1 && repo?(words.first)
+
+          section(words)
+        end
+
+        def repo?(word) = word.match?(REPO_WORD)
+
+        def choose(pick)
+          return Terminal.puts("rug: #{pick}") if pick == repo
+
+          answer { keep(pick) }
+        end
+
+        def keep(pick)
+          Terminal.abort missing(pick) unless Source.new(pick).present?
+          RugChoice.save(pick)
+          Terminal.puts "rug: #{pick}"
+        end
+
+        def missing(name) = "no CLAUDE.md in #{name}"
 
         def global(words)
           return copy if words == %w[cp]
@@ -113,10 +125,10 @@ module Dude
         end
 
         def rug_document(numbered: false)
-          Document.new(Source.new(REPO), MISSING, UNREADABLE, numbered:)
+          Document.new(Source.new(repo), missing(repo), UNREADABLE, numbered:)
         end
 
-        def copy = answer { RugCopy.new(Source.new(REPO), MISSING).run }
+        def copy = answer { RugCopy.new(Source.new(repo), missing(repo)).run }
 
         def answer
           yield

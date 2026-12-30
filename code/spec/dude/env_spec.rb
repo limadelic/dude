@@ -39,6 +39,12 @@ module Dude
       it('is the forks folder of the dude') { expect(Env.forks).to eq(folder) }
     end
 
+    describe 'rug' do
+      let(:file) { "#{described_class.claude}/dude/rug.json" }
+
+      it('is the rug file of the dude') { expect(Env.rug).to eq(file) }
+    end
+
     describe 'home' do
       let(:folder) { '/home/robin' }
 

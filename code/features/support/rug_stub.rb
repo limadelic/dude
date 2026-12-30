@@ -10,6 +10,7 @@ module RugStub
       #!/bin/sh
       case "$*" in
         *limadelic/dude/HEAD/CLAUDE.md) printf '# Rules\\n\\n- one rule\\n- two rule\\n\\n## Sub\\n\\n- sub rule\\n' ;;
+        *walter/rug/HEAD/CLAUDE.md) printf '# Rules\\n\\n- walter rule\\n' ;;
         *) exit 22 ;;
       esac
     SH

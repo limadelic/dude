@@ -16,6 +16,8 @@ module Dude
 
     def self.forks = File.join(claude, 'dude', 'forks')
 
+    def self.rug = File.join(claude, 'dude', 'rug.json')
+
     def self.session = ENV['CLAUDE_CODE_SESSION_ID']
 
     def self.bin = File.expand_path($PROGRAM_NAME)

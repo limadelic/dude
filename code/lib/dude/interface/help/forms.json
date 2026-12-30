@@ -14,7 +14,7 @@
     ["pomo break -sound -msg", "Start a break, no sound or message"]
   ],
   "rug": [
-    ["rug", "Print the repo of your rug"],
+    ["rug [USER/REPO]", "Print the repo of your rug, or pick another one"],
     ["rug SECTION", "Print one section of your rug, numbered"],
     ["rug global [SECTION]", "Print the global of your rug, or one section of it"],
     ["rug global cp", "Copy the global of your rug to ~/.claude when there is none"],

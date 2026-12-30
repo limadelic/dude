@@ -15,8 +15,82 @@ module Dude
         let(:own) { Object.new }
         let(:lines) { Object.new }
         let(:global) { %w[global] }
+        let(:rug_repo) { 'limadelic/dude' }
 
-        before { stub(Github).new { github } }
+        before do
+          stub(Github).new { github }
+          stub(RugChoice).repo { rug_repo }
+        end
+
+        context 'with a repo word that is the rug' do
+          let(:rug_repo) { 'walter/rug' }
+
+          before do
+            dont_allow(RugChoice).save
+            mock(Terminal).puts('rug: walter/rug')
+          end
+
+          it('prints the rug') { sut.run(%w[walter/rug]) }
+        end
+
+        context 'with a repo word that is another repo' do
+          before do
+            stub(github).file('walter/rug', 'CLAUDE.md') { 'text' }
+            mock(RugChoice).save('walter/rug')
+            mock(Terminal).puts('rug: walter/rug')
+          end
+
+          it('keeps the repo and prints it') { sut.run(%w[walter/rug]) }
+        end
+
+        context 'with a repo word that has no CLAUDE.md' do
+          let(:nope) { 'no CLAUDE.md in walter/nope' }
+
+          before do
+            stub(github).file('walter/nope', 'CLAUDE.md') { nil }
+            stub(github).file('walter/nope', '.claude/CLAUDE.md') { nil }
+            dont_allow(RugChoice).save
+          end
+
+          it('says no CLAUDE.md and keeps the rug') do
+            expect_abort(nope) { sut.run(%w[walter/nope]) }
+          end
+        end
+
+        context 'with a repo word and GitHub not answering' do
+          before do
+            stub(github).file { raise Unreachable }
+            dont_allow(RugChoice).save
+          end
+
+          it('says GitHub does not answer') do
+            expect_abort('GitHub does not answer') { sut.run(%w[walter/rug]) }
+          end
+        end
+
+        context 'with the global of the picked repo' do
+          let(:rug_repo) { 'walter/rug' }
+
+          before do
+            stub(github).file('walter/rug', 'CLAUDE.md') { 'walter' }
+            mock(Terminal).print('walter')
+          end
+
+          it('prints the global of the picked repo') { sut.run(global) }
+        end
+
+        context 'with the cp word and the picked repo' do
+          let(:rug_repo) { 'walter/rug' }
+          let(:copy) { Object.new }
+          let(:src) { Rug::Source.new('walter/rug') }
+
+          before do
+            stub(RugCopy).new(src, 'no CLAUDE.md in walter/rug') { copy }
+            mock(copy).run
+          end
+
+          it('copies the global of the picked repo') { sut.run(%w[global cp]) }
+        end
 
         context 'with no words' do
           before { mock(Terminal).puts('rug: limadelic/dude') }
