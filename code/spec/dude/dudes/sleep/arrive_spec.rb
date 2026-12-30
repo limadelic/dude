@@ -26,6 +26,31 @@ module Dude
             it('moves the job to the dom folder') { sut.call }
           end
 
+          context 'when the dom is removed and has no folder' do
+            before do
+              stub(Birth::StartFolder).of('robin', 'fig', registry) { nil }
+              dont_allow(Dom::Jobs::Move).new
+            end
+
+            it('moves nothing') { sut.call }
+          end
+
+          context 'when the move finds no transcript' do
+            let(:lost) { 'no transcript for 1a2b3c4d' }
+            let(:error) { Claude::Failed }
+
+            before do
+              stub(Birth::StartFolder).of('robin', 'fig', registry) { folder }
+              stub(Dom::Jobs::Move)
+                .new('fig', 'robin', place: folder, job: '1a2b3c4d') { mover }
+              stub(mover).call do
+                raise Dom::Unknown, lost
+              end
+            end
+
+            it('fails it') { expect { sut.call }.to raise_error(error, lost) }
+          end
+
           context 'when the dude has no dom' do
             let(:known) { { 'robin' => { 'home' => home } } }
 

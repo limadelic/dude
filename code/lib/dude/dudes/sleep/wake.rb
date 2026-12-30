@@ -9,6 +9,7 @@ require_relative '../birth/transcript_file'
 require_relative '../birth/start_folder'
 require_relative '../parentage'
 require_relative '../../dom/jobs/move'
+require_relative '../../dom/unknown'
 require_relative 'unpark'
 
 module Dude
@@ -19,6 +20,7 @@ module Dude
         StartFolder = Birth::StartFolder
         Parentage = Dudes::Parentage
         Move = Dom::Jobs::Move
+        Unknown = Dom::Unknown
         Id = Run::Id
         Failed = Claude::Failed
         Named = Claude::Named
@@ -64,6 +66,8 @@ module Dude
 
         def move(job, folder)
           Move.new(dom, @name, place: folder, job: job).call
+        rescue Unknown => e
+          raise Failed, e.message
         end
 
         def folder_of(row)

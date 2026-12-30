@@ -27,9 +27,16 @@ module Dude
         private
 
         def seat(settled)
-          settled.each do |name, status, job|
-            Arrive.new(name, job).call if status == :launched
-          end
+          settled.map { |name, status, job| seat_one(name, status, job) }
+        end
+
+        def seat_one(name, status, job)
+          return [name, status, job] unless status == :launched
+
+          Arrive.new(name, job).call
+          [name, status, job]
+        rescue Failed => e
+          [name, :failed, failure(name, e)]
         end
 
         def start(name, id, folder)

@@ -79,6 +79,47 @@ module Dude
           it('settles both dudes') { expect(sut.call).to eq settled }
         end
 
+        context 'when the seat of one dude fails and the other is seated' do
+          let(:targets) do
+            [['robin', session, folder], ['wren', '9c8d7e6f-x', folder]]
+          end
+          let(:robin_wake) { Object.new }
+          let(:wren_wake) { Object.new }
+          let(:revive) { Object.new }
+          let(:robin_seat) { Object.new }
+          let(:wren_seat) { Object.new }
+          let(:settled) do
+            [
+              ['robin', :failed, 'robin: no transcript for job1'],
+              ['wren', :launched, 'job2']
+            ]
+          end
+
+          before do
+            stub(robin_wake).call { 'job1' }
+            stub(wren_wake).call { 'job2' }
+            stub(Dudes::Sleep::Wake).new('robin', session, folder) do
+              robin_wake
+            end
+            stub(Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
+              wren_wake
+            end
+            stub(Dudes::Sleep::Arrive).new('robin', 'job1') { robin_seat }
+            stub(Dudes::Sleep::Arrive).new('wren', 'job2') { wren_seat }
+            stub(robin_seat).call do
+              raise Dudes::Claude::Failed, 'no transcript for job1'
+            end
+            mock(wren_seat).call
+            stub(Dudes::Sleep::Revive).new(
+              { 'robin' => 'job1', 'wren' => 'job2' }
+            ) { revive }
+            stub(revive).call { {} }
+            stub(revive).failed { {} }
+          end
+
+          it('fails the seat that failed') { expect(sut.call).to eq settled }
+        end
+
         context 'when the dude has no session id' do
           let(:targets) { [['otter', nil, folder]] }
           let(:revive) { Object.new }

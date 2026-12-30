@@ -1,6 +1,8 @@
 require_relative '../parentage'
 require_relative '../birth/start_folder'
 require_relative '../../dom/jobs/move'
+require_relative '../../dom/unknown'
+require_relative '../claude'
 require_relative '../resume_flags'
 
 module Dude
@@ -10,6 +12,8 @@ module Dude
         Parentage = Dudes::Parentage
         StartFolder = Birth::StartFolder
         Move = Dom::Jobs::Move
+        Unknown = Dom::Unknown
+        Failed = Dudes::Claude::Failed
 
         def initialize(name, job, registry = nil)
           @name = name
@@ -18,9 +22,11 @@ module Dude
         end
 
         def call
-          return unless dom
+          return unless dom && folder
 
           Move.new(dom, @name, place: folder, job: @job).call
+        rescue Unknown => e
+          raise Failed, e.message
         end
 
         private

@@ -334,6 +334,23 @@ module Dude
           end
         end
 
+        context 'when the move of a stopped dude finds no transcript' do
+          let(:all) { [row] }
+          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
+          let(:registry) { fig_registry }
+          let(:text) { "no transcript for #{job}" }
+          let(:error) { Claude::Failed }
+          let(:mover) { Object.new }
+
+          before do
+            stub(Move).new('fig', name, place: folder, job: job) { mover }
+            stub(mover).call { raise Dom::Unknown, text }
+            dont_allow(Shell).capture3
+          end
+
+          it('fails it') { expect { sut.call }.to raise_error(error, text) }
+        end
+
         context 'when a stopped dude of a dom is in its dom folder' do
           let(:all) { [row] }
           let(:cwd) { folder }
