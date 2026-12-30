@@ -7,7 +7,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../dudes/paint'
 require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
-require_relative '../power/attempt'
+require_relative '../../dudes/talk/attempt'
 require_relative '../target/selection'
 require_relative '../target/targets'
 require_relative '../usage'
@@ -24,7 +24,7 @@ module Dude
         COLOR = Paint::COLOR
         Targets = Helpers::Target::Targets
         Sentence = Grammar::Sentence
-        Attempt = Power::Attempt
+        Attempt = Dudes::Talk::Attempt
         Block = Local::Block
         TARGET = Grammar::DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT

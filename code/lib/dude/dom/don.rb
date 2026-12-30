@@ -1,11 +1,8 @@
 require_relative '../files'
-require_relative '../local/text'
 
 module Dude
   module Dom
     class Don
-      Text = Local::Text
-
       ROW = %r{^\|\s*@(\S+)\s*\|\s*don\s*\|}
       HEADER = /^Don:\s*@(\S+)/
 
@@ -17,7 +14,7 @@ module Dude
         file = "#{@label}/CLAUDE.md"
         return unless Files.exist?(file)
 
-        text = Text.read(file)
+        text = Files.text(file).to_s.dup.force_encoding('UTF-8').scrub
         text[ROW, 1] || text[HEADER, 1]
       end
     end

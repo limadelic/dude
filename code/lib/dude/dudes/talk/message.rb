@@ -21,6 +21,10 @@ module Dude
 
         NOT_ARRIVED = 'the words did not arrive'
 
+        def self.sent(name, text, kind)
+          "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
+        end
+
         def initialize(name, text)
           @name = name
           @text = text

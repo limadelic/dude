@@ -30,7 +30,7 @@ module Dude
           stub(Local::Resolver).path_of('oak') { 'oak.md' }
           texts.each do |path, text|
             field = Object.new
-            stub(Local::Field).new(path, 'gig') { field }
+            stub(Dudes::Talk::Field).new(path, 'gig') { field }
             stub(field).text { text }
           end
         end

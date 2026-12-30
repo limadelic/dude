@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/power/attempt'
+require_relative '../../../../lib/dude/dudes/talk/attempt'
 
 module Dude
-  module Helpers
-    module Power
+  module Dudes
+    module Talk
       describe Attempt do
         let(:line) { 'otter has no session' }
 

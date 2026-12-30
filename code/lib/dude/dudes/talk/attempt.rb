@@ -2,8 +2,8 @@ require_relative '../../terminal'
 require_relative '../../claude/cli'
 
 module Dude
-  module Helpers
-    module Power
+  module Dudes
+    module Talk
       module Attempt
         Failed = Claude::Failure::Failed
         Named = Claude::Failure::Named

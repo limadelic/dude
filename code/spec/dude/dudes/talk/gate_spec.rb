@@ -43,7 +43,7 @@ module Dude
         before do
           stub(registry).load
           stub(registry).roster { rows }
-          stub(Local::Text).read { |path| disk.fetch(path, '') }
+          stub(Files).text { |path| disk.fetch(path, '') }
         end
 
         def gate(from: sender, to: receiver, msg: full)

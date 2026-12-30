@@ -37,7 +37,7 @@ module Dude
           stub(Local::Resolver).parent_path('wren') { 'parent.md' }
           texts.each do |path, text|
             field = Object.new
-            stub(Local::Field).new(path, 'gig') { field }
+            stub(Dudes::Talk::Field).new(path, 'gig') { field }
             stub(field).text { text }
           end
         end

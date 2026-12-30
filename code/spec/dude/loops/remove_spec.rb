@@ -31,7 +31,7 @@ module Dude
       end
 
       def yields(name)
-        mock(Helpers::Power::Attempt).call(name) do |&block|
+        mock(Dudes::Talk::Attempt).call(name) do |&block|
           block.call
           true
         end
@@ -48,7 +48,7 @@ module Dude
       end
 
       def says(name, text, kind)
-        mock(Helpers::Acts::MessageCommand)
+        mock(Dudes::Talk::Message)
           .sent(name, text, kind) { shown(name, text, kind) }
       end
 
@@ -81,7 +81,7 @@ module Dude
 
       describe 'rm 1 3 when wren fails' do
         before do
-          mock(Helpers::Power::Attempt).call('wren') { false }
+          mock(Dudes::Talk::Attempt).call('wren') { false }
           yields('plum')
           sends('plum', 'd3d3d3d3', :sent)
           says('plum', 'remove Every hour check', :sent)
@@ -161,7 +161,7 @@ module Dude
 
       describe 'rm with a row that is not there' do
         before do
-          dont_allow(Helpers::Power::Attempt).call
+          dont_allow(Dudes::Talk::Attempt).call
           dont_allow(Dudes::Talk::Message).new
         end
 

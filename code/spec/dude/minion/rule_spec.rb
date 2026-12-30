@@ -20,7 +20,7 @@ module Dude
       stub(Minion::Own).new('reed') { own }
       stub(own).local? { false }
       stub(desk).pictures { [] }
-      stub(Dudes::Address).call('dune.sage') { 'dune.sage' }
+      stub(Dudes::Talk::Address).call('dune.sage') { 'dune.sage' }
       stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
       stub(gate).reason { talk_reason }
     end

@@ -373,6 +373,16 @@ module Dude
             it('fails') { expect_raise(Claude::Failure::Failed) }
           end
         end
+
+        describe '.sent' do
+          let(:sent) { '“hi” → sent to wren' }
+          let(:held) { '“hi” → held by wren' }
+
+          def line(kind) = described_class.sent('wren', 'hi', kind)
+
+          it('says sent') { expect(line(:sent)).to eq(sent) }
+          it('says held') { expect(line(:held)).to eq(held) }
+        end
       end
     end
   end

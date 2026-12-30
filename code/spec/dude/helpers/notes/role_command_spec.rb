@@ -33,7 +33,7 @@ module Dude
           stub(Local::Resolver).path_of('lark') { 'lark.md' }
           texts.each do |path, text|
             field = Object.new
-            stub(Local::Field).new(path, 'role') { field }
+            stub(Dudes::Talk::Field).new(path, 'role') { field }
             stub(field).text { text }
           end
         end

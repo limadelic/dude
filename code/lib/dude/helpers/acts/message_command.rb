@@ -4,7 +4,7 @@ require_relative '../../loops/attach'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
-require_relative '../power/attempt'
+require_relative '../../dudes/talk/attempt'
 require_relative '../target/targets'
 require_relative '../usage'
 
@@ -18,14 +18,10 @@ module Dude
         Agents = Claude::Agents
         Attach = Loops::Attach
         include Attach
-        Attempt = Power::Attempt
+        Attempt = Dudes::Talk::Attempt
         Targets = Helpers::Target::Targets
 
         def self.shapes = []
-
-        def self.sent(name, text, kind)
-          "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
-        end
 
         def initialize(words, registry)
           @words = words
@@ -74,7 +70,7 @@ module Dude
         def send_to(name)
           kind = nil
           sent = Attempt.call(name) { kind = send_text(name) }
-          Terminal.puts self.class.sent(name, @text, kind) if sent
+          Terminal.puts Message.sent(name, @text, kind) if sent
           sent
         end
 

@@ -51,7 +51,7 @@ module Dude
         stub(Text).read(root) { root_text }
         stub(Text).read(kent_root) { kent_text }
         stub(Files).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
-        stub(Text).read("#{home}/CLAUDE.md") { don_text }
+        stub(Files).text("#{home}/CLAUDE.md") { don_text }
       end
 
       describe '#name' do

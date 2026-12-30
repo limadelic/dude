@@ -4,7 +4,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
 require_relative '../../dudes/talk/gate'
-require_relative 'attempt'
+require_relative '../../dudes/talk/attempt'
 require_relative '../../dudes/sleep/relaunch'
 require_relative 'restore_command'
 require_relative '../target/selection'
@@ -23,6 +23,7 @@ module Dude
         StartFolder = Dudes::Birth::StartFolder
         Gate = Dudes::Talk::Gate
         Targets = Helpers::Target::Targets
+        Attempt = Dudes::Talk::Attempt
 
         def initialize(words, registry)
           @words = words

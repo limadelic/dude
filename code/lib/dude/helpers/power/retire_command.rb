@@ -2,7 +2,7 @@ require_relative '../../terminal'
 require_relative '../../refusal'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/retire'
-require_relative 'attempt'
+require_relative '../../dudes/talk/attempt'
 require_relative 'only_dom'
 require_relative 'drop_struck'
 require_relative '../target/targets'
@@ -14,6 +14,7 @@ module Dude
         Retire = Dudes::Sleep::Retire
         Targets = Helpers::Target::Targets
         Sentence = Grammar::Sentence
+        Attempt = Dudes::Talk::Attempt
 
         def initialize(words, registry)
           @words = words

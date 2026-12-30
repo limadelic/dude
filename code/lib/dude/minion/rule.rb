@@ -4,13 +4,13 @@ require_relative 'refusal'
 require_relative 'own'
 require_relative 'path'
 require_relative 'stint'
-require_relative '../dudes/address'
+require_relative '../dudes/talk/address'
 require_relative '../dudes/talk/gate'
 
 module Dude
   class Minion
     class Rule
-      Address = Dudes::Address
+      Address = Dudes::Talk::Address
       Gate = Dudes::Talk::Gate
       Own = Minion::Own
       Path = Minion::Path

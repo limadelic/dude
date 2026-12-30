@@ -1,7 +1,7 @@
 require 'json'
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../../local/field'
+require_relative 'field'
 require_relative '../../minion/desk'
 require_relative '../roster/reader'
 require_relative '../parentage'
@@ -12,7 +12,6 @@ module Dude
       class Gate
         Desk = Minion::Desk
         Reader = Dudes::Roster::Reader
-        Field = Local::Field
         MARK = Parentage::MARK
         Broken = Files::Broken
 

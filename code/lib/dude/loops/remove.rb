@@ -1,6 +1,5 @@
 require_relative '../terminal'
-require_relative '../helpers/power/attempt'
-require_relative '../helpers/acts/message_command'
+require_relative '../dudes/talk/attempt'
 require_relative '../dudes/talk/message'
 require_relative 'line'
 require_relative '../claude/agents'
@@ -12,8 +11,7 @@ module Dude
       Agents = Claude::Agents
 
       include Attach
-      MessageCommand = Helpers::Acts::MessageCommand
-      Attempt = Helpers::Power::Attempt
+      Attempt = Dudes::Talk::Attempt
       Message = Dudes::Talk::Message
 
       Error = Class.new(StandardError)
@@ -58,7 +56,7 @@ module Dude
       def announce(row, kind)
         text = "remove #{row[1]} #{Line.first(row[2])}"
         Terminal.puts Line.fit(
-          MessageCommand.sent(
+          Message.sent(
             row[0], text,
             kind
           )
