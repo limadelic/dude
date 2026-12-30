@@ -1,4 +1,3 @@
-require_relative 'call'
 require_relative 'failure/failed'
 require_relative 'agents'
 require_relative '../shell'
@@ -8,11 +7,11 @@ module Dude
   module Claude
     class Trust
       Failed = Failure::Failed
-      UNSET = Call::UNSET
 
       def self.terminal? = Terminal.input.tty? && Terminal.output.tty?
 
-      def initialize(arguments, chdir, refusal)
+      def initialize(unset, arguments, chdir, refusal)
+        @unset = unset
         @arguments = arguments
         @chdir = chdir
         @refusal = refusal
@@ -20,7 +19,7 @@ module Dude
 
       def call
         before = ids
-        asked = Shell.run(UNSET, 'claude', *@arguments, chdir: @chdir)
+        asked = Shell.run(@unset, 'claude', *@arguments, chdir: @chdir)
         raise Failed, @refusal unless asked
 
         "backgrounded · #{job(before)}"

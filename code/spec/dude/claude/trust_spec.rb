@@ -3,7 +3,10 @@ require_relative '../../../lib/dude/claude/cli'
 
 module Dude
   describe Claude::Trust do
-    let(:sut) { described_class.new(arguments, folder, refusal) }
+    let(:sut) { described_class.new(unset, arguments, folder, refusal) }
+    let(:unset) do
+      { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
+    end
     let(:arguments) { ['--bg', '--name', 'robin'] }
     let(:folder) { '/fixture/dom/fig' }
     let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
@@ -19,7 +22,7 @@ module Dude
       stub(Claude::Agents).new { agents }
       stub(agents).rows('--all') { listings.shift }
       stub(Shell)
-        .run(Claude::Trust::UNSET, 'claude', *arguments, chdir: folder) do
+        .run(unset, 'claude', *arguments, chdir: folder) do
         answer
       end
     end
