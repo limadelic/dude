@@ -34,7 +34,7 @@ module Dude
         stub(parentage).fork_named?('oak ⑂ live', 'gone') { false }
         stub(parentage).fork_named?('oak ⑂ live', 'live') { true }
         dont_allow(Target::Selection).new
-        dont_allow(NewForks).new
+        dont_allow(Dudes::Birth::Forks::NewForks).new
       end
 
       def refusal

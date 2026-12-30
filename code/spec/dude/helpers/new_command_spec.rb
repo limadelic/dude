@@ -355,7 +355,7 @@ module Dude
 
         before do
           stub(targets).call { [otter] }
-          dont_allow(NewForks).new
+          dont_allow(Dudes::Birth::Forks::NewForks).new
         end
 
         it('refuses it') { expect { sut.call }.to raise_error(Refusal) }
@@ -376,7 +376,8 @@ module Dude
           stub(listed).refuse
           stub(Target::Selection).new(own, registry) { selection }
           stub(selection).call
-          mock(NewForks).new([otter], 'zorro', registry) { forks }
+          mock(Dudes::Birth::Forks::NewForks)
+            .new([otter], 'zorro', registry) { forks }
           stub(forks).call { [] }
         end
 
@@ -401,13 +402,15 @@ module Dude
           stub(selection).call
           stub(Dudes::Lists::Named).new(anything, registry) { named }
           stub(named).refuse
-          stub(NewForks).new([otter], 'kit', registry) { forks }
+          stub(Dudes::Birth::Forks::NewForks)
+            .new([otter], 'kit', registry) { forks }
           stub(forks).call { refused }
         end
 
         context 'when the forks are made' do
           before do
-            mock(NewForks).new([otter], 'kit', registry) { forks }
+            mock(Dudes::Birth::Forks::NewForks)
+              .new([otter], 'kit', registry) { forks }
           end
 
           it('calls NewForks with the dudes and the suffix') { sut.call }

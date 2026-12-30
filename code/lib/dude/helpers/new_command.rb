@@ -9,7 +9,7 @@ require_relative '../dudes/birth/creation'
 require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
-require_relative 'new_forks'
+require_relative '../dudes/birth/forks/new_forks'
 require_relative 'entry/own_fork'
 require_relative 'target/selection'
 require_relative 'target/targets'
@@ -23,6 +23,7 @@ module Dude
       include Dudes::Dom
       include Grammar
       Targets = Helpers::Target::Targets
+      NewForks = Dudes::Birth::Forks::NewForks
       OwnFork = Entry::OwnFork
       Creation = Dudes::Birth::Creation
       DomCreation = Dudes::Dom::Creation
