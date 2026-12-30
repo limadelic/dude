@@ -41,8 +41,8 @@ module Dude
       let(:month_bar) { 'MONTH' }
       let(:five_out) { '5h' }
       let(:seven_out) { '7d' }
-      let(:list_data) { [dude_usage, registry] }
-      let(:dude_usage) { Object.new }
+      let(:list_data) { [share, registry] }
+      let(:share) { Object.new }
       let(:registry) { Object.new }
       let(:dude_list) { Object.new.tap { |list| stub(list).call { hot } } }
       let(:sun_band) do
@@ -156,7 +156,7 @@ module Dude
         end
 
         context 'on a subscription' do
-          before { stub(list).new(dude_usage, registry) { dude_list } }
+          before { stub(list).new(share, registry) { dude_list } }
 
           it('builds the pieces in line order') do
             expect(shown).to eq(pinned)
@@ -350,7 +350,7 @@ module Dude
         end
 
         before do
-          stub(list).new(dude_usage, registry) { dude_list }
+          stub(list).new(share, registry) { dude_list }
           stub(week).new(session) { week_band }
           mock(sun).new(session) { sun_band }.once
         end
@@ -385,7 +385,7 @@ module Dude
             mock(Account).new(session) { account }
             stub(sun).new(session) { sun_band }
             stub(week).new(session) { week_band }
-            stub(list).new(dude_usage, registry) { dude_list }
+            stub(list).new(share, registry) { dude_list }
           end
 
           it('uses the default account') { expect(usage).to eq(usage_pieces) }
@@ -397,7 +397,7 @@ module Dude
           before do
             mock(Bands::SunBand).new(session) { sun_band }
             stub(week).new(session) { week_band }
-            stub(list).new(dude_usage, registry) { dude_list }
+            stub(list).new(share, registry) { dude_list }
           end
 
           it('takes the sun band') { expect(usage).to eq(usage_pieces) }
@@ -409,7 +409,7 @@ module Dude
           before do
             mock(Bands::WeekBand).new(session) { week_band }
             stub(sun).new(session) { sun_band }
-            stub(list).new(dude_usage, registry) { dude_list }
+            stub(list).new(share, registry) { dude_list }
           end
 
           it('takes the week band') { expect(usage).to eq(usage_pieces) }
@@ -419,7 +419,7 @@ module Dude
           let(:without) { deps.except(:list) }
 
           before do
-            mock(DudeList).new(dude_usage, registry) { dude_list }
+            mock(DudeList).new(share, registry) { dude_list }
             stub(sun).new(session) { sun_band }
             stub(week).new(session) { week_band }
           end

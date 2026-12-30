@@ -1,10 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/usage/cache_staleness_checker'
-require_relative '../../../lib/dude/usage/tally/cache'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/usage/tally/staleness'
 
 module Dude
   module Usage
-    describe CacheStalenessChecker do
+    describe Tally::Staleness do
       let(:sut) { described_class.new(cache_path) }
 
       let(:cache_path) { '/home/user/.claude/dude/usage_cache.json' }

@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../model_families'
+require_relative '../families'
 require_relative 'line_parser'
 require_relative 'disk'
 
@@ -8,7 +8,7 @@ module Dude
     module Log
       class RequestCounter
         include LineParser
-        include ModelFamilies
+        include Families
 
         KEEP = 16
         BUDGET = 32 << 20

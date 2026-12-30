@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/usage/dude_usage'
+require_relative '../../../lib/dude/usage/share'
 
 module Dude
   module Usage
-    describe DudeUsage do
+    describe Share do
       let(:cache) do
         Object.new.tap do |d|
           stub(d).cost(window, 'session_a') { 6 }

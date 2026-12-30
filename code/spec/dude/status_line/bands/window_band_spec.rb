@@ -153,7 +153,7 @@ module Dude
 
             before do
               stub(Env).claude { '/fixture/.claude' }
-              mock(Usage::CacheStalenessChecker).new(path) { staleness }
+              mock(Usage::Tally::Staleness).new(path) { staleness }
             end
 
             it('checks the default cache') { sut.call }
@@ -173,14 +173,14 @@ module Dude
 
             context 'with the usage' do
               before do
-                mock(Usage::DudeUsage).new(anything, anything, anything) do
+                mock(Usage::Share).new(anything, anything, anything) do
                   usage
                 end
               end
 
               it('has the usage') { expect(sut.list_data.first).to be(usage) }
 
-              it('makes a DudeUsage') { sut.list_data }
+              it('makes a Share') { sut.list_data }
 
               it('has the registry') do
                 expect(sut.list_data[1]).to be(registry)
@@ -189,7 +189,7 @@ module Dude
 
             context 'when the usage is made' do
               before do
-                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::Share).new(cache, sessions, '5h') { usage }
               end
 
               it('makes the usage once') { 2.times { sut.list_data } }
@@ -207,7 +207,7 @@ module Dude
               end
 
               before do
-                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::Share).new(cache, sessions, '5h') { usage }
               end
 
               it('maps the session to the current dude') { sut.list_data }
@@ -218,7 +218,7 @@ module Dude
               let(:costs) { super().merge('session-x' => 30) }
 
               before do
-                mock(Usage::DudeUsage).new(cache, sessions, '5h') { usage }
+                mock(Usage::Share).new(cache, sessions, '5h') { usage }
               end
 
               it('leaves the session out') { sut.list_data }

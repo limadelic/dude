@@ -7,8 +7,8 @@ module Dude
       include Format
       Band = Usage::Band
 
-      def initialize(dude_usage, registry)
-        @dude_usage = dude_usage
+      def initialize(share, registry)
+        @share = share
         @registry = registry
       end
 
@@ -20,7 +20,7 @@ module Dude
       private
 
       def hottest
-        @dude_usage
+        @share
           .instance_variable_get(:@sessions_to_dudes)
           .values
           .select { |id| hot?(id) }
@@ -29,7 +29,7 @@ module Dude
       def hot?(dude_id)
         return false if dude_id == 'other'
 
-        ratio = @dude_usage.ratio(dude_id)
+        ratio = @share.ratio(dude_id)
         ratio && ratio >= 2.0
       end
 
@@ -54,8 +54,8 @@ module Dude
       end
 
       def band_for(dude_id)
-        ratio = @dude_usage.ratio(dude_id)
-        Band.new(ratio, @dude_usage.active_count).color
+        ratio = @share.ratio(dude_id)
+        Band.new(ratio, @share.active_count).color
       end
 
       def names_of(hot_dude_ids)

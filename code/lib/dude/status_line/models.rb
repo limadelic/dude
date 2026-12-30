@@ -1,12 +1,12 @@
 require_relative 'format'
 require_relative 'account'
-require_relative '../usage/model_families'
+require_relative '../usage/families'
 
 module Dude
   module StatusLine
     class Models
       include Format
-      ALL = Usage::ModelFamilies::ALL
+      ALL = Usage::Families::ALL
 
       def initialize(session, counts, account = Account.new(session))
         @session = session

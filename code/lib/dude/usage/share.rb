@@ -1,6 +1,6 @@
 module Dude
   module Usage
-    class DudeUsage
+    class Share
       def initialize(cache, sessions_to_dudes, window)
         @cache = cache
         @sessions_to_dudes = sessions_to_dudes

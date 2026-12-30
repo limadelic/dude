@@ -1,6 +1,6 @@
 module Dude
   module Usage
-    module ModelFamilies
+    module Families
       ALL = [
         ['haiku', '🐸'], ['opus', '🎭'], ['sonnet', '🎸'],
         ['fable', '🦄']

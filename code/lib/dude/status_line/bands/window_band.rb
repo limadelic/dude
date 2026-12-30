@@ -1,9 +1,9 @@
 require_relative '../../usage/tally/cache_store'
 require_relative '../../dudes/roster/reader'
 require_relative '../../dudes/roster/current'
-require_relative '../../usage/dude_usage'
+require_relative '../../usage/share'
 require_relative '../../usage/band'
-require_relative '../../usage/cache_staleness_checker'
+require_relative '../../usage/tally/staleness'
 require_relative '../../usage/price_table'
 
 module Dude
@@ -12,11 +12,12 @@ module Dude
       class WindowBand
         include Usage
         CacheStore = Tally::CacheStore
+        Staleness = Tally::Staleness
         Current = Dudes::Roster::Current
         Reader = Dudes::Roster::Reader
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: CacheStalenessChecker.new(CacheStore.cache_path))
+          staleness: Staleness.new(CacheStore.cache_path))
           @session = session_data
           @window = window
           @cache = cache
@@ -33,7 +34,7 @@ module Dude
         def list_data
           return nil if stale?
 
-          [dude_usage, registry]
+          [share, registry]
         end
 
         private
@@ -43,7 +44,7 @@ module Dude
         end
 
         def band_of(dude_id)
-          usage = dude_usage
+          usage = share
           ratio = usage.ratio(dude_id)
           band_color(ratio, usage.active_count)
         end
@@ -63,8 +64,8 @@ module Dude
           @registry ||= Reader.new.tap(&:load)
         end
 
-        def dude_usage
-          @dude_usage ||= DudeUsage.new(
+        def share
+          @share ||= Share.new(
             cache_store, dude_map, @window
           )
         end

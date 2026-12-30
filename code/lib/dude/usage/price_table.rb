@@ -1,11 +1,11 @@
 require_relative '../terminal'
-require_relative 'model_families'
+require_relative 'families'
 require_relative 'rate_file'
 
 module Dude
   module Usage
     class PriceTable
-      ALL = Usage::ModelFamilies::ALL
+      ALL = Usage::Families::ALL
 
       def initialize
         @rates = RateFile.new.read

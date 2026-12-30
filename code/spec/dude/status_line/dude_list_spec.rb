@@ -18,7 +18,7 @@ module Dude
         }
       end
 
-      let(:dude_usage) do
+      let(:share) do
         Object.new.tap do |usage|
           stub(usage).instance_variable_get(:@sessions_to_dudes) do
             dudes.keys.to_h { |id| ["session-#{id}", id] }
@@ -40,7 +40,7 @@ module Dude
         end
       end
 
-      let(:sut) { described_class.new(dude_usage, registry) }
+      let(:sut) { described_class.new(share, registry) }
       let(:shown) { "#{yellow}🧙#{reset}" }
 
       describe '#call' do
