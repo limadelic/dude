@@ -87,7 +87,7 @@ module Dude
 
         before do
           described_class.path = '/class/silos.json'
-          mock(RosterFile).new('/class/silos.json') { file }
+          mock(DudeRegistry::Source).new('/class/silos.json') { file }
         end
 
         after { described_class.path = nil }
@@ -98,7 +98,7 @@ module Dude
       describe 'custom path' do
         let(:given) { described_class.new('/given.json').tap(&:load) }
 
-        before { mock(RosterFile).new('/given.json') { file } }
+        before { mock(DudeRegistry::Source).new('/given.json') { file } }
 
         it('reads the given path') { expect(given.roster.keys).to eq(names) }
       end

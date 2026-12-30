@@ -3,7 +3,7 @@ require_relative '../dudes/parentage'
 require_relative '../dudes/roster/shape'
 require_relative '../env'
 require_relative '../files'
-require_relative 'roster_file'
+require_relative '../dudes/roster/source'
 require_relative '../dudes/roster/removed_sentence'
 
 module Dude
@@ -11,6 +11,7 @@ module Dude
     class DudeRegistry
       Parentage = Dudes::Parentage
       RemovedSentence = Dudes::Roster::RemovedSentence
+      Source = Dudes::Roster::Source
       Shape = Dudes::Roster::Shape
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
@@ -31,7 +32,7 @@ module Dude
       end
 
       def initialize(path = nil,
-        source: RosterFile.new(path || self.class.path))
+        source: Source.new(path || self.class.path))
         @source = source
         @roster, @all = {}, {}
         @all_doms, @doms = {}, {}

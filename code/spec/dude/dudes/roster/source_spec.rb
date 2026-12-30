@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/roster_file'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/roster/source'
 
 module Dude
-  module Transcript
-    describe RosterFile do
+  module Dudes
+    describe Roster::Source do
       let(:path) { '/roster/silos.json' }
       let(:sut) { described_class.new(path) }
       let(:text) { '{"silos": {"alpha": {"id": "uuid-alpha"}}}' }
