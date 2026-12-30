@@ -335,6 +335,19 @@ module Dude
           it('searches each heading under its parent') { subject }
         end
 
+        context 'with a heading of the same title at another level' do
+          let(:part) { ["# Rules\n", "- two\n"] }
+          let(:text) { "# Other\n## Rules\n- x\n\n# Rules\n- r\n" }
+          let(:numbers) { [1] }
+
+          before do
+            mock(Files).replace(path, "#{text}- two\n")
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('takes the heading of the same level') { subject }
+        end
+
         context 'with a deep heading and no parent in the home' do
           let(:part) { ["# Rules\n", "## Sub\n", "### Deep\n", "- two\n"] }
           let(:text) { "# Rules\n- r\n\n# Zed\n- z\n" }

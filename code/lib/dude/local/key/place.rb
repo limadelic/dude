@@ -31,9 +31,15 @@ module Dude
         end
 
         def self.child_of(lines, at, head)
+          found = matches(lines, at, head)
+          level = level_of(head)
+          found.find { |index| level_of(lines[index]) == level } || found.first
+        end
+
+        def self.matches(lines, at, head)
           scope = at ? within(lines, at) : (0...lines.size)
           title = title_of(head)
-          Section.headings(lines).find do |index|
+          Section.headings(lines).select do |index|
             scope.cover?(index) && title_of(lines[index]) == title
           end
         end
