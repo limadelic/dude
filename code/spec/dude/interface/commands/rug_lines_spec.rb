@@ -1,0 +1,209 @@
+require_relative '../../../spec_helper'
+require 'dude/interface/commands/rug_lines'
+require 'dude/interface/commands/notes/document'
+
+module Dude
+  module Interface
+    module Commands
+      describe RugLines do
+        Heading = Notes::Document::Heading
+        let(:doc) { Object.new }
+        let(:head) { Heading.new(0, 1, 'Rules') }
+        let(:part) { ["# Rules\n", "- one\n", "- two\n"] }
+        let(:path) { '/tmp/claude/CLAUDE.md' }
+        let(:text) { nil }
+        let(:real) { path }
+        let(:numbers) { [2] }
+        let(:sut) { described_class.new(doc) }
+        subject { sut.run(%w[rules], numbers) }
+
+        before do
+          stub(doc).take(%w[rules]) { [head, part] }
+          stub(Env).claude { '/tmp/claude' }
+          stub(Files).mkdir_p
+          stub(Files).found(path, encoding: 'UTF-8') { text }
+          stub(Files).real(path) { real }
+        end
+
+        context 'with the section there' do
+          let(:text) { "# Rules\n- old\n" }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('copies the line to the end') { subject }
+        end
+
+        context 'with no file' do
+          before do
+            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('makes the section') { subject }
+        end
+
+        context 'with a number given twice' do
+          let(:numbers) { [2, 2] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('copies the line once') { subject }
+        end
+
+        context 'with the line there' do
+          let(:text) { "# Rules\n- two\n" }
+
+          before do
+            dont_allow(Files).replace
+            mock(Terminal).puts('there already: 2')
+          end
+
+          it('says it is there already') { subject }
+        end
+
+        context 'with the same key there' do
+          let(:part) { ["# Rules\n", "- key: a\n"] }
+          let(:text) { "# Rules\n- key: b\n" }
+          let(:numbers) { [1] }
+
+          before do
+            dont_allow(Files).replace
+            mock(Terminal).puts('there already: 1')
+          end
+
+          it('keeps the line with the key') { subject }
+        end
+
+        context 'with a line of a subsection' do
+          let(:part) { ["# Rules\n", "- one\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Rules\n- one\n" }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- one\n\n## Sub\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('copies it to the subsection') { subject }
+        end
+
+        context 'with a subsection and its parent in the home' do
+          let(:part) { ["# Rules\n", "- one\n", "## Sub\n", "- two\n"] }
+          let(:text) { "# Rules\n- one\n\n# Other\n- x\n" }
+          let(:wrote) { "# Rules\n- one\n\n## Sub\n- two\n\n# Other\n- x\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('copies it to the end of the parent') { subject }
+        end
+
+        context 'with other text around the section' do
+          let(:text) { "Words\n\n# Rules\n- old\n\n# Other\n- x\n" }
+          let(:wrote) { "Words\n\n# Rules\n- old\n- two\n\n# Other\n- x\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('keeps the other text') { subject }
+        end
+
+        context 'with other text and no section' do
+          let(:text) { "# Other\n- x\n" }
+
+          before do
+            mock(Files).replace(path, "# Other\n- x\n\n# Rules\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('keeps the other text above the new section') { subject }
+        end
+
+        context 'with no newline at the end of the file' do
+          let(:text) { "# Rules\n- old" }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('ends the old text with a newline first') { subject }
+        end
+
+        context 'with a home that is not ascii' do
+          let(:text) { "# Rules\n- ⑂ old\n" }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- ⑂ old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('keeps the utf-8 text') { subject }
+        end
+
+        context 'with the global a link' do
+          let(:text) { "# Rules\n- old\n" }
+          let(:real) { '/tmp/dotfiles/CLAUDE.md' }
+
+          before do
+            mock(Files).replace(real, "# Rules\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('writes the real file') { subject }
+        end
+
+        context 'with a file it cannot read' do
+          let(:found) { raise Files::Refused }
+
+          before do
+            stub(Files).found(path, encoding: 'UTF-8') { found }
+            dont_allow(Files).replace
+          end
+
+          it 'raises and writes nothing' do
+            expect { subject }.to raise_error(Files::Refused)
+          end
+        end
+
+        context 'with a heading in a code block of the rug' do
+          let(:part) { ["# Rules\n", "```\n", "# Fake\n", "```\n", "- two\n"] }
+          let(:numbers) { [1] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('copies it under the section') { subject }
+        end
+
+        context 'with a heading in a code block of the home' do
+          let(:text) { "```\n# Rules\n```\n" }
+
+          before do
+            mock(Files).replace(path, "```\n# Rules\n```\n\n# Rules\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('makes the section below the block') { subject }
+        end
+
+        context 'with a number not there' do
+          let(:numbers) { [9] }
+
+          it('aborts') { expect_abort('no item 9 in Rules') { subject } }
+        end
+      end
+    end
+  end
+end

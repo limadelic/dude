@@ -10,7 +10,6 @@ module Dude
         class Document
           Section = Local::Key::Section
           Items = Local::Items
-          FENCE = /\A\s*(`{3,}|~{3,})/
           Heading = Struct.new(:at, :level, :title)
 
           def initialize(source, missing, unreadable, numbered: false)
@@ -29,6 +28,15 @@ module Dude
             Terminal.puts section(lines, words.join(' '))
           end
 
+          def take(words)
+            Terminal.abort @missing unless @source.present?
+
+            lines = read
+            heads = headings(lines)
+            head = one(heads, words.join(' '))
+            [head, body(lines, head, heads)]
+          end
+
           def found?(words)
             @source.present? &&
               pick(headings(read), words.join(' ').downcase).size == 1
@@ -44,9 +52,13 @@ module Dude
 
           def section(lines, query)
             heads = headings(lines)
+            show(body(lines, one(heads, query), heads)).join
+          end
+
+          def one(heads, query)
             found = pick(heads, query.downcase)
             fail_with(query, found) unless found.size == 1
-            body(lines, found.first, heads)
+            found.first
           end
 
           def fail_with(query, found)
@@ -64,34 +76,17 @@ module Dude
           end
 
           def headings(lines)
-            fence = nil
-            lines.each_with_index.filter_map do |line, at|
-              open, fence = fence, next_fence(line, fence)
-              heading(line, at) unless open || fence
-            end
-          end
-
-          def next_fence(line, fence)
-            return line[FENCE, 1] unless fence
-
-            closes?(line, fence) ? nil : fence
-          end
-
-          def closes?(line, fence)
-            line.strip.match?(/\A#{fence[0]}{#{fence.size},}\z/)
+            Section.headings(lines).map { |at| heading(lines[at], at) }
           end
 
           def heading(raw, at)
             line = raw.dup.force_encoding('UTF-8').scrub
-            return unless Section.heading?(line)
-
             Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
           end
 
           def body(lines, head, heads)
             after = heads.find { |o| o.at > head.at && o.level <= head.level }
-            part = lines[head.at...(after ? after.at : lines.size)]
-            show(part).join
+            lines[head.at...(after ? after.at : lines.size)]
           end
 
           def show(part)

@@ -14,6 +14,10 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
 
       - one rule
       - two rule
+
+      ## Sub
+
+      - sub rule
       """
 
   @rug:down
@@ -41,6 +45,10 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
 
       - one rule
       - two rule
+
+      ## Sub
+
+      - sub rule
       """
 
   Scenario: Rug global cp says so the second time
@@ -69,6 +77,10 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
 
       - one rule
       - two rule
+
+      ## Sub
+
+      - sub rule
       """
 
   Scenario: Rug prints one section of the rug repo with its items numbered
@@ -78,15 +90,98 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
 
       1  one rule
       2  two rule
+
+      ## Sub
+
+      3  sub rule
       """
 
   Scenario: Rug says when the section is not there
     * > dude rug nope
       | no section named nope |
 
+  Scenario: Rug section copies numbered lines into a home with no global
+    * > dude rug rules cp 1 2
+      """
+      copied: 1 2
+      """
+    * > dude global
+      """
+      # Rules
+      - one rule
+      - two rule
+      """
+
+  Scenario: Rug section says the lines that are there already
+    * > dude rug rules cp 2
+      """
+      copied: 2
+      """
+    * > dude rug rules cp 2
+      | there already: 2 |
+
+  Scenario: Rug section says when the item number is not there
+    * > dude rug rules cp 9
+      | no item 9 in Rules |
+
   @rug:down
   Scenario: Rug section says when GitHub does not answer
     * > dude rug rules
       """
       GitHub does not answer
+      """
+
+  @roster:sections
+  Scenario: Rug section copies a line into the section that the home has
+    * > dude rug rules cp 1
+      """
+      copied: 1
+      """
+    * > dude global rules
+      """
+      # Rules
+
+      Words before any section.
+      - one rule
+      """
+
+  @roster:sections
+  Scenario: Rug section keeps the non-ascii line of the global of the home
+    * > dude rug rules cp 1
+      """
+      copied: 1
+      """
+    * > dude global baby
+      """
+      ## BABY STEPS
+
+      - break it small 🌊
+      """
+
+  @roster:tidy
+  Scenario: Rug section copies a line to the end when the home has no such section
+    * > dude rug rules cp 1
+      """
+      copied: 1
+      """
+    * > dude global
+      """
+      Home rule: write plain words.
+
+      # Rules
+      - one rule
+      """
+
+  @roster:tidy
+  Scenario: Rug section copies a line under a subsection to the end of the home
+    * > dude rug rules cp 3
+      """
+      copied: 3
+      """
+    * > dude global
+      """
+      Home rule: write plain words.
+
+      ## Sub
+      - sub rule
       """

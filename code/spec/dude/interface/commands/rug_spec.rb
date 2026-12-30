@@ -9,7 +9,9 @@ module Dude
         let(:github) { Object.new }
         let(:sut) { described_class.new }
         let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
-        let(:usage) { 'Usage: dude rug [SECTION|global [cp|SECTION]]' }
+        let(:usage) do
+          'Usage: dude rug [SECTION [cp N...]|global [cp|SECTION]]'
+        end
         let(:global) { %w[global] }
 
         before { stub(Github).new { github } }
@@ -42,6 +44,15 @@ module Dude
           it('prints the global') { sut.run(global) }
         end
 
+        context 'with a line that is not ascii' do
+          before do
+            stub(github).file('limadelic/dude', 'CLAUDE.md') { "- ⑂ one\n".b }
+            mock(Terminal).print("- ⑂ one\n")
+          end
+
+          it('prints the global as utf-8') { sut.run(global) }
+        end
+
         context 'with the global at the second path' do
           before do
             stub(github).file('limadelic/dude', 'CLAUDE.md') { nil }
@@ -71,6 +82,21 @@ module Dude
           end
 
           it('copies the global') { sut.run(%w[global cp]) }
+        end
+
+        context 'with numbers after the cp word' do
+          let(:lines) { Object.new }
+
+          before do
+            stub(RugLines).new { lines }
+            mock(lines).run(%w[rules], [3, 7])
+          end
+
+          it('copies the lines') { sut.run(%w[rules cp 3 7]) }
+        end
+
+        it('aborts on a word that is no number') do
+          expect_abort(usage) { sut.run(%w[rules cp three]) }
         end
 
         context 'with GitHub not answering' do
