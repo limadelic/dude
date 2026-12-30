@@ -1,13 +1,14 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/interface/cli'
 require_relative '../../examples/local_words'
-require_relative '../../../lib/dude/commit/tcr'
+require_relative '../../../lib/dude/start/commit/tcr'
 require_relative '../../../lib/dude/start/guide'
 require_relative '../../../lib/dude/start/yolo'
 
 module Dude
   module Helpers
     describe Interface::Cli do
+      Tcr = Start::Commit::Tcr
       let(:sut) { described_class.new }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
@@ -70,7 +71,7 @@ module Dude
 
       describe '#tcr' do
         before do
-          stub(Commit::Tcr).new { tcr_instance }
+          stub(Tcr).new { tcr_instance }
           stub(tcr_instance).run { true }
         end
 
@@ -89,7 +90,7 @@ module Dude
         let(:files) { %w[lib/foo.rb] }
 
         before do
-          mock(Commit::Tcr).new(files) { tcr_instance }
+          mock(Tcr).new(files) { tcr_instance }
           stub(tcr_instance).run { true }
         end
 

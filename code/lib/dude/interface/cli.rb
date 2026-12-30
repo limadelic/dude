@@ -17,7 +17,7 @@ require_relative '../helpers/command'
 require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
 require_relative '../disk/hdd'
-require_relative '../commit/tcr'
+require_relative '../start/commit/tcr'
 require_relative '../texts/global'
 require_relative '../minion/no_worktree'
 require_relative '../start/yolo'
@@ -42,7 +42,7 @@ module Dude
       extend Entry::SentenceEntry
       include Grammar
       extend SentenceHelp
-      include Commit
+      include Start::Commit
       include Disk
       include Texts
       include Start
