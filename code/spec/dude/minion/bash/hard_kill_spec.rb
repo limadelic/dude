@@ -161,7 +161,7 @@ module Dude
     end
 
     context 'with a command already wrapped' do
-      let(:tool_input) { { 'command' => 'ls __hw=$!' } }
+      let(:tool_input) { { 'command' => "#{Minion::Bash::Watcher::MARK} x" } }
 
       it('is nil') { expect(input).to be_nil }
     end
