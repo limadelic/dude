@@ -33,6 +33,18 @@ module Dude
             it('prints the whole local') { sut.run([]) }
           end
 
+          context 'with the riley section numbered' do
+            let(:sut) do
+              described_class.new(source, 'no local', cannot, numbered: true)
+            end
+            let(:text) { "## Riley\n\n- one\n\n| a |\n\n- two\n" }
+            let(:numbered) { "## Riley\n\n1  one\n\n| a |\n\n2  two\n" }
+
+            before { mock(Terminal).puts(numbered) }
+
+            it('numbers the items through a table') { sut.run(%w[riley]) }
+          end
+
           context 'with the riley section' do
             before { mock(Terminal).puts(riley) }
 

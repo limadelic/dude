@@ -1,5 +1,6 @@
 require_relative '../../../terminal'
 require_relative '../../../local/key/section'
+require_relative '../../../local/items'
 require_relative '../../../files'
 
 module Dude
@@ -8,13 +9,15 @@ module Dude
       module Notes
         class Document
           Section = Local::Key::Section
+          Items = Local::Items
           FENCE = /\A\s*(`{3,}|~{3,})/
           Heading = Struct.new(:at, :level, :title)
 
-          def initialize(source, missing, unreadable)
+          def initialize(source, missing, unreadable, numbered: false)
             @source = source
             @missing = missing
             @unreadable = unreadable
+            @numbered = numbered
           end
 
           def run(words)
@@ -88,7 +91,12 @@ module Dude
           def body(lines, head, heads)
             after = heads.find { |o| o.at > head.at && o.level <= head.level }
             part = lines[head.at...(after ? after.at : lines.size)]
-            part.reverse.drop_while { |line| line.strip.empty? }.reverse.join
+            show(part).join
+          end
+
+          def show(part)
+            rows = part.reverse.drop_while { |line| line.strip.empty? }.reverse
+            @numbered ? Items.new(rows).numbered : rows
           end
         end
       end

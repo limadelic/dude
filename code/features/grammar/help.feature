@@ -5,20 +5,20 @@ Feature: Help shows the commands and the words of a sentence
     * > dude help
       """
       Commands:
-        dude yolo                       # Agent view with no permission prompts
-        dude new [NAME] [color COLOR]   # Make a dude in this folder and start him
-        dude ls                         # List your dudes
-        dude [NAME] on                  # Bring a dude back with his session
-        dude [NAME] off                 # Stop a dude and keep his session
-        dude NAME mv NEW                # Give a dude a new name
-        dude [NAME] rm                  # Move a dude to /tmp
-        dude bar [PIECE...] [on|off]    # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
-        dude global [SECTION]           # Print the global CLAUDE.md or one section of it
-        dude rug [global [cp|SECTION]]  # Print the rug, global, or one section
-        dude local [SECTION]            # Print the local or one section
-        dude eli [global|local]         # Check a rules file for faults, by line
-        dude hooks [on|off]             # Put the dude hooks in or out of settings.json
-        dude recap                      # Before a compact, save what you typed in the local (dude hooks on runs it)
+        dude yolo                               # Agent view with no permission prompts
+        dude new [NAME] [color COLOR]           # Make a dude in this folder and start him
+        dude ls                                 # List your dudes
+        dude [NAME] on                          # Bring a dude back with his session
+        dude [NAME] off                         # Stop a dude and keep his session
+        dude NAME mv NEW                        # Give a dude a new name
+        dude [NAME] rm                          # Move a dude to /tmp
+        dude bar [PIECE...] [on|off]            # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
+        dude global [SECTION]                   # Print the global CLAUDE.md or one section of it
+        dude rug [SECTION|global [cp|SECTION]]  # Print the rug or one section
+        dude local [SECTION]                    # Print the local or one section
+        dude eli [global|local]                 # Check a rules file for faults, by line
+        dude hooks [on|off]                     # Put the dude hooks in or out of settings.json
+        dude recap                              # Before a compact, save what you typed in the local (dude hooks on runs it)
 
       More:
         dude doms                 # List doms: emoji, name, row count

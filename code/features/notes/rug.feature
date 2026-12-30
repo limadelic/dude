@@ -13,6 +13,7 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       # Rules
 
       - one rule
+      - two rule
       """
 
   @rug:down
@@ -39,6 +40,7 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       # Rules
 
       - one rule
+      - two rule
       """
 
   Scenario: Rug global cp says so the second time
@@ -66,4 +68,25 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       # Rules
 
       - one rule
+      - two rule
+      """
+
+  Scenario: Rug prints one section of the rug repo with its items numbered
+    * > dude rug rules
+      """
+      # Rules
+
+      1  one rule
+      2  two rule
+      """
+
+  Scenario: Rug says when the section is not there
+    * > dude rug nope
+      | no section named nope |
+
+  @rug:down
+  Scenario: Rug section says when GitHub does not answer
+    * > dude rug rules
+      """
+      GitHub does not answer
       """

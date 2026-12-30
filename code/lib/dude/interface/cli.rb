@@ -126,7 +126,7 @@ module Dude
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Global.new.run(words)
 
-      desc "rug [global [cp|SECTION]]", "Print the rug, global, or one section"
+      desc "rug [SECTION|global [cp|SECTION]]", "Print the rug or one section"
       def rug(*words) = Rug.new.run(words)
 
       desc "local [SECTION]", "Print the local or one section"

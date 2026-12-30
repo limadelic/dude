@@ -11,6 +11,8 @@ module Dude
         Unreachable = Github::Unreachable
         REPO = 'limadelic/dude'
         MISSING = "no CLAUDE.md in #{REPO}"
+        USAGE = 'Usage: dude rug [SECTION|global [cp|SECTION]]'
+        UNREADABLE = 'cannot read the rug CLAUDE.md'
         PATHS = %w[CLAUDE.md .claude/CLAUDE.md].freeze
         Source = Struct.new(:repo) do
           def present? = !text.nil?
@@ -29,7 +31,7 @@ module Dude
           case words
           in [] then Terminal.puts "rug: #{REPO}"
           in ['global', *rest] then global(rest)
-          else Terminal.abort 'Usage: dude rug [global [cp|SECTION]]'
+          else section(words)
           end
         end
 
@@ -38,13 +40,28 @@ module Dude
         def global(words)
           return copy if words == %w[cp]
 
-          unreadable = 'cannot read the rug CLAUDE.md'
-          Document.new(Source.new(REPO), MISSING, unreadable).run(words)
+          document(words, numbered: false)
+        end
+
+        def section(words)
+          Terminal.abort USAGE if words == %w[cp]
+          document(words, numbered: true)
+        end
+
+        def document(words, numbered:)
+          answer do
+            doc = Document.new(Source.new(REPO), MISSING, UNREADABLE, numbered:)
+            doc.run(words)
+          end
+        end
+
+        def copy = answer { RugCopy.new(Source.new(REPO), MISSING).run }
+
+        def answer
+          yield
         rescue Unreachable
           Terminal.abort 'GitHub does not answer'
         end
-
-        def copy = RugCopy.new(Source.new(REPO), MISSING).run
       end
     end
   end

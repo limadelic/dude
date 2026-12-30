@@ -9,9 +9,8 @@ module Dude
         let(:github) { Object.new }
         let(:sut) { described_class.new }
         let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
-        let(:usage) { 'Usage: dude rug [global [cp|SECTION]]' }
+        let(:usage) { 'Usage: dude rug [SECTION|global [cp|SECTION]]' }
         let(:global) { %w[global] }
-        let(:other) { %w[walter] }
 
         before { stub(Github).new { github } }
 
@@ -21,7 +20,18 @@ module Dude
           it('prints the rug repo') { sut.run([]) }
         end
 
-        it('aborts on other words') { expect_abort(usage) { sut.run(other) } }
+        it('aborts on cp alone') { expect_abort(usage) { sut.run(%w[cp]) } }
+
+        context 'with a section' do
+          let(:md) { "# Rules\n\n- one\n- two\n" }
+
+          before do
+            stub(github).file('limadelic/dude', 'CLAUDE.md') { md }
+            mock(Terminal).puts("# Rules\n\n1  one\n2  two\n")
+          end
+
+          it('prints the section numbered') { sut.run(%w[rules]) }
+        end
 
         context 'with the global at the first path' do
           before do
