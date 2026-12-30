@@ -41,7 +41,10 @@ module Dude
           reload
         end
 
-        def rename(dudes, name) = MvNames.rename(dudes, name, @registry)
+        def rename(dudes, name)
+          MvNames.rename(dudes, name, @registry)
+          @kit.sort(dudes.first.dom) if dudes.first.dom
+        end
 
         def rehome(dude, name, dom)
           @kit.unfork(dude.name, name, dom, @registry)

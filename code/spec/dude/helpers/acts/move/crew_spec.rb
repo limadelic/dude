@@ -134,11 +134,10 @@ module Dude
           before do
             dont_allow(Terminal).puts
             mock(Dudes::Moves::MvNames).rename([wren], 'pine', :old) { :done }
+            mock(kit).sort('fig')
           end
 
           it('prints nothing') { sut.rename([wren], 'pine') }
-
-          it('renames') { expect(sut.rename([wren], 'pine')).to eq(:done) }
         end
 
         describe '#check' do
