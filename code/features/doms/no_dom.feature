@@ -4,7 +4,7 @@ Feature: A dude with no dom
   Scenario: Ls lists the dude with no dom and no heading
     * > dude ls
       """
-        finch
+        1  finch
       """
 
   @roster:nodomboth @off:heron
@@ -12,18 +12,18 @@ Feature: A dude with no dom
     * > dude ls
       """
       🎳 plum
-        otter
+        1  otter
       ❔ no dom
-        finch
-        heron
-        ~wren
+        2  finch
+        3  heron
+        ~4  wren
       """
 
   @roster:nodomlive
   Scenario: Ls with no doms lists a live session with no row as a plain list
     * > dude ls
       """
-        wren
+        1  wren
       """
 
   @roster:nodomwren
@@ -31,7 +31,7 @@ Feature: A dude with no dom
     * > dude ls
       """
       ❔ no dom
-        wren
+        1  wren
       """
 
   @roster:nodom

@@ -9,9 +9,9 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
     * > dude ls
       """
       ❔ no dom
-        rm
-        walter
-        ~wren
+        1  rm
+        2  walter
+        ~3  wren
       """
 
   Scenario Outline: A bare command word is refused and makes nothing
@@ -20,7 +20,7 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
     * > dude ls
       """
       ❔ no dom
-        ~wren
+        ~1  wren
       """
 
     Examples:

@@ -9,8 +9,8 @@ Feature: Off and rm keep a dude with no roster row in the list
       """
     * > dude ls
       """
-        dude
-        ~dude1
+        1  dude
+        ~2  dude1
       """
 
   Scenario: A removed dude with no row shows struck beside the other
@@ -21,8 +21,8 @@ Feature: Off and rm keep a dude with no roster row in the list
       """
     * > dude ls
       """
-        ~dude
-        ~dude1
+        ~1  dude
+        ~2  dude1
       """
 
   @roster:nodomlive
@@ -31,7 +31,7 @@ Feature: Off and rm keep a dude with no roster row in the list
       | off: wren |
     * > dude ls
       """
-        wren
+        1  wren
       """
     * > dude wren on
       | on: wren |

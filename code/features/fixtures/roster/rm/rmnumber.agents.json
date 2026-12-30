@@ -1,0 +1,30 @@
+[
+  {
+    "name": "plum",
+    "state": "idle",
+    "pid": 5031,
+    "sessionId": "7f1a2b3c-3031-4000-8000-000000003031",
+    "cwd": "$HOME/bowl"
+  },
+  {
+    "name": "otter",
+    "state": "idle",
+    "pid": 5032,
+    "sessionId": "7f1a2b3c-3032-4000-8000-000000003032",
+    "cwd": "$HOME/bowl"
+  },
+  {
+    "name": "otter ⑂ feat",
+    "state": "idle",
+    "pid": 5033,
+    "sessionId": "7f1a2b3c-3033-4000-8000-000000003033",
+    "cwd": "$HOME/bowl"
+  },
+  {
+    "name": "Maple attic disk full",
+    "state": "idle",
+    "pid": 5034,
+    "sessionId": "7f1a2b3c-3034-4000-8000-000000003034",
+    "cwd": "$HOME/bowl"
+  }
+]

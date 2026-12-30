@@ -6,5 +6,5 @@ Feature: Rm crosses a session made by hand off the list
       | removed: dude |
     * > dude ls
       """
-        ~dude
+        ~1  dude
       """

@@ -21,15 +21,15 @@ Feature: Mv gives a dude a new name
     * > dude ls
       """
       🔴 fig
-        fig.oak
-        ~finch
-        ~heron
-        reed
-        wren
-        wren ⑂ dew
+        1  fig.oak
+        ~2  finch
+        ~3  heron
+        4  reed
+        5  wren
+        6  wren ⑂ dew
       🎳 plum
-        crow
-        jay
+        7  crow
+        8  jay
       """
 
     Examples:

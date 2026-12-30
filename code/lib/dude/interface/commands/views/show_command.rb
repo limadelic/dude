@@ -1,6 +1,7 @@
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../../dudes/lists/list'
+require_relative '../../../dudes/lists/numbered_list'
 require_relative 'list_command'
 require_relative '../../target/selection'
 
@@ -14,6 +15,7 @@ module Dude
           include Grammar
           VIEWS = Filters::VIEWS
           DudeList = Dudes::Lists::List
+          NumberedList = Dudes::Lists::NumberedList
 
           def self.shapes = []
 
@@ -28,10 +30,14 @@ module Dude
             return view.new(@words, @registry).call if view?
             return @lists.list if @lists.listed?
 
-            Selection.new(@words, @registry, renderer: DudeList).call
+            Selection.new(@words, @registry, renderer: renderer).call
           end
 
           private
+
+          def renderer = bare_ls? ? NumberedList : DudeList
+
+          def bare_ls? = single&.kind == 'ls'
 
           def view?
             view_term && VIEWS.key?(view_term.kind)

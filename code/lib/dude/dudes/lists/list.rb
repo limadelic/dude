@@ -61,7 +61,7 @@ module Dude
         private
 
         def text(blocks)
-          blocks.flat_map { |header, pairs| [*header, *pairs.map(&:last)] }
+          blocks.flat_map { |header, pairs| [*header, *pairs.map { _2 }] }
             .join("\n")
         end
 
@@ -129,10 +129,10 @@ module Dude
         end
 
         def live_pairs(placed, name)
-          placed.fetch(name, []).map { |row| [row['name'], live_line(row)] }
+          placed.fetch(name, []).map { |row| live_pair(row) }
         end
 
-        def live_line(row) = @colors.live(row)
+        def live_pair(row) = [row['name'], @colors.live(row), row['sessionId']]
       end
     end
   end

@@ -99,7 +99,7 @@ module Dude
               ['alpha.one ⑂ fork', '  alpha.one ⑂ fork']
             ]
           end
-          let(:gamma) { ['gamma', "  \e[1mgamma\e[0m"] }
+          let(:gamma) { ['gamma', "  \e[1mgamma\e[0m", nil] }
           let(:head) { ['🐶 alpha', alpha] }
           let(:tail) { ['❔ no dom', [gamma]] }
 

@@ -23,7 +23,7 @@ Feature: Off takes away the row of a done dude, and on brings it back
     * > dude ls
       """
       🎳 plum
-        wren
+        1  wren
       """
 
   Scenario: On brings back a done dude that was off

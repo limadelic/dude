@@ -1,0 +1,26 @@
+{
+  "silos": {
+    "plum": {
+      "id": "7f1a2b3c-0031-4000-8000-000000000031",
+      "emoji": "🎳",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "otter": {
+      "id": "7f1a2b3c-0032-4000-8000-000000000032",
+      "emoji": "🐙",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "otter ⑂ feat": {
+      "id": "7f1a2b3c-0033-4000-8000-000000000033",
+      "emoji": "🐙",
+      "dom": "plum",
+      "parent": "otter",
+      "fork": "feat"
+    }
+  },
+  "doms": {
+    "plum": { "label": "$HOME/dom/plum  🎳", "path": "~/bowl" }
+  }
+}

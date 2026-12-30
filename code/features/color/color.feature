@@ -113,15 +113,15 @@ Feature: Dude color paints dudes
     * > dude ls
       """
       ash
-        ash.heron
+        1  ash.heron
       plum
-        plum.finch
-        plum.finch ⑂ tern
-        plum.wren
+        2  plum.finch
+        3  plum.finch ⑂ tern
+        4  plum.wren
       fig
-        fig.finch
-        fig.finch ⑂ egret
-        fig.lark
+        5  fig.finch
+        6  fig.finch ⑂ egret
+        7  fig.lark
       """
 
   Scenario Outline: A set that is everybody is refused

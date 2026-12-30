@@ -8,7 +8,9 @@ module Dude
         let(:registry) { Object.new }
         let(:parked_list) { Object.new }
         let(:agents) { Object.new }
-        let(:known) { described_class.new(registry) }
+        let(:off) { Object.new }
+        let(:off_ids) { [] }
+        let(:known) { described_class.new(registry, off) }
         let(:rows) { [] }
         let(:parked_names) { {} }
         let(:roster_names) { [] }
@@ -23,6 +25,14 @@ module Dude
           stub(registry).known { roster_names }
           stub(registry).removed { dropped }
           stub(registry).removed_rows { removed_rows }
+          stub(off).off? { |id| off_ids.include?(id) }
+        end
+
+        context 'with an open session that is off the list' do
+          let(:rows) { [{ 'name' => 'dude', 'sessionId' => 'x' }] }
+          let(:off_ids) { ['x'] }
+
+          it('leaves out its name') { expect(known.names).to eq([]) }
         end
 
         context 'with a session that has no name' do

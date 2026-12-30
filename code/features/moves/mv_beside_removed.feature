@@ -10,8 +10,8 @@ Feature: Mv of a live dude sets the removed dude of its name aside
     * > dude ls
       """
       ❔ no dom
-        sage
-        ~walter1
+        1  sage
+        ~2  walter1
       """
     * > cat ~/.claude/dude/roster.json
       """

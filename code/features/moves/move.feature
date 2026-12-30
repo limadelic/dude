@@ -7,8 +7,8 @@ Feature: Move a dude to another dom
     * > dude ls
       """
       🎳 plum
-        wren
-        wren ⑂ dew
+        1  wren
+        2  wren ⑂ dew
       """
     * > dude wren mv plum
       | wren is in plum already |
@@ -45,8 +45,8 @@ Feature: Move a dude to another dom
     * > dude ls
       """
       fig ⑂ feat
-        wren
-        wren ⑂ dew
+        1  wren
+        2  wren ⑂ dew
       """
 
   Scenario: A dude that moves there and back

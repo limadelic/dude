@@ -3,7 +3,7 @@ Feature: Rm takes a removed dude out of ls for good
   @roster:homeless
   Scenario: Rm takes a removed dude with no dom out of ls, its files stay
     * > dude ls
-      | ~walter |
+      | ~1  walter |
     * > dude walter rm
       | removed: walter |
     * > dude ls
@@ -24,8 +24,8 @@ Feature: Rm takes a removed dude out of ls for good
   @roster:strikefork
   Scenario: Rm takes a removed dude and its removed fork out of ls
     * > dude ls
-      | ~walter |
-      | reed    |
+      | ~2  walter |
+      | 1  reed |
     * > dude walter rm
       | removed: walter |
     * > dude ls

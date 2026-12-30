@@ -32,23 +32,23 @@ Feature: On and off start and stop dudes
   @roster:listed @off:listed
   Scenario: On brings back a removed dude, as -rm does
     * > dude ls
-      | ~dude |
+      | ~1  dude |
     * > dude on
       | back: dude |
     * > dude ls
       """
-        dude
+        1  dude
       """
 
   @roster:listed @off:listed
   Scenario: On by the removed dude's own name brings it back the same way
     * > dude ls
-      | ~dude |
+      | ~1  dude |
     * > dude dude on
       | back: dude |
     * > dude ls
       """
-        dude
+        1  dude
       """
 
   Scenario: Off and on take each dude of the set
@@ -206,19 +206,19 @@ Feature: On and off start and stop dudes
     * > dude ls
       """
       🎳 plum
-        ~finch
-        gull
-        heron
-        otter
-        tern
-        wren
+        ~1   finch
+        2   gull
+        3   heron
+        4   otter
+        5   tern
+        6   wren
       🌳 elm
-        elm.fern
-        elm.reed
+        7   elm.fern
+        8   elm.reed
       🌰 oak
-        jay
-        jay ⑂ mist
-        jay ⑂ wick
+        9   jay
+        10  jay ⑂ mist
+        11  jay ⑂ wick
       """
 
   @roster:diedon
@@ -226,19 +226,19 @@ Feature: On and off start and stop dudes
     * > dude ls
       """
       🎳 plum
-        ~finch
-        gull
-        heron
-        otter
-        tern
-        wren
+        ~1   finch
+        2   gull
+        3   heron
+        4   otter
+        5   tern
+        6   wren
       🌳 elm
-        elm.fern
-        elm.reed
+        7   elm.fern
+        8   elm.reed
       🌰 oak
-        jay
-        jay ⑂ mist
-        jay ⑂ wick
+        9   jay
+        10  jay ⑂ mist
+        11  jay ⑂ wick
       """
 
   @roster:diedon

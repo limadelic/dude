@@ -44,14 +44,14 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
     * > dude ls
       """
       ash
-        ash.heron
+        1  ash.heron
       fig
-        fig.finch
-        fig.finch ⑂ egret
-        fig.lark
+        2  fig.finch
+        3  fig.finch ⑂ egret
+        4  fig.lark
       ~plum
-        ~plum.finch
-        ~plum.wren
+        ~5  plum.finch
+        ~6  plum.wren
       """
     * > dude dom plum -rm
       """
@@ -63,15 +63,15 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
     * > dude ls
       """
       ash
-        ash.heron
+        1  ash.heron
       plum
-        plum.finch
-        plum.finch ⑂ tern
-        plum.wren
+        2  plum.finch
+        3  plum.finch ⑂ tern
+        4  plum.wren
       fig
-        fig.finch
-        fig.finch ⑂ egret
-        fig.lark
+        5  fig.finch
+        6  fig.finch ⑂ egret
+        7  fig.lark
       """
 
   @roster:forkdom
@@ -86,13 +86,13 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
     * > dude ls
       """
       ash
-        ash.heron
-        plum.finch ⑂ kite
+        1  ash.heron
+        2  plum.finch ⑂ kite
       fig
-        fig.finch
-        fig.finch ⑂ egret
-        fig.lark
+        3  fig.finch
+        4  fig.finch ⑂ egret
+        5  fig.lark
       ~plum
-        ~plum.finch
-        ~plum.wren
+        ~6  plum.finch
+        ~7  plum.wren
       """

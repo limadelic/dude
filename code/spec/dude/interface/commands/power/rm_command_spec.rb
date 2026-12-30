@@ -7,16 +7,24 @@ module Dude
     module Commands
       module Power
         describe RmCommand do
-          let(:sut) { described_class.new(words, registry) }
+          let(:sut) { described_class.new(words, registry, off: off) }
           let(:words) { %w[@ otter rm] }
           let(:registry) { Object.new }
           let(:lists) { Object.new }
           let(:retire) { Object.new }
+          let(:selection) { Object.new }
+          let(:off) { Object.new }
+          let(:blocks) do
+            [['🐶 alpha', [['plum', '  plum'], ['Maple', '  Maple']]]]
+          end
 
           before do
             stub(Views::ListCommand).new(words, registry) { lists }
             stub(lists).listed? { false }
             stub(RetireCommand).new(words, registry) { retire }
+            stub(RmCommand::Selection).new(words, registry) { selection }
+            stub(selection).blocks { blocks }
+            stub(Terminal).puts
           end
 
           describe '#call' do
@@ -35,6 +43,60 @@ module Dude
                 dont_allow(retire).remove
                 dont_allow(Claude::Cli).run
               end
+
+              it 'refuses it and takes nothing out' do
+                expect { sut.call }.to raise_error(SystemExit)
+              end
+            end
+
+            context 'when ls rm takes a plain session by number' do
+              let(:words) { %w[ls rm 2] }
+              let(:blocks) do
+                [['🐶 alpha', [['plum', '  plum'], ['Maple', '  Maple', 'sid']]]]
+              end
+
+              before { mock(off).hide('sid', 'Maple') }
+
+              it 'takes the session off the list by its id' do
+                sut.call
+              end
+            end
+
+            context 'when ls rm takes a dude by number' do
+              let(:words) { %w[ls rm 1] }
+              let(:dude) { Object.new }
+
+              before do
+                stub(registry).removed { [] }
+                stub(RetireCommand).new(%w[@ plum rm], registry) { dude }
+                mock(dude).remove
+              end
+
+              it 'retires the dude of that row' do
+                sut.call
+              end
+            end
+
+            context 'when ls rm takes a struck row by number' do
+              let(:words) { %w[ls rm 1] }
+              let(:struck) { Object.new }
+
+              before do
+                stub(registry).removed { ['plum'] }
+                mock(RmCommand::Struck).new(registry) { struck }
+                mock(struck).drop('plum')
+                dont_allow(RetireCommand).new
+              end
+
+              it 'drops that struck row and no live dude' do
+                sut.call
+              end
+            end
+
+            context 'when ls rm has a number that is no row' do
+              let(:words) { %w[ls rm 9] }
+
+              before { dont_allow(RetireCommand).new }
 
               it 'refuses it and takes nothing out' do
                 expect { sut.call }.to raise_error(SystemExit)

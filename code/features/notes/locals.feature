@@ -178,8 +178,8 @@ Feature: The Locals section of a core lists its live forks
     * > dude ls
       """
       🔴 fig
-        ~lark
-        ~otter
+        ~1  lark
+        ~2  otter
       """
 
   Scenario: A new fork of a dude and a fork makes nothing

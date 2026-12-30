@@ -7,6 +7,6 @@ Feature: New fork in the session of a dude makes a fork of that dude
     * > dude ls
       """
       fig
-        ~otter
-        otter ⑂ zorro
+        ~1  otter
+        2  otter ⑂ zorro
       """

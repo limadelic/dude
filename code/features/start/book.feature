@@ -8,7 +8,7 @@ Feature: Part 1 of the book, one chapter after another
       | made: dude |
     * > dude ls
       """
-        dude
+      1  dude
       """
     * > dude off
       | off: dude |

@@ -234,7 +234,7 @@ module Dude
       describe 'ls' do
         let(:dude_list) { Object.new }
         before do
-          stub(Dudes::Lists::List).new { dude_list }
+          stub(Dudes::Lists::NumberedList).new { dude_list }
           stub(dude_list).call { 'alpha' }
         end
 

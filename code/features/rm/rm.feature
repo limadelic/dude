@@ -108,9 +108,9 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom elm rm
       | removed: elm.fern |
     * > dude ls
-      | ~elm      |
-      | ~elm.fern |
-      | heron     |
+      | ~7  elm      |
+      | ~8  elm.fern |
+      | 3  heron     |
 
   Scenario: Rm after a dom shows the dom struck in every list
     * > dude dom elm rm
@@ -119,9 +119,9 @@ Feature: Rm takes dudes out, and -rm brings them back
       | removed: elm.fern |
     * > dude ls
       | ~🌳 elm    |
-      | ~elm      |
-      | ~elm.fern |
-      | heron     |
+      | ~7  elm      |
+      | ~8  elm.fern |
+      | 3  heron     |
     * > dude doms
       """
       🎳 plum 6
@@ -146,15 +146,15 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude ls
       """
       🎳 plum
-        plum
-        gull
-        heron
-        heron ⑂ dew
-        heron ⑂ mist
-        otter
+        1  plum
+        2  gull
+        3  heron
+        4  heron ⑂ dew
+        5  heron ⑂ mist
+        6  otter
       🌳 elm
-        elm
-        elm.fern
+        7  elm
+        8  elm.fern
       """
 
   Scenario: Rm of a dude leaves the neighbour whose name it contains plain
@@ -163,15 +163,15 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude ls
       """
       🎳 plum
-        plum
-        gull
-        heron
-        heron ⑂ dew
-        heron ⑂ mist
-        otter
+        1  plum
+        2  gull
+        3  heron
+        4  heron ⑂ dew
+        5  heron ⑂ mist
+        6  otter
       🌳 elm
-        elm
-        ~elm.fern
+        7  elm
+        ~8  elm.fern
       """
 
   Scenario: Rm with an unknown name fails
@@ -180,7 +180,7 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
-      | that means more than one dude: name one |
+      | <output> |
     * > dude ls otter
       """
       🎳 plum
@@ -188,13 +188,14 @@ Feature: Rm takes dudes out, and -rm brings them back
       """
 
     Examples:
-      | words          |
-      | ls rm          |
-      | rm ls          |
-      | ls rm 1        |
-      | * rm           |
-      | rm *           |
-      | ls -*finch* rm |
+      | words          | output                                     |
+      | ls rm          | that means more than one dude: name one    |
+      | rm ls          | that means more than one dude: name one    |
+      | * rm           | that means more than one dude: name one    |
+      | rm *           | that means more than one dude: name one    |
+      | ls -*finch* rm | that means more than one dude: name one    |
+      | ls otter rm 1  | Usage: dude FILTERS [COMMAND]              |
+      | rm ls 1        | Usage: dude FILTERS [COMMAND]              |
 
   Scenario Outline: Restore refuses a set that is everybody and brings nothing back
     * > dude otter rm

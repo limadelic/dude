@@ -8,7 +8,7 @@ Feature: A session made by hand is a dude too
       """
     * > dude ls
       """
-        ~wren
+        ~1  wren
       """
 
   Scenario: -rm brings back a session made by hand
@@ -22,7 +22,7 @@ Feature: A session made by hand is a dude too
       """
     * > dude ls
       """
-        wren
+        1  wren
       """
 
   Scenario: Off turns off a session made by hand

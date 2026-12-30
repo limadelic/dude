@@ -44,8 +44,8 @@ Feature: The name of a removed dude is free, and the removed dude comes back
   Scenario: A live dude named dude shows beside the removed one
     * > dude ls
       """
-        ~dude
-        dude
+        ~1  dude
+        2  dude
       """
 
   @roster:removedlive
@@ -73,8 +73,8 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       """
     * > dude ls
       """
-        ~dude2
-        quill
+        ~1  dude2
+        2  quill
       """
     * > cat ~/fig/.claude/dudes/dude1/CLAUDE.local.md
       """
