@@ -2,6 +2,7 @@ require_relative '../../../env'
 require_relative '../../../terminal'
 require_relative '../../../dudes/moves/aside'
 require_relative '../../../dudes/roster'
+require_relative '../../../dudes/roster/off'
 require_relative 'only_dom'
 require_relative 'pending'
 require_relative '../../../dudes/sleep/relaunch'
@@ -13,22 +14,40 @@ module Dude
         class Restore
           Aside = Dudes::Moves::Aside
           Relaunch = Dudes::Sleep::Relaunch
+          Off = Dudes::Roster::Off
+          Filters = Interface::Filters
+          NAMED = Filters::NAMED
           include Dudes
 
-          def initialize(words, registry)
+          def initialize(words, registry, off: Off.new)
             @words = words
             @registry = registry
+            @off = off
           end
 
           def call
             Aside.takeover(@registry, @words)
+            return back_off if off_only?
+
+            back_dudes
+          end
+
+          private
+
+          def back_dudes
             retired = @registry.retired
             targets = Pending.new(@words, retired, Env.session).call
             unmark_all(targets, retired)
             report(Relaunch.new(targets).call)
           end
 
-          private
+          def name = (@words - [NAMED, '-rm']).join(' ')
+
+          def off_only? = !@registry.removed.include?(name) && @off.show(name)
+
+          def back_off
+            Terminal.puts "back: #{name}"
+          end
 
           def unmark_all(targets, retired)
             OnlyDom.new(@words).row(retired)&.restore

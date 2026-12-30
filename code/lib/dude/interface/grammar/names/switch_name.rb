@@ -7,6 +7,7 @@ require_relative 'leading_name'
 require_relative 'group_name'
 require_relative '../../../dudes/moves/aside'
 require_relative '../../../dudes/lists/known'
+require_relative '../../../dudes/roster/off'
 require_relative '../../../dudes/parentage'
 require_relative '../on_off_dude'
 require_relative '../value_group'
@@ -21,6 +22,7 @@ module Dude
           NAMED = Filters::NAMED
           LIST = Commands::LIST
           Known = Lists::Known
+          Off = Dudes::Roster::Off
           PATTERNS = ValueGroup::PATTERNS
           WORDS = LeadingName::VERBS
           GROUPS = ['mv', *PATTERNS.keys]
@@ -67,19 +69,22 @@ module Dude
 
           def named_args(group, word, rest)
             name = GroupName.new(
-              word == REMOVED ? Aside.names(@registry) : pool
+              word == REMOVED ? removed_pool : pool
             ).named(@at.strip(group), marked: @at.marked?(group))
-            return [NAMED, *name.split(' '), word, *rest] if name
+            return [NAMED, *parts(name, word), word, *rest] if name
             return [*rest, word, *group] if front_dom?(word, rest)
 
             group.size > 1 && @at.marked?(group) ? usage : @args
           end
 
+          def parts(name, word) = word == REMOVED ? [name] : name.split(' ')
+
           def front_dom?(word, rest) =
             word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
-          def pool = @pool ||=
-                       Known.new(@registry).pool + @registry.removed
+          def pool = @pool ||= Known.new(@registry).pool + @registry.removed
+
+          def removed_pool = Aside.names(@registry) + Off.new.names
 
           def command?
             word = words.first

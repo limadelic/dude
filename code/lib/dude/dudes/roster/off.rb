@@ -21,7 +21,22 @@ module Dude
           end
         end
 
+        def show(name) = @lock.hold { unhide(name) }
+
+        def names = @store.read.fetch('off', {}).values
+
         def off?(id) = (@off ||= @store.read.fetch('off', {})).key?(id)
+
+        private
+
+        def unhide(name)
+          data = @store.read
+          gone = data.fetch('off', {}).select { |_, n| n == name }.keys
+          return false if gone.empty?
+
+          @store.save(data.merge('off' => data['off'].except(*gone)))
+          true
+        end
       end
     end
   end

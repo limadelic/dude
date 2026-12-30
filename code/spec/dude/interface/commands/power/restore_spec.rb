@@ -6,9 +6,10 @@ module Dude
     module Commands
       module Power
         describe Restore do
-          let(:sut) { described_class.new(words, registry) }
+          let(:sut) { described_class.new(words, registry, off: off) }
           let(:words) { %w[dom plum] }
           let(:registry) { Object.new }
+          let(:off) { Object.new }
           let(:retired) { Object.new }
           let(:writer) { Object.new }
           let(:dom) { Object.new }
@@ -20,10 +21,11 @@ module Dude
           before do
             stub(Env).session { 'g1' }
             mock(Dudes::Moves::Aside).takeover(registry, words).ordered
-            mock(registry).retired { retired }.ordered
             stub(Pending).new(words, retired, 'g1') { pending }
             stub(pending).call { targets }
             stub(Dudes::Roster).new { writer }
+            stub(registry).removed { [] }
+            stub(off).show { false }
           end
 
           def mock_unmarks
@@ -43,6 +45,7 @@ module Dude
           describe '#call' do
             context 'when the words name a dom' do
               before do
+                mock(registry).retired { retired }.ordered
                 mock(Dudes::Dom::Retirement)
                   .new('plum', retired) { dom }.ordered
                 mock(dom).restore.ordered
@@ -88,12 +91,25 @@ module Dude
               let(:words) { %w[otter] }
 
               before do
+                mock(registry).retired { retired }.ordered
                 dont_allow(Dudes::Dom::Retirement).new
                 mock_unmarks
                 mock(Terminal).puts('back: otter')
               end
 
               it('restores the dude only and prints its line') { sut.call }
+            end
+
+            context 'when the name is an off dude' do
+              let(:words) { %w[Maple attic] }
+
+              before do
+                stub(registry).retired { retired }
+                stub(off).show('Maple attic') { true }
+                mock(Terminal).puts('back: Maple attic')
+              end
+
+              it('prints its back line') { sut.call }
             end
           end
         end

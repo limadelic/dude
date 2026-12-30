@@ -164,7 +164,7 @@ module Dude
         end
 
         context 'when -rm names a removed dude' do
-          let(:removed) { { 'wren.egret' => {} } }
+          let(:removed) { { 'wren.egret' => {}, 'Maple attic' => {} } }
 
           {
             'finds it among the removed dudes' =>
@@ -172,7 +172,9 @@ module Dude
             'does not find a kept dude' =>
               [%w[kiwi -rm], 'no dude named kiwi'],
             'names a removed dude with a word' =>
-              [%w[egret on], %w[@ wren.egret on]]
+              [%w[egret on], %w[@ wren.egret on]],
+            'keeps a name with spaces as one word' =>
+              [['Maple attic', '-rm'], ['@', 'Maple attic', '-rm']]
           }.each do |name, (args, expected)|
             it(name) { expect(rewrite(args)).to eq(expected) }
           end

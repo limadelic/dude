@@ -26,6 +26,19 @@ module Dude
         it('says the session is off') { expect(sut.off?('sid')).to be true }
       end
 
+      context 'when a session is shown' do
+        let(:data) { { 'off' => { 'sid' => 'Maple' } } }
+        before { mock(store).save({ 'off' => {} }) }
+
+        it('takes it off') { expect(sut.show('Maple')).to be true }
+      end
+
+      context 'when it lists the names off' do
+        let(:data) { { 'off' => { 'sid' => 'Maple' } } }
+
+        it('lists the off names') { expect(sut.names).to eq ['Maple'] }
+      end
+
       context 'when a session is not off' do
         it('says it is not off') { expect(sut.off?('sid')).to be false }
       end
