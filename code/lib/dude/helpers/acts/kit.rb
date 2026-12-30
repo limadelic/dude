@@ -1,3 +1,4 @@
+require_relative '../../dudes/dom/jobs/label'
 require_relative '../../dudes/dom/jobs/sort'
 require_relative '../../dudes/moves/aside'
 require_relative '../../dudes/moves/mv_names'
@@ -15,6 +16,7 @@ module Dude
         Targets = Interface::Target::Targets
         Reader = Dudes::Roster::Reader
         Sort = Dudes::Dom::Jobs::Sort
+        Label = Dudes::Dom::Jobs::Label
         Aside = Dudes::Moves::Aside
         Move = Dudes::Moves::Relocate::Move
 
@@ -45,6 +47,8 @@ module Dude
         end
 
         def sort(dom) = Sort.new(dom).call
+
+        def label(dom) = Label.new(dom, registry).call
 
         def registry = Reader.new.tap(&:load)
       end

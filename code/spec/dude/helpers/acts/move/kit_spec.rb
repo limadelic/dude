@@ -42,6 +42,21 @@ module Dude
           it('runs the sort') { expect(sut.sort('plum')).to eq(:done) }
         end
 
+        describe '#label' do
+          let(:reader) { Object.new }
+
+          before do
+            mock(Dudes::Roster::Reader).new { reader }
+            mock(reader).load
+            mock(Dudes::Dom::Jobs::Label).new('plum', reader) { job }
+            mock(job).call { :done }
+          end
+
+          it 'reads the label of the dom' do
+            expect(sut.label('plum')).to eq(:done)
+          end
+        end
+
         describe '#takeover' do
           before do
             mock(Dudes::Moves::Aside).takeover(:rows, ['wren']) { :done }

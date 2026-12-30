@@ -23,6 +23,8 @@ module Dude
 
         def open!(dom) = Store.new(@registry).open!(dom)
 
+        def label(dom) = @kit.label(dom)
+
         def dudes = @kit.dudes(@registry)
 
         def free!(dudes, name)

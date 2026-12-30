@@ -95,6 +95,28 @@ module Dude
 
         it('is not settled') { sut.call }
       end
+
+      describe MoveCommand, 'rename into a dom with no label' do
+        let(:sut) do
+          described_class.new(%w[@ otter mv crow dom plum], :rows, crew)
+        end
+        let(:crew) { Object.new }
+        let(:dude) { Dudes::Moves::MoveTarget.new('otter ⑂ dew', 'd1', 'fig') }
+
+        before do
+          stub(crew).open!('plum')
+          stub(crew).dudes { [dude] }
+          stub(crew).label('plum') { raise Refusal, 'no label for plum' }
+          stub(crew).free!([dude], 'crow')
+          stub(crew).check([dude], 'plum')
+          stub(crew).takeover
+          dont_allow(crew).rename
+          dont_allow(crew).rehome
+          dont_allow(crew).move
+        end
+
+        it('writes nothing') { expect { sut.call }.to raise_error(Refusal) }
+      end
     end
   end
 end

@@ -84,6 +84,7 @@ module Dude
         end
 
         def ready(dudes)
+          @crew.label(@dom)
           @crew.check(dudes, @dom)
           @crew.takeover
           dudes

@@ -38,6 +38,7 @@ module Dude
           before do
             mock(crew).open!(dom)
             mock(crew).check(dudes, dom)
+            stub(crew).label(dom)
             mock(crew).takeover.ordered
             mock(crew).move(dudes, dom).ordered
           end
@@ -48,6 +49,7 @@ module Dude
         shared_examples 'a move with a fork that is off' do |dom|
           before do
             mock(crew).open!(dom)
+            stub(crew).label(dom)
             stub(crew).check(dudes, dom) { raise(*fork_off) }
             dont_allow(crew).takeover
             dont_allow(crew).move
@@ -204,6 +206,7 @@ module Dude
             before do
               mock(crew).open!('plum').ordered
               mock(crew).free!(dudes, 'pine').ordered
+              mock(crew).label('plum').ordered
               mock(crew).check(dudes, 'plum').ordered
               mock(crew).takeover.ordered
               mock(crew).rename([reed], 'pine').ordered

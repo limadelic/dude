@@ -48,6 +48,12 @@ module Dude
           it('opens the dom') { sut.open!('plum') }
         end
 
+        describe '#label' do
+          before { mock(kit).label('plum') }
+
+          it('reads the label of the dom') { sut.label('plum') }
+        end
+
         describe '#dudes' do
           before { mock(kit).dudes(:old) { [wren] } }
 
