@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/line'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/line'
 
 module Dude
-  module Loops
-    describe Line do
+  module Dudes
+    describe Talk::Loops::Line do
       describe '.first' do
         it 'gives the first line with text of a prompt of many lines' do
           expect(described_class.first("\n  \nping\npong")).to eq('ping')

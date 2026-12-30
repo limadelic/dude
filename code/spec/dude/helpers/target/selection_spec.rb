@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/target/selection'
-require_relative '../../../../lib/dude/loops/nag_list'
-require_relative '../../../../lib/dude/loops/list'
+require_relative '../../../../lib/dude/dudes/talk/loops/nag_list'
+require_relative '../../../../lib/dude/dudes/talk/loops/list'
 require_relative '../../../../lib/dude/dudes/lists/colored'
 
 module Dude

@@ -1,6 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../claude/agents'
-require_relative '../../loops/attach'
+require_relative '../../dudes/talk/loops/attach'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
@@ -16,7 +16,7 @@ module Dude
         include Grammar
         include Dudes::Talk
         Agents = Claude::Agents
-        Attach = Loops::Attach
+        Attach = Dudes::Talk::Loops::Attach
         include Attach
         Attempt = Dudes::Talk::Attempt
         Targets = Helpers::Target::Targets

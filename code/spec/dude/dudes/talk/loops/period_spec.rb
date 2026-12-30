@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/period'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/period'
 
 module Dude
-  module Loops
-    describe Period do
+  module Dudes
+    describe Talk::Loops::Period do
       {
         '4-59/10 * * * *' => 'Every 10 minutes',
         '9-59/10 * * * *' => 'Every 10 minutes',

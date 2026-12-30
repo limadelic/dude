@@ -1,17 +1,17 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/nag_remove'
-require_relative '../../../lib/dude/claude/job/state_file'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/nag_remove'
+require_relative '../../../../../lib/dude/claude/job/state_file'
 
 module Dude
-  module Loops
-    describe NagRemove do
+  module Dudes
+    describe Talk::Loops::NagRemove do
       let(:path) { '/fixture/home/.claude/jobs/a1b2c3d4/state.json' }
       let(:other) { '/fixture/home/.claude/jobs/b2c3d4e5/state.json' }
       let(:rows) {
         [['sonos', '1h', 'stuck', path], ['alpha', '2d', 'waits', other]]
       }
       let(:file) { Object.new }
-      let(:finished) { NagRemove::FINISHED }
+      let(:finished) { Talk::Loops::NagRemove::FINISHED }
       let(:sut) { described_class.new(rows) }
 
       describe 'rm 1' do
@@ -57,7 +57,7 @@ module Dude
           let(:text) { 'no nag 9' }
 
           it('raises for nag 9') do
-            expect { go }.to raise_error(NagRemove::Error, text)
+            expect { go }.to raise_error(Talk::Loops::NagRemove::Error, text)
           end
         end
 
@@ -66,7 +66,7 @@ module Dude
           let(:text) { 'no nag 0' }
 
           it('raises for nag 0') do
-            expect { go }.to raise_error(NagRemove::Error, text)
+            expect { go }.to raise_error(Talk::Loops::NagRemove::Error, text)
           end
         end
 
@@ -75,7 +75,7 @@ module Dude
           let(:text) { 'no nag x' }
 
           it('raises for nag x') do
-            expect { go }.to raise_error(NagRemove::Error, text)
+            expect { go }.to raise_error(Talk::Loops::NagRemove::Error, text)
           end
         end
 
@@ -84,7 +84,7 @@ module Dude
           let(:text) { 'no nag -1' }
 
           it('raises for nag -1') do
-            expect { go }.to raise_error(NagRemove::Error, text)
+            expect { go }.to raise_error(Talk::Loops::NagRemove::Error, text)
           end
         end
       end

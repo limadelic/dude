@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/list'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/list'
 
 module Dude
-  module Loops
-    describe List do
+  module Dudes
+    describe Talk::Loops::List do
       let(:sut) { described_class.new(jobs, agents, line, remove) }
       let(:jobs) { Object.new }
       let(:agents) { Object.new }
@@ -216,7 +216,7 @@ module Dude
         context 'when a loop number is not listed' do
           before do
             stub(remover).call([9]) do
-              raise Remove::Error, 'no loop 9'
+              raise Talk::Loops::Remove::Error, 'no loop 9'
             end
             mock(Terminal).warn('no loop 9')
           end

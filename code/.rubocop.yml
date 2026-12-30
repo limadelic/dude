@@ -102,7 +102,7 @@ Eli/Port:
       - lib/dude/pomo/dice.rb
     gems:
       - lib/dude/eli.rb
-      - lib/dude/loops/period.rb
+      - lib/dude/dudes/talk/loops/period.rb
       - spec/dude/eli_spec.rb
       - spec/gemspec_spec.rb
 

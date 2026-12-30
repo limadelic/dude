@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/remove'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/remove'
 
 module Dude
-  module Loops
-    describe Remove do
+  module Dudes
+    describe Talk::Loops::Remove do
       let(:rows) do
         [
           ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],
@@ -14,6 +14,7 @@ module Dude
       let(:sut) { described_class.new(rows) }
       let(:pair) { [1, 3] }
       let(:one) { [1] }
+      let(:failure) { Talk::Loops::Remove::Error }
       let(:sent) { [] }
       let(:order) { %w[wren plum] }
       let(:live) { [] }
@@ -31,7 +32,7 @@ module Dude
       end
 
       def yields(name)
-        mock(Dudes::Talk::Attempt).call(name) do |&block|
+        mock(Talk::Attempt).call(name) do |&block|
           block.call
           true
         end
@@ -39,7 +40,7 @@ module Dude
 
       def sends(name, id, kind)
         text = "run CronDelete with id #{id}"
-        mock(Dudes::Talk::Message).new(name, text)
+        mock(Talk::Message).new(name, text)
           .ordered { sender(name, kind) }
       end
 
@@ -48,7 +49,7 @@ module Dude
       end
 
       def says(name, text, kind)
-        mock(Dudes::Talk::Message)
+        mock(Talk::Message)
           .sent(name, text, kind) { shown(name, text, kind) }
       end
 
@@ -81,7 +82,7 @@ module Dude
 
       describe 'rm 1 3 when wren fails' do
         before do
-          mock(Dudes::Talk::Attempt).call('wren') { false }
+          mock(Talk::Attempt).call('wren') { false }
           yields('plum')
           sends('plum', 'd3d3d3d3', :sent)
           says('plum', 'remove Every hour check', :sent)
@@ -116,7 +117,7 @@ module Dude
         let(:live) { [wait] }
 
         before do
-          dont_allow(Dudes::Talk::Message).new
+          dont_allow(Talk::Message).new
           mock(Terminal).puts('wren waits on a prompt, attach to answer')
         end
 
@@ -131,7 +132,7 @@ module Dude
         end
 
         before do
-          mock(Line).width { 29 }
+          mock(Talk::Loops::Line).width { 29 }
           yields('wren')
           sends('wren', 'c0ffee42', :sent)
           says('wren', 'remove Every 10 minutes ping pong', :sent)
@@ -161,8 +162,8 @@ module Dude
 
       describe 'rm with a row that is not there' do
         before do
-          dont_allow(Dudes::Talk::Attempt).call
-          dont_allow(Dudes::Talk::Message).new
+          dont_allow(Talk::Attempt).call
+          dont_allow(Talk::Message).new
         end
 
         describe 'rm 1 9' do
@@ -170,7 +171,7 @@ module Dude
           let(:text) { 'no loop 9' }
 
           it('raises') do
-            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+            expect { sut.call(numbers) }.to raise_error(failure, text)
           end
         end
 
@@ -179,7 +180,7 @@ module Dude
           let(:text) { 'no loop nope' }
 
           it('raises') do
-            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+            expect { sut.call(numbers) }.to raise_error(failure, text)
           end
         end
 
@@ -188,7 +189,7 @@ module Dude
           let(:text) { 'no loop 0' }
 
           it('raises') do
-            expect { sut.call(numbers) }.to raise_error(Remove::Error, text)
+            expect { sut.call(numbers) }.to raise_error(failure, text)
           end
         end
       end

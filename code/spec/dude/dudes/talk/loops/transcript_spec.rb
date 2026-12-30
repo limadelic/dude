@@ -1,15 +1,15 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/transcript'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/transcript'
 
 module Dude
-  module Loops
-    describe Transcript do
+  module Dudes
+    describe Talk::Loops::Transcript do
       let(:sut) { described_class.new(lines) }
       let(:lines) { [] }
       let(:tasks) { {} }
       let(:tide) { { 'cron' => '*/10 * * * *', 'prompt' => 'check the tide' } }
 
-      before { stub(Carry).carry? { false } }
+      before { stub(Talk::Loops::Carry).carry? { false } }
 
       def line(item) = JSON.generate('message' => { 'content' => [item] })
 

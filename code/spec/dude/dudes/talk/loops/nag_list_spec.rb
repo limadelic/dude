@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/nag_list'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/nag_list'
 
 module Dude
-  module Loops
-    describe NagList do
+  module Dudes
+    describe Talk::Loops::NagList do
       let(:sut) { described_class.new }
       let(:agents) { Object.new }
       let(:home) { '/fixture/home' }
@@ -275,7 +275,7 @@ module Dude
         let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
         let(:error) { 'no nag 9' }
 
-        before { stub(NagRemove).new(picked) { remover } }
+        before { stub(Talk::Loops::NagRemove).new(picked) { remover } }
 
         context 'when a blocked nag is cleared' do
           let(:run) { sut.clear(picked, [1]) }
@@ -301,7 +301,7 @@ module Dude
 
           before do
             stub(remover).call([9]) do
-              raise NagRemove::Error, error
+              raise Talk::Loops::NagRemove::Error, error
             end
             mock(Terminal).warn(error)
           end

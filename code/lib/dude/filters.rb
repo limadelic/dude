@@ -11,8 +11,8 @@ module Dude
     end
 
     SETS = Table.new(
-      'nags' => 'loops/nag_list',
-      'loops' => 'loops/list',
+      'nags' => 'dudes/talk/loops/nag_list',
+      'loops' => 'dudes/talk/loops/list',
       'color' => 'dudes/lists/colored'
     )
 

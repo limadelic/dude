@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/loops/schedule'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/talk/loops/schedule'
 
 module Dude
-  module Loops
-    describe Schedule do
+  module Dudes
+    describe Talk::Loops::Schedule do
       let(:sut) { described_class.new(carried, own, parent) }
       let(:carried) { [] }
       let(:own) { [] }
