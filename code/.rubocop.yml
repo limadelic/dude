@@ -58,8 +58,6 @@ Eli/Port:
   Adapters:
     commands:
       - lib/dude/shell.rb
-      - lib/spec/home_guard.rb
-      - lib/spec/spawn_guard.rb
       - spec/spawn_guard_spec.rb
     clock:
       - lib/dude/clock.rb
@@ -73,7 +71,6 @@ Eli/Port:
       - spec/dude/files_spec.rb
     home:
       - lib/dude/env.rb
-      - lib/spec/home_guard.rb
       - spec/home_spec.rb
       - spec/spec_helper.rb
     env:

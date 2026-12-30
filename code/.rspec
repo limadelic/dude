@@ -1,3 +1,3 @@
 --require spec_helper
---require spec/spawn_guard
---require spec/home_guard
+--require ./features/support/guards/spawn_guard
+--require ./features/support/guards/home_guard

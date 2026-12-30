@@ -7,7 +7,7 @@ RSpec.describe 'duder.gemspec' do
   let(:source) { 'https://github.com/limadelic/dude' }
   let(:bare) { sut.files.reject { |f| f.end_with?('.rb') } }
   let(:kept) do
-    sut.files.grep(%r{\A(spec|features|lib/spec|lib/cuke)(/|\.rb\z)})
+    sut.files.grep(%r{\A(spec|features|lib/cuke)(/|\.rb\z)})
   end
 
   it 'is named duder' do

@@ -1,5 +1,5 @@
-require_relative '../../dude/files'
-require_relative '../../dude/shell'
+require_relative '../../../../lib/dude/files'
+require_relative '../../../../lib/dude/shell'
 
 module Spec
   module Path

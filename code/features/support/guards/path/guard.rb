@@ -1,5 +1,5 @@
-require_relative '../../dude/env'
-require_relative '../../dude/terminal'
+require_relative '../../../../lib/dude/env'
+require_relative '../../../../lib/dude/terminal'
 require_relative '../open_check'
 require_relative 'host'
 require_relative 'marks'
@@ -13,7 +13,7 @@ module Spec
       NAMES = %w[open claude security xdg-open]
       FALSE = "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n"
       PROBE = 'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
-      ROOT = File.expand_path('../../..', __dir__)
+      ROOT = File.expand_path('../../../..', __dir__)
 
       class << self
         attr_reader :dir, :claude_dir, :found

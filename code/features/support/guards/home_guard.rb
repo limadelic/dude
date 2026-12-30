@@ -1,7 +1,7 @@
 require 'etc'
 require 'pty'
-require_relative '../dude/env'
-require_relative '../dude/files'
+require_relative '../../../lib/dude/env'
+require_relative '../../../lib/dude/files'
 
 module Spec
   class HomeGuard

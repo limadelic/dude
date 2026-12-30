@@ -1,7 +1,7 @@
 require 'tempfile'
 require 'tmpdir'
-require_relative '../dude/refusal'
-require_relative '../dude/terminal'
+require_relative '../../../lib/dude/refusal'
+require_relative '../../../lib/dude/terminal'
 
 module Spec
   module Helpers
