@@ -47,7 +47,7 @@ module Dude
         stub(requests).counts { counts }
         stub(requests).tick { ticked }
         stub(requests).state { state }
-        stub(Account).new(session) { account }
+        stub(Claude::Account).new(session) { account }
         stub(account).subscription? { true }
         stub(sections).new { builder }
         stub(builder).build { ['🎭'] }

@@ -33,7 +33,7 @@ module Dude
         stub(requests).counts { {} }
         stub(requests).tick { {} }
         stub(requests).state { {} }
-        stub(Account).new(input) { account }
+        stub(Claude::Account).new(input) { account }
         stub(account).subscription? { true }
       end
 
@@ -68,7 +68,7 @@ module Dude
 
         before do
           stub(sections).new({}, 0, 30, {}) { builder }
-          stub(Account).new({}) { account }
+          stub(Claude::Account).new({}) { account }
           mock(Terminal).puts('🧠 🎭')
         end
 
@@ -87,7 +87,7 @@ module Dude
 
         before do
           stub(sections).new({}, 0, 30, {}) { builder }
-          stub(Account).new({}) { account }
+          stub(Claude::Account).new({}) { account }
           mock(Terminal).puts('🧠 🎭')
           mock(Terminal).warn(warning)
         end

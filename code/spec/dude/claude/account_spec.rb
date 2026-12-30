@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/account'
+require_relative '../../../lib/dude/claude/account'
 
 module Dude
-  module StatusLine
+  module Claude
     describe Account do
       let(:path) { File.expand_path('~/.claude.json') }
       let(:session) { {} }

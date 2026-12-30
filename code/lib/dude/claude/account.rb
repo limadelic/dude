@@ -2,7 +2,7 @@ require_relative '../env'
 require_relative '../files'
 
 module Dude
-  module StatusLine
+  module Claude
     class Account
       SUBSCRIPTIONS = %w[claude_max claude_pro]
       ENTERPRISE = 'claude_enterprise'

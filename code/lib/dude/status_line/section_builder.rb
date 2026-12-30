@@ -5,6 +5,7 @@ require_relative 'spend/enterprise_spend_provider'
 require_relative 'enterprise_spend'
 require_relative '../usage/bands/sun'
 require_relative '../usage/bands/moon'
+require_relative '../claude/account'
 require_relative 'account_band'
 require_relative 'dude_list'
 
@@ -14,6 +15,7 @@ module Dude
       include Usage::Bands
       include Spend
       PomoBar = Pomo::Pomo
+      Account = Claude::Account
 
       def initialize(session, context_pct, base_pct, counts,
         account: Account.new(session), sun: Sun,

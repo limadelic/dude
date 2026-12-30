@@ -88,7 +88,7 @@ module Dude
         let(:want) { banded(:bg_red, '🌞') + banded(:bg_yellow, '🌛') }
 
         before do
-          mock(Account).new(session) { account }
+          mock(Claude::Account).new(session) { account }
           mock(Usage::Bands::Sun).new(session) { hours }
           mock(Usage::Bands::Moon).new(session) { days }
         end

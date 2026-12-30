@@ -177,7 +177,7 @@ module Dude
         context 'with no counts and no account given' do
           let(:sut) { described_class.new(session, {}) }
 
-          before { mock(Account).new(session) { account } }
+          before { mock(Claude::Account).new(session) { account } }
 
           it('shows the current model') { expect(sut.personal).to eq('🎭') }
         end

@@ -1,6 +1,5 @@
 require_relative '../env'
 require_relative '../helpers/json'
-require_relative 'account'
 
 module Dude
   module StatusLine

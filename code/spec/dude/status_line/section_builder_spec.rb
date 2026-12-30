@@ -387,7 +387,7 @@ module Dude
           let(:without) { deps.except(:account) }
 
           before do
-            mock(Account).new(session) { account }
+            mock(Claude::Account).new(session) { account }
             stub(sun).new(session) { sun_band }
             stub(week).new(session) { week_band }
             stub(list).new(share, registry) { dude_list }
