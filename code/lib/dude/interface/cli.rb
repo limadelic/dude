@@ -113,7 +113,7 @@ module Dude
       end
 
       desc "version", "Print the version of dude"
-      def version = Terminal.puts(Env.version)
+      def version = Terminal.puts(Gems.version)
 
       desc "update", "Update dude to the newest version"
       def update = Update.new.run

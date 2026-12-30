@@ -53,16 +53,6 @@ module Dude
       it('is the working folder') { expect(here).to eq folder }
     end
 
-    describe 'gems' do
-      let(:folder) { '/gems' }
-
-      subject(:gems) { described_class.gems }
-
-      before { stub(Gem).bindir { folder } }
-
-      it('is the bin folder of the gems') { expect(gems).to eq folder }
-    end
-
     describe 'claude' do
       let(:folder) { '/h' }
 
@@ -87,27 +77,6 @@ module Dude
       subject(:bin) { described_class.bin }
 
       it('is the full path of the program') { expect(bin).to eq path }
-    end
-
-    describe 'version' do
-      let(:spec) { Gem::Specification.new('duder', '1.2.3') }
-
-      subject(:version) { described_class.version }
-
-      context 'when the gem is loaded' do
-        before { stub(Gem).loaded_specs { { 'duder' => spec } } }
-
-        it('is the version of the gem') { expect(version).to eq '1.2.3' }
-      end
-
-      context 'when the gem is not loaded' do
-        before do
-          stub(Gem).loaded_specs { {} }
-          stub(Gem::Specification).load(Env::GEMSPEC) { spec }
-        end
-
-        it('is the version of the gemspec') { expect(version).to eq '1.2.3' }
-      end
     end
 
     describe '.tilde' do

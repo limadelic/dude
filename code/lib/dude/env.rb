@@ -12,17 +12,11 @@ module Dude
 
     def self.here = Dir.pwd
 
-    def self.gems = Gem.bindir
-
     def self.claude = "#{home}/.claude"
 
     def self.session = ENV['CLAUDE_CODE_SESSION_ID']
 
     def self.bin = File.expand_path($PROGRAM_NAME)
-
-    def self.version = (Gem.loaded_specs['duder'] || source).version.to_s
-
-    def self.source = Gem::Specification.load(GEMSPEC)
 
     def self.tilde(text)
       home = Regexp.escape(Env.home)

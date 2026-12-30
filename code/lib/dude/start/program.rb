@@ -2,12 +2,13 @@ require_relative 'exit_code'
 require_relative '../env'
 require_relative '../shell'
 require_relative '../files'
+require_relative 'gems'
 
 module Dude
   module Start
     class Program
       def initialize
-        @dirs = [*Env['PATH'].split(':'), Env.gems]
+        @dirs = [*Env['PATH'].split(':'), Gems.bin]
       end
 
       def find(name)

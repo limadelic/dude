@@ -251,7 +251,7 @@ module Dude
 
       describe 'version' do
         before do
-          stub(Env).version { '0.2.7' }
+          stub(Start::Gems).version { '0.2.7' }
           mock(Terminal).puts('0.2.7')
         end
 

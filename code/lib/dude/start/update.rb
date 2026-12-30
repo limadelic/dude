@@ -1,10 +1,11 @@
 require_relative '../shell'
 require_relative '../terminal'
+require_relative 'gems'
 
 module Dude
   module Start
     class Update
-      GEM = [Gem.ruby, '-S', 'gem'].freeze
+      GEM = [Gems.ruby, '-S', 'gem'].freeze
       UPDATE = [*GEM, 'update', 'duder', '--no-document'].freeze
       LIST = [*GEM, 'list', 'duder', '--local', '--exact'].freeze
       NO_RUN = 'gem did not run'.freeze

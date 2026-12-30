@@ -103,6 +103,8 @@ Eli/Port:
     gems:
       - lib/dude/eli.rb
       - lib/dude/dudes/talk/loops/period.rb
+      - lib/dude/start/gems.rb
       - spec/dude/eli_spec.rb
+      - spec/dude/start/gems_spec.rb
       - spec/gemspec_spec.rb
 

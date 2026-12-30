@@ -8,7 +8,7 @@ module Dude
 
       before do
         stub(Env)['PATH'] { '/lane:/bowling' }
-        stub(Env).gems { '/gems' }
+        stub(Gems).bin { '/gems' }
       end
 
       describe '#find' do
