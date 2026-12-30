@@ -60,18 +60,18 @@
   },
   "doms": {
     "ash": {
-      "label": "ash",
-      "path": "~/ash",
+      "label": "$HOME/dom/ash",
+      "path": "$HOME/ash",
       "don": "ash"
     },
     "plum": {
-      "label": "plum",
-      "path": "~/plum",
+      "label": "$HOME/dom/plum",
+      "path": "$HOME/plum",
       "don": "plum"
     },
     "fig": {
-      "label": "fig",
-      "path": "~/fig",
+      "label": "$HOME/dom/fig",
+      "path": "$HOME/fig",
       "don": "fig"
     }
   }

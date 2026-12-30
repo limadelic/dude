@@ -55,19 +55,19 @@
   },
   "doms": {
     "fig": {
-      "label": "~/dom/fig  🔴",
-      "path": "~/fig",
+      "label": "$HOME/dom/fig  🔴",
+      "path": "$HOME/fig",
       "don": "otter"
     },
     "plum": {
-      "label": "~/dom/plum  🎳",
-      "path": "~/plum",
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum",
       "don": "crow"
     },
     "fig ⑂ feat": {
-      "label": "~/dom/fig ⑂ feat",
+      "label": "$HOME/dom/fig ⑂ feat",
       "parent": "fig",
-      "path": "~/figfeat",
+      "path": "$HOME/figfeat",
       "don": "reed ⑂ feat"
     }
   }
