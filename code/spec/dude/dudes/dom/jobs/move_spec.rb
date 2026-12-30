@@ -404,6 +404,12 @@ module Dude
         describe 'check' do
           it('raises it is off') { expect { sut.check }.to unknown }
         end
+
+        describe 'live?' do
+          let(:loads) { 0 }
+
+          it('is false') { expect(sut.live?).to be_falsy }
+        end
       end
     end
   end

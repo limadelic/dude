@@ -31,6 +31,8 @@ module Dude
             relocate(label, state_path, id)
           end
 
+          def live? = !!(@job || Find.new('name', @name).call)
+
           def check
             id = session_id(job_path)
             source_for(id) if moving?(@place || link, id)

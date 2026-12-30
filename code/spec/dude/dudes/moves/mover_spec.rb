@@ -21,6 +21,7 @@ module Dude
         before do
           stub(registry).roster { rows }
           stub(jobs).new('plum', 'wren') { job }
+          stub(job).live? { true }
         end
 
         describe '#check' do
@@ -63,6 +64,17 @@ module Dude
             end
 
             it('writes no row') { sut.move(wren) }
+          end
+
+          context 'when the dude is off with no job' do
+            before do
+              stub(job).live? { false }
+              dont_allow(job).call
+              mock(roster).move('dudes', 'wren', 'plum').ordered
+              mock(Relocate::Dom).move(wren, 'plum').ordered
+            end
+
+            it('moves the row and the home, no job') { sut.move(wren) }
           end
         end
       end

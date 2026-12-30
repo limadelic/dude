@@ -25,7 +25,8 @@ module Dude
         def check(dude) = job(dude).check
 
         def move(dude)
-          job(dude).call
+          dude_job = job(dude)
+          dude_job.call if dude_job.live?
           set_row(dude.name)
           @homes.move(dude, @dom)
         end
