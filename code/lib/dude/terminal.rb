@@ -2,6 +2,8 @@ require 'io/wait'
 
 module Dude
   module Terminal
+    include File::Constants
+
     def self.puts(...) = Kernel.puts(...)
     def self.print(...) = Kernel.print(...)
     def self.warn(...) = Kernel.warn(...)
@@ -34,9 +36,9 @@ module Dude
     end
 
     def self.silence
-      STDIN.reopen(File::NULL)
-      STDOUT.reopen(File::NULL, 'w')
-      STDERR.reopen(File::NULL, 'w')
+      STDIN.reopen(NULL)
+      STDOUT.reopen(NULL, 'w')
+      STDERR.reopen(NULL, 'w')
     end
   end
 end

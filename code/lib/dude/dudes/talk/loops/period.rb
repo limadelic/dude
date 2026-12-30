@@ -5,6 +5,8 @@ module Dude
     module Talk
       module Loops
         class Period
+          Descriptor = Cronex::ExpressionDescriptor
+
           def initialize(cron)
             @cron = cron
           end
@@ -18,7 +20,7 @@ module Dude
           private
 
           def words
-            Cronex::ExpressionDescriptor.new(@cron).description
+            Descriptor.new(@cron).description
           end
 
           def window?

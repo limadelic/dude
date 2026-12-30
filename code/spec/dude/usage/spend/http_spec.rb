@@ -23,27 +23,29 @@ module Dude
           let(:sut) { described_class.new(net) }
           let(:net) { Object.new }
           let(:session) { Object.new }
-          let(:sent) do
-            satisfy { |it| it.path == '/usage' && it['X-Token'] == 'abc' }
-          end
+          let(:asked) { [] }
+          let(:request) { asked.first }
 
           before do
             stub(net).new('api.example.test', 443) { session }
             stub(session).use_ssl = true
-            stub(session).request(sent) { reply }
+            stub(session).request(anything) do |it|
+              asked << it
+              reply
+            end
           end
 
           it 'sends the request' do
             expect(sut.get(uri, headers)).to eq 'hello'
           end
-        end
 
-        describe '#request' do
-          let(:request) { sut.request(uri, headers) }
+          context 'when it sends' do
+            before { sut.get(uri, headers) }
 
-          it('is a get') { expect(request).to be_a Net::HTTP::Get }
-          it('asks for the path') { expect(request.path).to eq '/usage' }
-          it('carries the headers') { expect(request['X-Token']).to eq 'abc' }
+            it('is a get') { expect(request).to be_a Net::HTTP::Get }
+            it('asks for the path') { expect(request.path).to eq '/usage' }
+            it('carries the headers') { expect(request['X-Token']).to eq 'abc' }
+          end
         end
 
         describe '#session' do

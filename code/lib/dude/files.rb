@@ -6,7 +6,9 @@ require_relative 'clock'
 
 module Dude
   module Files
+    include File::Constants
     extend SingleForwardable
+    SHA1 = Digest::SHA1
     Broken = JSON::ParserError
     Refused = Errno::EACCES
     Gone = Errno::ENOENT
@@ -71,7 +73,7 @@ module Dude
       nil
     end
 
-    def self.digest(text) = Digest::SHA1.hexdigest(text)
+    def self.digest(text) = SHA1.hexdigest(text)
 
     def self.entries(dir)
       children(dir)
@@ -86,23 +88,23 @@ module Dude
     end
 
     def self.all(pattern)
-      Dir.glob(pattern, File::FNM_DOTMATCH)
+      Dir.glob(pattern, FNM_DOTMATCH)
     end
 
     def self.open_lock(path, &)
-      open(path, File::RDWR | File::CREAT, &)
+      open(path, RDWR | CREAT, &)
     end
 
     def self.lock(file)
-      file.flock(File::LOCK_EX)
+      file.flock(LOCK_EX)
     end
 
     def self.try_lock(file)
-      file.flock(File::LOCK_EX | File::LOCK_NB)
+      file.flock(LOCK_EX | LOCK_NB)
     end
 
     def self.lock_within(file, secs)
-      Clock.timeout(secs) { file.flock(File::LOCK_EX) }
+      Clock.timeout(secs) { file.flock(LOCK_EX) }
     rescue Timeout::Error, SystemCallError
       nil
     end

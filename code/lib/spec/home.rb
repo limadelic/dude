@@ -3,6 +3,8 @@ require 'tmpdir'
 
 module Spec
   class Home
+    SEPARATOR = File::PATH_SEPARATOR
+
     class << self
       attr_reader :dir
 
@@ -20,7 +22,7 @@ module Spec
 
       def gems(env)
         env['GEM_HOME'] = Gem.dir
-        env['GEM_PATH'] = Gem.path.join(File::PATH_SEPARATOR)
+        env['GEM_PATH'] = Gem.path.join(SEPARATOR)
         env.delete('ZDOTDIR')
       end
 

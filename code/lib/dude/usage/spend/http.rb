@@ -4,15 +4,17 @@ module Dude
   module Usage
     module Spend
       class Http
-        def initialize(net = Net::HTTP)
+        Client = Net::HTTP
+        Get = Net::HTTP::Get
+        Success = Net::HTTPSuccess
+
+        def initialize(net = Client)
           @net = net
         end
 
         def get(uri, headers)
-          text(session(uri).request(request(uri, headers)))
+          text(session(uri).request(Get.new(uri.path, headers)))
         end
-
-        def request(uri, headers) = Net::HTTP::Get.new(uri.path, headers)
 
         def session(uri)
           http = @net.new(uri.hostname, uri.port)
@@ -21,7 +23,7 @@ module Dude
         end
 
         def text(reply)
-          reply.body if reply.is_a?(Net::HTTPSuccess)
+          reply.body if reply.is_a?(Success)
         end
       end
     end

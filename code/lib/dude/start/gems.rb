@@ -6,6 +6,7 @@ module Dude
       extend self
 
       GEMSPEC = Env::GEMSPEC
+      Specification = Gem::Specification
 
       def ruby = Gem.ruby
 
@@ -13,7 +14,7 @@ module Dude
 
       def version
         loaded = Gem.loaded_specs['duder']
-        (loaded || Gem::Specification.load(GEMSPEC)).version.to_s
+        (loaded || Specification.load(GEMSPEC)).version.to_s
       end
     end
   end
