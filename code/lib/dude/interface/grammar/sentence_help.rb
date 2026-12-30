@@ -2,12 +2,14 @@ require_relative '../../local/body'
 require_relative '../../terminal'
 require_relative '../commands/usage'
 require_relative '../bar'
+require_relative '../help/forms'
 
 module Dude
   module Interface
     module Grammar
       module SentenceHelp
         Body = Local::Body
+        Forms = Help::Forms
 
         LINES = {
           'all' => ['all [COMMAND]', 'Each dude on the list'],
@@ -63,8 +65,13 @@ module Dude
           verb, *words = args
           return unless verb == 'help' && words.any?
 
-          lines = words.map { line(_1) }
-          lines.join("\n") unless lines.include?(nil)
+          lines = words.map { block(_1) }
+          lines.flatten.join("\n") unless lines.include?(nil)
+        end
+
+        def self.block(word)
+          usage, text = entry(word)
+          Forms.lines(word, usage, text) if usage
         end
 
         def self.line(word)

@@ -1,0 +1,25 @@
+{
+  "fork": [
+    ["fork NAME on", "Start a fork with its session"],
+    ["fork NAME off", "Stop a fork and keep its session"],
+    ["fork NAME mv NEW", "Make a fork a dude with a new name"],
+    ["fork NAME mv dom DOM", "Move a fork to another dom"],
+    ["fork NAME color blue", "Set the color of a fork"],
+    ["fork NAME rm", "Stop a fork and strike it through"]
+  ],
+  "pomo": [
+    ["pomo", "Start 25 min of work"],
+    ["pomo break", "Start 5 min of break"],
+    ["pomo long break", "Start 15 min of long break"],
+    ["pomo break -sound -msg", "Start a break, no sound or message"]
+  ],
+  "new": [
+    ["new", "Make a dude named dude"],
+    ["new NAME", "Make a dude with that name"],
+    ["new NAME color blue", "Make a dude in one color"],
+    ["new solo NAME dom DOM", "Make a solo dude in a dom"],
+    ["new dom NAME EMOJI", "Make a dom with an icon"],
+    ["new dom NAME ⑂ FORK", "Make a dom for a fork"],
+    ["new fork NAME", "Make a fork of this dude"]
+  ]
+}

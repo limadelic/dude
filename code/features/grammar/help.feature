@@ -51,7 +51,7 @@ Feature: Help shows the commands and the words of a sentence
       | forks  | dude forks [COMMAND]  # List the forks                                                                 |
       | solo   | dude solo NAME [COMMAND]  # Show the solo with that name                                               |
       | idol   | dude idol NAME [COMMAND]  # Show the idol with that name                                               |
-      | fork   | dude fork NAME [COMMAND]  # Show the forks with that name                                              |
+      | fork   | dude fork NAME [COMMAND]   # Show the forks with that name                                              |
       | nags   | dude nags [MESSAGE]  # List the dudes that wait for you                                                |
       | loops  | dude loops  # List the dudes with a loop                                                               |
       | on     | dude [NAME] on  # Bring a dude back with his session                                                   |

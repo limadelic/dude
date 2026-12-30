@@ -3,6 +3,7 @@ RSpec.describe 'duder.gemspec' do
     Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__))
   end
   let(:json) { 'lib/dude/usage/price_rates.json' }
+  let(:forms) { 'lib/dude/interface/help/forms.json' }
   let(:source) { 'https://github.com/limadelic/dude' }
   let(:bare) { sut.files.reject { |f| f.end_with?('.rb') } }
   let(:kept) do
@@ -37,8 +38,12 @@ RSpec.describe 'duder.gemspec' do
     expect(sut.files).to include(json)
   end
 
+  it 'ships the help forms json' do
+    expect(sut.files).to include(forms)
+  end
+
   it 'ships just the command and json' do
-    expect(bare).to eq(['bin/dude', json])
+    expect(bare).to eq(['bin/dude', forms, json])
   end
 
   it 'leaves out the cukes and specs' do

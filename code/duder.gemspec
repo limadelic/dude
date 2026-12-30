@@ -8,7 +8,7 @@ Gem::Specification.new do |s|
   s.files       = Dir.glob(
     %w[
       lib/rubygems_plugin.rb lib/dude.rb lib/dude/**/*.rb bin/dude
-      lib/dude/usage/price_rates.json
+      lib/dude/usage/price_rates.json lib/dude/interface/help/forms.json
     ],
     base: __dir__
   )
