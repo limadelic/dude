@@ -43,7 +43,7 @@ module Dude
         def paint(id, color) = Paint.new(id, color).call
 
         def idol_color(name)
-          idol = Parentage.new(@registry.roster).role(name)
+          idol = Parentage.new(@registry.roster).idol_of(name)
           return unless idol
 
           Paint.job_of(@registry.roster.dig(idol, 'id'))&.dig(:color) ||

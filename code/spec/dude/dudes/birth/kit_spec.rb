@@ -71,7 +71,9 @@ module Dude
           let(:parked) { Object.new }
 
           before do
-            stub(registry).roster { { 'spud' => { 'id' => '1f23' } } }
+            stub(registry).roster do
+              { 'spud' => { 'id' => '1f23', 'type' => 'idol' } }
+            end
             stub(Paint).job_of('1f23') { job }
             stub(Kit::Parked).new { parked }
             stub(parked).read { {} }
@@ -99,6 +101,20 @@ module Dude
             let(:job) { { color: 'green' } }
 
             it('gives no color') { expect(sut.idol_color('robin')).to be_nil }
+          end
+
+          context 'when the name is a clone of a solo with a color' do
+            let(:job) { { color: 'blue' } }
+
+            before do
+              stub(registry).roster do
+                { 'robin' => { 'id' => '1f23', 'type' => 'solo' } }
+              end
+            end
+
+            it('gives no color') do
+              expect(sut.idol_color('elm.robin')).to be_nil
+            end
           end
         end
 

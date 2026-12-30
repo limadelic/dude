@@ -40,7 +40,7 @@ module Dude
       def origin(name)
         owner = parent(name) || name
         idol = role(owner)
-        return idol if idol && kind(owner) == 'idol' && kind(idol) == 'idol'
+        return idol if idol && idol?(owner) && idol?(idol)
 
         owner
       end
@@ -55,14 +55,21 @@ module Dude
           (owner == query || idol_role(name, owner, query, forks) == query)
       end
 
-      def role(name)
-        name.split('.', 2).last if name.include?('.')
+      def idol_of(name)
+        idol = role(name)
+        idol if idol && idol?(idol)
       end
 
       private
 
       def idol_role(name, owner, query, forks)
-        role(owner) if kind(name) == 'idol' && (forks || kind(query) != 'idol')
+        role(owner) if idol?(name) && (forks || !idol?(query))
+      end
+
+      def idol?(name) = kind(name) == 'idol'
+
+      def role(name)
+        name.split('.', 2).last if name.include?('.')
       end
     end
   end
