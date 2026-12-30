@@ -53,7 +53,7 @@ module Dude
         end
 
         before do
-          stub(Spend::EnterpriseSpendProvider).new { provider }
+          stub(Usage::Spend::Provider).new { provider }
           dont_allow(provider).new.with_no_args
         end
 
@@ -70,15 +70,15 @@ module Dude
 
       context 'without rate limits and with a token' do
         before do
-          mock(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+          mock(Usage::Spend::Token).fetch.with_no_args { 'test_token' }
             .times(1)
-          stub(Spend::SpendCache).new.with_no_args { cache }
+          stub(Usage::Spend::Cache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { |&stale| stale.call }
-          stub(Spend::AnthropicSpendClient).new('test_token') { client }
+          stub(Usage::Spend::Client).new('test_token') { client }
           stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
+          stub(Usage::Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { locked }
-          stub(Spend::MemoryCheckpoint).new(locked) { memory }
+          stub(Usage::Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
           stub(EnterpriseSpend).new(100.5, 50.5, memory, nil) do
             enterprise
@@ -101,10 +101,10 @@ module Dude
 
       context 'without rate limits and with an empty token' do
         before do
-          stub(Spend::AnthropicToken).fetch.with_no_args { '' }
-          stub(Spend::SpendCache).new.with_no_args { cache }
+          stub(Usage::Spend::Token).fetch.with_no_args { '' }
+          stub(Usage::Spend::Cache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
+          stub(Usage::Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { {} }
         end
 
@@ -113,10 +113,10 @@ module Dude
 
       context 'with a usage call that has no value' do
         before do
-          stub(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
-          stub(Spend::SpendCache).new.with_no_args { cache }
+          stub(Usage::Spend::Token).fetch.with_no_args { 'test_token' }
+          stub(Usage::Spend::Cache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
-          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
+          stub(Usage::Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { {} }
         end
 
@@ -133,16 +133,16 @@ module Dude
         end
 
         before do
-          mock(Spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+          mock(Usage::Spend::Token).fetch.with_no_args { 'test_token' }
             .times(1)
-          stub(Spend::SpendCache).new.with_no_args { cache }
+          stub(Usage::Spend::Cache).new.with_no_args { cache }
           stub(cache).fetch.with_no_args { |&stale| stale.call }
-          stub(Spend::AnthropicSpendClient).new('test_token') { client }
+          stub(Usage::Spend::Client).new('test_token') { client }
           stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
-          stub(Spend::DailyCheckpoint).new.with_no_args { checkpoint }
+          stub(Usage::Spend::DailyCheckpoint).new.with_no_args { checkpoint }
           stub(checkpoint).read.with_no_args { stale }
           mock(checkpoint).write(**locked) { nil }
-          stub(Spend::MemoryCheckpoint).new(locked) { memory }
+          stub(Usage::Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
           stub(EnterpriseSpend).new(100.5, 0, memory, nil) do
             enterprise

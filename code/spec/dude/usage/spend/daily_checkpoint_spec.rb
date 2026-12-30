@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require 'dude/status_line/spend/daily_checkpoint'
+require 'dude/usage/spend/daily_checkpoint'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
       describe DailyCheckpoint do
         let(:path) { '/home/dude/.claude/status.json' }

@@ -1,5 +1,5 @@
 module Dude
-  module StatusLine
+  module Usage
     module Spend
       class MemoryCheckpoint
         def initialize(data)

@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require 'dude/status_line/spend/spend_cache'
+require 'dude/usage/spend/cache'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      describe SpendCache do
+      describe Cache do
         let(:path) { '/h/.claude/.spend-cache.json' }
         let(:now) { Time.utc(2026, 12, 26, 10) }
         let(:sut) { described_class.new(path) }

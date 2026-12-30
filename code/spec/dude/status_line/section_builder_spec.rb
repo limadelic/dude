@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
-require_relative '../../../lib/dude/status_line/spend/anthropic_token'
+require_relative '../../../lib/dude/usage/spend/token'
 
 module Dude
   module StatusLine
@@ -109,7 +109,7 @@ module Dude
         let(:pomo_out) { builder.build(['pomo']) }
 
         before do
-          dont_allow(Spend::AnthropicToken).fetch
+          dont_allow(Usage::Spend::Token).fetch
           dont_allow(sun).new
           dont_allow(spend).new
           dont_allow(Models).new(session, {})
@@ -445,7 +445,7 @@ module Dude
           end
 
           before do
-            mock(Spend::EnterpriseSpendProvider).new.with_no_args { provider }
+            mock(Usage::Spend::Provider).new.with_no_args { provider }
             stub(EnterpriseSpend).new(*data) { bars }
           end
 

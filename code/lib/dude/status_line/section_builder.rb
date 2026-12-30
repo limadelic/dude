@@ -1,7 +1,7 @@
 require_relative '../pomo/pomo'
 require_relative 'context'
 require_relative 'models'
-require_relative 'spend/enterprise_spend_provider'
+require_relative '../usage/spend/provider'
 require_relative 'enterprise_spend'
 require_relative '../usage/bands/sun'
 require_relative '../usage/bands/moon'
@@ -13,14 +13,14 @@ module Dude
   module StatusLine
     class SectionBuilder
       include Usage::Bands
-      include Spend
       PomoBar = Pomo::Pomo
       Account = Claude::Account
+      Provider = Usage::Spend::Provider
 
       def initialize(session, context_pct, base_pct, counts,
         account: Account.new(session), sun: Sun,
         week: Moon, list: DudeList,
-        spend: EnterpriseSpendProvider)
+        spend: Provider)
         @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account, @sun, @week = account, sun, week

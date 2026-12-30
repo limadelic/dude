@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
 require 'dude/status_line/section_builder'
-require 'dude/status_line/spend/enterprise_spend_provider'
-require 'dude/status_line/spend/anthropic_token'
-require 'dude/status_line/spend/anthropic_spend_client'
+require 'dude/usage/spend/provider'
+require 'dude/usage/spend/token'
+require 'dude/usage/spend/client'
 
 module Dude
   module StatusLine
@@ -76,9 +76,9 @@ module Dude
 end
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      describe EnterpriseSpendProvider do
+      describe Provider do
         before do
           stub(Env).[]('TERMINAL_EMULATOR') { nil }
           stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
@@ -105,8 +105,8 @@ module Dude
             stub(cache).saved.with_no_args { saved }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write
-            dont_allow(AnthropicToken).fetch.with_no_args
-            dont_allow(AnthropicSpendClient).new('abc')
+            dont_allow(Token).fetch.with_no_args
+            dont_allow(Client).new('abc')
           end
 
           let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
@@ -169,7 +169,7 @@ module Dude
 
         describe 'with a fetch that has no spend' do
           before do
-            mock(AnthropicToken).fetch.with_no_args { 'abc' }
+            mock(Token).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write
@@ -183,7 +183,7 @@ module Dude
 
         describe 'with a checkpoint that cannot write' do
           before do
-            mock(AnthropicToken).fetch.with_no_args { 'abc' }
+            mock(Token).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write(**saved_day) do
@@ -200,12 +200,12 @@ module Dude
           let(:usage_client) { Object.new }
 
           before do
-            mock(AnthropicToken).fetch.with_no_args { 'abc' }
+            mock(Token).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args do |&block|
               block.call || { spend: nil, limit: nil }
             end
             stub(checkpoint).read.with_no_args { day }
-            mock(AnthropicSpendClient).new('abc') { usage_client }
+            mock(Client).new('abc') { usage_client }
             stub(usage_client).fetch.with_no_args { nil }
           end
 

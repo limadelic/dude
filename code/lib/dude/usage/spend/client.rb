@@ -3,9 +3,9 @@ require 'uri'
 require_relative 'http'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      class AnthropicSpendClient
+      class Client
         API_URL = 'https://api.anthropic.com/api/oauth/usage'
 
         def initialize(token, http = Http.new)

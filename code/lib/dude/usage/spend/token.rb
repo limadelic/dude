@@ -4,9 +4,9 @@ require_relative '../../files'
 require_relative '../../shell'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      class AnthropicToken
+      class Token
         def self.fetch = new.fetch
 
         def fetch

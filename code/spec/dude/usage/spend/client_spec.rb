@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require 'dude/status_line/spend/anthropic_spend_client'
+require 'dude/usage/spend/client'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      describe AnthropicSpendClient, '#fetch' do
+      describe Client, '#fetch' do
         let(:http) { Object.new }
         let(:port) { mock(http) }
         let(:body) { { 'extra_usage' => usage } }

@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require 'dude/status_line/spend/http'
-require 'dude/status_line/spend/anthropic_spend_client'
+require 'dude/usage/spend/http'
+require 'dude/usage/spend/client'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
       describe Http do
         let(:sut) { described_class.new }

@@ -3,7 +3,7 @@ require_relative '../../files'
 require_relative '../../env'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
       class DailyCheckpoint
         def initialize(path = nil)

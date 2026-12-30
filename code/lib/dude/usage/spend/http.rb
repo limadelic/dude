@@ -1,7 +1,7 @@
 require 'net/http'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
       class Http
         def initialize(net = Net::HTTP)

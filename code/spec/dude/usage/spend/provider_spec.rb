@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require 'dude/status_line/spend/enterprise_spend_provider'
+require 'dude/usage/spend/provider'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      describe EnterpriseSpendProvider do
+      describe Provider do
         let(:checkpoint) { Object.new }
         let(:sut) { described_class.new(checkpoint:) }
 
@@ -31,7 +31,7 @@ module Dude
 
           before do
             stub(cache).fetch.with_no_args { |&block| block.call }
-            mock(AnthropicSpendClient).new('test_token') { client }
+            mock(Client).new('test_token') { client }
             stub(client).fetch.with_no_args { usage }
           end
 
@@ -48,7 +48,7 @@ module Dude
           before do
             stub(Env).key?('DUDE_NO_KEYCHAIN') { true }
             stub(checkpoint).read.with_no_args { {} }
-            dont_allow(AnthropicToken).fetch
+            dont_allow(Token).fetch
             mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
           end
 
@@ -58,7 +58,7 @@ module Dude
             let(:sut) { described_class.new(checkpoint:) }
 
             before do
-              mock(SpendCache).new.with_no_args { cache }
+              mock(Cache).new.with_no_args { cache }
             end
 
             it('gets the spend from its cache') { expect(bar).to eq 40.0 }
@@ -86,7 +86,7 @@ module Dude
             mock(Env).key?('DUDE_NO_KEYCHAIN') { true }
             mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
             stub(checkpoint).read.with_no_args { {} }
-            dont_allow(AnthropicToken).fetch
+            dont_allow(Token).fetch
           end
 
           it('reads the saved spend from ENV') { expect(bar).to eq 40.0 }
@@ -112,7 +112,7 @@ module Dude
           before do
             stub(Env).key?('DUDE_NO_KEYCHAIN') { false }
             stub(Clock).today.with_no_args { Date.new(2026, 6, 15) }
-            stub(AnthropicToken).fetch.with_no_args do
+            stub(Token).fetch.with_no_args do
               'test_token'
             end
             stub(cache).fetch.with_no_args { usage }

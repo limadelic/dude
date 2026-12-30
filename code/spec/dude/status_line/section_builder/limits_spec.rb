@@ -114,7 +114,7 @@ module Dude
         let(:session) { {} }
 
         before do
-          dont_allow(Spend::AnthropicToken).fetch
+          dont_allow(Usage::Spend::Token).fetch
         end
 
         it('has an empty sun') { expect(usage[0]).to eq(bar(:green, '🌞', 0)) }

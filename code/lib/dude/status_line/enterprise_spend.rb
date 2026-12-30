@@ -1,11 +1,11 @@
 require_relative '../clock'
-require_relative 'spend/daily_checkpoint'
+require_relative '../usage/spend/daily_checkpoint'
 require_relative 'rate_limit'
 
 module Dude
   module StatusLine
     class EnterpriseSpend
-      DailyCheckpoint = Spend::DailyCheckpoint
+      DailyCheckpoint = Usage::Spend::DailyCheckpoint
 
       def initialize(month_spend, today_spend, checkpoint, limit,
         rates: RateLimit)

@@ -1,17 +1,17 @@
 require 'date'
 require_relative '../../clock'
 require_relative '../../env'
-require_relative 'anthropic_token'
-require_relative 'anthropic_spend_client'
-require_relative 'spend_cache'
+require_relative 'token'
+require_relative 'client'
+require_relative 'cache'
 require_relative 'daily_checkpoint'
 require_relative 'memory_checkpoint'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      class EnterpriseSpendProvider
-        def initialize(cache: SpendCache.new,
+      class Provider
+        def initialize(cache: Cache.new,
           checkpoint: DailyCheckpoint.new)
           @cache, @checkpoint = cache, checkpoint
         end
@@ -33,7 +33,7 @@ module Dude
         end
 
         def live_spend
-          token = AnthropicToken.fetch
+          token = Token.fetch
           return nil if token.nil? || token.empty?
 
           spend_for(token)
@@ -83,7 +83,7 @@ module Dude
 
         def fetch_usage(token)
           @cache.fetch do
-            AnthropicSpendClient.new(token).fetch
+            Client.new(token).fetch
           end
         end
 

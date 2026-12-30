@@ -96,8 +96,8 @@ Eli/Port:
       - lib/spec/path/host.rb
       - spec/dude/shell_spec.rb
     network:
-      - lib/dude/status_line/spend/http.rb
-      - spec/dude/status_line/spend/http_spec.rb
+      - lib/dude/usage/spend/http.rb
+      - spec/dude/usage/spend/http_spec.rb
     random:
       - lib/dude/pomo/dice.rb
     gems:

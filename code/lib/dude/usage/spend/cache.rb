@@ -5,9 +5,9 @@ require_relative '../../env'
 require_relative '../../files'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      class SpendCache
+      class Cache
         TTL_SECONDS = 300
 
         def initialize(cache_path = nil)

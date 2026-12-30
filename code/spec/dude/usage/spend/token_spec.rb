@@ -1,11 +1,11 @@
 require_relative '../../../spec_helper'
 require 'dude/shell'
-require 'dude/status_line/spend/anthropic_token'
+require 'dude/usage/spend/token'
 
 module Dude
-  module StatusLine
+  module Usage
     module Spend
-      describe AnthropicToken do
+      describe Token do
         let(:status) { Object.new }
         let(:home) { File.expand_path('~/.claude/.credentials.json') }
         let(:path) { home }
