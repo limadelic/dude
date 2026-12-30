@@ -12,7 +12,6 @@ module Dude
       Tcr = Start::Commit::Tcr
       Listener = Dudes::Roster::Listener
       let(:sut) { described_class.new }
-      let(:heard) { described_class.const_get(:ALL) }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
       let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
@@ -53,7 +52,7 @@ module Dude
 
       context 'when a command starts' do
         before do
-          mock(Listener).hear(**heard)
+          mock(Listener).hear(**described_class::HEARD)
         end
 
         it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }

@@ -34,7 +34,7 @@ module Dude
   module Interface
     class Cli < Helpers::Command
       Heard = Local::Locals::Heard
-      ALL = Heard::ALL
+      HEARD = Heard::ALL
       Entry = Grammar::Entry
       Registry = Helpers::Registry
       Usage = Helpers::Usage
@@ -63,7 +63,7 @@ module Dude
       Listener = Dudes::Roster::Listener
 
       def self.start(*)
-        Listener.hear(**ALL)
+        Listener.hear(**HEARD)
         super
       rescue NoDude
         refuse
