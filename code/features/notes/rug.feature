@@ -230,3 +230,36 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
   Scenario: Rug global rules says when there is no local to copy to
     * > dude rug global rules cp local todos
       | no local here or above, start one with: dude set KEY WORDS |
+
+  @roster:subs
+  Scenario: Rug section copies a line under a subsection of its own heading
+    * > dude rug rules cp 3
+      """
+      copied: 3
+      """
+    * > dude global
+      """
+      # Other
+
+      ## Sub
+
+      - x
+
+      # Rules
+
+      - r
+
+      ## Sub
+      - sub rule
+      """
+
+  @roster:whoami @dude:sprig
+  Scenario: Rug global rules copies a line to the todo when the riley has it
+    * > dude rug global rules cp 2 local rules
+      """
+      copied: 2
+      """
+    * > dude rug global rules cp 2 local todos
+      """
+      copied: 2
+      """

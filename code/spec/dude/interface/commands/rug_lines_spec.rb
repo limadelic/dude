@@ -1,13 +1,17 @@
 require_relative '../../../spec_helper'
 require 'dude/interface/commands/rug_lines'
 require 'dude/interface/commands/notes/document'
+require 'dude/local/recap/lock'
 
 module Dude
   module Interface
     module Commands
       describe RugLines do
         Heading = Notes::Document::Heading
+        Recap = Local::Recap
+        Lock = Recap::Lock
         let(:doc) { Object.new }
+        let(:lock) { Object.new }
         let(:head) { Heading.new(0, 1, 'Rules') }
         let(:part) { ["# Rules\n", "- one\n", "- two\n"] }
         let(:path) { '/tmp/claude/CLAUDE.md' }
@@ -23,6 +27,9 @@ module Dude
           stub(Files).mkdir_p
           stub(Files).found(path, encoding: 'UTF-8') { text }
           stub(Files).real(path) { real }
+          stub(Lock).key { 'lock/key' }
+          stub(Lock).new { lock }
+          stub(lock).call { |&block| block.call }
         end
 
         context 'with the section there' do
@@ -312,6 +319,70 @@ module Dude
           end
 
           it('makes the section at the end') { subject }
+        end
+
+        context 'with a heading of the path in another section' do
+          let(:part) { ["# Rules\n", "## How\n", "- two\n"] }
+          let(:text) { "# Other\n## How\n- x\n\n# Rules\n- r\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "#{text}\n## How\n- two\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('searches each heading under its parent') { subject }
+        end
+
+        context 'with a deep heading and no parent in the home' do
+          let(:part) { ["# Rules\n", "## Sub\n", "### Deep\n", "- two\n"] }
+          let(:text) { "# Rules\n- r\n\n# Zed\n- z\n" }
+          let(:numbers) { [1] }
+          let(:added) { "\n## Sub\n\n### Deep\n- two\n" }
+          let(:wrote) { "# Rules\n- r\n#{added}\n# Zed\n- z\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('makes the missing headings under the parent') { subject }
+        end
+
+        context 'with a local section and the line in another section' do
+          let(:sut) { described_class.new(doc, file: path, section: 'Todo') }
+          let(:part) { ["# Rules\n", "- two\n"] }
+          let(:text) { "## Rules\n- two\n\n## Todo\n- old\n" }
+          let(:numbers) { [1] }
+          let(:wrote) { "## Rules\n- two\n\n## Todo\n- old\n- two\n" }
+
+          before do
+            mock(Files).replace(path, wrote)
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('copies it to that section') { subject }
+        end
+
+        context 'with no numbers and no items' do
+          let(:part) { ["# Rules\n", "Words\n"] }
+          let(:numbers) { [] }
+
+          it('aborts') { expect_abort('no items in Rules') { subject } }
+        end
+
+        context 'with a lock on the file' do
+          before do
+            mock(Lock).new('lock/key') { lock }
+            mock(lock).call { |&block| block.call }
+            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          let(:text) { "# Rules\n- old\n" }
+
+          it('reads and writes inside the lock') { subject }
         end
 
         context 'with a number not there' do

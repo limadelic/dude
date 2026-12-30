@@ -1,6 +1,7 @@
 require_relative '../../local/items'
 require_relative '../../local/item_edit'
 require_relative '../../local/key/section'
+require_relative '../../local/recap/lock'
 require_relative '../../files'
 require_relative '../../env'
 require_relative '../../terminal'
@@ -14,6 +15,8 @@ module Dude
         ItemEdit = Local::ItemEdit
         Section = Local::Key::Section
         Place = Local::Key::Place
+        Recap = Local::Recap
+        Lock = Recap::Lock
         KEY = ItemEdit::KEY
 
         def initialize(document, file: global_file, section: nil)
@@ -38,6 +41,7 @@ module Dude
         end
 
         def check(head, items, numbers)
+          Terminal.abort "no items in #{head.title}" if numbers.empty?
           gone = numbers.find { |number| missing?(items, number) }
           Terminal.abort "no item #{gone} in #{head.title}" if gone
         end
@@ -67,10 +71,15 @@ module Dude
         def level(head) = head[/\A#+/].size
 
         def add(picks)
+          copied, stayed = Lock.new(Lock.key(target)).call { edit(picks) }
+          report(copied.map(&:first), stayed.map(&:first))
+        end
+
+        def edit(picks)
           lines = local
           copied, stayed = split(picks, lines)
           write(copied, lines) if copied.any?
-          report(copied.map(&:first), stayed.map(&:first))
+          [copied, stayed]
         end
 
         def split(picks, lines)
@@ -87,9 +96,9 @@ module Dude
         def there?(path, group, lines)
           line = group.first
           key = line[KEY, 1]
-          own = Place.section(lines, path.last)
-          same = lines[own.body].any? { |row| row[KEY, 1] == key }
-          lines.include?(line) || (key && same)
+          rows = lines[Place.body(lines, path)]
+          seen = @section ? rows : lines
+          seen.include?(line) || (key && rows.any? { |row| row[KEY, 1] == key })
         end
 
         def local
