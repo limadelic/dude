@@ -205,8 +205,7 @@ module Dude
       end
 
       before do
-        mock(Bar::Input).new { input }
-        stub(input).read { json }
+        stub(Terminal).read { json }
         mock(runner).new(json) { line }
         stub(line).run { :ran }
       end

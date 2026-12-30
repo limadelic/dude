@@ -6,7 +6,6 @@ require_relative '../helpers/registry'
 require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
-require_relative '../bar/input'
 
 module Dude
   module Texts
@@ -15,10 +14,9 @@ module Dude
       include Local
       LOADED = Helpers::Registry::LOADED
       NO_FOLDER = Block::NO_FOLDER
-      Input = Bar::Input
       RecapCommand = Helpers::Notes::RecapCommand
 
-      def initialize(input = Input.new)
+      def initialize(input = Terminal)
         @input = input
       end
 

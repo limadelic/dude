@@ -139,8 +139,7 @@ module Dude
 
         context 'with no input given' do
           before do
-            mock(Bar::Input).new { input }
-            mock(input).read { '' }
+            mock(Terminal).read { '' }
             mock(Document).new(file, no_file, cannot_file) { document }
             mock(document).run([])
           end
@@ -230,8 +229,7 @@ module Dude
           let(:sut) { described_class.new }
 
           before do
-            mock(Bar::Input).new { input }
-            stub(input).read { hook }
+            stub(Terminal).read { hook }
             dont_allow(Document).new
             mock(Helpers::Notes::RecapCommand).recap(hook) { 'recapped' }
           end

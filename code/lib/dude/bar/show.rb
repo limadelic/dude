@@ -3,7 +3,6 @@ require_relative '../terminal'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
 require_relative '../claude/agents'
-require_relative 'input'
 require_relative 'session'
 require_relative 'state'
 require_relative 'switch'
@@ -16,7 +15,7 @@ module Dude
 
       def initialize(
         state, snapshot: BarSnapshot,
-        runner: Runner, input: Input.new, session: Session.new,
+        runner: Runner, input: Terminal, session: Session.new,
         switch: Switch.new(state)
       )
         @state, @snapshot, @runner = state, snapshot, runner

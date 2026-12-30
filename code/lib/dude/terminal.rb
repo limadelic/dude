@@ -1,3 +1,5 @@
+require 'io/wait'
+
 module Dude
   module Terminal
     def self.puts(...) = Kernel.puts(...)
@@ -10,6 +12,13 @@ module Dude
     def self.input = $stdin
     def self.output = $stdout
     def self.args = ARGV
+
+    def self.read
+      return '' if input.tty?
+      return '' unless input.wait_readable(1)
+
+      input.read
+    end
 
     def self.width
       require 'thor/shell/terminal'

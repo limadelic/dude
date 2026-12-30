@@ -1,6 +1,5 @@
 require 'json'
 require_relative 'terminal'
-require_relative 'bar/input'
 require_relative 'disk/launcher'
 require_relative 'minion/desk'
 require_relative 'minion/rule'
@@ -8,10 +7,9 @@ require_relative 'minion/rule'
 module Dude
   class Minion
     include Disk
-    Input = Bar::Input
 
     def initialize(
-      name, input = Input.new, rule = Rule.new(Desk.new(name)),
+      name, input = Terminal, rule = Rule.new(Desk.new(name)),
       launcher = Launcher.new
     )
       @input = input

@@ -118,7 +118,7 @@ module Dude
         end
 
         before do
-          mock(Bar::Input).new { input }
+          stub(Terminal).read { input.read }
           mock(Terminal).puts(shown)
         end
 
