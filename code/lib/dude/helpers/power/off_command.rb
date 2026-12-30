@@ -24,12 +24,8 @@ module Dude
           return @lists.off if @lists.listed?
           return usage if @words[-2] == 'color'
 
-          switch.off
+          SwitchCommand.new(@words, @registry).off
         end
-
-        private
-
-        def switch = SwitchCommand.new(@words, @registry)
       end
     end
   end

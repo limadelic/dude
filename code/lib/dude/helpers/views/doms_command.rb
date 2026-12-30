@@ -35,10 +35,8 @@ module Dude
         def dom_list
           store = Store.new(@registry)
           dom_names.each { |name| store.verify!(name) }
-          List.new(store, DudeList.new, selection)
+          List.new(store, DudeList.new, DomSelection.new(@sentence.terms))
         end
-
-        def selection = DomSelection.new(@sentence.terms)
 
         def dom_names
           @sentence.terms.select { |term| term.kind == 'dom' }.map(&:name)
