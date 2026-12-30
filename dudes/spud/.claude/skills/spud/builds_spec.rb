@@ -2,7 +2,7 @@ require "rr"
 require "json"
 require_relative "builds"
 
-RSpec.configure { |c| c.mock_with :rr }
+RSpec.configure { |c| c.mock_with :rr; c.include RR::DSL }
 
 module Spec
   ExitStatus = Struct.new(:ok) { def success? = ok }
@@ -10,6 +10,7 @@ module Spec
 
   RSpec.describe Builds do
     let(:repo) { "limadelic/dude" }
+    let(:remote) { "mule:acme/shop" }
     let(:sha) { "b6e70121" }
     let(:line) { "#{repo} #{sha}" }
     let(:row) { [repo, sha, "dude A", "dude B", "10000"] }
@@ -19,8 +20,8 @@ module Spec
     let(:ok) { ExitStatus.new(true) }
     let(:bad) { ExitStatus.new(false) }
 
-    def ci(id, conclusion, jobs: [])
-      { id: id, name: "ci", conclusion: conclusion, jobs: jobs }
+    def ci(id, conclusion, jobs: [], name: "ci")
+      { id: id, name: name, status: conclusion.to_s.empty? ? "in_progress" : "completed", conclusion: conclusion, jobs: jobs }
     end
 
     def job(name, conclusion)
@@ -30,8 +31,8 @@ module Spec
     def answer_gh(args, runs, log)
       text = args.join(" ")
       return "FULL\n" if text.include?("commits")
-      return runs.map { |r| "#{r[:id]}\n" }.join if text.include?("actions/runs")
-      return JSON.generate(runs.find { |r| r[:id] == args[2] }.slice(:name, :conclusion, :jobs)) if text.include?("--json")
+      return JSON.generate(runs.map { |r| r.slice(:id, :name, :status, :conclusion) }) if text.include?("actions/runs")
+      return JSON.generate({ jobs: runs.find { |r| r[:id] == args[3] }[:jobs] }) if text.include?("--json")
       log
     end
 
@@ -84,6 +85,16 @@ module Spec
       it("leaves a green build with no shipper") { expect(scene(rows: [alone], runs: green).offs).to eq [alone] }
       it("sends a run whose only bad job is quarantined as GREEN") { expect(scene(runs: [ci("1", "failure", jobs: [job("Quarantined specs", "failure")])], log: "2230 examples, 0 failures\n").sent).to eq [["dude B", "#{line} GREEN: 2230 specs"]] }
       it("names the real bad job beside a quarantined one") { expect(scene(runs: [ci("1", "failure", jobs: [job("Quarantined x", "failure"), job("specs", "failure")])], log: "Quarantined x\tstep\t2026-01-01T00:00:00Z rspec ./a_spec.rb:1 # bad\nspecs\tstep\t2026-01-01T00:00:00Z rspec ./b_spec.rb:2 # real\n").sent).to eq [["dude A", "#{line} RED: specs: rspec ./b_spec.rb:2 # real"]] }
+      it("lists all runs of a commit in one call") { expect(scene(runs: [ci("1", "success"), ci("2", "success")]).calls.count { |c| c.join(" ").include?("actions/runs") }).to eq 1 }
+      it("reads jobs only for a bad run") { expect(scene(runs: [ci("1", "success"), ci("2", "failure", jobs: [job("specs", "failure")])]).calls.count { |c| c.join(" ").include?("--json") }).to eq 1 }
+      it("expands a short sha") { expect(scene(runs: green).calls.any? { |c| c.join(" ").include?("commits") }).to eq true }
+      it("does not expand a full sha") { expect(scene(rows: [[repo, "a" * 40, "dude A", "", "10000"]], runs: green).calls.any? { |c| c.join(" ").include?("commits") }).to eq false }
+      it("waits for the other runs when a prefixed row goes red early") { expect(scene(rows: [[remote, sha, "dude A", "", "10000"]], runs: [ci("1", "failure", jobs: [job("specs", "failure")]), ci("2", "")]).sent).to eq [] }
+      it("sends RED for a prefixed row once the other runs are done") { expect(scene(rows: [[remote, sha, "dude A", "", "10000"]], runs: [ci("1", "failure", jobs: [job("specs", "failure")]), ci("2", "success")]).sent).to eq [["dude A", "acme/shop #{sha} RED: specs"]] }
+      it("sends the prefixed repo without its prefix") { expect(scene(rows: [[remote, sha, "dude A", "", "10000"]], runs: red).sent).to eq [["dude A", "acme/shop #{sha} RED: specs"]] }
+      it("asks the prefixed repo by its bare name") { expect(scene(rows: [[remote, sha, "dude A", "", "10000"]], runs: red).calls.any? { |c| c.include?("repos/acme/shop/actions/runs?head_sha=FULL&per_page=100") }).to eq true }
+      it("sends GREEN for a prefixed repo with no log") { expect(scene(rows: [[remote, sha, "dude A", "dude B", "10000"]], runs: green).sent).to eq [["dude B", "acme/shop #{sha} GREEN"]] }
+      it("reads no log for a prefixed green") { expect(scene(rows: [[remote, sha, "dude A", "dude B", "10000"]], runs: green).calls.any? { |c| c.include?("--log") }).to eq false }
     end
 
     describe "deliver" do
@@ -94,8 +105,10 @@ module Spec
     end
 
     describe "gh" do
-      it("raises the first line of the error when gh fails") { stub(Builds::CALL).run { ["", "boom\nmore\n", bad] }; expect { Builds.gh("api") }.to raise_error(RuntimeError, "boom") }
-      it("raises when the call ran out") { stub(Builds::CALL).run { ["", "", nil] }; expect { Builds.gh("api") }.to raise_error(RuntimeError) }
+      it("runs gh here for a local repo") { mock(Builds::CALL).run("gh", "api", "repos/limadelic/dude") { ["out", "", ok] }; expect(Builds.gh(repo, "api", "repos/limadelic/dude")).to eq "out" }
+      it("runs gh through the engine named by the prefix") { mock(Builds::CALL).run("zsh", "-lic", '"$0" "$@"', "mule", "gh api repos/acme/shop/commits/b6e70121") { ["FULL\n", "", ok] }; expect(Builds.gh(remote, "api", "repos/acme/shop/commits/b6e70121")).to eq "FULL\n" }
+      it("raises the first line of the error when gh fails") { stub(Builds::CALL).run { ["", "boom\nmore\n", bad] }; expect { Builds.gh(repo, "api") }.to raise_error(RuntimeError, "boom") }
+      it("raises when the call ran out") { stub(Builds::CALL).run { ["", "", nil] }; expect { Builds.gh(repo, "api") }.to raise_error(RuntimeError) }
     end
   end
 end

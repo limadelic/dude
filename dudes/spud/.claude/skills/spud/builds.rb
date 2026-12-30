@@ -2,6 +2,7 @@ Encoding.default_external = Encoding::UTF_8
 
 require "json"
 require "open3"
+require "shellwords"
 
 class Call
   def initialize(limit) = @limit = limit
@@ -82,7 +83,7 @@ module Builds
   def handle(row, now)
     repo, sha, fixer, shipper, epoch = row
     state, text = (verdict(repo, sha) rescue [:open])
-    line = "#{repo} #{sha[0, 8]}"
+    line = "#{bare(repo)} #{sha[0, 8]}"
     case state
     when :open
       return false unless now - epoch.to_i > 3600
@@ -95,35 +96,50 @@ module Builds
   def verdict(repo, sha)
     runs = fetch_runs(repo, sha)
     return [:open] if runs.empty?
-    failed = runs.find { |_, run| red?(run) }
-    return red_text(repo, *failed) if failed
-    return [:open] if runs.any? { |_, run| run["conclusion"].to_s.empty? }
-    return [:cancelled, "CANCELLED"] if runs.any? { |_, run| run["conclusion"] == "cancelled" }
+    return [:open] if remote?(repo) && runs.any? { |run| run["status"] != "completed" }
+    failed = failed_run(repo, runs)
+    return red_text(repo, failed) if failed
+    return [:open] if runs.any? { |run| run["status"] != "completed" }
+    return [:cancelled, "CANCELLED"] if runs.any? { |run| run["conclusion"] == "cancelled" }
     green(repo, runs)
   end
 
   def fetch_runs(repo, sha)
-    full = gh("api", "repos/#{repo}/commits/#{sha}", "--jq", ".sha").strip
-    ids = gh("api", "repos/#{repo}/actions/runs?head_sha=#{full}", "--jq", ".workflow_runs[].id").split
-    ids.map { |id| [id, JSON.parse(gh("run", "view", id, "-R", repo, "--json", "name,conclusion,jobs"))] }
+    full = sha.size == 40 ? sha : gh(repo, "api", "repos/#{bare(repo)}/commits/#{sha}", "--jq", ".sha").strip
+    JSON.parse(gh(repo, "api", "repos/#{bare(repo)}/actions/runs?head_sha=#{full}&per_page=100", "--jq", "[.workflow_runs[] | {id, name, status, conclusion}]"))
   end
 
-  def red_text(repo, id, run)
+  def failed_run(repo, runs)
+    runs.each do |run|
+      next unless bad?(run["conclusion"])
+      run = run.merge("jobs" => jobs(repo, run["id"]))
+      return run if red?(run)
+    end
+    nil
+  end
+
+  def jobs(repo, id)
+    JSON.parse(gh(repo, "run", "view", id.to_s, "-R", bare(repo), "--json", "jobs"))["jobs"]
+  end
+
+  def red_text(repo, run)
     job = run["jobs"].find { |j| bad?(j["conclusion"]) && !quarantined?(j["name"]) }
     name = job ? job["name"] : run["name"]
-    log = failed_log(repo, id).each_line.reject { |line| quarantined?(line.split("\t", 2).first) }.join
+    log = failed_log(repo, run["id"]).each_line.reject { |line| quarantined?(line.split("\t", 2).first) }.join
     error = first_error(log)
     [:red, error.empty? ? "RED: #{name}" : "RED: #{name}: #{error}"]
   end
 
   def green(repo, runs)
-    text = runs.map { |id, _| plain(gh("run", "view", id, "-R", repo, "--log")) }.join
+    return [:green, "GREEN"] if remote?(repo)
+    runs = runs.map { |run| run.merge("jobs" => jobs(repo, run["id"])) }
+    text = runs.map { |run| plain(gh(repo, "run", "view", run["id"].to_s, "-R", bare(repo), "--log")) }.join
     lint_text = text.each_line.select { |line| line.split("\t", 2).first.to_s.include?("lint") }.join
     found = offenses(lint_text)
     lint = total(lint_text, /inspected, (no|\d+) offenses? detected/)
     n = lint || found.size
     return [:red, lint_red(n, found)] if n > 0
-    lint_job = runs.any? { |_, run| run["jobs"].any? { |job| job["name"].include?("lint") } }
+    lint_job = runs.any? { |run| run["jobs"].any? { |job| job["name"].include?("lint") } }
     [:green, counts(text, lint, lint_job)]
   end
 
@@ -132,14 +148,19 @@ module Builds
     "RED: lint: #{n} #{n == 1 ? "offense" : "offenses"}#{tail}"
   end
 
-  def gh(*args)
-    out, err, status = CALL.run("gh", *args)
+  def gh(repo, *args)
+    cmd = ["gh", *args]
+    out, err, status = if remote?(repo)
+      CALL.run("zsh", "-lic", '"$0" "$@"', engine(repo), Shellwords.join(cmd))
+    else
+      CALL.run(*cmd)
+    end
     raise err.strip.lines.first.to_s.strip unless status&.success?
     out
   end
 
   def failed_log(repo, id)
-    gh("run", "view", id, "-R", repo, "--log-failed")
+    gh(repo, "run", "view", id.to_s, "-R", bare(repo), "--log-failed")
   rescue StandardError
     ""
   end
@@ -148,6 +169,12 @@ module Builds
     out, err, status = CALL.run("dude", *name.split(" "), line)
     !status.nil? && status.success? && !(out + err).include?("is off")
   end
+
+  def remote?(repo) = repo.match?(/\A\w+:/)
+
+  def engine(repo) = repo[/\A(\w+):/, 1]
+
+  def bare(repo) = repo.sub(/\A\w+:/, "")
 
   def plain(text) = text.gsub(/\e\[[\d;]*m/, "")
 
