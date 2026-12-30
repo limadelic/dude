@@ -1,4 +1,4 @@
-require_relative '../../../helpers/command'
+require_relative '../../help/command'
 require 'json'
 require_relative '../../../env'
 require_relative '../../../local/block'
@@ -13,7 +13,7 @@ module Dude
   module Interface
     module Commands
       module Notes
-        class RecapCommand < Helpers::Command
+        class RecapCommand < Help::Command
           Grammar = Interface::Grammar
           include Grammar
           include Local

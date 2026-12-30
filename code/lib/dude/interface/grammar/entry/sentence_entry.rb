@@ -9,8 +9,8 @@ require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative 'sentence_command'
 require_relative '../../commands/usage'
-require_relative '../../../helpers/book_shell'
-require_relative '../../../helpers/registry'
+require_relative '../../help/book_shell'
+require_relative '../../registry'
 require_relative '../../../local/body'
 
 module Dude
@@ -23,7 +23,7 @@ module Dude
           include Grammar::Names
           include Filters
           Body = Local::Body
-          Registry = Helpers::Registry
+          Registry = Interface::Registry
           LOADED = Registry::LOADED
           SHOWN = Bar::SHOWN
           ALIASES = Bar::State::ALIASES
@@ -33,7 +33,7 @@ module Dude
           SINGLE = Name::SINGLE
           NUMBER = CommandShapes::NUMBER
 
-          BookShell = Helpers::BookShell
+          BookShell = Help::BookShell
           NAME_VERBS = [*Body.words, 'on', 'off', 'rm', 'ls'].freeze
           WORDS = [*SHOWN, *ALIASES.keys, *SWITCHES, SORT]
           DASHED = /\A(--|-[hD?]\z)/

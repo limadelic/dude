@@ -234,7 +234,7 @@ module Dude
               stub(agents).rows('--all') { [] }
               stub(Claude::Settings::Yes).new { yes }
               stub(yes).yes? { true }
-              mock(Terminal).puts(Dudes::Nobody::TEXT)
+              mock(Terminal).puts(Nobody::TEXT)
             end
 
             it('says to make one') { sut.call }

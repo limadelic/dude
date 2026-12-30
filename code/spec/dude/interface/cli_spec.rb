@@ -7,10 +7,8 @@ require_relative '../../../lib/dude/start/yolo'
 require_relative '../../../lib/dude/dudes/roster/listener'
 
 module Dude
-  module Helpers
-    describe Interface::Cli do
-      Tcr = Start::Commit::Tcr
-      Listener = Dudes::Roster::Listener
+  module Interface
+    describe Cli do
       let(:sut) { described_class.new }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
@@ -37,7 +35,7 @@ module Dude
         stub(Registry::LOADED).removed_rows { {} }
         stub(Registry::LOADED).known { [] }
         stub(Registry::LOADED).removed { [] }
-        stub(Listener).hear
+        stub(Dudes::Roster::Listener).hear
         stub(Dudes::Dom::List).new { dom_list }
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes::Sleep::Parked).new { parked }
@@ -52,7 +50,7 @@ module Dude
 
       context 'when a command starts' do
         before do
-          mock(Listener).hear(**described_class::HEARD)
+          mock(Dudes::Roster::Listener).hear(**described_class::HEARD)
         end
 
         it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }
@@ -67,7 +65,7 @@ module Dude
       end
 
       def rewrite(word)
-        rule = Interface::Grammar::Names::SwitchName
+        rule = Grammar::Names::SwitchName
         rule.rewrite([word], Object.new, keys, described_class.typed, [])
       end
 
@@ -82,7 +80,7 @@ module Dude
 
       describe '#tcr' do
         before do
-          stub(Tcr).new { tcr_instance }
+          stub(Start::Commit::Tcr).new { tcr_instance }
           stub(tcr_instance).run { true }
         end
 
@@ -101,7 +99,7 @@ module Dude
         let(:files) { %w[lib/foo.rb] }
 
         before do
-          mock(Tcr).new(files) { tcr_instance }
+          mock(Start::Commit::Tcr).new(files) { tcr_instance }
           stub(tcr_instance).run { true }
         end
 
@@ -146,7 +144,7 @@ module Dude
 
       describe 'a word with dashes' do
         before do
-          dont_allow(Interface::Grammar::Entry::SentenceCommand).new
+          dont_allow(Grammar::Entry::SentenceCommand).new
           mock_usage
         end
 
@@ -183,13 +181,13 @@ module Dude
         let(:known) { Object.new }
         let(:yes) { Object.new }
 
-        let(:yolo) { Dudes::Nobody::YOLO }
+        let(:yolo) { Nobody::YOLO }
         let(:named) { 'no dude named walter' }
         let(:error) { Dudes::NoDude }
         let(:run_on) { described_class.start(%w[on]) }
 
         before do
-          stub(Interface::Grammar::Entry::SentenceCommand)
+          stub(Grammar::Entry::SentenceCommand)
             .new { raise Dudes::NoDude, named }
           stub(Dudes::Lists::Known).new(Registry::LOADED) { known }
         end
@@ -226,7 +224,7 @@ module Dude
         let(:bar) { Object.new }
 
         before do
-          mock(Interface::Bar).new { bar }
+          mock(Bar).new { bar }
           mock(bar).run([])
         end
 
@@ -247,7 +245,7 @@ module Dude
         end
 
         it('says to start with yolo when there is no dude at all') do
-          must_refuse("#{Dudes::Nobody::YOLO}\n") { cli(%w[ls bogus]) }
+          must_refuse("#{Nobody::YOLO}\n") { cli(%w[ls bogus]) }
         end
       end
 
@@ -267,7 +265,7 @@ module Dude
       end
 
       describe 'hdd' do
-        before { mock(Interface::Cli::Hdd).new.mock!.run }
+        before { mock(Cli::Hdd).new.mock!.run }
 
         it('runs the report') { cli(%w[hdd]) }
       end

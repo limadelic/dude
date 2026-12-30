@@ -1,7 +1,7 @@
 require_relative '../claude/settings/yes'
 
 module Dude
-  module Dudes
+  module Interface
     class Nobody
       include Claude::Settings
 

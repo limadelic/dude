@@ -2,9 +2,9 @@ require_relative '../../../terminal'
 require 'json'
 require_relative 'document'
 require_relative '../../../env'
-require_relative '../../../helpers/registry'
+require_relative '../../registry'
 require_relative '../../../local/block'
-require_relative '../../../helpers/caller_local'
+require_relative '../../../local/caller_local'
 require_relative 'recap_command'
 
 module Dude
@@ -12,9 +12,9 @@ module Dude
     module Commands
       module Notes
         class PrintLocal
-          include Helpers
           include Local
-          LOADED = Helpers::Registry::LOADED
+          CallerLocal = Local::CallerLocal
+          LOADED = Registry::LOADED
           NO_FOLDER = Block::NO_FOLDER
 
           def initialize(input = Terminal)

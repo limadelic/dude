@@ -7,7 +7,7 @@ require_relative '../../../local/block'
 require_relative '../../../local/body'
 require_relative '../../../local/resolver'
 require_relative '../../grammar/sentence'
-require_relative '../../../helpers/caller_local'
+require_relative '../../../local/caller_local'
 require_relative '../../../terminal'
 
 module Dude
@@ -16,7 +16,7 @@ module Dude
       module Notes
         class SectionCommand < LineCommand
           Grammar = Interface::Grammar
-          CallerLocal = Helpers::CallerLocal
+          CallerLocal = Local::CallerLocal
           Selection = Interface::Target::Selection
           include Grammar
           NAMED = Filters::NAMED

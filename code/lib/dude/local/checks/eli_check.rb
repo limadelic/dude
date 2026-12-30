@@ -1,5 +1,5 @@
 require_relative '../../eli'
-require_relative '../../local/resolver'
+require_relative '../resolver'
 require_relative 'eli_argv'
 require_relative 'paths'
 

@@ -8,7 +8,7 @@ require_relative '../../dudes/dom/store'
 require_relative '../../dudes/birth/creation'
 require_relative '../target/named'
 require_relative '../../dudes/paint'
-require_relative '../../helpers/caller_local'
+require_relative '../../local/caller_local'
 require_relative '../../dudes/birth/forks/new_forks'
 require_relative '../grammar/entry/own_fork'
 require_relative '../target/selection'
@@ -30,7 +30,7 @@ module Dude
         Creation = Dudes::Birth::Creation
         DomCreation = Dudes::Dom::Creation
         Named = Interface::Target::Named
-        CallerLocal = Helpers::CallerLocal
+        CallerLocal = Local::CallerLocal
         SINGLE = Name::SINGLE
         COLOR = Dudes::Paint::COLOR
 

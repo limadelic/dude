@@ -23,7 +23,7 @@ module Dude
             stub(Claude::Session).current { session }
             stub(Env).claude { '/home/fig/.claude' }
             stub(session).name { caller_name }
-            stub(Dudes::Nobody).new { nobody }
+            stub(Nobody).new { nobody }
             stub(nobody).none? { false }
           end
 

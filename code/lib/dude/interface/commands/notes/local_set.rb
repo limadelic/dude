@@ -5,7 +5,7 @@ require_relative '../../../local/block'
 require_relative '../../../local/resolver'
 require_relative '../../../files'
 require_relative '../../../dudes/no_dude'
-require_relative '../../../helpers/caller_local'
+require_relative '../../../local/caller_local'
 require_relative '../../target/selection'
 require_relative '../../../terminal'
 require_relative '../../../env'
@@ -16,7 +16,7 @@ module Dude
       module Notes
         class LocalSet
           Grammar = Interface::Grammar
-          CallerLocal = Helpers::CallerLocal
+          CallerLocal = Local::CallerLocal
           Selection = Interface::Target::Selection
           NoDude = Dudes::NoDude
           include Grammar

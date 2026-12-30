@@ -1,6 +1,6 @@
 require_relative '../../env'
 require_relative '../grammar/names/default_name'
-require_relative '../../helpers/registry'
+require_relative '../registry'
 require_relative '../target/targets'
 
 module Dude
@@ -8,7 +8,7 @@ module Dude
     class Bar
       class Session
         NAMED = Filters::NAMED
-        LOADED = Helpers::Registry::LOADED
+        LOADED = Interface::Registry::LOADED
         Targets = Interface::Target::Targets
         include Grammar::Names
         TARGET = DefaultName::TARGET

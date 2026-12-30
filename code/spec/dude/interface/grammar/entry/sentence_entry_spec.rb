@@ -2,13 +2,13 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/interface/cli'
 
 module Dude
-  module Helpers
-    describe Interface::Cli, '.help' do
+  module Interface
+    describe Cli, '.help' do
       let(:shell) { described_class.new.shell }
       let(:help) { described_class.help(shell) }
 
       before do
-        mock(Interface::Grammar::Sentence).verbs.with_no_args { 'sing' }
+        mock(Grammar::Sentence).verbs.with_no_args { 'sing' }
         stub(shell).print_table
         stub(shell).say
         mock(shell).say('Sentence commands: sing')
@@ -20,12 +20,12 @@ module Dude
 end
 
 module Dude
-  module Helpers
-    describe Interface::Cli, '.checked' do
+  module Interface
+    describe Cli, '.checked' do
       let(:registry) { Object.new }
       let(:args) { %w[bar lark] }
       let(:roster) { { 'lark' => {} } }
-      let(:named) { [Interface::Filters::NAMED, 'lark', 'bar'] }
+      let(:named) { [Filters::NAMED, 'lark', 'bar'] }
       let(:sut) { described_class.checked(args, registry) }
 
       before { stub(registry).roster { roster } }

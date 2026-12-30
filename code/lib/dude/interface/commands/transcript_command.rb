@@ -4,12 +4,12 @@ require_relative '../../files'
 require_relative '../../usage/price_table'
 require_relative '../../usage/tally/cache_store'
 require_relative '../../usage/tally/scanner'
-require_relative '../../helpers/command'
+require_relative '../help/command'
 
 module Dude
   module Interface
     module Commands
-      class TranscriptCommand < Helpers::Command
+      class TranscriptCommand < Help::Command
         include Dude::Usage
         include Dude::Usage::Tally
 

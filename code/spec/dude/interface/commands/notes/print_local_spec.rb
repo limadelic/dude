@@ -27,7 +27,7 @@ module Dude
           end
 
           before do
-            stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
+            stub(Local::CallerLocal).new(Registry::LOADED) { own }
             stub(Env).home { '/fixture/home' }
           end
 

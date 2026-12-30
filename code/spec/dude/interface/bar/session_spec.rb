@@ -32,7 +32,7 @@ module Dude
         context 'with the id of a name' do
           before do
             mock(targets)
-              .new(['@', 'lark'], Helpers::Registry::LOADED, takeover: false) do
+              .new(['@', 'lark'], Registry::LOADED, takeover: false) do
                 found
               end
             stub(found).call { [target('lark')] }
@@ -44,7 +44,7 @@ module Dude
         context 'with a look for dude that takes no removed one over' do
           before do
             mock(targets)
-              .new(%w[@ dude], Helpers::Registry::LOADED, takeover: false) do
+              .new(%w[@ dude], Registry::LOADED, takeover: false) do
                 found
               end
             stub(found).call { dudes }
@@ -66,7 +66,7 @@ module Dude
 
           before do
             mock(Target::Targets)
-              .new(%w[@ dude], Helpers::Registry::LOADED, takeover: false) do
+              .new(%w[@ dude], Registry::LOADED, takeover: false) do
                 found
               end
             stub(found).call { dudes }

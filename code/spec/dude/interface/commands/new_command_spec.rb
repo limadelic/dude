@@ -60,13 +60,13 @@ module Dude
         end
 
         def caller_named(name, row)
-          stub(Helpers::CallerLocal).new(registry) { caller_local }
+          stub(Local::CallerLocal).new(registry) { caller_local }
           stub(caller_local).name { name }
           stub(caller_local).row? { row }
         end
 
         def caller_in(dom)
-          stub(Helpers::CallerLocal).new(registry) { caller_local }
+          stub(Local::CallerLocal).new(registry) { caller_local }
           stub(caller_local).dom { dom }
         end
 

@@ -5,14 +5,14 @@ module Dude
   module Dudes
     module Lists
       describe Twins do
-        let(:sut) { described_class.new }
+        let(:registry) { Interface::Registry::LOADED }
+        let(:sut) { described_class.new(registry) }
         let(:rows) { [] }
         let(:failed) { 'claude is not on PATH' }
         let(:label) { '/fig' }
 
         before do
           stub(Files).realpath { |path| path }
-          registry = Helpers::Registry::LOADED
           stub(registry).doms { { 'fig' => { 'label' => label } } }
           mock(Claude::Agents).new.mock!.rows('--all') { rows }
           stub(Claude::Job::Reader).new.stub!.call { [] }

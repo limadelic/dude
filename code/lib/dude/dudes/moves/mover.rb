@@ -1,6 +1,6 @@
 require_relative '../dom/jobs/move'
-require_relative '../../dudes/moves/relocate/dom'
-require_relative '../../dudes/roster'
+require_relative 'relocate/dom'
+require_relative '../roster'
 
 module Dude
   module Dudes

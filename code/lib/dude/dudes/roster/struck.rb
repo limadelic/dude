@@ -1,4 +1,4 @@
-require_relative '../roster'
+require_relative '.'
 
 module Dude
   module Dudes

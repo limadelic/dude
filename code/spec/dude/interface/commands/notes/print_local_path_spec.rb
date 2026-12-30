@@ -23,7 +23,7 @@ module Dude
 
           before do
             stub(input).read { typed }
-            stub(Helpers::CallerLocal).new(Helpers::Registry::LOADED) { own }
+            stub(Local::CallerLocal).new(Registry::LOADED) { own }
             stub(own).name { caller_name }
             stub(own).path { caller_path }
             stub(Env).tilde(anything) { |path| path.sub('/fixture', '~') }

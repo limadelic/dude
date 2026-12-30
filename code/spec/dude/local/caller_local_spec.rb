@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/caller_local'
+require_relative '../../../lib/dude/local/caller_local'
 
 module Dude
-  module Helpers
+  module Local
     describe CallerLocal do
       let(:sut) { described_class.new(registry) }
       let(:registry) { Object.new }
@@ -56,7 +56,7 @@ module Dude
       describe '#path' do
         context 'when the caller has a row' do
           before do
-            stub(Local::Resolver).path_of('wren') { local }
+            stub(Resolver).path_of('wren') { local }
           end
 
           it('is the local path of the resolver') do
@@ -69,7 +69,7 @@ module Dude
           let(:plum) { '/fixture/plum/CLAUDE.local.md' }
 
           before do
-            dont_allow(Local::Resolver).path_of
+            dont_allow(Resolver).path_of
             stub(Env).here { '/fixture/plum/figs' }
             stub(Files).file?(anything) { |file| file == plum }
           end

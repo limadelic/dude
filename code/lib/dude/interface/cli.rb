@@ -7,13 +7,13 @@ require_relative '../dudes/no_dude'
 require_relative '../dudes/dom/list'
 require_relative '../dudes/lists/list'
 require_relative '../dudes/lists/known'
-require_relative '../dudes/nobody'
-require_relative '../helpers/registry'
+require_relative 'nobody'
+require_relative 'registry'
 require_relative 'grammar/sentence'
 require_relative 'grammar/sentence_help'
 require_relative 'commands/notes/recap_command'
 require_relative 'commands/transcript_command'
-require_relative '../helpers/command'
+require_relative 'help/command'
 require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
 require_relative '../usage/disk/hdd'
@@ -32,11 +32,10 @@ require_relative '../local/locals/heard'
 
 module Dude
   module Interface
-    class Cli < Helpers::Command
+    class Cli < Help::Command
       Heard = Local::Locals::Heard
       HEARD = Heard::ALL
       Entry = Grammar::Entry
-      Registry = Helpers::Registry
       Usage = Interface::Commands::Usage
       Notes = Dude::Interface::Commands::Notes
       TranscriptCommand = Interface::Commands::TranscriptCommand
@@ -56,7 +55,6 @@ module Dude
       List = Dudes::Dom::List
       Twins = Dudes::Lists::Twins
       Known = Dudes::Lists::Known
-      Nobody = Dudes::Nobody
       NoDude = Dudes::NoDude
       Loaded = Registry::LOADED
       PomoCommand = Pomo::Command
@@ -142,7 +140,7 @@ module Dude
       def hooks(*words) = Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Twins.new.run
+      def twins = Twins.new(Loaded).run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = NoWorktree.new.run

@@ -1,12 +1,12 @@
 require_relative '../env'
 require_relative '../files'
-require_relative '../local/resolver'
-require_relative '../local/location'
+require_relative 'resolver'
+require_relative 'location'
 require_relative '../claude/session'
 require_relative '../dudes/parentage'
 
 module Dude
-  module Helpers
+  module Local
     class CallerLocal
       Session = Claude::Session
       include Local

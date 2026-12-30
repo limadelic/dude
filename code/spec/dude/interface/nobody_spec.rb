@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/nobody'
+require_relative '../../../lib/dude/interface/nobody'
 
 module Dude
-  module Dudes
+  module Interface
     describe Nobody do
       let(:sut) { described_class.new(known, yes: yes) }
       let(:known) { Object.new }

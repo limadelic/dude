@@ -1,4 +1,4 @@
-require_relative '../../../helpers/caller_local'
+require_relative '../../../local/caller_local'
 require_relative '../../../dudes/no_dude'
 require_relative '../../../local/block'
 
@@ -7,7 +7,7 @@ module Dude
     module Grammar
       module Entry
         class OwnFork
-          CallerLocal = Helpers::CallerLocal
+          CallerLocal = Local::CallerLocal
           NoDude = Dudes::NoDude
           NO_SESSION = Local::Block::NO_SESSION
 

@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../dudes/parentage'
+require_relative '../parentage'
 require_relative 'move_target'
 require_relative 'mover'
 

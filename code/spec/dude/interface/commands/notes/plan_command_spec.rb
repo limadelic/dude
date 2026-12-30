@@ -76,7 +76,7 @@ module Dude
 
               before do
                 stub(Grammar::Names::SectionName).default { nil }
-                stub(Helpers::CallerLocal).new(registry) { own }
+                stub(Local::CallerLocal).new(registry) { own }
                 stub(own).name { 'lana' }
                 stub(own).path { '/data/lana/lana.md' }
                 mock(Terminal).print(text)

@@ -1,7 +1,7 @@
 require_relative '../dudes/roster/reader'
 
 module Dude
-  module Helpers
+  module Interface
     module Registry
       Reader = Dudes::Roster::Reader
 

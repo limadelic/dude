@@ -1,6 +1,5 @@
 require_relative '../../claude/failure/missing'
 require 'json'
-require_relative '../../helpers/registry'
 require_relative '../../claude/job/reader'
 require_relative '../../files'
 require_relative '../../claude/agents'
@@ -12,11 +11,13 @@ module Dude
   module Dudes
     module Lists
       class Twins
-        include Helpers
         Agents = Claude::Agents
-        LOADED = Registry::LOADED
         Reader = Claude::Job::Reader
         Missing = Claude::Failure::Missing
+
+        def initialize(registry)
+          @registry = registry
+        end
 
         def run
           rows = Agents.new.rows('--all')
@@ -32,7 +33,7 @@ module Dude
         private
 
         def doms
-          LOADED.doms.values.map do |dom|
+          @registry.doms.values.map do |dom|
             folder(dom['label'])
           end
         end

@@ -3,14 +3,14 @@ require_relative '../../../env'
 require_relative '../../../local/block'
 require_relative '../../../local/body'
 require_relative '../../../local/text'
-require_relative '../../../helpers/caller_local'
+require_relative '../../../local/caller_local'
 require_relative '../../grammar/sentence'
 require_relative 'section_command'
 require_relative '../usage'
 require_relative '../../../terminal'
 require_relative '../../../files'
 require_relative '../../../refusal'
-require_relative '../../../dudes/nobody'
+require_relative '../../nobody'
 require_relative '../../../dudes/lists/known'
 
 module Dude
@@ -19,12 +19,12 @@ module Dude
       module Notes
         class CatCommand
           Grammar = Interface::Grammar
-          CallerLocal = Helpers::CallerLocal
+          CallerLocal = Local::CallerLocal
           include Interface::Commands::Usage
           include Grammar
           include Local
 
-          Nobody = Dudes::Nobody
+          Nobody = Interface::Nobody
           Known = Dudes::Lists::Known
           FILES = %w[CLAUDE.md CLAUDE.local.md]
           SHAPES = [[Set.new(Body.words)], []]

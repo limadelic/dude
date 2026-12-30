@@ -3,7 +3,7 @@ require_relative '../../../lib/dude/dudes/roster/reader'
 require_relative '../../../lib/dude/dudes/moves/move_target'
 require_relative '../../../lib/dude/dudes/lists/list'
 require_relative '../../../lib/dude/dudes/roster'
-require_relative '../../../lib/dude/helpers/caller_local'
+require_relative '../../../lib/dude/local/caller_local'
 require_relative '../../../lib/dude/interface/target/known_target'
 
 OAK_SILOS = {
@@ -157,7 +157,7 @@ module Dude
 end
 
 module Dude
-  module Helpers
+  module Local
     describe CallerLocal do
       let(:registry) { Object.new }
       let(:parentage) { Object.new }
