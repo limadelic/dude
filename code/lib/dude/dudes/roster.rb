@@ -1,4 +1,4 @@
-require_relative '../transcript/dude_registry'
+require_relative 'roster/reader'
 require_relative 'parentage'
 require_relative 'roster/cores'
 require_relative 'roster/lock'
@@ -8,10 +8,8 @@ require_relative 'roster/store'
 module Dude
   module Dudes
     class Roster
-      DudeRegistry = Transcript::DudeRegistry
-
       def initialize(
-        path = DudeRegistry.path,
+        path = Reader.path,
         store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
       )
         @store = store

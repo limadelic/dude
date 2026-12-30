@@ -3,7 +3,7 @@ require_relative '../../env'
 require_relative '../../files'
 require_relative '../../local/field'
 require_relative '../../minion/desk'
-require_relative '../../transcript/dude_registry'
+require_relative '../roster/reader'
 require_relative '../parentage'
 
 module Dude
@@ -11,7 +11,7 @@ module Dude
     module Talk
       class Gate
         Desk = Minion::Desk
-        DudeRegistry = Transcript::DudeRegistry
+        Reader = Dudes::Roster::Reader
         Field = Local::Field
         MARK = Parentage::MARK
         Broken = Files::Broken
@@ -28,7 +28,7 @@ module Dude
         end
 
         def initialize(sender, receiver, text,
-          registry = DudeRegistry.new)
+          registry = Reader.new)
           @sender = sender
           @receiver = receiver
           @text = text

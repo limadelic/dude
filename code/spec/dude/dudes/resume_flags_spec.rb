@@ -107,7 +107,7 @@ module Dude
         let(:roster) { Object.new }
 
         before do
-          mock(Transcript::DudeRegistry).new { roster }
+          mock(Roster::Reader).new { roster }
           mock(roster).load
         end
 

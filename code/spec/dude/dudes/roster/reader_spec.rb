@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/roster/reader'
 
 module Dude
-  module Transcript
-    describe DudeRegistry do
+  module Dudes
+    describe Roster::Reader do
       let(:file) { stub!.read.with_no_args { data }.subject }
       let(:sut) { described_class.new(source: file) }
       let(:reg) { sut.tap(&:load) }
@@ -87,7 +87,7 @@ module Dude
 
         before do
           described_class.path = '/class/silos.json'
-          mock(DudeRegistry::Source).new('/class/silos.json') { file }
+          mock(Roster::Source).new('/class/silos.json') { file }
         end
 
         after { described_class.path = nil }
@@ -98,7 +98,7 @@ module Dude
       describe 'custom path' do
         let(:given) { described_class.new('/given.json').tap(&:load) }
 
-        before { mock(DudeRegistry::Source).new('/given.json') { file } }
+        before { mock(Roster::Source).new('/given.json') { file } }
 
         it('reads the given path') { expect(given.roster.keys).to eq(names) }
       end

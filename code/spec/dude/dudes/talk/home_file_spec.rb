@@ -80,7 +80,7 @@ module Dude
             let(:sut) { described_class.new(path) }
 
             before do
-              mock(Transcript::DudeRegistry).path { registry }
+              mock(Roster::Reader).path { registry }
             end
 
             it('reads the roster of the registry') { sut.call }

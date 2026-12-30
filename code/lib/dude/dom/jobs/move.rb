@@ -3,7 +3,7 @@ require_relative '../../env'
 require_relative '../../files'
 require_relative '../unknown'
 require_relative '../../dudes/no_dude'
-require_relative '../../transcript/dude_registry'
+require_relative '../../dudes/roster/reader'
 require_relative '../../job/state_file'
 require_relative '../../job/find'
 require_relative 'label'
@@ -14,7 +14,7 @@ module Dude
       class Move
         NoDude = Dudes::NoDude
         include Job
-        DudeRegistry = Transcript::DudeRegistry
+        Reader = Dudes::Roster::Reader
 
         def initialize(dom, name, place: nil, job: nil)
           @dom = dom
@@ -38,7 +38,7 @@ module Dude
         private
 
         def link
-          Label.new(@dom, DudeRegistry.new.tap(&:load)).call
+          Label.new(@dom, Reader.new.tap(&:load)).call
         end
 
         def session_id(state_path)
@@ -83,7 +83,7 @@ module Dude
         end
 
         def missing
-          registry = DudeRegistry.new.tap(&:load)
+          registry = Reader.new.tap(&:load)
           raise Unknown, "#{@name} is off" if registry.roster.key?(@name)
 
           raise NoDude, registry.missing(@name)

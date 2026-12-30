@@ -280,7 +280,7 @@ module Dude
 
         before do
           stub_write
-          stub(Transcript::DudeRegistry).path { '/fig' }
+          stub(Roster::Reader).path { '/fig' }
           stub(Roster::Store).new('/fig') { store }
           stub(Roster::Cores).new { cores }
           stub(Roster::Lock).new('/fig') { lock }

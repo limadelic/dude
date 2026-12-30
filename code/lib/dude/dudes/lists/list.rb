@@ -3,7 +3,7 @@ require_relative '../parentage'
 require_relative '../../dom/assignment'
 require_relative '../../dom/jobs/rank'
 require_relative '../../dom/store'
-require_relative '../../transcript/dude_registry'
+require_relative '../roster/reader'
 require_relative '../../job/reader'
 require_relative 'crew'
 require_relative 'keep'
@@ -17,7 +17,7 @@ module Dude
         include Dom
         Agents = Loops::Agents
         Reader = Job::Reader
-        DudeRegistry = Transcript::DudeRegistry
+        RosterReader = Dudes::Roster::Reader
         Rank = Dom::Jobs::Rank
 
         EVERY = Keep.new([])
@@ -25,7 +25,7 @@ module Dude
         def initialize(
           agents = Agents.new,
           store = Store.new,
-          registry = DudeRegistry.new.tap(&:load),
+          registry = RosterReader.new.tap(&:load),
           jobs = Reader.new,
           struck: false, parentage: Parentage.method(:new),
           assignment: Assignment.method(:new)

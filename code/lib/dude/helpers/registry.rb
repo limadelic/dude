@@ -1,11 +1,11 @@
-require_relative '../transcript/dude_registry'
+require_relative '../dudes/roster/reader'
 
 module Dude
   module Helpers
     module Registry
-      DudeRegistry = Transcript::DudeRegistry
+      Reader = Dudes::Roster::Reader
 
-      LOADED = DudeRegistry.new.tap(&:load)
+      LOADED = Reader.new.tap(&:load)
     end
   end
 end

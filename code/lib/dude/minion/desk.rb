@@ -2,7 +2,7 @@ require_relative '../dudes/sleep/parked'
 require_relative '../files'
 require_relative '../local/session'
 require_relative '../settings/settings_file'
-require_relative '../transcript/dude_registry'
+require_relative '../dudes/roster/reader'
 require_relative 'definitions'
 require_relative 'limits'
 require_relative 'target'
@@ -12,7 +12,7 @@ module Dude
     class Desk
       include Settings
       Parked = Dudes::Sleep::Parked
-      DudeRegistry = Transcript::DudeRegistry
+      Reader = Dudes::Roster::Reader
       Session = Local::Session
 
       def initialize(asked, home = Env.claude)
@@ -46,7 +46,7 @@ module Dude
       private
 
       def roster
-        DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
+        Reader.new(File.join(@home, 'dude', 'roster.json'))
       end
 
       def parked

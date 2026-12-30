@@ -19,7 +19,7 @@ module Dude
 
         before do
           stub(Files).write { |path, text| files[path] = text }
-          mock(Transcript::DudeRegistry).new { registry }
+          mock(Dudes::Roster::Reader).new { registry }
           mock(registry).load
           mock(Label).new(dom, registry) { labeler }
           mock(labeler).call { label }

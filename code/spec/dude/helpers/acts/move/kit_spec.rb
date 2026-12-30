@@ -80,7 +80,7 @@ module Dude
 
         describe '#registry' do
           before do
-            mock(Transcript::DudeRegistry).new { job }
+            mock(Dudes::Roster::Reader).new { job }
             mock(job).load
           end
 

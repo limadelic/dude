@@ -1,6 +1,6 @@
 require_relative '../../files'
 require_relative '../../job/reader'
-require_relative '../../transcript/dude_registry'
+require_relative '../../dudes/roster/reader'
 require_relative '../don_name'
 require_relative 'label'
 require_relative 'place'
@@ -11,7 +11,7 @@ module Dude
   module Dom
     module Jobs
       class Sort
-        DudeRegistry = Transcript::DudeRegistry
+        RosterReader = Dudes::Roster::Reader
         Reader = Job::Reader
 
         def initialize(dom)
@@ -19,7 +19,7 @@ module Dude
         end
 
         def call
-          registry = DudeRegistry.new.tap(&:load)
+          registry = RosterReader.new.tap(&:load)
           label = Label.new(@dom, registry).call
           Repair.new(@dom, registry, label).call
           number(group(label, registry))

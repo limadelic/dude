@@ -2,7 +2,7 @@ require_relative 'birth/start'
 require_relative '../files'
 require_relative 'resume/skip_flag'
 require_relative '../local/session'
-require_relative '../transcript/dude_registry'
+require_relative 'roster/reader'
 
 module Dude
   module Dudes
@@ -10,7 +10,7 @@ module Dude
       Start = Birth::Start
       FILES = Birth::Start::FILES
       SkipFlag = Resume::SkipFlag
-      DudeRegistry = Transcript::DudeRegistry
+      Reader = Dudes::Roster::Reader
 
       def self.flags(name, registry, session,
         skip: SkipFlag.new(session))
@@ -39,7 +39,7 @@ module Dude
       end
 
       def self.loaded
-        DudeRegistry.new.tap(&:load)
+        Reader.new.tap(&:load)
       end
     end
   end

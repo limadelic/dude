@@ -1,5 +1,5 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../../lib/dude/dudes/roster/reader'
 require_relative '../../../lib/dude/helpers/target/move_target'
 require_relative '../../../lib/dude/dudes/lists/list'
 require_relative '../../../lib/dude/dudes/roster'
@@ -15,9 +15,9 @@ OAK_SILOS = {
 
 module Dude
   module Transcript
-    describe DudeRegistry do
+    describe Dudes::Roster::Reader do
       let(:registry) do
-        DudeRegistry.new('roster.json', source:).tap(&:load)
+        Dudes::Roster::Reader.new('roster.json', source:).tap(&:load)
       end
       let(:source) do
         Object.new.tap do |double|

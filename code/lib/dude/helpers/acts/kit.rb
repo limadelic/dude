@@ -4,7 +4,7 @@ require_relative '../../dudes/moves/mv_names'
 require_relative '../../dudes/moves/relocate/move'
 require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/moves/unfork'
-require_relative '../../transcript/dude_registry'
+require_relative '../../dudes/roster/reader'
 require_relative '../target/targets'
 
 module Dude
@@ -13,7 +13,7 @@ module Dude
       class Kit
         include Dudes::Moves
         Targets = Helpers::Target::Targets
-        DudeRegistry = Transcript::DudeRegistry
+        Reader = Dudes::Roster::Reader
         Sort = Dom::Jobs::Sort
         Aside = Dudes::Aside
         Move = Dudes::Moves::Relocate::Move
@@ -46,7 +46,7 @@ module Dude
 
         def sort(dom) = Sort.new(dom).call
 
-        def registry = DudeRegistry.new.tap(&:load)
+        def registry = Reader.new.tap(&:load)
       end
     end
   end

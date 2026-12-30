@@ -1,11 +1,11 @@
-require_relative '../transcript/dude_registry'
+require_relative '../dudes/roster/reader'
 require_relative '../refusal'
 require_relative 'branch'
 
 module Dude
   module Dom
     class Store
-      DudeRegistry = Transcript::DudeRegistry
+      Reader = Dudes::Roster::Reader
 
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
       REMOVED = '2;9'
@@ -36,7 +36,7 @@ module Dude
         end
       end
 
-      def initialize(registry = DudeRegistry.new)
+      def initialize(registry = Reader.new)
         @registry = registry
       end
 

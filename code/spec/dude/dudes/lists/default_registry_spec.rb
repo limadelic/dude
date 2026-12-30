@@ -11,11 +11,11 @@ module Dude
         let(:jobs) { Object.new }
 
         before do
-          mock(Transcript::DudeRegistry).new { real }
+          mock(Roster::Reader).new { real }
           mock(real).load
         end
 
-        it('loads a DudeRegistry') { described_class.new(agents, store) }
+        it('loads a Reader') { described_class.new(agents, store) }
 
         context 'when the agents are left out' do
           before do

@@ -30,7 +30,7 @@ module Dude
       let(:want) { nil }
 
       before do
-        stub(Transcript::DudeRegistry).new { registry }
+        stub(Dudes::Roster::Reader).new { registry }
         stub(registry).load
         stub(registry).roster { roster }
         stub(registry).doms { doms }

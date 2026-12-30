@@ -119,7 +119,7 @@ module Dude
             end
 
             before do
-              mock(Transcript::DudeRegistry).new { registry }
+              mock(Dudes::Roster::Reader).new { registry }
               mock(registry).load
             end
 

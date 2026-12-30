@@ -1,5 +1,5 @@
 require_relative '../../transcript/tally/cache_store'
-require_relative '../../transcript/dude_registry'
+require_relative '../../dudes/roster/reader'
 require_relative '../../dudes/roster/current'
 require_relative '../../transcript/dude_usage'
 require_relative '../../transcript/band'
@@ -13,6 +13,7 @@ module Dude
         include Transcript
         CacheStore = Tally::CacheStore
         Current = Dudes::Roster::Current
+        Reader = Dudes::Roster::Reader
 
         def initialize(session_data, window:, cache: nil, registry: nil,
           staleness: CacheStalenessChecker.new(CacheStore.cache_path))
@@ -59,7 +60,7 @@ module Dude
         protected
 
         def registry
-          @registry ||= DudeRegistry.new.tap(&:load)
+          @registry ||= Reader.new.tap(&:load)
         end
 
         def dude_usage

@@ -1,5 +1,5 @@
 require_relative 'rename'
-require_relative '../../transcript/dude_registry'
+require_relative '../roster/reader'
 require_relative '../../terminal'
 require_relative '../../files'
 
@@ -7,7 +7,7 @@ module Dude
   module Dudes
     module Moves
       class MvNames
-        DudeRegistry = Transcript::DudeRegistry
+        Reader = Dudes::Roster::Reader
 
         WHO = /\AYou are (?<name>.+?)(?<rest>\.|, a solo of [^\n]*\.)\n/
         LOCAL = /\A# (?<name>.+)\n/
@@ -21,14 +21,14 @@ module Dude
         end
 
         def self.home_of(name)
-          DudeRegistry.new.tap(&:load).roster.dig(
+          Reader.new.tap(&:load).roster.dig(
             name,
             'home'
           )
         end
 
         def self.removed_home(name)
-          registry = DudeRegistry.new.tap(&:load)
+          registry = Reader.new.tap(&:load)
           registry.removed_rows.dig(name, 'home')
         end
 

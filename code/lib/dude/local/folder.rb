@@ -1,5 +1,5 @@
 require_relative '../dudes/parentage'
-require_relative '../transcript/dude_registry'
+require_relative '../dudes/roster/reader'
 require_relative '../dom/don_name'
 require_relative '../homes'
 require_relative '../files'
@@ -9,7 +9,7 @@ module Dude
   module Local
     class Folder
       DonName = Dom::DonName
-      DudeRegistry = Transcript::DudeRegistry
+      Reader = Dudes::Roster::Reader
       Parentage = Dudes::Parentage
 
       ROOT = 'CLAUDE.local.md'
@@ -85,7 +85,7 @@ module Dude
       end
 
       def registry
-        @registry ||= DudeRegistry.new.tap(&:load)
+        @registry ||= Reader.new.tap(&:load)
       end
     end
   end

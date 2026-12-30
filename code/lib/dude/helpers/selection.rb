@@ -10,7 +10,7 @@ require_relative '../dudes/lists/list'
 require_relative '../dudes/sleep/parked'
 require_relative '../grammar/sentence'
 require_relative '../dudes/lists/selector'
-require_relative '../transcript/dude_registry'
+require_relative '../dudes/roster/reader'
 require_relative 'sets'
 
 module Dude
