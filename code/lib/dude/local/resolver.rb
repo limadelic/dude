@@ -61,7 +61,7 @@ module Dude
 
       def indexed(candidates, root = home)
         entry = table(root).entry(candidates) if root
-        File.expand_path(entry.strip, root) if entry
+        Env.expand(entry.strip, root) if entry
       end
 
       def indexed_key(root = home) = table(root).key(candidates)

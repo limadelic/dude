@@ -22,6 +22,8 @@ module Dude
 
     def self.bin = File.expand_path($PROGRAM_NAME)
 
+    def self.expand(path, base = nil) = File.expand_path(path, base)
+
     def self.tilde(text)
       home = Regexp.escape(Env.home)
       text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')

@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../place'
 
 module Dude
@@ -12,7 +13,7 @@ module Dude
         end
 
         def self.dom_folder(row)
-          row['label'] ? File.expand_path(row['label']) : row['path']
+          row['label'] ? Env.expand(row['label']) : row['path']
         end
       end
     end

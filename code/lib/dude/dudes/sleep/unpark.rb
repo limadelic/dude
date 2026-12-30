@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'parked'
@@ -44,7 +45,7 @@ module Dude
           Id.launch(
             '--bg', *name(row), '--resume', row['id'],
             *flags(row),
-            chdir: File.expand_path(@folder || row['cwd'])
+            chdir: Env.expand(@folder || row['cwd'])
           )
         end
 

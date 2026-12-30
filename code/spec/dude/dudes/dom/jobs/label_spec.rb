@@ -13,7 +13,7 @@ module Dude
 
       before do
         stub(registry).doms { doms }
-        stub(File).expand_path('~/dom/zoo🦁') { path }
+        stub(Env).expand('~/dom/zoo🦁') { path }
       end
 
       def label
@@ -36,7 +36,7 @@ module Dude
           }
         end
 
-        before { stub(File).expand_path('~/dom/oak🌳') { oak_path } }
+        before { stub(Env).expand('~/dom/oak🌳') { oak_path } }
 
         it('expands its own label') { expect(label).to eq(oak_path) }
       end

@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative 'boundary'
 require_relative 'lock'
 require_relative 'marker'
@@ -9,7 +10,7 @@ module Dude
       class Merge
         def initialize(transcript, lock = Lock)
           @lock = lock
-          @transcript = transcript && File.expand_path(transcript)
+          @transcript = transcript && Env.expand(transcript)
         end
 
         def rows

@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'run/row'
@@ -81,7 +82,7 @@ module Dude
         def resume
           raise Failed, 'no folder' unless @folder
 
-          folder = File.expand_path(@folder)
+          folder = Env.expand(@folder)
           verify
           Id.launch(
             '--bg', '--name', @name, '--resume', @session,

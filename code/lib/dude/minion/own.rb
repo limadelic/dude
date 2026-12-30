@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 require_relative '../local/resolver'
 
@@ -24,7 +25,7 @@ module Dude
         return false unless File.absolute_path?(path)
 
         own = Files.realdirpath(Resolver.path_of(@name))
-        [path, File.expand_path(path)].all? { Files.realdirpath(_1) == own }
+        [path, Env.expand(path)].all? { Files.realdirpath(_1) == own }
       end
     end
   end

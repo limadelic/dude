@@ -14,7 +14,7 @@ module Dude
         end
 
         def self.real(local)
-          path = File.expand_path(local)
+          path = Env.expand(local)
           Files.realpath(path)
         rescue SystemCallError
           path

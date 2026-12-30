@@ -1,3 +1,4 @@
+require_relative '../../../env'
 require_relative '../unknown'
 
 module Dude
@@ -14,7 +15,7 @@ module Dude
             label = @registry.doms.dig(@dom, 'label')
             raise Unknown, "no label for #{@dom}" unless label
 
-            File.expand_path(label)
+            Env.expand(label)
           end
         end
       end

@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 require_relative 'mover'
 require_relative '../../files'
@@ -107,7 +108,7 @@ module Dude
         def where(text, base)
           return if text.empty?
 
-          full = File.expand_path(text, base)
+          full = Env.expand(text, base)
           Files.real(full) ||
             File.join(real(File.dirname(full)), File.basename(full))
         end

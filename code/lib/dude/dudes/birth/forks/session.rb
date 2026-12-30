@@ -1,3 +1,4 @@
+require_relative '../../../env'
 require_relative '../../../claude/cli'
 require_relative 'launch'
 require_relative 'fresh_jobs'
@@ -42,7 +43,7 @@ module Dude
             home = StartFolder.of(@dude.name, @dude.dom, @registry)
             raise Failed, 'no folder' unless home
 
-            File.expand_path(home)
+            Env.expand(home)
           end
 
           def fail_same

@@ -29,7 +29,7 @@ module Dude
 
         def initialize(path, registry = Reader.path,
           session = self.class.session)
-          @path = File.expand_path(path)
+          @path = Env.expand(path)
           @registry = registry
           @session = session
         end
@@ -68,7 +68,7 @@ module Dude
         def home?
           folder = File.dirname(@path)
           rows.values.filter_map { |row| row['home'] }
-            .any? { |home| File.expand_path(home) == folder }
+            .any? { |home| Env.expand(home) == folder }
         end
 
         def text(file)

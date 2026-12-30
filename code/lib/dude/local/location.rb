@@ -12,7 +12,7 @@ module Dude
       def ancestors = Pathname.new(@cwd).ascend.map(&:to_s).reverse
 
       def expand(path)
-        File.expand_path(expanded(path), @cwd)
+        Env.expand(expanded(path), @cwd)
       end
 
       def real(path)

@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative 'body'
 require_relative 'resolver'
 
@@ -13,7 +14,7 @@ module Dude
 
       def path
         line = plans.find { _1.start_with?("- #{@id}: ") }
-        line && File.expand_path(path_of(line), folder)
+        line && Env.expand(path_of(line), folder)
       end
 
       private

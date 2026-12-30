@@ -81,6 +81,12 @@ module Dude
       it('is the .claude of home') { expect(claude).to eq '/h/.claude' }
     end
 
+    describe 'expand' do
+      it('expands a path') { expect(Env.expand('/a/../b')).to eq '/b' }
+
+      it('expands from a base') { expect(Env.expand('b', '/a')).to eq '/a/b' }
+    end
+
     describe 'session' do
       subject(:session) { described_class.session }
 

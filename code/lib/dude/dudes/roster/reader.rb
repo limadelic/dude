@@ -26,7 +26,7 @@ module Dude
           private
 
           def roster_path
-            old = File.expand_path(OLD_ROSTER)
+            old = Env.expand(OLD_ROSTER)
             new = File.join(Env.claude, 'dude', 'roster.json')
             Files.exist?(old) && !Files.exist?(new) ? old : new
           end
