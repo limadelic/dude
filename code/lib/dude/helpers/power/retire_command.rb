@@ -1,9 +1,7 @@
-require_relative '../../claude/failure/busy'
 require_relative '../../terminal'
 require_relative '../../refusal'
 require_relative '../../grammar/sentence'
-require_relative '../../dudes/sleep/park'
-require_relative '../../dudes/roster'
+require_relative '../../dudes/sleep/retire'
 require_relative 'attempt'
 require_relative 'only_dom'
 require_relative 'drop_struck'
@@ -13,10 +11,7 @@ module Dude
   module Helpers
     module Power
       class RetireCommand
-        Park = Dudes::Sleep::Park
-        Failed = Claude::Failure::Failed
-        Busy = Claude::Failure::Busy
-        Roster = Dudes::Roster
+        Retire = Dudes::Sleep::Retire
         Targets = Helpers::Target::Targets
         Sentence = Grammar::Sentence
 
@@ -53,20 +48,8 @@ module Dude
         end
 
         def remove_dude(name, id)
-          park(name, id)
-          mark(name, id)
+          Retire.new(name, id).call
           Terminal.puts "removed: #{name}"
-        end
-
-        def park(name, id)
-          Park.new(name, id, dead: true).call
-        rescue Failed => e
-          mark(name, id) unless e.is_a?(Busy)
-          raise
-        end
-
-        def mark(name, id)
-          Roster.new.remove('dudes', name, id)
         end
 
         def run(targets)

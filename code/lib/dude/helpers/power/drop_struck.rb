@@ -1,7 +1,7 @@
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/known'
 require_relative '../../dudes/lists/selector'
-require_relative '../../dudes/roster'
+require_relative '../../dudes/roster/struck'
 
 module Dude
   module Helpers
@@ -9,7 +9,7 @@ module Dude
       class DropStruck
         include Grammar
         include Dudes::Lists
-        Roster = Dudes::Roster
+        Struck = Dudes::Roster::Struck
 
         def initialize(words, registry)
           @registry = registry
@@ -20,7 +20,7 @@ module Dude
         def call
           return unless only_struck?
 
-          @names.each { |name| drop(name) }
+          @names.each { |name| Struck.new(@registry).drop(name) }
           @names
         end
 
@@ -32,15 +32,6 @@ module Dude
         end
 
         def hidden = Known.new(@registry).hidden
-
-        def drop(name)
-          forks(name).each { |fork| Roster.new.drop('dudes', fork) }
-          Roster.new.drop('dudes', name)
-        end
-
-        def forks(name)
-          @registry.removed_rows.select { |_, row| row['parent'] == name }.keys
-        end
       end
     end
   end
