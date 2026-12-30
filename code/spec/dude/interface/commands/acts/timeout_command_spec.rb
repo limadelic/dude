@@ -10,7 +10,6 @@ module Dude
           let(:run) { sut.call }
           let(:registry) { Object.new }
           let(:saved) { Object.new }
-          let(:limits) { Object.new }
           let(:store) { Object.new }
           let(:parentage) { Object.new }
           let(:no_dude) { 'no dude named gecko' }
@@ -26,7 +25,6 @@ module Dude
             stub(registry).known { %w[otter crow] }
             stub(registry).parentage { parentage }
             stub(parentage).dom('otter') { 'fig' }
-            stub(saved).limits { limits }
           end
 
           describe 'with no name and no number' do
@@ -35,8 +33,8 @@ module Dude
             let(:line) { '5 default' }
 
             before do
-              stub(limits).of(nil, nil) { shown }
-              dont_allow(saved).save(anything)
+              stub(saved).of(nil, nil) { shown }
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).puts(line)
             end
 
@@ -52,12 +50,10 @@ module Dude
 
           describe 'with a number and no name' do
             let(:words) { %w[timeout 7] }
-            let(:changed) { { 'default' => 7 } }
 
             before do
-              mock(limits).with(:default, nil, 7) { changed }
-              mock(saved).save(changed)
-              stub(limits).of(nil, nil) { [7, 'default'] }
+              mock(saved).change(:default, nil, 7)
+              stub(saved).of(nil, nil) { [7, 'default'] }
               mock(Terminal).puts('7 default')
             end
 
@@ -70,8 +66,8 @@ module Dude
             before do
               stub(Dudes::Dom::Store).new(registry) { store }
               stub(store).verify!('fig')
-              stub(limits).of(nil, 'fig') { [10, 'dom fig'] }
-              dont_allow(saved).save(anything)
+              stub(saved).of(nil, 'fig') { [10, 'dom fig'] }
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).puts('10 dom fig')
             end
 
@@ -80,14 +76,12 @@ module Dude
 
           describe 'with a number and a dom' do
             let(:words) { %w[dom fig timeout 10] }
-            let(:changed) { { 'doms' => { 'fig' => 10 } } }
 
             before do
               stub(Dudes::Dom::Store).new(registry) { store }
               stub(store).verify!('fig')
-              mock(limits).with(:dom, 'fig', 10) { changed }
-              mock(saved).save(changed)
-              stub(limits).of(nil, 'fig') { [10, 'dom fig'] }
+              mock(saved).change(:dom, 'fig', 10)
+              stub(saved).of(nil, 'fig') { [10, 'dom fig'] }
               mock(Terminal).puts('10 dom fig')
             end
 
@@ -99,8 +93,8 @@ module Dude
 
             before do
               stub(registry).load
-              stub(limits).of('otter', 'fig') { [3, 'otter'] }
-              dont_allow(saved).save(anything)
+              stub(saved).of('otter', 'fig') { [3, 'otter'] }
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).puts('3 otter')
             end
 
@@ -109,13 +103,11 @@ module Dude
 
           describe 'with a number and a dude' do
             let(:words) { %w[@ otter timeout 3] }
-            let(:changed) { { 'dudes' => { 'otter' => 3 } } }
 
             before do
               stub(registry).load
-              mock(limits).with(:dude, 'otter', 3) { changed }
-              mock(saved).save(changed)
-              stub(limits).of('otter', 'fig') { [3, 'otter'] }
+              mock(saved).change(:dude, 'otter', 3)
+              stub(saved).of('otter', 'fig') { [3, 'otter'] }
               mock(Terminal).puts('3 otter')
             end
 
@@ -128,8 +120,8 @@ module Dude
             before do
               stub(registry).load
               stub(parentage).dom('crow') { nil }
-              stub(limits).of('crow', nil) { [5, 'default'] }
-              dont_allow(saved).save(anything)
+              stub(saved).of('crow', nil) { [5, 'default'] }
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).puts('5 default')
             end
 
@@ -141,27 +133,12 @@ module Dude
 
             before do
               stub(registry).load
-              stub(limits).of('otter', 'fig') { [10, 'dom fig'] }
-              dont_allow(saved).save(anything)
+              stub(saved).of('otter', 'fig') { [10, 'dom fig'] }
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).puts('10 dom fig')
             end
 
             it('takes the dom time') { run }
-          end
-
-          describe 'with a number and a dude that has other times' do
-            let(:words) { %w[@ otter timeout 3] }
-            let(:kept) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
-
-            before do
-              stub(registry).load
-              mock(limits).with(:dude, 'otter', 3) { kept }
-              mock(saved).save(kept)
-              stub(limits).of('otter', 'fig') { [3, 'otter'] }
-              mock(Terminal).puts('3 otter')
-            end
-
-            it('keeps the other times') { run }
           end
 
           describe 'with a dude and the roster' do
@@ -169,7 +146,7 @@ module Dude
 
             before do
               mock(registry).load
-              stub(limits).of('otter', 'fig') { [5, 'default'] }
+              stub(saved).of('otter', 'fig') { [5, 'default'] }
               mock(Terminal).puts('5 default')
             end
 
@@ -180,7 +157,7 @@ module Dude
             let(:words) { %w[@ otter @ crow timeout] }
 
             before do
-              dont_allow(saved).save(anything)
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).warn(Usage::TEXT)
               mock(Terminal).exit(1) { raise SystemExit }
             end
@@ -193,7 +170,7 @@ module Dude
 
             before do
               stub(registry).load
-              dont_allow(saved).save(anything)
+              dont_allow(saved).change(anything, anything, anything)
             end
 
             it('is refused') do
@@ -210,7 +187,7 @@ module Dude
               stub(store).verify!('gecko') {
                 raise Refusal, 'unknown dom: gecko'
               }
-              dont_allow(saved).save(anything)
+              dont_allow(saved).change(anything, anything, anything)
             end
 
             it('is refused') { expect { run }.to unnamed }
@@ -220,7 +197,7 @@ module Dude
             let(:words) { %w[ls timeout 5] }
 
             before do
-              dont_allow(saved).save(anything)
+              dont_allow(saved).change(anything, anything, anything)
               mock(Terminal).warn(Usage::TEXT)
               mock(Terminal).exit(1) { raise SystemExit }
             end

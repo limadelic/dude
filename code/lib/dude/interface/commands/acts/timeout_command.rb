@@ -37,7 +37,8 @@ module Dude
             return usage unless kind
 
             verify(kind, name)
-            Terminal.puts line(timeout_now(kind, name), kind, name)
+            @saved.change(kind, name, off? ? nil : minutes) if off? || minutes
+            Terminal.puts line(kind, name)
           end
 
           private
@@ -70,21 +71,8 @@ module Dude
 
           def off? = @sentence.words.first == 'off'
 
-          def timeout_now(kind, name)
-            return @saved.limits unless off? || minutes
-
-            @saved.save(change(@saved.limits, kind, name))
-            @saved.limits
-          end
-
-          def change(limits, kind, name)
-            return limits.without(kind, name) if off?
-
-            limits.with(kind, name, minutes)
-          end
-
-          def line(limits, kind, name)
-            time, source = limits.of(*place(kind, name))
+          def line(kind, name)
+            time, source = @saved.of(*place(kind, name))
             "#{time} #{source}"
           end
 

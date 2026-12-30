@@ -133,14 +133,8 @@ module Dude
       end
     end
 
-    describe 'the objects of a call' do
-      before do
-        stub(Minion::Own).new('reed') { :own }
-        stub(Minion::Path).new('x', '/w') { :path }
-        stub(Minion::Definitions).new('/h', '/w') { :agents }
-      end
-
-      it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
+    describe '#home' do
+      it('is the home') { expect(sut.home).to eq '/h' }
     end
   end
 end

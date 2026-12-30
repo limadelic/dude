@@ -8,19 +8,43 @@ module Dude
     let(:timeout) { { 'default' => 7 } }
     let(:pictures) { nil }
 
-    describe '#limits' do
-      let(:limits) { sut.limits }
-
+    describe '#of' do
       context 'with a timeout saved' do
         before { stub(record).part('timeout') { timeout } }
 
-        it('is the saved time') { expect(limits.of('a', nil).first).to eq 7 }
+        it('is the saved time') { expect(sut.of('a', nil).first).to eq 7 }
       end
 
       context 'with no timeout saved' do
         before { stub(record).part('timeout') { nil } }
 
-        it('is 5 minutes') { expect(limits.of('a', nil).first).to eq 5 }
+        it('is 5 minutes') { expect(sut.of('a', nil).first).to eq 5 }
+      end
+    end
+
+    describe '#change' do
+      context 'with minutes' do
+        let(:timeout) { { 'default' => 7 } }
+        let(:changed) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
+
+        before do
+          stub(record).part('timeout') { timeout }
+          mock(record).put('timeout', changed)
+        end
+
+        it('sets the time of the dude') { sut.change(:dude, 'otter', 3) }
+      end
+
+      context 'without minutes' do
+        let(:timeout) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
+        let(:changed) { { 'default' => 7, 'dudes' => {} } }
+
+        before do
+          stub(record).part('timeout') { timeout }
+          mock(record).put('timeout', changed)
+        end
+
+        it('takes the time of the dude') { sut.change(:dude, 'otter', nil) }
       end
     end
 

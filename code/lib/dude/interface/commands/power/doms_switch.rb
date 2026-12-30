@@ -26,6 +26,7 @@ module Dude
           end
 
           def names
+            selection = DomSelection.new(@sentence.terms)
             found = live_names.select { selection.keep?(_1) }
             raise Refusal, unmatched if found.empty?
 
@@ -44,8 +45,6 @@ module Dude
             Store.new(@registry).load.reject { _1['removed'] }
               .map { _1['name'] }
           end
-
-          def selection = DomSelection.new(@sentence.terms)
 
           def pattern
             @sentence.terms.map(&:kind).reject { _1 == 'doms' }.join(' ')

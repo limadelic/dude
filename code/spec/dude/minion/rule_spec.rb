@@ -13,7 +13,9 @@ module Dude
     let(:data) {
       { 'session_id' => 'sid', 'tool_name' => tool, 'tool_input' => input }
     }
-    let(:reason) { described_class.new(desk).reason(data) }
+    let(:factory) { Object.new }
+    let(:rule) { described_class.new(desk, definitions: factory) }
+    let(:reason) { rule.reason(data) }
 
     before do
       stub(desk).name('sid') { name }
@@ -131,7 +133,8 @@ module Dude
 
       before do
         data['cwd'] = '/work'
-        stub(desk).definitions('/work') { definitions }
+        stub(desk).home { '/h' }
+        stub(factory).new('/h', '/work') { definitions }
         mock(definitions).text('scout') { text }
       end
 

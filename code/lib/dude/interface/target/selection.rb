@@ -116,14 +116,14 @@ module Dude
         def rows
           text = @selector.contradictory? ? '' : listing
           return text unless text.empty?
+
+          nobody = Nobody.new(Known.new(@registry))
           return nobody.text if unfiltered? && nobody.none?
 
           @selector.filtered? && !@selector.dom ? '0 dudes' : text
         end
 
         def unfiltered? = !@selector.filtered? && !@selector.dom
-
-        def nobody = Nobody.new(Known.new(@registry))
 
         def listing
           dude_list.call(@selector.type, forks: @selector.forks?, **options)

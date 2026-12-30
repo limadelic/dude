@@ -1,4 +1,5 @@
 require_relative 'agent'
+require_relative 'definitions'
 require_relative 'owner'
 require_relative 'refusal'
 require_relative 'own'
@@ -22,8 +23,9 @@ module Dude
       PROMPT = 'no prompt for a minion: use one plain command per call, ' \
                'or report it to your owner'
 
-      def initialize(desk)
+      def initialize(desk, definitions: Definitions)
         @desk = desk
+        @definitions = definitions
       end
 
       def reason(data)
@@ -80,7 +82,8 @@ module Dude
 
       def agent_reason(data, name)
         input = data['tool_input']
-        text = @desk.definitions(data['cwd']).text(input['subagent_type'])
+        definitions = @definitions.new(@desk.home, data['cwd'])
+        text = definitions.text(input['subagent_type'])
         Agent.new(input, text).reason || Owner.new(input, name, text).reason
       end
 

@@ -3,7 +3,6 @@ require_relative '../files'
 require_relative '../claude/session'
 require_relative '../claude/settings/settings_record'
 require_relative '../dudes/roster/reader'
-require_relative 'definitions'
 require_relative 'saved'
 require_relative 'target'
 
@@ -15,6 +14,8 @@ module Dude
       Reader = Dudes::Roster::Reader
       Session = Claude::Session
 
+      attr_reader :home
+
       def initialize(asked, home = Env.claude)
         @asked = asked
         @home = home
@@ -25,14 +26,12 @@ module Dude
         Target.new(@asked, session, roster, parked).name
       end
 
-      def definitions(cwd) = Definitions.new(@home, cwd)
-
       def pictures = saved.pictures
 
       def limit(name)
         registry = roster
         registry.load
-        saved.limits.of(name, registry.parentage.dom(name)).first
+        saved.of(name, registry.parentage.dom(name)).first
       end
 
       def log(transcript, agent)

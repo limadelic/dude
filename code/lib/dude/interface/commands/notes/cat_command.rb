@@ -69,15 +69,17 @@ module Dude
 
           def chain
             paths = files.uniq.select { |path| Files.file?(path) }
+            nobody = Nobody.new(Known.new(@registry))
             raise Refusal, nobody.text if paths.empty? && nobody.none?
 
-            paths.each do |path|
-              Terminal.puts "Contents of #{path}:",
-                Text.read(path), ''
-            end
+            print_files(paths)
           end
 
-          def nobody = Nobody.new(Known.new(@registry))
+          def print_files(paths)
+            paths.each do |path|
+              Terminal.puts "Contents of #{path}:", Text.read(path), ''
+            end
+          end
 
           def files
             [Env.claude, *folders].flat_map do |dir|

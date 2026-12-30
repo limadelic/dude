@@ -56,13 +56,15 @@ module Dude
         def call
           return new_dom if new_dom?
           return new_forks(@words) if fork_set?
-          return new_forks(own_fork.words) if own_fork?
+          return new_forks(own_words) if own_fork?
           return usage unless solo? || default? || free?
 
           dude.call
         end
 
-        def dude = dom_name ? solo_dude : free_dude
+        def dude
+          dom_name ? solo_dude : Creation.new(name, nil, @registry, color)
+        end
 
         private
 
@@ -78,7 +80,7 @@ module Dude
         end
 
         def fork_dom
-          store.open!(Branch.parent(dom_words))
+          Store.new(@registry).open!(Branch.parent(dom_words))
           ForkCreation.new(dom_words, @registry).call
         end
 
@@ -102,7 +104,7 @@ module Dude
             !suffix.empty?
         end
 
-        def own_fork = OwnFork.new(@words, suffix, @registry)
+        def own_words = OwnFork.new(@words, suffix, @registry).words
 
         def suffix = @sentence.words.drop(1).join(' ')
 
@@ -110,10 +112,8 @@ module Dude
 
         def free? = bare_name? && dom_name.nil?
 
-        def free_dude = Creation.new(name, nil, @registry, color)
-
         def solo_dude
-          store.open!(dom_name)
+          Store.new(@registry).open!(dom_name)
           Creation.new(name, dom, @registry, color)
         end
 
@@ -149,9 +149,7 @@ module Dude
           @sentence.terms.first&.name || CallerLocal.new(@registry).dom
         end
 
-        def dom = store.load.find { |entry| entry['name'] == dom_name }
-
-        def store = Store.new(@registry)
+        def dom = Store.new(@registry).load.find { _1['name'] == dom_name }
       end
     end
   end

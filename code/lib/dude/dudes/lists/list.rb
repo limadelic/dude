@@ -42,12 +42,8 @@ module Dude
         end
 
         def blocks(type = nil, minus: [], **query)
-          kept = subtract(of(type: type, **query), minus)
-          doms, rows, placed = gather(kept)
-          no_dom = NoDom.new(doms)
-          pairs = roster_rows(nil, rows, kept) + live_pairs(placed, nil)
-          no_dom.head(pairs) +
-            dom_blocks(doms, rows, placed, kept) + no_dom.tail(pairs)
+          predicates = @crew.predicates.call(type: type, **query)
+          sections(subtract(Keep.new(predicates), minus))
         end
 
         def counts
@@ -69,8 +65,20 @@ module Dude
             .join("\n")
         end
 
+        def sections(kept)
+          doms, rows, placed = gather(kept)
+          no_dom = NoDom.new(doms)
+          pairs = roster_rows(nil, rows, kept) + live_pairs(placed, nil)
+          no_dom.head(pairs) +
+            dom_blocks(doms, rows, placed, kept) + no_dom.tail(pairs)
+        end
+
         def subtract(kept, minus) =
-          minus.reduce(kept) { |acc, group| acc.without(of(**group)) }
+          minus.reduce(kept) { |acc, group| drop(acc, group) }
+
+        def drop(kept, group)
+          kept.without(Keep.new(@crew.predicates.call(**group)))
+        end
 
         def gather(kept)
           @colors = SessionColors.new(@jobs.call)
@@ -125,8 +133,6 @@ module Dude
         end
 
         def live_line(row) = @colors.live(row)
-
-        def of(**query) = Keep.new(@crew.predicates.call(**query))
       end
     end
   end

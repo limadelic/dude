@@ -10,7 +10,14 @@ module Dude
         @record = record
       end
 
-      def limits = Limits.new(@record.part('timeout'))
+      def of(name, dom) = Limits.new(@record.part('timeout')).of(name, dom)
+
+      def change(kind, name, minutes)
+        limits = Limits.new(@record.part('timeout'))
+        return save(limits.without(kind, name)) unless minutes
+
+        save(limits.with(kind, name, minutes))
+      end
 
       def save(timeout) = @record.put('timeout', timeout)
 
@@ -18,6 +25,7 @@ module Dude
 
       def rename_dudes(names)
         names.each do |old, new|
+          limits = Limits.new(@record.part('timeout'))
           @record.put('timeout', limits.renamed(old, new))
           @record.put('pictures', rename_pics(old, new))
         end

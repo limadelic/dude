@@ -27,7 +27,7 @@ module Dude
 
         def on
           settings = allowed
-          entry = entry(settings)
+          entry = Entry.new(@command, settings['statusLine'])
           return Terminal.puts('bar is on already') if entry.aimed?
 
           save(settings, entry.aim)
@@ -36,13 +36,14 @@ module Dude
 
         def off
           settings = allowed
-          return forget('bar is off already') if entry(settings).gone?
+          entry = Entry.new(@command, settings['statusLine'])
+          return forget('bar is off already') if entry.gone?
 
           @file.write(settings.except('statusLine'))
           forget('bar is off')
         end
 
-        def on? = entry(read).ours?
+        def on? = Entry.new(@command, read['statusLine']).ours?
 
         def word = on? ? 'on' : 'off'
 
@@ -54,13 +55,11 @@ module Dude
 
         def allowed
           settings = read
-          if entry(settings).other?
+          if Entry.new(@command, settings['statusLine']).other?
             Terminal.abort('another status line is there')
           end
           settings
         end
-
-        def entry(settings) = Entry.new(@command, settings['statusLine'])
 
         def save(settings, line)
           @file.write(settings.merge('statusLine' => line))
