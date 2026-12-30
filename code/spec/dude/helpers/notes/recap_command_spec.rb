@@ -310,64 +310,6 @@ module Dude
             it('gives nil when the work raises') { expect(run).to eq nil }
           end
         end
-
-        context 'when the hook source starts a new context' do
-          subject(:run) { described_class.show(data) }
-
-          let(:stored) do
-            { 'base' => { 'sid' => 80, 'other' => 20 }, 'color' => 'red' }
-          end
-
-          let(:kept) { { 'base' => { 'other' => 20 }, 'color' => 'red' } }
-          let(:source) { 'compact' }
-          let(:data) do
-            { 'session_id' => 'sid', 'cwd' => '/', 'source' => source }
-          end
-
-          before do
-            stub(stdin).read { input }
-            stub(StatusLine::StatusFile).home { '/fixture/.claude' }
-            stub(StatusLine::StatusFile).load(anything) { stored.dup }
-            stub(Local::Block).new(anything, anything) { block }
-            stub(block).header { nil }
-          end
-
-          context 'when the source is compact' do
-            before { mock(StatusLine::StatusFile).save(anything, kept) }
-
-            it('removes the base and keeps the color') { run }
-          end
-
-          context 'when the source is compact and there is no status file' do
-            let(:stored) { {} }
-
-            before do
-              mock(StatusLine::StatusFile).save(anything, anything).never
-            end
-
-            it('writes no status file') { run }
-          end
-
-          %w[startup clear].each do |label|
-            context "when the source is #{label}" do
-              let(:source) { label }
-
-              before { mock(StatusLine::StatusFile).save(anything, kept) }
-
-              it('removes the base and keeps the color') { run }
-            end
-          end
-
-          context 'when the source is resume' do
-            let(:source) { 'resume' }
-
-            before do
-              mock(StatusLine::StatusFile).save(anything, anything).never
-            end
-
-            it('keeps the base') { run }
-          end
-        end
       end
     end
   end

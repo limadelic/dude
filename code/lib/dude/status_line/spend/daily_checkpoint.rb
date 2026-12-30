@@ -1,13 +1,13 @@
 require 'json'
 require_relative '../../files'
-require_relative '../status_file'
+require_relative '../../env'
 
 module Dude
   module StatusLine
     module Spend
       class DailyCheckpoint
         def initialize(path = nil)
-          @path = path || StatusFile.path(StatusFile.home)
+          @path = path || File.join(Env.claude, 'status.json')
         end
 
         def read

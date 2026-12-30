@@ -13,9 +13,7 @@ module Dude
       let(:sut) { described_class.new(input.to_json, window: nil) }
 
       before do
-        stub(StatusFile).home { '/fixture/home/.claude' }
-        stub(StatusFile).load(anything) { {} }
-        dont_allow(StatusFile).save(anything, anything)
+        stub(Env).claude { '/fixture/home/.claude' }
       end
 
       it 'draws the named piece' do

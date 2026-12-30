@@ -26,12 +26,6 @@ module Dude
         expect(line).to include('████▓')
       end
 
-      context 'with the status file closed' do
-        before { dont_allow(StatusFile).load }
-
-        it('draws the context') { expect(line).to include('████▓') }
-      end
-
       context 'when no bar is saved' do
         let(:saved) { nil }
 
