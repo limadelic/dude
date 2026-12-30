@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/status_line/bands/window_band'
+require_relative '../../../../lib/dude/usage/bands/window'
 
 module Dude
-  module StatusLine
+  module Usage
     module Bands
-      describe WindowBand do
+      describe Window do
         let(:sut) do
           described_class.new(
             session_data, window: '5h', cache: cache, registry: registry,
@@ -91,7 +91,7 @@ module Dude
 
             before do
               stub(band).color { :yellow }
-              mock(Usage::Band).new(2.0, 3) { band }
+              mock(Band).new(2.0, 3) { band }
             end
 
             it('has the color of the band') { expect(sut.call).to eq(:yellow) }
@@ -136,8 +136,8 @@ module Dude
             let(:store) { Object.new }
 
             before do
-              mock(Usage::Tally::CacheStore).new { store }
-              mock(store).load(is_a(Usage::PriceTable)) { cache }
+              mock(Tally::CacheStore).new { store }
+              mock(store).load(is_a(PriceTable)) { cache }
             end
 
             it('loads the cache it makes') { sut.call }
@@ -153,7 +153,7 @@ module Dude
 
             before do
               stub(Env).claude { '/fixture/.claude' }
-              mock(Usage::Tally::Staleness).new(path) { staleness }
+              mock(Tally::Staleness).new(path) { staleness }
             end
 
             it('checks the default cache') { sut.call }
@@ -173,7 +173,7 @@ module Dude
 
             context 'with the usage' do
               before do
-                mock(Usage::Share).new(anything, anything, anything) do
+                mock(Share).new(anything, anything, anything) do
                   usage
                 end
               end
@@ -189,7 +189,7 @@ module Dude
 
             context 'when the usage is made' do
               before do
-                mock(Usage::Share).new(cache, sessions, '5h') { usage }
+                mock(Share).new(cache, sessions, '5h') { usage }
               end
 
               it('makes the usage once') { 2.times { sut.list_data } }
@@ -207,7 +207,7 @@ module Dude
               end
 
               before do
-                mock(Usage::Share).new(cache, sessions, '5h') { usage }
+                mock(Share).new(cache, sessions, '5h') { usage }
               end
 
               it('maps the session to the current dude') { sut.list_data }
@@ -218,7 +218,7 @@ module Dude
               let(:costs) { super().merge('session-x' => 30) }
 
               before do
-                mock(Usage::Share).new(cache, sessions, '5h') { usage }
+                mock(Share).new(cache, sessions, '5h') { usage }
               end
 
               it('leaves the session out') { sut.list_data }

@@ -395,7 +395,7 @@ module Dude
           let(:without) { deps.except(:sun) }
 
           before do
-            mock(Bands::SunBand).new(session) { sun_band }
+            mock(Usage::Bands::Sun).new(session) { sun_band }
             stub(week).new(session) { week_band }
             stub(list).new(share, registry) { dude_list }
           end
@@ -407,7 +407,7 @@ module Dude
           let(:without) { deps.except(:week) }
 
           before do
-            mock(Bands::WeekBand).new(session) { week_band }
+            mock(Usage::Bands::Moon).new(session) { week_band }
             stub(sun).new(session) { sun_band }
             stub(list).new(share, registry) { dude_list }
           end

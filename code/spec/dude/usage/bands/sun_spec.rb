@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/status_line/bands/sun_band'
+require_relative '../../../../lib/dude/usage/bands/sun'
 
 module Dude
-  module StatusLine
+  module Usage
     module Bands
-      describe SunBand do
+      describe Sun do
         let(:sut) { described_class.new(session, **parts) }
         let(:parts) do
           { cache: cache, registry: registry, staleness: staleness }
@@ -104,7 +104,7 @@ module Dude
 
           before do
             stub(Env).claude { '/fixture/.claude' }
-            mock(Usage::Tally::Staleness).new(path)
+            mock(Tally::Staleness).new(path)
           end
 
           it('checks the usage cache of the home') do

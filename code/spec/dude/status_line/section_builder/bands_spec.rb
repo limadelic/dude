@@ -89,8 +89,8 @@ module Dude
 
         before do
           mock(Account).new(session) { account }
-          mock(Bands::SunBand).new(session) { hours }
-          mock(Bands::WeekBand).new(session) { days }
+          mock(Usage::Bands::Sun).new(session) { hours }
+          mock(Usage::Bands::Moon).new(session) { days }
         end
 
         it('asks the real bands') { expect(usage.join).to eq(want) }

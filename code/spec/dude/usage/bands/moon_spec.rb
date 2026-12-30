@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/status_line/bands/week_band'
+require_relative '../../../../lib/dude/usage/bands/moon'
 
 module Dude
-  module StatusLine
+  module Usage
     module Bands
-      describe WeekBand do
+      describe Moon do
         let(:sut) { described_class.new(session, **parts) }
         let(:parts) do
           { cache: cache, registry: registry, staleness: staleness }
@@ -57,7 +57,7 @@ module Dude
           let(:usage) { Object.new }
 
           before do
-            mock(Usage::Share).new(cache, anything, '7d') { usage }
+            mock(Share).new(cache, anything, '7d') { usage }
           end
 
           it('reads the week window') { sut.list_data }

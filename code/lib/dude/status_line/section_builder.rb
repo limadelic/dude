@@ -2,21 +2,21 @@ require_relative '../pomo/pomo'
 require_relative 'context'
 require_relative 'models'
 require_relative 'spend/enterprise_spend_provider'
-require_relative 'bands/sun_band'
-require_relative 'bands/week_band'
+require_relative '../usage/bands/sun'
+require_relative '../usage/bands/moon'
 require_relative 'account_band'
 require_relative 'dude_list'
 
 module Dude
   module StatusLine
     class SectionBuilder
-      include Bands
+      include Usage::Bands
       include Spend
       PomoBar = Pomo::Pomo
 
       def initialize(session, context_pct, base_pct, counts,
-        account: Account.new(session), sun: SunBand,
-        week: WeekBand, list: DudeList,
+        account: Account.new(session), sun: Sun,
+        week: Moon, list: DudeList,
         spend: EnterpriseSpendProvider)
         @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts

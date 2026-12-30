@@ -1,9 +1,9 @@
-require_relative 'window_band'
+require_relative 'window'
 
 module Dude
-  module StatusLine
+  module Usage
     module Bands
-      class WeekBand < WindowBand
+      class Moon < Window
         def initialize(session_data, **parts)
           super(session_data, window: '7d', **parts)
         end

@@ -32,8 +32,8 @@ module Dude
         stub(bars).save(
           JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}
         ) { nil }
-        stub(Bands::SunBand).new(JSON.parse(input)) { sun_band }
-        stub(Bands::WeekBand).new(JSON.parse(input)) { week }
+        stub(Usage::Bands::Sun).new(JSON.parse(input)) { sun_band }
+        stub(Usage::Bands::Moon).new(JSON.parse(input)) { week }
         stub(sun_band).call.with_no_args { nil }
         stub(sun_band).list_data.with_no_args { nil }
         stub(week).call.with_no_args { nil }
