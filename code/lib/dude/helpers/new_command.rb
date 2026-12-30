@@ -1,7 +1,7 @@
 require_relative '../terminal'
-require_relative '../grammar/default_name'
-require_relative '../grammar/name'
-require_relative '../grammar/sentence'
+require_relative '../interface/grammar/default_name'
+require_relative '../interface/grammar/name'
+require_relative '../interface/grammar/sentence'
 require_relative '../dudes/dom/creation'
 require_relative '../dudes/dom/fork_creation'
 require_relative '../dudes/dom/store'
@@ -18,6 +18,7 @@ require_relative 'usage'
 module Dude
   module Helpers
     class NewCommand
+      Grammar = Interface::Grammar
       Selection = Interface::Target::Selection
       include Usage
       include Dudes::Dom

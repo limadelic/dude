@@ -1,11 +1,11 @@
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../commands'
 require_relative '../../interface/bar'
 require_relative '../../texts/global'
 require_relative '../../interface/hooks'
 require_relative '../../pomo/phase'
-require_relative '../../grammar/command_shapes'
-require_relative '../../grammar/sentence_help'
+require_relative '../../interface/grammar/command_shapes'
+require_relative '../../interface/grammar/sentence_help'
 require_relative '../transcript_command'
 require_relative '../../local/body'
 
@@ -13,6 +13,7 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
+        Grammar = Interface::Grammar
         include Interface
         include Texts
         include Commands

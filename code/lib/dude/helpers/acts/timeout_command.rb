@@ -1,8 +1,8 @@
 require_relative '../../terminal'
 require_relative '../../dudes/dom/store'
 require_relative '../../filters'
-require_relative '../../grammar/sentence'
-require_relative '../../grammar/value_group'
+require_relative '../../interface/grammar/sentence'
+require_relative '../../interface/grammar/value_group'
 require_relative '../../minion/saved'
 require_relative '../../dudes/no_dude'
 require_relative '../usage'
@@ -11,6 +11,7 @@ module Dude
   module Helpers
     module Acts
       class TimeoutCommand
+        Grammar = Interface::Grammar
         NoDude = Dudes::NoDude
         include Settings
         include Usage

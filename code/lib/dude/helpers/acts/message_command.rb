@@ -1,7 +1,7 @@
 require_relative '../../terminal'
 require_relative '../../claude/agents'
 require_relative '../../dudes/talk/loops/attach'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/talk/gate'
 require_relative '../../dudes/talk/message'
 require_relative '../../dudes/talk/attempt'
@@ -12,6 +12,7 @@ module Dude
   module Helpers
     module Acts
       class MessageCommand
+        Grammar = Interface::Grammar
         include Usage
         include Grammar
         include Dudes::Talk

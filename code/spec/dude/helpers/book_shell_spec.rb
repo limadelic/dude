@@ -14,9 +14,9 @@ module Dude
       before do
         stub(shell).print_table
         stub(shell).say
-        stub(Grammar::SentenceHelp).book_rows { [ls_row] }
-        stub(Grammar::SentenceHelp).book?(doms_row) { false }
-        stub(Grammar::SentenceHelp).book?(ls_row) { true }
+        stub(Interface::Grammar::SentenceHelp).book_rows { [ls_row] }
+        stub(Interface::Grammar::SentenceHelp).book?(doms_row) { false }
+        stub(Interface::Grammar::SentenceHelp).book?(ls_row) { true }
       end
 
       describe 'the book rows' do

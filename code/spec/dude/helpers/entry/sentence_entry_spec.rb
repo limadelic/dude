@@ -8,7 +8,7 @@ module Dude
       let(:help) { described_class.help(shell) }
 
       before do
-        mock(Grammar::Sentence).verbs.with_no_args { 'sing' }
+        mock(Interface::Grammar::Sentence).verbs.with_no_args { 'sing' }
         stub(shell).print_table
         stub(shell).say
         mock(shell).say('Sentence commands: sing')

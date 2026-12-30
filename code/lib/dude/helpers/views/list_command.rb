@@ -1,12 +1,13 @@
 require_relative '../../terminal'
 require_relative '../../filters'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative 'list_rows'
 
 module Dude
   module Helpers
     module Views
       class ListCommand
+        Grammar = Interface::Grammar
         include Grammar
         SETS = Filters::SETS
 

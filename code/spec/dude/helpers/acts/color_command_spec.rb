@@ -224,7 +224,7 @@ module Dude
             dont_allow(Dudes::Paint).job_of(nil)
             stub(targets).call { here }
             mock(Interface::Target::Targets).new(
-              Grammar::DefaultName::TARGET, registry, takeover: false
+              Interface::Grammar::DefaultName::TARGET, registry, takeover: false
             ) { targets }
             dont_allow(Dudes::Moves::Aside).takeover
           end
@@ -246,14 +246,16 @@ module Dude
           context 'with no dude in the set' do
             let(:here) { [] }
 
+            let(:default) { Interface::Grammar::Name::DEFAULT }
+
             before do
               stub(registry).removed_rows { {} }
-              stub(Dudes::NoDude).named(Grammar::Name::DEFAULT, registry) do
-                StandardError.new("no dude named #{Grammar::Name::DEFAULT}")
+              stub(Dudes::NoDude).named(default, registry) do
+                StandardError.new("no dude named #{default}")
               end
             end
 
-            let(:text) { "no dude named #{Grammar::Name::DEFAULT}" }
+            let(:text) { "no dude named #{default}" }
 
             it('refuses with no dude named the default') do
               expect { run }.to raise_error(StandardError, text)

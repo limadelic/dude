@@ -4,7 +4,7 @@ require_relative '../../local/block'
 require_relative '../../local/body'
 require_relative '../../local/text'
 require_relative '../caller_local'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative 'section_command'
 require_relative '../usage'
 require_relative '../../terminal'
@@ -17,6 +17,7 @@ module Dude
   module Helpers
     module Notes
       class CatCommand
+        Grammar = Interface::Grammar
         include Usage
         include Grammar
         include Local

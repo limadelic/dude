@@ -1,11 +1,12 @@
 require_relative '../../terminal'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/checks/report'
 
 module Dude
   module Helpers
     module Views
       class CheckView
+        Grammar = Interface::Grammar
         include Grammar
         Report = Dudes::Checks::Report
 

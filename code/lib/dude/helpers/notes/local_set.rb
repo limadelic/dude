@@ -1,4 +1,4 @@
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../local/key/key_set'
 require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
@@ -14,6 +14,7 @@ module Dude
   module Helpers
     module Notes
       class LocalSet
+        Grammar = Interface::Grammar
         Selection = Interface::Target::Selection
         NoDude = Dudes::NoDude
         include Grammar

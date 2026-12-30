@@ -1,6 +1,6 @@
 require_relative '../../dudes/dom/store'
 require_relative '../../dudes/dom/selection'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../refusal'
 require_relative '../../interface/target/selection'
 

@@ -1,5 +1,5 @@
-require_relative '../../grammar/name'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/name'
+require_relative '../../interface/grammar/sentence'
 require_relative '../usage'
 require_relative 'crew'
 require_relative 'kit'
@@ -8,6 +8,7 @@ module Dude
   module Helpers
     module Acts
       class MoveCommand
+        Grammar = Interface::Grammar
         include Usage
         include Grammar
 

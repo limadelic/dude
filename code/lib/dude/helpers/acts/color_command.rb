@@ -1,9 +1,9 @@
 require_relative '../../env'
 require_relative '../../terminal'
 require_relative '../../dudes/no_dude'
-require_relative '../../grammar/default_name'
-require_relative '../../grammar/name'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/default_name'
+require_relative '../../interface/grammar/name'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/paint'
 require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
@@ -16,6 +16,7 @@ module Dude
   module Helpers
     module Acts
       class ColorCommand
+        Grammar = Interface::Grammar
         Selection = Interface::Target::Selection
         NoDude = Dudes::NoDude
         include Usage

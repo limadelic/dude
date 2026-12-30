@@ -1,11 +1,11 @@
 require_relative '../../terminal'
 require_relative '../../filters'
-require_relative '../../grammar/name'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/name'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/no_dude'
-require_relative '../../grammar/section_name'
-require_relative '../../grammar/switch_name'
-require_relative '../../grammar/fork_last'
+require_relative '../../interface/grammar/section_name'
+require_relative '../../interface/grammar/switch_name'
+require_relative '../../interface/grammar/fork_last'
 require_relative 'sentence_command'
 require_relative '../usage'
 require_relative '../book_shell'
@@ -16,6 +16,7 @@ module Dude
   module Helpers
     module Entry
       module SentenceEntry
+        Grammar = Interface::Grammar
         include Interface
         NoDude = Dudes::NoDude
         include Usage

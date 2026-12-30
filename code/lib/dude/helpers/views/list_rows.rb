@@ -1,11 +1,12 @@
 require_relative '../../dudes/lists/known'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../interface/target/selection'
 
 module Dude
   module Helpers
     module Views
       class ListRows
+        Grammar = Interface::Grammar
         Selection = Interface::Target::Selection
         include Grammar
         Known = Dudes::Lists::Known

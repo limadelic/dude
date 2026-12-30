@@ -1,6 +1,6 @@
 require_relative '../../filters'
 require_relative '../../dudes/parentage'
-require_relative '../../grammar/sentence'
+require_relative '../grammar/sentence'
 require_relative '../../dudes/no_dude'
 
 module Dude

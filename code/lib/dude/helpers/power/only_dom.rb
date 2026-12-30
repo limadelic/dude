@@ -1,10 +1,11 @@
 require_relative '../../dudes/dom/retirement'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 
 module Dude
   module Helpers
     module Power
       class OnlyDom
+        Grammar = Interface::Grammar
         include Grammar
         Retirement = Dudes::Dom::Retirement
 

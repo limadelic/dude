@@ -1,4 +1,4 @@
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/lists/known'
 require_relative '../../interface/target/selector'
 require_relative '../../dudes/roster/struck'
@@ -7,6 +7,7 @@ module Dude
   module Helpers
     module Power
       class DropStruck
+        Grammar = Interface::Grammar
         include Grammar
         include Dudes::Lists
         Struck = Dudes::Roster::Struck

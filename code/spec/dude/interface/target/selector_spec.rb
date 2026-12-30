@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/interface/target/selector'
-require_relative '../../../../lib/dude/grammar/sentence'
+require_relative '../../../../lib/dude/interface/grammar/sentence'
 
 module Dude
   module Interface

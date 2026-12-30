@@ -1,5 +1,5 @@
 require_relative '../../env'
-require_relative '../../grammar/default_name'
+require_relative '../grammar/default_name'
 require_relative '../../helpers/registry'
 require_relative '../target/targets'
 

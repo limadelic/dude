@@ -1,10 +1,11 @@
 require_relative '../../minion'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 
 module Dude
   module Helpers
     module Entry
       class MinionSentence
+        Grammar = Interface::Grammar
         include Grammar
 
         def self.shapes = [[:name], []]

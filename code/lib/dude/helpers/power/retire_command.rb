@@ -1,6 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../refusal'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/sleep/retire'
 require_relative '../../dudes/talk/attempt'
 require_relative 'only_dom'
@@ -11,6 +11,7 @@ module Dude
   module Helpers
     module Power
       class RetireCommand
+        Grammar = Interface::Grammar
         Retire = Dudes::Sleep::Retire
         Targets = Interface::Target::Targets
         Sentence = Grammar::Sentence

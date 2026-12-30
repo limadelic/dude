@@ -1,6 +1,6 @@
 require_relative '../../env'
 require_relative '../../terminal'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
 require_relative '../../dudes/talk/gate'
@@ -15,6 +15,7 @@ module Dude
   module Helpers
     module Power
       class SwitchCommand
+        Grammar = Interface::Grammar
         Selection = Interface::Target::Selection
         Relaunch = Dudes::Sleep::Relaunch
         include Usage

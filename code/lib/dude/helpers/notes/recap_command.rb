@@ -5,7 +5,7 @@ require_relative '../../local/block'
 require_relative '../../local/recap/line'
 require_relative '../../local/recap/seat'
 require_relative '../../local/gate/guard'
-require_relative '../../grammar/sentence_help'
+require_relative '../../interface/grammar/sentence_help'
 require_relative '../../terminal'
 require_relative '../../files'
 
@@ -13,6 +13,7 @@ module Dude
   module Helpers
     module Notes
       class RecapCommand < Command
+        Grammar = Interface::Grammar
         include Grammar
         include Local
         include Local::Recap

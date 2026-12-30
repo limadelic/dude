@@ -1,6 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../dudes/dom/jobs/sort'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../interface/target/targets'
 require_relative '../usage'
 
@@ -8,6 +8,7 @@ module Dude
   module Helpers
     module Acts
       class SortCommand
+        Grammar = Interface::Grammar
         include Usage
         include Grammar
         Targets = Interface::Target::Targets

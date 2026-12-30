@@ -1,9 +1,10 @@
 require 'delegate'
-require_relative '../grammar/sentence_help'
+require_relative '../interface/grammar/sentence_help'
 
 module Dude
   module Helpers
     class BookShell < SimpleDelegator
+      Grammar = Interface::Grammar
       include Grammar
 
       def print_table(list, **options)

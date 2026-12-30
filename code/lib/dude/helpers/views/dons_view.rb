@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../claude/agents'
 require_relative '../../dudes/dom/store'
 require_relative '../../dudes/lists/list'
@@ -9,6 +9,7 @@ module Dude
   module Helpers
     module Views
       class DonsView
+        Grammar = Interface::Grammar
         include Usage
         include Grammar
         DudeList = Dudes::Lists::List

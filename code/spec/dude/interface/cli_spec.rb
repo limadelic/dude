@@ -55,7 +55,7 @@ module Dude
       end
 
       def rewrite(word)
-        rule = Grammar::SwitchName
+        rule = Interface::Grammar::SwitchName
         rule.rewrite([word], Object.new, keys, described_class.typed, [])
       end
 

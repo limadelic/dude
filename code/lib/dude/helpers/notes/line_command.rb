@@ -1,6 +1,6 @@
 require_relative '../../local/resolver'
 require_relative '../../dudes/talk/field'
-require_relative '../../grammar/sentence'
+require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/parentage'
 require_relative '../../interface/target/selection'
 require_relative '../../terminal'
@@ -9,6 +9,7 @@ module Dude
   module Helpers
     module Notes
       class LineCommand
+        Grammar = Interface::Grammar
         Selection = Interface::Target::Selection
         Field = Dudes::Talk::Field
         include Grammar

@@ -74,7 +74,7 @@ module Dude
             let(:own) { Object.new }
 
             before do
-              stub(Grammar::SectionName).default { nil }
+              stub(Interface::Grammar::SectionName).default { nil }
               stub(CallerLocal).new(registry) { own }
               stub(own).name { 'lana' }
               stub(own).path { '/data/lana/lana.md' }

@@ -1,6 +1,6 @@
 require_relative '../../../terminal'
 require_relative '../../../filters'
-require_relative '../../../grammar/sentence'
+require_relative '../../../interface/grammar/sentence'
 require_relative '../../../dudes/checks/eli_check'
 require_relative 'native'
 require_relative 'local'
@@ -12,6 +12,7 @@ module Dude
     module Notes
       module Eli
         class Command
+          Grammar = Interface::Grammar
           Selection = Interface::Target::Selection
           include Usage
           include Grammar

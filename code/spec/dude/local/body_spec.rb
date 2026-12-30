@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/body'
-require_relative '../../../lib/dude/grammar/sentence'
+require_relative '../../../lib/dude/interface/grammar/sentence'
 require_relative '../../examples/local_words'
 
 module Dude
@@ -21,7 +21,7 @@ module Dude
         it('has the local words') { expect(words).to match_array(LOCAL_WORDS) }
 
         it 'has no word that is a filter' do
-          expect(words & Grammar::Sentence::FILTERS.keys).to eq([])
+          expect(words & Interface::Grammar::Sentence::FILTERS.keys).to eq([])
         end
       end
 

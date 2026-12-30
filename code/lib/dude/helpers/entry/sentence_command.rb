@@ -1,8 +1,8 @@
 require_relative '../../terminal'
 require_relative '../../filters'
-require_relative '../../grammar/sentence'
-require_relative '../../grammar/default_name'
-require_relative '../../grammar/sentence_help'
+require_relative '../../interface/grammar/sentence'
+require_relative '../../interface/grammar/default_name'
+require_relative '../../interface/grammar/sentence_help'
 require_relative '../../dudes/dom/unknown'
 require_relative '../../dudes/dom/cards'
 require_relative '../../commands'
@@ -19,6 +19,7 @@ module Dude
   module Helpers
     module Entry
       class SentenceCommand
+        Grammar = Interface::Grammar
         Bar = Interface::Bar
         Selection = Interface::Target::Selection
         include Usage

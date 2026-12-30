@@ -1,10 +1,11 @@
 require_relative '../terminal'
-require_relative '../grammar/everybody'
+require_relative '../interface/grammar/everybody'
 require_relative '../refusal'
 
 module Dude
   module Helpers
     module Usage
+      Grammar = Interface::Grammar
       include Grammar
 
       TEXT = 'Usage: dude FILTERS [COMMAND]'
