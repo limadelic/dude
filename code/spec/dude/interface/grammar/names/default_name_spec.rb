@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/default_name'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/default_name'
 
 module Dude
   module Interface
     module Grammar
-      describe DefaultName do
+      describe Names::DefaultName do
         let(:sut) { described_class }
         let(:solo) { Filters::Filter.new('solo', 'dune', false) }
 

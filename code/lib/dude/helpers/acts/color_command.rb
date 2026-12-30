@@ -1,7 +1,7 @@
 require_relative '../../env'
 require_relative '../../terminal'
 require_relative '../../dudes/no_dude'
-require_relative '../../interface/grammar/default_name'
+require_relative '../../interface/grammar/names/default_name'
 require_relative '../../interface/grammar/name'
 require_relative '../../interface/grammar/sentence'
 require_relative '../../dudes/paint'
@@ -27,7 +27,8 @@ module Dude
         Sentence = Grammar::Sentence
         Attempt = Dudes::Talk::Attempt
         Block = Local::Block
-        TARGET = Grammar::DefaultName::TARGET
+        include Grammar::Names
+        TARGET = DefaultName::TARGET
         DEFAULT = Grammar::Name::DEFAULT
 
         SHAPES = [[COLOR], []]

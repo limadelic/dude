@@ -1,11 +1,11 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/at_name'
-require_relative '../../../../lib/dude/claude/cli'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/at_name'
+require_relative '../../../../../lib/dude/claude/cli'
 
 module Dude
   module Interface
     module Grammar
-      describe AtName do
+      describe Names::AtName do
         def refuse(word)
           dont_allow(Claude::Cli).run(anything, anything)
           must_refuse("#{word} is a command, use @#{word}\n") do

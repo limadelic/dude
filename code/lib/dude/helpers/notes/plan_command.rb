@@ -2,7 +2,7 @@ require_relative 'section_command'
 require_relative 'plan_file'
 require_relative '../usage'
 require_relative '../../env'
-require_relative '../../interface/grammar/section_name'
+require_relative '../../interface/grammar/names/section_name'
 require_relative '../../terminal'
 require_relative '../../files'
 require_relative '../../interface/grammar/sentence'
@@ -14,6 +14,7 @@ module Dude
         Grammar = Interface::Grammar
         include Usage
         include Grammar
+        include Grammar::Names
 
         def self.shapes = [[/./], []]
 

@@ -1,5 +1,5 @@
 require_relative '../terminal'
-require_relative '../interface/grammar/default_name'
+require_relative '../interface/grammar/names/default_name'
 require_relative '../interface/grammar/name'
 require_relative '../interface/grammar/sentence'
 require_relative '../dudes/dom/creation'
@@ -10,7 +10,7 @@ require_relative '../interface/target/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative '../dudes/birth/forks/new_forks'
-require_relative 'entry/own_fork'
+require_relative '../interface/grammar/entry/own_fork'
 require_relative '../interface/target/selection'
 require_relative '../interface/target/targets'
 require_relative 'usage'
@@ -18,18 +18,18 @@ require_relative 'usage'
 module Dude
   module Helpers
     class NewCommand
-      Grammar = Interface::Grammar
-      Selection = Interface::Target::Selection
       include Usage
       include Dudes::Dom
-      include Grammar
+      include Interface::Grammar
+      include Names
+      Selection = Interface::Target::Selection
       Targets = Interface::Target::Targets
       NewForks = Dudes::Birth::Forks::NewForks
       OwnFork = Entry::OwnFork
       Creation = Dudes::Birth::Creation
       DomCreation = Dudes::Dom::Creation
       Named = Interface::Target::Named
-      SINGLE = Grammar::Name::SINGLE
+      SINGLE = Name::SINGLE
       COLOR = Dudes::Paint::COLOR
 
       PLAIN = /\A\S+ \S+\z/

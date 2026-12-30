@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/section_name'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/section_name'
 
 module Dude
   module Interface
     module Grammar
-      describe SectionName do
+      describe Names::SectionName do
         let(:sut) { described_class.new(words, registry) }
         let(:registry) { Object.new }
         let(:roster) { { 'lark ⑂ local' => {}, 'lark ⑂ trill' => {} } }

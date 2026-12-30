@@ -224,7 +224,8 @@ module Dude
             dont_allow(Dudes::Paint).job_of(nil)
             stub(targets).call { here }
             mock(Interface::Target::Targets).new(
-              Interface::Grammar::DefaultName::TARGET, registry, takeover: false
+              Interface::Grammar::Names::DefaultName::TARGET,
+              registry, takeover: false
             ) { targets }
             dont_allow(Dudes::Moves::Aside).takeover
           end

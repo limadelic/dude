@@ -8,7 +8,6 @@ module Dude
     module Grammar
       module SentenceHelp
         include Helpers
-        include Interface
         Body = Local::Body
 
         LINES = {

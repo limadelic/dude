@@ -1,11 +1,11 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/switch_name'
-require_relative '../../../../lib/dude/claude/cli'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/switch_name'
+require_relative '../../../../../lib/dude/claude/cli'
 
 module Dude
   module Interface
     module Grammar
-      describe SwitchName do
+      describe Names::SwitchName do
         let(:roster) do
           {
             'kiwi' => {}, 'heron ⑂ pear' => {}, 'date' => { 'dom' => 'plum' },
@@ -267,7 +267,7 @@ module Dude
           let(:at) { Object.new }
 
           before do
-            stub(AtName).new(args, commands) { at }
+            stub(Names::AtName).new(args, commands) { at }
             stub(at).special { nil }
             stub(at).name_of('kiwi') { 'kiwi' }
             stub(at).mv_rest('on', []) { [] }

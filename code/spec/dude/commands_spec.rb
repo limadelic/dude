@@ -69,8 +69,10 @@ module Dude
       expect(names['message']).to eq('Dude::Helpers::Acts::MessageCommand')
     end
 
+    let(:minion) { 'Dude::Interface::Grammar::Entry::MinionSentence' }
+
     it 'maps minion to MinionSentence' do
-      expect(names['minion']).to eq('Dude::Helpers::Entry::MinionSentence')
+      expect(names['minion']).to eq(minion)
     end
   end
 end

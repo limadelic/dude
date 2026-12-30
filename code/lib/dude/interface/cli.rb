@@ -14,7 +14,7 @@ require_relative 'grammar/sentence_help'
 require_relative '../helpers/notes/recap_command'
 require_relative '../helpers/transcript_command'
 require_relative '../helpers/command'
-require_relative '../helpers/entry/sentence_entry'
+require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
 require_relative '../disk/hdd'
 require_relative '../commit/tcr'
@@ -31,7 +31,7 @@ require_relative '../pomo/command'
 module Dude
   module Interface
     class Cli < Helpers::Command
-      Entry = Helpers::Entry
+      Entry = Grammar::Entry
       Registry = Helpers::Registry
       Usage = Helpers::Usage
       Notes = Helpers::Notes

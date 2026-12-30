@@ -55,7 +55,7 @@ module Dude
       end
 
       def rewrite(word)
-        rule = Interface::Grammar::SwitchName
+        rule = Interface::Grammar::Names::SwitchName
         rule.rewrite([word], Object.new, keys, described_class.typed, [])
       end
 
@@ -134,7 +134,7 @@ module Dude
 
       describe 'a word with dashes' do
         before do
-          dont_allow(Entry::SentenceCommand).new
+          dont_allow(Interface::Grammar::Entry::SentenceCommand).new
           mock_usage
         end
 
@@ -177,7 +177,8 @@ module Dude
         let(:run_on) { described_class.start(%w[on]) }
 
         before do
-          stub(Entry::SentenceCommand).new { raise Dudes::NoDude, named }
+          stub(Interface::Grammar::Entry::SentenceCommand)
+            .new { raise Dudes::NoDude, named }
           stub(Dudes::Lists::Known).new(Registry::LOADED) { known }
         end
 

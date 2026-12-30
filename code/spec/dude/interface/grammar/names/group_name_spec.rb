@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/group_name'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/group_name'
 
 module Dude
   module Interface
     module Grammar
-      describe GroupName do
+      describe Names::GroupName do
         let(:names) do
           ['kiwi', 'heron ⑂ pear', 'lime.birch', 'fig.maple', 'pear.maple']
         end

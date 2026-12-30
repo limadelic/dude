@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/fork_last'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/fork_last'
 
 module Dude
   module Interface
     module Grammar
-      describe ForkLast do
+      describe Names::ForkLast do
         let(:sut) { described_class }
         let(:got) { sut.call(words) }
 

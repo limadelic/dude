@@ -22,7 +22,7 @@ module Dude
       'gig' => 'helpers/notes/gig_command',
       'plan' => 'helpers/notes/plan_command',
       'cat' => 'helpers/notes/cat_command',
-      'minion' => 'helpers/entry/minion_sentence'
+      'minion' => 'interface/grammar/entry/minion_sentence'
     }
 
     def self.paths(words)

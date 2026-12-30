@@ -1,5 +1,5 @@
 require_relative '../../env'
-require_relative '../grammar/default_name'
+require_relative '../grammar/names/default_name'
 require_relative '../../helpers/registry'
 require_relative '../target/targets'
 
@@ -10,7 +10,8 @@ module Dude
         NAMED = Filters::NAMED
         LOADED = Helpers::Registry::LOADED
         Targets = Interface::Target::Targets
-        TARGET = Grammar::DefaultName::TARGET
+        include Grammar::Names
+        TARGET = DefaultName::TARGET
 
         KEY = 'CLAUDE_CODE_SESSION_ID'
 

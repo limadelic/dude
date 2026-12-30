@@ -1,4 +1,4 @@
-require_relative 'at_name'
+require_relative 'names/at_name'
 
 module Dude
   module Interface

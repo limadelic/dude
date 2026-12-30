@@ -1,10 +1,10 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/interface/grammar/leading_name'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/grammar/names/leading_name'
 
 module Dude
   module Interface
     module Grammar
-      describe LeadingName do
+      describe Names::LeadingName do
         def pool
           [
             'otter', 'reed', 'heron ⑂ pear', 'lime.birch',
