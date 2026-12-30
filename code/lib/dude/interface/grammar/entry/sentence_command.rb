@@ -42,7 +42,9 @@ module Dude
             @sentence = Sentence.new(words)
           end
 
-          def call
+          def call = bare.global_word? ? bare.run_global : route
+
+          def route
             return named_bar if named_bar?
             return Terminal.abort(refusal) if bare.refused? && !named_local?
 

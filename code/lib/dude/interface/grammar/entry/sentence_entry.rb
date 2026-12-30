@@ -46,10 +46,12 @@ module Dude
             return usage if dashed?(args)
 
             args = checked(args, LOADED)
-            return super unless Sentence.starts?(args)
+            return super unless Sentence.starts?(args) || section?(args)
 
             SentenceCommand.new(args, LOADED).call
           end
+
+          def section?(args) = BareCommand.section?(args)
 
           def checked(args, registry)
             ForgottenMove.new(args, registry).check!

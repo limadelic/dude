@@ -1,0 +1,17 @@
+{
+  "silos": {
+    "haiku": {
+      "id": "7f1a2b40-2000-4000-8000-000000000021",
+      "emoji": "🪨",
+      "dom": "git",
+      "type": "solo",
+      "home": "$HOME/git/.claude/silos/haiku"
+    }
+  },
+  "doms": {
+    "git": {
+      "label": "$HOME/dom/git  🎳",
+      "path": "$HOME/git"
+    }
+  }
+}

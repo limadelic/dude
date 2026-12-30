@@ -57,6 +57,18 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       - break it small 🌊
       """
 
+  Scenario: A section of the global alone prints like global with its words
+    * > dude git
+      """
+      # GIT
+
+      - never commit to main
+
+      ## Git flow
+
+      - push the branch when done
+      """
+
   Scenario: A heading equal to the words wins over a heading with the words in it
     * > dude global git
       """
@@ -88,6 +100,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
   Scenario: A name with no heading says so
     * > dude global nothing
       | no section named nothing |
+
+  @roster:headed
+  Scenario: A dude named like a heading wins over the section
+    * > dude haiku
+      | ok state: idle pid 4242 |
 
   @roster:checked
   Scenario: No global file says so
