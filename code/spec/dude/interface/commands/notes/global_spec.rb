@@ -18,9 +18,15 @@ module Dude
           let(:unreadable) { 'cannot read the global CLAUDE.md' }
 
           describe '#run' do
+            def numbered_doc(file)
+              mock(Document).new(file, missing, unreadable, numbered: true) do
+                document
+              end
+            end
+
             context 'with no words' do
               before do
-                mock(Document).new(doc_path, missing, unreadable) { document }
+                numbered_doc(doc_path)
                 mock(document).run([])
               end
 
@@ -29,7 +35,7 @@ module Dude
 
             context 'with words' do
               before do
-                mock(Document).new(doc_path, missing, unreadable) { document }
+                numbered_doc(doc_path)
                 mock(document).run(%w[baby steps])
               end
 
@@ -38,14 +44,50 @@ module Dude
               end
             end
 
+            context 'with rm and numbers' do
+              before do
+                stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
+                numbered_doc(doc_path)
+                mock(document).cut(%w[baby steps], [4, 2, 67]) { 'cut' }
+                mock(Files).write(path, 'cut')
+                mock(Terminal).puts('~/.claude/CLAUDE.md')
+              end
+
+              it('cuts the numbers and puts the file') do
+                sut.run(%w[baby steps rm 4 2 67])
+              end
+            end
+
+            context 'with rm and no number' do
+              let(:no_number) { 'rm takes item numbers, try: dude todos rm 1' }
+
+              it('refuses') { expect_abort(no_number) { sut.run(%w[baby rm]) } }
+            end
+
+            context 'with rm and a word that is no number' do
+              let(:usage) { 'Usage: dude FILTERS [COMMAND]' }
+
+              def refuse(words)
+                expect_abort(usage) { sut.run(words) }
+              end
+
+              it('refuses 2abc') { refuse(%w[baby rm 2abc]) }
+              it('refuses 1.5') { refuse(%w[baby rm 1.5]) }
+              it('refuses x') { refuse(%w[baby rm x]) }
+            end
+
+            context 'with rm and no section word' do
+              let(:usage) { 'Usage: dude FILTERS [COMMAND]' }
+
+              it('refuses') { expect_abort(usage) { sut.run(%w[rm 1]) } }
+            end
+
             context 'with no path given' do
               let(:sut) { described_class.new }
 
               before do
                 stub(Env).home { '/fixture/home' }
-                mock(Document).new(doc_claude, missing, unreadable) do
-                  document
-                end
+                numbered_doc(doc_claude)
                 mock(document).run([])
               end
 
@@ -84,7 +126,7 @@ module Dude
             context 'when only read as a section' do
               before do
                 mock(Files).binread(path) { text }
-                mock(Terminal).puts(text)
+                mock(Terminal).puts("# Rules\n\n1  one\n")
                 dont_allow(Files).write
                 dont_allow(Files).binwrite
                 dont_allow(Files).open

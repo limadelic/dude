@@ -42,11 +42,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
 
       ## BABY STEPS
 
-      - break it small 🌊
+      1  break it small 🌊
 
       ## Haiku
 
-      - legwork goes to minions
+      2  legwork goes to minions
       """
 
   Scenario: A part in lower case prints its section
@@ -54,7 +54,7 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       """
       ## BABY STEPS
 
-      - break it small 🌊
+      1  break it small 🌊
       """
 
   Scenario: A section of the global alone prints like global with its words
@@ -62,11 +62,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       """
       # GIT
 
-      - never commit to main
+      1  never commit to main
 
       ## Git flow
 
-      - push the branch when done
+      2  push the branch when done
       """
 
   Scenario: A new dude named like a heading makes the dude and not the section
@@ -78,11 +78,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       """
       # GIT
 
-      - never commit to main
+      1  never commit to main
 
       ## Git flow
 
-      - push the branch when done
+      2  push the branch when done
       """
 
   Scenario: Several words name a heading
@@ -90,11 +90,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       """
       # PLAN MODE
 
-      - never enter plan mode on your own
+      1  never enter plan mode on your own
 
       ## Plan mode notes
 
-      - use plans as scratch pads
+      2  use plans as scratch pads
       """
 
   Scenario: A part in more than one heading names them all
@@ -157,4 +157,61 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       - keep the sprouts damp: twice a day
         or more when it is hot
       - names: one word
+      """
+
+  @roster:globalcut
+  Scenario: A numbered global section prints its items with their rows
+    * > dude global cuts
+      """
+      # Cuts
+
+      1  first
+      2  second
+         with a row
+      3  third
+      4  fourth
+      """
+
+  @roster:globalcut
+  Scenario: rm cuts three numbers in any order and prints the path
+    * > dude global cuts rm 4 1 3
+      """
+      ~/.claude/CLAUDE.md
+      """
+    * > dude global cuts
+      """
+      # Cuts
+
+      1  second
+         with a row
+      """
+
+  @roster:globalcut
+  Scenario: rm of a bullet cuts its rows with it
+    * > dude global cuts rm 2
+      """
+      ~/.claude/CLAUDE.md
+      """
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Cuts
+
+      - first
+      - third
+      - fourth
+      """
+
+  @roster:globalcut
+  Scenario: A number that is not there cuts nothing
+    * > dude global cuts rm 2 9
+      | no item 9 in Cuts |
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Cuts
+
+      - first
+      - second
+        with a row
+      - third
+      - fourth
       """

@@ -38,6 +38,14 @@ module Dude
             [head, body(lines, head, heads)]
           end
 
+          def cut(words, numbers)
+            Terminal.abort @missing unless @source.present?
+
+            lines, head, span = locate(words)
+            part = kept(lines[span], numbers, head)
+            [*lines[0...span.begin], *part, *lines[span.end..]].join
+          end
+
           def found?(words, whole: false)
             @source.present? &&
               pick(headings(read), words.join(' ').downcase, whole:).size == 1
@@ -86,9 +94,30 @@ module Dude
             Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
           end
 
-          def body(lines, head, heads)
+          def locate(words)
+            lines = read
+            heads = headings(lines)
+            head = one(heads, words.join(' '))
+            [lines, head, span(lines, head, heads)]
+          end
+
+          def kept(part, numbers, head)
+            items = Items.new(part)
+            gone = numbers.map { |number| position(items, number, head) }
+            kept = items.groups.reject.with_index { |_, at| gone.include?(at) }
+            kept.flatten(1)
+          end
+
+          def position(items, number, head)
+            at = number.positive? && items.positions[number - 1]
+            at || Terminal.abort("no item #{number} in #{head.title}")
+          end
+
+          def body(lines, head, heads) = lines[span(lines, head, heads)]
+
+          def span(lines, head, heads)
             after = heads.find { |o| o.at > head.at && o.level <= head.level }
-            lines[head.at...(after ? after.at : lines.size)]
+            head.at...(after ? after.at : lines.size)
           end
 
           def show(part)

@@ -233,6 +233,38 @@ module Dude
             it('does not close the fence') { exits(%w[not a heading], missing) }
           end
 
+          context 'with items cut by number' do
+            let(:text) do
+              "# Top\n\n- one\n- two\n\n## Sub\n\n- three\n\n# Other\n"
+            end
+            let(:cut) { "# Top\n\n- two\n\n## Sub\n\n\n# Other\n" }
+            let(:got) { sut.cut(%w[top], [3, 1]) }
+
+            it('cuts by number in any order') { expect(got).to eq cut }
+          end
+
+          context 'with a bullet with rows cut' do
+            let(:text) { "# Top\n\n- one\n  row\n- two\n" }
+            let(:got) { sut.cut(%w[top], [1]) }
+
+            it('cuts its rows too') { expect(got).to eq "# Top\n\n- two\n" }
+          end
+
+          context 'with a cut that is missing' do
+            let(:text) { "# Top\n\n- one\n- two\n" }
+
+            def cut_exits(words, numbers, msg)
+              expect_abort(msg) { sut.cut(words, numbers) }
+            end
+
+            it('aborts on a missing number') do
+              cut_exits(%w[top], [9], 'no item 9 in Top')
+            end
+
+            it('aborts on zero') { cut_exits(%w[top], [0], 'no item 0 in Top') }
+            it('aborts on no section') { cut_exits(%w[nope], [1], no_nope) }
+          end
+
           context 'with no file' do
             let(:exists) { false }
 

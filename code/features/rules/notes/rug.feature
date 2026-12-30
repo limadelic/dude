@@ -132,7 +132,7 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       """
       ## BABY STEPS
 
-      - break it small 🌊
+      1  break it small 🌊
       """
 
   Scenario: Rug global prints one section of the global of the rug repo
@@ -207,7 +207,7 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       # Rules
 
       Words before any section.
-      - one rule
+      1  one rule
       """
 
   @roster:sections
@@ -220,7 +220,7 @@ Feature: Rug prints the repo of the rug and its global CLAUDE.md
       """
       ## BABY STEPS
 
-      - break it small 🌊
+      1  break it small 🌊
       """
 
   @roster:tidy

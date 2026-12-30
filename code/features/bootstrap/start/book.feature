@@ -84,7 +84,7 @@ Feature: Part 1 of the book, one chapter after another
       """
       # Shortcuts
 
-      - tldr: say it again in one line
+      1  tldr: say it again in one line
       """
     * > dude off
       | off: dude |

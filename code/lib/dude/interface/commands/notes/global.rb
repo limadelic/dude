@@ -1,23 +1,30 @@
 require_relative '../../../env'
 require_relative 'document'
+require_relative '../usage'
 require_relative '../../../local/path'
+require_relative '../../../files'
+require_relative '../../../terminal'
 
 module Dude
   module Interface
     module Commands
       module Notes
         class Global
+          include Usage
           Path = Local::Path
           FILE = 'CLAUDE.md'
+          MISSING = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
+          UNREADABLE = 'cannot read the global CLAUDE.md'
+          NO_NUMBER = 'rm takes item numbers, try: dude todos rm 1'
 
           def initialize(path = File.join(Env.claude, FILE))
             @path = path
           end
 
           def run(words)
-            missing = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
-            unreadable = 'cannot read the global CLAUDE.md'
-            Document.new(file, missing, unreadable).run(words)
+            return document.run(words) unless words.include?('rm')
+
+            cut(words)
           end
 
           def section?(words, whole: false)
@@ -29,6 +36,23 @@ module Dude
           private
 
           def file = Path.new(@path)
+
+          def document = Document.new(file, MISSING, UNREADABLE, numbered: true)
+
+          def cut(words)
+            section, digits = split(words)
+            Terminal.abort NO_NUMBER if digits.empty?
+            Terminal.abort TEXT unless section.any? && numbers?(digits)
+            Files.write(@path, document.cut(section, digits.map(&:to_i)))
+            Terminal.puts Env.tilde(@path)
+          end
+
+          def numbers?(words) = words.all? { |word| word.match?(/\A\d+\z/) }
+
+          def split(words)
+            at = words.index('rm')
+            [words.take(at), words.drop(at + 1)]
+          end
         end
       end
     end
