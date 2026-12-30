@@ -1,4 +1,4 @@
-require_relative '../table'
+require_relative 'table'
 require_relative '../local/body'
 
 module Dude
@@ -10,16 +10,16 @@ module Dude
       BUILT_IN = {
         'on' => 'interface/commands/power/on_command',
         'off' => 'interface/commands/power/off_command',
-        'sort' => 'helpers/acts/sort_command',
+        'sort' => 'interface/commands/acts/sort_command',
         'eli' => 'interface/commands/notes/eli/command',
         '-rm' => 'interface/commands/power/restore_command',
         'rm' => 'interface/commands/power/rm_command',
-        'color' => 'helpers/acts/color_command',
-        'mv' => 'helpers/acts/move_command',
-        'timeout' => 'helpers/acts/timeout_command',
-        'new' => 'helpers/new_command',
+        'color' => 'interface/commands/acts/color_command',
+        'mv' => 'interface/commands/acts/move_command',
+        'timeout' => 'interface/commands/acts/timeout_command',
+        'new' => 'interface/commands/new_command',
         'list' => 'interface/commands/views/show_command',
-        'message' => 'helpers/acts/message_command',
+        'message' => 'interface/commands/acts/message_command',
         'role' => 'interface/commands/notes/role_command',
         'gig' => 'interface/commands/notes/gig_command',
         'plan' => 'interface/commands/notes/plan_command',

@@ -12,7 +12,7 @@ require_relative '../helpers/registry'
 require_relative 'grammar/sentence'
 require_relative 'grammar/sentence_help'
 require_relative 'commands/notes/recap_command'
-require_relative '../helpers/transcript_command'
+require_relative 'commands/transcript_command'
 require_relative '../helpers/command'
 require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
@@ -37,9 +37,9 @@ module Dude
       HEARD = Heard::ALL
       Entry = Grammar::Entry
       Registry = Helpers::Registry
-      Usage = Helpers::Usage
+      Usage = Interface::Commands::Usage
       Notes = Dude::Interface::Commands::Notes
-      TranscriptCommand = Helpers::TranscriptCommand
+      TranscriptCommand = Interface::Commands::TranscriptCommand
       Hooks = Interface::Hooks
       Bar = Interface::Bar
       NoWorktree = Minion::NoWorktree

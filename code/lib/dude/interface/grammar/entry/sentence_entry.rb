@@ -1,5 +1,5 @@
 require_relative '../../../terminal'
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../../../dudes/no_dude'
 require_relative '../../bar'
 require_relative '../name'
@@ -8,7 +8,7 @@ require_relative '../names/section_name'
 require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative 'sentence_command'
-require_relative '../../../helpers/usage'
+require_relative '../../commands/usage'
 require_relative '../../../helpers/book_shell'
 require_relative '../../../helpers/registry'
 require_relative '../../../local/body'
@@ -19,7 +19,7 @@ module Dude
       module Entry
         module SentenceEntry
           NoDude = Dudes::NoDude
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar::Names
           include Filters
           Body = Local::Body

@@ -1,7 +1,7 @@
 require_relative '../../grammar/sentence'
 require_relative '../views/list_command'
 require_relative 'switch_command'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -9,7 +9,7 @@ module Dude
       module Power
         class OffCommand
           Grammar = Interface::Grammar
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           ListCommand = Views::ListCommand
 

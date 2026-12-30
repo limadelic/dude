@@ -25,7 +25,7 @@ module Dude
       let(:registry) { Object.new }
       let(:args) { %w[bar lark] }
       let(:roster) { { 'lark' => {} } }
-      let(:named) { [Filters::NAMED, 'lark', 'bar'] }
+      let(:named) { [Interface::Filters::NAMED, 'lark', 'bar'] }
       let(:sut) { described_class.checked(args, registry) }
 
       before { stub(registry).roster { roster } }

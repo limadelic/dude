@@ -6,7 +6,7 @@ require_relative '../../../local/text'
 require_relative '../../../helpers/caller_local'
 require_relative '../../grammar/sentence'
 require_relative 'section_command'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 require_relative '../../../terminal'
 require_relative '../../../files'
 require_relative '../../../refusal'
@@ -20,7 +20,7 @@ module Dude
         class CatCommand
           Grammar = Interface::Grammar
           CallerLocal = Helpers::CallerLocal
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           include Local
 

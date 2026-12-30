@@ -1,6 +1,6 @@
 require_relative 'section_command'
 require_relative '../../../local/plan_file'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 require_relative '../../../env'
 require_relative '../../grammar/names/section_name'
 require_relative '../../../terminal'
@@ -14,7 +14,7 @@ module Dude
         class PlanCommand < SectionCommand
           Grammar = Interface::Grammar
           PlanFile = Local::PlanFile
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           include Grammar::Names
 

@@ -1,10 +1,10 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/interface/cli'
-require_relative '../../../lib/dude/helpers/transcript_command'
+require_relative '../../../lib/dude/interface/commands/transcript_command'
 
 module Dude
   module Helpers
-    describe TranscriptCommand, '.start' do
+    describe Interface::Commands::TranscriptCommand, '.start' do
       let(:quit) { having_attributes(status: 1) }
 
       describe 'a command that takes no name' do

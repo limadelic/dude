@@ -1,5 +1,5 @@
 require_relative '../../../terminal'
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative 'list_rows'
 

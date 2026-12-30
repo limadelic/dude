@@ -1,5 +1,5 @@
 require_relative '../../../terminal'
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../sentence'
 require_relative '../names/default_name'
 require_relative '../sentence_help'
@@ -13,7 +13,7 @@ require_relative '../../target/selection'
 require_relative '../../commands/power/doms_switch'
 require_relative '../../commands/power/switch_command'
 require_relative '../../bar'
-require_relative '../../../helpers/usage'
+require_relative '../../commands/usage'
 
 module Dude
   module Interface
@@ -23,7 +23,7 @@ module Dude
           Grammar = Interface::Grammar
           Bar = Interface::Bar
           Selection = Interface::Target::Selection
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           include Grammar::Names
           include Dudes::Dom

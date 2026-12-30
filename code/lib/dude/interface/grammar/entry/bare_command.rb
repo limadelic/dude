@@ -6,7 +6,7 @@ require_relative '../../hooks'
 require_relative '../../pomo/phase'
 require_relative '../command_shapes'
 require_relative '../sentence_help'
-require_relative '../../../helpers/transcript_command'
+require_relative '../../commands/transcript_command'
 require_relative '../../../local/body'
 
 module Dude
@@ -21,7 +21,7 @@ module Dude
           SentenceHelp = Grammar::SentenceHelp
           FILTERS = Grammar::Sentence::FILTERS
           HOOKS_WORDS = Hooks::WORDS
-          TranscriptCommand = Helpers::TranscriptCommand
+          TranscriptCommand = Interface::Commands::TranscriptCommand
           MINUTES = Pomo::Phase::MINUTES
           SECTIONS = Body.words
           WORDS = {

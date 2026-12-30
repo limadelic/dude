@@ -1,6 +1,6 @@
 require_relative '../../terminal'
 require_relative '../../dudes/dom/store'
-require_relative '../../filters'
+require_relative '../filters'
 require_relative '../../claude/agents'
 require_relative 'exact'
 require_relative '../../dudes/no_dude'

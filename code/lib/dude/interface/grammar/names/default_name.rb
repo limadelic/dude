@@ -1,5 +1,5 @@
 require_relative '../../../env'
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../../../claude/session'
 require_relative '../name'
 require_relative '../sentence'

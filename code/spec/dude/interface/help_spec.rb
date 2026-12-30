@@ -72,11 +72,11 @@ module Dude
         it 'lists every command of dude' do described_class.help(shell) end
       end
 
-      describe TranscriptCommand, '.namespace' do
+      describe Interface::Commands::TranscriptCommand, '.namespace' do
         let(:spaced) { described_class.namespace }
 
         it 'drops _command' do
-          expect(spaced).to eq('dude:helpers:transcript')
+          expect(spaced).to eq('dude:interface:commands:transcript')
         end
       end
 
@@ -89,14 +89,16 @@ module Dude
       end
 
       describe 'the route of transcript help' do
-        before { mock(TranscriptCommand).help(shell, true) }
+        let(:transcript) { Interface::Commands::TranscriptCommand }
+
+        before { mock(transcript).help(shell, true) }
 
         it 'routes transcript help to help' do
           described_class.start(%w[transcript help], shell: shell)
         end
       end
 
-      describe TranscriptCommand, '.help' do
+      describe Interface::Commands::TranscriptCommand, '.help' do
         describe 'the rows of transcript' do
           before do
             mock(shell).print_table(

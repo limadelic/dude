@@ -4,7 +4,7 @@ require_relative '../../../dudes/dom/list'
 require_relative '../../../dudes/dom/selection'
 require_relative '../../../dudes/dom/store'
 require_relative '../../../dudes/lists/list'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -12,7 +12,7 @@ module Dude
       module Views
         class DomsCommand
           Grammar = Interface::Grammar
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           include Dudes::Dom
           DudeList = Dudes::Lists::List

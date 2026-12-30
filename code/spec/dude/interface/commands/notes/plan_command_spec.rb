@@ -52,7 +52,7 @@ module Dude
               let(:words) { %w[@ lana plan] }
 
               before do
-                mock(Terminal).warn(Helpers::Usage::TEXT)
+                mock(Terminal).warn(Usage::TEXT)
                 mock(Terminal).exit(1) { raise SystemExit }
               end
 

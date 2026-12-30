@@ -1,12 +1,12 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/dom/selection'
-require_relative '../../../../lib/dude/filters'
+require_relative '../../../../lib/dude/interface/filters'
 
 module Dude
   module Dudes
     describe Dom::Selection do
       def self.filter_of(kind, name = nil, minus = false)
-        Filters::Filter.new(kind, name, minus)
+        Interface::Filters::Filter.new(kind, name, minus)
       end
 
       let(:sut) { described_class.new(terms) }

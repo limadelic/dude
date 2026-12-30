@@ -89,7 +89,7 @@ module Dude
                 let(:words) { %w[ls eli global] }
 
                 before do
-                  mock(Terminal).warn(Helpers::Usage::TEXT)
+                  mock(Terminal).warn(Usage::TEXT)
                   dont_allow(Native).new
                 end
 
@@ -185,7 +185,7 @@ module Dude
                 let(:words) { %w[ls eli local lark] }
 
                 before do
-                  mock(Terminal).warn(Helpers::Usage::TEXT)
+                  mock(Terminal).warn(Usage::TEXT)
                   dont_allow(Local).new
                 end
 
@@ -198,7 +198,7 @@ module Dude
                 let(:words) { %w[@ lark eli global] }
 
                 before do
-                  mock(Terminal).warn(Helpers::Usage::TEXT)
+                  mock(Terminal).warn(Usage::TEXT)
                   dont_allow(Native).new
                 end
 

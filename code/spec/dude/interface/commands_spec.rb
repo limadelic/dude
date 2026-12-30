@@ -29,9 +29,9 @@ module Dude
 
       it('maps off to OffCommand') { expect(names['off']).to eq(off) }
 
-      it 'maps sort to SortCommand' do
-        expect(names['sort']).to eq('Dude::Helpers::Acts::SortCommand')
-      end
+      let(:sort) { 'Dude::Interface::Commands::Acts::SortCommand' }
+
+      it('maps sort to SortCommand') { expect(names['sort']).to eq(sort) }
 
       let(:eli) { 'Dude::Interface::Commands::Notes::Eli::Command' }
 
@@ -47,28 +47,30 @@ module Dude
         expect(names['rm']).to eq('Dude::Interface::Commands::Power::RmCommand')
       end
 
-      it 'maps color to ColorCommand' do
-        expect(names['color']).to eq('Dude::Helpers::Acts::ColorCommand')
-      end
+      let(:color) { 'Dude::Interface::Commands::Acts::ColorCommand' }
+      let(:move) { 'Dude::Interface::Commands::Acts::MoveCommand' }
+      let(:timeout) { 'Dude::Interface::Commands::Acts::TimeoutCommand' }
 
-      it 'maps mv to MoveCommand' do
-        expect(names['mv']).to eq('Dude::Helpers::Acts::MoveCommand')
-      end
+      it('maps color to ColorCommand') { expect(names['color']).to eq(color) }
 
-      it 'maps timeout to TimeoutCommand' do
-        expect(names['timeout']).to eq('Dude::Helpers::Acts::TimeoutCommand')
+      it('maps mv to MoveCommand') { expect(names['mv']).to eq(move) }
+
+      it('maps timeout to TimeoutCommand') do
+        expect(names['timeout']).to eq(timeout)
       end
 
       it 'maps new to NewCommand' do
-        expect(names['new']).to eq('Dude::Helpers::NewCommand')
+        expect(names['new']).to eq('Dude::Interface::Commands::NewCommand')
       end
 
       let(:show) { 'Dude::Interface::Commands::Views::ShowCommand' }
 
       it('maps list to ShowCommand') { expect(names['list']).to eq(show) }
 
+      let(:message) { 'Dude::Interface::Commands::Acts::MessageCommand' }
+
       it 'maps message to MessageCommand' do
-        expect(names['message']).to eq('Dude::Helpers::Acts::MessageCommand')
+        expect(names['message']).to eq(message)
       end
 
       let(:minion) { 'Dude::Interface::Grammar::Entry::MinionSentence' }

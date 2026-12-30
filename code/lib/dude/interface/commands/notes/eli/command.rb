@@ -1,11 +1,11 @@
 require_relative '../../../../terminal'
-require_relative '../../../../filters'
+require_relative '../../../filters'
 require_relative '../../../grammar/sentence'
 require_relative '../../../../local/checks/eli_check'
 require_relative 'native'
 require_relative 'local'
 require_relative '../../../target/selection'
-require_relative '../../../../helpers/usage'
+require_relative '../../usage'
 
 module Dude
   module Interface
@@ -15,7 +15,7 @@ module Dude
           class Command
             Grammar = Interface::Grammar
             Selection = Interface::Target::Selection
-            include Helpers::Usage
+            include Interface::Commands::Usage
             include Grammar
             NAMED = Filters::NAMED
             EliCheck = Local::Checks::EliCheck

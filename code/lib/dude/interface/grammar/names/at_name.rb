@@ -3,7 +3,7 @@ require_relative '../name'
 require_relative '../../../refusal'
 require_relative '../sentence'
 require_relative '../../commands'
-require_relative '../../../filters'
+require_relative '../../filters'
 
 module Dude
   module Interface

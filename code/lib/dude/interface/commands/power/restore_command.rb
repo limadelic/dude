@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative 'restore'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -8,7 +8,7 @@ module Dude
       module Power
         class RestoreCommand
           Grammar = Interface::Grammar
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
 
           def self.shapes = [[]]

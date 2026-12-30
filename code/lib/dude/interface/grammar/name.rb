@@ -1,5 +1,5 @@
 require_relative 'sentence'
-require_relative '../../filters'
+require_relative '../filters'
 require_relative '../../dudes/birth/choice'
 
 module Dude

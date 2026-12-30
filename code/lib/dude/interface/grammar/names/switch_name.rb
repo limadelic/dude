@@ -1,4 +1,4 @@
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../../commands'
 require_relative '../command_shapes'
 require_relative '../sentence'

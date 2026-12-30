@@ -9,7 +9,7 @@ require_relative '../../../dudes/sleep/relaunch'
 require_relative 'restore_command'
 require_relative '../../target/selection'
 require_relative '../../target/targets'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -19,7 +19,7 @@ module Dude
           Grammar = Interface::Grammar
           Selection = Interface::Target::Selection
           Relaunch = Dudes::Sleep::Relaunch
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           Park = Dudes::Sleep::Park
           StartFolder = Dudes::Birth::StartFolder

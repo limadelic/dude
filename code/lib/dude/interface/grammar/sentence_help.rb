@@ -1,6 +1,6 @@
 require_relative '../../local/body'
 require_relative '../../terminal'
-require_relative '../../helpers/usage'
+require_relative '../commands/usage'
 require_relative '../bar'
 
 module Dude

@@ -1,5 +1,5 @@
 require_relative '../../../env'
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../../cli'
 require_relative '../../../local/body'
 require_relative '../name'

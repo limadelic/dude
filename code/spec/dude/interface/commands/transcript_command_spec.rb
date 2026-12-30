@@ -1,11 +1,11 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/transcript_command'
-require_relative '../../../lib/dude/usage/tally/cache_store'
-require_relative '../../../lib/dude/usage/tally/scanner'
-require_relative '../../../lib/dude/usage/price_table'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/interface/commands/transcript_command'
+require_relative '../../../../lib/dude/usage/tally/cache_store'
+require_relative '../../../../lib/dude/usage/tally/scanner'
+require_relative '../../../../lib/dude/usage/price_table'
 
 module Dude
-  describe Helpers::TranscriptCommand do
+  describe Interface::Commands::TranscriptCommand do
     let(:price) { Object.new }
     let(:cache) { Object.new }
     let(:store) { Object.new }

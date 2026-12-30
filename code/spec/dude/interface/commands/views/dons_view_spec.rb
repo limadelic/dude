@@ -45,7 +45,7 @@ module Dude
             context 'when a word is no minus fork' do
               let(:words) { %w[dons -nags] }
 
-              before { mock(Terminal).warn(Helpers::Usage::TEXT) }
+              before { mock(Terminal).warn(Usage::TEXT) }
 
               it('prints the usage to stderr') { run }
 

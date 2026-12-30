@@ -6,17 +6,17 @@ require_relative '../../../../../lib/dude/interface/commands/notes/cat_command'
 require_relative '../../../../../lib/dude/interface/commands/power/rm_command'
 require_relative '../../../../../lib/dude/interface/commands/power/on_command'
 require_relative '../../../../../lib/dude/interface/commands/power/off_command'
-require_relative '../../../../../lib/dude/helpers/acts/sort_command'
+require_relative '../../../../../lib/dude/interface/commands/acts/sort_command'
 require_relative '../../../../../lib/dude/interface/commands/notes/eli/command'
 require_relative(
   '../../../../../lib/dude/interface/commands/power/restore_command'
 )
-require_relative '../../../../../lib/dude/helpers/acts/color_command'
-require_relative '../../../../../lib/dude/helpers/acts/move_command'
-require_relative '../../../../../lib/dude/helpers/acts/timeout_command'
-require_relative '../../../../../lib/dude/helpers/new_command'
+require_relative '../../../../../lib/dude/interface/commands/acts/color_command'
+require_relative '../../../../../lib/dude/interface/commands/acts/move_command'
+require 'dude/interface/commands/acts/timeout_command'
+require_relative '../../../../../lib/dude/interface/commands/new_command'
 require_relative '../../../../../lib/dude/interface/commands/views/show_command'
-require_relative '../../../../../lib/dude/helpers/acts/message_command'
+require 'dude/interface/commands/acts/message_command'
 require_relative '../../../../../lib/dude/interface/commands/notes/role_command'
 require_relative '../../../../../lib/dude/interface/commands/notes/gig_command'
 require_relative '../../../../../lib/dude/interface/commands/notes/plan_command'
@@ -44,16 +44,16 @@ module Dude
           table = {
             'on' => Commands::Power::OnCommand,
             'off' => Commands::Power::OffCommand,
-            'sort' => Helpers::Acts::SortCommand,
+            'sort' => Commands::Acts::SortCommand,
             'eli' => Commands::Notes::Eli::Command,
             '-rm' => Commands::Power::RestoreCommand,
             'rm' => Commands::Power::RmCommand,
-            'color' => Helpers::Acts::ColorCommand,
-            'mv' => Helpers::Acts::MoveCommand,
-            'timeout' => Helpers::Acts::TimeoutCommand,
-            'new' => Helpers::NewCommand,
+            'color' => Commands::Acts::ColorCommand,
+            'mv' => Commands::Acts::MoveCommand,
+            'timeout' => Commands::Acts::TimeoutCommand,
+            'new' => Commands::NewCommand,
             'list' => Commands::Views::ShowCommand,
-            'message' => Helpers::Acts::MessageCommand,
+            'message' => Commands::Acts::MessageCommand,
             'role' => Commands::Notes::RoleCommand,
             'gig' => Commands::Notes::GigCommand,
             'plan' => Commands::Notes::PlanCommand,
@@ -285,9 +285,11 @@ module Dude
               let(:error) { 'no label for zoo' }
 
               before do
-                stub(Helpers::Acts::SortCommand).new(words, registry) { sort }
+                stub(Commands::Acts::SortCommand).new(words, registry) {
+                  sort
+                }
                 stub(sort).call { raise Dudes::Dom::Unknown, error }
-                guard(Helpers::Acts::SortCommand)
+                guard(Commands::Acts::SortCommand)
               end
 
               it('aborts') do
@@ -310,7 +312,7 @@ module Dude
 
                 before do
                   dont_allow(Dudes::Talk::Message).new
-                  mock(Terminal).warn(Helpers::Usage::TEXT)
+                  mock(Terminal).warn(Commands::Usage::TEXT)
                   guard
                 end
 
@@ -365,8 +367,8 @@ module Dude
 
             before do
               dont_allow(Bar).new
-              guard(Helpers::Acts::MessageCommand)
-              mock(Helpers::Acts::MessageCommand)
+              guard(Commands::Acts::MessageCommand)
+              mock(Commands::Acts::MessageCommand)
                 .new(words, registry) { command }
               mock(command).call
             end
@@ -402,9 +404,11 @@ module Dude
               let(:command) { Object.new }
 
               before do
-                stub(Helpers::NewCommand).new(words, registry) { command }
+                stub(Commands::NewCommand).new(words, registry) {
+                  command
+                }
                 mock(command).call
-                guard(Helpers::NewCommand)
+                guard(Commands::NewCommand)
                 dont_allow(Commands::Notes::LocalNamed).new
               end
 
@@ -416,8 +420,8 @@ module Dude
               let(:command) { Object.new }
 
               before do
-                guard(Helpers::Acts::MessageCommand)
-                mock(Helpers::Acts::MessageCommand)
+                guard(Commands::Acts::MessageCommand)
+                mock(Commands::Acts::MessageCommand)
                   .new(words, registry) { command }
                 mock(command).call
                 dont_allow(Commands::Notes::LocalNamed).new

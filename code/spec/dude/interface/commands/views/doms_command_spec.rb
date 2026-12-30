@@ -27,7 +27,7 @@ module Dude
           end
 
           shared_examples 'the usage' do
-            before { mock(Terminal).warn(Helpers::Usage::TEXT) }
+            before { mock(Terminal).warn(Usage::TEXT) }
 
             it('prints the usage') { run_sut }
             it('exits 1') { expect(run_sut.status).to eq(1) }

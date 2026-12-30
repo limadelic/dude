@@ -1,9 +1,9 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/new_command'
+require_relative '../../../lib/dude/interface/commands/new_command'
 
 module Dude
   module Helpers
-    describe NewCommand do
+    describe Interface::Commands::NewCommand do
       let(:sut) { described_class.new(words, registry) }
       let(:registry) { Object.new }
       let(:parentage) { Object.new }

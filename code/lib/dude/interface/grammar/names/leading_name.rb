@@ -1,4 +1,4 @@
-require_relative '../../../filters'
+require_relative '../../filters'
 require_relative '../sentence/message'
 require_relative '../sentence'
 require_relative '../../../refusal'

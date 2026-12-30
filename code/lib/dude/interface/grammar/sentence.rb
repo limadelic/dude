@@ -1,5 +1,5 @@
 require_relative 'command_shapes'
-require_relative '../../filters'
+require_relative '../filters'
 require_relative 'one_value'
 require_relative 'sentence/alone'
 require_relative 'sentence/sign'

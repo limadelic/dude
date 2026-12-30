@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative 'switch_command'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -8,7 +8,7 @@ module Dude
       module Power
         class OnCommand
           Grammar = Interface::Grammar
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
 
           def self.shapes = [[]]
@@ -19,13 +19,7 @@ module Dude
             @sentence = Sentence.new(words)
           end
 
-          def call = switch.on
-
-          private
-
-          def switch
-            SwitchCommand.new(@words, @registry)
-          end
+          def call = SwitchCommand.new(@words, @registry).on
         end
       end
     end

@@ -3,7 +3,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../../claude/agents'
 require_relative '../../../dudes/dom/store'
 require_relative '../../../dudes/lists/list'
-require_relative '../../../helpers/usage'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -11,7 +11,7 @@ module Dude
       module Views
         class DonsView
           Grammar = Interface::Grammar
-          include Helpers::Usage
+          include Interface::Commands::Usage
           include Grammar
           DudeList = Dudes::Lists::List
           Agents = Claude::Agents

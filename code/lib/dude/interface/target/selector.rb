@@ -1,4 +1,4 @@
-require_relative '../../filters'
+require_relative '../filters'
 require_relative '../grammar/sentence'
 
 module Dude
