@@ -5,7 +5,7 @@ module Dude
   module Dudes
     module Lists
       describe Twins do
-        let(:registry) { Interface::Registry::LOADED }
+        let(:registry) { Object.new }
         let(:sut) { described_class.new(registry) }
         let(:rows) { [] }
         let(:failed) { 'claude is not on PATH' }
