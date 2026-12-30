@@ -36,7 +36,7 @@ module Spec
       log
     end
 
-    def scene(rows: [row], runs: [], log: "", answer: true, now: 10_000, down: nil)
+    def scene(rows: [row], runs: [], log: "", answer: true, now: 10_000, down: nil, off: [])
       list = Object.new
       sent = []
       offs = []
@@ -48,7 +48,7 @@ module Spec
         raise "gh down" if down && args.join(" ").include?(down)
         answer_gh(args, runs, log)
       end
-      stub(Builds).deliver { |name, text| sent << [name, text]; answer }
+      stub(Builds).deliver { |name, text| sent << [name, text]; off.include?(name) ? :off : answer ? :sent : :failed }
       Builds.check(list, now)
       Scene.new(sent, offs, calls)
     end
@@ -81,6 +81,11 @@ module Spec
       it("sends GREEN with the counts to the shipper") { expect(scene(runs: green, log: "2230 examples, 0 failures\n238 scenarios (238 passed)\n").sent).to eq [["dude B", "#{line} GREEN: 2230 specs, 238 scenarios"]] }
       it("leaves GREEN when it arrived") { expect(scene(runs: green).offs).to eq [row] }
       it("sends CANCELLED to the shipper") { expect(scene(runs: [ci("1", "cancelled")]).sent).to eq [["dude B", "#{line} CANCELLED"]] }
+      it("says a fixer that is off to dude and leaves when that arrives") { expect(scene(runs: red, off: ["dude A"]).sent).to eq [["dude A", "#{line} RED: specs"], ["dude", "dude A is off: #{line} RED: specs"]] }
+      it("keeps the row when the fixer is off and dude is off too") { expect(scene(runs: red, off: ["dude A", "dude"]).offs).to eq [] }
+      it("does not tell dude when the fixer fails for another reason") { expect(scene(runs: red, answer: false).sent.map(&:first)).to eq ["dude A"] }
+      it("says a shipper that is off to dude and leaves when that arrives") { expect(scene(runs: green, off: ["dude B"]).offs).to eq [row] }
+      it("tells dude the shipper is off") { expect(scene(runs: green, off: ["dude B"]).sent.last).to eq ["dude", "dude B is off: #{line} GREEN"] }
       it("leaves a green build with no shipper silently") { expect(scene(rows: [alone], runs: green).sent).to eq [] }
       it("leaves a green build with no shipper") { expect(scene(rows: [alone], runs: green).offs).to eq [alone] }
       it("sends a run whose only bad job is quarantined as GREEN") { expect(scene(runs: [ci("1", "failure", jobs: [job("Quarantined specs", "failure")])], log: "2230 examples, 0 failures\n").sent).to eq [["dude B", "#{line} GREEN: 2230 specs"]] }
@@ -98,10 +103,10 @@ module Spec
     end
 
     describe "deliver" do
-      it("sends to the dude named with spaces and the circled fork") { mock(Builds::CALL).run("dude", "dude", "⑂", "spud", "line") { ["", "", ok] }; expect(Builds.deliver("dude ⑂ spud", "line")).to eq true }
-      it("is not arrived when the dude is off") { stub(Builds::CALL).run { ["dude is off", "", ok] }; expect(Builds.deliver("dude A", "line")).to eq false }
-      it("is not arrived when the exit is not 0") { stub(Builds::CALL).run { ["", "", bad] }; expect(Builds.deliver("dude A", "line")).to eq false }
-      it("is not arrived when the call ran out") { stub(Builds::CALL).run { ["", "", nil] }; expect(Builds.deliver("dude A", "line")).to eq false }
+      it("sends to the dude named with spaces and the circled fork") { mock(Builds::CALL).run("dude", "dude", "⑂", "spud", "line") { ["", "", ok] }; expect(Builds.deliver("dude ⑂ spud", "line")).to eq :sent }
+      it("reports the dude off") { stub(Builds::CALL).run { ["dude is off", "", ok] }; expect(Builds.deliver("dude A", "line")).to eq :off }
+      it("reports a failed delivery when the exit is not 0") { stub(Builds::CALL).run { ["", "", bad] }; expect(Builds.deliver("dude A", "line")).to eq :failed }
+      it("reports a failed delivery when the call ran out") { stub(Builds::CALL).run { ["", "", nil] }; expect(Builds.deliver("dude A", "line")).to eq :failed }
     end
 
     describe "gh" do

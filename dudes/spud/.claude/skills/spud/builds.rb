@@ -87,9 +87,9 @@ module Builds
     case state
     when :open
       return false unless now - epoch.to_i > 3600
-      deliver(fixer, "#{line} no result after 60 min")
-    when :red then deliver(fixer, "#{line} #{text}")
-    when :green, :cancelled then shipper.empty? || deliver(shipper, "#{line} #{text}")
+      notify(fixer, "#{line} no result after 60 min")
+    when :red then notify(fixer, "#{line} #{text}")
+    when :green, :cancelled then shipper.empty? || notify(shipper, "#{line} #{text}")
     end
   end
 
@@ -165,9 +165,18 @@ module Builds
     ""
   end
 
+  def notify(name, line)
+    case deliver(name, line)
+    when :sent then true
+    when :off then deliver("dude", "#{name} is off: #{line}") == :sent
+    else false
+    end
+  end
+
   def deliver(name, line)
     out, err, status = CALL.run("dude", *name.split(" "), line)
-    !status.nil? && status.success? && !(out + err).include?("is off")
+    return :off if (out + err).include?("is off")
+    status&.success? ? :sent : :failed
   end
 
   def remote?(repo) = repo.match?(/\A\w+:/)
