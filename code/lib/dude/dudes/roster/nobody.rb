@@ -5,6 +5,7 @@ module Dude
         def initialize(*) = nil
         def make = nil
         def drop = nil
+        def call = nil
       end
     end
   end

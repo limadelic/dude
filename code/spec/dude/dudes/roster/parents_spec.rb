@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/parents'
+require_relative '../../../../lib/dude/dudes/roster/listener'
 
 module Dude
   module Dudes
@@ -81,6 +82,12 @@ module Dude
           mock(locals).new('oak', new) { mock!.call.subject }.ordered
         end
       end
+    end
+
+    describe Roster::Parents, 'by default' do
+      before { mock(Roster::Listener).for(:forks) { Object.new } }
+
+      it('asks the listener for forks') { described_class.new }
     end
   end
 end

@@ -29,6 +29,7 @@ require_relative '../dudes/lists/twins'
 require_relative 'pomo/command'
 require_relative '../dudes/roster/listener'
 require_relative '../local/locals/fork'
+require_relative '../local/locals/writer'
 
 module Dude
   module Interface
@@ -60,9 +61,11 @@ module Dude
       PomoCommand = Pomo::Command
       Listener = Dudes::Roster::Listener
       Fork = Local::Locals::Fork
+      Writer = Local::Locals::Writer
+      HEARD = { fork: Fork, forks: Writer }.freeze
 
       def self.start(*)
-        Listener.hear(fork: Fork)
+        Listener.hear(**HEARD)
         super
       rescue NoDude
         refuse

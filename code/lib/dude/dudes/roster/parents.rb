@@ -1,12 +1,10 @@
-require_relative '../../local/locals/writer'
+require_relative 'listener'
 
 module Dude
   module Dudes
     class Roster
       class Parents
-        Writer = Local::Locals::Writer
-
-        def initialize(locals = Writer)
+        def initialize(locals = Listener.for(:forks))
           @locals = locals
         end
 

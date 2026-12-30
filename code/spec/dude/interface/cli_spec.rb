@@ -6,6 +6,7 @@ require_relative '../../../lib/dude/start/guide'
 require_relative '../../../lib/dude/start/yolo'
 require_relative '../../../lib/dude/dudes/roster/listener'
 require_relative '../../../lib/dude/local/locals/fork'
+require_relative '../../../lib/dude/local/locals/writer'
 
 module Dude
   module Helpers
@@ -13,6 +14,7 @@ module Dude
       Tcr = Start::Commit::Tcr
       Listener = Dudes::Roster::Listener
       Fork = Local::Locals::Fork
+      Writer = Local::Locals::Writer
       let(:sut) { described_class.new }
       let(:tcr_instance) { Object.new }
       let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
@@ -53,7 +55,7 @@ module Dude
       def start(words) = expect { described_class.start(words) }
 
       context 'when a command starts' do
-        before { mock(Listener).hear(fork: Fork) }
+        before { mock(Listener).hear(fork: Fork, forks: Writer) }
 
         it('hears the local') { start(%w[pomo extra]).to raise_error(quit) }
       end
