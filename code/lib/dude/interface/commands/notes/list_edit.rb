@@ -34,6 +34,7 @@ module Dude
           include Grammar
 
           NO_NUMBER = 'rm takes item numbers, try: dude todos rm 1'
+          ONE_NAME = 'name one dude, try: dude NAME todos rm 1'
           RILEY = 'riley cannot be numbered, ' \
                   'change it with: dude set riley WORDS'
 
@@ -45,9 +46,7 @@ module Dude
           end
 
           def call
-            raise Refusal, RILEY if @sentence.command == 'riley'
-            raise Refusal, NO_NUMBER if numbers.empty?
-
+            refuse
             right = Right.new(@own, name)
             raise Refusal, right.reason if right.refused?
 
@@ -55,6 +54,12 @@ module Dude
           end
 
           private
+
+          def refuse
+            raise Refusal, RILEY if @sentence.command == 'riley'
+            raise Refusal, NO_NUMBER if numbers.empty?
+            raise Refusal, ONE_NAME unless one_name?
+          end
 
           def edit(file)
             Lock.new(Lock.key(file)).call do
@@ -90,6 +95,10 @@ module Dude
           def name = @name ||= named? ? named : @own.name
 
           def named? = @sentence.terms.any? { |term| term.kind == NAMED }
+
+          def one_name?
+            @sentence.terms.empty? || @sentence.terms.map(&:kind) == [NAMED]
+          end
 
           def named = Selection.new(@words, @registry).dude_names.first
 

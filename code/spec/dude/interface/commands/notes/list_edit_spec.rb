@@ -47,6 +47,14 @@ module Dude
           it 'refuses riley, it cannot be numbered' do
             expect { run(%w[riley set 1 x]) }.to raise_error(Refusal, /riley/)
           end
+
+          it 'refuses a cut through a name that is not a dude' do
+            refuse(%w[solos todo rm 1])
+          end
+
+          it 'refuses a set through a name that is not a dude' do
+            refuse(%w[solos todo set 1 words])
+          end
         end
       end
     end

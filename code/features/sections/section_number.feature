@@ -282,3 +282,31 @@ Feature: Todos rm and set change the items of a section by number
 
       - water the sprouts
       """
+
+  Scenario: A cut through a name that is not a dude changes nothing
+    * > dude set one first
+    * > dude solos todos rm 1
+      """
+      name one dude, try: dude NAME todos rm 1
+      """
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - one: first
+      """
