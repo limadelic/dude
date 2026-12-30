@@ -123,7 +123,7 @@ module Dude
             let(:gull_parked) { failing }
 
             before do
-              stub(failing).call { raise Claude::Failed, 'no job' }
+              stub(failing).call { raise Claude::Failure::Failed, 'no job' }
               mock(Terminal).puts('gull: no job')
             end
 
@@ -138,7 +138,7 @@ module Dude
 
             before do
               mock(failing).call do
-                raise Claude::Failed, 'no room'
+                raise Claude::Failure::Failed, 'no room'
               end.ordered
               mock(Terminal).puts('gull: no room').ordered
               mock(parked).call { |&block| block.call }.ordered
@@ -247,7 +247,7 @@ module Dude
             before do
               stub(Dudes::Birth::StartFolder).of('otter', nil, registry) { nil }
               stub(Dudes::Sleep::Wake).new('otter', 's1', nil) { failing }
-              stub(failing).call { raise Claude::Failed, 'no folder' }
+              stub(failing).call { raise Claude::Failure::Failed, 'no folder' }
               mock(Dudes::Sleep::Revive).new({}) { revive }.ordered
               mock(Terminal).puts('otter: no folder')
             end
@@ -263,7 +263,7 @@ module Dude
                 folder
               }
               stub(Dudes::Sleep::Wake).new('gull', 'g1', folder) { failing }
-              stub(failing).call { raise Claude::Failed, 'no room' }
+              stub(failing).call { raise Claude::Failure::Failed, 'no room' }
               launch({ 'otter' => 'job1' })
               mock(Terminal).puts('gull: no room').ordered
               mock(Terminal).puts('on: otter').ordered

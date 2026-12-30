@@ -9,7 +9,7 @@ module Dude
         Cli = Claude::Cli
         Agents = Claude::Agents
         Row = Run::Row
-        Named = Claude::Named
+        Named = Claude::Failure::Named
 
         def initialize(name, session)
           @name = name

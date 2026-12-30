@@ -10,7 +10,7 @@ module Dude
       class Unpark
         Record = Claude::Transcript::Record
         Id = Run::Id
-        Named = Claude::Named
+        Named = Claude::Failure::Named
 
         def initialize(name, parked = Parked.new, folder = nil, registry = nil,
           transcripts = Record)

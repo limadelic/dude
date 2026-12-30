@@ -84,15 +84,15 @@ module Dude
 
         context 'when claude is missing' do
           let(:error) do
-            raise Claude::Missing, 'claude is not on PATH'
-          rescue Claude::Missing => e
+            raise Claude::Failure::Missing, 'claude is not on PATH'
+          rescue Claude::Failure::Missing => e
             e
           end
 
           before { stub(undo).call { error } }
 
           it 'raises it again' do
-            expect { sut.call }.to raise_error(Claude::Missing)
+            expect { sut.call }.to raise_error(Claude::Failure::Missing)
           end
         end
 

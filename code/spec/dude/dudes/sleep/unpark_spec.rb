@@ -7,6 +7,7 @@ module Dude
   module Dudes
     module Sleep
       describe Unpark do
+        let(:failed) { Claude::Failure::Failed }
         let(:sut) do
           described_class.new('robin', parked, nil, registry, transcripts)
         end
@@ -131,7 +132,7 @@ module Dude
           let(:text) { 'claude gave no job id' }
 
           it('raises that claude gave no job id') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -142,7 +143,7 @@ module Dude
           before { dont_allow(parked).forget }
 
           it('raises the last line') do
-            expect { sut.call }.to raise_error(Claude::Failed, 'no room')
+            expect { sut.call }.to raise_error(failed, 'no room')
           end
         end
 
@@ -156,7 +157,7 @@ module Dude
           end
 
           it('raises that the dude has no session to bring back') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -170,7 +171,7 @@ module Dude
           end
 
           it('raises that there is no folder') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 

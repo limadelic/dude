@@ -11,7 +11,7 @@ module Dude
   module Dudes
     module Forks
       class Creation
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"

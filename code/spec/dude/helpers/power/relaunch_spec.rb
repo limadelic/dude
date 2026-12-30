@@ -107,7 +107,7 @@ module Dude
             stub(Dudes::Sleep::Arrive).new('robin', 'job1') { robin_seat }
             stub(Dudes::Sleep::Arrive).new('wren', 'job2') { wren_seat }
             stub(robin_seat).call do
-              raise Claude::Failed, 'no transcript for job1'
+              raise Claude::Failure::Failed, 'no transcript for job1'
             end
             mock(wren_seat).call
             stub(Dudes::Sleep::Revive).new(
@@ -187,7 +187,7 @@ module Dude
 
           before do
             stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
-            stub(wake).call { raise Claude::Failed, 'no room' }
+            stub(wake).call { raise Claude::Failure::Failed, 'no room' }
             stub(Dudes::Sleep::Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }

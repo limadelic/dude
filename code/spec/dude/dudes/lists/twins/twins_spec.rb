@@ -111,7 +111,7 @@ module Dude
         end
 
         context 'without claude' do
-          let(:rows) { raise Claude::Missing }
+          let(:rows) { raise Claude::Failure::Missing }
 
           before { mock(Terminal).abort(failed) { raise SystemExit } }
 

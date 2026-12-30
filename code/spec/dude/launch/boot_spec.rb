@@ -99,14 +99,14 @@ module Dude
         it('aborts with the text of a Refusal') { boot }
       end
 
-      context 'when the start raises Claude::Missing' do
+      context 'when the start raises Claude::Failure::Missing' do
         before do
           mock(encoding).default_external = 'UTF-8'
-          mock(cli).start(['walter']) { raise Claude::Missing }
+          mock(cli).start(['walter']) { raise Claude::Failure::Missing }
           mock(Terminal).abort('claude is not on PATH')
         end
 
-        it('aborts with the text of Claude::Missing') { boot }
+        it('aborts with the text of Claude::Failure::Missing') { boot }
       end
 
       context 'with no encoding given' do

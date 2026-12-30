@@ -28,7 +28,7 @@ module Dude
             before { stub(Claude::Cli).start(*argv, chdir: folder) { out } }
 
             it 'raises that claude gave no job id' do
-              expect { launch }.to raise_error(Claude::Failed, message)
+              expect { launch }.to raise_error(Claude::Failure::Failed, message)
             end
           end
         end

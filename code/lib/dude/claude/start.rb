@@ -1,10 +1,11 @@
 require_relative 'ask'
 require_relative 'call'
-require_relative 'failed'
+require_relative 'failure/failed'
 
 module Dude
   module Claude
     class Start
+      Failed = Failure::Failed
       YOLO = 'run `dude yolo` first'
 
       def initialize(call = Call.new, ask = Ask)

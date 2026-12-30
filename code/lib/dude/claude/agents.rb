@@ -1,10 +1,12 @@
-require_relative 'missing'
+require_relative 'failure/missing'
 require_relative '../files'
 require_relative '../shell'
 
 module Dude
   module Claude
     class Agents
+      Missing = Failure::Missing
+
       def rows(*flags)
         all = parsed(*flags)
         flags.include?('--all') ? all : all.select { |row| row['pid'] }

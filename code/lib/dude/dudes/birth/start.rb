@@ -11,7 +11,7 @@ module Dude
     module Birth
       class Start
         Id = Sleep::Run::Id
-        Failed = Claude::Failed
+        Failed = Claude::Failure::Failed
         StateFile = Claude::Job::StateFile
 
         PROMPT = 'Say your name and your job in one line.'

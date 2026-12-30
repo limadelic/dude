@@ -16,7 +16,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Missing)
+          expect { go }.to raise_error(Failure::Missing)
         end
       end
 
@@ -32,7 +32,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Missing, 'oops more')
+          expect { go }.to raise_error(Failure::Missing, 'oops more')
         end
       end
 
@@ -49,7 +49,7 @@ module Dude
         end
 
         it('raises Missing') do
-          expect { go }.to raise_error(Missing, text)
+          expect { go }.to raise_error(Failure::Missing, text)
         end
       end
 

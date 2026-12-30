@@ -1,4 +1,4 @@
-require_relative '../../claude/missing'
+require_relative '../../claude/failure/missing'
 require_relative '../sleep/parked'
 require_relative '../aside'
 require_relative '../../claude/agents'
@@ -9,7 +9,7 @@ module Dude
       class Known
         Agents = Claude::Agents
         Parked = Sleep::Parked
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def self.pool(registry)
           new(registry).pool

@@ -9,7 +9,7 @@ module Dude
     module Sleep
       class Revive
         Agents = Claude::Agents
-        Failed = Claude::Failed
+        Failed = Claude::Failure::Failed
 
         LIMIT = 60
         STEP = 0.5

@@ -15,10 +15,10 @@ module Dude
     let(:err) { '' }
     let(:sut) { described_class.new }
     let(:result) { sut.run('stop', '1a2b3c4d', chdir: folder) }
-    let(:gone) { raise_error(Claude::Failed, "no folder #{folder}") }
-    let(:no_room) { raise_error(Claude::Failed, 'no room') }
-    let(:slow) { raise_error(Claude::Failed, 'warning: slow start') }
-    let(:full) { raise_error(Claude::Failed, 'full ⑂') }
+    let(:gone) { raise_error(Claude::Failure::Failed, "no folder #{folder}") }
+    let(:no_room) { raise_error(Claude::Failure::Failed, 'no room') }
+    let(:slow) { raise_error(Claude::Failure::Failed, 'warning: slow start') }
+    let(:full) { raise_error(Claude::Failure::Failed, 'full ⑂') }
     let(:spawned) { [out, err, status] }
 
     before do
@@ -75,7 +75,7 @@ module Dude
       let(:spawned) { nil }
 
       it('raises Missing') do
-        expect { result }.to raise_error(Claude::Missing)
+        expect { result }.to raise_error(Claude::Failure::Missing)
       end
     end
 
@@ -84,7 +84,7 @@ module Dude
       let(:out) { "starting\nno room\n" }
       let(:error) do
         result
-      rescue Claude::Failed => e
+      rescue Claude::Failure::Failed => e
         e
       end
 

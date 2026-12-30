@@ -13,7 +13,7 @@ module Dude
         StartFolder = Birth::StartFolder
         Move = Dom::Jobs::Move
         Unknown = Dom::Unknown
-        Failed = Claude::Failed
+        Failed = Claude::Failure::Failed
 
         def initialize(name, job, registry = nil)
           @name = name

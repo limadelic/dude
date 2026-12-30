@@ -1,4 +1,4 @@
-require_relative '../../claude/missing'
+require_relative '../../claude/failure/missing'
 require 'json'
 require_relative '../../helpers/registry'
 require_relative '../../claude/job/reader'
@@ -17,7 +17,7 @@ module Dude
         Agents = Claude::Agents
         LOADED = Registry::LOADED
         Reader = Claude::Job::Reader
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def run
           rows = Agents.new.rows('--all')

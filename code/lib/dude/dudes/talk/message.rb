@@ -10,8 +10,8 @@ module Dude
       class Message
         Cli = Claude::Cli
         Agents = Claude::Agents
-        Failed = Claude::Failed
-        Missing = Claude::Missing
+        Failed = Claude::Failure::Failed
+        Missing = Claude::Failure::Missing
 
         INSTRUCTION = 'Hand the words between <words> and </words> to the ' \
                       'session named %s with one SendMessage call, exactly ' \

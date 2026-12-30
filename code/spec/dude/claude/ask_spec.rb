@@ -33,7 +33,7 @@ module Dude
         let(:answer) { false }
 
         it 'raises the refusal of claude' do
-          expect { sut.call }.to raise_error(Claude::Failed, refusal)
+          expect { sut.call }.to raise_error(Claude::Failure::Failed, refusal)
         end
       end
 

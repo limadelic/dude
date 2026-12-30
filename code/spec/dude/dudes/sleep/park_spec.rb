@@ -5,6 +5,9 @@ module Dude
   module Dudes
     module Sleep
       describe Park do
+        let(:failed) { Claude::Failure::Failed }
+        let(:busy) { Claude::Failure::Busy }
+        let(:named) { Claude::Failure::Named }
         let(:sut) do
           described_class.new('robin', session, parked, seat, dead: dead)
         end
@@ -213,7 +216,7 @@ module Dude
             dont_allow(Claude::Cli).run('rm', job)
           end
 
-          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
+          it('raises a failure') { expect(error).to be_a(failed) }
 
           it('says the move failed') { expect(error.message).to eq(denied) }
         end
@@ -225,7 +228,7 @@ module Dude
             ).ordered
             mock(cli).run('stop', job).ordered
             mock(scratch_job).park.ordered
-            mock(cli).run('rm', job).ordered { raise Claude::Failed, 'gone' }
+            mock(cli).run('rm', job).ordered { raise failed, 'gone' }
             dont_allow(seat).call
           end
 
@@ -233,7 +236,7 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('raises a failure') { expect(error).to be_a(Claude::Failed) }
+          it('raises a failure') { expect(error).to be_a(failed) }
         end
 
         context 'when the stop fails' do
@@ -242,7 +245,7 @@ module Dude
               'robin', session, cwd, nil, { 'job' => job }
             ).ordered
             mock(Claude::Cli).run('stop', job).ordered do
-              raise Claude::Failed, 'gone'
+              raise Claude::Failure::Failed, 'gone'
             end
             dont_allow(scratch_job).park
             dont_allow(seat).call
@@ -252,7 +255,7 @@ module Dude
             expect(error.message).to eq('gone')
           end
 
-          it('writes no seat row') { expect(error).to be_a(Claude::Failed) }
+          it('writes no seat row') { expect(error).to be_a(failed) }
         end
 
         context 'when the session changed and the job id is the same' do
@@ -275,7 +278,7 @@ module Dude
             dont_allow(Claude::Cli).run
           end
 
-          it('raises that it is busy') { expect(error).to be_a(Claude::Busy) }
+          it('raises that it is busy') { expect(error).to be_a(busy) }
 
           let(:words) { 'robin is busy, try again when the work is done' }
 
@@ -291,7 +294,7 @@ module Dude
             dont_allow(parked).save
           end
 
-          it('raises before it yields') { expect(error).to be_a(Claude::Busy) }
+          it('raises before it yields') { expect(error).to be_a(busy) }
         end
 
         context 'when the dude is busy and has no seat row' do
@@ -299,7 +302,7 @@ module Dude
 
           before { dont_allow(seat).call }
 
-          it('writes no seat row') { expect(error).to be_a(Claude::Busy) }
+          it('writes no seat row') { expect(error).to be_a(busy) }
         end
 
         context 'when the job has a sub that still runs' do
@@ -547,7 +550,7 @@ module Dude
           end
 
           it('raises that it has no session') do
-            expect(caught).to eq([Claude::Named, 'robin has no session'])
+            expect(caught).to eq([named, 'robin has no session'])
           end
 
           context 'with a block' do

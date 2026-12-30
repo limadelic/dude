@@ -5,6 +5,7 @@ module Dude
   module Dudes
     module Forks
       describe Session do
+        let(:failed) { Claude::Failure::Failed }
         let(:dude) { Object.new }
         let(:registry) { Object.new }
         let(:fresh) { Object.new }
@@ -44,14 +45,14 @@ module Dude
             let(:folder) { nil }
 
             it do
-              expect { sut.start }.to raise_error(Claude::Failed, 'no folder')
+              expect { sut.start }.to raise_error(failed, 'no folder')
             end
           end
 
           context 'when the session is the one of the parent' do
             let(:id) { 'o1' }
 
-            it { expect { sut.start }.to raise_error(Claude::Failed, no_own) }
+            it { expect { sut.start }.to raise_error(failed, no_own) }
           end
         end
 
@@ -80,7 +81,7 @@ module Dude
             before { stub(waiter).call { false } }
 
             it do
-              expect { sut.wait('k9') }.to raise_error(Claude::Failed, no_log)
+              expect { sut.wait('k9') }.to raise_error(failed, no_log)
             end
           end
 

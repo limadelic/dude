@@ -5,7 +5,7 @@ module Dude
     module Sleep
       module Run
         module Row
-          Busy = Claude::Busy
+          Busy = Claude::Failure::Busy
 
           def self.find(rows, session, name)
             refuse(name, of(rows, name))

@@ -9,6 +9,7 @@ module Dude
   module Dudes
     module Sleep
       describe Wake do
+        let(:failed) { Claude::Failure::Failed }
         Move = Dom::Jobs::Move
 
         let(:sut) do
@@ -163,7 +164,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that there is no folder and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, 'no folder')
+            expect { sut.call }.to raise_error(failed, 'no folder')
           end
         end
 
@@ -174,7 +175,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -185,7 +186,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the dude has no session to bring back') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -197,7 +198,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises that the job folder is gone and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -339,7 +340,7 @@ module Dude
           let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
           let(:registry) { fig_registry }
           let(:text) { "no transcript for #{job}" }
-          let(:error) { Claude::Failed }
+          let(:error) { Claude::Failure::Failed }
           let(:mover) { Object.new }
 
           before do
@@ -430,7 +431,7 @@ module Dude
           let(:text) { 'claude gave no job id' }
 
           it('raises that claude gave no job id') do
-            expect { sut.call }.to raise_error(Claude::Failed, text)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
           end
         end
 
@@ -453,7 +454,7 @@ module Dude
           before { dont_allow(Shell).capture3 }
 
           it('raises the ids of both and runs nothing') do
-            expect { sut.call }.to raise_error(Claude::Failed, message)
+            expect { sut.call }.to raise_error(Claude::Failure::Failed, message)
           end
         end
 
@@ -578,7 +579,7 @@ module Dude
           let(:err) { "starting\nno room ⑂🦦\n" }
 
           it('raises the last line that claude printed') do
-            expect { sut.call }.to raise_error(Claude::Failed, 'no room ⑂🦦')
+            expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
           end
         end
 

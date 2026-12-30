@@ -8,7 +8,7 @@ module Dude
       class Route
         Agents = Claude::Agents
         Row = Run::Row
-        Named = Claude::Named
+        Named = Claude::Failure::Named
 
         def initialize(name, session, agents = Agents.new)
           @name = name

@@ -198,13 +198,13 @@ module Dude
 
           context 'when the start fails' do
             it_behaves_like 'a failed start', 'no room',
-              Claude::Failed, 'no room'
+              Claude::Failure::Failed, 'no room'
           end
 
           context 'when claude gives no trust' do
             it_behaves_like 'a failed start',
               'Workspace not trusted. Run `claude` once.',
-              Claude::Failed,
+              Claude::Failure::Failed,
               'Workspace not trusted. Run `claude` once.'
           end
 
@@ -241,10 +241,10 @@ module Dude
           end
 
           context 'when claude is not on the path' do
-            before { breaks([Claude::Missing]) }
+            before { breaks([Claude::Failure::Missing]) }
 
             it('undoes it') do
-              expect { sut.call }.to raise_error(Claude::Missing)
+              expect { sut.call }.to raise_error(Claude::Failure::Missing)
             end
           end
 

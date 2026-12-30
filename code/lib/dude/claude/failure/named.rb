@@ -2,7 +2,9 @@ require_relative 'failed'
 
 module Dude
   module Claude
-    class Named < Failed
+    module Failure
+      class Named < Failed
+      end
     end
   end
 end

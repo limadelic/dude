@@ -2,7 +2,9 @@ require_relative 'failed'
 
 module Dude
   module Claude
-    class NoState < Failed
+    module Failure
+      class NoState < Failed
+      end
     end
   end
 end

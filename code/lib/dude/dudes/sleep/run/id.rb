@@ -6,7 +6,7 @@ module Dude
       module Run
         class Id
           Cli = Claude::Cli
-          Failed = Claude::Failed
+          Failed = Claude::Failure::Failed
 
           def self.parse(out)
             out[/backgrounded\W+(\h+)/, 1]

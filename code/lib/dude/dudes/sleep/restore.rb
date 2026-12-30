@@ -1,7 +1,7 @@
 require_relative '../../env'
 require_relative '../../files'
 require_relative '../../claude/cli'
-require_relative '../../claude/no_state'
+require_relative '../../claude/failure/no_state'
 require_relative '../../claude/job/state_file'
 require_relative 'run/keep'
 require_relative 'scratch'
@@ -11,7 +11,7 @@ module Dude
     module Sleep
       class Restore
         Keep = Run::Keep
-        NoState = Claude::NoState
+        NoState = Claude::Failure::NoState
         StateFile = Claude::Job::StateFile
 
         def initialize(name, job, parked)

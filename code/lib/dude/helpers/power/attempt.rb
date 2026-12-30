@@ -5,8 +5,8 @@ module Dude
   module Helpers
     module Power
       module Attempt
-        Failed = Claude::Failed
-        Named = Claude::Named
+        Failed = Claude::Failure::Failed
+        Named = Claude::Failure::Named
 
         def self.call(name)
           yield

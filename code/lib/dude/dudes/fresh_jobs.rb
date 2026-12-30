@@ -6,8 +6,8 @@ module Dude
     class FreshJobs
       Cli = Claude::Cli
       Agents = Claude::Agents
-      Failed = Claude::Failed
-      Missing = Claude::Missing
+      Failed = Claude::Failure::Failed
+      Missing = Claude::Failure::Missing
 
       def self.live = Agents.new.rows('--all')
 

@@ -10,7 +10,7 @@ module Dude
     module Forks
       class Session
         include Birth
-        Failed = Claude::Failed
+        Failed = Claude::Failure::Failed
 
         def initialize(name, dude, registry)
           @name = name

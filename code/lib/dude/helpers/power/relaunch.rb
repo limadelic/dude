@@ -8,9 +8,9 @@ module Dude
     module Power
       class Relaunch
         include Dudes::Sleep
-        Failed = Claude::Failed
-        NoState = Claude::NoState
-        Named = Claude::Named
+        Failed = Claude::Failure::Failed
+        NoState = Claude::Failure::NoState
+        Named = Claude::Failure::Named
         LIMIT = Revive::LIMIT
 
         def initialize(targets)

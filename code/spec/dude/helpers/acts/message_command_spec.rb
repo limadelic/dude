@@ -204,7 +204,7 @@ module Dude
 
           context 'when a dude does not get the message' do
             before do
-              stub(fern).call { raise Claude::Failed, 'no answer' }
+              stub(fern).call { raise Claude::Failure::Failed, 'no answer' }
               mock(Dudes::Talk::Message).new('elm.fern', text) { fern }
               mock(Dudes::Talk::Message).new('elm.reed', text) { reed }
               mock(Terminal).puts(fern_failed).ordered

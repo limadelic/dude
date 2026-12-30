@@ -14,6 +14,7 @@ module Dude
     module Sleep
       class Park < Stop
         include Claude
+        include Failure
         include Job
         Keep = Run::Keep
 

@@ -37,7 +37,7 @@ module Dude
 
           context 'when the move finds no transcript' do
             let(:lost) { 'no transcript for 1a2b3c4d' }
-            let(:error) { Claude::Failed }
+            let(:error) { Claude::Failure::Failed }
 
             before do
               stub(Birth::StartFolder).of('robin', 'fig', registry) { folder }

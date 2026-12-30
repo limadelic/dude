@@ -41,7 +41,7 @@ module Dude
             mock(Clock).now { Time.at(0) }
             mock(agents).rows { live }
             mock(Restore).new('robin', job, parked) { restore }
-            mock(restore).call { raise Claude::Failed, no_state }
+            mock(restore).call { raise Claude::Failure::Failed, no_state }
           end
 
           let(:no_state) { 'the session did not start' }
@@ -77,7 +77,7 @@ module Dude
             mock(Clock).now { Time.at(0) }
             mock(agents).rows { live }
             mock(Restore).new('robin', job, parked) { restore }
-            mock(restore).call { raise Claude::Failed, no_state }
+            mock(restore).call { raise Claude::Failure::Failed, no_state }
             mock(Restore).new('wren', '5e6f7a8b', parked) { wren }
             mock(wren).call
           end

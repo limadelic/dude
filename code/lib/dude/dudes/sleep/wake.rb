@@ -23,8 +23,8 @@ module Dude
         Move = Dom::Jobs::Move
         Unknown = Dom::Unknown
         Id = Run::Id
-        Failed = Claude::Failed
-        Named = Claude::Named
+        Failed = Claude::Failure::Failed
+        Named = Claude::Failure::Named
 
         def initialize(name, session, folder, parked = Parked.new,
           registry = nil)

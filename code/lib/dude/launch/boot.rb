@@ -1,11 +1,11 @@
 require_relative '../refusal'
-require_relative '../claude/missing'
+require_relative '../claude/failure/missing'
 require_relative '../terminal'
 
 module Dude
   module Launch
     class Boot
-      Missing = Claude::Missing
+      Missing = Claude::Failure::Missing
 
       def initialize(argv, encoding: Encoding)
         @argv = argv

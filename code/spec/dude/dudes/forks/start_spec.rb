@@ -65,7 +65,7 @@ module Dude
             before { stub(Files).json(state) { nil } }
 
             it 'raises that the job has no state' do
-              expect { sut.call }.to raise_error(Claude::Failed, text)
+              expect { sut.call }.to raise_error(Claude::Failure::Failed, text)
             end
           end
         end

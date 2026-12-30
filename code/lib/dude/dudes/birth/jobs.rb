@@ -7,8 +7,8 @@ module Dude
       class Jobs
         Cli = Claude::Cli
         Agents = Claude::Agents
-        Failed = Claude::Failed
-        Missing = Claude::Missing
+        Failed = Claude::Failure::Failed
+        Missing = Claude::Failure::Missing
 
         def initialize(name, agents = Agents.new, claude = Cli)
           @name = name

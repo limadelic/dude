@@ -1,11 +1,13 @@
-require_relative 'failed'
-require_relative 'missing'
+require_relative 'failure/failed'
+require_relative 'failure/missing'
 require_relative '../files'
 require_relative '../shell'
 
 module Dude
   module Claude
     class Call
+      Failed = Failure::Failed
+      Missing = Failure::Missing
       UNSET = {
         'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
       }.freeze

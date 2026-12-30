@@ -5,6 +5,7 @@ module Dude
   module Dudes
     module Sleep
       describe Route do
+        let(:failed) { Claude::Failure::Failed }
         let(:agents) { Object.new }
         let(:session) { 'roster-session' }
         let(:sut) { described_class.new('walter', session, agents) }
@@ -65,7 +66,7 @@ module Dude
             let(:ids) { 'walter has 2 sessions: s1, s2' }
 
             it('raises both ids') do
-              expect { sut.stopped }.to raise_error(Claude::Failed, ids)
+              expect { sut.stopped }.to raise_error(failed, ids)
             end
           end
 

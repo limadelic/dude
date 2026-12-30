@@ -312,13 +312,13 @@ module Dude
       end
 
       context 'when claude is not on PATH' do
-        let(:known_pool) { raise Claude::Missing }
+        let(:known_pool) { raise Claude::Failure::Missing }
         let(:args) { %w[kiwi on] }
 
         before { stub(registry).known { roster.keys } }
 
         it('raises Missing') do
-          expect { rewrite(args) }.to raise_error(Claude::Missing)
+          expect { rewrite(args) }.to raise_error(Claude::Failure::Missing)
         end
         it('reads a bare name') { expect(rewrite(%w[kiwi])).to eq(%w[@ kiwi]) }
       end

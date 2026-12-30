@@ -194,7 +194,7 @@ module Dude
               before do
                 stub(targets).call { dudes }
                 stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
-                stub(park).call { raise Claude::Failed, 'no room' }
+                stub(park).call { raise Claude::Failure::Failed, 'no room' }
                 stub(Dudes::Sleep::Park).new('gull', 'g1', dead: true) do
                   gull_park
                 end
@@ -231,7 +231,7 @@ module Dude
               before do
                 stub(targets).call { dudes }
                 stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
-                stub(park).call { raise Claude::Busy, busy }
+                stub(park).call { raise Claude::Failure::Busy, busy }
                 dont_allow(writer).remove
                 mock(Terminal).puts(busy)
               end

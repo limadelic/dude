@@ -1,4 +1,4 @@
-require_relative '../../claude/missing'
+require_relative '../../claude/failure/missing'
 require_relative '../hush'
 require_relative '../../env'
 require_relative '../../homes'
@@ -14,7 +14,7 @@ module Dude
     module Birth
       class Creation
         Failed = Start::Failed
-        Missing = Claude::Missing
+        Missing = Claude::Failure::Missing
 
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
