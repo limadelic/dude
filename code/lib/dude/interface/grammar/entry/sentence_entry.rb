@@ -7,6 +7,7 @@ require_relative '../sentence'
 require_relative '../names/section_name'
 require_relative '../names/switch_name'
 require_relative '../names/fork_last'
+require_relative '../names/forgotten_move'
 require_relative 'sentence_command'
 require_relative '../../commands/usage'
 require_relative '../../help/book_shell'
@@ -48,6 +49,7 @@ module Dude
           end
 
           def checked(args, registry)
+            ForgottenMove.new(args, registry).check!
             rewrite(args, registry).tap { check_named(_1, registry) }
           end
 

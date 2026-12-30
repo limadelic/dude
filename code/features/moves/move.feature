@@ -29,6 +29,11 @@ Feature: Move a dude to another dom
     * > dude gecko mv plum
       | no dude named gecko |
 
+  @roster:renaming
+  Scenario: A dom without mv says how to move
+    * > dude otter dom plum
+      | move it with: dude otter mv dom plum |
+
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
       | moved wren: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |

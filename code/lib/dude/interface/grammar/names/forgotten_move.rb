@@ -1,0 +1,36 @@
+require_relative '../../../refusal'
+require_relative '../sentence'
+
+module Dude
+  module Interface
+    module Grammar
+      module Names
+        class ForgottenMove
+          def initialize(args, registry)
+            @words = args.flat_map(&:split)
+            @registry = registry
+          end
+
+          def check!
+            return unless forgotten?
+
+            raise Refusal, "move it with: dude #{name} mv dom #{target}"
+          end
+
+          private
+
+          def forgotten?
+            @words.size == 3 && @words[1] == 'dom' && dude? &&
+              !Sentence.known?(target)
+          end
+
+          def dude? = @registry.roster.key?(name)
+
+          def name = @words.first.delete_prefix('@')
+
+          def target = @words.last
+        end
+      end
+    end
+  end
+end
