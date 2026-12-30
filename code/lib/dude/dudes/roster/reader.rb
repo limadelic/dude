@@ -3,14 +3,14 @@ require_relative '../parentage'
 require_relative 'shape'
 require_relative '../../env'
 require_relative '../../files'
-require_relative 'source'
+require_relative 'saved'
 
 module Dude
   module Dudes
     class Roster
       class Reader
         Parentage = Dudes::Parentage
-        Source = Dudes::Roster::Source
+        Saved = Dudes::Roster::Saved
         Shape = Dudes::Roster::Shape
         OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
@@ -31,15 +31,15 @@ module Dude
         end
 
         def initialize(path = nil,
-          source: Source.new(path || self.class.path))
-          @source = source
+          saved: Saved.new(path || self.class.path))
+          @saved = saved
           @roster, @all = {}, {}
           @all_doms, @doms = {}, {}
           @removed_rows = {}
         end
 
         def load
-          assign(@source.read)
+          assign(@saved.read)
         end
 
         def roster
@@ -59,7 +59,7 @@ module Dude
         end
 
         def retired
-          Retired.new(source: @source).tap(&:load)
+          Retired.new(saved: @saved).tap(&:load)
         end
 
         def all_doms

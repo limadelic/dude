@@ -4,7 +4,7 @@ require_relative '../../files'
 module Dude
   module Dudes
     class Roster
-      class Source
+      class Saved
         def initialize(path)
           @path = path
         end

@@ -5,7 +5,7 @@ module Dude
   module Dudes
     describe Roster::Reader do
       let(:file) { stub!.read.with_no_args { data }.subject }
-      let(:sut) { described_class.new(source: file) }
+      let(:sut) { described_class.new(saved: file) }
       let(:reg) { sut.tap(&:load) }
       let(:retired) { sut.retired }
       let(:names) { %w[alpha beta alpha.kent] }
@@ -87,7 +87,7 @@ module Dude
 
         before do
           described_class.path = '/class/silos.json'
-          mock(Roster::Source).new('/class/silos.json') { file }
+          mock(Roster::Saved).new('/class/silos.json') { file }
         end
 
         after { described_class.path = nil }
@@ -98,7 +98,7 @@ module Dude
       describe 'custom path' do
         let(:given) { described_class.new('/given.json').tap(&:load) }
 
-        before { mock(Roster::Source).new('/given.json') { file } }
+        before { mock(Roster::Saved).new('/given.json') { file } }
 
         it('reads the given path') { expect(given.roster.keys).to eq(names) }
       end

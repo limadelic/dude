@@ -17,9 +17,9 @@ module Dude
   module Transcript
     describe Dudes::Roster::Reader do
       let(:registry) do
-        Dudes::Roster::Reader.new('roster.json', source:).tap(&:load)
+        Dudes::Roster::Reader.new('roster.json', saved:).tap(&:load)
       end
-      let(:source) do
+      let(:saved) do
         Object.new.tap do |double|
           stub(double).read { { 'silos' => OAK_SILOS, 'doms' => {} } }
         end
