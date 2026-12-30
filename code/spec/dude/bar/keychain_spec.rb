@@ -10,7 +10,6 @@ module Dude
       let(:session) { {} }
       let(:account) { Object.new }
       let(:provider) { Object.new }
-      let(:spend) { Object.new }
       let(:spend_class) { Object.new }
       let(:builder) do
         described_class.new(session, 0, 0, {}, account:, spend: spend_class)
@@ -29,9 +28,7 @@ module Dude
           let(:shown) { [SectionBuilder::ENTERPRISE_MARK, *bars] }
 
           before do
-            stub(provider).get.with_no_args { spend }
-            stub(spend).daily_bar.with_no_args { '🌞 $0.00' }
-            stub(spend).monthly_bar.with_no_args { '🌛 $12.50' }
+            stub(provider).get.with_no_args { [12.5, 0, nil, nil] }
           end
 
           it('shows the mark, day and month') { expect(usage).to eq shown }
@@ -100,12 +97,8 @@ module Dude
         end
         let(:sut) { described_class.new(cache:, checkpoint:) }
 
-        def bars
-          [sut.get.daily_bar, sut.get.monthly_bar]
-        end
-
         describe 'under DUDE_NO_KEYCHAIN' do
-          let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
+          let(:expected) { [12.5, 0] }
 
           before do
             stub(Env).key?('DUDE_NO_KEYCHAIN') { true }
@@ -118,9 +111,11 @@ module Dude
 
           let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
 
-          it('shows the saved day and month') { expect(bars).to eq expected }
+          it('shows the saved day and month') do
+            expect(sut.get.first(2)).to eq expected
+          end
 
-          it('writes no checkpoint') { bars.then { no_write.call } }
+          it('writes no checkpoint') { sut.get.then { no_write.call } }
 
           {
             'with no cache' => nil,
@@ -143,7 +138,7 @@ module Dude
             end
 
             it('counts the day from zero') do
-              expect(bars.first).to eq '🌞 $12.50'
+              expect(sut.get[1]).to eq 12.5
             end
           end
 
@@ -154,22 +149,7 @@ module Dude
           end
 
           context 'with a limit' do
-            let(:colors) do
-              {
-                red: "\033[31m", green: "\033[32m", yellow: "\033[38;5;226m",
-                reset: "\033[0m", bg_green: "\033[42m", bg_red: "\033[41m",
-                bg_yellow: "\033[48;5;226m"
-              }
-            end
             let(:saved) { { spend: 12.5, limit: 100 } }
-            let(:expected) do
-              [
-                "#{colors[:green]}🌞 #{'░' * 9}#{colors[:reset]}",
-                "#{colors[:red]}🌛 █#{'░' * 8}#{colors[:reset]}"
-              ]
-            end
-
-            before { stub(Time).now.with_no_args { Time.new(2026, 6, 2, 12) } }
 
             {
               'with no status' => {},
@@ -181,9 +161,7 @@ module Dude
               context name do
                 let(:day) { status }
 
-                it('shows the sun at 0 and the moon') do
-                  expect(bars).to eq expected
-                end
+                it('passes the limit') { expect(sut.get.last).to eq 100 }
               end
             end
           end
@@ -214,7 +192,7 @@ module Dude
           end
 
           it('still shows the month spend') do
-            expect(bars.last).to eq '🌛 $12.50'
+            expect(sut.get.first).to eq 12.5
           end
         end
 

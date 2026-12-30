@@ -18,6 +18,7 @@ module Dude
       let(:spend) { Object.new }
       let(:provider) { Object.new }
       let(:bars) { Object.new }
+      let(:data) { [12.5, 0, nil, nil] }
 
       before do
         stub(account).subscription?.with_no_args { false }
@@ -25,7 +26,7 @@ module Dude
         dont_allow(sun).new(session)
         dont_allow(week).new(session)
         mock(spend).new.with_no_args { provider }
-        mock(provider).get.with_no_args { bars }
+        mock(provider).get.with_no_args { data }
       end
 
       context 'with a spend' do
@@ -33,6 +34,7 @@ module Dude
         let(:monthly) { 'monthly-bar' }
 
         before do
+          stub(EnterpriseSpend).new(*data) { bars }
           stub(bars).daily_bar.with_no_args { daily }
           stub(bars).monthly_bar.with_no_args { monthly }
         end
@@ -42,7 +44,7 @@ module Dude
       end
 
       context 'without a spend' do
-        let(:bars) { nil }
+        let(:data) { nil }
 
         it('has no sun and no moon') { expect(usage).to eq([]) }
       end

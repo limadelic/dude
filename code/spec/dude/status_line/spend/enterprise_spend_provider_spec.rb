@@ -43,7 +43,7 @@ module Dude
         describe '#get' do
           let(:cache) { Object.new }
           let(:sut) { described_class.new(cache:, checkpoint:) }
-          let(:bar) { sut.get.monthly_bar }
+          let(:bar) { sut.get.first }
 
           before do
             stub(Env).key?('DUDE_NO_KEYCHAIN') { true }
@@ -52,7 +52,7 @@ module Dude
             mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
           end
 
-          it('reads saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
+          it('reads saved spend with no token') { expect(bar).to eq 40.0 }
 
           context 'with no cache given' do
             let(:sut) { described_class.new(checkpoint:) }
@@ -61,7 +61,7 @@ module Dude
               mock(SpendCache).new.with_no_args { cache }
             end
 
-            it('gets the spend from its cache') { expect(bar).to eq '🌛 $40.00' }
+            it('gets the spend from its cache') { expect(bar).to eq 40.0 }
           end
 
           context 'with no checkpoint given' do
@@ -73,14 +73,14 @@ module Dude
               end
             end
 
-            it('builds its own checkpoint') { expect(bar).to eq '🌛 $40.00' }
+            it('builds its own checkpoint') { expect(bar).to eq 40.0 }
           end
         end
 
         describe 'with DUDE_NO_KEYCHAIN in ENV' do
           let(:cache) { Object.new }
           let(:sut) { described_class.new(cache:, checkpoint:) }
-          let(:bar) { sut.get.monthly_bar }
+          let(:bar) { sut.get.first }
 
           before do
             mock(Env).key?('DUDE_NO_KEYCHAIN') { true }
@@ -89,7 +89,7 @@ module Dude
             dont_allow(AnthropicToken).fetch
           end
 
-          it('reads the saved spend from ENV') { expect(bar).to eq '🌛 $40.00' }
+          it('reads the saved spend from ENV') { expect(bar).to eq 40.0 }
         end
 
         describe 'with a spend for the day' do
@@ -154,16 +154,8 @@ module Dude
 
           context 'with a limit' do
             let(:usage) { { spend: 40.0, limit: 200.0 } }
-            let(:expected) { "\e[38;5;226m🌞 ████████░\e[0m" }
 
-            before do
-              stub(Env).[]('TERMINAL_EMULATOR') { nil }
-              stub(Clock).now.with_no_args { Time.new(2026, 6, 15, 12) }
-            end
-
-            let(:bar) { sut.get.daily_bar }
-
-            it('shows the day against the limit') { expect(bar).to eq expected }
+            it('passes the limit') { expect(sut.get.last).to eq 200.0 }
           end
         end
       end

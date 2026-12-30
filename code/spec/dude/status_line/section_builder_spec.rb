@@ -60,7 +60,8 @@ module Dude
           stub(bar).monthly_bar { month_bar }
         end
       end
-      let(:provider) { Object.new.tap { |p| stub(p).get { bars } } }
+      let(:data) { [12.5, 0, nil, nil] }
+      let(:provider) { Object.new.tap { |p| stub(p).get { data } } }
       let(:pomo) { Object.new.tap { |p| stub(p).to_s } }
       let(:models_piece) do
         Object.new.tap { |m| stub(m).to_s { models_text } }
@@ -153,6 +154,7 @@ module Dude
           stub(sun).new(session) { sun_band }
           stub(week).new(session) { week_band }
           stub(spend).new.with_no_args { provider }
+          stub(EnterpriseSpend).new(*data) { bars }
         end
 
         context 'on a subscription' do
@@ -335,7 +337,7 @@ module Dude
           end
 
           context 'with no spend from the provider' do
-            let(:bars) { nil }
+            let(:data) { nil }
             let(:marked) { [SectionBuilder::ENTERPRISE_MARK, nil, nil] }
 
             it('shows only the mark') { expect(pieces).to eq(marked) }
@@ -363,7 +365,10 @@ module Dude
         let(:pieces) { builder.build(%w[sun moon]) }
         let(:bars_out) { [day_bar, month_bar] }
 
-        before { mock(spend).new.with_no_args { provider }.once }
+        before do
+          mock(spend).new.with_no_args { provider }.once
+          stub(EnterpriseSpend).new(*data) { bars }
+        end
 
         it('asks for the spend provider once') do
           expect(pieces).to eq(bars_out)
@@ -441,6 +446,7 @@ module Dude
 
           before do
             mock(Spend::EnterpriseSpendProvider).new.with_no_args { provider }
+            stub(EnterpriseSpend).new(*data) { bars }
           end
 
           it('takes the spend provider') { expect(usage).to eq(bars_pieces) }

@@ -4,7 +4,6 @@ require_relative '../../env'
 require_relative 'anthropic_token'
 require_relative 'anthropic_spend_client'
 require_relative 'spend_cache'
-require_relative 'enterprise_spend'
 require_relative 'daily_checkpoint'
 require_relative 'memory_checkpoint'
 
@@ -58,9 +57,7 @@ module Dude
         def build_spend(usage)
           checkpoint = today_data(usage[:spend])
           today_spend = spent_today(usage[:spend], checkpoint)
-          EnterpriseSpend.new(
-            usage[:spend], today_spend, checkpoint, usage[:limit]
-          )
+          [usage[:spend], today_spend, checkpoint, usage[:limit]]
         end
 
         def today_data(month_spend)

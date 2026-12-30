@@ -80,7 +80,7 @@ module Dude
           stub(checkpoint).read.with_no_args { locked }
           stub(Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
-          stub(Spend::EnterpriseSpend).new(100.5, 50.5, memory, nil) do
+          stub(EnterpriseSpend).new(100.5, 50.5, memory, nil) do
             enterprise
           end
           stub(enterprise).daily_bar.with_no_args { daily }
@@ -144,7 +144,7 @@ module Dude
           mock(checkpoint).write(**locked) { nil }
           stub(Spend::MemoryCheckpoint).new(locked) { memory }
           stub(memory).read.with_no_args { locked }
-          stub(Spend::EnterpriseSpend).new(100.5, 0, memory, nil) do
+          stub(EnterpriseSpend).new(100.5, 0, memory, nil) do
             enterprise
           end
           stub(enterprise).daily_bar.with_no_args { daily }

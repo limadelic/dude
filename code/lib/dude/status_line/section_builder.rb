@@ -2,6 +2,7 @@ require_relative '../pomo/pomo'
 require_relative 'context'
 require_relative 'models'
 require_relative 'spend/enterprise_spend_provider'
+require_relative 'enterprise_spend'
 require_relative '../usage/bands/sun'
 require_relative '../usage/bands/moon'
 require_relative 'account_band'
@@ -109,7 +110,8 @@ module Dude
       def spending
         return @spending if defined?(@spending)
 
-        @spending = @spend.new.get
+        data = @spend.new.get
+        @spending = data && EnterpriseSpend.new(*data)
       end
 
       def sun_band
