@@ -71,9 +71,21 @@ module Dude
           end
 
           context 'when a word alone is a section of the global' do
-            before { mock(global).section?(%w[git]) { true } }
+            before { mock(global).section?(%w[git], whole: true) { true } }
 
             it('is a global word') { expect(word_alone('git')).to be true }
+          end
+
+          context 'when a word alone is a part of a section' do
+            before { mock(global).section?(%w[rule], whole: true) { false } }
+
+            it('is no section') { expect(word_alone('rule')).to be false }
+          end
+
+          context 'when a section word has a filter' do
+            before { dont_allow(global).section? }
+
+            it('sends it') { expect(bare('git').global_word?).to be false }
           end
 
           context 'when a word alone is a command' do

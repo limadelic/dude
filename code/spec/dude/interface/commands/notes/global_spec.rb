@@ -56,7 +56,7 @@ module Dude
           describe '#section?' do
             before do
               mock(Document).new(doc_path, '', '') { document }
-              mock(document).found?(%w[git]) { true }
+              mock(document).found?(%w[git], whole: false) { true }
             end
 
             it('finds the section') { expect(sut.section?(%w[git])).to be true }

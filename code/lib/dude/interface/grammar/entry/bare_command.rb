@@ -65,9 +65,9 @@ module Dude
 
           def global_word?
             return false unless word && tail.empty?
-            return false if taken?(word)
+            return false if @sentence.filters.any? || taken?(word)
 
-            @global.section?([word])
+            @global.section?([word], whole: true)
           end
 
           def run_global = @global.run([word])

@@ -102,6 +102,15 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       | no section named nothing |
 
   @roster:headed
+  Scenario: A message of one word to a dude is sent when a heading has that word
+    * > dude @haiku Haiku
+      | “Haiku” → sent to haiku |
+
+  Scenario: A part of a heading alone is not a section
+    * > dude rule
+      | Usage: |
+
+  @roster:headed
   Scenario: A dude named like a heading wins over the section
     * > dude haiku
       | ok state: idle pid 4242 |

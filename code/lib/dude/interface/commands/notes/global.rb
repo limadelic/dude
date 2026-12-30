@@ -19,7 +19,9 @@ module Dude
             Document.new(file, missing, unreadable).run(words)
           end
 
-          def section?(words) = Document.new(file, '', '').found?(words)
+          def section?(words, whole: false)
+            Document.new(file, '', '').found?(words, whole:)
+          end
 
           private
 

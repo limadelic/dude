@@ -37,9 +37,9 @@ module Dude
             [head, body(lines, head, heads)]
           end
 
-          def found?(words)
+          def found?(words, whole: false)
             @source.present? &&
-              pick(headings(read), words.join(' ').downcase).size == 1
+              pick(headings(read), words.join(' ').downcase, whole:).size == 1
           end
 
           private
@@ -68,9 +68,10 @@ module Dude
             Terminal.abort "more than one section named #{query}: #{titles}"
           end
 
-          def pick(heads, wanted)
+          def pick(heads, wanted, whole: false)
             exact = heads.find { |head| head.title.downcase == wanted }
             return [exact] if exact
+            return [] if whole
 
             heads.select { |head| head.title.downcase.include?(wanted) }
           end
