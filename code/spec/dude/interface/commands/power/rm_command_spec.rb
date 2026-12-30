@@ -77,6 +77,25 @@ module Dude
               end
             end
 
+            context 'when ls rm takes a fork with a space by number' do
+              let(:words) { %w[ls rm 1] }
+              let(:blocks) do
+                [['🐶 alpha', [['otter ⑂ feat', '  otter ⑂ feat']]]]
+              end
+              let(:dude) { Object.new }
+              let(:fork) { ['@', 'otter ⑂ feat', 'rm'] }
+
+              before do
+                stub(registry).removed { [] }
+                stub(RetireCommand).new(fork, registry) { dude }
+                mock(dude).remove
+              end
+
+              it 'retires the whole name of that row' do
+                sut.call
+              end
+            end
+
             context 'when ls rm takes a struck row by number' do
               let(:words) { %w[ls rm 1] }
               let(:struck) { Object.new }

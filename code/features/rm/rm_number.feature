@@ -32,9 +32,10 @@ Feature: Ls rm N takes out the row of that number
       | removed: plum |
     * > dude ls
       | 🎳 plum                   |
-      | 1  plum                   |
-      | 2  plum                   |
-      | 3  Maple attic disk full  |
+      | ~1  plum                  |
+      | 2  Maple attic disk full  |
+      | 3  otter                  |
+      | 4  otter ⑂ feat           |
 
   @roster:rmnumber
   Scenario: Ls rm 1 takes out plum and no other dude, whole output
@@ -46,19 +47,10 @@ Feature: Ls rm N takes out the row of that number
       """
       🎳 plum
         ~1  plum
-        2  plum
-        3  Maple attic disk full
-        4  otter
-        5  otter ⑂ feat
+        2  Maple attic disk full
+        3  otter
+        4  otter ⑂ feat
       """
-
-  @roster:rmnumber
-  Scenario: Ls rm 1 3 takes out both rows, numbers mean the list before the first cut
-    * > dude ls rm 1 3
-      | removed: plum  |
-      | removed: otter |
-    * > dude ls
-      | 3  Maple attic disk full |
 
   @roster:rmnumber
   Scenario: Ls rm 2 2 takes one row out, the same number counts one time
@@ -95,6 +87,13 @@ Feature: Ls rm N takes out the row of that number
       """
       removed: otter ⑂ feat
       """
+    * > dude ls
+      """
+      🎳 plum
+        1  plum
+        2  Maple attic disk full
+        3  otter
+      """
 
   @roster:rmnumber
   Scenario: Ls rm 1 3 with Maple left between, whole output
@@ -107,11 +106,9 @@ Feature: Ls rm N takes out the row of that number
       """
       🎳 plum
         ~1  plum
-        2  plum
-        3  Maple attic disk full
-        ~4  otter
-        5  otter
-        6  otter ⑂ feat
+        2  Maple attic disk full
+        ~3  otter
+        4  otter ⑂ feat
       """
 
   @roster:rmtwin

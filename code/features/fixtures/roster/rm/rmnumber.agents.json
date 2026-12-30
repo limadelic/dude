@@ -1,5 +1,6 @@
 [
   {
+    "id": "7f1a2b31",
     "name": "plum",
     "state": "idle",
     "pid": 5031,
@@ -7,6 +8,7 @@
     "cwd": "$HOME/bowl"
   },
   {
+    "id": "7f1a2b32",
     "name": "otter",
     "state": "idle",
     "pid": 5032,
@@ -14,6 +16,7 @@
     "cwd": "$HOME/bowl"
   },
   {
+    "id": "7f1a2b33",
     "name": "otter ⑂ feat",
     "state": "idle",
     "pid": 5033,
@@ -21,6 +24,7 @@
     "cwd": "$HOME/bowl"
   },
   {
+    "id": "7f1a2b34",
     "name": "Maple attic disk full",
     "state": "idle",
     "pid": 5034,

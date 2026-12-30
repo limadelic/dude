@@ -95,7 +95,7 @@ module Dude
           end
 
           def retire(name)
-            words = [NAMED, *name.split(' '), 'rm']
+            words = [NAMED, name, 'rm']
             Retire.new(words, @registry).remove
           end
         end
