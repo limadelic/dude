@@ -109,6 +109,8 @@ module Dude
           end
 
           def mv_group(before, after)
+            return if before.include?('set')
+
             [before, 'mv', after] if move?(after) || mid?(after, 'dom')
           end
 

@@ -118,6 +118,16 @@ module Dude
           it('wakes lime.new') { expect(rewrite(args)).to eq(expected) }
         end
 
+        context 'reads a key named like a move after set' do
+          {
+            ['set', 'mv', 'off'] => %w[set mv off],
+            ['set', 'mv', 'dom', 'fig'] => %w[set mv dom fig],
+            ['set', 'mv', 'sage'] => %w[set mv sage]
+          }.each do |args, expected|
+            it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
         context 'reads color as the name sentence' do
           {
             ['kiwi', 'color', 'green'] => %w[@ kiwi color green],

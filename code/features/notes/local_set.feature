@@ -77,6 +77,31 @@ Feature: Set writes or cuts a key line in the local of a dude
       """
 
   @roster:whoami @dude:sprig
+  Scenario: A key that is a command word is cut with off
+    * > dude set mv write the sheet
+    * > dude set mv off
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      """
+
+  @roster:whoami @dude:sprig
   Scenario: The caller writes its own local when it names itself
     * > dude "lark ⑂ sprig" set task write the sheet
 
@@ -205,6 +230,20 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Todo
       - role: nest
+      """
+
+  @roster:reader
+  Scenario: A named dude cuts a key that is a command word with off
+    * > dude new walter
+      | made: walter |
+    * > dude walter set mv write the sheet
+    * > dude walter set mv off
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Todo
+
       """
 
   @roster:reader
