@@ -16,7 +16,7 @@ require_relative '../helpers/transcript_command'
 require_relative '../helpers/command'
 require_relative 'grammar/entry/sentence_entry'
 require_relative '../env'
-require_relative '../disk/hdd'
+require_relative '../usage/disk/hdd'
 require_relative '../start/commit/tcr'
 require_relative '../texts/global'
 require_relative '../minion/no_worktree'
@@ -43,7 +43,7 @@ module Dude
       include Grammar
       extend SentenceHelp
       include Start::Commit
-      include Disk
+      include Dude::Usage::Disk
       include Texts
       include Start
       HomeFile = Dudes::Talk::HomeFile

@@ -1,5 +1,5 @@
 require_relative '../../../minion'
-require_relative '../../../disk/launcher'
+require_relative '../../../usage/disk/launcher'
 require_relative '../sentence'
 
 module Dude
@@ -8,6 +8,8 @@ module Dude
       module Entry
         class MinionSentence
           Grammar = Interface::Grammar
+          Usage = Dude::Usage
+          Disk = Usage::Disk
           Launcher = Disk::Launcher
           include Grammar
 

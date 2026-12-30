@@ -12,7 +12,7 @@ module Dude
           let(:launcher) { Object.new }
 
           before do
-            stub(Disk::Launcher).new { launcher }
+            stub(Usage::Disk::Launcher).new { launcher }
             stub(launcher).start
           end
 

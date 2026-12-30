@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/minion'
-require_relative '../../lib/dude/disk/launcher'
+require_relative '../../lib/dude/usage/disk/launcher'
 
 module Dude
   describe Minion do
@@ -144,7 +144,7 @@ module Dude
     end
 
     context 'with no disk of its own' do
-      before { dont_allow(Disk::Launcher).new }
+      before { dont_allow(Usage::Disk::Launcher).new }
 
       it('starts no disk') { described_class.new('dune.sage', input, rule).run }
     end

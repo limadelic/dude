@@ -256,7 +256,7 @@ module Dude
       end
 
       describe 'hdd' do
-        before { mock(Disk::Hdd).new.mock!.run }
+        before { mock(Interface::Cli::Hdd).new.mock!.run }
 
         it('runs the report') { cli(%w[hdd]) }
       end
