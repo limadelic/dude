@@ -1,10 +1,10 @@
-require_relative '../../settings/settings_record'
+require_relative '../../claude/settings/settings_record'
 
 module Dude
   module Interface
     class Hooks
       class Lines
-        SettingsRecord = Settings::SettingsRecord
+        SettingsRecord = Claude::Settings::SettingsRecord
 
         def self.of(settings)
           (settings['hooks'] || {}).flat_map do |event, groups|

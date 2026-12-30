@@ -1,5 +1,5 @@
-require_relative '../settings/settings_file'
-require_relative '../settings/settings_record'
+require_relative '../claude/settings/settings_file'
+require_relative '../claude/settings/settings_record'
 require_relative '../interface/hooks/recorded'
 require_relative '../interface/hooks/lines'
 require_relative '../files'
@@ -7,7 +7,7 @@ require_relative '../files'
 module Dude
   class Uninstall
     class SettingsCleanup
-      include Settings
+      include Claude::Settings
 
       Hooks = Interface::Hooks
       Lines = Hooks::Lines

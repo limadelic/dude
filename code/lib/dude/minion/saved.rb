@@ -1,10 +1,10 @@
-require_relative '../settings/settings_record'
+require_relative '../claude/settings/settings_record'
 require_relative 'limits'
 
 module Dude
   class Minion
     class Saved
-      SettingsRecord = Settings::SettingsRecord
+      SettingsRecord = Claude::Settings::SettingsRecord
 
       def initialize(record = SettingsRecord.new)
         @record = record

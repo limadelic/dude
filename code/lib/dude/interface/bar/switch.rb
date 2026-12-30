@@ -1,14 +1,14 @@
 require_relative '../../terminal'
 require_relative '../../env'
-require_relative '../../settings/settings_file'
-require_relative '../../settings/settings_record'
+require_relative '../../claude/settings/settings_file'
+require_relative '../../claude/settings/settings_record'
 require_relative 'entry'
 
 module Dude
   module Interface
     class Bar
       class Switch
-        include Settings
+        include Claude::Settings
 
         def self.file
           path = File.join(Env.claude, 'settings.json')

@@ -171,7 +171,8 @@ module Dude
 
         before do
           mock(Env).claude { '/made/up/.claude' }
-          mock(Settings::SettingsFile).new('/made/up/.claude/settings.json') do
+          mock(Claude::Settings::SettingsFile)
+            .new('/made/up/.claude/settings.json') do
             file
           end
         end
@@ -197,7 +198,7 @@ module Dude
         let(:turn) { halt { sut.on } }
 
         before do
-          mock(Settings::SettingsRecord).new { record }
+          mock(Claude::Settings::SettingsRecord).new { record }
           mock(file).write(bare.merge('statusLine' => ours))
           mock(record).put('statusLine', ours)
           mock(Terminal).puts('bar is on')

@@ -13,7 +13,7 @@ module Dude
       class TimeoutCommand
         Grammar = Interface::Grammar
         NoDude = Dudes::NoDude
-        include Settings
+        include Claude::Settings
         include Usage
         NAMED = Filters::NAMED
         Saved = Minion::Saved

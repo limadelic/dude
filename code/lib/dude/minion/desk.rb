@@ -1,7 +1,7 @@
 require_relative '../dudes/sleep/parked'
 require_relative '../files'
 require_relative '../claude/session'
-require_relative '../settings/settings_record'
+require_relative '../claude/settings/settings_record'
 require_relative '../dudes/roster/reader'
 require_relative 'definitions'
 require_relative 'saved'
@@ -10,7 +10,7 @@ require_relative 'target'
 module Dude
   class Minion
     class Desk
-      include Settings
+      include Claude::Settings
       Parked = Dudes::Sleep::Parked
       Reader = Dudes::Roster::Reader
       Session = Claude::Session

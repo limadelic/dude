@@ -298,7 +298,8 @@ module Dude
 
           before do
             stub(Env).home { '/h' }
-            mock(Settings::SettingsFile).new('/h/.claude/dude/bar.json') do
+            mock(Claude::Settings::SettingsFile)
+              .new('/h/.claude/dude/bar.json') do
               store
             end
           end

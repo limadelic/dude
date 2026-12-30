@@ -186,7 +186,7 @@ module Dude
           before do
             stub(known).names { [] }
             stub(known).removed { [] }
-            stub(Settings::Yes).new { yes }
+            stub(Claude::Settings::Yes).new { yes }
             stub(yes).yes? { false }
           end
 

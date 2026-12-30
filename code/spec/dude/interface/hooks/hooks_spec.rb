@@ -54,7 +54,8 @@ module Dude
               stub(Env).bin { '/x/dude' }
               stub(Env).claude { '/h' }
               stub(Hooks::Groups).new('/x/dude') { groups }
-              stub(Settings::SettingsFile).new('/h/settings.json') { file }
+              stub(Claude::Settings::SettingsFile)
+                .new('/h/settings.json') { file }
               stub(Hooks::Lines).new { lines }
             end
 

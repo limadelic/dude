@@ -24,7 +24,7 @@ module Dude
         stub(switch).word { word }
         stub(switch).on? { true }
         dont_allow(switch).off
-        dont_allow(Settings::SettingsFile).new
+        dont_allow(Claude::Settings::SettingsFile).new
       end
 
       describe '#set' do

@@ -392,7 +392,7 @@ module Dude
         )
       end
 
-      before { mock(Settings::SettingsFile).new(path) { file } }
+      before { mock(Claude::Settings::SettingsFile).new(path) { file } }
 
       it('reads the settings of the path') { expect(kept).to be true }
     end
@@ -402,7 +402,7 @@ module Dude
         described_class.new(path, 'record', '/f', file: file)
       end
 
-      before { mock(Settings::SettingsFile).new('record') { record } }
+      before { mock(Claude::Settings::SettingsFile).new('record') { record } }
 
       it('reads the record of the record path') { expect(kept).to be true }
     end

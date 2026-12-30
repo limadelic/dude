@@ -1,9 +1,9 @@
-require_relative '../settings/yes'
+require_relative '../claude/settings/yes'
 
 module Dude
   module Dudes
     class Nobody
-      include Settings
+      include Claude::Settings
 
       TEXT = 'no dudes yet, make one with: dude new'
       YOLO = 'no dudes yet, start with: dude yolo'

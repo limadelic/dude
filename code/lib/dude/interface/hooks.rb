@@ -1,7 +1,7 @@
 require_relative '../terminal'
-require_relative '../settings/settings_file'
+require_relative '../claude/settings/settings_file'
 require_relative '../env'
-require_relative '../settings/settings_record'
+require_relative '../claude/settings/settings_record'
 require_relative 'hooks/groups'
 require_relative 'hooks/wiring'
 require_relative 'hooks/lines'
@@ -9,7 +9,7 @@ require_relative 'hooks/lines'
 module Dude
   module Interface
     class Hooks
-      include Settings
+      include Claude::Settings
 
       USAGE = 'Usage: dude hooks [on|off]'.freeze
       WORDS = %w[on off].freeze

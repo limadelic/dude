@@ -1,4 +1,4 @@
-require_relative '../settings/settings_file'
+require_relative '../claude/settings/settings_file'
 require_relative '../dudes/roster/lock'
 require_relative '../dudes/roster/shape'
 require_relative '../files'
@@ -8,7 +8,7 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class RosterFile
-      include Settings
+      include Claude::Settings
       Lock = Dude::Dudes::Roster::Lock
       Shape = Dude::Dudes::Roster::Shape
       PATH = 'dude/roster.json'.freeze

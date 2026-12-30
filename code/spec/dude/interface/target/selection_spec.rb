@@ -232,7 +232,7 @@ module Dude
             before do
               stub(registry).known { [] }
               stub(agents).rows('--all') { [] }
-              stub(Settings::Yes).new { yes }
+              stub(Claude::Settings::Yes).new { yes }
               stub(yes).yes? { true }
               mock(Terminal).puts(Dudes::Nobody::TEXT)
             end

@@ -1,13 +1,13 @@
 require_relative '../../files'
 require_relative '../../env'
-require_relative '../../settings/settings_file'
+require_relative '../../claude/settings/settings_file'
 require_relative 'line/section_builder'
 
 module Dude
   module Interface
     class Bar
       class State
-        include Settings
+        include Claude::Settings
         PIECES = Line::SectionBuilder::PIECES
 
         def initialize(
