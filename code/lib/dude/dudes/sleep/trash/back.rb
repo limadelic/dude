@@ -1,6 +1,7 @@
 require_relative '../../../env'
 require_relative '../../../files'
 require_relative '../../moves/aside'
+require_relative '../../moves/renamed_flags'
 require_relative '../../birth/name_taken'
 require_relative '../../roster'
 require_relative '../parked'
@@ -12,6 +13,7 @@ module Dude
       class Trash
         class Back
           Aside = Dudes::Moves::Aside
+          RenamedFlags = Dudes::Moves::RenamedFlags
           NameTaken = Dudes::Birth::NameTaken
           Roster = Dudes::Roster
           Parked = Dudes::Sleep::Parked
@@ -36,9 +38,24 @@ module Dude
 
           def give(folder, row)
             name = name_for(folder, row['roster'])
-            @roster.add('dudes', name, back_row(folder, name, row['roster']))
-            @parked.put(name, row['off']) if row['off']
+            back = back_row(folder, name, row['roster'])
+            @roster.add('dudes', name, back)
+            @parked.put(name, parked_row(name, row, back)) if row['off']
             Files.mv(folder, Files.mktmpdir)
+          end
+
+          def parked_row(name, row, back)
+            off = row['off']
+            return off unless off.key?('flags')
+
+            renamer = RenamedFlags.new(name, homes(row, back), {})
+            flags = renamer.call(off['flags'])
+            off.merge('flags' => flags)
+          end
+
+          def homes(row, back)
+            home = row['roster']['home']
+            home ? { home => back['home'] } : {}
           end
 
           def name_for(folder, roster)
