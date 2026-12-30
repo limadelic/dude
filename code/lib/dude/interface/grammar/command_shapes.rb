@@ -7,7 +7,15 @@ module Dude
         COMMANDS = Commands::COMMANDS
 
         NUMBER = /\A\d+\z/
+        ITEM = /\A[1-9]\d*\z/
         JOIN = '⑂'
+        SLOTS = {
+          numbers: ->(words) do
+            words.take_while { |word| word.match?(ITEM) }.size
+          end,
+          number: ->(words) { 1 if words.first&.match?(ITEM) },
+          text: ->(words) { words.size if words.first&.match?(/\S/) }
+        }.freeze
 
         def initialize(commands = COMMANDS)
           @commands = commands
@@ -88,9 +96,7 @@ module Dude
         end
 
         def slot_count(slot, words)
-          if slot == :numbers
-            return words.take_while { |word| word.match?(NUMBER) }.size
-          end
+          return SLOTS[slot].call(words) if SLOTS.key?(slot)
           return name_size(words) if slot == :name && words.first
 
           slot === words.first ? 1 : nil

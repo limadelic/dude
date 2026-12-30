@@ -71,16 +71,16 @@ Feature: Cat prints the local files the caller reads
     Examples: riley, todo, rules, plans
       | section | line                                   |
       | riley   | - riley: keep the sprouts in the light |
-      | todo    | - water the sprouts                    |
-      | rules   | - keep the sprouts damp                |
-      | plans   | - plant the beans                      |
+      | todo    | 1  water the sprouts                   |
+      | rules   | 1  keep the sprouts damp               |
+      | plans   | 1  plant the beans                     |
 
   @dude:heron
   Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
     * > dude <command>
       """
       lark ⑂ sprig
-      - water the sprouts
+      1  water the sprouts
       """
 
     Examples: cat todo, todo

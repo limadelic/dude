@@ -190,5 +190,5 @@ Feature: Local prints the local of this session, or one section of it
     * > dude "lark ⑂ local" todo
       """
       lark ⑂ local
-      - hum the local
+      1  hum the local
       """

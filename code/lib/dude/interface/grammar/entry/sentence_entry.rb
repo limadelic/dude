@@ -6,6 +6,7 @@ require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../names/section_name'
+require_relative '../names/edit_name'
 require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative '../names/forgotten_move'
@@ -99,6 +100,7 @@ module Dude
           def rewrite(args, registry)
             args = ForkLast.call(args)
             swap(args) || bar_name(args, registry) ||
+              EditName.new(args, registry).call ||
               SectionName.new(args, registry).call ||
               SwitchName.rewrite(args, registry, commands.keys, typed, switches)
           end

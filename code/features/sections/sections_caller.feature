@@ -10,10 +10,10 @@ Feature: A verb with no name acts on the caller's own dude
       """
     Examples:
       | verb  | line                                   |
-      | todo  | - water the sprouts                    |
+      | todo  | 1  water the sprouts                  |
       | riley | - riley: keep the sprouts in the light |
-      | rules | - keep the sprouts damp                |
-      | plans | - plant the beans                      |
+      | rules | 1  keep the sprouts damp              |
+      | plans | 1  plant the beans                    |
 
   @dude:moth
   Scenario: A caller with no row and no local above is told to start one

@@ -9,7 +9,7 @@ Feature: A section word with no name means dude
       """
     Examples:
       | word  | line             |
-      | plans | - plan the night |
+      | plans | 1  plan the night |
       | todos | no todos         |
       | riley | no riley         |
 

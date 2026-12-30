@@ -1,0 +1,54 @@
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/interface/commands/notes/list_edit'
+
+module Dude
+  module Interface
+    module Commands
+      module Notes
+        describe ListEdit do
+          let(:file) { '/fig/CLAUDE.local.md' }
+          let(:own) { Object.new }
+
+          def run(words) = ListEdit.new(words, nil, own: own).call
+
+          def cut(number, text)
+            mock(Files).write(file, text)
+            run(%W[todo rm #{number}])
+          end
+
+          def refuse(words)
+            dont_allow(Files).write
+            expect { run(words) }.to raise_error(Refusal)
+          end
+
+          before do
+            stub(own).name { 'lark' }
+            stub(own).path { file }
+            stub(Local::Text).read { "## Todo\n\n- grow\n- call\n" }
+            stub(Local::Recap::Lock).key { 'lock' }
+            stub(Local::Recap::Lock).new { lock }
+            stub(lock).call { |&block| block.call }
+          end
+
+          let(:lock) { Object.new }
+
+          it 'cuts the numbered item and writes the rest' do
+            cut(1, "## Todo\n\n- call\n")
+          end
+
+          it 'refuses a number that is not in the list' do
+            expect { run(%w[todo rm 9]) }.to raise_error(Refusal, /no item 9/)
+          end
+
+          it 'writes nothing when a number is missing' do
+            refuse(%w[todo rm 9])
+          end
+
+          it 'refuses riley, it cannot be numbered' do
+            expect { run(%w[riley set 1 x]) }.to raise_error(Refusal, /riley/)
+          end
+        end
+      end
+    end
+  end
+end
