@@ -1,10 +1,11 @@
-require_relative '../session'
+require_relative '../../claude/session'
 require_relative '../../dudes/roster'
 
 module Dude
   module Local
     module Recap
       class Seat
+        Session = Claude::Session
         Roster = Dudes::Roster
 
         def initialize(id, claude: Env.claude, roster: Roster.new)

@@ -14,9 +14,9 @@ module Dude
 
       before do
         stub(Env).claude { claude }
-        stub(Local::Session).new(nil, claude) { lister }
+        stub(Claude::Session).new(nil, claude) { lister }
         stub(lister).rows { rows }
-        stub(Local::Session).new(id, claude) { named }
+        stub(Claude::Session).new(id, claude) { named }
         stub(named).name { label }
       end
 

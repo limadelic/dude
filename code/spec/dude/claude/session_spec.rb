@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/session'
+require_relative '../../../lib/dude/claude/session'
 
 module Dude
-  module Local
+  module Claude
     describe Session do
       let(:sut) { described_class.new(id, claude) }
       let(:id) { '11111111-2222-3333-4444-555555555555' }

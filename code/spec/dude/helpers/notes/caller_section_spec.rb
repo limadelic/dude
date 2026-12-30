@@ -22,7 +22,7 @@ module Dude
         end
 
         before do
-          stub(Local::Session).current { session }
+          stub(Claude::Session).current { session }
           stub(session).name { caller_name }
           stub(registry).roster { roster }
           stub(Claude::Job::Reader).new { reader }

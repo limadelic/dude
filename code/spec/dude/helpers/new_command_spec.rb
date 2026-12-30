@@ -180,7 +180,7 @@ module Dude
         let(:session) { Object.new }
 
         before do
-          stub(Local::Session).current { session }
+          stub(Claude::Session).current { session }
           stub(session).name { 'wren ⑂ tern' }
           stub(parentage).dom('wren ⑂ tern') { 'fig' }
           solo_made('robin', fig, nil)

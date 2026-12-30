@@ -12,8 +12,8 @@ module Dude
         let(:row) { { 'id' => 'old' } }
 
         before do
-          stub(Session).new('new', '/fig') { current }
-          stub(Session).new('old', '/fig') { previous }
+          stub(Claude::Session).new('new', '/fig') { current }
+          stub(Claude::Session).new('old', '/fig') { previous }
           stub(current).name { 'silo' }
           stub(roster).row('dudes', 'silo') { row }
         end

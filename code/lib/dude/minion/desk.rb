@@ -1,6 +1,6 @@
 require_relative '../dudes/sleep/parked'
 require_relative '../files'
-require_relative '../local/session'
+require_relative '../claude/session'
 require_relative '../settings/settings_file'
 require_relative '../dudes/roster/reader'
 require_relative 'definitions'
@@ -13,7 +13,7 @@ module Dude
       include Settings
       Parked = Dudes::Sleep::Parked
       Reader = Dudes::Roster::Reader
-      Session = Local::Session
+      Session = Claude::Session
 
       def initialize(asked, home = Env.claude)
         @asked = asked

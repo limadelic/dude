@@ -30,7 +30,7 @@ module Dude
       let(:name) { nil }
 
       before do
-        stub(Local::Session).new('sid', '/h') { session }
+        stub(Claude::Session).new('sid', '/h') { session }
         stub(Dudes::Roster::Reader).new('/h/dude/roster.json') { roster }
         stub(Dudes::Sleep::Parked).new('/h/dude/off.json') { parked }
         stub(session).name { name }

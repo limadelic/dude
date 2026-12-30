@@ -1,9 +1,9 @@
-require_relative '../local/session'
+require_relative '../claude/session'
 
 module Dude
   module Dudes
     class Address
-      Session = Local::Session
+      Session = Claude::Session
 
       REF = / \[[^\]]*\]\z/
 

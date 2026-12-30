@@ -169,7 +169,7 @@ module Dude
       before do
         stub(registry).parentage { parentage }
         stub(parentage).dom('oak ⑂ fig') { 'plum' }
-        stub(Local::Session).current { session }
+        stub(Claude::Session).current { session }
         stub(session).name { 'oak ⑂ fig' }
       end
 

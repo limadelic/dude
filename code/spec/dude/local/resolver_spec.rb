@@ -35,7 +35,7 @@ module Dude
         stub(registry).roster { roster }
         stub(registry).doms { doms }
         stub(registry).all_doms { doms }
-        stub(Session).new('sid', claude) { session }
+        stub(Claude::Session).new('sid', claude) { session }
         stub(session).name { name }
         stub(Files).exist?(anything) do |file|
           file.include?('/.claude/silos/') && !file.end_with?('.md')
@@ -78,7 +78,7 @@ module Dude
 
         before do
           stub(Env).home { '/user' }
-          mock(Session).new(nil, claude_path) { session }.at_least(1)
+          mock(Claude::Session).new(nil, claude_path) { session }.at_least(1)
         end
 
         it('reads the session at the claude path') do

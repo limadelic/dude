@@ -1,6 +1,6 @@
 require_relative '../env'
 require_relative '../filters'
-require_relative '../local/session'
+require_relative '../claude/session'
 require_relative 'name'
 require_relative 'sentence'
 require_relative '../dudes/paint'
@@ -11,7 +11,7 @@ module Dude
       COLOR = Dudes::Paint::COLOR
       NAMED = Filters::NAMED
       DEFAULT = Name::DEFAULT
-      Session = Local::Session
+      Session = Claude::Session
 
       ANYWHERE = %w[on off -rm]
       TARGET = [NAMED, DEFAULT]

@@ -19,7 +19,7 @@ module Dude
 
         before do
           stub(registry).roster { roster }
-          stub(Local::Session).current { session }
+          stub(Claude::Session).current { session }
           stub(Env).claude { '/home/fig/.claude' }
           stub(session).name { caller_name }
           stub(Dudes::Nobody).new { nobody }

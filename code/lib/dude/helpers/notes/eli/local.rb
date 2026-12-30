@@ -1,7 +1,7 @@
 require_relative '../../../terminal'
 require_relative '../../../local/block'
 require_relative '../../../local/resolver'
-require_relative '../../../local/session'
+require_relative '../../../claude/session'
 require_relative '../../../dudes/checks/eli_argv'
 require_relative '../../../dudes/no_dude'
 require_relative '../../../eli'
@@ -13,6 +13,7 @@ module Dude
     module Notes
       module Eli
         class Local
+          Session = Claude::Session
           include Dude::Local
           EliArgv = Dudes::Checks::EliArgv
           DudeEli = Dude::Eli

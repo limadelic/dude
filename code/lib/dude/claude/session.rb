@@ -2,7 +2,7 @@ require_relative '../env'
 require_relative '../files'
 
 module Dude
-  module Local
+  module Claude
     class Session
       def self.current = new(Env.session, Env.claude)
 

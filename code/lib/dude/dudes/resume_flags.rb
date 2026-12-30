@@ -1,7 +1,6 @@
 require_relative 'birth/start'
 require_relative '../files'
 require_relative 'skip_flag'
-require_relative '../local/session'
 require_relative 'roster/reader'
 
 module Dude

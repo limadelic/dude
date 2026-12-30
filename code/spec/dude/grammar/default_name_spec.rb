@@ -37,7 +37,7 @@ module Dude
           before do
             session('sid')
             stub(own).name { 'otter' }
-            stub(Local::Session).current { own }
+            stub(Claude::Session).current { own }
           end
 
           it('adds the own dude') { expect(got).to eq(%w[a @ otter]) }

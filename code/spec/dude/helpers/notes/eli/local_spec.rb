@@ -16,7 +16,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
   before do
     stub(registry).roster { roster }
-    stub(Dude::Local::Session).current { session }
+    stub(Dude::Claude::Session).current { session }
     stub(session).name { name }
     stub(Dude::Local::Resolver).path_of(name) { path }
     stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }

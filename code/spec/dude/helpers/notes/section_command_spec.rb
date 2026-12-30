@@ -165,7 +165,7 @@ module Dude
             end
 
             before do
-              stub(Local::Session).current { session }
+              stub(Claude::Session).current { session }
               stub(session).name { 'wren ⑂ sprig' }
               stub(CallerSection).new(
                 %w[@ wren ⑂ sprig todo], registry

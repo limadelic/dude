@@ -1,6 +1,6 @@
 require_relative '../env'
 require_relative '../files'
-require_relative 'session'
+require_relative '../claude/session'
 require_relative 'text'
 require_relative 'location'
 require_relative 'index'
@@ -11,6 +11,7 @@ require_relative '../dudes/locator'
 module Dude
   module Local
     class Resolver
+      Session = Claude::Session
       Don = Dom::Don
       Locator = Dudes::Locator
 

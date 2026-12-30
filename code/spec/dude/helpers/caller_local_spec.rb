@@ -14,7 +14,7 @@ module Dude
       before do
         stub(registry).roster { roster }
         stub(registry).parentage { parentage }
-        stub(Local::Session).current { session }
+        stub(Claude::Session).current { session }
         stub(session).name { 'wren' }
       end
 
