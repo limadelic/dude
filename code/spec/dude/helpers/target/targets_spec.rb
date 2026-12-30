@@ -62,7 +62,7 @@ module Dude
             stub(registry).parentage.with_no_args { parentage }
             stub(Dudes::Aside).takeover(registry, words)
             stub(agents).rows('--all') { agent_rows }
-            stub(Dom::Store).new(registry) { store }
+            stub(Dudes::Dom::Store).new(registry) { store }
             stub(store).load.with_no_args { [] }
             stub_doms
           end
@@ -119,7 +119,7 @@ module Dude
             end
 
             before do
-              stub(Dom::Assignment).new([]) { assignment }
+              stub(Dudes::Dom::Assignment).new([]) { assignment }
               stub(assignment).dom_of(live) { 'plum' }
             end
 
@@ -388,10 +388,10 @@ module Dude
             end
 
             before do
-              stub(Dom::Store).new(registry) { store }
+              stub(Dudes::Dom::Store).new(registry) { store }
               stub(store).load.with_no_args { [] }
               mock(agents).rows('--all') { agent_rows }.ordered
-              mock(Dom::Assignment).new([]) { assignment }.ordered
+              mock(Dudes::Dom::Assignment).new([]) { assignment }.ordered
               mock(assignment).dom_of(agent_rows.first) { 'plum' }.ordered
             end
 

@@ -3,8 +3,8 @@ require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/sentence_help'
-require_relative '../../dom/unknown'
-require_relative '../../dom/cards'
+require_relative '../../dudes/dom/unknown'
+require_relative '../../dudes/dom/cards'
 require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
@@ -23,7 +23,7 @@ module Dude
         Selection = Target::Selection
         include Usage
         include Grammar
-        include Dom
+        include Dudes::Dom
         include Notes
         include Commands
         NAMED = Filters::NAMED

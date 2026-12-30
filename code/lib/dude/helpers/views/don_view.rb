@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/store'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/list'
 
@@ -9,7 +9,7 @@ module Dude
       class DonView
         include Grammar
         DudeList = Dudes::Lists::List
-        Store = Dom::Store
+        Store = Dudes::Dom::Store
 
         def initialize(words, registry)
           @words = words

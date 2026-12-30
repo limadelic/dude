@@ -67,7 +67,7 @@ module Dude
           let(:words) { %w[dom fig timeout] }
 
           before do
-            stub(Dom::Store).new(registry) { store }
+            stub(Dudes::Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
             stub(limits).of(nil, 'fig') { [10, 'dom fig'] }
             dont_allow(saved).save(anything)
@@ -82,7 +82,7 @@ module Dude
           let(:changed) { { 'doms' => { 'fig' => 10 } } }
 
           before do
-            stub(Dom::Store).new(registry) { store }
+            stub(Dudes::Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
             mock(limits).with(:dom, 'fig', 10) { changed }
             mock(saved).save(changed)
@@ -204,7 +204,7 @@ module Dude
           let(:words) { %w[dom gecko timeout 5] }
 
           before do
-            stub(Dom::Store).new(registry) { store }
+            stub(Dudes::Dom::Store).new(registry) { store }
             stub(store).verify!('gecko') { raise Refusal, 'unknown dom: gecko' }
             dont_allow(saved).save(anything)
           end

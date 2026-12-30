@@ -16,13 +16,13 @@ module Dude
 
         before do
           stub(Dudes::Moves::Family).new('plum', :old) { family }
-          stub(Dom::Store).new(:old) { store }
+          stub(Dudes::Dom::Store).new(:old) { store }
         end
 
         describe '#known?' do
           context 'when it is the roster store' do
             before do
-              mock(Dom::Store).new(:old) { store }
+              mock(Dudes::Dom::Store).new(:old) { store }
               stub(store).known?('plum') { true }
             end
 

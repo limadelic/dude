@@ -1,8 +1,8 @@
 require_relative '../../terminal'
 require_relative '../../grammar/sentence'
-require_relative '../../dom/list'
-require_relative '../../dom/selection'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/list'
+require_relative '../../dudes/dom/selection'
+require_relative '../../dudes/dom/store'
 require_relative '../../dudes/lists/list'
 require_relative '../usage'
 
@@ -12,9 +12,9 @@ module Dude
       class DomsCommand
         include Usage
         include Grammar
-        include Dom
+        include Dudes::Dom
         DudeList = Dudes::Lists::List
-        DomSelection = Dom::Selection
+        DomSelection = Dudes::Dom::Selection
 
         DOM_WORDS = %w[forks fork dom]
 

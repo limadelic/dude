@@ -4,7 +4,7 @@ require_relative 'bar'
 require_relative 'hooks'
 require_relative '../terminal'
 require_relative '../dudes/no_dude'
-require_relative '../dom/list'
+require_relative '../dudes/dom/list'
 require_relative '../dudes/lists/list'
 require_relative '../dudes/lists/known'
 require_relative '../dudes/nobody'
@@ -48,7 +48,7 @@ module Dude
       HomeFile = Dudes::Talk::HomeFile
       RecapCommand = Notes::RecapCommand
       TEXT = Usage::TEXT
-      List = Dom::List
+      List = Dudes::Dom::List
       Twins = Dudes::Lists::Twins
       Known = Dudes::Lists::Known
       Nobody = Dudes::Nobody

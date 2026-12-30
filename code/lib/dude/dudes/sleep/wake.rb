@@ -8,8 +8,8 @@ require_relative 'route'
 require_relative '../../claude/transcript/record'
 require_relative '../birth/start_folder'
 require_relative '../parentage'
-require_relative '../../dom/jobs/move'
-require_relative '../../dom/unknown'
+require_relative '../dom/jobs/move'
+require_relative '../dom/unknown'
 require_relative 'unpark'
 
 module Dude

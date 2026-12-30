@@ -13,9 +13,9 @@ module Dude
         let(:dudes) { Object.new }
 
         before do
-          stub(Dom::Store).new(registry) { store }
+          stub(Dudes::Dom::Store).new(registry) { store }
           stub(Dudes::Lists::List).new { dudes }
-          stub(Dom::List).new(store, dudes, anything) { list }
+          stub(Dudes::Dom::List).new(store, dudes, anything) { list }
           stub(list).call { '🔴 fig 3' }
         end
 
@@ -75,9 +75,9 @@ module Dude
           let(:names) { ['fig', 'fig ⑂ dew'] }
 
           before do
-            stub(Dom::List).new(store, dudes, anything) do |_, _, selection|
+            stub(Dudes::Dom::List).new(store, dudes, anything) do |_, _, pick|
               stub(list).call do
-                names.select { |name| selection.keep?(name) }.join("\n")
+                names.select { |name| pick.keep?(name) }.join("\n")
               end
               list
             end

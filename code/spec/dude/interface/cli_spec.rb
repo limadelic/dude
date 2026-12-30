@@ -34,7 +34,7 @@ module Dude
         stub(Registry::LOADED).removed_rows { {} }
         stub(Registry::LOADED).known { [] }
         stub(Registry::LOADED).removed { [] }
-        stub(Dom::List).new { dom_list }
+        stub(Dudes::Dom::List).new { dom_list }
         stub(dom_list).call { 'alpha 2' }
         stub(Dudes::Sleep::Parked).new { parked }
         stub(parked).read { {} }
@@ -296,7 +296,7 @@ module Dude
           stub(Registry::LOADED).all_doms { {} }
           stub(Registry::LOADED).plain_roster { roster }
           stub(Registry::LOADED).parentage { parentage }
-          stub(Dom::Store).new { store }
+          stub(Dudes::Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }
           stub(store).path_of { '/nowhere/zulu' }
           stub(Claude::Job::Reader).new { jobs }

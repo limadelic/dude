@@ -2,9 +2,9 @@ require_relative '../terminal'
 require_relative '../grammar/default_name'
 require_relative '../grammar/name'
 require_relative '../grammar/sentence'
-require_relative '../dom/creation'
-require_relative '../dom/fork_creation'
-require_relative '../dom/store'
+require_relative '../dudes/dom/creation'
+require_relative '../dudes/dom/fork_creation'
+require_relative '../dudes/dom/store'
 require_relative '../dudes/birth/creation'
 require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
@@ -20,12 +20,12 @@ module Dude
     class NewCommand
       Selection = Target::Selection
       include Usage
-      include Dom
+      include Dudes::Dom
       include Grammar
       Targets = Helpers::Target::Targets
       OwnFork = Entry::OwnFork
       Creation = Dudes::Birth::Creation
-      DomCreation = Dom::Creation
+      DomCreation = Dudes::Dom::Creation
       Named = Dudes::Lists::Named
       SINGLE = Grammar::Name::SINGLE
       COLOR = Dudes::Paint::COLOR

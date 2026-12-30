@@ -1,6 +1,6 @@
 coverage/
 site/
 .bundle/
-!/lib/dude/dom/jobs/
-!/spec/dude/dom/jobs/
+!/lib/dude/dudes/dom/jobs/
+!/spec/dude/dudes/dom/jobs/
 !features/fixtures/homes/*/.claude/jobs/

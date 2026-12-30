@@ -1,5 +1,5 @@
-require_relative '../../dom/store'
-require_relative '../../dom/selection'
+require_relative '../../dudes/dom/store'
+require_relative '../../dudes/dom/selection'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
 require_relative '../target/selection'
@@ -8,8 +8,8 @@ module Dude
   module Helpers
     module Power
       class DomsSwitch
-        Store = Dom::Store
-        DomSelection = Dom::Selection
+        Store = Dudes::Dom::Store
+        DomSelection = Dudes::Dom::Selection
         DudeSelection = Target::Selection
 
         def self.for?(sentence)

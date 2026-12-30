@@ -1,10 +1,10 @@
-require_relative '../../dom/don_name'
+require_relative '../../dudes/dom/don_name'
 
 module Dude
   module Helpers
     module Target
       class Sets
-        DonName = Dom::DonName
+        DonName = Dudes::Dom::DonName
 
         def initialize(sources, registry)
           @sources = sources

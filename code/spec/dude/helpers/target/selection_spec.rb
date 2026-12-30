@@ -39,7 +39,7 @@ module Dude
           stub(registry).known_rows { roster_rows }
           stub(store).verify!
           stub(store).verify!('nope') { raise Refusal, 'unknown dom: nope' }
-          stub(Dom::Store).new { store }
+          stub(Dudes::Dom::Store).new { store }
           stub(Claude::Agents).new { agents }
           stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
           stub(Dudes::Sleep::Parked).new { parked }
@@ -696,7 +696,7 @@ module Dude
             let(:don_name) { Object.new }
 
             before do
-              stub(Dom::DonName).new { don_name }
+              stub(Dudes::Dom::DonName).new { don_name }
               stub(don_name).call { 'rec.one' }
               mock(dude_list)
                 .call(nil, forks: false, sets: [['rec.one'], ['rec.one']]) do
@@ -713,7 +713,7 @@ module Dude
             let(:don_name) { Object.new }
 
             before do
-              stub(Dom::DonName).new { don_name }
+              stub(Dudes::Dom::DonName).new { don_name }
               stub(don_name).call { 'rec.one' }
               mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) do
                 'rec.one'

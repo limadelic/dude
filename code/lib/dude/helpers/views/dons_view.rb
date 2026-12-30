@@ -1,7 +1,7 @@
 require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../claude/agents'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/store'
 require_relative '../../dudes/lists/list'
 require_relative '../usage'
 
@@ -13,7 +13,7 @@ module Dude
         include Grammar
         DudeList = Dudes::Lists::List
         Agents = Claude::Agents
-        Store = Dom::Store
+        Store = Dudes::Dom::Store
 
         def initialize(words, registry)
           @words = words

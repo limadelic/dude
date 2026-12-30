@@ -5,7 +5,7 @@ require_relative 'arrive'
 require_relative 'run/resume_flags'
 require_relative '../parentage'
 require_relative '../hush'
-require_relative '../../dom/jobs/sort'
+require_relative '../dom/jobs/sort'
 
 module Dude
   module Dudes

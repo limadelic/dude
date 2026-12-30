@@ -31,7 +31,7 @@ module Dude
       end
 
       before do
-        stub(Dom::Store).new(registry) { store }
+        stub(Dudes::Dom::Store).new(registry) { store }
         stub(store).load { doms }
         stub(Claude::Agents).new { agents }
         stub(agents).rows('--all') { live }
@@ -75,8 +75,8 @@ module Dude
           mock(Terminal).warn(Usage::TEXT)
           mock(Terminal).exit(1) { raise SystemExit.new(1) }
           dont_allow(Dudes::Birth::Creation).new
-          dont_allow(Dom::Creation).new
-          dont_allow(Dom::ForkCreation).new
+          dont_allow(Dudes::Dom::Creation).new
+          dont_allow(Dudes::Dom::ForkCreation).new
         end
 
         it('prints the usage') { run_sut }
@@ -193,7 +193,9 @@ module Dude
         let(:words) { %w[new dom zulu 🦓] }
         let(:zulu) { Object.new }
 
-        before { stub(Dom::Creation).new('zulu', '🦓', registry) { zulu } }
+        before do
+          stub(Dudes::Dom::Creation).new('zulu', '🦓', registry) { zulu }
+        end
 
         context 'when the dom is made' do
           before { mock(zulu).call }
@@ -218,7 +220,7 @@ module Dude
 
         before do
           stub(store).open!('fig')
-          stub(Dom::ForkCreation).new(feat, registry) { fork }
+          stub(Dudes::Dom::ForkCreation).new(feat, registry) { fork }
         end
 
         context 'when the fork is made' do
@@ -230,7 +232,7 @@ module Dude
         context 'when no plain dom is made' do
           before do
             stub(fork).call
-            dont_allow(Dom::Creation).new
+            dont_allow(Dudes::Dom::Creation).new
           end
 
           it('makes no plain dom') { run_sut }
@@ -243,7 +245,7 @@ module Dude
 
         before do
           stub(store).open!('fig')
-          stub(Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
+          stub(Dudes::Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
           mock(fork).call
         end
 
@@ -253,7 +255,7 @@ module Dude
       context 'when the fork has an unknown dom' do
         let(:words) { %w[new dom gecko ⑂ feat] }
 
-        before { dont_allow(Dom::ForkCreation).new }
+        before { dont_allow(Dudes::Dom::ForkCreation).new }
 
         it_behaves_like 'an unknown dom'
       end

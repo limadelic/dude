@@ -1,5 +1,5 @@
-require_relative '../../dom/jobs/move'
-require_relative '../../dom/jobs/sort'
+require_relative '../dom/jobs/move'
+require_relative '../dom/jobs/sort'
 require_relative '../../claude/agents'
 require_relative '../aside'
 require_relative '../choice'

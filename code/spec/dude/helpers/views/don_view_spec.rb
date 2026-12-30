@@ -14,7 +14,7 @@ module Dude
         let(:failure) { 'unknown dom: zulu' }
 
         before do
-          stub(Dom::Store).new(registry) { store }
+          stub(Dudes::Dom::Store).new(registry) { store }
           stub(store).verify!('alpha')
           stub(Dudes::Lists::List).new { dude_list }
           stub(dude_list).dons('alpha') { 'plum' }

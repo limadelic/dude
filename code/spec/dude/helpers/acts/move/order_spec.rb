@@ -13,7 +13,7 @@ module Dude
           Dudes::Moves::MoveTarget.new('pine', 'id-reed', 'fig')
         end
         let(:dudes) { [reed] }
-        let(:fork_off) { [Dom::Unknown, 'crow is off'] }
+        let(:fork_off) { [Dudes::Dom::Unknown, 'crow is off'] }
         let(:taken) { [Refusal, 'pine is there already'] }
         let(:stop) { raise_error(SystemExit) }
 

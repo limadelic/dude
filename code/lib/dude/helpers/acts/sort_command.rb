@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../dom/jobs/sort'
+require_relative '../../dudes/dom/jobs/sort'
 require_relative '../../grammar/sentence'
 require_relative '../target/targets'
 require_relative '../usage'
@@ -11,7 +11,7 @@ module Dude
         include Usage
         include Grammar
         Targets = Helpers::Target::Targets
-        Sort = Dom::Jobs::Sort
+        Sort = Dudes::Dom::Jobs::Sort
 
         def self.shapes = [[]]
 

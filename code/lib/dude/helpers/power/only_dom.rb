@@ -1,4 +1,4 @@
-require_relative '../../dom/retirement'
+require_relative '../../dudes/dom/retirement'
 require_relative '../../grammar/sentence'
 
 module Dude
@@ -6,7 +6,7 @@ module Dude
     module Power
       class OnlyDom
         include Grammar
-        Retirement = Dom::Retirement
+        Retirement = Dudes::Dom::Retirement
 
         def initialize(words)
           @words = words

@@ -1,5 +1,5 @@
-require_relative '../../dom/assignment'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/assignment'
+require_relative '../../dudes/dom/store'
 require_relative '../../env'
 require_relative '../../claude/agents'
 require_relative '../../dudes/aside'
@@ -16,7 +16,7 @@ module Dude
   module Helpers
     module Target
       class Targets
-        include Dom
+        include Dudes::Dom
         Agents = Claude::Agents
         MoveTarget = Dudes::Moves::MoveTarget
         Parked = Dudes::Sleep::Parked

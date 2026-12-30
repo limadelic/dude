@@ -3,7 +3,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/wake'
 require_relative '../../../../lib/dude/claude/transcript/record'
 require_relative '../../../../lib/dude/claude/job/find'
-require_relative '../../../../lib/dude/dom/jobs/move'
+require_relative '../../../../lib/dude/dudes/dom/jobs/move'
 
 module Dude
   module Dudes

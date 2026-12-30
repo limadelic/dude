@@ -111,7 +111,7 @@ module Dude
           let(:cards) { Object.new }
 
           before do
-            mock(Dom::Cards).new('walter', registry) { cards }
+            mock(Dudes::Dom::Cards).new('walter', registry) { cards }
             mock(cards).call
             guard
           end
@@ -124,7 +124,7 @@ module Dude
           let(:command) { Object.new }
 
           before do
-            dont_allow(Dom::Cards).new
+            dont_allow(Dudes::Dom::Cards).new
             stub(Notes::SectionCommand).new(words, registry) { command }
             mock(command).call
             guard(Notes::SectionCommand)
@@ -278,7 +278,7 @@ module Dude
 
             before do
               stub(Acts::SortCommand).new(words, registry) { sort }
-              stub(sort).call { raise Dom::Unknown, error }
+              stub(sort).call { raise Dudes::Dom::Unknown, error }
               guard(Acts::SortCommand)
             end
 

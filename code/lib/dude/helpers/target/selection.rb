@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/store'
 require_relative '../../filters'
 require_relative '../../claude/agents'
 require_relative '../../dudes/lists/exact'
@@ -23,7 +23,7 @@ module Dude
         NAMED = Filters::NAMED
         Agents = Claude::Agents
         Parked = Dudes::Sleep::Parked
-        Store = Dom::Store
+        Store = Dudes::Dom::Store
 
         def initialize(words, registry, sources = Filters.sources,
           renderer: List)

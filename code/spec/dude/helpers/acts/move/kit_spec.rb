@@ -35,7 +35,7 @@ module Dude
 
         describe '#sort' do
           before do
-            mock(Dom::Jobs::Sort).new('plum') { job }
+            mock(Dudes::Dom::Jobs::Sort).new('plum') { job }
             mock(job).call { :done }
           end
 

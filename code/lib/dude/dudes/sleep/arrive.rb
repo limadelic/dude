@@ -1,7 +1,7 @@
 require_relative '../parentage'
 require_relative '../birth/start_folder'
-require_relative '../../dom/jobs/move'
-require_relative '../../dom/unknown'
+require_relative '../dom/jobs/move'
+require_relative '../dom/unknown'
 require_relative '../../claude/cli'
 require_relative 'run/resume_flags'
 

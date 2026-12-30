@@ -1,5 +1,5 @@
 require_relative '../paint'
-require_relative '../../dom/jobs/sort'
+require_relative '../dom/jobs/sort'
 
 module Dude
   module Dudes

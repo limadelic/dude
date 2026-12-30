@@ -4,7 +4,7 @@ require_relative '../claude/session'
 require_relative 'text'
 require_relative 'location'
 require_relative 'index'
-require_relative '../dom/don'
+require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
 
@@ -12,7 +12,7 @@ module Dude
   module Local
     class Resolver
       Session = Claude::Session
-      Don = Dom::Don
+      Don = Dudes::Dom::Don
       Locator = Dudes::Locator
 
       FORK = / ⑂ (.+)\z/

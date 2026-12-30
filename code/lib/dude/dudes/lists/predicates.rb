@@ -1,4 +1,4 @@
-require_relative '../../dom/branch'
+require_relative '../dom/branch'
 require_relative '../parentage'
 
 module Dude

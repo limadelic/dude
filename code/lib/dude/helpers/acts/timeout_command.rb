@@ -1,5 +1,5 @@
 require_relative '../../terminal'
-require_relative '../../dom/store'
+require_relative '../../dudes/dom/store'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/value_group'
@@ -16,7 +16,7 @@ module Dude
         include Usage
         NAMED = Filters::NAMED
         Saved = Minion::Saved
-        Store = Dom::Store
+        Store = Dudes::Dom::Store
         Sentence = Grammar::Sentence
         PATTERNS = Grammar::ValueGroup::PATTERNS
 

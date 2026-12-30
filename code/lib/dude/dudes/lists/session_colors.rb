@@ -1,5 +1,5 @@
 require_relative '../sleep/parked'
-require_relative '../../dom/store'
+require_relative '../dom/store'
 require_relative '../../claude/job/find'
 
 module Dude

@@ -1,4 +1,4 @@
-require_relative '../../dom/jobs/move'
+require_relative '../dom/jobs/move'
 require_relative '../../dudes/moves/relocate/dom'
 require_relative '../../dudes/roster'
 

@@ -254,7 +254,9 @@ module Dude
 
               before do
                 stub(targets).call { dudes }
-                stub(Dom::Retirement).new('plum', registry) { retirement }
+                stub(Dudes::Dom::Retirement).new('plum', registry) do
+                  retirement
+                end
               end
 
               context 'when the dom has dudes' do
@@ -294,7 +296,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom::Retirement).new
+                dont_allow(Dudes::Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -311,7 +313,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom::Retirement).new
+                dont_allow(Dudes::Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -328,7 +330,7 @@ module Dude
                 stub(targets).call { dudes }
                 stub(Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
                 stub(park).call
-                dont_allow(Dom::Retirement).new
+                dont_allow(Dudes::Dom::Retirement).new
                 mock(writer).remove('dudes', 'otter', 'o1')
                 mock(Terminal).puts('removed: otter')
               end
@@ -344,7 +346,7 @@ module Dude
               before do
                 stub(targets).call { raise Refusal, 'unknown dom: gecko' }
                 dont_allow(writer).remove
-                dont_allow(Dom::Retirement).new
+                dont_allow(Dudes::Dom::Retirement).new
               end
 
               it 'marks nothing and goes up' do

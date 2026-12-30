@@ -42,7 +42,7 @@ module Dude
         describe '#call' do
           context 'when the words name a dom' do
             before do
-              mock(Dom::Retirement).new('plum', retired) { dom }.ordered
+              mock(Dudes::Dom::Retirement).new('plum', retired) { dom }.ordered
               mock(dom).restore.ordered
               mock_unmarks
             end
@@ -86,7 +86,7 @@ module Dude
             let(:words) { %w[otter] }
 
             before do
-              dont_allow(Dom::Retirement).new
+              dont_allow(Dudes::Dom::Retirement).new
               mock_unmarks
               mock(Terminal).puts('back: otter')
             end
