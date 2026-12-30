@@ -192,6 +192,62 @@ module Dude
             end
           end
 
+          describe 'without a name' do
+            let(:words) { %w[todo] }
+            let(:own) { Object.new }
+            let(:body) { Object.new }
+            let(:global) { Object.new }
+            let(:lines) { [] }
+            let(:global_lines) { ["- keep: x\n"] }
+
+            before do
+              stub(Local::CallerLocal).new(registry) { own }
+              stub(own).name { nil }
+              stub(own).path { nil }
+              stub(Local::Body).new(nil, 'todo') { body }
+              stub(body).lines { lines }
+              stub(Local::Section::GlobalPart).new(
+                ['todo'], lines, anything
+              ) { global }
+              stub(global).lines { global_lines }
+            end
+
+            context 'when the local and the global have lines' do
+              let(:lines) { ["- call\n"] }
+
+              before do
+                mock(Terminal).puts("1  call\n").ordered
+                mock(Terminal).puts('global').ordered
+                mock(Terminal).puts("- keep: x\n").ordered
+              end
+
+              it('prints the local lines, then the global part') { sut.call }
+            end
+
+            context 'when only the global has lines' do
+              before do
+                mock(Terminal).puts('global').ordered
+                mock(Terminal).puts("- keep: x\n").ordered
+              end
+
+              it('prints only the global part') { sut.call }
+            end
+
+            context 'when the global has no lines either' do
+              let(:global_lines) { [] }
+
+              before do
+                mock(Terminal).abort(SectionCommand::NO_FOLDER) do
+                  raise 'aborted'
+                end
+              end
+
+              it('aborts for no folder') do
+                expect { sut.call }.to raise_error('aborted')
+              end
+            end
+          end
+
           describe '#own_section' do
             let(:words) { %w[todo] }
             let(:own) { Object.new }

@@ -38,9 +38,16 @@ module Dude
           def call
             return ListEdit.new(@words, @registry).call if edit?
             return (Terminal.puts "no #{word}" if super.empty?) unless bare?
-            return read_own unless own.name
+            return unnamed unless own.name
 
             own_section
+          end
+
+          def unnamed
+            return read_own if global_lines.empty?
+
+            Terminal.puts lines_of(own.path).join if local_lines.any?
+            global_part
           end
 
           def own_section

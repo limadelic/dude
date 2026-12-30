@@ -42,6 +42,22 @@ module Dude
           it('keeps all') { expect(sut.lines).to eq(all) }
         end
 
+        context 'when a rule of the global has rows under it' do
+          let(:body) { ["- keep: wet soil\n", "  dry too\n", "- names: one\n"] }
+          let(:local) { ["- names: two\n"] }
+
+          it('keeps the rows with their rule') do
+            expect(sut.lines).to eq(body[0..1])
+          end
+        end
+
+        context 'when the local has the key of a rule with rows' do
+          let(:body) { ["- keep: wet soil\n", "  dry too\n", "- names: one\n"] }
+          let(:local) { ["- keep: dry\n"] }
+
+          it('drops the rows with the rule') { expect(sut.lines).to eq(one) }
+        end
+
         context 'when the global has no such section' do
           let(:local) { [] }
           let(:found) { false }

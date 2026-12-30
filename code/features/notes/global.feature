@@ -148,3 +148,13 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       lark ⑂ sprig
       1  keep the sprouts damp
       """
+
+  @roster:plainrules
+  Scenario: A caller with no name gets the global rules with their rows
+    * > dude rules
+      """
+      global
+      - keep the sprouts damp: twice a day
+        or more when it is hot
+      - names: one word
+      """

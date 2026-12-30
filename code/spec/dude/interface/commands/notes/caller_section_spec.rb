@@ -57,6 +57,8 @@ module Dude
 
             context 'when there is no session and no local above' do
               let(:caller_name) { nil }
+              let(:none) { Object.new }
+              let(:part) { Object.new }
               let(:start) do
                 "no local here or above, start one with: dude set KEY WORDS\n"
               end
@@ -64,6 +66,12 @@ module Dude
               before do
                 stub(Env).here { '/fixture/plum' }
                 stub(Files).file?(anything) { false }
+                stub(Local::Body).new(nil, 'todo') { none }
+                stub(none).lines { [] }
+                stub(Local::Section::GlobalPart).new(
+                  ['todo'], [], anything
+                ) { part }
+                stub(part).lines { [] }
               end
 
               it('aborts with the command that starts one') do

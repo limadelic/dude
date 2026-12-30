@@ -1,3 +1,5 @@
+require_relative 'items'
+
 module Dude
   module Local
     module Section
@@ -11,19 +13,17 @@ module Dude
         def lines
           return [] unless @global.section?(@words, whole: true)
 
-          rules.reject { |line| taken.include?(key(line)) }
+          rules.reject { |group| taken.include?(key(group.first)) }.flatten
         end
 
         private
 
         def rules
           _, body = @global.take(@words)
-          items(body)
+          Items.new(body).items
         end
 
-        def taken = items(@local).map { |line| key(line) }
-
-        def items(lines) = lines.select { |line| line.start_with?('- ') }
+        def taken = Items.new(@local).items.map { |group| key(group.first) }
 
         def key(line) = line.delete_prefix('- ').split(':').first.to_s.strip
       end
