@@ -18,6 +18,7 @@ Feature: On and off start and stop dudes
         otter
       """
 
+  @roster:diedon
   Scenario: On starts a dude that is off
     * > dude wren on
       | on: wren |
