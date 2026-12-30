@@ -40,6 +40,17 @@ module Dude
             it('writes the riley') { run }
           end
 
+          context 'in capitals with words' do
+            let(:words) { %w[set Riley is down] }
+
+            before do
+              mock(Local::Key::KeySet).new(path, 'riley', 'is down') { write }
+              mock(write).call
+            end
+
+            it('writes the riley') { run }
+          end
+
           context 'when it is cut' do
             let(:words) { %w[set riley off] }
 

@@ -7,6 +7,7 @@ module Dude
       class KeyLine
         TODO = 'Todo'
         RILEY = 'Riley'
+        LOCALS = 'Locals'
         LEVEL = '##'
         DEPTH = '#{1,2}'
 
@@ -46,10 +47,26 @@ module Dude
         def inserted
           name = @key == 'riley' ? RILEY : TODO
           section = Section.new(@lines, name, LEVEL, DEPTH)
-          return [*@lines, "\n", "## #{name}\n", entry] unless section.start
+          return filled(section) if section.start
+          return riley_placed if name == RILEY
 
-          filled = section.body.reject { |i| @lines[i].strip.empty? }.last
-          @lines.dup.insert(filled ? filled + 1 : section.start + 1, entry)
+          [*@lines, "\n", "## #{TODO}\n", entry]
+        end
+
+        def filled(section)
+          last = section.body.reject { |i| @lines[i].strip.empty? }.last
+          @lines.dup.insert(last ? last + 1 : section.start + 1, entry)
+        end
+
+        def riley_placed
+          at = @lines.index { |line| section?(line) }
+          return [*@lines, "\n", "## #{RILEY}\n", entry] unless at
+
+          [*@lines[0...at], "## #{RILEY}\n", entry, "\n", *@lines[at..]]
+        end
+
+        def section?(line)
+          Section.heading?(line, LEVEL) && line.rstrip != "#{LEVEL} #{LOCALS}"
         end
       end
     end

@@ -52,7 +52,10 @@ module Dude
           raise NoDude, "no dude named #{named_word}" if named? && !name
         end
 
-        def key = @sentence.words[1].delete_suffix(':')
+        def key
+          word = @sentence.words[1].delete_suffix(':')
+          word.downcase == 'riley' ? 'riley' : word
+        end
 
         def text = @sentence.words.drop(2).join(' ')
 

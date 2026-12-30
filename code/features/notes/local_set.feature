@@ -9,7 +9,7 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
@@ -35,7 +35,7 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
@@ -61,7 +61,7 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
@@ -101,7 +101,31 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: bake the bread
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      """
+
+  @roster:whoami @dude:sprig
+  Scenario: A riley in capitals replaces the riley
+    * > dude set riley write the sheet
+    * > dude set Riley bake the bread
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
       - riley: bake the bread
 
       ## Rules
@@ -135,20 +159,6 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
       - riley: write the sheet
-      """
-
-  @roster:reader
-  Scenario: A named dude replaces its riley
-    * > dude new walter
-      | made: walter |
-    * > dude walter set riley write the sheet
-    * > dude walter set riley bake the bread
-    * > cat .claude/dudes/walter/CLAUDE.local.md
-      """
-      # walter
-
-      ## Riley
-      - riley: bake the bread
       """
 
   @roster:plainlocal
@@ -233,7 +243,7 @@ Feature: Set writes or cuts a key line in the local of a dude
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 

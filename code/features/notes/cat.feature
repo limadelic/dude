@@ -20,7 +20,7 @@ Feature: Cat prints the local files the caller reads
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
@@ -69,11 +69,11 @@ Feature: Cat prints the local files the caller reads
       """
 
     Examples: riley, todo, rules, plans
-      | section | line                            |
-      | riley   | - keep the sprouts in the light |
-      | todo    | - water the sprouts             |
-      | rules   | - keep the sprouts damp         |
-      | plans   | - plant the beans               |
+      | section | line                                   |
+      | riley   | - riley: keep the sprouts in the light |
+      | todo    | - water the sprouts                    |
+      | rules   | - keep the sprouts damp                |
+      | plans   | - plant the beans                      |
 
   @dude:heron
   Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat

@@ -9,7 +9,7 @@ Feature: Local prints the local of this session, or one section of it
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
@@ -39,7 +39,7 @@ Feature: Local prints the local of this session, or one section of it
       """
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
       """
 
     Examples:
@@ -115,7 +115,7 @@ Feature: Local prints the local of this session, or one section of it
 
       ## Riley
 
-      - keep the sprouts in the light
+      - riley: keep the sprouts in the light
 
       ## Rules
 
