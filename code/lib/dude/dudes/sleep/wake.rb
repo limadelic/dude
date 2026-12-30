@@ -9,8 +9,6 @@ require_relative '../../claude/transcript/record'
 require_relative '../birth/start_folder'
 require_relative '../parentage'
 require_relative '../../dom/jobs/move'
-require_relative '../../dom/jobs/sort'
-require_relative '../hush'
 require_relative '../../dom/unknown'
 require_relative 'unpark'
 
@@ -24,8 +22,6 @@ module Dude
         StartFolder = Birth::StartFolder
         Parentage = Dudes::Parentage
         Move = Dom::Jobs::Move
-        Sort = Dom::Jobs::Sort
-        Hush = Dudes::Hush
         Unknown = Dom::Unknown
         Id = Run::Id
         Failed = Claude::Failure::Failed
@@ -45,18 +41,12 @@ module Dude
           return on_already(live) if live
 
           row = route.stopped
-          return sorted { respawn(row) } if row
+          return respawn(row) if row
 
-          sorted { revive }
+          revive
         end
 
         private
-
-        def sorted
-          woken = yield
-          Hush.attempt { Sort.new(dom).call } if dom
-          woken
-        end
 
         def route = @route ||= Route.new(@name, @session)
 

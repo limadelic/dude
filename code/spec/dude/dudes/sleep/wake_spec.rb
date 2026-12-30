@@ -75,7 +75,6 @@ module Dude
           Object.new.tap { |file| stub(file).exist? { exists } }
         end
         let(:no_job) { Object.new.tap { |found| stub(found).call { nil } } }
-        let(:sorter) { Object.new.tap { |sort| stub(sort).call } }
 
         before do
           stub(Claude::Transcript::Record).new(session) { transcript }
@@ -91,7 +90,6 @@ module Dude
           stub(Files).file? { |path| disk.include?(path) }
           stub(Claude::Job::Find).new(anything, anything) { no_job }
           stub(Claude::Job::Find).session(anything) { nil }
-          stub(Dom::Jobs::Sort).new(anything) { sorter }
         end
 
         context 'when the session is live' do
@@ -666,47 +664,6 @@ module Dude
           it('resumes with the roster of the wake, not the default one') do
             sut.call
           end
-        end
-
-        context 'when a stopped dude of a dom wakes' do
-          let(:all) { [row] }
-          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
-          let(:registry) { fig_registry }
-          let(:mover) { Object.new.tap { |move| stub(move).call } }
-
-          before do
-            stub(Move).new('fig', name, place: folder, job: job) { mover }
-            stub(Claude::Cli).start('respawn', job, chdir: folder)
-            mock(Dom::Jobs::Sort).new('fig') { sorter }
-            mock(sorter).call
-          end
-
-          it('sorts the dom of the dude once it wakes') { sut.call }
-        end
-
-        context 'when a stopped dude of a dom fails to wake' do
-          let(:all) { [row] }
-          let(:known) { { 'robin' => { 'home' => home, 'dom' => 'fig' } } }
-          let(:registry) { fig_registry }
-          let(:mover) { Object.new.tap { |move| stub(move).call } }
-
-          before do
-            stub(Move).new('fig', name, place: folder, job: job) { mover }
-            stub(Claude::Cli).start('respawn', job, chdir: folder) do
-              raise failed, 'no room'
-            end
-            dont_allow(Dom::Jobs::Sort).new
-          end
-
-          it('does not sort the dom') do
-            expect { sut.call }.to raise_error(failed, 'no room')
-          end
-        end
-
-        context 'when a dude with no dom wakes' do
-          before { dont_allow(Dom::Jobs::Sort).new }
-
-          it('sorts no dom') { expect(sut.call).to eq(job) }
         end
       end
     end

@@ -12,9 +12,14 @@ module Dude
         let(:parked) { Object.new }
         let(:status) { Object.new }
         let(:live) { [] }
+        let(:known) { {} }
+        let(:roster) do
+          Object.new.tap { |doms| stub(doms).known_rows { known } }
+        end
 
         before do
           stub(Parked).new { parked }
+          stub(Run::ResumeFlags).loaded { roster }
           stub(Env).home { '/fixture' }
           stub(status).success? { true }
           stub(Shell).capture2('claude', 'agents', '--json') do
@@ -214,6 +219,124 @@ module Dude
           end
 
           it('reports the dude as on') { expect(sut.call).to eq expected }
+        end
+
+        context 'when a launched dude is restored, seated and its dom sorted' do
+          let(:targets) { [['otter', session, folder]] }
+          let(:known) { { 'otter' => { 'dom' => 'fig' } } }
+          let(:calls) { [] }
+          let(:wake) { Object.new }
+          let(:revive) { Object.new }
+          let(:seat) do
+            Object.new.tap { |one| stub(one).call { calls << :seat } }
+          end
+          let(:sorter) do
+            Object.new.tap { |sort| stub(sort).call { calls << :sort } }
+          end
+          let(:order) { sut.call && calls }
+
+          before do
+            stub(Wake).new('otter', session, folder) { wake }
+            stub(wake).call { job }
+            stub(Revive).new({ 'otter' => job }) { revive }
+            stub(revive).call do
+              calls << :restore
+              {}
+            end
+            stub(revive).failed { {} }
+            stub(Arrive).new('otter', job) { seat }
+            stub(Dom::Jobs::Sort).new('fig') { sorter }
+          end
+
+          it('sorts after the restore and the seat') do
+            expect(order).to eq %i[restore seat sort]
+          end
+        end
+
+        context 'when two dudes of one dom come up live' do
+          let(:targets) do
+            [['otter', session, folder], ['wren', '9c8d7e6f-x', folder]]
+          end
+          let(:known) do
+            { 'otter' => { 'dom' => 'fig' }, 'wren' => { 'dom' => 'fig' } }
+          end
+          let(:revive) { Object.new }
+          let(:seat) { Object.new.tap { |one| stub(one).call } }
+          let(:sorter) { Object.new }
+          let(:otter_wake) do
+            Object.new.tap { |wake| stub(wake).call { 'job1' } }
+          end
+          let(:wren_wake) do
+            Object.new.tap { |wake| stub(wake).call { 'job2' } }
+          end
+
+          before do
+            stub(Wake).new('otter', session, folder) { otter_wake }
+            stub(Wake).new('wren', '9c8d7e6f-x', folder) { wren_wake }
+            stub(Revive).new({ 'otter' => 'job1', 'wren' => 'job2' }) { revive }
+            stub(revive).call { {} }
+            stub(revive).failed { {} }
+            stub(Arrive).new(anything, anything) { seat }
+            mock(Dom::Jobs::Sort).new('fig') { sorter }
+            mock(sorter).call
+          end
+
+          it('sorts the dom once') { sut.call }
+        end
+
+        context 'when a dude of another dom is not launched' do
+          let(:targets) do
+            [['otter', session, folder], ['wren', '9c8d7e6f-x', folder]]
+          end
+          let(:known) do
+            { 'otter' => { 'dom' => 'fig' }, 'wren' => { 'dom' => 'oak' } }
+          end
+          let(:revive) { Object.new }
+          let(:seat) { Object.new.tap { |one| stub(one).call } }
+          let(:sorter) { Object.new }
+          let(:otter_wake) do
+            Object.new.tap { |wake| stub(wake).call { 'job1' } }
+          end
+          let(:wren_wake) do
+            Object.new.tap { |wake| stub(wake).call { false } }
+          end
+
+          before do
+            stub(Wake).new('otter', session, folder) { otter_wake }
+            stub(Wake).new('wren', '9c8d7e6f-x', folder) { wren_wake }
+            stub(Revive).new({ 'otter' => 'job1' }) { revive }
+            stub(revive).call { {} }
+            stub(revive).failed { {} }
+            stub(Arrive).new('otter', 'job1') { seat }
+            mock(Dom::Jobs::Sort).new('fig') { sorter }
+            mock(sorter).call
+            dont_allow(Dom::Jobs::Sort).new('oak')
+          end
+
+          it('sorts the dom of the launched dude only') { sut.call }
+        end
+
+        context 'when the sort of the dom fails' do
+          let(:targets) { [['otter', session, folder]] }
+          let(:known) { { 'otter' => { 'dom' => 'fig' } } }
+          let(:wake) { Object.new }
+          let(:revive) { Object.new }
+          let(:seat) { Object.new.tap { |one| stub(one).call } }
+          let(:sorter) { Object.new }
+          let(:settled) { [['otter', :launched, job]] }
+
+          before do
+            stub(Wake).new('otter', session, folder) { wake }
+            stub(wake).call { job }
+            stub(Revive).new({ 'otter' => job }) { revive }
+            stub(revive).call { {} }
+            stub(revive).failed { {} }
+            stub(Arrive).new('otter', job) { seat }
+            stub(Dom::Jobs::Sort).new('fig') { sorter }
+            mock(sorter).call { raise Claude::Failure::Failed, 'no sort' }
+          end
+
+          it('keeps the on of the dude') { expect(sut.call).to eq settled }
         end
       end
     end

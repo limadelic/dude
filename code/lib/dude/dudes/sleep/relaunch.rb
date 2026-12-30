@@ -2,6 +2,10 @@ require_relative '../../claude/cli'
 require_relative 'revive'
 require_relative 'wake'
 require_relative 'arrive'
+require_relative 'run/resume_flags'
+require_relative '../parentage'
+require_relative '../hush'
+require_relative '../../dom/jobs/sort'
 
 module Dude
   module Dudes
@@ -12,6 +16,10 @@ module Dude
         NoState = Claude::Failure::NoState
         Named = Claude::Failure::Named
         LIMIT = Revive::LIMIT
+        ResumeFlags = Run::ResumeFlags
+        Parentage = Dudes::Parentage
+        Sort = Dom::Jobs::Sort
+        Hush = Dudes::Hush
 
         def initialize(targets)
           @targets = targets
@@ -19,12 +27,28 @@ module Dude
 
         def call
           starts = @targets.map { |name, id, folder| start(name, id, folder) }
+          settled = land(starts)
+          sort(settled)
+          settled
+        end
+
+        private
+
+        def land(starts)
           revive = Revive.new(launches(starts))
           waits = revive.call
           seat(starts.map { |start| settle(start, waits, revive.failed) })
         end
 
-        private
+        def sort(settled)
+          doms = settled.select { |_, status, _| status == :launched }
+            .map { |name, _, _| dom_of(name) }.compact.uniq
+          doms.each { |dom| Hush.attempt { Sort.new(dom).call } }
+        end
+
+        def dom_of(name) = Parentage.new(registry.known_rows).dom(name)
+
+        def registry = @registry ||= ResumeFlags.loaded
 
         def seat(settled)
           settled.map { |name, status, job| seat_one(name, status, job) }
