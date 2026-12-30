@@ -99,7 +99,7 @@ Eli/Port:
       - lib/dude/usage/spend/http.rb
       - spec/dude/usage/spend/http_spec.rb
     random:
-      - lib/dude/pomo/dice.rb
+      - lib/dude/interface/pomo/dice.rb
     gems:
       - lib/dude/eli.rb
       - lib/dude/dudes/talk/loops/period.rb

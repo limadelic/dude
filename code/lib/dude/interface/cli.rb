@@ -26,7 +26,7 @@ require_relative '../start/update'
 require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
-require_relative '../pomo/command'
+require_relative 'pomo/command'
 
 module Dude
   module Interface

@@ -1,6 +1,6 @@
 require_relative 'format'
-require_relative '../../../pomo/state'
-require_relative '../../../pomo/phase'
+require_relative '../../pomo/state'
+require_relative '../../pomo/phase'
 require_relative '../../../clock'
 
 module Dude
