@@ -28,15 +28,16 @@ module Spec
       { name: name, conclusion: conclusion }
     end
 
-    def answer_gh(args, runs, log)
+    def answer_gh(args, runs, log, logs)
       text = args.join(" ")
       return "FULL\n" if text.include?("commits")
       return JSON.generate(runs.map { |r| r.slice(:id, :name, :status, :conclusion) }) if text.include?("actions/runs")
       return JSON.generate({ jobs: runs.find { |r| r[:id] == args[3] }[:jobs] }) if text.include?("--json")
+      return logs.fetch(args[3], log) if args.include?("--log")
       log
     end
 
-    def scene(rows: [row], runs: [], log: "", answer: true, now: 10_000, down: nil, off: [])
+    def scene(rows: [row], runs: [], log: "", logs: {}, answer: true, now: 10_000, down: nil, off: [])
       list = Object.new
       sent = []
       offs = []
@@ -46,7 +47,7 @@ module Spec
       stub(Builds).gh do |*args|
         calls << args
         raise "gh down" if down && args.join(" ").include?(down)
-        answer_gh(args, runs, log)
+        answer_gh(args, runs, log, logs)
       end
       stub(Builds).deliver { |name, text| sent << [name, text]; off.include?(name) ? :off : answer ? :sent : :failed }
       Builds.check(list, now)
@@ -78,6 +79,9 @@ module Spec
       it("says the job when the failed log cannot be read") { expect(scene(runs: red, down: "--log-failed").sent).to eq [["dude A", "#{line} RED: specs"]] }
       it("calls RED even when another run is not completed") { expect(scene(runs: [ci("1", ""), ci("2", "failure", jobs: [job("specs", "failure")])]).sent).to eq [["dude A", "#{line} RED: specs"]] }
       it("sends RED lint with the first offense") { expect(scene(runs: green, log: "lint\tstep\tapp/x.rb:3:1: C: Style/Foo: bad\n").sent).to eq [["dude A", "#{line} RED: lint: 1 offense: app/x.rb:3 Style/Foo"]] }
+      it("counts only the newest run of a workflow name") { expect(scene(runs: [ci("9", "success"), ci("10", "success")], logs: { "9" => "5 examples, 0 failures\n", "10" => "10 examples, 0 failures\n" }).sent).to eq [["dude B", "#{line} GREEN: 10 specs"]] }
+      it("adds the counts of runs with different workflow names") { expect(scene(runs: [ci("9", "success"), ci("10", "success", name: "docs")], logs: { "9" => "2 examples, 0 failures\n", "10" => "3 examples, 0 failures\n" }).sent).to eq [["dude B", "#{line} GREEN: 5 specs"]] }
+      it("keeps a red of an older run of the same workflow") { expect(scene(runs: [ci("9", "failure", jobs: [job("specs", "failure")]), ci("10", "success")]).sent).to eq [["dude A", "#{line} RED: specs"]] }
       it("sends GREEN with the counts to the shipper") { expect(scene(runs: green, log: "2230 examples, 0 failures\n238 scenarios (238 passed)\n").sent).to eq [["dude B", "#{line} GREEN: 2230 specs, 238 scenarios"]] }
       it("leaves GREEN when it arrived") { expect(scene(runs: green).offs).to eq [row] }
       it("sends CANCELLED to the shipper") { expect(scene(runs: [ci("1", "cancelled")]).sent).to eq [["dude B", "#{line} CANCELLED"]] }

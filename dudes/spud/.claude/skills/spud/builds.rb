@@ -132,7 +132,7 @@ module Builds
 
   def green(repo, runs)
     return [:green, "GREEN"] if remote?(repo)
-    runs = runs.map { |run| run.merge("jobs" => jobs(repo, run["id"])) }
+    runs = newest(runs).map { |run| run.merge("jobs" => jobs(repo, run["id"])) }
     text = runs.map { |run| plain(gh(repo, "run", "view", run["id"].to_s, "-R", bare(repo), "--log")) }.join
     lint_text = text.each_line.select { |line| line.split("\t", 2).first.to_s.include?("lint") }.join
     found = offenses(lint_text)
@@ -142,6 +142,8 @@ module Builds
     lint_job = runs.any? { |run| run["jobs"].any? { |job| job["name"].include?("lint") } }
     [:green, counts(text, lint, lint_job)]
   end
+
+  def newest(runs) = runs.group_by { |run| run["name"] }.values.map { |same| same.max_by { |run| run["id"].to_i } }
 
   def lint_red(n, found)
     tail = found.empty? ? "" : ": #{found.first.join(" ")}"
