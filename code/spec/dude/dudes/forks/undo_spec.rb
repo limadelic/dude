@@ -16,7 +16,7 @@ module Dude
           end
 
           context 'when nothing fails' do
-            before { dont_allow(Hush).each }
+            before { dont_allow(Birth::Hush).each }
 
             it('drops nothing') { sut.call { 'done' } }
           end
@@ -24,8 +24,8 @@ module Dude
 
         context 'when the work fails' do
           before do
-            stub(Hush).quiet
-            stub(Hush).each(items)
+            stub(Birth::Hush).quiet
+            stub(Birth::Hush).each(items)
           end
 
           it 'returns the same error' do
@@ -43,8 +43,8 @@ module Dude
 
         context 'when the items are dropped' do
           before do
-            stub(Hush).each(items) { |all, &drop| all.each(&drop) }
-            mock(Hush).quiet.ordered
+            stub(Birth::Hush).each(items) { |all, &drop| all.each(&drop) }
+            mock(Birth::Hush).quiet.ordered
             items.each { |item| mock(item).drop.ordered }
           end
 
@@ -53,8 +53,8 @@ module Dude
 
         context 'when the undo fails' do
           before do
-            stub(Hush).quiet
-            stub(Hush).each { raise 'stuck' }
+            stub(Birth::Hush).quiet
+            stub(Birth::Hush).each { raise 'stuck' }
           end
 
           it 'raises the error of the undo' do

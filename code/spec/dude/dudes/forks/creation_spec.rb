@@ -15,7 +15,7 @@ module Dude
         let(:undo) { Object.new }
 
         before do
-          stub(Hush).run { |&work| work.call }
+          stub(Birth::Hush).run { |&work| work.call }
           stub(Undo).new(row, local, session) { undo }
         end
 
@@ -31,7 +31,7 @@ module Dude
               work.call
               nil
             end
-            mock(Hush).run { |&work| work.call }
+            mock(Birth::Hush).run { |&work| work.call }
             mock(row).hold.ordered
             mock(local).make.ordered
             mock(session).start { 'k9' }.ordered

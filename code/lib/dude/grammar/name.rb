@@ -1,5 +1,6 @@
 require_relative 'sentence'
 require_relative '../filters'
+require_relative '../dudes/birth/choice'
 
 module Dude
   module Grammar
@@ -7,7 +8,7 @@ module Dude
       SETS = Filters::SETS
       FILTERS = Sentence::FILTERS
 
-      DEFAULT = 'dude'
+      DEFAULT = Dudes::Birth::Choice::DEFAULT
       TAKES = FILTERS.select { |_, takes| takes }.keys
       KEYWORDS = [*TAKES, *SETS.words]
       FORK = ' ⑂ '

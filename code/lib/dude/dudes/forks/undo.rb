@@ -1,9 +1,11 @@
-require_relative '../hush'
+require_relative '../birth/hush'
 
 module Dude
   module Dudes
     module Forks
       class Undo
+        Hush = Birth::Hush
+
         def initialize(*items)
           @items = items
         end

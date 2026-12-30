@@ -4,7 +4,7 @@ require_relative 'wake'
 require_relative 'arrive'
 require_relative 'run/resume_flags'
 require_relative '../parentage'
-require_relative '../hush'
+require_relative '../birth/hush'
 require_relative '../dom/jobs/sort'
 
 module Dude
@@ -19,7 +19,7 @@ module Dude
         ResumeFlags = Run::ResumeFlags
         Parentage = Dudes::Parentage
         Sort = Dom::Jobs::Sort
-        Hush = Dudes::Hush
+        Hush = Dudes::Birth::Hush
 
         def initialize(targets)
           @targets = targets

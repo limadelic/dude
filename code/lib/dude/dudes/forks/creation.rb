@@ -4,13 +4,14 @@ require_relative 'look'
 require_relative 'row'
 require_relative '../../terminal'
 require_relative 'session'
-require_relative '../hush'
+require_relative '../birth/hush'
 require_relative 'undo'
 
 module Dude
   module Dudes
     module Forks
       class Creation
+        Hush = Birth::Hush
         Missing = Claude::Failure::Missing
 
         def self.of(dude, suffix, registry)
