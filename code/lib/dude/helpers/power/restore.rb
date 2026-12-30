@@ -4,12 +4,13 @@ require_relative '../../dudes/aside'
 require_relative '../../dudes/roster'
 require_relative 'only_dom'
 require_relative 'pending'
-require_relative 'relaunch'
+require_relative '../../dudes/sleep/relaunch'
 
 module Dude
   module Helpers
     module Power
       class Restore
+        Relaunch = Dudes::Sleep::Relaunch
         include Dudes
 
         def initialize(words, registry)

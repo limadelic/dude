@@ -8,7 +8,7 @@ require_relative '../../dudes/sleep/parked'
 require_relative '../../refusal'
 require_relative '../../grammar/sentence'
 require_relative 'known_target'
-require_relative '../lookup'
+require_relative '../../dudes/lookup'
 require_relative 'move_target'
 require_relative '../selection'
 
@@ -21,6 +21,7 @@ module Dude
         Parked = Dudes::Sleep::Parked
         Aside = Dudes::Aside
         Sentence = Grammar::Sentence
+        Lookup = Dudes::Lookup
 
         def initialize(words, registry, takeover: true, leave_out: false)
           @words = words

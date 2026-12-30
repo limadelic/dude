@@ -35,7 +35,8 @@ module Dude
           stub(parent).id { 'o1' }
           stub(parent).name { 'otter' }
           stub(Env).home { user }
-          stub(ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
+          stub(Sleep::Run::ResumeFlags)
+            .flags('otter ⑂ kit', registry, 'o1') { skip }
           stub(Files).json(state) { stored }
           stub(Sleep::Run::Id).launch
         end

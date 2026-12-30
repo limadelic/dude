@@ -44,7 +44,7 @@ module Dude
           end
 
           describe '#id' do
-            before { mock(Helpers::Lookup).new(live) { lookup } }
+            before { mock(Lookup).new(live) { lookup } }
 
             context 'when the row is removed' do
               let(:row) { { 'id' => 'f1', 'removed' => true } }
@@ -78,7 +78,7 @@ module Dude
 
           describe '#taken?' do
             before do
-              stub(Helpers::Lookup).new(live) { lookup }
+              stub(Lookup).new(live) { lookup }
               stub(lookup).id('otter', { 'id' => 'o1' }) { 'o9' }
               mock(Birth::NameTaken).new('wren', registry, rest) { check }
             end

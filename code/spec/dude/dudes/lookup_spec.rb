@@ -1,10 +1,10 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/lookup'
+require_relative '../../../lib/dude/dudes/lookup'
 require_relative '../../../lib/dude/claude/job/find'
 require_relative '../../../lib/dude/claude/job/state'
 
 module Dude
-  module Helpers
+  module Dudes
     describe Lookup do
       let(:sut) { described_class.new(rows) }
       let(:parked) { Object.new }
@@ -12,7 +12,7 @@ module Dude
       let(:other_id) { '66666666-7777-8888-9999-000000000000' }
 
       before do
-        stub(Dudes::Sleep::Parked).new { parked }
+        stub(Sleep::Parked).new { parked }
       end
 
       describe '#id' do

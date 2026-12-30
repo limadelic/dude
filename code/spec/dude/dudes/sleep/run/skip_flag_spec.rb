@@ -1,10 +1,10 @@
-require_relative '../../../lib/dude/env'
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/skip_flag'
+require_relative '../../../../../lib/dude/env'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/sleep/run/skip_flag'
 
 module Dude
   module Dudes
-    describe SkipFlag do
+    describe Sleep::Run::SkipFlag do
       let(:session) { '1f23195b-1111-4222-8333-444455556666' }
       let(:skip) { '--dangerously-skip-permissions' }
       let(:bypass) { 'bypassPermissions' }

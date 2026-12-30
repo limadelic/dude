@@ -2,7 +2,7 @@ require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'run/row'
 require_relative 'parked'
-require_relative '../resume_flags'
+require_relative 'run/resume_flags'
 require_relative 'restore'
 require_relative 'route'
 require_relative '../../claude/transcript/record'
@@ -16,6 +16,7 @@ module Dude
   module Dudes
     module Sleep
       class Wake
+        ResumeFlags = Run::ResumeFlags
         Cli = Claude::Cli
         Record = Claude::Transcript::Record
         StartFolder = Birth::StartFolder

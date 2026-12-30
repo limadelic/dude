@@ -29,7 +29,7 @@ module Dude
           let(:id) { 'k9' }
 
           before do
-            stub(ResumeFlags).loaded { fresh }
+            stub(Sleep::Run::ResumeFlags).loaded { fresh }
             stub(start).call { id }
             stub(Birth::StartFolder)
               .of('otter', 'fig', registry) { folder }

@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/resume_flags'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/sleep/run/resume_flags'
 
 module Dude
   module Dudes
-    describe ResumeFlags do
+    describe Sleep::Run::ResumeFlags do
       let(:home) { '/fixture/home/robin' }
       let(:known) { { 'robin' => { 'home' => home } } }
       let(:registry) do
@@ -94,7 +94,7 @@ module Dude
 
       context 'when the skip flag is not given' do
         before do
-          mock(SkipFlag).new(session) { asker }
+          mock(Sleep::Run::SkipFlag).new(session) { asker }
           mock(Birth::Start).settings(home, names) { hook_json }
         end
 

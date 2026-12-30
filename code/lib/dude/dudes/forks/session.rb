@@ -1,7 +1,7 @@
 require_relative '../../claude/cli'
 require_relative 'start'
 require_relative '../fresh_jobs'
-require_relative '../resume_flags'
+require_relative '../sleep/run/resume_flags'
 require_relative '../birth/start_folder'
 require_relative '../birth/transcript_wait'
 
@@ -9,6 +9,7 @@ module Dude
   module Dudes
     module Forks
       class Session
+        ResumeFlags = Sleep::Run::ResumeFlags
         include Birth
         Failed = Claude::Failure::Failed
 

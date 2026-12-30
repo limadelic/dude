@@ -1,13 +1,14 @@
 require_relative '../../claude/cli'
 require_relative 'run/id'
 require_relative 'parked'
-require_relative '../resume_flags'
+require_relative 'run/resume_flags'
 require_relative '../../claude/transcript/record'
 
 module Dude
   module Dudes
     module Sleep
       class Unpark
+        ResumeFlags = Run::ResumeFlags
         Record = Claude::Transcript::Record
         Id = Run::Id
         Named = Claude::Failure::Named

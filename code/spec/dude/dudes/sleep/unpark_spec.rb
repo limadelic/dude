@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/env'
 require_relative '../../../../lib/dude/dudes/sleep/unpark'
-require_relative '../../../../lib/dude/dudes/skip_flag'
+require_relative '../../../../lib/dude/dudes/sleep/run/skip_flag'
 
 module Dude
   module Dudes
@@ -52,7 +52,7 @@ module Dude
 
         before do
           stub(Env).bin { bin }
-          stub(SkipFlag).new(session) { skip_flag }
+          stub(Run::SkipFlag).new(session) { skip_flag }
           stub(Files).directory?(cwd) { exists }
           stub(Shell).capture3 { [out, err, status] }
           stub(Files).file? { |file| disk.include?(file) }
@@ -312,7 +312,7 @@ module Dude
           end
 
           before do
-            mock(ResumeFlags).loaded { registry }
+            mock(Run::ResumeFlags).loaded { registry }
             mock(Shell).capture3(
               unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
               chdir: cwd
@@ -334,7 +334,7 @@ module Dude
           let(:rows) { {} }
           let(:sut) { described_class.new('robin', parked) }
 
-          before { dont_allow(ResumeFlags).loaded }
+          before { dont_allow(Run::ResumeFlags).loaded }
 
           it('reads no roster') { expect(sut.call).to be_nil }
         end

@@ -3,12 +3,13 @@ require_relative '../birth/start_folder'
 require_relative '../../dom/jobs/move'
 require_relative '../../dom/unknown'
 require_relative '../../claude/cli'
-require_relative '../resume_flags'
+require_relative 'run/resume_flags'
 
 module Dude
   module Dudes
     module Sleep
       class Arrive
+        ResumeFlags = Run::ResumeFlags
         Parentage = Dudes::Parentage
         StartFolder = Birth::StartFolder
         Move = Dom::Jobs::Move

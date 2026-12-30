@@ -1,5 +1,5 @@
 require_relative '../../../claude/agents'
-require_relative '../../../helpers/lookup'
+require_relative '../../lookup'
 require_relative '../../birth/name_taken'
 
 module Dude
@@ -9,7 +9,7 @@ module Dude
         class Known
           NameTaken = Birth::NameTaken
           Agents = Claude::Agents
-          Lookup = Helpers::Lookup
+          Lookup = Dudes::Lookup
 
           attr_reader :rows, :live
 

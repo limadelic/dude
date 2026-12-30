@@ -1,11 +1,11 @@
 require_relative '../../claude/cli'
-require_relative '../../dudes/sleep/revive'
-require_relative '../../dudes/sleep/wake'
-require_relative '../../dudes/sleep/arrive'
+require_relative 'revive'
+require_relative 'wake'
+require_relative 'arrive'
 
 module Dude
-  module Helpers
-    module Power
+  module Dudes
+    module Sleep
       class Relaunch
         include Dudes::Sleep
         Failed = Claude::Failure::Failed

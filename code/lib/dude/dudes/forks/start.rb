@@ -1,10 +1,11 @@
 require_relative '../birth/start'
-require_relative '../resume_flags'
+require_relative '../sleep/run/resume_flags'
 
 module Dude
   module Dudes
     module Forks
       class Start < Birth::Start
+        ResumeFlags = Sleep::Run::ResumeFlags
         def initialize(name, folder, parent, registry)
           super(name, folder, nil)
           @parent = parent

@@ -5,7 +5,7 @@ require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
 require_relative '../../dudes/talk/gate'
 require_relative 'attempt'
-require_relative 'relaunch'
+require_relative '../../dudes/sleep/relaunch'
 require_relative 'restore_command'
 require_relative '../selection'
 require_relative '../target/targets'
@@ -15,6 +15,7 @@ module Dude
   module Helpers
     module Power
       class SwitchCommand
+        Relaunch = Dudes::Sleep::Relaunch
         include Usage
         include Grammar
         Park = Dudes::Sleep::Park

@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/power/relaunch'
+require_relative '../../../../lib/dude/dudes/sleep/relaunch'
 
 module Dude
-  module Helpers
-    module Power
+  module Dudes
+    module Sleep
       describe Relaunch do
         let(:sut) { described_class.new(targets) }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
@@ -14,7 +14,7 @@ module Dude
         let(:live) { [] }
 
         before do
-          stub(Dudes::Sleep::Parked).new { parked }
+          stub(Parked).new { parked }
           stub(Env).home { '/fixture' }
           stub(status).success? { true }
           stub(Shell).capture2('claude', 'agents', '--json') do
@@ -55,16 +55,16 @@ module Dude
           before do
             stub(robin_wake).call { 'job1' }
             stub(wren_wake).call { 'job2' }
-            stub(Dudes::Sleep::Wake).new('robin', session, folder) do
+            stub(Wake).new('robin', session, folder) do
               robin_wake
             end
-            stub(Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
+            stub(Wake).new('wren', '9c8d7e6f-x', folder) do
               wren_wake
             end
-            stub(Dudes::Sleep::Arrive).new('wren', 'job2') do
+            stub(Arrive).new('wren', 'job2') do
               Object.new.tap { |seat| stub(seat).call }
             end
-            stub(Dudes::Sleep::Revive).new(
+            stub(Revive).new(
               {
                 'robin' => 'job1',
                 'wren' => 'job2'
@@ -98,19 +98,19 @@ module Dude
           before do
             stub(robin_wake).call { 'job1' }
             stub(wren_wake).call { 'job2' }
-            stub(Dudes::Sleep::Wake).new('robin', session, folder) do
+            stub(Wake).new('robin', session, folder) do
               robin_wake
             end
-            stub(Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
+            stub(Wake).new('wren', '9c8d7e6f-x', folder) do
               wren_wake
             end
-            stub(Dudes::Sleep::Arrive).new('robin', 'job1') { robin_seat }
-            stub(Dudes::Sleep::Arrive).new('wren', 'job2') { wren_seat }
+            stub(Arrive).new('robin', 'job1') { robin_seat }
+            stub(Arrive).new('wren', 'job2') { wren_seat }
             stub(robin_seat).call do
               raise Claude::Failure::Failed, 'no transcript for job1'
             end
             mock(wren_seat).call
-            stub(Dudes::Sleep::Revive).new(
+            stub(Revive).new(
               { 'robin' => 'job1', 'wren' => 'job2' }
             ) { revive }
             stub(revive).call { {} }
@@ -126,10 +126,10 @@ module Dude
           let(:expected) { [['otter', :failed, 'otter has no session']] }
 
           before do
-            stub(Dudes::Sleep::Revive).new({}) { revive }
+            stub(Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
-            dont_allow(Dudes::Sleep::Wake).new
+            dont_allow(Wake).new
           end
 
           it('fails the dude with no session') do
@@ -147,12 +147,12 @@ module Dude
           let(:expected) { [['otter', :failed, message]] }
 
           before do
-            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+            stub(Wake).new('otter', session, folder) { wake }
             stub(wake).call { job }
-            stub(Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
+            stub(Revive).new({ 'otter' => job }) { revive }
             stub(revive).call { { 'otter' => 'no session' } }
             stub(revive).failed { {} }
-            dont_allow(Dudes::Sleep::Arrive).new
+            dont_allow(Arrive).new
           end
 
           it('fails the dude with the time limit and its state') do
@@ -167,12 +167,12 @@ module Dude
           let(:seat) { Object.new }
 
           before do
-            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+            stub(Wake).new('otter', session, folder) { wake }
             stub(wake).call { job }
-            stub(Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
+            stub(Revive).new({ 'otter' => job }) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
-            mock(Dudes::Sleep::Arrive).new('otter', job) { seat }
+            mock(Arrive).new('otter', job) { seat }
             mock(seat).call
           end
 
@@ -186,9 +186,9 @@ module Dude
           let(:expected) { [['otter', :failed, 'otter: no room']] }
 
           before do
-            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+            stub(Wake).new('otter', session, folder) { wake }
             stub(wake).call { raise Claude::Failure::Failed, 'no room' }
-            stub(Dudes::Sleep::Revive).new({}) { revive }
+            stub(Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
           end
@@ -205,9 +205,9 @@ module Dude
           let(:expected) { [['otter', :on, false]] }
 
           before do
-            stub(Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+            stub(Wake).new('otter', session, folder) { wake }
             mock(wake).call { false }
-            stub(Dudes::Sleep::Revive).new({}) { revive }
+            stub(Revive).new({}) { revive }
             stub(revive).call { {} }
             stub(revive).failed { {} }
             dont_allow(Claude::Cli).run

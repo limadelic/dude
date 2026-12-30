@@ -29,7 +29,7 @@ module Dude
           targets.each do |name, _id, _folder|
             mock(writer).restore('dudes', name).ordered
           end
-          mock(Relaunch).new(targets) { relaunch }.ordered
+          mock(Dudes::Sleep::Relaunch).new(targets) { relaunch }.ordered
           stub(relaunch).call { results }
         end
 

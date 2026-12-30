@@ -1,9 +1,9 @@
-require_relative '../dudes/sleep/parked'
+require_relative 'sleep/parked'
 require_relative '../claude/job/find'
 require_relative '../claude/job/state'
 
 module Dude
-  module Helpers
+  module Dudes
     class Lookup
       include Claude::Job
       Parked = Dudes::Sleep::Parked

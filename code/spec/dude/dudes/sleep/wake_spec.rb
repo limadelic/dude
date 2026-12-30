@@ -587,7 +587,7 @@ module Dude
           let(:live) { [row] }
           let(:sut) { described_class.new(name, session, folder, parked) }
 
-          before { dont_allow(ResumeFlags).loaded }
+          before { dont_allow(Run::ResumeFlags).loaded }
 
           it('reads no roster') { expect(sut.call).to be false }
         end
@@ -624,7 +624,7 @@ module Dude
 
           before do
             mock(Parked).new { parked }
-            mock(ResumeFlags).loaded { registry }
+            mock(Run::ResumeFlags).loaded { registry }
             mock(Shell).capture3(
               *start, '--settings', settings, chdir: folder
             ) { [out, err, status] }
@@ -639,7 +639,7 @@ module Dude
           let(:sut) { described_class.new(name, session, folder, parked) }
 
           before do
-            mock(ResumeFlags).loaded { registry }
+            mock(Run::ResumeFlags).loaded { registry }
             mock(Shell).capture3(
               *start, '--settings', settings, chdir: folder
             ) { [out, err, status] }
@@ -654,7 +654,7 @@ module Dude
           end
 
           before do
-            dont_allow(ResumeFlags).loaded
+            dont_allow(Run::ResumeFlags).loaded
             mock(Shell).capture3(
               *start, '--model', 'opus', '--settings', settings, chdir: folder
             ) { [out, err, status] }
