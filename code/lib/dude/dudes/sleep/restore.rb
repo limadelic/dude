@@ -2,6 +2,7 @@ require_relative '../../env'
 require_relative '../../files'
 require_relative '../../claude/cli'
 require_relative '../../claude/no_state'
+require_relative '../../claude/job/state_file'
 require_relative 'run/keep'
 require_relative 'scratch'
 
@@ -11,6 +12,7 @@ module Dude
       class Restore
         Keep = Run::Keep
         NoState = Claude::NoState
+        StateFile = Claude::Job::StateFile
 
         def initialize(name, job, parked)
           @name = name
@@ -40,7 +42,7 @@ module Dude
         end
 
         def state_path
-          File.join(Env.claude, 'jobs', @job, 'state.json')
+          StateFile.path(@job)
         end
       end
     end

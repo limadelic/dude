@@ -129,6 +129,20 @@ module Dude
           end
         end
 
+        describe '.path' do
+          let(:found) { described_class.path('fan', '/fixture') }
+
+          it('joins the job id') { expect(found).to eq(path) }
+        end
+
+        describe '.paths' do
+          let(:found) { described_class.paths('/fixture') }
+
+          before { stub(Files).glob('/fixture/jobs/*/state.json') { [path] } }
+
+          it('lists each job') { expect(found).to eq([path]) }
+        end
+
         describe 'a move of a job with a color' do
           let(:state) do
             { 'name' => 'otter', 'color' => 'orange', 'cwd' => '/old' }

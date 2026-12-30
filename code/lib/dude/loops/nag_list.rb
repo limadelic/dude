@@ -5,12 +5,14 @@ require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
 require_relative '../claude/agents'
+require_relative '../claude/job/state_file'
 require_relative 'nag_remove'
 
 module Dude
   module Loops
     class NagList
       Agents = Claude::Agents
+      StateFile = Claude::Job::StateFile
 
       Error = NagRemove::Error
 
@@ -93,11 +95,11 @@ module Dude
       end
 
       def job_path(id)
-        "#{Env.claude}/jobs/#{id}/state.json"
+        StateFile.path(id)
       end
 
       def job_states
-        Files.glob("#{Env.claude}/jobs/*/state.json").filter_map do |path|
+        StateFile.paths.filter_map do |path|
           state = read(path)
           [path, state] if state
         end

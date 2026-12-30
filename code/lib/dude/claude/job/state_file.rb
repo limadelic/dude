@@ -1,10 +1,19 @@
 require 'json'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
   module Claude
     module Job
       class StateFile
+        def self.path(id, claude = Env.claude)
+          "#{claude}/jobs/#{id}/state.json"
+        end
+
+        def self.paths(claude = Env.claude)
+          Files.glob(path('*', claude))
+        end
+
         def initialize(path)
           @path = path
         end

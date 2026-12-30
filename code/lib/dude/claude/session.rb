@@ -1,9 +1,12 @@
 require_relative '../env'
 require_relative '../files'
+require_relative 'job/state_file'
 
 module Dude
   module Claude
     class Session
+      StateFile = Job::StateFile
+
       def self.current = new(Env.session, Env.claude)
 
       def initialize(id, claude)
@@ -45,7 +48,7 @@ module Dude
       end
 
       def job_state
-        read("#{@claude}/jobs/#{@id[0, 8]}/state.json")
+        read(StateFile.path(@id[0, 8], @claude))
       end
 
       def read(path)

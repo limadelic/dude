@@ -1,4 +1,4 @@
-require_relative '../../env'
+require_relative 'state_file'
 require_relative '../../files'
 require_relative 'find'
 
@@ -31,7 +31,7 @@ module Dude
         end
 
         def own_path
-          "#{Env.claude}/jobs/#{@session[0, 8]}/state.json"
+          StateFile.path(@session[0, 8])
         end
 
         def read_job(path)

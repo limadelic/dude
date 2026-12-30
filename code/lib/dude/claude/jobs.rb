@@ -1,12 +1,15 @@
 require 'json'
 require_relative '../env'
 require_relative '../files'
+require_relative 'job/state_file'
 
 module Dude
   module Claude
     class Jobs
+      StateFile = Job::StateFile
+
       def states
-        Files.glob("#{Env.claude}/jobs/*/state.json").map do |path|
+        StateFile.paths.map do |path|
           [File.dirname(path), JSON.parse(Files.read(path))]
         end
       end

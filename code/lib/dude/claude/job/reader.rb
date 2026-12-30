@@ -1,4 +1,4 @@
-require_relative '../../env'
+require_relative 'state_file'
 require_relative '../../files'
 
 module Dude
@@ -13,7 +13,7 @@ module Dude
         private
 
         def states
-          Files.glob("#{Env.claude}/jobs/*/state.json")
+          StateFile.paths
             .to_h { |path| [path, read(path)] }.compact
         end
 

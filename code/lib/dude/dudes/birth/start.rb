@@ -1,6 +1,7 @@
 require 'json'
 require 'shellwords'
 require_relative '../../claude/cli'
+require_relative '../../claude/job/state_file'
 require_relative '../sleep/run/id'
 require_relative '../../env'
 require_relative '../../files'
@@ -11,6 +12,7 @@ module Dude
       class Start
         Id = Sleep::Run::Id
         Failed = Claude::Failed
+        StateFile = Claude::Job::StateFile
 
         PROMPT = 'Say your name and your job in one line.'
         SKIP = '--dangerously-skip-permissions'
@@ -54,7 +56,7 @@ module Dude
         end
 
         def state(job)
-          File.join(Env.claude, 'jobs', job, 'state.json')
+          StateFile.path(job)
         end
       end
     end

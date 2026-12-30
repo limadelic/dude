@@ -77,7 +77,7 @@ module Dude
         end
 
         def job_path
-          return "#{claude}/jobs/#{@job}/state.json" if @job
+          return StateFile.path(@job) if @job
 
           Find.new('name', @name).call || missing
         end
