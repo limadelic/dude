@@ -133,6 +133,23 @@ module Dude
           it('is not the cards of the dom') { sut.call }
         end
 
+        describe 'doms switch' do
+          let(:words) { %w[doms rec* off] }
+          let!(:sut) { described_class.new(words, registry) }
+          let(:switch) { Object.new }
+          let(:command) { Object.new }
+
+          before do
+            stub(Power::DomsSwitch).new(anything, registry) { switch }
+            stub(switch).names { %w[plum] }
+            mock(Power::OffCommand).new(%w[dom plum off], registry) { command }
+            mock(command).call
+            guard(Power::OffCommand)
+          end
+
+          it('runs off for each dom that matches') { sut.call }
+        end
+
         describe 'routes' do
           let(:command) { Object.new }
           let(:keys) { routes.keys }

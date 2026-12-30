@@ -10,6 +10,7 @@ require_relative 'bare_command'
 require_relative '../notes/local_named'
 require_relative '../notes/local_set'
 require_relative '../selection'
+require_relative '../power/doms_switch'
 require_relative '../../interface/bar'
 require_relative '../usage'
 
@@ -26,6 +27,7 @@ module Dude
         NAMED = Filters::NAMED
         SWITCHES = Bar::SWITCHES
         SORT = Bar::SORT
+        DomsSwitch = Power::DomsSwitch
 
         def initialize(words, registry)
           @words = words
@@ -37,7 +39,7 @@ module Dude
           return named_bar if named_bar?
           return Terminal.abort(refusal) if bare.refused? && !named_local?
 
-          refused? ? usage : run
+          refused? ? usage : dispatch
         rescue Unknown => e
           Terminal.abort e.message
         end
@@ -101,6 +103,8 @@ module Dude
 
         def unknown? = !COMMANDS.key?(@sentence.command)
 
+        def dispatch = doms_switch? ? each_dom : run
+
         def run
           return LocalNamed.new(@words, @registry).call if named_local?
           return Cards.new(dom_name, @registry).call if dom_cards?
@@ -108,6 +112,15 @@ module Dude
 
           COMMANDS[@sentence.command].new(words, @registry).call
         end
+
+        def each_dom
+          verb = @sentence.command
+          DomsSwitch.new(@sentence, @registry).names.each do |name|
+            SentenceCommand.new(['dom', name, verb], @registry).call
+          end
+        end
+
+        def doms_switch? = DomsSwitch.for?(@sentence)
 
         def dom_cards?
           @sentence.command == 'cards' && @sentence.terms.size == 1 &&
@@ -124,7 +137,7 @@ module Dude
         end
 
         def misplaced?
-          @sentence.list_only? && @sentence.command != LIST
+          @sentence.list_only? && @sentence.command != LIST && !doms_switch?
         end
       end
     end

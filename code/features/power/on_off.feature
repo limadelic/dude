@@ -63,6 +63,36 @@ Feature: On and off start and stop dudes
       on: elm.reed
       """
 
+  @roster:forkdoms
+  Scenario: Off with a pattern stops each dom that it matches
+    * > dude doms fig* off
+      """
+      off: otter
+      off: reed
+      off: reed ⑂ feat
+      """
+    * > dude crow on
+      | crow is on already |
+
+  @roster:forkdoms
+  Scenario: On with a pattern starts each dom that it matches
+    * > dude doms fig* off
+      """
+      off: otter
+      off: reed
+      off: reed ⑂ feat
+      """
+    * > dude doms fig* on
+      """
+      on: otter
+      on: reed
+      on: reed ⑂ feat
+      """
+
+  Scenario: A pattern that matches no dom says so
+    * > dude doms zz* off
+      | No dom matches zz*. Type dude doms to see the doms. |
+
   Scenario: Off does not stop a busy dude
     * > dude heron off
       | heron is busy, try again when the work is done |
