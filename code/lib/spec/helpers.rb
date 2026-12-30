@@ -22,10 +22,9 @@ module Spec
     end
 
     def screen_of
-      old = [$stdout, $stderr];
-      $stdout = $stderr = StringIO.new; yield; $stdout.string
-    ensure
-      $stdout, $stderr = old
+      out = StringIO.new
+      Terminal.swap(out, out) { yield }
+      out.string
     end
 
     RSpec.configure do |config|

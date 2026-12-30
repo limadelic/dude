@@ -1,3 +1,5 @@
+require_relative '../../dude/env'
+require_relative '../../dude/terminal'
 require_relative '../open_check'
 require_relative 'host'
 require_relative 'marks'
@@ -6,6 +8,8 @@ require_relative 'scan'
 module Spec
   module Path
     class Guard
+      Env = Dude::Env
+      Terminal = Dude::Terminal
       NAMES = %w[open claude security xdg-open]
       FALSE = "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n"
       PROBE = 'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
@@ -16,7 +20,7 @@ module Spec
 
         def install
           prepare
-          ENV['PATH'] = path_with(dirs, ENV.fetch('PATH'))
+          Env['PATH'] = path_with(dirs, Env.fetch('PATH'))
           scan
           check_shells(dirs, @env)
           Host.at_exit { remove([*dirs, @env['HOME']]) }
@@ -43,7 +47,7 @@ module Spec
         end
 
         def search(env)
-          env.fetch('PATH', ENV.fetch('PATH'))
+          env.fetch('PATH', Env.fetch('PATH'))
         end
 
         def prepare
@@ -67,7 +71,7 @@ module Spec
           hits = Scan.hits(ROOT)
           return if hits.empty?
 
-          abort "path guard: full path to a guarded command:\n" \
+          Terminal.abort "path guard: full path to a guarded command:\n" \
                 "#{hits.join("\n")}"
         end
 
@@ -119,7 +123,7 @@ module Spec
 
         def fail_on(where, name, found, want)
           shown = found.empty? ? 'nothing' : found
-          abort "path guard: #{where} runs #{name} from #{shown}, " \
+          Terminal.abort "path guard: #{where} runs #{name} from #{shown}, " \
                 "not #{want.join(' or ')}"
         end
       end

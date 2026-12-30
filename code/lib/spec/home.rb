@@ -1,24 +1,28 @@
-require 'fileutils'
-require 'tmpdir'
+require_relative '../dude/env'
+require_relative '../dude/files'
+require_relative '../dude/shell'
 
 module Spec
   class Home
+    Env = Dude::Env
+    Files = Dude::Files
+    Shell = Dude::Shell
     include RbConfig
     SEPARATOR = CONFIG['PATH_SEPARATOR']
 
     class << self
       attr_reader :dir
 
-      def install(env = ENV)
-        @dir = Dir.mktmpdir('spec_home')
+      def install(env = Env)
+        @dir = Files.mktmpdir('spec_home')
         set(env, dir)
-        at_exit { FileUtils.rm_rf(dir) }
+        Shell.at_exit { Files.rm_rf(dir) }
       end
 
       def set(env, folder)
         gems(env)
         env['HOME'] = env['TMPDIR'] = folder
-        env['POMO_STATUS_FILE'] = File.join(folder, 'pomo.status')
+        env['POMO_STATUS_FILE'] = "#{folder}/pomo.status"
       end
 
       def gems(env)

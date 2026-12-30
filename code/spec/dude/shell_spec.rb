@@ -222,6 +222,12 @@ module Dude
       it('sets the handler') { described_class.trap('TERM', 'IGNORE') }
     end
 
+    describe '.at_exit' do
+      before { mock(Kernel).at_exit { nil } }
+
+      it('gives the hook to Kernel') { described_class.at_exit { nil } }
+    end
+
     describe '.stop' do
       context 'when the process is there' do
         before { mock(Process).kill('TERM', 7) }

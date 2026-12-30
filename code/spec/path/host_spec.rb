@@ -115,7 +115,7 @@ module Spec
 
         let(:argv) { ['zsh', '-ic', 'x'] }
 
-        before { mock(Open3).capture3(env, *argv) { ['out', 'e', nil] } }
+        before { mock(Dude::Shell).capture3(env, *argv) { ['out', 'e', nil] } }
 
         it('gives the stdout') { expect(act).to eq 'out' }
       end

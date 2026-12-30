@@ -20,7 +20,7 @@ module Dude
       :executable?, :readable?, :writable?, :identical?,
       :stat, :lstat, :size, :mtime
     def_delegators :Dir, :glob, :children, :empty?, :rmdir
-    def_delegators :FileUtils, :mkdir_p, :mv, :cp
+    def_delegators :FileUtils, :mkdir_p, :mv, :cp, :rm_rf
     def_delegator :Dir, :exist?, :directory?
 
     def self.mktmpdir(...)

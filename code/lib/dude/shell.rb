@@ -50,6 +50,8 @@ module Dude
 
     def self.trap(...) = Signal.trap(...)
 
+    def self.at_exit(&) = Kernel.at_exit(&)
+
     def self.stop(pid)
       Process.kill('TERM', pid)
     rescue Errno::ESRCH

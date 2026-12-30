@@ -215,6 +215,12 @@ module Dude
       it('gives the copy') { expect(copy).to eq(:copied) }
     end
 
+    describe '.rm_rf' do
+      before { mock(FileUtils).rm_rf('/a') }
+
+      it('gives the call to FileUtils') { described_class.rm_rf('/a') }
+    end
+
     describe '.mtime' do
       before { mock(File).mtime('/a') { :time } }
 
