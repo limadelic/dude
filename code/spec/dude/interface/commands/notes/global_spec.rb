@@ -59,7 +59,9 @@ module Dude
             end
 
             context 'with rm and no number' do
-              let(:no_number) { 'rm takes item numbers, try: dude todos rm 1' }
+              let(:no_number) do
+                'rm takes item numbers, try: dude global baby rm 1'
+              end
 
               it('refuses') { expect_abort(no_number) { sut.run(%w[baby rm]) } }
             end

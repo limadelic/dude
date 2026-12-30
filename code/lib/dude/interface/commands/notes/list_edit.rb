@@ -1,3 +1,4 @@
+require_relative '../../../local/section/no_number'
 require_relative '../../grammar/sentence'
 require_relative '../../target/selection'
 require_relative '../../../local/caller_local'
@@ -25,6 +26,7 @@ module Dude
           Right = Local::Gate::Right
           LocalSection = Local::Section
           ItemEdit = LocalSection::ItemEdit
+          NoNumber = LocalSection::NoNumber
           Lock = Local::Recap::Lock
           Body = Local::Body
           Text = Local::Text
@@ -34,7 +36,6 @@ module Dude
           NAMED = Filters::NAMED
           include Grammar
 
-          NO_NUMBER = 'rm takes item numbers, try: dude todos rm 1'
           ONE_NAME = 'name one dude, try: dude NAME todos rm 1'
           RILEY = 'riley cannot be numbered, ' \
                   'change it with: dude set riley WORDS'
@@ -58,7 +59,7 @@ module Dude
 
           def refuse
             raise Refusal, RILEY if @sentence.command == 'riley'
-            raise Refusal, NO_NUMBER if numbers.empty?
+            raise Refusal, NoNumber.text(@sentence.command) if numbers.empty?
             raise Refusal, ONE_NAME unless one_name?
           end
 

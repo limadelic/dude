@@ -7,6 +7,9 @@
     ["fork NAME color blue", "Set the color of a fork"],
     ["fork NAME rm", "Move a fork to /tmp"]
   ],
+  "global": [
+    ["global SECTION rm N...", "Cut the lines with these numbers from a section"]
+  ],
   "pomo": [
     ["pomo", "Start 25 min of work"],
     ["pomo break", "Start 5 min of break"],

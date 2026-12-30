@@ -46,7 +46,7 @@ module Dude
           def unnamed
             return read_own if global_lines.empty?
 
-            Terminal.puts lines_of(own.path).join if local_lines.any?
+            local_part if local_lines.any?
             global_part
           end
 
@@ -86,6 +86,11 @@ module Dude
             Terminal.puts Env.tilde(file)
             lines = lines_of(file)
             Terminal.puts(lines.any? ? lines.join : "no #{word}")
+          end
+
+          def local_part
+            Terminal.puts Env.tilde(own.path)
+            Terminal.puts lines_of(own.path).join
           end
 
           def lines_of(path)

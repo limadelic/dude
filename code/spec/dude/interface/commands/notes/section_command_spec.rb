@@ -199,11 +199,12 @@ module Dude
             let(:global) { Object.new }
             let(:lines) { [] }
             let(:global_lines) { ["- keep: x\n"] }
+            let(:path) { nil }
 
             before do
               stub(Local::CallerLocal).new(registry) { own }
               stub(own).name { nil }
-              stub(own).path { nil }
+              stub(own).path { path }
               stub(Local::Body).new(nil, 'todo') { body }
               stub(body).lines { lines }
               stub(Local::Section::GlobalPart).new(
@@ -213,9 +214,13 @@ module Dude
             end
 
             context 'when the local and the global have lines' do
+              let(:path) { 'wren.md' }
               let(:lines) { ["- call\n"] }
 
               before do
+                stub(Env).tilde('wren.md') { '~/wren.md' }
+                stub(Local::Body).new('wren.md', 'todo') { body }
+                mock(Terminal).puts('~/wren.md').ordered
                 mock(Terminal).puts("1  call\n").ordered
                 mock(Terminal).puts('global').ordered
                 mock(Terminal).puts("- keep: x\n").ordered

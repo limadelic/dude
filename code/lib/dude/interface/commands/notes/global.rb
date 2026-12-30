@@ -4,6 +4,7 @@ require_relative '../usage'
 require_relative '../../../local/path'
 require_relative '../../../files'
 require_relative '../../../terminal'
+require_relative '../../../local/section/no_number'
 
 module Dude
   module Interface
@@ -12,10 +13,10 @@ module Dude
         class Global
           include Usage
           Path = Local::Path
+          NoNumber = Local::Section::NoNumber
           FILE = 'CLAUDE.md'
           MISSING = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
           UNREADABLE = 'cannot read the global CLAUDE.md'
-          NO_NUMBER = 'rm takes item numbers, try: dude todos rm 1'
 
           def initialize(path = File.join(Env.claude, FILE))
             @path = path
@@ -41,11 +42,13 @@ module Dude
 
           def cut(words)
             section, digits = split(words)
-            Terminal.abort NO_NUMBER if digits.empty?
+            Terminal.abort no_number(section) if digits.empty?
             Terminal.abort TEXT unless section.any? && numbers?(digits)
             Files.write(@path, document.cut(section, digits.map(&:to_i)))
             Terminal.puts Env.tilde(@path)
           end
+
+          def no_number(section) = NoNumber.text(['global', *section].join(' '))
 
           def numbers?(words) = words.all? { |word| word.match?(/\A\d+\z/) }
 
