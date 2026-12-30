@@ -1,5 +1,6 @@
 require_relative '../../../env'
 require_relative 'document'
+require_relative 'path'
 
 module Dude
   module Interface
@@ -15,10 +16,14 @@ module Dude
           def run(words)
             missing = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
             unreadable = 'cannot read the global CLAUDE.md'
-            Document.new(@path, missing, unreadable).run(words)
+            Document.new(file, missing, unreadable).run(words)
           end
 
-          def section?(words) = Document.new(@path, '', '').found?(words)
+          def section?(words) = Document.new(file, '', '').found?(words)
+
+          private
+
+          def file = Path.new(@path)
         end
       end
     end

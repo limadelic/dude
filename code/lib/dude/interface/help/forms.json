@@ -13,6 +13,10 @@
     ["pomo long break", "Start 15 min of long break"],
     ["pomo break -sound -msg", "Start a break, no sound or message"]
   ],
+  "rug": [
+    ["rug", "Print the repo of your rug"],
+    ["rug global [SECTION]", "Print the global of your rug, or one section of it"]
+  ],
   "new": [
     ["new", "Make a dude named dude"],
     ["new NAME", "Make a dude with that name"],

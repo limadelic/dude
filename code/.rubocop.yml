@@ -32,6 +32,7 @@ Eli/RealObject:
   Values:
     - Dude::Dudes::Moves::MoveTarget
     - Dude::Interface::Filters::Filter
+    - Dude::Interface::Commands::Notes::Path
 
 Eli/FewFiles:
   Skip:

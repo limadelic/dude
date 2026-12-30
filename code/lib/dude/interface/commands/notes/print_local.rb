@@ -1,6 +1,7 @@
 require_relative '../../../terminal'
 require 'json'
 require_relative 'document'
+require_relative 'path'
 require_relative '../../../env'
 require_relative '../../registry'
 require_relative '../../../local/block'
@@ -46,7 +47,7 @@ module Dude
           def document(file)
             missing = "no local at #{Env.tilde(file)}"
             unreadable = "cannot read #{Env.tilde(file)}"
-            Document.new(file, missing, unreadable)
+            Document.new(Path.new(file), missing, unreadable)
           end
 
           def hook?(text)

@@ -19,6 +19,7 @@ require_relative '../env'
 require_relative '../usage/disk/hdd'
 require_relative '../start/commit/tcr'
 require_relative 'commands/notes/global'
+require_relative 'commands/rug'
 require_relative '../minion/no_worktree'
 require_relative '../start/yolo'
 require_relative '../start/guide'
@@ -39,6 +40,7 @@ module Dude
       Usage = Interface::Commands::Usage
       Notes = Dude::Interface::Commands::Notes
       TranscriptCommand = Interface::Commands::TranscriptCommand
+      Rug = Interface::Commands::Rug
       Hooks = Interface::Hooks
       Bar = Interface::Bar
       NoWorktree = Minion::NoWorktree
@@ -123,6 +125,9 @@ module Dude
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Global.new.run(words)
+
+      desc "rug [global] [SECTION]", "Print the rug, its global, or one section"
+      def rug(*words) = Rug.new.run(words)
 
       desc "local [SECTION]", "Print the local or one section"
       def local(*words) = PrintLocal.new.run(words)

@@ -11,6 +11,8 @@ module Dude
           let(:own) { Object.new }
           let!(:document) { Object.new }
           let(:file) { '/fixture/dude/CLAUDE.local.md' }
+          let(:source) { Path.new(file) }
+          let(:home_source) { Path.new(home_file) }
           let(:home_file) { '/fixture/home/lanes/walter/CLAUDE.local.md' }
           let(:hook) { '{"hook_event_name":"SessionStart","cwd":"/tmp"}' }
           let(:cwd_hook) { '{"cwd":"/tmp"}' }
@@ -93,7 +95,7 @@ module Dude
               before do
                 stub(input).read { 'not json' }
                 dont_allow(RecapCommand).recap
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run([])
               end
 
@@ -104,7 +106,7 @@ module Dude
               before do
                 stub(input).read { '42' }
                 dont_allow(RecapCommand).recap
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run([])
               end
 
@@ -115,7 +117,7 @@ module Dude
               before do
                 stub(input).read { '[1]' }
                 dont_allow(RecapCommand).recap
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run([])
               end
 
@@ -126,7 +128,7 @@ module Dude
               before do
                 stub(input).read { '' }
                 dont_allow(RecapCommand).recap
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run([])
               end
 
@@ -136,7 +138,7 @@ module Dude
             context 'with words' do
               before do
                 dont_allow(input).read
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run(['riley'])
               end
 
@@ -148,7 +150,7 @@ module Dude
             context 'with no input given' do
               before do
                 mock(Terminal).read { '' }
-                mock(Document).new(file, no_file, cannot_file) { document }
+                mock(Document).new(source, no_file, cannot_file) { document }
                 mock(document).run([])
               end
 
@@ -174,7 +176,9 @@ module Dude
               stub(own).path { home_file }
               dont_allow(input).read
               mock(Terminal).puts('~/lanes/walter/CLAUDE.local.md')
-              mock(Document).new(home_file, no_local, cannot_read) { document }
+              mock(Document).new(home_source, no_local, cannot_read) do
+                document
+              end
               mock(document).run(['riley']) { 'riley' }
             end
 
@@ -191,7 +195,7 @@ module Dude
               stub(own).path { file }
               dont_allow(input).read
               mock(Terminal).puts('/elsewhere/walter/CLAUDE.local.md')
-              mock(Document).new(file, no_elsewhere, unread) { document }
+              mock(Document).new(source, no_elsewhere, unread) { document }
               mock(document).run(['riley'])
             end
 

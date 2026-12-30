@@ -11,14 +11,14 @@ module Dude
           FENCE = /\A\s*(`{3,}|~{3,})/
           Heading = Struct.new(:at, :level, :title)
 
-          def initialize(path, missing, unreadable)
-            @path = path
+          def initialize(source, missing, unreadable)
+            @source = source
             @missing = missing
             @unreadable = unreadable
           end
 
           def run(words)
-            Terminal.abort @missing unless Files.file?(@path)
+            Terminal.abort @missing unless @source.present?
 
             lines = read
             return Terminal.print(lines.join) if words.empty?
@@ -27,14 +27,14 @@ module Dude
           end
 
           def found?(words)
-            Files.file?(@path) &&
+            @source.present? &&
               pick(headings(read), words.join(' ').downcase).size == 1
           end
 
           private
 
           def read
-            Files.binread(@path).lines
+            @source.text.lines
           rescue SystemCallError
             Terminal.abort @unreadable
           end

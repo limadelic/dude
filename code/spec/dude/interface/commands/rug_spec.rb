@@ -1,0 +1,64 @@
+require_relative '../../../spec_helper'
+require 'dude/interface/commands/rug'
+
+module Dude
+  module Interface
+    module Commands
+      describe Rug do
+        Unreachable = Github::Unreachable
+        let(:github) { Object.new }
+        let(:sut) { described_class.new }
+        let(:no_md) { 'no CLAUDE.md in limadelic/dude' }
+        let(:usage) { 'Usage: dude rug [global] [SECTION]' }
+        let(:global) { %w[global] }
+        let(:other) { %w[walter] }
+
+        before { stub(Github).new { github } }
+
+        context 'with no words' do
+          before { mock(Terminal).puts('rug: limadelic/dude') }
+
+          it('prints the rug repo') { sut.run([]) }
+        end
+
+        it('aborts on other words') { expect_abort(usage) { sut.run(other) } }
+
+        context 'with the global at the first path' do
+          before do
+            stub(github).file('limadelic/dude', 'CLAUDE.md') { 'text' }
+            mock(Terminal).print('text')
+          end
+
+          it('prints the global') { sut.run(global) }
+        end
+
+        context 'with the global at the second path' do
+          before do
+            stub(github).file('limadelic/dude', 'CLAUDE.md') { nil }
+            stub(github).file('limadelic/dude', '.claude/CLAUDE.md') { 'x' }
+            mock(Terminal).print('x')
+          end
+
+          it('prints the global') { sut.run(global) }
+        end
+
+        context 'with no CLAUDE.md' do
+          before do
+            stub(github).file('limadelic/dude', 'CLAUDE.md') { nil }
+            stub(github).file('limadelic/dude', '.claude/CLAUDE.md') { nil }
+          end
+
+          it('says no CLAUDE.md') { expect_abort(no_md) { sut.run(global) } }
+        end
+
+        context 'with GitHub not answering' do
+          before { stub(github).file { raise Unreachable } }
+
+          it('says GitHub does not answer') do
+            expect_abort('GitHub does not answer') { sut.run(global) }
+          end
+        end
+      end
+    end
+  end
+end

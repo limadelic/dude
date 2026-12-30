@@ -14,6 +14,7 @@ Feature: Help shows the commands and the words of a sentence
         dude [NAME] rm                 # Move a dude to /tmp
         dude bar [PIECE...] [on|off]   # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
         dude global [SECTION]          # Print the global CLAUDE.md or one section of it
+        dude rug [global] [SECTION]    # Print the rug, its global, or one section
         dude local [SECTION]           # Print the local or one section
         dude eli [global|local]        # Check a rules file for faults, by line
         dude hooks [on|off]            # Put the dude hooks in or out of settings.json

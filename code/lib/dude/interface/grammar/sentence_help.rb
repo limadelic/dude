@@ -53,7 +53,7 @@ module Dude
         }
 
         BOOK = %w[
-          yolo new ls on off mv rm bar global local eli hooks recap
+          yolo new ls on off mv rm bar global rug local eli hooks recap
         ]
 
         def start(args = Terminal.args, config = {})

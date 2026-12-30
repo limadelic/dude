@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require 'dude/interface/commands/notes/document'
+require 'dude/interface/commands/notes/path'
 
 module Dude
   module Interface
@@ -14,7 +15,8 @@ module Dude
           let(:no_nope) { 'no section named nope' }
           let(:cannot) { 'cannot read' }
           let(:no_riley) { 'no section named riley' }
-          let(:sut) { described_class.new(file, 'no local', cannot) }
+          let(:source) { Path.new(file) }
+          let(:sut) { described_class.new(source, 'no local', cannot) }
 
           before do
             stub(Files).file?(file) { exists }

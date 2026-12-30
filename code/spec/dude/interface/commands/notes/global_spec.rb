@@ -10,6 +10,8 @@ module Dude
           let(:claude_path) { '/fixture/home/.claude/CLAUDE.md' }
           let(:document) { Object.new }
           let(:sut) { described_class.new(path) }
+          let(:doc_path) { Path.new(path) }
+          let(:doc_claude) { Path.new(claude_path) }
           let(:missing) do
             'no global yet, write your rules in ~/.claude/CLAUDE.md'
           end
@@ -18,7 +20,7 @@ module Dude
           describe '#run' do
             context 'with no words' do
               before do
-                mock(Document).new(path, missing, unreadable) { document }
+                mock(Document).new(doc_path, missing, unreadable) { document }
                 mock(document).run([])
               end
 
@@ -27,7 +29,7 @@ module Dude
 
             context 'with words' do
               before do
-                mock(Document).new(path, missing, unreadable) { document }
+                mock(Document).new(doc_path, missing, unreadable) { document }
                 mock(document).run(%w[baby steps])
               end
 
@@ -41,7 +43,7 @@ module Dude
 
               before do
                 stub(Env).home { '/fixture/home' }
-                mock(Document).new(claude_path, missing, unreadable) do
+                mock(Document).new(doc_claude, missing, unreadable) do
                   document
                 end
                 mock(document).run([])
@@ -53,7 +55,7 @@ module Dude
 
           describe '#section?' do
             before do
-              mock(Document).new(path, '', '') { document }
+              mock(Document).new(doc_path, '', '') { document }
               mock(document).found?(%w[git]) { true }
             end
 
