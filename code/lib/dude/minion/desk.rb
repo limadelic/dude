@@ -1,10 +1,10 @@
 require_relative '../dudes/sleep/parked'
 require_relative '../files'
 require_relative '../claude/session'
-require_relative '../settings/settings_file'
+require_relative '../settings/settings_record'
 require_relative '../dudes/roster/reader'
 require_relative 'definitions'
-require_relative 'limits'
+require_relative 'saved'
 require_relative 'target'
 
 module Dude
@@ -27,15 +27,12 @@ module Dude
 
       def definitions(cwd) = Definitions.new(@home, cwd)
 
-      def pictures
-        Array((settings.read || {})['pictures'])
-      end
+      def pictures = saved.pictures
 
       def limit(name)
         registry = roster
         registry.load
-        timeout = (settings.read || {})['timeout']
-        Limits.new(timeout).of(name, registry.parentage.dom(name)).first
+        saved.limits.of(name, registry.parentage.dom(name)).first
       end
 
       def log(transcript, agent)
@@ -53,8 +50,8 @@ module Dude
         Parked.new(File.join(@home, 'dude', 'off.json'))
       end
 
-      def settings
-        SettingsFile.new(File.join(@home, 'dude', 'settings.json'))
+      def saved
+        Saved.new(SettingsRecord.new(File.join(@home, 'dude', 'settings.json')))
       end
     end
   end

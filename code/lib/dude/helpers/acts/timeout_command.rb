@@ -3,9 +3,8 @@ require_relative '../../dom/store'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/value_group'
-require_relative '../../minion/limits'
+require_relative '../../minion/saved'
 require_relative '../../dudes/no_dude'
-require_relative '../../settings/settings_record'
 require_relative '../usage'
 
 module Dude
@@ -16,7 +15,7 @@ module Dude
         include Settings
         include Usage
         NAMED = Filters::NAMED
-        Limits = Minion::Limits
+        Saved = Minion::Saved
         Store = Dom::Store
         Sentence = Grammar::Sentence
         PATTERNS = Grammar::ValueGroup::PATTERNS
@@ -26,10 +25,10 @@ module Dude
 
         def self.shapes = SHAPES
 
-        def initialize(words, registry, record = SettingsRecord.new)
+        def initialize(words, registry, saved = Saved.new)
           @sentence = Sentence.new(words)
           @registry = registry
-          @record = record
+          @saved = saved
         end
 
         def call
@@ -37,8 +36,7 @@ module Dude
           return usage unless kind
 
           verify(kind, name)
-          limits = Limits.new(timeout_now(kind, name))
-          Terminal.puts line(limits, kind, name)
+          Terminal.puts line(timeout_now(kind, name), kind, name)
         end
 
         private
@@ -72,11 +70,10 @@ module Dude
         def off? = @sentence.words.first == 'off'
 
         def timeout_now(kind, name)
-          return @record.timeout unless off? || minutes
+          return @saved.limits unless off? || minutes
 
-          timeout = change(Limits.new(@record.timeout), kind, name)
-          @record.set_timeout(timeout)
-          timeout
+          @saved.save(change(@saved.limits, kind, name))
+          @saved.limits
         end
 
         def change(limits, kind, name)

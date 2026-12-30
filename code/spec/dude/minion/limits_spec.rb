@@ -17,6 +17,12 @@ module Dude
 
     it('is the time of the dude') { expect(limit).to eq [3, 'otter'] }
 
+    context 'with a dom and no name' do
+      let(:name) { nil }
+
+      it('is the time of the dom') { expect(limit).to eq [10, 'dom fig'] }
+    end
+
     context 'with a dude of no time' do
       let(:name) { 'crow' }
 
@@ -150,6 +156,15 @@ module Dude
         let(:expected) { timeout.merge('default' => 9) }
 
         it('sets the default') { expect(changed).to eq expected }
+      end
+
+      context 'with a dude and no timeout' do
+        let(:timeout) { nil }
+        let(:kind) { :dude }
+        let(:name) { 'otter' }
+        let(:expected) { { 'dudes' => { 'otter' => 9 } } }
+
+        it('adds the time of the dude') { expect(changed).to eq expected }
       end
 
       context 'with no timeout' do

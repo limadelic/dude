@@ -1,13 +1,10 @@
 require_relative '../env'
 require_relative '../files'
-require_relative '../minion/limits'
 require_relative 'settings_file'
 
 module Dude
   module Settings
     class SettingsRecord
-      Limits = Minion::Limits
-
       def initialize(
         path = File.join(Env.claude, 'dude', 'settings.json')
       )
@@ -43,34 +40,18 @@ module Dude
 
       def forget_hooks = put('hooks', nil)
 
-      def timeout = current['timeout']
+      def part(name) = current[name]
 
-      def set_timeout(value) = put('timeout', value)
-
-      def rename_dudes(names)
-        names.each do |old, new|
-          put('timeout', Limits.new(timeout).renamed(old, new))
-          put('pictures', rename_pics(old, new))
-        end
-      end
-
-      private
-
-      def rename_pics(old, new)
-        list = Array(current['pictures'])
-        return list unless list.include?(old)
-
-        list.map { _1 == old ? new : _1 }.uniq
-      end
-
-      def put(part, value)
+      def put(name, value)
         record = current
         gone = value.nil? || value.empty?
-        after = gone ? record.except(part) : record.merge(part => value)
+        after = gone ? record.except(name) : record.merge(name => value)
         return if after == record
 
         after.empty? ? delete : @file.write(after)
       end
+
+      private
 
       def current = @file.read || {}
 

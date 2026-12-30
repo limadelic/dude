@@ -3,20 +3,20 @@ require_relative '../birth/name_taken'
 require_relative '../moves/mv_names'
 require_relative '../moves/rename'
 require_relative '../roster'
-require_relative '../../settings/settings_record'
+require_relative '../../minion/saved'
 
 module Dude
   module Dudes
     class Aside
       class Kit
-        include Settings
         include Moves
         NameTaken = Birth::NameTaken
         Agents = Claude::Agents
+        Saved = Minion::Saved
 
         Named = Struct.new(:name)
 
-        def initialize(registry, settings: SettingsRecord.new)
+        def initialize(registry, settings: Saved.new)
           @registry = registry
           @settings = settings
         end

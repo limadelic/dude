@@ -5,14 +5,13 @@ module Dude
   module Helpers
     module Acts
       describe TimeoutCommand do
-        let(:sut) { described_class.new(words, registry, record) }
+        let(:sut) { described_class.new(words, registry, saved) }
         let(:run) { sut.call }
         let(:registry) { Object.new }
-        let(:record) { Object.new }
+        let(:saved) { Object.new }
+        let(:limits) { Object.new }
         let(:store) { Object.new }
         let(:parentage) { Object.new }
-        let(:timeout) { nil }
-        let(:line) { '5 default' }
         let(:no_dude) { 'no dude named gecko' }
         let(:no_dom) { 'unknown dom: gecko' }
 
@@ -26,21 +25,24 @@ module Dude
           stub(registry).known { %w[otter crow] }
           stub(registry).parentage { parentage }
           stub(parentage).dom('otter') { 'fig' }
-          stub(record).timeout { timeout }
+          stub(saved).limits { limits }
         end
 
         describe 'with no name and no number' do
           let(:words) { %w[timeout] }
+          let(:shown) { [5, 'default'] }
+          let(:line) { '5 default' }
 
           before do
-            dont_allow(record).set_timeout(anything)
+            stub(limits).of(nil, nil) { shown }
+            dont_allow(saved).save(anything)
             mock(Terminal).puts(line)
           end
 
           it('prints the default') { run }
 
           context 'with a default set' do
-            let(:timeout) { { 'default' => 7 } }
+            let(:shown) { [7, 'default'] }
             let(:line) { '7 default' }
 
             it('prints the set default') { run }
@@ -49,11 +51,13 @@ module Dude
 
         describe 'with a number and no name' do
           let(:words) { %w[timeout 7] }
-          let(:line) { '7 default' }
+          let(:changed) { { 'default' => 7 } }
 
           before do
-            mock(record).set_timeout({ 'default' => 7 })
-            mock(Terminal).puts(line)
+            mock(limits).with(:default, nil, 7) { changed }
+            mock(saved).save(changed)
+            stub(limits).of(nil, nil) { [7, 'default'] }
+            mock(Terminal).puts('7 default')
           end
 
           it('sets the default') { run }
@@ -61,14 +65,13 @@ module Dude
 
         describe 'with a dom' do
           let(:words) { %w[dom fig timeout] }
-          let(:timeout) { { 'doms' => { 'fig' => 10 } } }
-          let(:line) { '10 dom fig' }
 
           before do
             stub(Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
-            dont_allow(record).set_timeout(anything)
-            mock(Terminal).puts(line)
+            stub(limits).of(nil, 'fig') { [10, 'dom fig'] }
+            dont_allow(saved).save(anything)
+            mock(Terminal).puts('10 dom fig')
           end
 
           it('prints the dom time') { run }
@@ -76,13 +79,15 @@ module Dude
 
         describe 'with a number and a dom' do
           let(:words) { %w[dom fig timeout 10] }
-          let(:line) { '10 dom fig' }
+          let(:changed) { { 'doms' => { 'fig' => 10 } } }
 
           before do
             stub(Dom::Store).new(registry) { store }
             stub(store).verify!('fig')
-            mock(record).set_timeout({ 'doms' => { 'fig' => 10 } })
-            mock(Terminal).puts(line)
+            mock(limits).with(:dom, 'fig', 10) { changed }
+            mock(saved).save(changed)
+            stub(limits).of(nil, 'fig') { [10, 'dom fig'] }
+            mock(Terminal).puts('10 dom fig')
           end
 
           it('sets the time of the dom') { run }
@@ -90,13 +95,12 @@ module Dude
 
         describe 'with a dude' do
           let(:words) { %w[@ otter timeout] }
-          let(:timeout) { { 'dudes' => { 'otter' => 3 } } }
-          let(:line) { '3 otter' }
 
           before do
             stub(registry).load
-            dont_allow(record).set_timeout(anything)
-            mock(Terminal).puts(line)
+            stub(limits).of('otter', 'fig') { [3, 'otter'] }
+            dont_allow(saved).save(anything)
+            mock(Terminal).puts('3 otter')
           end
 
           it('prints the dude time') { run }
@@ -104,12 +108,14 @@ module Dude
 
         describe 'with a number and a dude' do
           let(:words) { %w[@ otter timeout 3] }
-          let(:line) { '3 otter' }
+          let(:changed) { { 'dudes' => { 'otter' => 3 } } }
 
           before do
             stub(registry).load
-            mock(record).set_timeout({ 'dudes' => { 'otter' => 3 } })
-            mock(Terminal).puts(line)
+            mock(limits).with(:dude, 'otter', 3) { changed }
+            mock(saved).save(changed)
+            stub(limits).of('otter', 'fig') { [3, 'otter'] }
+            mock(Terminal).puts('3 otter')
           end
 
           it('sets the time of the dude') { run }
@@ -121,8 +127,9 @@ module Dude
           before do
             stub(registry).load
             stub(parentage).dom('crow') { nil }
-            dont_allow(record).set_timeout(anything)
-            mock(Terminal).puts(line)
+            stub(limits).of('crow', nil) { [5, 'default'] }
+            dont_allow(saved).save(anything)
+            mock(Terminal).puts('5 default')
           end
 
           it('prints the default') { run }
@@ -130,13 +137,12 @@ module Dude
 
         describe 'with a dude that has no time of its own' do
           let(:words) { %w[@ otter timeout] }
-          let(:timeout) { { 'doms' => { 'fig' => 10 } } }
-          let(:line) { '10 dom fig' }
 
           before do
             stub(registry).load
-            dont_allow(record).set_timeout(anything)
-            mock(Terminal).puts(line)
+            stub(limits).of('otter', 'fig') { [10, 'dom fig'] }
+            dont_allow(saved).save(anything)
+            mock(Terminal).puts('10 dom fig')
           end
 
           it('takes the dom time') { run }
@@ -144,14 +150,14 @@ module Dude
 
         describe 'with a number and a dude that has other times' do
           let(:words) { %w[@ otter timeout 3] }
-          let(:timeout) { { 'dudes' => { 'crow' => 4 } } }
           let(:kept) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
-          let(:line) { '3 otter' }
 
           before do
             stub(registry).load
-            mock(record).set_timeout(kept)
-            mock(Terminal).puts(line)
+            mock(limits).with(:dude, 'otter', 3) { kept }
+            mock(saved).save(kept)
+            stub(limits).of('otter', 'fig') { [3, 'otter'] }
+            mock(Terminal).puts('3 otter')
           end
 
           it('keeps the other times') { run }
@@ -162,7 +168,8 @@ module Dude
 
           before do
             mock(registry).load
-            mock(Terminal).puts(line)
+            stub(limits).of('otter', 'fig') { [5, 'default'] }
+            mock(Terminal).puts('5 default')
           end
 
           it('loads the roster') { run }
@@ -172,7 +179,7 @@ module Dude
           let(:words) { %w[@ otter @ crow timeout] }
 
           before do
-            dont_allow(record).set_timeout(anything)
+            dont_allow(saved).save(anything)
             mock(Terminal).warn(Usage::TEXT)
             mock(Terminal).exit(1) { raise SystemExit }
           end
@@ -185,7 +192,7 @@ module Dude
 
           before do
             stub(registry).load
-            dont_allow(record).set_timeout(anything)
+            dont_allow(saved).save(anything)
           end
 
           it('is refused') do
@@ -199,7 +206,7 @@ module Dude
           before do
             stub(Dom::Store).new(registry) { store }
             stub(store).verify!('gecko') { raise Refusal, 'unknown dom: gecko' }
-            dont_allow(record).set_timeout(anything)
+            dont_allow(saved).save(anything)
           end
 
           it('is refused') { expect { run }.to raise_error(SystemExit, no_dom) }
@@ -209,7 +216,7 @@ module Dude
           let(:words) { %w[ls timeout 5] }
 
           before do
-            dont_allow(record).set_timeout(anything)
+            dont_allow(saved).save(anything)
             mock(Terminal).warn(Usage::TEXT)
             mock(Terminal).exit(1) { raise SystemExit }
           end

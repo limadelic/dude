@@ -140,83 +140,55 @@ module Dude
         end
       end
 
-      describe 'the timeout of a minion' do
+      describe '#part' do
+        let(:timeout) { { 'default' => 7 } }
+
+        context 'with the part in the record' do
+          let(:record) { { 'timeout' => timeout } }
+
+          it('is read') { expect(sut.part('timeout')).to eq timeout }
+        end
+
+        context 'with no such part' do
+          it('is nil') { expect(sut.part('timeout')).to be_nil }
+        end
+      end
+
+      describe '#put' do
         let(:timeout) { { 'default' => 7 } }
         let(:kept) { { 'pictures' => ['walter'] } }
 
-        context 'with a timeout in the record' do
-          let(:record) { { 'timeout' => timeout } }
-
-          it('is read') { expect(sut.timeout).to eq timeout }
-        end
-
-        context 'with no timeout in the record' do
-          it('is nil') { expect(sut.timeout).to be_nil }
-        end
-
-        context 'with a timeout set' do
+        context 'with a part set' do
           let(:record) { kept }
 
           before { mock(store).write(kept.merge('timeout' => timeout)) }
 
-          it('keeps the rest') { sut.set_timeout(timeout) }
+          it('keeps the rest') { sut.put('timeout', timeout) }
         end
 
-        context 'with the timeout gone' do
+        context 'with an empty value' do
           let(:record) { kept.merge('timeout' => timeout) }
 
           before { mock(store).write(kept) }
 
-          it('keeps the rest') { sut.set_timeout(nil) }
-        end
-      end
-
-      describe '#rename_dudes' do
-        let(:names) { { 'otter' => 'crow' } }
-        let(:others) { { 'pictures' => ['walter'], 'statusLine' => entry } }
-        let(:moved) { { 'timeout' => { 'dudes' => { 'crow' => 3 } } } }
-
-        context 'with the time of the dude' do
-          let(:record) { { 'timeout' => { 'dudes' => { 'otter' => 3 } } } }
-
-          before { mock(store).write(moved) }
-
-          it('moves it to the new name') { sut.rename_dudes(names) }
+          it('cuts the part') { sut.put('timeout', nil) }
         end
 
-        context 'with the dude in the pictures' do
-          let(:record) { { 'pictures' => ['otter', 'walter'] } }
+        context 'when the last part is cut' do
+          let(:record) { { 'timeout' => timeout } }
 
-          before { mock(store).write({ 'pictures' => ['crow', 'walter'] }) }
+          before { mock(Files).delete(path) }
 
-          it('moves it in place') { sut.rename_dudes(names) }
+          it('removes the file') { sut.put('timeout', nil) }
         end
 
-        context 'when the new name has a time already' do
-          let(:dudes) { { 'otter' => 3, 'crow' => 9 } }
-          let(:record) { { 'timeout' => { 'dudes' => dudes } } }
+        context 'when nothing changes' do
+          before do
+            dont_allow(store).write
+            dont_allow(Files).delete
+          end
 
-          before { mock(store).write(moved) }
-
-          it('keeps the moved time') { sut.rename_dudes(names) }
-        end
-
-        context 'with other entries' do
-          let(:timeout) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
-          let(:record) { others.merge('timeout' => timeout) }
-          let(:kept) { { 'default' => 7, 'dudes' => { 'crow' => 3 } } }
-
-          before { mock(store).write(others.merge('timeout' => kept)) }
-
-          it('keeps the rest') { sut.rename_dudes(names) }
-        end
-
-        context 'with nothing stored for the dude' do
-          let(:record) { { 'pictures' => ['walter'] } }
-
-          before { dont_allow(store).write }
-
-          it('writes nothing') { sut.rename_dudes(names) }
+          it('writes nothing') { sut.put('timeout', nil) }
         end
       end
 
