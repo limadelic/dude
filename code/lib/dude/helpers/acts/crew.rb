@@ -54,7 +54,7 @@ module Dude
         def rehome(dude, name, dom)
           @kit.unfork(dude.name, name, dom, @registry)
           reload
-          @kit.rehome(name, dom, @registry) if dom
+          @kit.rehome(name, dom, @registry)
           MoveTarget.new(name, dude.id, dude.dom)
         end
 

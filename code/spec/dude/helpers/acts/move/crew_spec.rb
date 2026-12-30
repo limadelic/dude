@@ -187,18 +187,6 @@ module Dude
             end
           end
         end
-
-        describe '#rehome with no dom' do
-          let(:freed) { sut.rehome(wren, 'pine', nil) }
-
-          before do
-            mock(kit).unfork('wren', 'pine', nil, :old).ordered
-            mock(kit).registry { :new }.ordered
-            dont_allow(kit).rehome
-          end
-
-          it('frees the row and moves no home') { expect(freed).to eq(pine) }
-        end
       end
     end
   end

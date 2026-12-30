@@ -228,6 +228,20 @@ module Dude
             it('does not move a row with no home') { move.call }
           end
 
+          context 'a row with no home and no dom' do
+            let(:rows) { { 'otter' => { 'id' => 'one' } } }
+            let(:move) do
+              described_class.new(
+                'otter', nil, registry,
+                merge: merger_class, parked:, roster:, rename: sessions
+              )
+            end
+
+            before { dont_allow(merger_class).new }
+
+            it('moves nothing') { move.call }
+          end
+
           context 'the default merge' do
             let(:move) { build(parked:, roster:, rename: sessions) }
 
