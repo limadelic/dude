@@ -14,21 +14,19 @@ OAK_SILOS = {
 }
 
 module Dude
-  module Transcript
-    describe Dudes::Roster::Reader do
-      let(:registry) do
-        Dudes::Roster::Reader.new('roster.json', saved:).tap(&:load)
+  describe Dudes::Roster::Reader do
+    let(:registry) do
+      Dudes::Roster::Reader.new('roster.json', saved:).tap(&:load)
+    end
+    let(:saved) do
+      Object.new.tap do |double|
+        stub(double).read { { 'silos' => OAK_SILOS, 'doms' => {} } }
       end
-      let(:saved) do
-        Object.new.tap do |double|
-          stub(double).read { { 'silos' => OAK_SILOS, 'doms' => {} } }
-        end
-      end
-      let(:dom) { registry.parentage.dom('oak ⑂ fig') }
+    end
+    let(:dom) { registry.parentage.dom('oak ⑂ fig') }
 
-      it('gives a kept fork its removed parent dom') do
-        expect(dom).to eq('plum')
-      end
+    it('gives a kept fork its removed parent dom') do
+      expect(dom).to eq('plum')
     end
   end
 end

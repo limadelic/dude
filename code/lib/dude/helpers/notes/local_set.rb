@@ -49,7 +49,7 @@ module Dude
         def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
         def check_name
-          raise NoDude, "no dude named #{named_word}" if named? && !name
+          no_dude(named_word) if named? && !name
         end
 
         def key
@@ -94,10 +94,12 @@ module Dude
         end
 
         def named_path
-          Resolver.path_of(name) || raise(NoDude, "no dude named #{name}")
+          Resolver.path_of(name) || no_dude(name)
         end
 
         def folder_path = @own.path || File.join(Env.here, ROOT)
+
+        def no_dude(word) = raise(NoDude, "no dude named #{word}")
       end
     end
   end

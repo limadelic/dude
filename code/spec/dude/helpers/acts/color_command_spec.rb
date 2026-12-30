@@ -85,7 +85,7 @@ module Dude
           context 'when the caller has no session' do
             let(:job) { nil }
 
-            it 'refuses with no session' do
+            it 'refuses a bare color when the session has no job' do
               expect { run }.to raise_error(Dudes::NoDude, refusal)
             end
           end
@@ -283,7 +283,7 @@ module Dude
 
             before { stub(Dudes::Paint).job_of(nil) { nil } }
 
-            it 'refuses with no session' do
+            it 'refuses a color with a word outside a session' do
               expect { run }.to raise_error(Dudes::NoDude, refusal)
             end
           end
