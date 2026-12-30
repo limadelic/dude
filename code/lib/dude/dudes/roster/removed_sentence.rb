@@ -20,7 +20,7 @@ module Dude
 
         def removed? = @registry.removed_rows.key?(@name)
 
-        def dom = @registry.removed_rows.dig(@name, 'dom')
+        def dom = @registry.parentage.dom(@name)
 
         def dom_gone? = @registry.all_doms.dig(dom, 'removed')
       end
