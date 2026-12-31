@@ -1,1 +1,0 @@
-{"session_id":"sid-dune-sage","agent_id":"a1","hook_event_name":"PreToolUse","permission_mode":"bypassPermissions","tool_name":"Bash","tool_input":{"command":"ls","run_in_background":false},"transcript_path":"$HOME/.claude/jobs/sid-dune-sage.jsonl"}

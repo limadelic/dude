@@ -7,9 +7,20 @@ module CommandRun
 
   def run_shell(command)
     return go_to(command.delete_prefix('cd ')) if cd?(command)
+    return minion_shell(command) if @minion
 
     capture('zsh', '-lic', command, input: @hook_input)
   end
+
+  def minion_shell(command)
+    env = guarded_env(@home, pomo_env)
+    shell = MinionShell.new(env, home: File.realpath(@home), dir: where)
+    out, errors, @status = shell.run(command)
+    @screen = out
+    @output = out + errors
+  end
+
+  def where = @folder || lane
 
   def cd?(command) = command.start_with?('cd ')
 

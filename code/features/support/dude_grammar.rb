@@ -140,6 +140,7 @@ Before do |scenario|
   name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
   mode = tag_mode(scenario)
   caller_name = caller_of(scenario)
+  @minion = minion_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
   roster_setup(roster) if roster
@@ -164,6 +165,8 @@ end
 def caller_of(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
 end
+
+def minion_of(scenario) = scenario.tags.any? { _1.name == '@minion' }
 
 def gem_mode(scenario)
   mode = scenario.tags.map { |tag| tag.name[DudeGrammar::GEM, 1] }.compact.last
