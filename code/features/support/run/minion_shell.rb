@@ -31,6 +31,8 @@ class MinionShell
 
   def minion? = !@agent.nil?
 
+  def path(text) = text.sub(/\A~/, @home)
+
   def log_path = File.join(jobs, @session, 'subagents', "agent-#{@agent}.jsonl")
 
   def ask(tool, input)
@@ -52,6 +54,7 @@ class MinionShell
   def hook(tool, input)
     row = ROW.merge('session_id' => @session, 'tool_name' => tool)
     row.merge!('tool_input' => input, 'transcript_path' => transcript)
+    row['cwd'] = @dir
     row['agent_id'] = @agent if @agent
     JSON.generate(row)
   end

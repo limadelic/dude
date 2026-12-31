@@ -3,6 +3,8 @@ require 'json'
 
 class ToolCall
   CALL = /\A([A-Z]\w*)\((.*)\)\z/
+  FILES = %w[Read Edit Write].freeze
+  AGENT_KEYS = { 'model' => 'model', 'type' => 'subagent_type' }.freeze
   ID = 'a'.freeze
 
   def self.call?(text) = CALL.match?(text)
@@ -46,7 +48,7 @@ class ToolCall
   end
 
   def input(tool, arg)
-    return { 'file_path' => arg } if tool == 'Read'
+    return { 'file_path' => @shell.path(arg) } if FILES.include?(tool)
     return agent_input(arg) if tool == 'Agent'
     return send_input(arg) if tool == 'SendMessage'
 
@@ -54,8 +56,17 @@ class ToolCall
   end
 
   def agent_input(arg)
-    prompt, model = arg.split(', model ', 2)
-    { 'prompt' => prompt, 'model' => model }.compact
+    prompt, *options = arg.split(', ')
+    options.each_with_object({ 'prompt' => prompt }) do |option, input|
+      input.merge!(agent_option(option))
+    end
+  end
+
+  def agent_option(option)
+    return { 'run_in_background' => false } if option == 'in the foreground'
+
+    key, value = option.split(' ', 2)
+    { AGENT_KEYS.fetch(key) => value }
   end
 
   def send_input(arg)

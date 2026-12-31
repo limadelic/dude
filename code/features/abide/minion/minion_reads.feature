@@ -1,79 +1,58 @@
 Feature: What the main session can read
 
   @roster:stops
-  Scenario Outline: The main session of a dude can <tool>
-    * > dude minion
-
-    @hook:read_plan
-    Examples:
-      | tool        |
-      | read a plan |
-
-    @hook:read_skill
-    Examples:
-      | tool         |
-      | read a skill |
-
-    @hook:read_command
-    Examples:
-      | tool           |
-      | read a command |
-
-    @hook:read_claude
-    Examples:
-      | tool             |
-      | read a CLAUDE.md |
+  Scenario: The main session of a dude can read a plan of its own
+    * > Read(~/.claude/plans/faults.md)
+      | allowed |
 
   @roster:stops
-  Scenario Outline: The main session of a dude is told to ask for <file>
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
-      """
+  Scenario: The main session of a dude can read a skill of its own
+    * > Read(~/.claude/skills/comms/SKILL.md)
+      | allowed |
 
-    @hook:read_lookup
-    Examples:
-      | file   |
-      | a file |
+  @roster:stops
+  Scenario: The main session of a dude can read a command of its own
+    * > Read(~/.claude/commands/dude.md)
+      | allowed |
 
-    @hook:read_picture
-    Examples:
-      | file      |
-      | a picture |
+  @roster:stops
+  Scenario: The main session of a dude can read its own CLAUDE.md
+    * > Read(~/.claude/CLAUDE.md)
+      | allowed |
 
-    @hook:read_agent
-    Examples:
-      | file     |
-      | an agent |
+  @roster:stops
+  Scenario: The main session of a dude is told to send the minion for a file that is a lookup
+    * > Read(~/x/notes.txt)
+      | send the minion, and ask for only what you need |
 
-  @roster:pictures
-  @hook:read_picture_walter
-  Scenario: A dude listed in the pictures of its settings reads a picture
-    * > dude minion
+  @roster:stops
+  Scenario: The main session of a dude is told to send the minion for a picture
+    * > Read(~/x/pic.png)
+      | send the minion, and ask for only what you need |
 
-  @roster:pictures
-  @hook:read_picture_donny
-  Scenario: A dude not listed in the pictures is told to ask for a picture
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
-      """
+  @roster:stops
+  Scenario: The main session of a dude is told to send the minion for an agent file
+    * > Read(~/.claude/agents/ken.md)
+      | send the minion, and ask for only what you need |
+
+  @roster:pictures @dude:walter
+  Scenario: A dude listed in the pictures of its settings can read a picture
+    * > Read(~/x/pic.png)
+      | allowed |
 
   @roster:linked
-  Scenario Outline: The main session of a dude can read a skill <way>
-    * > dude minion
+  Scenario: The main session of a dude can read a skill by a link to a file
+    * > Read(~/notes/SKILL.md)
+      | allowed |
 
-    @hook:read_file_link
-    Examples:
-      | way                 |
-      | by a link to a file |
+  @roster:linked
+  Scenario: The main session of a dude can read a skill by a link to a folder
+    * > Read(~/den/skills/s/SKILL.md)
+      | allowed |
 
-    @hook:read_folder_link
-    Examples:
-      | way                   |
-      | by a link to a folder |
-
-    @hook:read_from_claude
-    Examples:
-      | way                     |
-      | from its folder .claude |
+  @roster:linked
+  Scenario: The main session of a dude can read a skill from its folder .claude
+    * > cd ~/store/.claude
+      | $HOME/store/.claude |
+    * > Read(skills/s/SKILL.md)
+      | allowed |
