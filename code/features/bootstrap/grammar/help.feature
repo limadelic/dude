@@ -102,6 +102,8 @@ Feature: Help shows the commands and the words of a sentence
     * > dude help bar on
       """
       dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
+      dude bar sort                 # Reset the order of the pieces, then list them
+      dude bar sort PIECE...        # Put these pieces first, then list them
       dude [NAME] on  # Bring a dude back with his session
       """
 

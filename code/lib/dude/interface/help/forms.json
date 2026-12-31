@@ -41,5 +41,16 @@
   "todos": [
     ["todos rm N...", "Cut the items with these numbers"],
     ["todos set N WORDS", "Change the words of the item with that number"]
+  ],
+  "bar": [
+    ["bar sort", "Reset the order of the pieces, then list them"],
+    ["bar sort PIECE...", "Put these pieces first, then list them"]
+  ],
+  "dom": [
+    ["dom NAME sort", "Sort the dudes of a dom, the don first"]
+  ],
+  "timeout": [
+    ["timeout off", "Set the default limit back to 5 minutes"],
+    ["NAME timeout off", "Clear the time limit of that dude or dom"]
   ]
 }

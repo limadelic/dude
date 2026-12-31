@@ -57,3 +57,26 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude todos rm N...      # Cut the items with these numbers
       dude todos set N WORDS  # Change the words of the item with that number
       """
+
+  Scenario: Help of bar gives its line, then the forms that sort the pieces
+    * > dude help bar
+      """
+      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
+      dude bar sort                 # Reset the order of the pieces, then list them
+      dude bar sort PIECE...        # Put these pieces first, then list them
+      """
+
+  Scenario: Help of dom gives its line, then the form that sorts the dudes
+    * > dude help dom
+      """
+      dude dom NAME [COMMAND]  # List the dudes of a dom
+      dude dom NAME sort       # Sort the dudes of a dom, the don first
+      """
+
+  Scenario: Help of timeout gives its line, then the forms that reset and clear the limit
+    * > dude help timeout
+      """
+      dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion
+      dude timeout off               # Set the default limit back to 5 minutes
+      dude NAME timeout off          # Clear the time limit of that dude or dom
+      """
