@@ -95,9 +95,20 @@ module Dude
         it { expect(repeat('<<autonomous-loop-dynamic>>', bare)).to be_nil }
         it { expect(repeat('<<autonomous-loop>> rake', bare)).to eq refused }
         it { expect(repeat('<<autonomous-loop>>', thanks)).to be_nil }
-        it { expect(cron('<<autonomous-loop>>', said('/loop'))).to be_nil }
         it { expect(cron('<<autonomous-loop>>', thanks)).to eq refused }
         it { expect(cron('<<autonomous-loop>> rake', bare)).to eq refused }
+      end
+
+      context 'with an autonomous mark after the loop message' do
+        let(:mark) { '<<autonomous-loop>>' }
+        let(:bare) { { last: '/loop', now: '' } }
+        let(:timed) { { last: '/loop 5m', now: '5m' } }
+        let(:stopped) { { last: 'stop the loop', loop: '' } }
+
+        it { expect(cron(mark, said('stop the loop'))).to eq refused }
+        it { expect(cron(mark, stopped)).to eq refused }
+        it { expect(cron(mark, bare)).to be_nil }
+        it { expect(cron(mark, timed)).to be_nil }
       end
 
       context 'with a cron that runs one time' do

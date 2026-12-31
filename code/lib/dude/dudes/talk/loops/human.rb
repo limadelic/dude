@@ -47,6 +47,7 @@ module Dude
           def record(found, text)
             return if text.to_s.strip.empty?
 
+            found.delete(:now)
             found[:last] = text
             loop_order(found, text)
           end
@@ -55,7 +56,9 @@ module Dude
             command = COMMAND.match(text)
             return unless command && command[1] == LOOP
 
-            found[:loop] = text[ARGS, 1].to_s.strip
+            args = text[ARGS, 1].to_s.strip
+            found[:loop] = args
+            found[:now] = args
           end
 
           def queued(found, row)

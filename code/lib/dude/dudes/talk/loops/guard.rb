@@ -43,7 +43,7 @@ module Dude
           def marked?(found)
             return bare?(found) if tool == 'ScheduleWakeup'
 
-            self.class.named?(found)
+            bare?(found, :now)
           end
 
           def stop_ok?(found) = self.class.named?(found) || ordered?(found)
@@ -53,7 +53,9 @@ module Dude
               Order.includes?(found[:peer].to_s, @input['id'])
           end
 
-          def bare?(found) = found.key?(:loop) && Interval.rest?(found[:loop])
+          def bare?(found, key = :loop)
+            found.key?(key) && Interval.rest?(found[key])
+          end
 
           def repeat?(found)
             args = found[:loop].to_s

@@ -43,6 +43,9 @@ module Dude
         it { expect(read(typed('/clear'))[:last]).to eq '/clear' }
         it { expect(read(bare(clear))[:last]).to eq clear }
         it { expect(read(sand)[:loop]).to eq '15 mins rake' }
+        it { expect(read(sand)[:now]).to eq '15 mins rake' }
+        it { expect(read(typed(loop_text('')))[:now]).to eq '' }
+        it { expect(read(sand, typed('stop the loop')).key?(:now)).to be false }
       end
 
       context 'with a record that is not the human' do
