@@ -4,8 +4,9 @@ module Dude
       class Heredoc
         START = /(?<!<)<<(-?)(['"]?)(\w+)\2/
         SUBSTITUTION = /\$\(([^()`]*)\)|`([^`]*)`/
-        SEPARATOR = /;|&&|\|\||\||\(/
-        SHELLS = %w[bash sh zsh ssh]
+        SEPARATOR = /;|&&|\|\||\||(?<!\$)\(/
+        SHELLS = %w[bash sh zsh dash ksh ssh eval source .]
+        INTERPRETERS = %w[ruby node perl python python3]
         Doc = Struct.new(:word, :dash, :mode)
 
         def initialize(command)
@@ -42,18 +43,19 @@ module Dude
         end
 
         def mode(line, match)
-          return :shell if shell?(line, match)
+          return :shell if named?(line, match, SHELLS)
+          return :run if named?(line, match, INTERPRETERS)
 
           match[2].empty? ? :expand : :literal
         end
 
-        def shell?(line, match)
+        def named?(line, match, list)
           head = line[0...match.begin(0)].split(SEPARATOR, -1).last.to_s
-          shells?(head) || shells?(line[match.end(0)..])
+          listed?(head, list) || listed?(line[match.end(0)..], list)
         end
 
-        def shells?(text)
-          text.split(/[\s;&|()]+/).any? { SHELLS.include?(File.basename(it)) }
+        def listed?(text, list)
+          text.split(/[\s;&|()]+/).any? { list.include?(File.basename(it)) }
         end
 
         def ends?(doc, line)
@@ -61,11 +63,14 @@ module Dude
         end
 
         def body(doc, line)
-          case doc.mode
-          when :shell then [line]
-          when :expand then substitutions(line)
-          else []
-          end
+          return [line] if doc.mode == :shell
+          return [code(line)] if doc.mode == :run
+
+          doc.mode == :expand ? substitutions(line) : []
+        end
+
+        def code(line)
+          "-e \"#{line.chomp.gsub(/["\\$`]/) { "\\#{it}" }}\"\n"
         end
 
         def substitutions(line)

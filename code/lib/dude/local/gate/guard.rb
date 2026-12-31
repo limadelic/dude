@@ -6,14 +6,13 @@ require_relative 'writes'
 require_relative '../location'
 require_relative 'refusal'
 require_relative 'statements'
-require_relative '../../minion/bash/unquoted'
+require_relative 'quotes'
 
 module Dude
   module Local
     module Gate
       class Guard
-        Unquoted = Minion::Bash::Unquoted
-        PART = Unquoted::PART
+        PART = Quotes::PART
         REDIRECT = />>?&?\|?(.*)\z/
         LOCAL = /\ACLAUDE\.local.*\.md\z/
         ITEM = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<=>)[&|]|&(?=>)|[^;&|\n'"]/

@@ -85,7 +85,13 @@ module Dude
           "cat <<EOF | ssh host\ntee #{kent}\nEOF",
           "cat > /tmp/run.sh <<EOF && bash /tmp/run.sh\ntee #{kent}\nEOF",
           "cat <<EOF |bash\ntee #{kent}\nEOF",
-          "cat <<EOF|bash\ntee #{kent}\nEOF"
+          "cat <<EOF|bash\ntee #{kent}\nEOF",
+          "ruby <<'EOF'\nFile.write('#{kent}', 'x')\nEOF",
+          "python3 <<'EOF'\nopen('#{kent}', 'w').write('x')\nEOF",
+          "dash <<'EOF'\ntee #{kent}\nEOF",
+          "ksh <<'EOF'\ntee #{kent}\nEOF",
+          "source /dev/stdin <<'EOF'\ntee #{kent}\nEOF",
+          ". /dev/stdin <<'EOF'\ntee #{kent}\nEOF"
         ]
         script_list = [
           %(ruby -e "File.write('#{kent}','x')"),
@@ -112,7 +118,9 @@ module Dude
           'echo hi | sudo tee /fixture/kent/CLAUDE.local.md',
           %(eval "tee /fixture/kent/CLAUDE.local.md"),
           'xargs tee /fixture/kent/CLAUDE.local.md',
-          "bash -c 'echo hi > /fixture/kent/CLAUDE.local.md' dude"
+          "bash -c 'echo hi > /fixture/kent/CLAUDE.local.md' dude",
+          "bash -c \"$(cat <<'EOF'\ntee #{kent}\nEOF\n)\"",
+          "eval \"$(cat <<'EOF'\ntee #{kent}\nEOF\n)\""
         ]
         substitution_list = [
           %(echo "$(tee /fixture/kent/CLAUDE.local.md)"),
@@ -174,7 +182,8 @@ module Dude
           "ls # don't touch #{kent}",
           "sort #{kent} -o /tmp/x",
           "sort -o /tmp/x #{kent}",
-          "sort /tmp/x --output /tmp/y #{kent}"
+          "sort /tmp/x --output /tmp/y #{kent}",
+          "git commit -m \"$(cat <<'EOF'\ntee #{kent}\nEOF\n)\""
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [

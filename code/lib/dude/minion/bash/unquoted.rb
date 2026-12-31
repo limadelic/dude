@@ -1,17 +1,14 @@
 require_relative '../../local/gate/heredoc'
+require_relative '../../local/gate/quotes'
 
 module Dude
   class Minion
     module Bash
       class Unquoted
         Heredoc = Local::Gate::Heredoc
-        COMMENT = /(?<![^\s;&|()])#[^\n]*/
-        QUOTE = /'[^']*'|"(?:\\.|[^"\\])*"/
-        INNER = /\((?:[^()'"]|#{QUOTE})*\)/
-        MIDDLE = /\((?:[^()'"]|#{QUOTE}|#{INNER})*\)/
-        PAREN = /\((?:[^()'"]|#{QUOTE}|#{MIDDLE})*\)/
-        DOUBLE = /"(?:\\.|\$#{PAREN}|[^"\\])*"/
-        PART = /#{COMMENT}|\\.|#{DOUBLE}|'[^']*'|[^'"\\#]+|./m
+        Quotes = Local::Gate::Quotes
+        PAREN = Quotes::PAREN
+        PART = Quotes::PART
         SUBSTITUTION = /(?<!\\)\$#{PAREN}|(?<!\\)`[^`]*`/
 
         def initialize(command)
