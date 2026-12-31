@@ -22,6 +22,8 @@ module Dude
       it { expect(reason('dude loops finch 1 off')).to eq refused }
       it { expect(reason('cd /x && dude loops 1 off')).to eq refused }
       it { expect(reason('dude nags loops off')).to eq refused }
+      it { expect(reason("bash -c 'dude loops 2 off'")).to eq refused }
+      it { expect(reason('zsh -c "dude dune.sage loops rm 2"')).to eq refused }
       it { expect(reason('dude loops rm 1')).to eq refused }
       it { expect(reason('echo no loops && dude loops 1 off')).to eq refused }
       it { expect(reason('why=1 dude loops 1 off')).to eq refused }
@@ -32,8 +34,13 @@ module Dude
     end
 
     context 'with a stop the human ordered' do
+      let(:go) { said('stop the loop') }
+
       it { expect(off(said('stop the loop'))).to be_nil }
       it { expect(off({ last: [:loop, '5m rake'] })).to be_nil }
+      it { expect(reason("bash -c 'dude loops 1 off'", go)).to be_nil }
+      it { expect(reason('zsh -c "dude dune.sage loops rm 2"', go)).to be_nil }
+      it { expect(reason('dude loops 2 off', said('stop loop 2'))).to be_nil }
     end
 
     context 'with a command that is not a stop' do

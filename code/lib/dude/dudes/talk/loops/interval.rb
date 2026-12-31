@@ -10,10 +10,15 @@ module Dude
           UNIT = UNITS.join('|')
           TIMED = /\A\d+\s*(?:#{UNIT})?\z/i
           EVERY = /\A(?:every|each|cada)\s+(?:\d+\s*)?(?:#{UNIT})\z/i
+          PERIODS = %w[minute hour day week morning night].freeze
+          PERIOD = /\b(?:every|each)\s+(?:\d+\s+)?(?:#{PERIODS.join('|')})s?\b/i
+          NAMED = /\b(?:hourly|daily)\b/i
 
           def self.rest?(text)
             text.empty? || TIMED.match?(text) || EVERY.match?(text)
           end
+
+          def self.period?(text) = PERIOD.match?(text) || NAMED.match?(text)
         end
       end
     end

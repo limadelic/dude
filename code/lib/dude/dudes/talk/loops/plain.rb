@@ -19,7 +19,7 @@ module Dude
 
             before = @text[0...at].strip
             after = @text[at + prompt.length..].delete('.,!').strip
-            tail(after) && head(before) && (marked?(before) || marked?(after))
+            tail(after) && head(before) && marked?(before, after)
           end
 
           private
@@ -38,7 +38,11 @@ module Dude
 
           def colon_loop?(text) = text.end_with?(':') && looped?(text)
 
-          def marked?(text)
+          def marked?(before, after)
+            [before, after].any? { mark?(it) } || Interval.period?(@text)
+          end
+
+          def mark?(text)
             !text.empty? && (Interval.rest?(text) || looped?(text))
           end
 

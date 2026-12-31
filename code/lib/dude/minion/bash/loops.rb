@@ -1,4 +1,5 @@
 require_relative 'cards'
+require_relative 'scripts'
 require_relative 'unquoted'
 require_relative '../../dudes/talk/loops/guard'
 require_relative '../../dudes/talk/loops/stop'
@@ -30,10 +31,13 @@ module Dude
         def stop?
           return false unless @data['tool_name'] == 'Bash'
 
-          command.scan(DUDE).flatten.any? { LOOP.match?(_1) && OFF.match?(_1) }
+          text.scan(DUDE).flatten.any? { LOOP.match?(_1) && OFF.match?(_1) }
         end
 
-        def command = Unquoted.new(@data.dig('tool_input', 'command').to_s).call
+        def text
+          raw = @data.dig('tool_input', 'command').to_s
+          [raw, Scripts.of(raw)].map { Unquoted.new(it).call }.join("\n")
+        end
 
         def ordered?
           found = @human.last

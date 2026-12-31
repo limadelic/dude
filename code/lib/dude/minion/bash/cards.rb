@@ -1,3 +1,4 @@
+require_relative 'scripts'
 require_relative 'unquoted'
 
 module Dude
@@ -11,10 +12,6 @@ module Dude
           xargs(?:\s+-\S+(?:\s+(?:\d+|\{\}))?)*
         /x
         RUN = /(?:\A|[;&|(`\n])\s*(?:(?:#{WORD})\s+)*#{WORK}/
-        SCRIPT = /
-          \b(?:ba|z)?sh\s+(?:-\S+\s+)*-\w*c\w*\s+
-          (?:"((?:\\.|[^"\\])*)"|'([^']*)')
-        /x
 
         def initialize(owner, name, data)
           @owner = owner
@@ -40,11 +37,8 @@ module Dude
         end
 
         def bash?(command)
-          [command, scripts(command)].any? { RUN.match?(Unquoted.new(it).call) }
-        end
-
-        def scripts(command)
-          command.scan(SCRIPT).map { it.compact.first }.join("\n")
+          texts = [command, Scripts.of(command)]
+          texts.any? { RUN.match?(Unquoted.new(it).call) }
         end
 
         def mine? = @name == @owner || @name.start_with?("#{@owner} ⑂ ")
