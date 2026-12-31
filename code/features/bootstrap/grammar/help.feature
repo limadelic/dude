@@ -75,7 +75,7 @@ Feature: Help shows the commands and the words of a sentence
       | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
       | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
       | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it |
-      | global | dude global [SECTION]        # Print the global CLAUDE.md or one section of it                               |
+      | global | dude global [SECTION]          # Print the global CLAUDE.md or one section of it                             |
       | local  | dude local [SECTION]  # Print the local or one section |
       | set    | dude set KEY [WORDS\|off]  # Write a line of your local; off cuts it |
       | hooks  | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json                                  |
@@ -86,8 +86,9 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of global shows its cut form
     * > dude help global
       """
-      dude global [SECTION]        # Print the global CLAUDE.md or one section of it
-      dude global SECTION rm N...  # Cut the lines with these numbers from a section
+      dude global [SECTION]          # Print the global CLAUDE.md or one section of it
+      dude global SECTION add WORDS  # Add an item to a section
+      dude global SECTION rm N...    # Cut the lines with these numbers from a section
       """
 
   Scenario: Help of two words prints a line for each, in order

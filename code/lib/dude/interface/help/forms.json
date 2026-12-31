@@ -8,6 +8,7 @@
     ["fork NAME rm", "Move a fork to /tmp"]
   ],
   "global": [
+    ["global SECTION add WORDS", "Add an item to a section"],
     ["global SECTION rm N...", "Cut the lines with these numbers from a section"]
   ],
   "pomo": [

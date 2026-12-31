@@ -84,6 +84,80 @@ module Dude
               it('refuses') { expect_abort(usage) { sut.run(%w[rm 1]) } }
             end
 
+            context 'with add and no words' do
+              let(:words) { %w[rules add] }
+              let(:no_words) do
+                'add takes the words, try: dude global rules add WORDS'
+              end
+
+              it('refuses') { expect_abort(no_words) { sut.run(words) } }
+            end
+
+            context 'with add and words' do
+              let(:words) { %w[rules add ask dude] }
+              let(:append) { Object.new }
+              let(:eli) { '/fixture/home/.eli.yml' }
+
+              before do
+                stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
+                stub(Files).file?(path) { true }
+                stub(Files).binread(path) { "# Rules\n" }
+                stub(Files).found(eli) { "global:\n  regions:\n    Delta:\n" }
+                mock(Local::Section::Append).new(["# Rules\n"], %w[Delta]) do
+                  append
+                end
+                mock(append).call('rules', "- ask dude\n") { ['added'] }
+                mock(Files).write(path, 'added')
+                mock(Terminal).puts('~/.claude/CLAUDE.md')
+              end
+
+              it('adds the words as an item') { sut.run(words) }
+            end
+
+            context 'with add and a bad eli' do
+              let(:words) { %w[rules add ask dude] }
+              let(:eli) { '/fixture/home/.eli.yml' }
+              let(:append) { Object.new }
+
+              before do
+                stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
+                stub(Files).file?(path) { true }
+                stub(Files).binread(path) { "# Rules\n" }
+                mock(append).call('rules', "- ask dude\n") { ['added'] }
+                mock(Files).write(path, 'added')
+                mock(Terminal).puts('~/.claude/CLAUDE.md')
+              end
+
+              def run_with(yaml)
+                stub(Files).found(eli) { yaml }
+                mock(Local::Section::Append).new(["# Rules\n"], []) { append }
+                sut.run(words)
+              end
+
+              it('no broken') { run_with("global: [\n") }
+              it('no text') { run_with("global: text\n") }
+              it('no list') { run_with("global:\n  regions: [Delta]\n") }
+            end
+
+            context 'with add and no file' do
+              let(:words) { %w[rules add x] }
+
+              before { stub(Files).file?(path) { false } }
+
+              it('refuses') { expect_abort(missing) { sut.run(words) } }
+            end
+
+            context 'with add and an unreadable file' do
+              let(:words) { %w[rules add x] }
+
+              before do
+                stub(Files).file?(path) { true }
+                stub(Files).binread(path) { raise Files::Refused }
+              end
+
+              it('refuses') { expect_abort(unreadable) { sut.run(words) } }
+            end
+
             context 'with no path given' do
               let(:sut) { described_class.new }
 

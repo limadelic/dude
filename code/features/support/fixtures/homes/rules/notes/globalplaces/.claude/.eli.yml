@@ -1,0 +1,9 @@
+global:
+  regions:
+    Alpha:
+      required: true
+    Delta:
+    Beta:
+    Gamma:
+      bullets:
+        max: 10

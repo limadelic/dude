@@ -5,6 +5,8 @@ require_relative '../../../local/path'
 require_relative '../../../files'
 require_relative '../../../terminal'
 require_relative '../../../local/section/no_number'
+require 'yaml'
+require_relative '../../../local/section/append'
 
 module Dude
   module Interface
@@ -14,6 +16,7 @@ module Dude
           include Usage
           Path = Local::Path
           NoNumber = Local::Section::NoNumber
+          Append = Local::Section::Append
           FILE = 'CLAUDE.md'
           MISSING = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
           UNREADABLE = 'cannot read the global CLAUDE.md'
@@ -23,6 +26,7 @@ module Dude
           end
 
           def run(words)
+            return add(words) if adds?(words)
             return document.run(words) unless words.include?('rm')
 
             cut(words)
@@ -40,8 +44,49 @@ module Dude
 
           def document = Document.new(file, MISSING, UNREADABLE, numbered: true)
 
+          def adds?(words) = words.drop(1).include?('add')
+
+          def add(words)
+            section, text = split(words, 'add')
+            Terminal.abort no_words(section) if text.empty?
+            Files.write(@path, appended(section, text))
+            Terminal.puts Env.tilde(@path)
+          end
+
+          def appended(section, text)
+            row = "- #{text.join(' ')}\n"
+            Append.new(lines, regions).call(section.join(' '), row).join
+          end
+
+          def lines
+            Terminal.abort MISSING unless file.present?
+            file.text.lines
+          rescue SystemCallError
+            Terminal.abort UNREADABLE
+          end
+
+          def regions
+            global = eli_data['global']
+            names = global['regions'] if global.is_a?(Hash)
+            names.is_a?(Hash) ? names.keys : []
+          end
+
+          def eli_data
+            data = YAML.safe_load(Files.found(eli).to_s)
+            data.is_a?(Hash) ? data : {}
+          rescue StandardError
+            {}
+          end
+
+          def eli = File.join(File.dirname(@path), '.eli.yml')
+
+          def no_words(section)
+            command = ['global', *section, 'add WORDS'].join(' ')
+            "add takes the words, try: dude #{command}"
+          end
+
           def cut(words)
-            section, digits = split(words)
+            section, digits = split(words, 'rm')
             Terminal.abort no_number(section) if digits.empty?
             Terminal.abort TEXT unless section.any? && numbers?(digits)
             Files.write(@path, document.cut(section, digits.map(&:to_i)))
@@ -52,8 +97,8 @@ module Dude
 
           def numbers?(words) = words.all? { |word| word.match?(/\A\d+\z/) }
 
-          def split(words)
-            at = words.index('rm')
+          def split(words, word)
+            at = words.index(word)
             [words.take(at), words.drop(at + 1)]
           end
         end
