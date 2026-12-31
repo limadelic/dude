@@ -12,7 +12,7 @@ module Dude
         Guard = Dudes::Talk::Loops::Guard
         REFUSAL = Guard::REFUSAL
         Stop = Dudes::Talk::Loops::Stop
-        LOOP = Stop::WORD
+        LOOP = /\A\s*(?:(?!set\b)\S+\s+)?loops?\b/i
         OFF = /\b(?:off|rm)\b/
         RUN = %r{(?:\A|[;&|(`\n])\s*(?:(?:#{WORD})\s+)*(?:\S*/)?}
         DUDE = %r{#{RUN}dude\b([^;&|()`\n]*)}

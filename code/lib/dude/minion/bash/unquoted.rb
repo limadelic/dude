@@ -23,7 +23,7 @@ module Dude
 
         def piece(part)
           return part if part.match?(/\A[^'"\\#]/)
-          return '' if part.start_with?('#')
+          return '' if part.start_with?('#') || part == "\\\n"
 
           quoted(part)
         end

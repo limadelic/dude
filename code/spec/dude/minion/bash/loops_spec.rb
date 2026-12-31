@@ -28,6 +28,11 @@ module Dude
       it { expect(reason('echo no loops && dude loops 1 off')).to eq refused }
       it { expect(reason('why=1 dude loops 1 off')).to eq refused }
       it { expect(reason('/usr/bin/dude loops 1 off')).to eq refused }
+      it { expect(reason("cd /x && \\\ndude loops 1 off")).to eq refused }
+      it { expect(reason('sh -o no -c "dude loops 1 off"')).to eq refused }
+      it { expect(reason('eval "dude loops 1 off"')).to eq refused }
+      it { expect(reason('dude loop 1 off')).to eq refused }
+      it { expect(reason('dude loops dune.sage off')).to eq refused }
       it { expect(off(nil)).to eq refused }
       it { expect(off(said('why stop the loop?'))).to eq refused }
       it { expect(off(said('rake the sand'))).to eq refused }
@@ -53,6 +58,9 @@ module Dude
       it { expect(reason('grep "dude loops off" notes')).to be_nil }
       it { expect(reason('echo dude loops 1 off')).to be_nil }
       it { expect(reason('dude loops 1 off', tool: 'Read')).to be_nil }
+      it { expect(reason(%(echo "sh -c 'dude loops 1 off'"))).to be_nil }
+      it { expect(reason('dude set loop off')).to be_nil }
+      it { expect(reason('dude dune.sage set loop off')).to be_nil }
     end
   end
 end

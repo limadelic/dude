@@ -44,6 +44,9 @@ module Dude
       it { expect(bash('zsh -lc "gh issue list"')).to eq message }
       it { expect(bash('gh -R "acme/app" issue list')).to eq message }
       it { expect(bash('gh --repo="acme/app" issue list')).to eq message }
+      it { expect(bash("cd /x && \\\ngh issue list")).to eq message }
+      it { expect(bash('bash -euo pipefail -c "gh issue list"')).to eq message }
+      it { expect(bash('eval "gh issue list"')).to eq message }
     end
 
     context 'with the text of a card command' do
@@ -57,6 +60,7 @@ module Dude
       it { expect(bash("cat <<'EOF'\ngh issue list\nEOF")).to be_nil }
       it { expect(bash("git grep -e 'x' -e 'gh issue list'")).to be_nil }
       it { expect(bash('echo ok # gh issue list')).to be_nil }
+      it { expect(bash(%(git commit -m "sh -c 'gh issue list'"))).to be_nil }
     end
 
     context 'with other gh and git' do
