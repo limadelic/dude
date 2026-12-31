@@ -22,12 +22,24 @@ module Dude
       stub(Minion::Own).new('reed') { own }
       stub(own).local? { false }
       stub(desk).pictures { [] }
+      stub(desk).cards { nil }
       stub(Dudes::Talk::Address).call('dune.sage') { 'dune.sage' }
       stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
       stub(gate).reason { talk_reason }
     end
 
     it('sends the minion') { expect(reason).to eq 'send the minion' }
+
+    context 'with card work of a dude that is not the owner' do
+      let(:tool) { 'Bash' }
+      let(:input) { { 'command' => 'gh issue list' } }
+
+      before { stub(desk).cards { 'robin' } }
+
+      it('sends it to the owner') do
+        expect(reason).to eq 'cards are for @robin, send it to them'
+      end
+    end
 
     context 'when no dude has the session' do
       let(:name) { nil }

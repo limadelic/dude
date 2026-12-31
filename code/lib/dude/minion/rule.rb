@@ -1,5 +1,6 @@
 require_relative 'bash/again'
 require_relative 'agent'
+require_relative 'bash/cards'
 require_relative 'bash/hard_kill'
 require_relative 'bash/shell'
 require_relative 'definitions'
@@ -17,6 +18,7 @@ module Dude
       Address = Dudes::Talk::Address
       Bash = Minion::Bash
       Again = Bash::Again
+      Cards = Bash::Cards
       Gate = Dudes::Talk::Gate
       HardKill = Bash::HardKill
       Own = Minion::Own
@@ -40,7 +42,7 @@ module Dude
         return unless name
         return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
-        talk(data, name) || dude_reason(data, name)
+        talk(data, name) || cards(data, name) || dude_reason(data, name)
       end
 
       def hard_kill(data)
@@ -60,6 +62,8 @@ module Dude
         to = Address.call(input['to'])
         Gate.new(name, to, text(input)).reason
       end
+
+      def cards(data, name) = Cards.new(@desk.cards, name, data).reason
 
       def text(input) = input['message'] || input['content']
 

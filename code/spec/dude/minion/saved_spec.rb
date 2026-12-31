@@ -148,5 +148,11 @@ module Dude
         it('keeps the rest') { sut.rename_dudes(names) }
       end
     end
+
+    describe '#cards' do
+      before { stub(record).part('cards') { 'robin' } }
+
+      it('is the owner of the cards') { expect(sut.cards).to eq 'robin' }
+    end
   end
 end

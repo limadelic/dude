@@ -23,6 +23,8 @@ module Dude
 
       def pictures = Array(@record.part('pictures'))
 
+      def cards = @record.part('cards')
+
       def rename_dudes(names)
         names.each do |old, new|
           limits = Limits.new(@record.part('timeout'))
