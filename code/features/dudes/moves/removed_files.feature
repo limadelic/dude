@@ -30,7 +30,10 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       | walter |
 
   Scenario: The live walter cannot move to the name of the removed walter
+    * > cp ~/.claude/dude/roster.json ~/before
     * > dude walter mv walter1 dom plum
       """
       walter1 is there already
       """
+    * > diff -s ~/before ~/.claude/dude/roster.json
+      | are identical |
