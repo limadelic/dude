@@ -218,6 +218,22 @@ Feature: The Locals section of a core lists its live forks
         ~lark ⑂ dew
       """
 
+  Scenario: The Locals of a core prints its items with numbers
+    * > dude otter locals
+      """
+      otter
+      1  dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md
+      2  fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      """
+
+  Scenario: rm 1 cuts the first item of the Locals of a core
+    * > dude otter locals rm 1
+    * > dude otter locals
+      """
+      otter
+      1  fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      """
+
   @roster:noid
   Scenario: A fork of a dude with no session is refused
     * > dude otter new fork kit
