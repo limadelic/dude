@@ -27,6 +27,7 @@ module Dude
         let(:hard) { "-x \"q\" 'q' $HOME `id`\nnew 🎳" }
         let(:hard_last) { described_class.new(name, hard).arguments.last }
         let(:arguments) { sut.arguments }
+        let(:ordered) { described_class.new(name, text, 'loops').arguments }
         let(:not_arrived) { 'the words did not arrive' }
         let(:run_args) do
           [
@@ -165,6 +166,10 @@ module Dude
 
           it('gives exactly the run arguments') do
             expect(arguments).to eq(run_args)
+          end
+
+          it('takes the sender name given') do
+            expect(ordered).to include('loops')
           end
 
           context 'when haiku changed the text' do

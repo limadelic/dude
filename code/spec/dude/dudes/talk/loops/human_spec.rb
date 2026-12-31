@@ -79,7 +79,7 @@ module Dude
           }
         end
 
-        def from(text, name = 'shell')
+        def from(text, name = 'loops')
           tag = %(<cross-session-message from="uds:/a" from-name="#{name}">)
           lead = "Another Claude session sent a message:\n"
           "#{lead}#{tag}\n#{text}\n</cross-session-message>"

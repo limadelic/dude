@@ -184,13 +184,13 @@ module Dude
       context 'with a peer message that orders the delete' do
         let(:order) { 'run CronDelete with id a1b2c3' }
         let(:other) { peers('run CronDelete with id 123') }
-        let(:hi) { peers(order, 'shell', 'hi') }
+        let(:hi) { peers(order, 'loops', 'hi') }
         let(:notice) { "Another Claude session sent a message:\n" }
         let(:body) do
-          %(#{notice}<cross-session-message from-name="shell">#{order})
+          %(#{notice}<cross-session-message from-name="loops">#{order})
         end
 
-        def peers(text, name = 'shell', lead = notice)
+        def peers(text, name = 'loops', lead = notice)
           tag = %(<cross-session-message from="uds:/a" from-name="#{name}">)
           { peer: "#{lead}#{tag}\n#{text}\n</cross-session-message>" }
         end
@@ -198,7 +198,8 @@ module Dude
         def deleting(id, log) = reason('CronDelete', { 'id' => id }, log)
 
         it { expect(deleting('a1b2c3', peers(order))).to be_nil }
-        it { expect(deleting('a1b2c3', peers(order, 'shell', ''))).to be_nil }
+        it { expect(deleting('a1b2c3', peers(order, 'loops', ''))).to be_nil }
+        it { expect(deleting('a1b2c3', peers(order, 'shell'))).to eq refused }
         it { expect(deleting('a1b2c3', hi)).to eq refused }
         it { expect(deleting('c0ffee42', peers(order))).to eq refused }
         it { expect(deleting('12', other)).to eq refused }

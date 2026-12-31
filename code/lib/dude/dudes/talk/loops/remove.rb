@@ -16,6 +16,7 @@ module Dude
           include Attach
           Attempt = Dudes::Talk::Attempt
           Message = Dudes::Talk::Message
+          Sender = Order::SENDER
 
           Error = Class.new(StandardError)
 
@@ -69,7 +70,7 @@ module Dude
           end
 
           def message(row)
-            Message.new(row[0], Order.delete(row[3]))
+            Message.new(row[0], Order.delete(row[3]), Sender)
           end
         end
       end

@@ -41,7 +41,7 @@ module Dude
           end
 
           def peer(found, text)
-            return unless Order.from_shell?(text)
+            return unless Order.from_order?(text)
 
             found[:peer] = [found[:peer], text].compact.join("\n")
           end
