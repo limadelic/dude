@@ -61,6 +61,8 @@ module Dude
       it { expect(bash("git grep -e 'x' -e 'gh issue list'")).to be_nil }
       it { expect(bash('echo ok # gh issue list')).to be_nil }
       it { expect(bash(%(git commit -m "sh -c 'gh issue list'"))).to be_nil }
+      it { expect(bash('sh build.sh && grep -c "gh issue 7" notes')).to be_nil }
+      it { expect(bash("gh pr <<'EOF'\nsh -c 'gh issue list'\nEOF")).to be_nil }
     end
 
     context 'with other gh and git' do

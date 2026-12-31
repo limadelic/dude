@@ -60,6 +60,8 @@ module Dude
       it { expect(reason('dude loops 1 off', tool: 'Read')).to be_nil }
       it { expect(reason(%(echo "sh -c 'dude loops 1 off'"))).to be_nil }
       it { expect(reason('dude set loop off')).to be_nil }
+      it { expect(reason('sh b.sh && grep -c "dude loops off" n')).to be_nil }
+      it { expect(reason('cat run.sh; grep -c "dude loops off" n')).to be_nil }
       it { expect(reason('dude dune.sage set loop off')).to be_nil }
     end
   end
