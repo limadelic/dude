@@ -37,10 +37,18 @@ module Dude
       it { expect(bash('env X=1 gh issue list')).to eq message }
       it { expect(bash('{ gh issue list; }')).to eq message }
       it { expect(bash('! gh issue list')).to eq message }
+      it { expect(bash('echo "$(gh issue view "$N")"')).to eq message }
+      it { expect(bash("x=\"$(gh issue list --jq 'map(.)')\"")).to eq message }
+      it { expect(bash('bash -c "gh issue list"')).to eq message }
+      it { expect(bash("sh -c 'gh issue list'")).to eq message }
+      it { expect(bash('zsh -lc "gh issue list"')).to eq message }
+      it { expect(bash('gh -R "acme/app" issue list')).to eq message }
+      it { expect(bash('gh --repo="acme/app" issue list')).to eq message }
     end
 
     context 'with the text of a card command' do
       it { expect(bash('echo gh issue view 7')).to be_nil }
+      it { expect(bash('echo "gh issue list"')).to be_nil }
       it { expect(bash('git commit -m "gh issue list $(cat t)"')).to be_nil }
       it { expect(bash('git commit -m "gh issue list"')).to be_nil }
       it { expect(bash("grep 'gh issue' notes")).to be_nil }

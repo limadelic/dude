@@ -6,8 +6,13 @@ module Dude
       class Unquoted
         Heredoc = Local::Gate::Heredoc
         COMMENT = /(?<![^\s;&|()])#[^\n]*/
-        PART = /#{COMMENT}|\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^'"\\#]+|./m
-        SUBSTITUTION = /(?<!\\)\$\([^()]*\)|(?<!\\)`[^`]*`/
+        QUOTE = /'[^']*'|"(?:\\.|[^"\\])*"/
+        INNER = /\((?:[^()'"]|#{QUOTE})*\)/
+        MIDDLE = /\((?:[^()'"]|#{QUOTE}|#{INNER})*\)/
+        PAREN = /\((?:[^()'"]|#{QUOTE}|#{MIDDLE})*\)/
+        DOUBLE = /"(?:\\.|\$#{PAREN}|[^"\\])*"/
+        PART = /#{COMMENT}|\\.|#{DOUBLE}|'[^']*'|[^'"\\#]+|./m
+        SUBSTITUTION = /(?<!\\)\$#{PAREN}|(?<!\\)`[^`]*`/
 
         def initialize(command)
           @command = command
@@ -20,9 +25,15 @@ module Dude
         private
 
         def piece(part)
-          return part.scan(SUBSTITUTION).join if part.start_with?('"')
+          return part if part.match?(/\A[^'"\\#]/)
+          return '' if part.start_with?('#')
 
-          part.match?(/\A['\\#]/) ? '' : part
+          quoted(part)
+        end
+
+        def quoted(part)
+          subs = part.start_with?('"') ? part.scan(SUBSTITUTION).join : ''
+          subs.empty? ? 'x' : subs
         end
       end
     end

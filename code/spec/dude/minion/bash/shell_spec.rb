@@ -39,7 +39,7 @@ module Dude
 
     [
       'ls &', 'ls & ', 'sleep 5 & echo x', '(ls &)', "ls # x\nls &",
-      "bash <<EOF\nls &\nEOF", 'echo "$(ls &)"',
+      "bash <<EOF\nls &\nEOF", 'echo "$(ls &)"', 'echo "$(ls "$D" &)"',
       "/bin/bash <<EOF\nls &\nEOF", "cat <<EOF | sh\nls &\nEOF"
     ].each do |command|
       it("refuses #{command.inspect}") { expect(reason_of(command)).to eq ask }

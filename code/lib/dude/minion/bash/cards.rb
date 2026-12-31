@@ -11,6 +11,10 @@ module Dude
           xargs(?:\s+-\S+(?:\s+(?:\d+|\{\}))?)*
         /x
         RUN = /(?:\A|[;&|(`\n])\s*(?:(?:#{WORD})\s+)*#{WORK}/
+        SCRIPT = /
+          \b(?:ba|z)?sh\s+(?:-\S+\s+)*-\w*c\w*\s+
+          (?:"((?:\\.|[^"\\])*)"|'([^']*)')
+        /x
 
         def initialize(owner, name, data)
           @owner = owner
@@ -29,10 +33,18 @@ module Dude
 
         def work?
           case @data['tool_name']
-          when 'Bash' then RUN.match?(Unquoted.new(field('command')).call)
+          when 'Bash' then bash?(field('command'))
           when 'Agent' then WORK.match?(field('prompt'))
           else false
           end
+        end
+
+        def bash?(command)
+          [command, scripts(command)].any? { RUN.match?(Unquoted.new(it).call) }
+        end
+
+        def scripts(command)
+          command.scan(SCRIPT).map { it.compact.first }.join("\n")
         end
 
         def mine? = @name == @owner || @name.start_with?("#{@owner} ⑂ ")
