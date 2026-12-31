@@ -5,8 +5,9 @@ require_relative '../../../local/path'
 require_relative '../../../files'
 require_relative '../../../terminal'
 require_relative '../../../local/section/no_number'
-require 'yaml'
 require_relative '../../../local/section/append'
+require_relative '../../../local/section/regions'
+require_relative '../../../local/recap/lock'
 
 module Dude
   module Interface
@@ -17,6 +18,8 @@ module Dude
           Path = Local::Path
           NoNumber = Local::Section::NoNumber
           Append = Local::Section::Append
+          Regions = Local::Section::Regions
+          Lock = Local::Recap::Lock
           FILE = 'CLAUDE.md'
           MISSING = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
           UNREADABLE = 'cannot read the global CLAUDE.md'
@@ -49,33 +52,23 @@ module Dude
           def add(words)
             section, text = split(words, 'add')
             Terminal.abort no_words(section) if text.empty?
-            Files.write(@path, appended(section, text))
+            locked { Files.write(@path, appended(section, text)) }
             Terminal.puts Env.tilde(@path)
           end
 
+          def locked(&) = Lock.new(Lock.key(@path)).call(&)
+
           def appended(section, text)
             row = "- #{text.join(' ')}\n"
-            Append.new(lines, regions).call(section.join(' '), row).join
+            edit = Append.new(lines, Regions.new(eli))
+            edit.call(section.join(' '), row).join
           end
 
           def lines
             Terminal.abort MISSING unless file.present?
-            file.text.lines
+            file.text.dup.force_encoding('UTF-8').lines
           rescue SystemCallError
             Terminal.abort UNREADABLE
-          end
-
-          def regions
-            global = eli_data['global']
-            names = global['regions'] if global.is_a?(Hash)
-            names.is_a?(Hash) ? names.keys : []
-          end
-
-          def eli_data
-            data = YAML.safe_load(Files.found(eli).to_s)
-            data.is_a?(Hash) ? data : {}
-          rescue StandardError
-            {}
           end
 
           def eli = File.join(File.dirname(@path), '.eli.yml')
@@ -89,8 +82,12 @@ module Dude
             section, digits = split(words, 'rm')
             Terminal.abort no_number(section) if digits.empty?
             Terminal.abort TEXT unless section.any? && numbers?(digits)
-            Files.write(@path, document.cut(section, digits.map(&:to_i)))
+            locked { Files.write(@path, cut_text(section, digits)) }
             Terminal.puts Env.tilde(@path)
+          end
+
+          def cut_text(section, digits)
+            document.cut(section, digits.map(&:to_i))
           end
 
           def no_number(section) = NoNumber.text(['global', *section].join(' '))

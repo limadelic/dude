@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require 'dude/interface/commands/notes/global'
+require 'dude/local/recap/lock'
 
 module Dude
   module Interface
@@ -16,6 +17,18 @@ module Dude
             'no global yet, write your rules in ~/.claude/CLAUDE.md'
           end
           let(:unreadable) { 'cannot read the global CLAUDE.md' }
+          let(:lock) { Object.new }
+
+          before do
+            stub(Local::Recap::Lock).key { 'lock/key' }
+            stub(Local::Recap::Lock).new { lock }
+            stub(lock).call { |&block| block.call }
+          end
+
+          def locked
+            mock(Local::Recap::Lock).new('lock/key') { lock }
+            mock(lock).call { |&block| block.call }
+          end
 
           describe '#run' do
             def numbered_doc(file)
@@ -48,6 +61,7 @@ module Dude
               before do
                 stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
                 numbered_doc(doc_path)
+                locked
                 mock(document).cut(%w[baby steps], [4, 2, 67]) { 'cut' }
                 mock(Files).write(path, 'cut')
                 mock(Terminal).puts('~/.claude/CLAUDE.md')
@@ -96,14 +110,16 @@ module Dude
             context 'with add and words' do
               let(:words) { %w[rules add ask dude] }
               let(:append) { Object.new }
+              let(:regions) { Object.new }
               let(:eli) { '/fixture/home/.eli.yml' }
 
               before do
                 stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
                 stub(Files).file?(path) { true }
                 stub(Files).binread(path) { "# Rules\n" }
-                stub(Files).found(eli) { "global:\n  regions:\n    Delta:\n" }
-                mock(Local::Section::Append).new(["# Rules\n"], %w[Delta]) do
+                locked
+                mock(Local::Section::Regions).new(eli) { regions }
+                mock(Local::Section::Append).new(["# Rules\n"], regions) do
                   append
                 end
                 mock(append).call('rules', "- ask dude\n") { ['added'] }
@@ -114,29 +130,28 @@ module Dude
               it('adds the words as an item') { sut.run(words) }
             end
 
-            context 'with add and a bad eli' do
-              let(:words) { %w[rules add ask dude] }
-              let(:eli) { '/fixture/home/.eli.yml' }
+            context 'with add and a UTF-8 title in the file' do
+              let(:words) { %w[café add señor] }
               let(:append) { Object.new }
+              let(:regions) { Object.new }
+              let(:eli) { '/fixture/home/.eli.yml' }
+              let(:lines) { ["# Café\n", "- café\n"] }
 
               before do
                 stub(Env).tilde(path) { '~/.claude/CLAUDE.md' }
                 stub(Files).file?(path) { true }
-                stub(Files).binread(path) { "# Rules\n" }
-                mock(append).call('rules', "- ask dude\n") { ['added'] }
+                stub(Files).binread(path) { "# Café\n- café\n".b }
+                locked
+                mock(Local::Section::Regions).new(eli) { regions }
+                mock(Local::Section::Append).new(lines, regions) do
+                  append
+                end
+                mock(append).call('café', "- señor\n") { ['added'] }
                 mock(Files).write(path, 'added')
                 mock(Terminal).puts('~/.claude/CLAUDE.md')
               end
 
-              def run_with(yaml)
-                stub(Files).found(eli) { yaml }
-                mock(Local::Section::Append).new(["# Rules\n"], []) { append }
-                sut.run(words)
-              end
-
-              it('no broken') { run_with("global: [\n") }
-              it('no text') { run_with("global: text\n") }
-              it('no list') { run_with("global:\n  regions: [Delta]\n") }
+              it('reads the file as UTF-8') { sut.run(words) }
             end
 
             context 'with add and no file' do

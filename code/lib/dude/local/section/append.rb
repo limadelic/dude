@@ -19,10 +19,7 @@ module Dude
           at = locate(query)
           return Place.inside(@lines, at, [row]) if at
 
-          index = @regions.index { |name| name.casecmp?(query) }
-          return made(index, row) if index
-
-          partial(query, row)
+          region(query, row) || partial(query, row)
         end
 
         private
@@ -61,19 +58,24 @@ module Dude
           "more than one section named #{query}: #{titles}"
         end
 
-        def made(index, row)
-          name = @regions[index]
-          depth, at = place(index)
+        def region(query, row)
+          names = @regions.list
+          index = names.index { |name| name.casecmp?(query) }
+          made(names, index, row) if index
+        end
+
+        def made(names, index, row)
+          depth, at = place(names, index)
           before, after = @lines.take(at), @lines.drop(at)
-          block = ["#{'#' * depth} #{name}\n", "\n", row]
+          block = ["#{'#' * depth} #{names[index]}\n", "\n", row]
           [*before, *gap(before.last), *block, *gap(after.first), *after]
         end
 
-        def place(index)
-          above = first_in(@regions.take(index).reverse)
+        def place(names, index)
+          above = first_in(names.take(index).reverse)
           return [level(above), Place.within(@lines, above).end] if above
 
-          below = first_in(@regions.drop(index + 1))
+          below = first_in(names.drop(index + 1))
           return [level(below), below] if below
 
           [1, @lines.size]

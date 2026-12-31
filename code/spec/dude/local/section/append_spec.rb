@@ -8,13 +8,14 @@ module Dude
         ["# Alpha\n", "\n", "- one\n", "\n", "# Gamma\n", "\n", "- four\n"]
       end
       let(:row) { "- five\n" }
-      let(:sut) { described_class.new(lines, %w[Alpha Delta Gamma]) }
+      let(:regions) { names(%w[Alpha Delta Gamma]) }
+      let(:sut) { described_class.new(lines, regions) }
       let(:block) { ["# Delta\n", "\n", row, "\n"] }
       let(:top) { ["# Delta\n", "\n", row] }
-      let(:below) { described_class.new(lines, %w[Delta Alpha]) }
+      let(:below) { described_class.new(lines, names(%w[Delta Alpha])) }
       let(:above) { below.call('delta', row)[0, 3] }
       let(:made_end) do
-        described_class.new(['- x'], %w[Delta]).call('delta', row)
+        described_class.new(['- x'], names(%w[Delta])).call('delta', row)
       end
       let(:expected_end) { ["- x\n", "\n", *top] }
       let(:neither) do
@@ -26,11 +27,23 @@ module Dude
 
       def call(name) = sut.call(name, row)
 
-      def add(name, row)
-        lines = ["# Beta\n", "\n", "- two"]
-        described_class.new(lines, %w[Beta Gamma]).call(name, row).join
+      def names(list)
+        regions = Object.new
+        stub(regions).list { list }
+        regions
       end
 
+      def unread(name)
+        dont_allow(regions).list
+        call(name)
+      end
+
+      def add(name, row)
+        lines = ["# Beta\n", "\n", "- two"]
+        described_class.new(lines, names(%w[Beta Gamma])).call(name, row).join
+      end
+
+      it('reads no region if found') { expect(unread('alpha')[3]).to eq row }
       it('adds after the last item') { expect(call('alpha')[3]).to eq row }
       it('finds part of a title') { expect(call('gam')[7]).to eq row }
       it('makes a region') { expect(call('delta')[4, 4]).to eq block }

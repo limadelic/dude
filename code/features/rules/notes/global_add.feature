@@ -1,6 +1,54 @@
 @roster:sections
 Feature: Global adds an item to a section with add
 
+  @roster:globalbroken
+  Scenario: A section not in the file is refused when .eli.yml cannot be read
+    * > dude global nothing add five
+      | cannot read ~/.claude/.eli.yml |
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Alpha
+
+      - one
+      """
+
+  @roster:globalbroken
+  Scenario: A section in the file gets its item when .eli.yml cannot be read
+    * > dude global alpha add two
+      """
+      ~/.claude/CLAUDE.md
+      """
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Alpha
+
+      - one
+      - two
+      """
+
+  @roster:globalutf
+  Scenario: A title with an accent and text with a dash and an emoji are kept
+    * > dude global Café add señor 🎪
+      """
+      ~/.claude/CLAUDE.md
+      """
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Rules
+
+      - one
+
+      # Café
+
+      - café — ok
+      - two
+      - señor 🎪
+
+      # Beta
+
+      - three
+      """
+
   @roster:globaladd
   Scenario: An item goes in a section that is there, after its last item
     * > dude global beta add five
