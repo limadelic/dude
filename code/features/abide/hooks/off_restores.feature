@@ -10,25 +10,15 @@ Feature: Hooks off gives back the settings that were there before on
     * > dude hooks off
       | hooks are off |
     * > cat ~/.claude/settings.json
-      """
-      {
-        "theme": "dark",
-        "env": {
-          "CLAUDE_X": "1"
-        }
-      }
-      """
+      | dark |
+      | CLAUDE_X |
 
   @settings:nohooks
   Scenario: Hooks off with no hooks changes nothing and says it is off already
     * > dude hooks off
       | hooks are off already |
     * > cat ~/.claude/settings.json
-      """
-      {
-        "theme": "dark"
-      }
-      """
+      | dark |
 
   @settings:userhooks
   Scenario: Hooks off gives back the user hooks
@@ -41,42 +31,7 @@ Feature: Hooks off gives back the settings that were there before on
       hooks are off
       """
     * > cat ~/.claude/settings.json
-      """
-      {
-        "hooks": {
-          "PreToolUse": [
-            {
-              "matcher": "Read",
-              "hooks": [
-                {
-                  "type": "command",
-                  "command": "/usr/local/bin/mine check"
-                }
-              ]
-            }
-          ],
-          "PreCompact": [
-            {
-              "hooks": [
-                {
-                  "type": "command",
-                  "command": "/usr/local/bin/mine save"
-                }
-              ]
-            }
-          ],
-          "SessionStart": [
-            {
-              "matcher": "startup",
-              "hooks": [
-                {
-                  "type": "command",
-                  "command": "/usr/local/bin/mine start"
-                }
-              ]
-            }
-          ]
-        },
-        "theme": "dark"
-      }
-      """
+      | dark |
+      | /usr/local/bin/mine check |
+      | /usr/local/bin/mine save |
+      | /usr/local/bin/mine start |

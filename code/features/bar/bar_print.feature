@@ -54,13 +54,9 @@ Feature: dude bar prints the bar that a session drew
   Scenario Outline: dude bar <word> off turns the brain off
     * > dude bar <word> off
       | brain is off |
-    * > cat ~/.claude/dude/bar.json
+    * > dude bar
       """
-      {
-        "pieces": {
-          "context": false
-        }
-      }
+      🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
       """
 
     Examples:

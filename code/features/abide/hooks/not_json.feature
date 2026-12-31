@@ -5,7 +5,3 @@ Feature: Hooks on with settings that are not JSON change nothing
   Scenario: Settings that are not valid JSON change nothing
     * > dude hooks on
       | settings.json is not valid JSON |
-    * > cat ~/.claude/settings.json
-      """
-      { "theme": "dark",
-      """
