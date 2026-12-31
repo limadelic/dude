@@ -37,8 +37,6 @@ module Dude
           include Grammar
 
           ONE_NAME = 'name one dude, try: dude NAME todos rm 1'
-          RILEY = 'riley cannot be numbered, ' \
-                  'change it with: dude set riley WORDS'
 
           def initialize(words, registry, own: CallerLocal.new(registry))
             @words = words
@@ -58,7 +56,7 @@ module Dude
           private
 
           def refuse
-            raise Refusal, RILEY if @sentence.command == 'riley'
+            raise Refusal, riley_text if @sentence.command == 'riley'
             raise Refusal, NoNumber.text(@sentence.command) if numbers.empty?
             raise Refusal, ONE_NAME unless one_name?
           end
@@ -97,6 +95,15 @@ module Dude
           def name = @name ||= named? ? named : @own.name
 
           def named? = @sentence.terms.any? { |term| term.kind == NAMED }
+
+          def named_word = @sentence.terms.find { _1.kind == NAMED }.name
+
+          def riley_text
+            text = 'riley cannot be numbered, change it with: dude'
+            "#{text} #{prefix}set riley WORDS"
+          end
+
+          def prefix = named? ? "#{named_word} " : ''
 
           def one_name?
             @sentence.terms.empty? || @sentence.terms.map(&:kind) == [NAMED]

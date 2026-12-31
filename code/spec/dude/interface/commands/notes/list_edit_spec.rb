@@ -48,6 +48,10 @@ module Dude
             expect { run(%w[riley set 1 x]) }.to raise_error(Refusal, /riley/)
           end
 
+          it 'names the dude in the riley refusal' do
+            expect { run(%w[@ otter riley rm 1]) }.to raise_error(/dude otter/)
+          end
+
           it 'refuses a cut through a name that is not a dude' do
             refuse(%w[solos todo rm 1])
           end
