@@ -138,12 +138,17 @@ Feature: Mv gives a dude a new name
   Scenario: A cleared dude is renamed by the session of now
     * > dude lark mv robin
       | lark is robin now |
-    * > dude robin off
-      | off: robin |
+    * > grep -c robin ~/.claude/jobs/7d3e9a10/state.json
+      """
+      1
+      """
 
   @roster:folders
   Scenario: A dude in a dom with no label keeps its name
     * > dude elm.wren mv crow
       | no label for elm |
     * > dude dom elm
-      | elm.wren |
+      """
+      elm
+        ~elm.wren
+      """

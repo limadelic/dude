@@ -8,7 +8,7 @@ module Dude
         def pool
           [
             'otter', 'reed', 'heron ⑂ pear', 'lime.birch',
-            'reed ⑂ pear', 'heron ⑂ off', 'heron ⑂ wren', 'eli'
+            'reed ⑂ pear', 'heron ⑂ off', 'heron ⑂ wren', 'eli', 'dune.sage'
           ]
         end
 
@@ -54,7 +54,8 @@ module Dude
             ['@', 'heron', '⑂', 'wren', 'reed is done'],
           ['reed', "a\nb c"] => ['@', 'reed', "a\nb c"],
           %w[eli local] => %w[eli local],
-          %w[dom fig timeout 5] => %w[dom fig timeout 5]
+          %w[dom fig timeout 5] => %w[dom fig timeout 5],
+          %w[dune.sage minion] => %w[@ dune.sage minion]
         }.each do |args, expected|
           context "when the args are #{args.join(' ')}" do
             it 'puts the @ before each name' do
