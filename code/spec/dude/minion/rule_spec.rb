@@ -41,10 +41,26 @@ module Dude
       end
     end
 
+    context 'with a CronCreate the human did not ask for' do
+      let(:tool) { 'CronCreate' }
+      let(:input) { { 'prompt' => 'rake the sand' } }
+
+      it('refuses the loop') do
+        expect(reason).to eq 'only the human changes a loop, in their own words'
+      end
+    end
+
     context 'when no dude has the session' do
       let(:name) { nil }
 
       it('is silent') { expect(reason).to be_nil }
+
+      context 'with a CronCreate' do
+        let(:tool) { 'CronCreate' }
+        let(:input) { { 'prompt' => 'rake the sand' } }
+
+        it('is silent') { expect(reason).to be_nil }
+      end
     end
 
     context 'with SendMessage' do

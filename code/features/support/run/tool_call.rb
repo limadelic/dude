@@ -52,7 +52,20 @@ class ToolCall
     return agent_input(arg) if tool == 'Agent'
     return send_input(arg) if tool == 'SendMessage'
 
+    loop_input(tool, arg)
+  end
+
+  def loop_input(tool, arg)
+    return cron_input(arg) if tool == 'CronCreate'
+    return { 'id' => arg } if tool == 'CronDelete'
+    return { 'prompt' => arg } if tool == 'ScheduleWakeup'
+
     {}
+  end
+
+  def cron_input(arg)
+    prompt, schedule = arg.split(', ', 2)
+    { 'prompt' => prompt, 'schedule' => schedule }.compact
   end
 
   def agent_input(arg)
