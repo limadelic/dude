@@ -1,6 +1,6 @@
-require_relative 'du_stub'
-require_relative 'tcr_stub'
-require_relative 'rug_stub'
+require_relative '../du_stub'
+require_relative '../tcr_stub'
+require_relative '../rug_stub'
 
 module TagPrograms
   include DuStub, TcrStub, RugStub

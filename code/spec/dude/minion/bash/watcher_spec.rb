@@ -3,23 +3,22 @@ require_relative '../../../../lib/dude/minion'
 
 module Dude
   describe Minion::Bash::Watcher do
-    let(:wrapped) { described_class.wrap('ls', 5) }
+    let(:wrapped) { described_class.wrap('ls', 59) }
     let(:heredoc) { "cat <<EOF\nhi\nEOF" }
+    let(:sentence) { 'time is up for this command, take a smaller one' }
+    let(:trap) { "trap 'echo \"#{sentence}\" >&2; exit 143' TERM" }
+    let(:timer) { '(dude minion timer 59 $$ >/dev/null 2>&1 &)' }
 
-    it('starts the watcher in a subshell') do
-      expect(wrapped).to start_with("(perl -MTime::HiRes -e '")
+    it('traps TERM, then starts the timer with no pipes') do
+      expect(wrapped).to eq "#{trap}\n#{timer}\nls"
     end
 
-    it('gives the seconds and the pid of the shell to the perl line') do
-      expect(wrapped).to include(" 5 $$ &)\n")
+    it('keeps the sentence in the watcher') do
+      expect(described_class::SENTENCE).to eq sentence
     end
 
-    it('has the sentence of the time up') do
-      expect(wrapped).to include(described_class::SENTENCE)
-    end
-
-    it('puts the command right after the watcher line') do
-      expect(wrapped).to end_with(" 5 $$ &)\nls")
+    it('has the mark of the timer') do
+      expect(described_class::MARK).to eq '(dude minion timer '
     end
 
     it('keeps the newline of a command that has one') do

@@ -1,11 +1,12 @@
 require 'fileutils'
-require_relative 'df_stub'
-require_relative 'du_stub'
+require_relative '../df_stub'
+require_relative '../du_stub'
+require_relative 'tag_jobs'
 require_relative 'tag_lock'
 require_relative 'tag_programs'
 
 module TagFiles
-  include DfStub, DuStub, TagLock, TagPrograms
+  include DfStub, DuStub, TagJobs, TagLock, TagPrograms
 
   PLACES = {
     'settings' => '.claude/settings.json',
@@ -77,21 +78,15 @@ module TagFiles
     text.gsub('$HOME', File.realpath(@home))
       .gsub('$DUDE', File.join(DudeGrammar::ROOT, 'bin', 'dude'))
       .gsub(/\$NOW(-\d+)?/) { |at| (Time.now.to_i + at[4..].to_i).to_s }
+      .gsub(/\$ISO(-\d+)?/) { |at| iso_at(at[4..].to_i) }
   end
+
+  def iso_at(secs) = (Time.now.utc + secs).strftime('%FT%T.%LZ')
 
   def place(kind, text)
     return @hook_input = text if kind == 'hook'
 
     place_file(PLACES[kind], text)
-  end
-
-  def tag_jobs(name)
-    source = fixture_of('jobs', name)
-    raise "no fixture folder jobs/#{name}" unless File.directory?(source.to_s)
-
-    dest = File.join(@home, '.claude', 'jobs')
-    FileUtils.mkdir_p(dest)
-    FileUtils.cp_r(File.join(source, '.'), dest)
   end
 
   def tag_pomo(name)
