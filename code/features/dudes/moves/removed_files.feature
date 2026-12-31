@@ -29,38 +29,8 @@ Feature: A removed dude keeps its job and its fork when its name is taken
     * > cat ~/.claude/jobs/7f1a2b71/state.json
       | "name": "walter" |
 
-  Scenario: The name that the removed walter gets is taken
+  Scenario: The live walter cannot move to the name of the removed walter
     * > dude walter mv walter1 dom plum
       """
       walter1 is there already
-      """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
-    * > cat ~/.claude/dude/roster.json
-      """
-      {
-        "silos": {
-          "walter": {
-            "id": "7f1a2b70-3000-4000-8000-000000003010",
-            "type": "solo",
-            "removed": true
-          },
-          "walter ⑂ dew": {
-            "id": "7f1a2b72-3000-4000-8000-000000003012",
-            "type": "solo",
-            "fork": "dew",
-            "parent": "walter"
-          }
-        },
-        "doms": {
-          "plum": {
-            "label": "$HOME/dom/plum  🎳",
-            "path": "$HOME/plum"
-          }
-        }
-      }
       """

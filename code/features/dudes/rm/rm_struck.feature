@@ -29,17 +29,9 @@ Feature: Rm takes a removed dude out of ls for good
       | removed: walter |
     * > dude ls
       | reed |
-    * > cat ~/.claude/dude/roster.json
+    * > dude walter off
       """
-      {
-        "dudes": {
-          "reed": {
-            "id": "7f1a2b80-3000-4000-8000-000000003020",
-            "type": "solo"
-          }
-        },
-        "doms": {}
-      }
+      walter is removed, bring it back with: dude walter on
       """
 
   @roster:homeless

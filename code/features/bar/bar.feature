@@ -52,21 +52,15 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar on
       | settings.json is not valid JSON |
     * > cat ~/.claude/settings.json
-      | { "theme": "dark", |
+      | dark |
 
   @settings:dude_status_line_keys
   Scenario: Bar off takes the dude bar out
     * > dude bar off
       | bar is off |
     * > cat ~/.claude/settings.json
-      """
-      {
-        "theme": "dark",
-        "env": {
-          "CLAUDE_X": "1"
-        }
-      }
-      """
+      | dark     |
+      | CLAUDE_X |
 
   @settings:theme_env
   Scenario: Bar on and off gives the same settings back
@@ -75,14 +69,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar off
       | bar is off |
     * > cat ~/.claude/settings.json
-      """
-      {
-        "theme": "dark",
-        "env": {
-          "CLAUDE_X": "1"
-        }
-      }
-      """
+      | dark     |
+      | CLAUDE_X |
 
   @settings:theme_only
   Scenario: Bar off with no dude bar

@@ -18,3 +18,6 @@ Feature: A dom and a fork name find the forks of that name in the dom and in its
 
   Scenario: The dom of the fork decides, not the dom of its parent
     * > dude dom plum fork feat
+    * > dude dom plum
+      | 🎳 plum |
+      | crow    |

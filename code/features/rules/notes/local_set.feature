@@ -104,6 +104,27 @@ Feature: Set writes or cuts a key line in the local of a dude
   @roster:whoami @dude:sprig
   Scenario: The caller writes its own local when it names itself
     * > dude "lark ⑂ sprig" set task write the sheet
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - task: write the sheet
+      """
 
   @roster:whoami @dude:sprig
   Scenario: A caller that names another dude is refused with its own local
@@ -115,6 +136,8 @@ Feature: Set writes or cuts a key line in the local of a dude
   @roster:roled
   Scenario: A plain shell writes the local of another dude
     * > dude otter set dew is down
+    * > dude otter local
+      | dew: is down |
 
   @roster:whoami @dude:sprig
   Scenario: The riley is replaced where it stands like any other key

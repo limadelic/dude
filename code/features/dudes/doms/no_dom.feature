@@ -47,8 +47,12 @@ Feature: A dude with no dom
 
   @roster:nodomgone
   Scenario: On resumes a dude with no dom with no off row and no job
+    * > dude ls finch
+      | finch |
     * > dude finch on
       | on: finch |
+    * > dude ls finch
+      | finch |
 
   @roster:nodom
   Scenario: On after off brings back a dude with no dom

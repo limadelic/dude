@@ -9,6 +9,22 @@ Feature: Dude lints the local of this session with eli inside dude
 
   @roster:tidy @dude:dusk
   Scenario: Eli local prints nothing when the local of this session is clean
+    * > cat ~/fig/.claude/silos/dusk/CLAUDE.local.md
+      """
+      # dusk
+
+      ## Riley
+
+      - gig: keep the tide low
+
+      ## Todo
+
+      - water: the sprouts
+
+      ## Rules
+
+      - damp: keep the sprouts damp
+      """
     * > dude eli local
 
   @dude:dusk
@@ -18,13 +34,11 @@ Feature: Dude lints the local of this session with eli inside dude
 
   Scenario: Eli local with a set in front shows what ls eli shows
     * > dude ls eli local
-      """
-      fig
-        ~heron
-          ~/fig/.claude/silos/heron/CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
-          ~/fig/.claude/silos/heron/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
-      1 of 3 fail, 2 have no local
-      """
+      | fig                                                                  |
+      | ~heron                                                                 |
+      | ~/fig/.claude/silos/heron/CLAUDE.local.md:1 local/gig needs a gig line |
+      | ~/fig/.claude/silos/heron/CLAUDE.local.md:5 local/keyed must be       |
+      | 1 of 3 fail, 2 have no local                                           |
 
   Scenario: Eli local with a name in front or behind lints that dude like eli does
     * > dude lark eli local

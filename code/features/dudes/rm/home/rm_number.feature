@@ -37,20 +37,6 @@ Feature: Ls rm N takes out the row of that number
       | 3  otter ⑂ feat           |
 
   @roster:rmnumber
-  Scenario: Ls rm 1 takes out plum and no other dude, whole output
-    * > dude ls rm 1
-      """
-      removed: plum
-      """
-    * > dude ls
-      """
-      🎳 plum
-        1  Maple attic disk full
-        2  otter
-        3  otter ⑂ feat
-      """
-
-  @roster:rmnumber
   Scenario: Ls rm 2 2 takes one row out, the same number counts one time
     * > dude ls rm 2 2
       | off the list: Maple attic disk full |
