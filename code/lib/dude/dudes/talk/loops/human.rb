@@ -47,7 +47,6 @@ module Dude
           def record(found, text)
             return if text.to_s.strip.empty?
 
-            found.delete(:peer)
             found[:last] = text
             loop_order(found, text)
           end

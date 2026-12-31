@@ -84,7 +84,7 @@ module Dude
 
         it { expect(read(wrap)[:peer]).to eq from(one) }
         it { expect(read(wrap)[:last]).to be_nil }
-        it { expect(read(wrap, typed('rake')).key?(:peer)).to be false }
+        it { expect(read(wrap, typed('thanks'))[:peer]).to eq from(one) }
         it { expect(read(wrap, more)[:peer]).to include(two) }
         it { expect(read(finch).key?(:peer)).to be false }
         it { expect(read(spoof).key?(:peer)).to be false }

@@ -60,6 +60,11 @@ module Dude
         it { expect(delete('c0ffee42', peers(order))).to eq refused }
         it { expect(cron('rake', peers(order))).to eq refused }
         it { expect(delete('a1b2c3', peers('stop the loop'))).to eq refused }
+
+        let(:thanked) { peers(order).merge(said('thanks')) }
+
+        it { expect(delete('a1b2c3', thanked)).to be_nil }
+        it { expect(delete('c0ffee42', thanked)).to eq refused }
       end
 
       context 'with the text of the loop in the last message' do
@@ -80,6 +85,19 @@ module Dude
         it { expect(repeat('check the build', thanks)).to be_nil }
         it { expect(repeat('rake the garden', thanks)).to eq refused }
         it { expect(repeat('check the build and more', thanks)).to eq refused }
+      end
+
+      context 'with an autonomous mark after a bare loop' do
+        let(:bare) { { last: '/loop', loop: '' } }
+        let(:thanks) { { last: 'thanks', loop: '' } }
+
+        it { expect(repeat('<<autonomous-loop>>', bare)).to be_nil }
+        it { expect(repeat('<<autonomous-loop-dynamic>>', bare)).to be_nil }
+        it { expect(repeat('<<autonomous-loop>> rake', bare)).to eq refused }
+        it { expect(repeat('<<autonomous-loop>>', thanks)).to be_nil }
+        it { expect(cron('<<autonomous-loop>>', said('/loop'))).to be_nil }
+        it { expect(cron('<<autonomous-loop>>', thanks)).to eq refused }
+        it { expect(cron('<<autonomous-loop>> rake', bare)).to eq refused }
       end
 
       context 'with a cron that runs one time' do

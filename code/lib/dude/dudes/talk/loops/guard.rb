@@ -8,7 +8,7 @@ module Dude
         class Guard
           TOOLS = %w[CronCreate CronDelete ScheduleWakeup].freeze
           WORD = /\bloops?\b/i
-          AUTONOMOUS = '<<autonomous-loop'.freeze
+          MARKS = %w[<<autonomous-loop>> <<autonomous-loop-dynamic>>].freeze
           LOOP = '/loop'.freeze
           TIME = /\A\d+[smhd]?(?:\s+|\z)/
           REFUSAL = 'only the human changes a loop, in their own words'.freeze
@@ -35,9 +35,15 @@ module Dude
           def allowed?
             found = @human.last.to_h
             return stop_ok?(found) if stop?
-            return bare?(found) if raw_prompt.start_with?(AUTONOMOUS)
+            return marked?(found) if MARKS.include?(raw_prompt)
 
             repeat?(found) || made?(found)
+          end
+
+          def marked?(found)
+            return bare?(found) if tool == 'ScheduleWakeup'
+
+            self.class.named?(found)
           end
 
           def stop_ok?(found) = self.class.named?(found) || ordered?(found)
