@@ -1,37 +1,31 @@
 @roster:stops
 Feature: Hooks off gives back the settings that were there before on
 
-  @settings:hooksonoff
-  Scenario: Hooks on then off gives back the same settings
+  Scenario Outline: Dude hooks on, then off, gives back <settings>
+    * > cp ~/.claude/settings.json ~/before
     * > dude hooks on
       """
       hooks are on
       """
     * > dude hooks off
       | hooks are off |
-    * > cat ~/.claude/settings.json
-      | dark |
-      | CLAUDE_X |
+    * > diff -s ~/before ~/.claude/settings.json
+      | are identical |
+
+    @settings:hooksonoff
+    Examples: the settings with no hooks of their own
+      | settings                                |
+      | the settings with no hooks of their own |
+
+    @settings:userhooks
+    Examples: the settings with the hooks of the user
+      | settings                                  |
+      | the settings with the hooks of the user   |
 
   @settings:nohooks
   Scenario: Hooks off with no hooks changes nothing and says it is off already
+    * > cp ~/.claude/settings.json ~/before
     * > dude hooks off
       | hooks are off already |
-    * > cat ~/.claude/settings.json
-      | dark |
-
-  @settings:userhooks
-  Scenario: Hooks off gives back the user hooks
-    * > dude hooks on
-      """
-      hooks are on
-      """
-    * > dude hooks off
-      """
-      hooks are off
-      """
-    * > cat ~/.claude/settings.json
-      | dark |
-      | /usr/local/bin/mine check |
-      | /usr/local/bin/mine save |
-      | /usr/local/bin/mine start |
+    * > diff -s ~/before ~/.claude/settings.json
+      | are identical |

@@ -42,7 +42,7 @@ Feature: dude bar prints the bar that a session drew
       | nothing to show for account |
 
   @roster:barlogin
-  Scenario: dude bar account shows the name before the at with no mark
+  Scenario: Dude bar account shows walter for the login walter@example.com, with no mark
     * > dude bar account
       | walter |
 
@@ -70,7 +70,7 @@ Feature: dude bar prints the bar that a session drew
       | the bar is off, put it on with: dude bar on |
 
   @roster:barless @hook:status_line
-  Scenario: dude bar prints the bar that the status line drew
+  Scenario: dude bar gets no input from the status line, so it prints the bar it drew
     * > dude bar
       """
       🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
