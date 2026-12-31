@@ -5,6 +5,7 @@ require_relative '../support/dude_grammar'
 require_relative '../support/me_session'
 require_relative '../support/session_rows'
 require_relative '../support/run/minion_shell'
+require_relative '../support/run/tool_call'
 require_relative '../support/run/screen_text'
 
 World(DudeGrammar)

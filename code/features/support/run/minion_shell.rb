@@ -9,8 +9,7 @@ class MinionShell
     'session_id' => SESSION,
     'agent_id' => 'a1',
     'hook_event_name' => 'PreToolUse',
-    'permission_mode' => 'bypassPermissions',
-    'tool_name' => 'Bash'
+    'permission_mode' => 'bypassPermissions'
   }.freeze
 
   def initialize(env, home:, dir:)
@@ -20,34 +19,39 @@ class MinionShell
   end
 
   def run(command)
-    answer = ask(command)
+    answer = ask('Bash', bash_input(command))
     return [answer['permissionDecisionReason'], '', 0] if deny?(answer)
     return real(answer.dig('updatedInput', 'command')) if answer['updatedInput']
 
     real(command)
   end
 
-  private
-
   def deny?(answer) = answer['permissionDecision'] == 'deny'
 
-  def ask(command)
-    out, = Open3.capture3(
-      @env, 'zsh', '-lic', 'dude minion', chdir: @dir, stdin_data: hook(command)
-    )
-    JSON.parse(out).fetch('hookSpecificOutput', {})
-  rescue JSON::ParserError
-    {}
+  def ask(tool, input)
+    out, errors, status = minion(tool, input)
+    raise "dude minion failed:\n#{out}#{errors}" unless status.success?
+
+    out.empty? ? {} : JSON.parse(out).fetch('hookSpecificOutput', {})
   end
 
-  def hook(command)
-    row = ROW.merge('tool_input' => tool_input(command))
+  private
+
+  def minion(tool, input)
+    Open3.capture3(
+      @env, 'zsh', '-lic', 'dude minion',
+      chdir: @dir, stdin_data: hook(tool, input)
+    )
+  end
+
+  def hook(tool, input)
+    row = ROW.merge('tool_name' => tool, 'tool_input' => input)
     JSON.generate(row.merge('transcript_path' => transcript))
   end
 
   def transcript = File.join(@home, '.claude', 'jobs', "#{SESSION}.jsonl")
 
-  def tool_input(command)
+  def bash_input(command)
     background = command.end_with?(BACKGROUND)
     text = background ? command.delete_suffix(BACKGROUND) : command
     { 'command' => text, 'run_in_background' => background }

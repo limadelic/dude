@@ -1,0 +1,13 @@
+{
+  "silos": {
+    "dune.sage": {
+      "id": "7f1a2b3c-0302-4000-8000-000000000302",
+      "emoji": "🪵",
+      "dom": "dune",
+      "type": "idol"
+    }
+  },
+  "doms": {
+    "dune": { "path": "$HOME/dune" }
+  }
+}

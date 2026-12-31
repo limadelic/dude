@@ -1,0 +1,6 @@
+{
+  "timeout": {
+    "doms": { "dune": 99999999 },
+    "dudes": { "dune.sage": 1 }
+  }
+}

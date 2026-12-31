@@ -15,9 +15,15 @@ module CommandRun
   def minion_shell(command)
     env = guarded_env(@home, pomo_env)
     shell = MinionShell.new(env, home: File.realpath(@home), dir: where)
-    out, errors, @status = shell.run(command)
+    out, errors, @status = minion_run(shell, command)
     @screen = out
     @output = out + errors
+  end
+
+  def minion_run(shell, command)
+    return ToolCall.new(shell).run(command) if ToolCall.call?(command)
+
+    shell.run(command)
   end
 
   def where = @folder || lane
