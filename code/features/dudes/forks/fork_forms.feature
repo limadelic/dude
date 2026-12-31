@@ -11,8 +11,8 @@ Feature: The forms of a fork: on, color and rm
       plum
         plum.finch ⑂ tern
       """
-    * > cat ~/.claude/jobs/5e7c0a10-0105-4000-8000-000000000105/state.json
-      | "color": "blue" |
+    * > dude ls color forks
+      | plum.finch ⑂ tern |
 
   @roster:forkdoms
   Scenario: Fork off stops the fork and keeps its session

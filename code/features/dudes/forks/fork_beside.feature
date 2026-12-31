@@ -10,5 +10,5 @@ Feature: A new fork sits beside its parent
         ~1  otter
         2  otter ⑂ kit
       """
-    * > cat ~/.claude/jobs/1a2b3c4d/state.json
-      | "color":"blue" |
+    * > dude ls color forks
+      | otter ⑂ kit |

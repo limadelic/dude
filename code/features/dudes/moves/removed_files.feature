@@ -8,12 +8,12 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       walter is sage now
       """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter1" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter1 ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "sage" |
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
+    * > dude walter1 ⑂ dew off
+      | off: walter1 ⑂ dew |
+    * > dude ls
+      | sage |
 
   Scenario: The live walter moves to plum
     * > dude walter mv dom plum
@@ -22,12 +22,12 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       moved walter: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter1" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter1 ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
+    * > dude walter1 ⑂ dew off
+      | off: walter1 ⑂ dew |
+    * > dude ls
+      | walter |
 
   Scenario: The live walter cannot move to the name of the removed walter
     * > dude walter mv walter1 dom plum

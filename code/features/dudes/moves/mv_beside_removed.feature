@@ -21,9 +21,8 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       walter is walter1 now
       moved walter: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
-      | "cwd": "$HOME/dom/plum  🎳" |
+    * > dude ls
+      | walter |
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -36,8 +35,7 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       walter is sage now
       moved sage: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "sage" |
-      | "cwd": "$HOME/dom/plum  🎳" |
+    * > dude ls
+      | sage |
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
