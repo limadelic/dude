@@ -1,7 +1,7 @@
 require 'shellwords'
 require_relative '../resolver'
 require_relative 'command'
-require_relative 'copy'
+require_relative 'writes'
 require_relative '../location'
 require_relative 'refusal'
 require_relative 'statements'
@@ -11,17 +11,12 @@ module Dude
     module Gate
       class Guard
         REDIRECT = />>?&?\|?(.*)\z/
-        INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/
         LOCAL = /\ACLAUDE\.local.*\.md\z/
         ITEM = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<=>)[&|]|&(?=>)|[^;&|\n'"]/
         SEGMENT = /(?:#{ITEM})+/
         QUOTED_RUN = /'[^']*'|"(?:\\.|[^"\\])*"|\\./
         TOKEN = /'[^']*'|"(?:\\.|[^"\\])*"|(?:\\.|[^\s'"])+/
-        WRITERS = %w[tee mv truncate ruby node python python3]
         LOCAL_PATH = %r{[^\s'"(),]*CLAUDE\.local[^\s'"(),]*\.md(?![^\s'"(),])}
-        EDITORS = %w[sed perl awk]
-        SHELLS = %w[bash sh zsh]
-        SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
 
         def initialize(input, claude)
           @input = input
@@ -94,7 +89,7 @@ module Dude
           name = File.basename(command.first.to_s)
           return bash_paths(command.drop(1).join(' ')) if name == 'eval'
 
-          written(name, command.drop(1))
+          Writes.new(name, command.drop(1)).targets
         end
 
         def unquote(token)
@@ -114,19 +109,9 @@ module Dude
           unquote(target) if target
         end
 
-        def written(name, args)
-          return args if WRITERS.include?(name)
-          return Copy.new(args).targets if name == 'cp'
-          return args.filter_map { |arg| arg[/\Aof=(.+)/, 1] } if name == 'dd'
-
-          EDITORS.include?(name) && args.grep(INPLACE).any? ? args : []
-        end
-
         def nested(words)
-          return [] unless SHELLS.include?(File.basename(words.first.to_s))
-
-          index = words.index { |word| SCRIPT_FLAG.match?(word) }
-          index ? bash_paths(words[index + 1].to_s) : []
+          script = Writes.script(words)
+          script ? bash_paths(script) : []
         end
 
         def location

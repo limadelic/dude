@@ -31,19 +31,27 @@ module Dude
           'time tee /fixture/kent/CLAUDE.local.md',
           'mv /tmp/x /fixture/kent/CLAUDE.local.md',
           'cp /tmp/x /fixture/kent/CLAUDE.local.md',
+          'uniq /tmp/x /fixture/kent/CLAUDE.local.md',
           "sed -i 's/a/b/' /fixture/kent/CLAUDE.local.md",
           "ruby -e 'x' /fixture/kent/CLAUDE.local.md",
           "node -e 'x' /fixture/kent/CLAUDE.local.md",
-          "perl -i -pe 's/a/b/' /fixture/kent/CLAUDE.local.md",
+          "frob -i -pe 's/a/b/' /fixture/kent/CLAUDE.local.md",
           "awk -i inplace '{ print }' /fixture/kent/CLAUDE.local.md",
           'dd if=/tmp/x of=/fixture/kent/CLAUDE.local.md',
           'truncate -s 0 /fixture/kent/CLAUDE.local.md',
-          'python3 edit.py /fixture/kent/CLAUDE.local.md'
+          'frob edit.rb /fixture/kent/CLAUDE.local.md',
+          'ruby -i -pe \'x\' /fixture/kent/CLAUDE.local.md',
+          'ed /fixture/kent/CLAUDE.local.md',
+          'touch /fixture/kent/CLAUDE.local.md',
+          'rsync /tmp/x /fixture/kent/CLAUDE.local.md',
+          'bash edit.sh /fixture/kent/CLAUDE.local.md',
+          'if true; then frob /fixture/kent/CLAUDE.local.md; fi',
+          'for x in 1; do frob /fixture/kent/CLAUDE.local.md; done'
         ]
         script_list = [
           %(ruby -e "File.write('#{kent}','x')"),
           %(node -e "require('fs').writeFileSync('#{kent}')"),
-          %(python3 -c "open('#{kent}','w').write('x')")
+          %(frob -c "open('#{kent}','w').write('x')")
         ]
         wrapped_list = [
           'echo hi >| /fixture/kent/CLAUDE.local.md',
@@ -93,7 +101,15 @@ module Dude
           "echo 'x>/fixture/kent/CLAUDE.local.md'",
           "sed 's/a/b/' /fixture/kent/CLAUDE.local.md",
           'echo hi > /tmp/x',
-          "ruby -e \"puts File.read('/fixture/silo/CLAUDE.local.local.md')\""
+          "ruby -e \"puts File.read('/fixture/silo/CLAUDE.local.local.md')\"",
+          'head -3 /fixture/kent/CLAUDE.local.md',
+          'wc -c /fixture/kent/CLAUDE.local.md',
+          "git commit -m 'cut /fixture/kent/CLAUDE.local.md'",
+          'dude kent read /fixture/kent/CLAUDE.local.md',
+          "for f in #{kent}; do cat #{kent}; done",
+          'if grep -q x /fixture/kent/CLAUDE.local.md; then echo ok; fi',
+          'pbcopy < /fixture/kent/CLAUDE.local.md',
+          'find /fixture -name CLAUDE.local.md'
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [
