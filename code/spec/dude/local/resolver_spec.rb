@@ -410,11 +410,11 @@ module Dude
         end
 
         context 'when the root local indexes the session name' do
-          let(:name) { 'nag' }
+          let(:name) { 'quail' }
           let(:root_text) do
-            "# Locals\n\n- nag: /fixture/nag/CLAUDE.local.md\n"
+            "# Locals\n\n- quail: /fixture/quail/CLAUDE.local.md\n"
           end
-          let(:want) { '/fixture/nag/CLAUDE.local.md' }
+          let(:want) { '/fixture/quail/CLAUDE.local.md' }
 
           it('takes the indexed local') { expect(path).to eq(want) }
         end

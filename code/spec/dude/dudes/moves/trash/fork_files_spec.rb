@@ -1,6 +1,8 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
 
+include Errno
+
 module Dude
   module Dudes
     module Moves
@@ -11,7 +13,6 @@ module Dude
         let(:source) { "#{home}/CLAUDE.md" }
         let(:forks) { [{ 'id' => 'k1' }] }
         let(:folder) { '/forks/k1' }
-        NotFound = Errno.const_get(:ENOENT)
 
         before do
           stub(Env).forks { '/forks' }
@@ -123,7 +124,7 @@ module Dude
 
           context 'when the other hook moved the folder already' do
             before do
-              stub(Files).mv(folder, '/forks/k2') { raise NotFound }
+              stub(Files).mv(folder, '/forks/k2') { raise ENOENT }
             end
 
             it('moves nothing and does not raise') { sut.rename('k1', 'k2') }
