@@ -16,8 +16,13 @@ Feature: A dom and a fork name find the forks of that name in the dom and in its
       | fork feat |
       | fork fe*  |
 
-  Scenario: The dom of the fork decides, not the dom of its parent
-    * > dude dom plum fork feat
+  Scenario: The fork of crow is in the dom fig ⑂ feat, so the dom plum does not list it
     * > dude dom plum
       | 🎳 plum |
       | crow    |
+    * > dude dom fig fork feat
+      | fig ⑂ feat  |
+      | crow ⑂ feat |
+    * > dude dom plum fork feat
+      """
+      """

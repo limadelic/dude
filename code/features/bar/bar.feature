@@ -55,22 +55,30 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | dark |
 
   @settings:dude_status_line_keys
-  Scenario: Bar off takes the dude bar out
+  Scenario: Dude bar off takes its status line out and keeps the other settings
+    * > grep -c statusLine ~/.claude/settings.json
+      """
+      1
+      """
     * > dude bar off
       | bar is off |
+    * > grep -c statusLine ~/.claude/settings.json
+      """
+      0
+      """
     * > cat ~/.claude/settings.json
       | dark     |
       | CLAUDE_X |
 
   @settings:theme_env
   Scenario: Bar on and off gives the same settings back
+    * > cp ~/.claude/settings.json ~/before
     * > dude bar on
       | bar is on |
     * > dude bar off
       | bar is off |
-    * > cat ~/.claude/settings.json
-      | dark     |
-      | CLAUDE_X |
+    * > diff -s ~/before ~/.claude/settings.json
+      | are identical |
 
   @settings:theme_only
   Scenario: Bar off with no dude bar

@@ -22,6 +22,11 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
       | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |
 
   Scenario: Eli global says what is missing when there is no global CLAUDE.md
+    * > ls ~/.claude
+      """
+      dude
+      projects
+      """
     * > dude eli global
       | no global yet, write your rules in ~/.claude/CLAUDE.md |
 
