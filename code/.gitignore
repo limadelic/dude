@@ -3,6 +3,5 @@ site/
 .bundle/
 !/lib/dude/dudes/dom/jobs/
 !/spec/dude/dudes/dom/jobs/
-!features/support/fixtures/homes/*/.claude/jobs/
-!features/support/fixtures/homes/*/*/.claude/jobs/
+!features/support/fixtures/homes/**/.claude/jobs/
 !features/support/fixtures/jobs/
