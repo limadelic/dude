@@ -46,7 +46,15 @@ module Dude
           'rsync /tmp/x /fixture/kent/CLAUDE.local.md',
           'bash edit.sh /fixture/kent/CLAUDE.local.md',
           'if true; then frob /fixture/kent/CLAUDE.local.md; fi',
-          'for x in 1; do frob /fixture/kent/CLAUDE.local.md; done'
+          'for x in 1; do frob /fixture/kent/CLAUDE.local.md; done',
+          'git checkout -- /fixture/kent/CLAUDE.local.md',
+          'git restore /fixture/kent/CLAUDE.local.md',
+          'git rm /fixture/kent/CLAUDE.local.md',
+          'git -C /fixture checkout -- /fixture/kent/CLAUDE.local.md',
+          'find /fixture/kent/CLAUDE.local.md -delete',
+          'find /tmp -fprint /fixture/kent/CLAUDE.local.md',
+          'find /fixture/kent/CLAUDE.local.md -exec tee {} +',
+          'xxd -r /tmp/x /fixture/kent/CLAUDE.local.md'
         ]
         script_list = [
           %(ruby -e "File.write('#{kent}','x')"),
@@ -109,7 +117,13 @@ module Dude
           "for f in #{kent}; do cat #{kent}; done",
           'if grep -q x /fixture/kent/CLAUDE.local.md; then echo ok; fi',
           'pbcopy < /fixture/kent/CLAUDE.local.md',
-          'find /fixture -name CLAUDE.local.md'
+          'find /fixture -name CLAUDE.local.md',
+          'git diff /fixture/kent/CLAUDE.local.md',
+          'git log -- /fixture/kent/CLAUDE.local.md',
+          'git show HEAD:/fixture/kent/CLAUDE.local.md',
+          'git add /fixture/kent/CLAUDE.local.md',
+          'git -C /fixture status /fixture/kent/CLAUDE.local.md',
+          'find /fixture/kent/CLAUDE.local.md -type f'
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [

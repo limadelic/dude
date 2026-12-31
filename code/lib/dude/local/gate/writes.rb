@@ -1,4 +1,5 @@
 require_relative 'copy'
+require_relative 'git'
 
 module Dude
   module Local
@@ -6,8 +7,8 @@ module Dude
       class Writes
         READERS = %w[
           cat head tail less more wc ls stat file diff cmp grep egrep fgrep
-          rg cut tr nl od xxd strings md5 shasum basename dirname
-          realpath readlink find echo printf test cd pwd true false : git gh
+          rg cut tr nl od strings md5 shasum basename dirname
+          realpath readlink echo printf test cd pwd true false : gh
           dude eli pbcopy open
         ] + ['[', '[[']
         QUIET = READERS + %w[for case in done fi esac]
@@ -16,6 +17,9 @@ module Dude
         EDITORS = %w[sed awk]
         SHELLS = %w[bash sh zsh]
         SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
+        FIND_WRITES = %w[
+          -delete -exec -execdir -ok -okdir -fprint -fprint0 -fprintf -fls
+        ]
 
         def initialize(name, args)
           @name = name
@@ -40,8 +44,14 @@ module Dude
         def specific
           return Copy.new(@args).targets if @name == 'cp'
           return @args.filter_map { |arg| arg[OF, 1] } if @name == 'dd'
+          return Git.new(@args).targets if @name == 'git'
+          return find if @name == 'find'
 
           inplace if EDITORS.include?(@name)
+        end
+
+        def find
+          @args.intersect?(FIND_WRITES) ? @args : []
         end
 
         def inplace
