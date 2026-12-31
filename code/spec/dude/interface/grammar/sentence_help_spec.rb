@@ -81,7 +81,7 @@ module Dude
         end
 
         it 'gives the line of a section word of the local' do
-          expect(described_class.text(%w[help rules])).to eq rules_line
+          expect(described_class.line('rules')).to eq rules_line
         end
 
         it 'gives the line of another section word of the local' do

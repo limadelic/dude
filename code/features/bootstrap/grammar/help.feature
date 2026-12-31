@@ -62,7 +62,7 @@ Feature: Help shows the commands and the words of a sentence
       | rm     | dude [NAME] rm  # Move a dude to /tmp                                                                 |
       | -rm    | dude [NAME] -rm  # Bring a removed dude back                                                           |
       | color  | dude [NAME] color [COLOR]  # Show or set the color of a dude                                           |
-      | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |
+      | mv     | dude NAME mv NEW      # Give a dude a new name                                                           |
       | timeout | dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion                               |
       | new    | dude new [NAME] [color COLOR]  # Make a dude in this folder and start him                              |
       | role   | dude FILTERS role  # Print the role line of idols and dons                                            |
@@ -70,8 +70,8 @@ Feature: Help shows the commands and the words of a sentence
       | cat    | dude cat [SECTION]  # Print your local, or each CLAUDE.md                                              |
       | riley  | dude [NAME] riley  # Print the riley of a dude                                                         |
       | todo   | dude [NAME] todo  # Print the todos of a dude                                                          |
-      | rules  | dude [NAME] rules  # Print the rules of a dude                                                         |
-      | plans  | dude [NAME] plans  # Print the plans of a dude                                                         |
+      | rules  | dude [NAME] rules   # Print the rules of a dude                                                        |
+      | plans  | dude [NAME] plans   # Print the plans of a dude                                                        |
       | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
       | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
       | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it |

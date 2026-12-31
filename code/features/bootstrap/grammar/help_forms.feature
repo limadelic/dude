@@ -80,3 +80,38 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude timeout off               # Set the default limit back to 5 minutes
       dude NAME timeout off          # Clear the time limit of that dude or dom
       """
+
+  Scenario: Help of nags gives its line, then the form that clears nags
+    * > dude help nags
+      """
+      dude nags [MESSAGE]  # List the dudes that wait for you
+      dude nags rm N...    # Clear the nags with these numbers
+      """
+
+  Scenario: Help of plans gives its line, then the form that cuts items
+    * > dude help plans
+      """
+      dude [NAME] plans   # Print the plans of a dude
+      dude plans rm N...  # Cut the items with these numbers
+      """
+
+  Scenario: Help of rules gives its line, then the form that cuts items
+    * > dude help rules
+      """
+      dude [NAME] rules   # Print the rules of a dude
+      dude rules rm N...  # Cut the items with these numbers
+      """
+
+  Scenario: Help of color gives its line, then the form that sets the color back
+    * > dude help color
+      """
+      dude [NAME] color [COLOR]  # Show or set the color of a dude
+      dude color default         # Set your color back to default
+      """
+
+  Scenario: Help of mv gives its line, then the form that moves to another dom
+    * > dude help mv
+      """
+      dude NAME mv NEW      # Give a dude a new name
+      dude NAME mv dom DOM  # Move a dude to another dom
+      """

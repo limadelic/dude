@@ -52,5 +52,20 @@
   "timeout": [
     ["timeout off", "Set the default limit back to 5 minutes"],
     ["NAME timeout off", "Clear the time limit of that dude or dom"]
+  ],
+  "nags": [
+    ["nags rm N...", "Clear the nags with these numbers"]
+  ],
+  "plans": [
+    ["plans rm N...", "Cut the items with these numbers"]
+  ],
+  "rules": [
+    ["rules rm N...", "Cut the items with these numbers"]
+  ],
+  "color": [
+    ["color default", "Set your color back to default"]
+  ],
+  "mv": [
+    ["NAME mv dom DOM", "Move a dude to another dom"]
   ]
 }
