@@ -6,3 +6,5 @@ site/
 !features/support/fixtures/homes/**/.claude/jobs/
 !features/support/fixtures/jobs/
 !features/support/fixtures/homes/**/*.local.md
+!features/support/fixtures/homes/**/CLAUDE.local.*.md
+!features/support/fixtures/homes/**/sessions/
