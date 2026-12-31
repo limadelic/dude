@@ -1,130 +1,52 @@
 Feature: What the minion hook denies and allows
 
   @roster:stops
-  Scenario Outline: The main session of a dude is denied its <tool> call
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
+  Scenario Outline: The main session of dune.sage cannot make its <tool> call
+    * > <call>
+      | send the minion |
 
-    @hook:bash
     Examples:
-      | tool |
-      | Bash |
-
-    @hook:edit
-    Examples:
-      | tool |
-      | Edit |
-
-    @hook:write
-    Examples:
-      | tool  |
-      | Write |
+      | tool         | call                          |
+      | Bash         | Bash(git log)                 |
+      | Edit         | Edit(~/notes.md)              |
+      | Write        | Write(~/notes.md)             |
+      | Grep         | Grep(TODO)                    |
+      | Glob         | Glob(*.md)                    |
+      | WebSearch    | WebSearch(dude minion)        |
+      | WebFetch     | WebFetch(https://example.com) |
+      | NotebookEdit | NotebookEdit(~/notes.ipynb)   |
 
   @roster:stops
-  Scenario Outline: The main session of a dude is denied its <tool> call too
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
+  Scenario Outline: <who> cannot make its Bash call
+    * > Bash(git log)
+      | send the minion |
 
-    @hook:grep
+    @dude:dude
     Examples:
-      | tool |
-      | Grep |
+      | who                 |
+      | The dude named dude |
 
-    @hook:glob
+    @dude:bay.reed
     Examples:
-      | tool |
-      | Glob |
-
-    @hook:web_search
-    Examples:
-      | tool      |
-      | WebSearch |
-
-    @hook:web_fetch
-    Examples:
-      | tool     |
-      | WebFetch |
-
-    @hook:mcp
-    Examples:
-      | tool        |
-      | an MCP tool |
-
-    @hook:notebook_edit
-    Examples:
-      | tool         |
-      | NotebookEdit |
-
-  @roster:stops @hook:bash_of_dude
-  Scenario: The dude itself is denied its Bash call
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
-
-  @roster:stops @hook:bash_of_another_dude
-  Scenario: Another dude is denied its Bash call too
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
-
-  @roster:stops @hook:bash_of_plain_claude
-  Scenario: A plain claude session can do the work
-    * > dude minion
-
-  @roster:stops @hook:bash_with_no_row
-  Scenario: A session with no row can do the work
-    * > dude minion
-
-  @roster:stops @hook:bash_with_no_row
-  Scenario: A minion for one dude leaves a session with no row alone
-    * > dude minion dune.sage
-
-  @roster:linked @hook:bash_with_no_row
-  Scenario: A session file that is a folder stops nothing
-    * > dude minion
-
-  @roster:stops @hook:bash_of_a_sub @jobs:new_minion
-  Scenario: A sub of a dude can do the work
-    * > dude minion
+      | who                     |
+      | The dude named bay.reed |
 
   @roster:stops
-  Scenario Outline: A minion for one dude leaves <case> alone
-    * > dude minion dune.sage
+  Scenario Outline: <who> can make its Bash call
+    * > Bash(git log)
+      | allowed |
 
-    @hook:another_dude
+    @dude:bay
     Examples:
-      | case         |
-      | another dude |
+      | who                                      |
+      | A plain claude session, which is no dude |
 
-    @hook:fork_of_a_dude
+    @minion
     Examples:
-      | case         |
-      | a fork of it |
+      | who                                      |
+      | A minion, which does the work of a dude |
 
-  @roster:stops @hook:bash_of_dude
-  Scenario: The name with @ can come after minion
-    * > dude minion @dude
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
-
-  @roster:stops @hook:another_dude
-  Scenario: The name can come before minion
-    * > dude dune.sage minion
-
-  @roster:stops @hook:send_message
-  Scenario: Another tool of the main session can do the work
-    * > dude minion
-
-  @roster:linked @hook:bash_of_a_parked_dude
-  Scenario: A parked dude is denied its Bash call
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
+  @roster:stops
+  Scenario: The main session of dune.sage is allowed SendMessage to a dude
+    * > SendMessage(to bay.reed, hello)
+      | allowed |

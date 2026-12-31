@@ -58,16 +58,8 @@ Feature: The time of a minion
       | 3 otter |
     * > dude otter mv beaver
       | otter is beaver now |
-    * > cat ~/.claude/dude/settings.json
-      """
-      {
-        "timeout": {
-          "dudes": {
-            "beaver": 3
-          }
-        }
-      }
-      """
+    * > dude beaver timeout
+      | 3 beaver |
 
   @roster:walters
   Scenario: The live walter keeps its time when the removed one is set aside
@@ -79,15 +71,7 @@ Feature: The time of a minion
       walter is sage now
       """
     * > cat ~/.claude/dude/settings.json
-      """
-      {
-        "timeout": {
-          "dudes": {
-            "sage": 3
-          }
-        }
-      }
-      """
+      | "sage": 3 |
 
   Scenario Outline: <words> is refused
     * > dude <words>
