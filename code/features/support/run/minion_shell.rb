@@ -4,18 +4,19 @@ require 'tempfile'
 
 class MinionShell
   SESSION = 'sid-dune-sage'.freeze
+  AGENT = 'a1'.freeze
   BACKGROUND = ' &'.freeze
   ROW = {
-    'session_id' => SESSION,
-    'agent_id' => 'a1',
     'hook_event_name' => 'PreToolUse',
     'permission_mode' => 'bypassPermissions'
   }.freeze
 
-  def initialize(env, home:, dir:)
+  def initialize(env, home:, dir:, session: SESSION, agent: nil)
     @env = env
     @home = home
     @dir = dir
+    @session = session
+    @agent = agent
   end
 
   def run(command)
@@ -27,6 +28,10 @@ class MinionShell
   end
 
   def deny?(answer) = answer['permissionDecision'] == 'deny'
+
+  def minion? = !@agent.nil?
+
+  def log_path = File.join(jobs, @session, 'subagents', "agent-#{@agent}.jsonl")
 
   def ask(tool, input)
     out, errors, status = minion(tool, input)
@@ -45,11 +50,15 @@ class MinionShell
   end
 
   def hook(tool, input)
-    row = ROW.merge('tool_name' => tool, 'tool_input' => input)
-    JSON.generate(row.merge('transcript_path' => transcript))
+    row = ROW.merge('session_id' => @session, 'tool_name' => tool)
+    row.merge!('tool_input' => input, 'transcript_path' => transcript)
+    row['agent_id'] = @agent if @agent
+    JSON.generate(row)
   end
 
-  def transcript = File.join(@home, '.claude', 'jobs', "#{SESSION}.jsonl")
+  def jobs = File.join(@home, '.claude', 'jobs')
+
+  def transcript = File.join(jobs, "#{@session}.jsonl")
 
   def bash_input(command)
     background = command.end_with?(BACKGROUND)

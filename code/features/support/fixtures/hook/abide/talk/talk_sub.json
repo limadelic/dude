@@ -1,1 +1,0 @@
-{"session_id":"sid-dew","agent_id":"a1","tool_name":"SendMessage","tool_input":{"to":"dune.reed","message":"hi"},"transcript_path":"$HOME/.claude/jobs/sid-dew.jsonl"}

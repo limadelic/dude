@@ -11,6 +11,6 @@ Feature: A minion and its shell
       | the dude abides |
 
   @minion @roster:stops @jobs:late_minion
-  Scenario: A minion cannot run a command longer than its time
+  Scenario: A minion with 5 seconds left cannot run a longer command
     * > sleep 20
       | time is up for this command, take a smaller one |

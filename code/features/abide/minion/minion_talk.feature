@@ -1,26 +1,16 @@
 Feature: Who a dude can send a message to
 
-  @roster:talk @hook:talk_stranger
-  Scenario: A dude that is not the from of the receiver is refused
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"only dew talks to sage, send it to dew"}}
-      """
+  @roster:talk @dude:kid
+  Scenario: Kid cannot send a message to sage, because only dew talks to sage
+    * > SendMessage(to dune.sage, hi)
+      | only dew talks to sage, send it to dew |
 
-  @roster:talk @hook:talk_from
-  Scenario: The from of the receiver can send a message
-    * > dude minion
+  @roster:talk @dude:dew
+  Scenario: Dew can send a message to sage, because dew is the one who talks to sage
+    * > SendMessage(to dune.sage, hi)
+      | allowed |
 
-  @roster:talk @hook:talk_no_labels
-  Scenario: A message with no labels is refused to a role that needs them
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"reed only does charts, with target:, steps: and expected:"}}
-      """
-
-  @roster:talk @hook:talk_sub
-  Scenario: A minion with no labels is refused to a role that needs them
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"reed only does charts, with target:, steps: and expected:"}}
-      """
+  @roster:talk @dude:kid
+  Scenario: Kid cannot send reed a message with no labels, because reed needs them
+    * > SendMessage(to dune.reed, hi)
+      | reed only does charts, with target:, steps: and expected: |

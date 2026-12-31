@@ -6,7 +6,7 @@ Feature: A minion and its time
       | time is up: one Read is free, then stop and report what is done and what is left |
 
   @minion @roster:stops @jobs:old_minion
-  Scenario: A minion older than 5 minutes can send a message
+  Scenario: A minion older than 5 minutes can still send a message to its dude
     * > SendMessage(to dune.sage)
       | allowed |
 
@@ -26,11 +26,8 @@ Feature: A minion and its time
       | time is up: one Read is free, then stop and report what is done and what is left |
 
   @minion @roster:stops @jobs:old_minion
-  Scenario: A minion past its time can still read one result
+  Scenario: A minion past its time can read one result, not a second one
     * > Read(/tmp/result.md)
       | allowed |
-
-  @minion @roster:stops @jobs:old_minion_read
-  Scenario: A minion past its time cannot read a second result
-    * > Read(/tmp/result.md)
+    * > Read(/tmp/other.md)
       | time is up: one Read is free, then stop and report what is done and what is left |
