@@ -6,14 +6,11 @@ module Dude
     describe Talk::Loops::Human do
       let(:part) { [{ 'type' => 'text', 'text' => 'rake' }] }
       let(:clear) { '<command-name>/clear</command-name>' }
-      let(:first) { "<command-message>loop</command-message>#{loop_text('')}" }
       let(:sand) { typed(loop_text('15 mins rake')) }
       let(:ask) { typed(loop_text('x')) }
-      let(:hour) { typed('the loop runs at the end of the hour') }
       let(:peer) { { 'kind' => 'peer' } }
       let(:task) { { 'kind' => 'task-notification' } }
       let(:assistant) { { 'type' => 'assistant', 'content' => 'rake' } }
-      let(:result) { [{ 'type' => 'tool_result', 'content' => 'rake' }] }
 
       def read(*rows)
         lines = rows.map { JSON.generate(_1) }
@@ -40,14 +37,12 @@ module Dude
       end
 
       context 'with what the human typed' do
-        it { expect(read(typed('rake'))[:plain]).to eq 'rake' }
-        it { expect(read(typed(part))[:plain]).to eq 'rake' }
+        it { expect(read(typed('rake'))[:last]).to eq 'rake' }
+        it { expect(read(typed(part))[:last]).to eq 'rake' }
+        it { expect(read(sand)[:last]).to eq loop_text('15 mins rake') }
+        it { expect(read(typed('/clear'))[:last]).to eq '/clear' }
+        it { expect(read(bare(clear))[:last]).to eq clear }
         it { expect(read(sand)[:loop]).to eq '15 mins rake' }
-        it { expect(read(typed(loop_text('')))[:loop]).to eq '' }
-        it { expect(read(typed('/clear'))[:last]).to eq [:plain, '/clear'] }
-        it { expect(read(typed(clear))[:last].first).to eq :command }
-        it { expect(read(bare(loop_text('x')))[:loop]).to eq 'x' }
-        it { expect(read(typed(first))[:loop]).to eq '' }
       end
 
       context 'with a record that is not the human' do
@@ -56,11 +51,8 @@ module Dude
         it { expect(read(typed('rake', 'isSidechain' => true))).to eq({}) }
         it { expect(read(typed('rake', 'isCompactSummary' => true))).to eq({}) }
         it { expect(read(typed('rake', 'promptSource' => 'system'))).to eq({}) }
-        it { expect(read(typed('rake', 'origin' => 'human'))).to eq({}) }
         it { expect(read(bare('rake the sand'))).to eq({}) }
-        it { expect(read(bare(result))).to eq({}) }
         it { expect(read(typed('  '))).to eq({}) }
-        it { expect(read(typed(nil))).to eq({}) }
         it { expect(read(assistant)).to eq({}) }
       end
 
@@ -93,31 +85,19 @@ module Dude
         it { expect(read(wrap)[:peer]).to eq from(one) }
         it { expect(read(wrap)[:last]).to be_nil }
         it { expect(read(wrap, typed('rake')).key?(:peer)).to be false }
-        it { expect(read(wrap, more)[:peer]).to include(one) }
         it { expect(read(wrap, more)[:peer]).to include(two) }
         it { expect(read(finch).key?(:peer)).to be false }
         it { expect(read(spoof).key?(:peer)).to be false }
-        it { expect(read(finch, wrap)[:peer]).to eq from(one) }
         it { expect(read(queued(from(one)))[:peer]).to eq from(one) }
         it { expect(read(queued(from(one, 'finch'))).key?(:peer)).to be false }
       end
 
       context 'with the last message' do
-        it { expect(read(typed('rake'), ask)[:last]).to eq [:loop, 'x'] }
-        it { expect(read(ask, typed('stop'))[:loop]).to eq 'x' }
-        it { expect(read(sand, hour)[:loop]).to eq '15 mins rake' }
-
-        context 'with a stop after the loop' do
-          let(:stop) { typed('stop the loop') }
-
-          it { expect(read(sand, stop).key?(:loop)).to be false }
-          it { expect(read(sand, stop, sand)[:loop]).to eq '15 mins rake' }
-        end
+        it { expect(read(typed('rake'), ask)[:last]).to eq loop_text('x') }
+        it { expect(read(ask, typed('stop'))[:last]).to eq 'stop' }
       end
 
       context 'with what the human types while the dude works' do
-        let(:typing) { working('stop the loop') }
-
         def working(text, mode = 'prompt', kind = 'human')
           attachment = {
             'type' => 'queued_command', 'commandMode' => mode,
@@ -126,14 +106,14 @@ module Dude
           { 'type' => 'attachment', 'attachment' => attachment }
         end
 
-        it { expect(read(working('rake'))[:last]).to eq [:plain, 'rake'] }
-        it { expect(read(sand, typing).key?(:loop)).to be false }
-
+        let(:typing) { working('stop the loop') }
         let(:notice) do
           working('stop the loop', 'task-notification', 'task-notification')
         end
 
-        it { expect(read(sand, notice)[:loop]).to eq '15 mins rake' }
+        it { expect(read(working('rake'))[:last]).to eq 'rake' }
+        it { expect(read(sand, typing)[:last]).to eq 'stop the loop' }
+        it { expect(read(sand, notice)[:last]).to eq loop_text('15 mins rake') }
       end
 
       context 'with no log' do

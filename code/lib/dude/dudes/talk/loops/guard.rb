@@ -1,8 +1,5 @@
-require_relative 'human'
-require_relative 'interval'
 require_relative '../order'
-require_relative 'plain'
-require_relative 'stop'
+require_relative 'interval'
 
 module Dude
   module Dudes
@@ -10,9 +7,13 @@ module Dude
       module Loops
         class Guard
           TOOLS = %w[CronCreate CronDelete ScheduleWakeup].freeze
+          WORD = /\bloops?\b/i
           AUTONOMOUS = '<<autonomous-loop'.freeze
-          LOOP = '/loop '.freeze
+          LOOP = '/loop'.freeze
+          TIME = /\A\d+[smhd]?(?:\s+|\z)/
           REFUSAL = 'only the human changes a loop, in their own words'.freeze
+
+          def self.named?(found) = WORD.match?(found.to_h[:last].to_s)
 
           def initialize(data, human)
             @data = data
@@ -32,17 +33,38 @@ module Dude
           def one_time? = tool == 'CronCreate' && @input['recurring'] == false
 
           def allowed?
-            return false unless found
-            return true if ordered?
-            return bare_loop? if raw_prompt.start_with?(AUTONOMOUS)
-            return Stop.ordered?(found) if stop?
+            found = @human.last.to_h
+            return stop_ok?(found) if stop?
+            return bare?(found) if raw_prompt.start_with?(AUTONOMOUS)
 
-            from_loop? || from_text?
+            repeat?(found) || made?(found)
           end
 
-          def found
-            @found = @human.last unless defined?(@found)
-            @found
+          def stop_ok?(found) = self.class.named?(found) || ordered?(found)
+
+          def ordered?(found)
+            tool == 'CronDelete' &&
+              Order.includes?(found[:peer].to_s, @input['id'])
+          end
+
+          def bare?(found) = found.key?(:loop) && Interval.rest?(found[:loop])
+
+          def repeat?(found)
+            args = found[:loop].to_s
+            return false unless tool == 'ScheduleWakeup' && !prompt.empty?
+
+            args.include?(prompt) && Interval.rest?(args.sub(prompt, '').strip)
+          end
+
+          def made?(found)
+            !text.empty? && self.class.named?(found) &&
+              found[:last].to_s.include?(text)
+          end
+
+          def stop?
+            return true if tool == 'CronDelete'
+
+            tool == 'ScheduleWakeup' && @input['stop'] == true
           end
 
           def tool = @data['tool_name']
@@ -51,29 +73,7 @@ module Dude
 
           def prompt = raw_prompt.delete_prefix(LOOP).strip
 
-          def prompt? = !prompt.empty?
-
-          def stop?
-            return true if tool == 'CronDelete'
-
-            tool == 'ScheduleWakeup' && @input['stop'] == true
-          end
-
-          def ordered?
-            tool == 'CronDelete' &&
-              Order.includes?(found[:peer].to_s, @input['id'])
-          end
-
-          def from_loop?
-            args = found[:loop].to_s
-            return false unless prompt? && args.include?(prompt)
-
-            Interval.rest?(args.sub(prompt, '').strip)
-          end
-
-          def from_text? = prompt? && Plain.new(found[:plain]).carries?(prompt)
-
-          def bare_loop? = found.key?(:loop) && Interval.rest?(found[:loop])
+          def text = prompt.sub(TIME, '')
         end
       end
     end

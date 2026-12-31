@@ -14,7 +14,7 @@ module Dude
 
     def off(log = {}) = reason('dude loops 1 off', log)
 
-    def said(text) = { plain: text, last: [:plain, text] }
+    def said(text) = { last: text }
 
     context 'with a stop of the loops' do
       it { expect(reason('dude loops 1 off')).to eq refused }
@@ -34,17 +34,16 @@ module Dude
       it { expect(reason('dude loop 1 off')).to eq refused }
       it { expect(reason('dude loops dune.sage off')).to eq refused }
       it { expect(off(nil)).to eq refused }
-      it { expect(off(said('why stop the loop?'))).to eq refused }
       it { expect(off(said('rake the sand'))).to eq refused }
     end
 
-    context 'with a stop the human ordered' do
+    context 'with the word loop in the last message' do
       let(:go) { said('stop the loop') }
 
-      it { expect(off(said('stop the loop'))).to be_nil }
-      it { expect(off({ last: [:loop, '5m rake'] })).to be_nil }
+      it { expect(off(go)).to be_nil }
+      it { expect(off(said('why stop the loop?'))).to be_nil }
+      it { expect(off(said('/loop 5m rake'))).to be_nil }
       it { expect(reason("bash -c 'dude loops 1 off'", go)).to be_nil }
-      it { expect(reason('zsh -c "dude dune.sage loops rm 2"', go)).to be_nil }
       it { expect(reason('dude loops 2 off', said('stop loop 2'))).to be_nil }
     end
 

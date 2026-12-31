@@ -2,7 +2,6 @@ require_relative 'cards'
 require_relative 'scripts'
 require_relative 'unquoted'
 require_relative '../../dudes/talk/loops/guard'
-require_relative '../../dudes/talk/loops/stop'
 
 module Dude
   class Minion
@@ -11,7 +10,6 @@ module Dude
         WORD = Bash::Cards::WORD
         Guard = Dudes::Talk::Loops::Guard
         REFUSAL = Guard::REFUSAL
-        Stop = Dudes::Talk::Loops::Stop
         LOOP = /\A\s*(?:(?!set\b)\S+\s+)?loops?\b/i
         OFF = /\b(?:off|rm)\b/
         RUN = %r{(?:\A|[;&|(`\n])\s*(?:(?:#{WORD})\s+)*(?:\S*/)?}
@@ -23,7 +21,7 @@ module Dude
         end
 
         def reason
-          REFUSAL if stop? && !ordered?
+          REFUSAL if stop? && !Guard.named?(@human.last)
         end
 
         private
@@ -37,11 +35,6 @@ module Dude
         def text
           raw = @data.dig('tool_input', 'command').to_s
           [raw, Scripts.of(raw)].map { Unquoted.new(it).call }.join("\n")
-        end
-
-        def ordered?
-          found = @human.last
-          found && Stop.ordered?(found)
         end
       end
     end
