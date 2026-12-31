@@ -145,7 +145,7 @@ Feature: Local after a compaction
       """
 
   @roster:roostpast @hook:precompactwords
-  Scenario: Before a compaction, "paint the boat" came before the last compaction and is left out
+  Scenario: dude recap saves "rake the sand", typed after the last compaction, and leaves out "paint the boat"
     * > dude recap
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.

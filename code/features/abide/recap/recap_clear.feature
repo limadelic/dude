@@ -6,9 +6,14 @@ Feature: Recap after a clear
       """
       Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
       """
-    * > cat ~/.claude/dude/roster.json
-      | lark |
-      | 7d3e9a10-4000-4000-8000-000000000002 |
+    * > grep -c 7d3e9a10-4000-4000-8000-000000000002 ~/.claude/dude/roster.json
+      """
+      1
+      """
+    * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
+      """
+      0
+      """
 
   @roster:clearseat @hook:ghost
   Scenario: After a clear of the unknown session 7d3e9a10-4000-4000-8000-000000000003 the lark row keeps 0001
@@ -16,9 +21,14 @@ Feature: Recap after a clear
       """
       Your local: ~/fig/CLAUDE.local.md.
       """
-    * > cat ~/.claude/dude/roster.json
-      | lark |
-      | 7d3e9a10-4000-4000-8000-000000000001 |
+    * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
+      """
+      1
+      """
+    * > grep -c 7d3e9a10-4000-4000-8000-000000000003 ~/.claude/dude/roster.json
+      """
+      0
+      """
 
   @roster:removedclear @hook:clearfork
   Scenario: After a clear, fork dude ⑂ feat of the removed dude gets the rules of dude
