@@ -20,6 +20,7 @@ module Dude
                       'Then stop.'
 
         NOT_ARRIVED = 'the words did not arrive'
+        SENDER = 'shell'
 
         def self.sent(name, text, kind)
           "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
@@ -70,7 +71,7 @@ module Dude
           [
             '-p', '--model', 'haiku', '--tools', 'SendMessage',
             '--strict-mcp-config', '--output-format', 'stream-json',
-            '--verbose', '--name', 'shell', '--no-session-persistence',
+            '--verbose', '--name', SENDER, '--no-session-persistence',
             '--system-prompt', format(INSTRUCTION, @name),
             "<words>#{@text}</words>"
           ]

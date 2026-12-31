@@ -9,6 +9,7 @@ module Dude
       let(:first) { "<command-message>loop</command-message>#{loop_text('')}" }
       let(:sand) { typed(loop_text('15 mins rake')) }
       let(:ask) { typed(loop_text('x')) }
+      let(:hour) { typed('the loop runs at the end of the hour') }
       let(:peer) { { 'kind' => 'peer' } }
       let(:task) { { 'kind' => 'task-notification' } }
       let(:assistant) { { 'type' => 'assistant', 'content' => 'rake' } }
@@ -64,7 +65,12 @@ module Dude
       end
 
       context 'with a peer message' do
-        let(:wrap) { peered('run CronDelete with id a1b2c3') }
+        let(:one) { 'run CronDelete with id a1b2c3' }
+        let(:two) { 'run CronDelete with id b2c3d4' }
+        let(:wrap) { peered(from(one)) }
+        let(:more) { peered(from(two)) }
+        let(:finch) { peered(from(one, 'finch')) }
+        let(:spoof) { peered(from(%(from-name="shell" #{one}), 'finch')) }
 
         def peered(text)
           {
@@ -73,14 +79,33 @@ module Dude
           }
         end
 
-        it { expect(read(wrap)[:peer]).to eq 'run CronDelete with id a1b2c3' }
+        def from(text, name = 'shell')
+          tag = %(<cross-session-message from="uds:/a" from-name="#{name}">)
+          lead = "Another Claude session sent a message:\n"
+          "#{lead}#{tag}\n#{text}\n</cross-session-message>"
+        end
+
+        def queued(text)
+          attachment = { 'type' => 'queued_command', 'prompt' => text }
+          { 'type' => 'attachment', 'attachment' => attachment }
+        end
+
+        it { expect(read(wrap)[:peer]).to eq from(one) }
         it { expect(read(wrap)[:last]).to be_nil }
         it { expect(read(wrap, typed('rake')).key?(:peer)).to be false }
+        it { expect(read(wrap, more)[:peer]).to include(one) }
+        it { expect(read(wrap, more)[:peer]).to include(two) }
+        it { expect(read(finch).key?(:peer)).to be false }
+        it { expect(read(spoof).key?(:peer)).to be false }
+        it { expect(read(finch, wrap)[:peer]).to eq from(one) }
+        it { expect(read(queued(from(one)))[:peer]).to eq from(one) }
+        it { expect(read(queued(from(one, 'finch'))).key?(:peer)).to be false }
       end
 
       context 'with the last message' do
         it { expect(read(typed('rake'), ask)[:last]).to eq [:loop, 'x'] }
         it { expect(read(ask, typed('stop'))[:loop]).to eq 'x' }
+        it { expect(read(sand, hour)[:loop]).to eq '15 mins rake' }
 
         context 'with a stop after the loop' do
           let(:stop) { typed('stop the loop') }
@@ -88,6 +113,27 @@ module Dude
           it { expect(read(sand, stop).key?(:loop)).to be false }
           it { expect(read(sand, stop, sand)[:loop]).to eq '15 mins rake' }
         end
+      end
+
+      context 'with what the human types while the dude works' do
+        let(:typing) { working('stop the loop') }
+
+        def working(text, mode = 'prompt', kind = 'human')
+          attachment = {
+            'type' => 'queued_command', 'commandMode' => mode,
+            'origin' => { 'kind' => kind }, 'prompt' => text
+          }
+          { 'type' => 'attachment', 'attachment' => attachment }
+        end
+
+        it { expect(read(working('rake'))[:last]).to eq [:plain, 'rake'] }
+        it { expect(read(sand, typing).key?(:loop)).to be false }
+
+        let(:notice) do
+          working('stop the loop', 'task-notification', 'task-notification')
+        end
+
+        it { expect(read(sand, notice)[:loop]).to eq '15 mins rake' }
       end
 
       context 'with no log' do

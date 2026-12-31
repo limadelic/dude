@@ -10,8 +10,8 @@ module Dude
           UNIT = UNITS.join('|')
           TIMED = /\A\d+\s*(?:#{UNIT})?\z/i
           EVERY = /\A(?:every|each|cada)\s+(?:\d+\s*)?(?:#{UNIT})\z/i
-          PERIODS = %w[minute hour day week morning night].freeze
-          PERIOD = /\b(?:every|each)\s+(?:\d+\s+)?(?:#{PERIODS.join('|')})s?\b/i
+          SPAN = 'week|morning|night'
+          PERIOD = /\b(?:every|each)\s+(?:\d+\s*)?(?:#{UNIT}|#{SPAN})s?\b/i
           NAMED = /\b(?:hourly|daily)\b/i
 
           def self.rest?(text)

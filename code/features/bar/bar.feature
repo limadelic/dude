@@ -38,7 +38,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       """
       1
       """
-    * > grep -c refreshInterval ~/.claude/settings.json
+    * > grep -c "refreshInterval.*5" ~/.claude/settings.json
       """
       1
       """

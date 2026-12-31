@@ -25,7 +25,7 @@ module Dude
 
           private
 
-          def asked? = @text.end_with?('?') && !ASKS.match?(@text)
+          def asked? = @text.include?('?') && !ASKS.match?(@text)
 
           def tail(text) = Interval.rest?(text)
 

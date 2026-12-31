@@ -4,14 +4,17 @@ module Dude
       module Loops
         class Stop
           WORDS = %w[
-            stop kill end cancel delete remove drop cut quit off
+            stop kill cancel delete remove drop cut quit
             para quita mata borra
           ].freeze
+          ENDS = 'end\s+(?:the|it|this|that|them|all|your|loops?)'
+          NAMES = "#{WORDS.join('|')}|#{ENDS}"
           WORD = /\bloops?\b/i
-          NAMES = WORDS.join('|')
-          STOP = /\b(?:#{NAMES})\b/i
-          NEGATION = /\b(?:do\s+not|don['’]t|never|no)\s+(?:\w+\s+)?/i
-          NEGATED = /#{NEGATION}(?:#{NAMES})\b/i
+          TURN = /\b(?:turn|switch|shut)\s+(?:\w+\s+)*off\b/i
+          LOOP_OFF = /loops?\s+(?:\d+\s+)?off\b/i
+          STOP = /\b(?:#{NAMES})\b|#{TURN}|#{LOOP_OFF}/i
+          NEGATION = /\b(?:do\s+not|don['’]t|never|no)\s+(?:\w+\s+)*/i
+          NEGATED = /#{NEGATION}(?:#{NAMES}|off)\b/i
           ASK = /\A\s*(?:why|how|when|did|does|is)\b/i
 
           def self.order?(text)
