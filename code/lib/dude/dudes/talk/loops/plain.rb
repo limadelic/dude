@@ -8,6 +8,7 @@ module Dude
           LOOP = /\bloops?\b/i
           LOOP_END = /\bloops?\b(.*)\z/i
           NOT = /\b(?:do\s+not|don['’]t|never)\b/i
+          ASKS = /\A(?:please\s+|\w+,\s*)?(?:can|could|will|would)\s+you\b/i
 
           def initialize(text)
             @text = text.to_s
@@ -15,14 +16,16 @@ module Dude
 
           def carries?(prompt)
             at = @text.index(prompt)
-            return false unless at
+            return false unless at && !asked?
 
             before = @text[0...at].strip
-            after = @text[at + prompt.length..].delete('.,!').strip
+            after = @text[at + prompt.length..].delete('.,!?').strip
             tail(after) && head(before) && marked?(before, after)
           end
 
           private
+
+          def asked? = @text.end_with?('?') && !ASKS.match?(@text)
 
           def tail(text) = Interval.rest?(text)
 

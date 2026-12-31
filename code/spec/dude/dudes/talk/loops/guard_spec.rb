@@ -72,6 +72,10 @@ module Dude
         let(:build) { 'check the build each hour, and do not push' }
         let(:ten) { 'check the build every 10 minutes' }
         let(:changed) { 'check the build each hour, and push' }
+        let(:why) { 'the build takes an hour each day, why?' }
+        let(:bare) { 'the build takes an hour each day, why' }
+        let(:loop_why) { 'why does the loop check the build?' }
+        let(:can) { 'can you check the build each hour?' }
         let(:asked) { said('rake the sand') }
         let(:fix) { 'Fix this: run the tests' }
         let(:broken) { 'your loop is broken, rake the sand' }
@@ -90,6 +94,10 @@ module Dude
         it { expect(plain(ten, ten)).to be_nil }
         it { expect(plain(build, changed)).to eq refused }
         it { expect(plain('fix the bar', 'fix the bar')).to eq refused }
+        it { expect(plain(why, why)).to eq refused }
+        it { expect(plain(loop_why, loop_why)).to eq refused }
+        it { expect(plain(can, can)).to be_nil }
+        it { expect(plain(why, bare)).to eq refused }
         it { expect(wake('rake the sand', asked)).to eq refused }
         it { expect(plain(fix, 'run the tests')).to eq refused }
         it { expect(plain('do not loop this: rake the sand')).to eq refused }
