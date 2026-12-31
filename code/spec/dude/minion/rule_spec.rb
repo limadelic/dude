@@ -125,6 +125,39 @@ module Dude
       it('sends the minion') { expect(reason).to eq 'send the minion' }
     end
 
+    context 'with an Agent of a dude' do
+      let(:tool) { 'Agent' }
+      let(:definitions) { Object.new }
+      let(:text) { "---\nmodel: haiku\n---\n" }
+      let(:input) { { 'prompt' => 'cut it', 'model' => 'haiku' } }
+      let(:same) { Minion::Bash::Again::SAME }
+
+      def refused
+        { type: 'tool_result', content: 'time is up:', is_error: true }
+      end
+
+      def stopped = [[JSON.generate(message: { content: [refused] })]]
+
+      let(:jobs) { stopped }
+      let(:reason) { dude; rule.reason(data) }
+
+      def dude
+        data.merge!('transcript_path' => '/t.jsonl', 'cwd' => '/work')
+        stub(desk).jobs('/t.jsonl', 'cut it') { jobs }
+        stub(desk).home { '/h' }
+        stub(factory).new('/h', '/work') { definitions }
+        stub(definitions).text(nil) { text }
+      end
+
+      it('refuses it') { expect(reason).to eq same }
+
+      context 'with no stopped job' do
+        let(:jobs) { [] }
+
+        it('is silent') { expect(reason).to be_nil }
+      end
+    end
+
     context 'with an Agent' do
       let(:tool) { 'Agent' }
       let(:definitions) { Object.new }
@@ -135,6 +168,7 @@ module Dude
         data['cwd'] = '/work'
         stub(desk).home { '/h' }
         stub(factory).new('/h', '/work') { definitions }
+        stub(desk).jobs(nil, nil) { [] }
         mock(definitions).text('scout') { text }
       end
 
@@ -202,7 +236,7 @@ module Dude
       end
 
       it('stops an old one') do
-        expect(reason).to match(/\Atime is up: stop now/)
+        expect(reason).to match(/\Atime is up: one Read/)
       end
 
       context 'with a limit of 1 minute' do
@@ -221,6 +255,39 @@ module Dude
         it('is silent within it') { expect(reason).to be_nil }
       end
 
+      context 'with a Read after the time is up' do
+        let(:tool) { 'Read' }
+        let(:limit) { 1 }
+        let(:row) { %({"timestamp":"#{(Time.now - 120).iso8601}"}) }
+        let(:one) { /\Atime is up: one Read/ }
+        let(:id) { 'b' }
+        let(:reason) { data['tool_use_id'] = id; rule.reason(data) }
+
+        def logged(id)
+          block = { type: 'tool_use', id: id, name: 'Read' }
+          now = Time.now.iso8601
+          JSON.generate(timestamp: now, message: { content: [block] })
+        end
+
+        it('lets the first one go') { expect(reason).to be_nil }
+
+        context 'with a read logged after the time' do
+          let(:log) { [row, logged('a')] }
+
+          it('stops it') { expect(reason).to match(one) }
+        end
+      end
+
+      context 'with a Bash in the background' do
+        let(:tool) { 'Bash' }
+        let(:input) { { 'run_in_background' => true } }
+        let(:row) { %({"timestamp":"#{Time.now.iso8601}"}) }
+
+        it('asks for the foreground') do
+          expect(reason).to match(/\Ano shell in the background/)
+        end
+      end
+
       context 'with SendMessage' do
         let(:tool) { 'SendMessage' }
         let(:input) { { 'to' => 'dune.sage', 'message' => 'hi' } }
@@ -231,6 +298,39 @@ module Dude
           let(:talk_reason) { 'only dew talks to sage, send it to dew' }
 
           it('fails the talk') { expect(reason).to eq "#{talk_reason}" }
+        end
+      end
+
+      describe 'hard_kill' do
+        let(:kill) { Object.new }
+        let(:sub) do
+          data.merge('agent_id' => 'a1', 'transcript_path' => '/t.jsonl')
+        end
+
+        before do
+          stub(desk).left('reed', '/t.jsonl', 'a1') { 60 }
+          stub(Minion::Rule::HardKill).new(sub, 60) { kill }
+          stub(kill).input { 'in' }
+        end
+
+        it('is the input of the kill of a sub') do
+          expect(rule.hard_kill(sub)).to eq 'in'
+        end
+
+        context 'when no dude has the session' do
+          let(:name) { nil }
+
+          before { dont_allow(Minion::Rule::HardKill).new }
+
+          it('is silent') { expect(rule.hard_kill(sub)).to be_nil }
+        end
+
+        context 'for a main session' do
+          before { dont_allow(Minion::Rule::HardKill).new }
+
+          it('is silent') do
+            expect(rule.hard_kill(data.except('agent_id'))).to be_nil
+          end
         end
       end
 

@@ -52,9 +52,9 @@ module Dude
           describe '#call' do
             context 'with a solo, its fork and a core' do
               before do
-                mock(Terminal).puts("wren\n- water\n").ordered
-                mock(Terminal).puts("wren ⑂ sprig\n- call\n").ordered
-                mock(Terminal).puts("oak\n- rake\n").ordered
+                mock(Terminal).puts("wren\n1  water\n").ordered
+                mock(Terminal).puts("wren ⑂ sprig\n1  call\n").ordered
+                mock(Terminal).puts("oak\n1  rake\n").ordered
               end
 
               it('prints the name and the section lines of each dude') do
@@ -66,7 +66,7 @@ module Dude
               let(:words) { %w[@ wren ⑂ sprig todo] }
               let(:names) { ['wren ⑂ sprig'] }
 
-              before { mock(Terminal).puts("wren ⑂ sprig\n- call\n") }
+              before { mock(Terminal).puts("wren ⑂ sprig\n1  call\n") }
 
               it 'prints the name and the section lines of the fork itself' do
                 sut.call
@@ -81,7 +81,7 @@ module Dude
 
               before do
                 mock(Terminal).puts(
-                  "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n- water\n"
+                  "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n1  water\n"
                 )
               end
 
@@ -102,7 +102,7 @@ module Dude
 
               before do
                 mock(Terminal).puts(
-                  "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n"
+                  "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n1  call\n"
                 )
               end
 
@@ -115,7 +115,7 @@ module Dude
               let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
               let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
 
-              before { mock(Terminal).puts("wren\n- water\n") }
+              before { mock(Terminal).puts("wren\n1  water\n") }
 
               it(
                 'prints the name line plain, with no escape codes'
@@ -127,9 +127,19 @@ module Dude
               let(:names) { ['wren'] }
               let(:sections) { { ['wren.md', 'rules'] => ["- rule\n"] } }
 
-              before { mock(Terminal).puts("wren\n- rule\n") }
+              before { mock(Terminal).puts("wren\n1  rule\n") }
 
               it('prints the lines of the rules section') { sut.call }
+            end
+
+            context 'when the verb is riley' do
+              let(:words) { %w[ls riley] }
+              let(:names) { ['wren'] }
+              let(:sections) { { ['wren.md', 'riley'] => ["- keep\n"] } }
+
+              before { mock(Terminal).puts("wren\n- keep\n") }
+
+              it('prints the riley lines as they are') { sut.call }
             end
 
             context 'when no dude has a section line' do
@@ -179,6 +189,147 @@ module Dude
               it(
                 'hands the section of the caller to CallerSection'
               ) { sut.call }
+            end
+          end
+
+          describe 'without a name' do
+            let(:words) { %w[todo] }
+            let(:own) { Object.new }
+            let(:body) { Object.new }
+            let(:global) { Object.new }
+            let(:lines) { [] }
+            let(:global_lines) { ["- keep: x\n"] }
+            let(:path) { nil }
+
+            before do
+              stub(Local::CallerLocal).new(registry) { own }
+              stub(own).name { nil }
+              stub(own).path { path }
+              stub(Local::Body).new(nil, 'todo') { body }
+              stub(body).lines { lines }
+              stub(Local::Section::GlobalPart).new(
+                ['todo'], lines, anything
+              ) { global }
+              stub(global).lines { global_lines }
+            end
+
+            context 'when the local and the global have lines' do
+              let(:path) { 'wren.md' }
+              let(:lines) { ["- call\n"] }
+
+              before do
+                stub(Env).tilde('wren.md') { '~/wren.md' }
+                stub(Local::Body).new('wren.md', 'todo') { body }
+                mock(Terminal).puts('~/wren.md').ordered
+                mock(Terminal).puts("1  call\n").ordered
+                mock(Terminal).puts('global').ordered
+                mock(Terminal).puts("- keep: x\n").ordered
+              end
+
+              it('prints the local lines, then the global part') { sut.call }
+            end
+
+            context 'when only the global has lines' do
+              before do
+                mock(Terminal).puts('global').ordered
+                mock(Terminal).puts("- keep: x\n").ordered
+              end
+
+              it('prints only the global part') { sut.call }
+            end
+
+            context 'when the global has no lines either' do
+              let(:global_lines) { [] }
+
+              before do
+                mock(Terminal).abort(SectionCommand::NO_FOLDER) do
+                  raise 'aborted'
+                end
+              end
+
+              it('aborts') { expect { sut.call }.to raise_error('aborted') }
+            end
+          end
+
+          describe '#own_section' do
+            let(:words) { %w[todo] }
+            let(:own) { Object.new }
+            let(:body) { Object.new }
+            let(:global) { Object.new }
+            let(:callee) { Object.new }
+            let(:caller_words) { %w[@ wren ⑂ sprig todo] }
+            let(:lines) { [] }
+            let(:global_lines) { ["- keep: x\n"] }
+
+            before do
+              stub(Local::CallerLocal).new(registry) { own }
+              stub(own).name { 'wren ⑂ sprig' }
+              stub(own).path { 'wren ⑂ sprig.md' }
+              stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { body }
+              stub(body).lines { lines }
+              stub(Local::Section::GlobalPart).new(
+                ['todo'], lines, anything
+              ) { global }
+              stub(global).lines { global_lines }
+            end
+
+            context 'when the local is empty and the global has lines' do
+              before do
+                mock(Terminal).puts('global')
+                mock(Terminal).puts("- keep: x\n")
+                dont_allow(CallerSection).new
+              end
+
+              it('prints only the global part') { sut.call }
+            end
+
+            context 'when the verb is an alias' do
+              let(:words) { %w[todos] }
+
+              before do
+                stub(Local::Body).new('wren ⑂ sprig.md', 'todos') { body }
+                mock(Terminal).puts('global')
+                mock(Terminal).puts("- keep: x\n")
+                dont_allow(CallerSection).new
+              end
+
+              it('finds the global part of the section') { sut.call }
+            end
+
+            context 'when the local is empty and the global has none' do
+              let(:global_lines) { [] }
+
+              before do
+                stub(CallerSection).new(caller_words, registry) { callee }
+                mock(callee).call
+              end
+
+              it('hands the empty section to CallerSection') { sut.call }
+            end
+
+            context 'when the local has lines and the global has lines' do
+              let(:lines) { ["- call\n"] }
+
+              before do
+                stub(CallerSection).new(caller_words, registry) { callee }
+                mock(callee).call
+                mock(Terminal).puts('global')
+                mock(Terminal).puts("- keep: x\n")
+              end
+
+              it('prints the global part after the local') { sut.call }
+            end
+
+            context 'when the local has lines and the global has none' do
+              let(:lines) { ["- call\n"] }
+              let(:global_lines) { [] }
+
+              before do
+                stub(CallerSection).new(caller_words, registry) { callee }
+                mock(callee).call
+              end
+
+              it('prints only the local') { sut.call }
             end
           end
         end

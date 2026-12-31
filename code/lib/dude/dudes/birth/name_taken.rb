@@ -14,8 +14,7 @@ module Dude
         end
 
         def call
-          @registry.roster.key?(@name) || @registry.removed.include?(@name) ||
-            live? || @parked.read.key?(@name)
+          @registry.roster.key?(@name) || live? || @parked.read.key?(@name)
         end
 
         def stored

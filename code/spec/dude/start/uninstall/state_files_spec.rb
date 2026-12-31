@@ -32,7 +32,8 @@ module Dude
         let(:dude_files) do
           %w[
             dude/bar.json dude/settings.json dude/usage_cache.json
-            dude/usage_cache.json.lock .spend-cache.json status.json
+            dude/usage_cache.json.lock dude/rug.json .spend-cache.json
+            status.json
           ]
         end
         let(:there) { dude_files.map { "/h/#{_1}" } }

@@ -1,3 +1,4 @@
+require_relative '../../../env'
 require_relative '../../../files'
 
 module Dude
@@ -11,7 +12,7 @@ module Dude
 
           def initialize(label, path)
             @label = label
-            @roots = path ? roots(File.expand_path(path)) : []
+            @roots = path ? roots(Env.expand(path)) : []
           end
 
           def of(folder)

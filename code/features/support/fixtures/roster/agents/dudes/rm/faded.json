@@ -1,0 +1,58 @@
+[
+  {
+    "id": "5e7c0a10-0101-4000-8000-000000000101",
+    "name": "ash.heron",
+    "state": "idle",
+    "pid": 4601,
+    "sessionId": "5e7c0a10-0101-4000-8000-000000000101",
+    "cwd": "$HOME/ash"
+  },
+  {
+    "id": "5e7c0a10-0102-4000-8000-000000000102",
+    "name": "plum.finch",
+    "state": "idle",
+    "pid": 4602,
+    "sessionId": "5e7c0a10-0102-4000-8000-000000000102",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "id": "5e7c0a10-0103-4000-8000-000000000103",
+    "name": "fig.finch",
+    "state": "idle",
+    "pid": 4603,
+    "sessionId": "5e7c0a10-0103-4000-8000-000000000103",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "5e7c0a10-0104-4000-8000-000000000104",
+    "name": "plum.wren",
+    "state": "idle",
+    "pid": 4604,
+    "sessionId": "5e7c0a10-0104-4000-8000-000000000104",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "id": "5e7c0a10-0105-4000-8000-000000000105",
+    "name": "plum.finch ⑂ tern",
+    "state": "stopped",
+    "pid": null,
+    "sessionId": "5e7c0a10-0105-4000-8000-000000000105",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "id": "5e7c0a10-0106-4000-8000-000000000106",
+    "name": "fig.finch ⑂ egret",
+    "state": "idle",
+    "pid": 4606,
+    "sessionId": "5e7c0a10-0106-4000-8000-000000000106",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "5e7c0a10-0107-4000-8000-000000000107",
+    "name": "fig.lark",
+    "state": "idle",
+    "pid": 4607,
+    "sessionId": "5e7c0a10-0107-4000-8000-000000000107",
+    "cwd": "$HOME/fig"
+  }
+]

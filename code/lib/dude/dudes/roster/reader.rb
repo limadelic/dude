@@ -3,6 +3,7 @@ require_relative '../parentage'
 require_relative 'shape'
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../moves/trash/rows'
 require_relative 'saved'
 
 module Dude
@@ -10,6 +11,7 @@ module Dude
     class Roster
       class Reader
         Parentage = Dudes::Parentage
+        Rows = Dudes::Moves::Trash::Rows
         Saved = Dudes::Roster::Saved
         Shape = Dudes::Roster::Shape
         OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
@@ -24,7 +26,7 @@ module Dude
           private
 
           def roster_path
-            old = File.expand_path(OLD_ROSTER)
+            old = Env.expand(OLD_ROSTER)
             new = File.join(Env.claude, 'dude', 'roster.json')
             Files.exist?(old) && !Files.exist?(new) ? old : new
           end
@@ -58,16 +60,24 @@ module Dude
           @removed_rows
         end
 
+        def trashed
+          Rows.new.names
+        end
+
+        def trashed_rows
+          Rows.new.rows.to_h { |row| [row['name'], row['roster']] }
+        end
+
+        def restorable
+          removed + trashed
+        end
+
         def retired
           Retired.new(saved: @saved).tap(&:load)
         end
 
         def all_doms
           @all_doms
-        end
-
-        def plain_roster
-          @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
         end
 
         def known_rows

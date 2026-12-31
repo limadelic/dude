@@ -67,6 +67,34 @@ module Dude
       end
     end
 
+    describe '.head' do
+      let(:opened) { 'first' }
+      subject(:head) do
+        stub(File).open(path) { opened }
+        described_class.head(path)
+      end
+
+      it('is the first line') { expect(head).to eq 'first' }
+
+      context 'when there is no file' do
+        let(:opened) { raise Errno::ENOENT }
+
+        it('is nil') { expect(head).to be_nil }
+      end
+
+      context 'when the file is a folder' do
+        let(:opened) { raise Errno::EISDIR }
+
+        it('is nil') { expect(head).to be_nil }
+      end
+
+      context 'when the file cannot be read' do
+        let(:opened) { raise Errno::EACCES }
+
+        it('is nil') { expect(head).to be_nil }
+      end
+    end
+
     describe '.text' do
       context 'when the file has text' do
         before { stub(File).read(path) { 'text' } }
@@ -213,6 +241,12 @@ module Dude
       before { mock(FileUtils).cp('/a', '/b') { :copied } }
 
       it('gives the copy') { expect(copy).to eq(:copied) }
+    end
+
+    describe '.rm_rf' do
+      before { mock(FileUtils).rm_rf('/a') }
+
+      it('gives the call to FileUtils') { described_class.rm_rf('/a') }
     end
 
     describe '.mtime' do

@@ -19,6 +19,7 @@ require_relative '../env'
 require_relative '../usage/disk/hdd'
 require_relative '../start/commit/tcr'
 require_relative 'commands/notes/global'
+require_relative 'commands/rug'
 require_relative '../minion/no_worktree'
 require_relative '../start/yolo'
 require_relative '../start/guide'
@@ -32,13 +33,15 @@ require_relative '../local/section/heard'
 
 module Dude
   module Interface
-    class Cli < Help::Command
+    Command = Help::Command
+    class Cli < Command
       Heard = Local::Section::Heard
       HEARD = Heard::ALL
       Entry = Grammar::Entry
       Usage = Interface::Commands::Usage
       Notes = Dude::Interface::Commands::Notes
       TranscriptCommand = Interface::Commands::TranscriptCommand
+      Rug = Interface::Commands::Rug
       Hooks = Interface::Hooks
       Bar = Interface::Bar
       NoWorktree = Minion::NoWorktree
@@ -124,15 +127,16 @@ module Dude
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Global.new.run(words)
 
+      desc "rug [SECTION|global [cp|SECTION]]", "Print the rug or one section"
+      def rug(*words) = Rug.new.run(words)
+
       desc "local [SECTION]", "Print the local or one section"
       def local(*words) = PrintLocal.new.run(words)
 
       desc "set KEY [WORDS|off]", "Write a line of your local; off cuts it"
       def set(*) = Terminal.abort(TEXT)
 
-      desc "bar [PIECE...] [on|off]",
-        "Print the bar or pieces: brain, sun, moon, usage or models; " \
-        "on and off switch it"
+      desc "bar [PIECE...] [on|off]", Bar.summary
       def bar(*words) = Bar.new.run(words)
       map 'status_line' => :bar
 

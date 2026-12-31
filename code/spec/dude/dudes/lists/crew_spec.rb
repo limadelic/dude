@@ -5,8 +5,9 @@ module Dude
   module Dudes
     module Lists
       describe Crew do
-        let(:sut) { described_class.new(registry, struck, family) }
+        let(:sut) { described_class.new(registry, struck, family, off) }
         let(:registry) { Object.new }
+        let(:off) { Object.new }
         let(:struck) { false }
         let(:family) { Object.new }
         let(:parentage) { Object.new }
@@ -24,6 +25,7 @@ module Dude
           stub(parentage).dom { |name| { 'fig' => 'oak' }[name] }
           stub(Sleep::Parked).new { parked }
           stub(parked).read { {} }
+          stub(off).off? { false }
         end
 
         describe '#doms' do
@@ -69,6 +71,12 @@ module Dude
               expect(sut.stranger?([row], row)).to be false
             end
           end
+
+          context 'when the row is off the list' do
+            before { stub(off).off?('own') { true } }
+
+            it('is false') { expect(sut.stranger?([row], row)).to be false }
+          end
         end
 
         describe '#rows' do
@@ -85,7 +93,9 @@ module Dude
           context 'when struck' do
             let(:struck) { true }
 
-            it('gives every known dude') { expect(rows).to eq(known.keys) }
+            it('gives every roster dude, no removed one') do
+              expect(rows).to eq(roster.keys)
+            end
           end
         end
 

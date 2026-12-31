@@ -1,4 +1,5 @@
 require_relative 'document'
+require_relative '../../../local/path'
 require_relative '../../../env'
 require_relative '../../../local/resolver'
 require_relative '../../target/selection'
@@ -11,6 +12,7 @@ module Dude
           Selection = Interface::Target::Selection
           include Notes
           Resolver = Local::Resolver
+          Path = Local::Path
 
           def initialize(words, registry)
             @words = words
@@ -26,7 +28,7 @@ module Dude
           def show(name)
             path = Resolver.path_of(name)
             missing = "no local at #{Env.tilde(path)}"
-            Document.new(path, missing, missing).run([])
+            Document.new(Path.new(path), missing, missing).run([])
           end
         end
       end

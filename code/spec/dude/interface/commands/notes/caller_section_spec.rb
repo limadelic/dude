@@ -16,7 +16,7 @@ module Dude
           let(:named) { %w[@ wren ⑂ sprig todo] }
           let(:jobs) { [] }
           let(:painted) do
-            "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n"
+            "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n1  call\n"
           end
           let(:roster) do
             { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
@@ -39,7 +39,7 @@ module Dude
 
           describe '#call' do
             context 'with no color' do
-              before { mock(Terminal).puts("wren ⑂ sprig\n- call\n") }
+              before { mock(Terminal).puts("wren ⑂ sprig\n1  call\n") }
 
               it('prints the caller and its section lines') { sut.call }
             end
@@ -57,6 +57,8 @@ module Dude
 
             context 'when there is no session and no local above' do
               let(:caller_name) { nil }
+              let(:none) { Object.new }
+              let(:part) { Object.new }
               let(:start) do
                 "no local here or above, start one with: dude set KEY WORDS\n"
               end
@@ -64,6 +66,12 @@ module Dude
               before do
                 stub(Env).here { '/fixture/plum' }
                 stub(Files).file?(anything) { false }
+                stub(Local::Body).new(nil, 'todo') { none }
+                stub(none).lines { [] }
+                stub(Local::Section::GlobalPart).new(
+                  ['todo'], [], anything
+                ) { part }
+                stub(part).lines { [] }
               end
 
               it('aborts with the command that starts one') do
@@ -80,7 +88,7 @@ module Dude
                 stub(Files).file?(anything) { |file| file == plum }
                 stub(Local::Body).new(plum, 'todo') { body }
                 mock(Terminal).puts(plum)
-                mock(Terminal).puts("- call\n")
+                mock(Terminal).puts("1  call\n")
               end
 
               it('prints the path, then the section lines') { sut.call }

@@ -39,5 +39,18 @@ module Dude
         it('keeps the piece usage') { expect(sut).to eq %w[bar usage] }
       end
     end
+
+    describe Cli, '.section?' do
+      let(:bare) { Object.new }
+
+      before do
+        stub(Grammar::Entry::BareCommand).new { bare }
+        mock(bare).global_word? { true }
+      end
+
+      it('asks the bare command for a section') do
+        expect(described_class.section?(%w[git])).to be true
+      end
+    end
   end
 end

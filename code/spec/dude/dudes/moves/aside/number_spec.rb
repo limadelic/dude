@@ -15,8 +15,10 @@ module Dude
         let(:held) { [] }
         let(:row) { {} }
         let(:taken) { [] }
+        let(:removed) { [] }
 
         before do
+          stub(registry).removed { removed }
           stub(registry).removed_rows { { 'dude' => row } }
           stub(kit).taken?(anything, live) do |number, _live|
             taken.include?(number)
@@ -39,6 +41,12 @@ module Dude
             end
           end
 
+          context 'when a removed dude has the number' do
+            let(:removed) { %w[dude1] }
+
+            it('gives the next one') { expect(free).to eq('dude2') }
+          end
+
           context 'when the plan has the number' do
             let(:held) { %w[dude1] }
 
@@ -55,6 +63,13 @@ module Dude
 
               it('asks for the path') { expect(free).to eq('dude2') }
             end
+          end
+
+          context 'when the home of the name is given' do
+            let(:number) { described_class.new(registry, live, kit) }
+            let(:free) { number.free_name(name, held, '/fig/dude') }
+
+            it('gives the next one') { expect(free).to eq('dude2') }
           end
 
           context 'when the name ends in a number of two digits' do

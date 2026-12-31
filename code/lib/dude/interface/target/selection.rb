@@ -12,6 +12,7 @@ require_relative '../grammar/sentence'
 require_relative 'selector'
 require_relative '../../dudes/roster/reader'
 require_relative 'sets'
+require_relative 'options'
 
 module Dude
   module Interface
@@ -38,7 +39,11 @@ module Dude
           check_names
 
           text = rows
-          Terminal.puts text unless text.empty? && @selector.dom
+          return Terminal.puts text unless text.empty? && @selector.dom
+
+          return unless @registry.all_doms.dig(@selector.dom, 'removed')
+
+          Terminal.puts "unknown dom: #{@selector.dom}"
         end
 
         def blocks(struck: named_struck?)
@@ -75,7 +80,9 @@ module Dude
 
         def gone_named?
           dudes = @selector.dudes
-          !@selector.dom && dudes.any? && (dudes - hidden).empty?
+          return false if @selector.dom || dudes.empty?
+
+          (dudes - hidden - @registry.trashed).empty?
         end
 
         private
@@ -93,7 +100,7 @@ module Dude
 
         def check_known
           unknown = unknown_dude
-          Exact.refuse(NAMED, unknown) if unknown
+          raise NoDude.named(unknown, @registry) if unknown
         end
 
         def names = selectors.flat_map { |s| s.doms + s.dons }
@@ -117,8 +124,7 @@ module Dude
           text = @selector.contradictory? ? '' : listing
           return text unless text.empty?
 
-          nobody = Nobody.new(Known.new(@registry))
-          return nobody.text if unfiltered? && nobody.none?
+          return Nobody.new(Known.new(@registry)).list_text if unfiltered?
 
           @selector.filtered? && !@selector.dom ? '0 dudes' : text
         end
@@ -132,23 +138,13 @@ module Dude
         def named_struck? = @selector.forks? || @selector.dudes.any?
 
         def dude_list(struck = named_struck?)
-          store = Store.new
           @renderer.new(
-            Agents.new, store, @registry,
+            Agents.new, Store.new, @registry,
             struck: struck
           )
         end
 
-        def options
-          extra = {}
-          extra[:sets] = @sets.call(@selector) if filtering?
-          extra[:minus] = @sets.minus(@selector) if @selector.minus.any?
-          @selector.options.merge(extra)
-        end
-
-        def filtering?
-          @selector.filters.any? || @selector.dons.any?
-        end
+        def options = Options.new(@selector, @sets).call
       end
     end
   end

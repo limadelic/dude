@@ -1,6 +1,8 @@
 require_relative '../../spec_helper'
 require 'dude/start/gems'
 
+include Gem
+
 module Dude
   module Start
     describe Gems do
@@ -17,7 +19,7 @@ module Dude
       end
 
       describe 'version' do
-        let(:spec) { Gem::Specification.new('duder', '1.2.3') }
+        let(:spec) { Specification.new('duder', '1.2.3') }
 
         context 'when the gem is loaded' do
           before { stub(Gem).loaded_specs { { 'duder' => spec } } }
@@ -28,7 +30,7 @@ module Dude
         context 'when the gem is not loaded' do
           before do
             stub(Gem).loaded_specs { {} }
-            stub(Gem::Specification).load(Env::GEMSPEC) { spec }
+            stub(Specification).load(Env::GEMSPEC) { spec }
           end
 
           it('is the gemspec version') { expect(Gems.version).to eq '1.2.3' }

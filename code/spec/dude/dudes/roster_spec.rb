@@ -314,6 +314,30 @@ module Dude
         it('follows no core') { mock(parents).follow(data, 'dudes', []) }
       end
 
+      describe '#sharers' do
+        let(:home) { '/h/.claude/dudes/fig' }
+        let(:fig) { { 'id' => 'f1', 'home' => home } }
+        let(:oak) { { 'id' => 'o1', 'home' => home } }
+
+        it('names the sharers') { expect(sut.sharers(home)).to eq(%w[fig oak]) }
+
+        it('is empty for a stray home') { expect(sut.sharers('/x')).to eq([]) }
+      end
+
+      describe '#forks' do
+        let(:kid) { { 'id' => 'k1', 'parent' => 'fig' } }
+        let(:gone) { { 'id' => 'k2', 'parent' => 'fig', 'removed' => true } }
+        let(:born) { { 'parent' => 'fig' } }
+        let(:dudes) do
+          { 'fig' => fig, 'kid' => kid, 'gone' => gone, 'born' => born }
+        end
+        let(:data) { { 'dudes' => dudes } }
+
+        it('gives the live forks') { expect(sut.forks('fig')).to eq([kid]) }
+
+        it('is empty with no fork') { expect(sut.forks('oak')).to eq([]) }
+      end
+
       describe '#row' do
         it('takes the row') { expect(sut.row('dudes', 'fig')).to eq(fig) }
       end

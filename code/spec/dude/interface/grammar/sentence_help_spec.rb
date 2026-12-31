@@ -12,17 +12,14 @@ module Dude
         let(:missing) { words.select { described_class.line(_1).nil? } }
         let(:app) { Object.new.extend(described_class) }
         let(:no_super) { /no superclass method 'start'/ }
-        let(:ls_line) { 'dude ls  # List your dudes' }
-        let(:two_lines) do
-          "dude ls  # List your dudes\n" \
-      'dude solos [COMMAND]  # List the solo dudes'
-        end
         let(:yolo_line) { 'dude yolo  # Agent view with no permission prompts' }
+        let(:solos_line) { 'dude solos [COMMAND]  # List the solo dudes' }
+        let(:two_lines) { "#{yolo_line}\n#{solos_line}" }
         let(:guide_line) { 'dude guide  # Open the guide of the book' }
         let(:bar_line) do
           'dude bar [PIECE...] [on|off]  # ' \
-      'Print the bar or pieces: brain, sun, moon, usage or models; ' \
-      'on and off switch it'
+          'Print the bar or pieces: brain, pomo, sun, moon, models, account; ' \
+          'on and off switch it'
         end
         let(:trans_line) { 'dude transcript  # Manage transcripts' }
         let(:local_line) do
@@ -48,11 +45,11 @@ module Dude
         let(:doms_row) { ['dude doms', '# List doms: emoji, name, row count'] }
 
         it 'gives the usage and the description in one line' do
-          expect(described_class.text(%w[help ls])).to eq ls_line
+          expect(described_class.text(%w[help solos])).to eq solos_line
         end
 
         it 'gives a line for each word, in order' do
-          expect(described_class.text(%w[help ls solos])).to eq two_lines
+          expect(described_class.text(%w[help yolo solos])).to eq two_lines
         end
 
         it 'gives the usage of a command from Thor' do
@@ -80,11 +77,11 @@ module Dude
         end
 
         it 'gives the line of timeout' do
-          expect(described_class.text(%w[help timeout])).to eq timeout_line
+          expect(described_class.line('timeout')).to eq timeout_line
         end
 
         it 'gives the line of a section word of the local' do
-          expect(described_class.text(%w[help rules])).to eq rules_line
+          expect(described_class.line('rules')).to eq rules_line
         end
 
         it 'gives the line of another section word of the local' do
@@ -92,9 +89,9 @@ module Dude
         end
 
         context 'with the help word' do
-          before { mock(Terminal).puts(ls_line) }
+          before { mock(Terminal).puts(yolo_line) }
 
-          it('prints the line of help') { app.start(%w[help ls]) }
+          it('prints the line of help') { app.start(%w[help yolo]) }
         end
 
         it 'goes on to the next start' do

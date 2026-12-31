@@ -46,7 +46,7 @@ module Dude
           context 'when a removed dude has the name' do
             let(:removed) { ['wren'] }
 
-            it('is true') { expect(sut.call).to be(true) }
+            it('is false') { expect(sut.call).to be(false) }
           end
 
           context 'when a removed fork of another suffix is there' do

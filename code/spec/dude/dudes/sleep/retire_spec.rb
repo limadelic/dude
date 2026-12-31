@@ -7,32 +7,32 @@ module Dude
       describe Retire do
         let(:sut) { described_class.new('otter', 'o1') }
         let(:park) { Object.new }
-        let(:roster) { Object.new }
+        let(:bin) { Object.new }
+        Bin = Moves::Trash::Bin
 
         before do
           stub(Park).new('otter', 'o1', dead: true) { park }
-          stub(Roster).new { roster }
         end
 
         describe '#call' do
           context 'when the park works' do
             before do
               mock(park).call.ordered
-              mock(roster).remove('dudes', 'otter', 'o1').ordered
+              stub(Bin).new('otter', 'o1') { bin }
+              mock(bin).call.ordered
             end
 
-            it 'parks the dude, then strikes its row' do
-              sut.call
-            end
+            it('parks, then trashes the dude') { sut.call }
           end
 
           context 'when the park fails' do
             before do
               stub(park).call { raise Claude::Failure::Failed, 'no room' }
-              mock(roster).remove('dudes', 'otter', 'o1')
+              stub(Bin).new('otter', 'o1') { bin }
+              mock(bin).call
             end
 
-            it 'strikes the row, then raises' do
+            it('trashes the dude, then raises') do
               expect { sut.call }.to raise_error(Claude::Failure::Failed)
             end
           end
@@ -40,10 +40,10 @@ module Dude
           context 'when the park is busy' do
             before do
               stub(park).call { raise Claude::Failure::Busy, 'busy' }
-              dont_allow(roster).remove
+              dont_allow(Bin).new
             end
 
-            it 'does not strike the row and raises' do
+            it('keeps the dude and raises') do
               expect { sut.call }.to raise_error(Claude::Failure::Busy)
             end
           end

@@ -16,10 +16,13 @@ module Dude
           let(:lists) { Object.new }
           let(:rows) { ['eli'] }
           let(:listed) { false }
+          let(:renderer) do
+            words == %w[ls] ? Dudes::Lists::NumberedList : Dudes::Lists::List
+          end
 
           before do
             stub(Target::Selection)
-              .new(words, registry, renderer: Dudes::Lists::List) { selection }
+              .new(words, registry, renderer: renderer) { selection }
             stub(selection).call { rows }
             stub(ListCommand).new(words, registry) { lists }
             stub(lists).listed? { listed }
@@ -38,13 +41,13 @@ module Dude
 
           def list_call
             mock(Target::Selection)
-              .new(words, registry, renderer: Dudes::Lists::List) { selection }
+              .new(words, registry, renderer: renderer) { selection }
             sut.call
           end
 
           describe '#call' do
             context 'when the dudes are listed' do
-              it('gives the selection the dude list as its renderer') do
+              it('gives the selection the numbered dude list') do
                 list_call
               end
             end

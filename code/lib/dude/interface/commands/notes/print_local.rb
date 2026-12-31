@@ -1,6 +1,7 @@
 require_relative '../../../terminal'
 require 'json'
 require_relative 'document'
+require_relative '../../../local/path'
 require_relative '../../../env'
 require_relative '../../registry'
 require_relative '../../../local/block'
@@ -14,6 +15,7 @@ module Dude
         class PrintLocal
           include Local
           CallerLocal = Local::CallerLocal
+          Path = Local::Path
           LOADED = Registry::LOADED
           NO_FOLDER = Block::NO_FOLDER
 
@@ -46,7 +48,7 @@ module Dude
           def document(file)
             missing = "no local at #{Env.tilde(file)}"
             unreadable = "cannot read #{Env.tilde(file)}"
-            Document.new(file, missing, unreadable)
+            Document.new(Path.new(file), missing, unreadable)
           end
 
           def hook?(text)

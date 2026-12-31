@@ -1,7 +1,9 @@
-ENV.delete('TERMINAL_EMULATOR')
+require 'simplecov'
+require_relative 'dude/env'
+Dude::Env.delete('TERMINAL_EMULATOR')
 
-require_relative 'spec/home'
-require_relative 'spec/path/guard'
+require_relative '../features/support/guards/home'
+require_relative '../features/support/guards/path/guard'
 
 module Cuke
   Home = Spec::Home
@@ -9,7 +11,6 @@ module Cuke
 
   Home.install
 
-  require 'simplecov'
   SimpleCov.command_name 'cucumber'
 
   Guard.install

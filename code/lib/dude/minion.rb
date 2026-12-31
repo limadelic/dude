@@ -12,7 +12,8 @@ module Dude
 
     def run
       data = call_data
-      answer(data, call_reason(data))
+      reason = call_reason(data)
+      reason ? answer(data, reason) : change(data)
     rescue StandardError
       nil
     end
@@ -20,10 +21,22 @@ module Dude
     private
 
     def answer(data, reason)
-      return unless reason
-
       Terminal.puts JSON.generate(output(data, reason))
       Terminal.flush
+    end
+
+    def change(data)
+      input = @rule.hard_kill(data)
+      return unless input
+
+      Terminal.puts JSON.generate(updated(input))
+      Terminal.flush
+    end
+
+    def updated(input)
+      {
+        hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput: input }
+      }
     end
 
     def call_data

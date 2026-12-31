@@ -15,6 +15,7 @@ module Dude
           let(:caller_name) { nil }
           let(:caller_path) { nil }
           let(:file) { '/fixture/dude/CLAUDE.local.md' }
+          let(:source) { Local::Path.new(file) }
           let(:missing) { 'no local at ~/dude/CLAUDE.local.md' }
           let(:unreadable) { 'cannot read ~/dude/CLAUDE.local.md' }
           let(:failed) do
@@ -38,7 +39,7 @@ module Dude
 
             before do
               dont_allow(Terminal).puts
-              mock(Document).new(file, missing, unreadable) { document }
+              mock(Document).new(source, missing, unreadable) { document }
               stub(document).run(%w[todo]) { 'todo' }
             end
 
@@ -71,7 +72,7 @@ module Dude
 
             before do
               mock(Terminal).puts('~/dude/CLAUDE.local.md')
-              mock(Document).new(file, missing, unreadable) { document }
+              mock(Document).new(source, missing, unreadable) { document }
               stub(document).run(%w[todo]) { 'todo' }
             end
 

@@ -234,7 +234,7 @@ module Dude
       describe 'ls' do
         let(:dude_list) { Object.new }
         before do
-          stub(Dudes::Lists::List).new { dude_list }
+          stub(Dudes::Lists::NumberedList).new { dude_list }
           stub(dude_list).call { 'alpha' }
         end
 
@@ -305,7 +305,8 @@ module Dude
 
         before do
           stub(Registry::LOADED).all_doms { {} }
-          stub(Registry::LOADED).plain_roster { roster }
+          stub(Registry::LOADED).roster { roster }
+          stub(Registry::LOADED).known_rows { roster }
           stub(Registry::LOADED).parentage { parentage }
           stub(Dudes::Dom::Store).new { store }
           stub(store).load { [{ 'name' => 'zulu' }] }

@@ -1,4 +1,5 @@
 require 'pathname'
+require_relative '../../env'
 require_relative '../../shell'
 require_relative '../../files'
 
@@ -26,7 +27,7 @@ module Dude
         end
 
         def outside_repo?(path)
-          Pathname.new(path).expand_path.ascend.none? do |dir|
+          Pathname.new(Env.expand(path)).ascend.none? do |dir|
             Files.exist?((dir + '.git').to_s)
           end
         end

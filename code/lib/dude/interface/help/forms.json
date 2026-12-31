@@ -1,0 +1,74 @@
+{
+  "fork": [
+    ["fork NAME on", "Start a fork with its session"],
+    ["fork NAME off", "Stop a fork and keep its session"],
+    ["fork NAME mv NEW", "Make a fork a dude with a new name"],
+    ["fork NAME mv dom DOM", "Move a fork to another dom"],
+    ["fork NAME color blue", "Set the color of a fork"],
+    ["fork NAME rm", "Move a fork to /tmp"]
+  ],
+  "global": [
+    ["global SECTION add WORDS", "Add an item to a section"],
+    ["global SECTION rm N...", "Cut the lines with these numbers from a section"]
+  ],
+  "pomo": [
+    ["pomo", "Start 25 min of work"],
+    ["pomo break", "Start 5 min of break"],
+    ["pomo long break", "Start 15 min of long break"],
+    ["pomo break -sound -msg", "Start a break, no sound or message"]
+  ],
+  "rug": [
+    ["rug [USER/REPO]", "Print the repo of your rug, or pick another one"],
+    ["rug SECTION", "Print one section of your rug, numbered"],
+    ["rug global [SECTION]", "Print the global of your rug, or one section of it"],
+    ["rug global cp", "Copy the global of your rug to ~/.claude when there is none"],
+    ["rug [global] SECTION cp [N...] [local SECTION]", "Copy the lines with these numbers, or all, to your global or to a section of your local"]
+  ],
+  "new": [
+    ["new", "Make a dude named dude"],
+    ["new NAME", "Make a dude with that name"],
+    ["new NAME color blue", "Make a dude in one color"],
+    ["new solo NAME dom DOM", "Make a solo dude in a dom"],
+    ["new dom NAME EMOJI", "Make a dom with an icon"],
+    ["new dom NAME ⑂ FORK", "Make a dom for a fork"],
+    ["new fork NAME", "Make a fork of this dude"]
+  ],
+  "ls": [
+    ["ls rm N...", "Remove these dudes, take plain sessions off the list"]
+  ],
+  "loops": [
+    ["loops rm N...", "Remove the loops with these numbers"]
+  ],
+  "todos": [
+    ["todos rm N...", "Cut the items with these numbers"],
+    ["todos set N WORDS", "Change the words of the item with that number"]
+  ],
+  "bar": [
+    ["bar sort", "Reset the order of the pieces, then list them"],
+    ["bar sort PIECE...", "Put these pieces first, then list them"],
+    ["bar account ICON", "Set the icon of your account"]
+  ],
+  "dom": [
+    ["dom NAME sort", "Sort the dudes of a dom, the don first"]
+  ],
+  "timeout": [
+    ["timeout off", "Set the default limit back to 5 minutes"],
+    ["NAME timeout off", "Clear the time limit of that dude"],
+    ["dom NAME timeout off", "Clear the time limit of that dom"]
+  ],
+  "nags": [
+    ["nags rm N...", "Clear the nags with these numbers"]
+  ],
+  "plans": [
+    ["plans rm N...", "Cut the items with these numbers"]
+  ],
+  "rules": [
+    ["rules rm N...", "Cut the items with these numbers"]
+  ],
+  "color": [
+    ["color default", "Set your color back to default"]
+  ],
+  "mv": [
+    ["NAME mv dom DOM", "Move a dude to another dom"]
+  ]
+}

@@ -3,6 +3,8 @@ require_relative '../roster/reader'
 require_relative '../roster/shape'
 require_relative '../../terminal'
 require_relative '../../files'
+require_relative '../../env'
+require_relative '../../local/recap/seat'
 
 module Dude
   module Dudes
@@ -10,6 +12,7 @@ module Dude
       class HomeFile
         Reader = Dudes::Roster::Reader
         Shape = Roster::Shape
+        Seat = Local::Recap::Seat
 
         LIMIT = 10_000
         LABELS = {
@@ -18,31 +21,60 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(path, registry = Reader.path)
-          @path = File.expand_path(path)
+        def self.session
+          JSON.parse(Terminal.read)['session_id']
+        rescue StandardError
+          nil
+        end
+
+        def initialize(path, registry = Reader.path,
+          session = self.class.session)
+          @path = Env.expand(path)
           @registry = registry
+          @session = session
         end
 
         def call
+          seat if seat?
+          return fork_file if fork?
           return unless Files.exist?(@path)
           return Terminal.puts(stranger) unless home?
 
-          Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
-          Terminal.puts(text)
+          print_home
         end
 
         private
 
+        def print_home
+          Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
+          Terminal.puts(text(@path))
+        end
+
+        def seat? = @session && !fork? && Files.directory?(Env.forks)
+
+        def fork?
+          @session && Files.directory?(fork_folder)
+        end
+
+        def fork_file
+          copy = File.join(fork_folder, File.basename(@path))
+          Terminal.puts(text(copy)) if Files.exist?(copy)
+        end
+
+        def fork_folder = File.join(Env.forks, @session)
+
+        def seat = Seat.new(@session, claude: Env.claude).call
+
         def home?
           folder = File.dirname(@path)
           rows.values.filter_map { |row| row['home'] }
-            .any? { |home| File.expand_path(home) == folder }
+            .any? { |home| Env.expand(home) == folder }
         end
 
-        def text
-          return Files.read(@path) unless Files.size(@path) > LIMIT
+        def text(file)
+          return Files.read(file) unless Files.size(file) > LIMIT
 
-          "Read #{@path} now, all of it, before you do anything else."
+          "Read #{file} now, all of it, before you do anything else."
         end
 
         def stranger

@@ -35,8 +35,12 @@ module Dude
         before do
           stub(registry).roster { roster_rows }
           stub(registry).removed { [] }
+          stub(registry).all_doms { {} }
           stub(registry).known { ['rec.one', 'sun.one'] }
           stub(registry).known_rows { roster_rows }
+          stub(registry).removed_rows { {} }
+          stub(registry).trashed_rows { {} }
+          stub(registry).trashed { [] }
           stub(store).verify!
           stub(store).verify!('nope') { raise Refusal, 'unknown dom: nope' }
           stub(Dudes::Dom::Store).new { store }
@@ -240,6 +244,23 @@ module Dude
             it('says to make one') { sut.call }
           end
 
+          context 'when only a removed dude is left' do
+            let(:words) { %w[ls] }
+            let(:roster_rows) { {} }
+            let(:yes) { Object.new }
+
+            before do
+              stub(registry).known { [] }
+              stub(registry).removed { ['walter'] }
+              stub(agents).rows('--all') { [] }
+              stub(Claude::Settings::Yes).new { yes }
+              stub(yes).yes? { false }
+              mock(Terminal).puts(Nobody::YOLO)
+            end
+
+            it('says to start with yolo') { sut.call }
+          end
+
           context 'when a dude is named exactly' do
             let(:words) { %w[@ nag] }
             let(:listing) { 'silo ⑂ nag' }
@@ -349,6 +370,18 @@ module Dude
             before { dont_allow(Terminal).puts }
 
             it('prints nothing when the dom and type match no row') { sut.call }
+          end
+
+          context 'when the dom is removed and no row is left' do
+            let(:words) { %w[dom elm] }
+            let(:listing) { '' }
+
+            before do
+              stub(registry).all_doms { { 'elm' => { 'removed' => true } } }
+              mock(Terminal).puts('unknown dom: elm')
+            end
+
+            it('says the removed dom is unknown') { sut.call }
           end
 
           context 'when the forks are listed and no row is left' do
@@ -569,6 +602,22 @@ module Dude
 
             it 'exits 1 naming the dude' do
               must_refuse("no dude named nope\n") { sut.call }
+            end
+          end
+
+          context 'when the dude is in the trash' do
+            let(:words) { %w[@ otter] }
+            let(:gone) do
+              'otter is removed, bring it back with: dude dom sun -rm'
+            end
+
+            before do
+              stub(registry).trashed_rows { { 'otter' => { 'dom' => 'sun' } } }
+              stub(registry).all_doms { { 'sun' => { 'removed' => true } } }
+            end
+
+            it 'names it as removed with its dom' do
+              expect { sut.call }.to raise_error(Dudes::NoDude, gone)
             end
           end
 
@@ -914,6 +963,17 @@ module Dude
 
             it('is false when another dude is named') do
               expect(sut.gone_named?).to be(false)
+            end
+          end
+
+          context 'when the dude is in the trash' do
+            before do
+              stub(registry).removed { [] }
+              stub(registry).trashed { ['otter'] }
+            end
+
+            it('is true for a dude in the trash') do
+              expect(sut.gone_named?).to be(true)
             end
           end
         end

@@ -1,6 +1,7 @@
 require_relative '../../claude/failure/missing'
 require 'json'
 require_relative '../../claude/job/reader'
+require_relative '../../env'
 require_relative '../../files'
 require_relative '../../claude/agents'
 require_relative 'strays'
@@ -39,7 +40,7 @@ module Dude
         end
 
         def folder(label)
-          path = File.expand_path(label)
+          path = Env.expand(label)
           Files.real(path) || path
         end
       end

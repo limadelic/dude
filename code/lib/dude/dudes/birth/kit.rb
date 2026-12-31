@@ -7,6 +7,7 @@ require_relative '../paint'
 require_relative '../parentage'
 require_relative '../roster'
 require_relative '../sleep/parked'
+require_relative '../moves/trash/bin'
 require_relative 'start'
 require_relative 'transcript_wait'
 
@@ -19,6 +20,7 @@ module Dude
         Agents = Claude::Agents
         Parentage = Dudes::Parentage
         Parked = Sleep::Parked
+        Bin = Dudes::Moves::Trash::Bin
 
         def initialize(registry)
           @registry = registry
@@ -30,6 +32,10 @@ module Dude
         end
 
         def aside(name) = Aside.new(name, @registry).call
+
+        def trash(name)
+          Bin.new(name, @registry.removed_rows.dig(name, 'id')).call
+        end
 
         def start(name, folder, path) = Start.new(name, folder, path).call
 

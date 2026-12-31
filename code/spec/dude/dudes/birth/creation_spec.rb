@@ -52,6 +52,7 @@ module Dude
           stub(choice).twin('robin') { twin }
           stub(home).path { path }
           stub(kit).idol_color { nil }
+          stub(Files).exist?(path) { false }
         end
 
         def opens
@@ -335,7 +336,7 @@ module Dude
             context 'when a removed dude has the name too' do
               let(:removed) { ['robin'] }
 
-              before { dont_allow(kit).aside }
+              before { dont_allow(kit).trash('robin') }
 
               it('leaves him there') { exits(text) { sut.call } }
             end
@@ -363,12 +364,27 @@ module Dude
             let(:removed) { ['robin'] }
 
             before do
-              mock(kit).aside('robin').ordered
+              mock(kit).trash('robin').ordered
               starts
               places
             end
 
-            it('sets him aside first') { made { sut.call } }
+            it('trashes him first') { made { sut.call } }
+          end
+
+          context 'when a removed dude has the name and his home stays' do
+            let(:removed) { ['robin'] }
+
+            before do
+              mock(kit).trash('robin')
+              stub(Home).new(folder, dom_name, 'robin') { home }
+              stub(Files).exist?(path) { true }
+              dont_allow(kit).start
+            end
+
+            it('says the name is there') do
+              exits('robin is there already') { sut.call }
+            end
           end
 
           context 'when a twin of the name is held' do
@@ -403,12 +419,12 @@ module Dude
             let(:removed) { ['eve', 'robin'] }
 
             before do
-              mock(kit).aside('robin')
+              mock(kit).trash('robin')
               starts
               places
             end
 
-            it('sets him aside first') { made { sut.call } }
+            it('trashes him first') { made { sut.call } }
           end
 
           context 'when there is no dom' do

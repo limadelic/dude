@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../roster/reader'
 require_relative '../../refusal'
 require_relative 'branch'
@@ -66,7 +67,7 @@ module Dude
         end
 
         def path_of(dom)
-          File.expand_path(dom['path']) if dom['path']
+          Env.expand(dom['path']) if dom['path']
         end
 
         private

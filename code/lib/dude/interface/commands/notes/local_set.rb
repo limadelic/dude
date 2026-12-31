@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative '../../../local/key/key_set'
-require_relative '../../../local/gate/refusal'
+require_relative '../../../local/gate/right'
 require_relative '../../../local/block'
 require_relative '../../../local/resolver'
 require_relative '../../../files'
@@ -23,7 +23,7 @@ module Dude
           include Local
           NAMED = Filters::NAMED
           KeySet = Local::Key::KeySet
-          GateRefusal = Local::Gate::Refusal
+          Right = Local::Gate::Right
           NO_FOLDER = Block::NO_FOLDER
           ROOT = Resolver::ROOT
 
@@ -41,7 +41,8 @@ module Dude
             raise Refusal, RILEY_CUT if key.downcase == 'riley' && cut?
 
             check_name
-            raise Refusal, refusal if refused?
+            right = Right.new(@own, name)
+            raise Refusal, right.reason if right.refused?
 
             write
           end
@@ -70,13 +71,6 @@ module Dude
           def named_word = @sentence.terms.find { _1.kind == NAMED }.name
 
           def named = Selection.new(@words, @registry).dude_names.first
-
-          def refused? = @own.name && @own.name != name
-
-          def refusal
-            own = @own.path && Env.tilde(@own.path)
-            GateRefusal.new(own, nil).reason
-          end
 
           def write
             file = path

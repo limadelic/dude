@@ -20,10 +20,11 @@ module Dude
 
         OFF_BY_DEFAULT = %w[pomo account].freeze
         ALIASES = { 'brain' => %w[context], 'usage' => %w[sun moon] }.freeze
-        PICK = %w[brain sun moon usage models].freeze
 
         def self.expand(word) = ALIASES.fetch(word, [word])
         def self.shown(name) = ALIASES.key([name]) || name
+
+        PICK = PIECES.keys.map { shown(_1) }.freeze
 
         def self.no_piece(name)
           "no piece named #{name}, pick from: #{PICK.join(', ')}"

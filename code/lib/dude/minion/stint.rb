@@ -11,18 +11,63 @@ module Dude
       end
 
       def late?
-        start = job_start
-        !start.nil? && Clock.now - start >= @minutes * 60
+        left = seconds_left
+        !left.nil? && left.to_i <= 0
       end
+
+      def seconds_left
+        start = job_start
+        return if start.nil? || @minutes.nil?
+
+        @minutes * 60 - (Clock.now - start)
+      end
+
+      def spare?(tool, id) = tool == 'Read' && free_read?(id)
 
       private
 
-      def job_start
-        @lines.reduce(nil) { |start, line| next_start(start, line) }
+      def free_read?(id)
+        return false unless late?
+
+        first = reads_after(job_start + @minutes * 60).first
+        first.nil? || first == id
       end
 
-      def next_start(start, line)
-        row = Files.data(line)
+      def reads_after(up)
+        rows.flat_map { |row| read_ids(row, up) }
+      end
+
+      def read_ids(row, up)
+        return [] unless row.is_a?(Hash) && after?(row, up)
+
+        blocks(row).select { read?(_1) }.map { _1['id'] }
+      end
+
+      def after?(row, up)
+        at = stamp(row['timestamp'])
+        !at.nil? && at >= up
+      end
+
+      def blocks(row)
+        message = row['message']
+        content = message['content'] if message.is_a?(Hash)
+        content.is_a?(Array) ? content : []
+      end
+
+      def read?(block)
+        block.is_a?(Hash) && block['type'] == 'tool_use' &&
+          block['name'] == 'Read'
+      end
+
+      def rows
+        @rows ||= @lines.map { Files.data(_1) }
+      end
+
+      def job_start
+        rows.reduce(nil) { |start, row| next_start(start, row) }
+      end
+
+      def next_start(start, row)
         return start unless row.is_a?(Hash)
 
         start = nil if coordinator?(row)

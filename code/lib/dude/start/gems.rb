@@ -6,7 +6,7 @@ module Dude
       extend self
 
       GEMSPEC = Env::GEMSPEC
-      Specification = Gem::Specification
+      include Gem
 
       def ruby = Gem.ruby
 

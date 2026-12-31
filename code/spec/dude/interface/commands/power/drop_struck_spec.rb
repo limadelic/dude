@@ -10,7 +10,7 @@ module Dude
           let(:words) { %w[@ walter rm] }
           let(:registry) { Object.new }
           let(:known) { Object.new }
-          let(:roster) { Object.new }
+          let(:bin) { Object.new }
           let(:forks) { {} }
           let(:hidden) { ['walter'] }
 
@@ -18,14 +18,16 @@ module Dude
             stub(registry).removed_rows { forks }
             stub(Dudes::Lists::Known).new(registry) { known }
             stub(known).hidden { hidden }
-            stub(Dudes::Roster).new { roster }
+            stub(bin).call
           end
 
           describe '#call' do
             context 'when the words name a struck dude' do
-              before { mock(roster).drop('dudes', 'walter') }
+              before do
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil) { bin }
+              end
 
-              it 'drops the dude for good and returns its name' do
+              it 'trashes the dude for good and returns its name' do
                 expect(sut.call).to eq ['walter']
               end
             end
@@ -34,11 +36,13 @@ module Dude
               let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
 
               before do
-                mock(roster).drop('dudes', 'walter ⑂ dew').ordered
-                mock(roster).drop('dudes', 'walter').ordered
+                mock(Dudes::Moves::Trash::Bin).new('walter ⑂ dew', nil)
+                  .ordered { bin }
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil)
+                  .ordered { bin }
               end
 
-              it 'drops the fork before the dude' do
+              it 'trashes the fork before the dude' do
                 expect(sut.call).to eq ['walter']
               end
             end
@@ -47,8 +51,8 @@ module Dude
               let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
 
               before do
-                stub(roster).drop
-                dont_allow(roster).drop('dudes', 'reed ⑂ dew')
+                mock(Dudes::Moves::Trash::Bin).new('walter', nil) { bin }
+                dont_allow(Dudes::Moves::Trash::Bin).new('reed ⑂ dew', nil)
               end
 
               it 'leaves that fork in the roster' do
@@ -59,7 +63,7 @@ module Dude
             context 'when the name has a live session' do
               let(:hidden) { [] }
 
-              before { dont_allow(roster).drop }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil
@@ -69,7 +73,7 @@ module Dude
             context 'when the words mix a struck dude with a live one' do
               let(:words) { %w[@ walter kent rm] }
 
-              before { dont_allow(roster).drop }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and leaves the set to the refusal' do
                 expect(sut.call).to be_nil
@@ -79,7 +83,7 @@ module Dude
             context 'when a glob comes beside the struck dude' do
               let(:words) { %w[@ walter *zz* rm] }
 
-              before { dont_allow(roster).drop }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil
@@ -89,7 +93,7 @@ module Dude
             context 'when no name is given' do
               let(:words) { %w[rm] }
 
-              before { dont_allow(roster).drop }
+              before { dont_allow(Dudes::Moves::Trash::Bin).new }
 
               it 'drops nothing and returns nothing' do
                 expect(sut.call).to be_nil

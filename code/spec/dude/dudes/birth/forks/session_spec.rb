@@ -34,7 +34,7 @@ module Dude
               stub(start).call { id }
               stub(StartFolder)
                 .of('otter', 'fig', registry) { folder }
-              stub(Start)
+              stub(Launch)
                 .new('otter ⑂ kit', folder, dude, fresh) { start }
             end
 
@@ -65,7 +65,7 @@ module Dude
               mock(roster).load
               stub(StartFolder)
                 .of('otter', 'fig', registry) { '/fixture/fig' }
-              mock(Start)
+              mock(Launch)
                 .new('otter ⑂ kit', '/fixture/fig', dude, roster) { start }
               stub(start).call { 'k9' }
             end

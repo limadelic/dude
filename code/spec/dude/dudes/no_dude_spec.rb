@@ -19,8 +19,10 @@ module Dude
       let(:cmd) { 'dude dom plum -rm' }
 
       let(:parentage) { Object.new }
+      let(:trash) { { 'plum.wren' => { 'dom' => 'plum' } } }
 
       before do
+        stub(registry).trashed_rows { trash }
         stub(registry).all_doms { doms }
         stub(registry).parentage { parentage }
         stub(parentage).dom('dude') { nil }
@@ -41,6 +43,10 @@ module Dude
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 
       it('says the dom of a fork') { expect(sentence(fork)).to eq(back(fork)) }
+
+      it('says the dom of a dude in the trash') do
+        expect(sentence('plum.wren')).to eq(back('plum.wren'))
+      end
     end
   end
 end

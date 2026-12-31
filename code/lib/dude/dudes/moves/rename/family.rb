@@ -23,7 +23,7 @@ module Dude
           end
 
           def home
-            @rows.dig(@name, 'home') || @rows.dig(parent, 'home')
+            @rows.dig(@name, 'home') || parentage.parent_row(@name)&.dig('home')
           end
 
           def shared?
@@ -41,8 +41,8 @@ module Dude
             "#{old} is #{new} now"
           end
 
-          def parent
-            Parentage.new(@rows).parent(@name)
+          def parentage
+            Parentage.new(@rows)
           end
 
           def changed = names.reject { |old, new| old == new }

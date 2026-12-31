@@ -2,12 +2,14 @@ require_relative '../../local/body'
 require_relative '../../terminal'
 require_relative '../commands/usage'
 require_relative '../bar'
+require_relative '../help/forms'
 
 module Dude
   module Interface
     module Grammar
       module SentenceHelp
         Body = Local::Body
+        Forms = Help::Forms
 
         LINES = {
           'all' => ['all [COMMAND]', 'Each dude on the list'],
@@ -28,7 +30,7 @@ module Dude
           'eli' => [
             'eli [global|local]', 'Check a rules file for faults, by line'
           ],
-          'rm' => ['[NAME] rm', 'Stop a dude and strike it through in dude ls'],
+          'rm' => ['[NAME] rm', 'Move a dude to /tmp'],
           '-rm' => ['[NAME] -rm', 'Bring a removed dude back'],
           'color' => [
             '[NAME] color [COLOR]', 'Show or set the color of a dude'
@@ -51,7 +53,7 @@ module Dude
         }
 
         BOOK = %w[
-          yolo new ls on off mv rm bar global local eli hooks recap
+          yolo new ls on off mv rm bar global rug local eli hooks recap
         ]
 
         def start(args = Terminal.args, config = {})
@@ -63,8 +65,13 @@ module Dude
           verb, *words = args
           return unless verb == 'help' && words.any?
 
-          lines = words.map { line(_1) }
-          lines.join("\n") unless lines.include?(nil)
+          lines = words.map { block(_1) }
+          lines.flatten.join("\n") unless lines.include?(nil)
+        end
+
+        def self.block(word)
+          usage, text = entry(word)
+          Forms.lines(word, usage, text) if usage
         end
 
         def self.line(word)

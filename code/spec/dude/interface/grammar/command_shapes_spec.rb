@@ -14,6 +14,8 @@ module Dude
               'rm numbers' => [%w[rm 1 22], ['rm', 2]],
               'rm number with a letter' => [%w[rm 1x], ['rm', 0]],
               'rm word ending in a digit' => [%w[rm a1], ['rm', 0]],
+              'todo rm number zero' => [%w[todo rm 0], ['todo', 1]],
+              'todo set number zero' => [%w[todo set 0 words], ['todo', 0]],
               'color' => [%w[color green], ['color', 1]],
               'color that is no color' => [%w[color mauve], ['color', 0]],
               'mv dom fork' => [%w[mv dom fig fork feat], ['mv', 4]],
@@ -63,6 +65,7 @@ module Dude
             {
               'the words are the whole command' => [%w[rm 1 22], true],
               'a word is left over after the numbers' => [%w[rm 1 x], false],
+              'todo set with a blank text' => [['todo', 'set', '1', ''], false],
               'a word is left over after the name' => [%w[mv fig extra], false],
               'the first word is no command' => [%w[nobody fig], nil]
             }

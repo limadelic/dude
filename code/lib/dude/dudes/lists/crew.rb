@@ -1,5 +1,6 @@
 require_relative '../moves/aside'
 require_relative '../sleep/parked'
+require_relative '../roster/off'
 require_relative 'dons'
 require_relative 'predicates'
 
@@ -9,11 +10,13 @@ module Dude
       class Crew
         Aside = Dudes::Moves::Aside
         Parked = Sleep::Parked
+        Off = Dudes::Roster::Off
 
-        def initialize(registry, struck, parentage)
+        def initialize(registry, struck, parentage, off = Off.new)
           @registry = registry
           @struck = struck
           @family = parentage
+          @off = off
         end
 
         def doms(listed)
@@ -24,7 +27,8 @@ module Dude
 
         def stranger?(live, row)
           !@registry.roster.key?(row['name']) &&
-            !Aside.hidden?(@registry, live, row)
+            !Aside.hidden?(@registry, live, row) &&
+            !@off.off?(row['sessionId'])
         end
 
         def rows(kept, live, doms)
@@ -41,9 +45,9 @@ module Dude
 
         private
 
-        def parentage = @parentage ||= @family.call(shown)
+        def parentage = @parentage ||= @family.call(@registry.known_rows)
 
-        def shown = @struck ? @registry.known_rows : @registry.plain_roster
+        def shown = @registry.roster
       end
     end
   end

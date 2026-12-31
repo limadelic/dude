@@ -1,5 +1,8 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/eli'
+require_relative '../../lib/dude/claude/linter'
+
+include Eli
 
 module Dude
   describe Eli do
@@ -15,40 +18,39 @@ module Dude
       code
     end
 
-    before { require 'eli' }
-
     def elint
-      stub(::Eli::CLI).new(argv) { cli }
+      stub(CLI).new(argv) { cli }
       stub(cli).run { reply }
     end
 
+    def streams = [$stdout, $stderr]
+
     describe '.lint' do
-      let(:cli) { Object.new }
       let(:lint) { described_class.lint(['pr', 'walter']) }
 
-      before { mock(::Eli::CLI).new(['pr', 'walter']) { cli } }
+      before { mock(CLI).new(['pr', 'walter']) { cli } }
       before { mock(cli).run { 1 } }
 
       it('gives back the answer of the cli') { expect(lint).to eq(1) }
     end
 
     describe '.sections' do
-      let(:sections) { described_class.sections('local') }
+      let(:template) { Object.new }
+      let(:sections) { described_class.sections }
 
-      before { require 'eli/template' }
-      before { stub(::Eli::Template).sections('local') { ['Gig'] } }
+      before { stub(template).names { ['Gig'] } }
+      before { stub(Sections).local { template } }
 
       it('gives the template sections') { expect(sections).to eq(['Gig']) }
     end
 
     describe '.argv' do
-      it 'is local with the word and the file' do
-        expect(described_class.argv(file, ['gig'])).to eq(argv)
-      end
+      let(:word) { described_class.argv(file, ['gig']) }
+      let(:alone) { described_class.argv(file, []) }
 
-      it 'is local with the file when there is no word' do
-        expect(described_class.argv(file, [])).to eq(['local', file])
-      end
+      it('is local with the word and the file') { expect(word).to eq(argv) }
+
+      it('is local with file only') { expect(alone).to eq(['local', file]) }
     end
 
     describe '.local' do
@@ -85,9 +87,7 @@ module Dude
           mock(Terminal).print(short)
         end
 
-        it 'prints the home as a tilde' do
-          local
-        end
+        it('prints the home as a tilde') { local }
       end
     end
 
@@ -113,9 +113,7 @@ module Dude
 
         before { stub(Env).tilde(out) { "#{short}\n" } }
 
-        it 'returns the hits with the home as a tilde' do
-          expect(check).to eq([short])
-        end
+        it('returns the hits with a tilde') { expect(check).to eq([short]) }
       end
 
       context 'when elint exits 2 with a reason on stderr' do
@@ -144,9 +142,7 @@ module Dude
 
         it('returns the error') { expect(check).to eq(['eli: boom']) }
 
-        it 'puts back the standard output and error' do
-          expect { check }.not_to(change { [$stdout, $stderr] })
-        end
+        it('keeps the streams') { expect { check }.not_to(change { streams }) }
       end
     end
   end

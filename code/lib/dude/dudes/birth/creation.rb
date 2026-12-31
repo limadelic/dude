@@ -1,4 +1,5 @@
 require_relative '../../claude/failure/missing'
+require_relative '../../files'
 require_relative 'hush'
 require_relative '../../env'
 require_relative '../place'
@@ -28,7 +29,9 @@ module Dude
           clear_twin
           return refuse if choice.taken?(@name)
 
-          @kit.aside(@name) if removed?(@name)
+          clear_old
+          return refuse if Files.exist?(home.path)
+
           Hush.run { attempt { make } }
         end
 
@@ -51,6 +54,10 @@ module Dude
         end
 
         def choice = @choice ||= @kit.choice(@dom, home_folder)
+
+        def clear_old
+          @kit.trash(@name) if removed?(@name)
+        end
 
         def removed?(name) = @registry.removed.include?(name)
 

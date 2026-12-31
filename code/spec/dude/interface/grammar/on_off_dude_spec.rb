@@ -14,13 +14,14 @@ module Dude
         let(:rest) { [] }
         let(:roster) { {} }
         let(:removed) { [] }
+        let(:trashed) { [] }
         let(:switches) { [] }
         let(:marked) { false }
         let(:plain) { false }
 
         before do
           stub(registry).roster { roster }
-          stub(registry).removed { removed }
+          stub(registry).restorable { removed + trashed }
           stub(at).marked?(group) { marked }
           stub(at).plain?(group) { plain }
         end
@@ -32,6 +33,13 @@ module Dude
           it('does not take a removed eli as the lint') do
             expect(taken).to be(false)
           end
+        end
+
+        context 'when the removed dude eli is in the scratch folder' do
+          let(:trashed) { %w[eli] }
+          let(:plain) { true }
+
+          it('does not take a trashed eli') { expect(taken).to be(false) }
         end
 
         context 'when the command eli is no dude' do

@@ -26,7 +26,9 @@ module Dude
           end
 
           def bare(text, filters = ['@ dew'], command = Commands::MESSAGE)
-            described_class.new(sentence(text.split, filters, command), global:)
+            described_class.new(
+              sentence(text.split, filters, command), global:
+            )
           end
 
           def refused(text, filters = ['@ dew'], command = Commands::MESSAGE)
@@ -34,6 +36,8 @@ module Dude
           end
 
           def unknown(text) = bare(text).unknown_word?
+
+          def word_alone(text) = bare(text, []).global_word?
 
           [
             ['refuses a section name', 'shortcuts', true],
@@ -66,6 +70,55 @@ module Dude
             end
           end
 
+          context 'when a word alone is a section of the global' do
+            before { mock(global).section?(%w[git], whole: true) { true } }
+
+            it('is a global word') { expect(word_alone('git')).to be true }
+          end
+
+          context 'when a word alone is a part of a section' do
+            before { mock(global).section?(%w[rule], whole: true) { false } }
+
+            it('is no section') { expect(word_alone('rule')).to be false }
+          end
+
+          context 'when a section word has a filter' do
+            before { dont_allow(global).section? }
+
+            it('sends it') { expect(bare('git').global_word?).to be false }
+          end
+
+          context 'when a word alone is a command' do
+            before { dont_allow(global).section? }
+
+            it('is not a section') { expect(word_alone('tcr')).to be false }
+          end
+
+          context 'when a section word has more words after it' do
+            before { dont_allow(global).section? }
+
+            it('needs no tail') { expect(word_alone('git now')).to be false }
+          end
+
+          context 'when no word comes' do
+            before { dont_allow(global).section? }
+
+            it('is not a section') { expect(word_alone('')).to be false }
+          end
+
+          context 'when a command other than a message takes the word' do
+            before { dont_allow(global).section? }
+
+            it('is no section') do
+              expect(bare('git', [], 'new').global_word?).to be false
+            end
+          end
+
+          context 'when a section word is run' do
+            before { mock(global).run(%w[git]) }
+
+            it('runs the word in the global') { bare('git', []).run_global }
+          end
           context 'when no global is given and global comes alone' do
             it('refuses global alone') { expect(alone.refused?).to be true }
           end

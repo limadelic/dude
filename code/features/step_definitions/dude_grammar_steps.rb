@@ -3,6 +3,7 @@ require 'json'
 require 'open3'
 require_relative '../support/dude_grammar'
 require_relative '../support/me_session'
+require_relative '../support/session_rows'
 require_relative '../support/run/screen_text'
 
 World(DudeGrammar)

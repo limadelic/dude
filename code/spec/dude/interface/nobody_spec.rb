@@ -35,6 +35,13 @@ module Dude
         end
       end
 
+      describe '#list_text' do
+        let(:names) { ['walter'] }
+        let(:removed) { ['walter'] }
+
+        it('says yolo') { expect(sut.list_text).to eq Nobody::YOLO }
+      end
+
       describe '#text' do
         let(:names) { [] }
 

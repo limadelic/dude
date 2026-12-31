@@ -6,7 +6,13 @@ module Dude
     module Moves
       describe Rename::Family do
         let(:family) { described_class.new(name, new_name, rows, live) }
+        let(:trash) { Object.new }
         let(:name) { 'otter' }
+
+        before do
+          stub(Trash::Rows).new { trash }
+          stub(trash).row { nil }
+        end
         let(:new_name) { 'wren' }
         let(:rows) do
           {
@@ -143,6 +149,18 @@ module Dude
 
           it 'takes its own home over the home of the parent' do
             expect(family.home).to eq('/h/dew')
+          end
+        end
+
+        context 'with a fork of a core in the trash' do
+          let(:name) { 'otter ⑂ dew' }
+          let(:rows) { { 'otter ⑂ dew' => { 'parent' => 'otter' } } }
+          let(:live) { [] }
+
+          before { stub(trash).row('otter') { { 'home' => '/h/otter' } } }
+
+          it 'takes the home of the core' do
+            expect(family.home).to eq('/h/otter')
           end
         end
 

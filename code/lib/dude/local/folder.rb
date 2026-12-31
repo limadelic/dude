@@ -29,7 +29,7 @@ module Dude
       end
 
       def listed?
-        roster.key?(owner)
+        !row.nil?
       end
 
       private
@@ -38,12 +38,15 @@ module Dude
         Parentage.new(roster).parent(@name) || @name
       end
 
+      def row
+        Parentage.new(roster).row_of(owner)
+      end
+
       def exist?(dir)
         Files.exist?(File.join(dir, ROOT))
       end
 
       def folders(owner)
-        row = roster[owner]
         dom = expanded_dom(row['dom'])
         [*order(owner, row, dom)].compact
       end

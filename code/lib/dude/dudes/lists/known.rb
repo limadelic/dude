@@ -1,6 +1,7 @@
 require_relative '../../claude/failure/missing'
 require_relative '../sleep/parked'
 require_relative '../moves/aside'
+require_relative '../roster/off'
 require_relative '../../claude/agents'
 
 module Dude
@@ -9,6 +10,7 @@ module Dude
       class Known
         Agents = Claude::Agents
         Aside = Dudes::Moves::Aside
+        Off = Dudes::Roster::Off
         Parked = Sleep::Parked
         Missing = Claude::Failure::Missing
 
@@ -18,8 +20,9 @@ module Dude
           registry.known
         end
 
-        def initialize(registry)
+        def initialize(registry, off = Off.new)
           @registry = registry
+          @off = off
         end
 
         def names
@@ -42,7 +45,8 @@ module Dude
         end
 
         def live
-          agents.filter_map { |row| row['name'] }
+          agents.reject { |row| @off.off?(row['sessionId']) }
+            .filter_map { |row| row['name'] }
         end
 
         def agents

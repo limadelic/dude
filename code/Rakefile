@@ -29,7 +29,7 @@ task :features do
 end
 
 desc 'Run rubocop on the whole code folder, the line of CI'
-task :cop do
+task :check do
   sh 'bundle exec rubocop --fail-level R'
 end
 
@@ -40,6 +40,6 @@ task :verify_install do
 end
 
 desc 'Full check: rubocop → spec → install → features → verify'
-task shipit: [:cop, :spec, :install, :features, :verify_install]
+task shipit: [:check, :spec, :install, :features, :verify_install]
 
-task default: [:spec, :cop, :features]
+task default: [:spec, :check, :features]

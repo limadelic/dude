@@ -20,7 +20,7 @@ module Dude
       :executable?, :readable?, :writable?, :identical?,
       :stat, :lstat, :size, :mtime
     def_delegators :Dir, :glob, :children, :empty?, :rmdir
-    def_delegators :FileUtils, :mkdir_p, :mv, :cp
+    def_delegators :FileUtils, :mkdir_p, :mv, :cp, :rm_rf
     def_delegator :Dir, :exist?, :directory?
 
     def self.mktmpdir(...)
@@ -36,6 +36,12 @@ module Dude
     def self.found(path, **options)
       read(path, **options)
     rescue Errno::ENOENT
+      nil
+    end
+
+    def self.head(path)
+      open(path) { _1.gets }
+    rescue SystemCallError
       nil
     end
 
@@ -57,7 +63,8 @@ module Dude
     end
 
     def self.replace(path, text)
-      temp = "#{path}.tmp.#{$$}"
+      require_relative 'shell'
+      temp = "#{path}.tmp.#{Shell.pid}"
       write(temp, text)
       rename(temp, path)
     end

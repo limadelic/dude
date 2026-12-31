@@ -6,6 +6,7 @@ require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../names/section_name'
+require_relative '../names/edit_name'
 require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative '../names/forgotten_move'
@@ -45,10 +46,12 @@ module Dude
             return usage if dashed?(args)
 
             args = checked(args, LOADED)
-            return super unless Sentence.starts?(args)
+            return super unless Sentence.starts?(args) || section?(args)
 
             SentenceCommand.new(args, LOADED).call
           end
+
+          def section?(args) = BareCommand.section?(args)
 
           def checked(args, registry)
             ForgottenMove.new(args, registry).check!
@@ -99,6 +102,7 @@ module Dude
           def rewrite(args, registry)
             args = ForkLast.call(args)
             swap(args) || bar_name(args, registry) ||
+              EditName.new(args, registry).call ||
               SectionName.new(args, registry).call ||
               SwitchName.rewrite(args, registry, commands.keys, typed, switches)
           end

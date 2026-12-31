@@ -25,6 +25,10 @@ module Dude
           write(read.merge(name => row))
         end
 
+        def put(name, row)
+          write(read.merge(name => row))
+        end
+
         def delete(name)
           write(read.except(name))
         end

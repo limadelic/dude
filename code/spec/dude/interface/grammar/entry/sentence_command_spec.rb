@@ -376,6 +376,20 @@ module Dude
             it('sends the words as a message') { sut.call }
           end
 
+          describe 'global word' do
+            let(:words) { %w[git] }
+            let(:bare) { Object.new }
+
+            before do
+              stub(BareCommand).new { bare }
+              stub(bare).global_word? { true }
+              mock(bare).run_global
+              guard
+            end
+
+            it('runs the word in the global') { sut.call }
+          end
+
           describe 'local of a name' do
             let(:local) { Object.new }
 

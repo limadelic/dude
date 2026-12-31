@@ -13,7 +13,7 @@ require 'timeout'
 require 'tmpdir'
 
 module DudeGrammar
-  FIXTURES = File.expand_path('../fixtures', __dir__)
+  FIXTURES = File.expand_path('fixtures', __dir__)
   ROOT = File.expand_path('../..', __dir__)
 
   def self.fixture(*places)
@@ -24,11 +24,11 @@ module DudeGrammar
   end
 
   def self.roster_json(name, kind)
-    fixture("roster/*/#{name}.#{kind}.json")
+    fixture("roster/#{kind}/*/#{name}.json", "roster/#{kind}/*/*/#{name}.json")
   end
 
   def self.home(name)
-    fixture("homes/#{name}")
+    fixture("homes/*/#{name}", "homes/*/*/#{name}")
   end
 
   ANSI = /\e\[[\d;]*m/

@@ -42,6 +42,10 @@ module Dude
 
           def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
+          def self.section?(args)
+            new(Sentence.new(args)).global_word?
+          end
+
           def initialize(sentence, global: Global.new)
             @sentence = sentence
             @global = global
@@ -59,7 +63,24 @@ module Dude
 
           def gone? = GONE.include?(command)
 
+          def global_word?
+            return false unless word && tail.empty? && message?
+            return false if @sentence.filters.any? || taken?(word)
+
+            @global.section?([word], whole: true)
+          end
+
+          def run_global = @global.run([word])
+
           private
+
+          def tail = @sentence.words.drop(1)
+
+          def message? = @sentence.command == MESSAGE
+
+          def taken?(word)
+            command_word?(word) || FILTERS.key?(word)
+          end
 
           def known?
             tail = @sentence.words.drop(1)

@@ -17,6 +17,7 @@ module Dude
         let(:known) { Object.new }
         let(:known_pool) { roster.keys }
         let(:removed) { {} }
+        let(:trashed) { [] }
         let(:commands) { %w[abide yolo tell] }
         let(:switches) { [] }
         let(:typed) { commands }
@@ -27,6 +28,8 @@ module Dude
           stub(registry).roster { roster }
           stub(registry).removed { removed.keys }
           stub(registry).removed_rows { removed }
+          stub(registry).trashed { trashed }
+          stub(registry).restorable { removed.keys + trashed }
         end
 
         def rewrite(args)
@@ -118,6 +121,20 @@ module Dude
           it('wakes lime.new') { expect(rewrite(args)).to eq(expected) }
         end
 
+        context 'reads a key named like a move after set' do
+          {
+            ['set', 'mv', 'off'] => %w[set mv off],
+            ['set', 'mv', 'dom', 'fig'] => %w[set mv dom fig],
+            ['set', 'mv', 'sage'] => %w[set mv sage],
+            ['@walter', 'set', 'task', 'off'] =>
+              ['@', 'walter', 'set', 'task', 'off'],
+            ['@walter', 'set', 'color', 'green'] =>
+              ['@', 'walter', 'set', 'color', 'green']
+          }.each do |args, expected|
+            it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
         context 'reads color as the name sentence' do
           {
             ['kiwi', 'color', 'green'] => %w[@ kiwi color green],
@@ -128,7 +145,8 @@ module Dude
             ['color', 'kiwi', 'x'] => %w[color kiwi x],
             ['kiwi', 'color', 'x'] => %w[kiwi color x],
             ['kiwi', 'color', 'green', 'red'] => %w[kiwi color green red],
-            ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red]
+            ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red],
+            ['color', 'kiwi', '-rm'] => %w[color kiwi -rm]
           }.each do |args, expected|
             it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
           end
@@ -150,7 +168,7 @@ module Dude
         end
 
         context 'when -rm names a removed dude' do
-          let(:removed) { { 'wren.egret' => {} } }
+          let(:removed) { { 'wren.egret' => {}, 'Maple attic' => {} } }
 
           {
             'finds it among the removed dudes' =>
@@ -158,7 +176,30 @@ module Dude
             'does not find a kept dude' =>
               [%w[kiwi -rm], 'no dude named kiwi'],
             'names a removed dude with a word' =>
-              [%w[egret on], %w[@ wren.egret on]]
+              [%w[egret on], %w[@ wren.egret on]],
+            'keeps a name with spaces as one word' =>
+              [['Maple attic', '-rm'], ['@', 'Maple attic', '-rm']]
+          }.each do |name, (args, expected)|
+            it(name) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
+        context 'when -rm names a trashed dude' do
+          let(:trashed) { ['otter'] }
+
+          it('finds it in the trash') do
+            expect(rewrite(%w[otter -rm])).to eq(%w[@ otter -rm])
+          end
+        end
+
+        context 'when -rm names a removed dude with command words' do
+          let(:removed) { { 'Fix color of bar' => {} } }
+
+          {
+            'keeps the words as one name' =>
+              [['Fix color of bar', '-rm'], ['@', 'Fix color of bar', '-rm']],
+            'keeps split words as one name' =>
+              [%w[Fix color of bar -rm], ['@', 'Fix color of bar', '-rm']]
           }.each do |name, (args, expected)|
             it(name) { expect(rewrite(args)).to eq(expected) }
           end

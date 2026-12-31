@@ -25,7 +25,8 @@ module Dude
           end
 
           def taken?(name, dude)
-            NameTaken.new(name, @registry, others(dude)).call
+            NameTaken.new(name, @registry, others(dude)).call ||
+              @registry.removed.include?(name)
           end
 
           private

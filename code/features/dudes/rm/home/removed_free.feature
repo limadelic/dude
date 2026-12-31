@@ -1,0 +1,75 @@
+@roster:removedfree @claude:trusts_fig
+Feature: The name of a removed dude is free, and the removed dude comes back
+
+  Scenario: Rm dude, then new makes dude
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      | made: dude |
+    * > dude ls
+      | dude |
+    * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+      """
+      You are dude.
+      """
+
+  Scenario: -rm dude brings the removed dude back as dude1
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      | made: dude |
+    * > dude -rm dude
+      | back: dude1 |
+
+  Scenario: A fork of a removed dude moves to dude1
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      """
+      made: dude
+      """
+    * > dude forks
+      | dude ⑂ feat |
+
+  @roster:removedlive
+  Scenario: A live session renamed to dude takes the name
+    * > dude -rm dude
+      """
+      dude is dude1 now
+      back: dude1
+      """
+
+  @roster:removedlive
+  Scenario: A live dude named dude is the only one listed
+    * > dude ls
+      """
+        1  dude
+      """
+
+  @roster:removedlive
+  Scenario: Off reaches the live dude named dude
+    * > dude off dude
+      """
+      dude is dude1 now
+      off: dude
+      """
+
+  @roster:removedlive
+  Scenario: Rm reaches the live dude named dude
+    * > dude rm dude
+      """
+      dude is dude1 now
+      removed: dude
+      """
+
+  @roster:removedmv
+  Scenario: A live dude with the name of a removed one gets a new name
+    * > dude dude mv quill
+      """
+      dude is dude2 now
+      dude is quill now
+      """
+    * > dude ls
+      """
+        1  quill
+      """

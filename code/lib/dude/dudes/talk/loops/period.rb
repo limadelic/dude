@@ -5,7 +5,8 @@ module Dude
     module Talk
       module Loops
         class Period
-          Descriptor = Cronex::ExpressionDescriptor
+          include Cronex
+          Descriptor = ExpressionDescriptor
 
           def initialize(cron)
             @cron = cron

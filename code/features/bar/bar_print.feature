@@ -41,6 +41,11 @@ Feature: dude bar prints the bar that a session drew
     * > dude bar account
       | nothing to show for account |
 
+  @roster:barlogin
+  Scenario: dude bar account shows the name before the at with no mark
+    * > dude bar account
+      | walter |
+
   @pomo:paused
   Scenario: dude bar pomo shows a paused pomo
     * > dude bar pomo

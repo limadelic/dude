@@ -1,6 +1,9 @@
+require_relative 'moves/trash/rows'
+
 module Dude
   module Dudes
     class Parentage
+      Rows = Dudes::Moves::Trash::Rows
       MARK = ' ⑂ '
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 
@@ -36,7 +39,13 @@ module Dude
       end
 
       def dom(name)
-        @roster.dig(name, 'dom') || @roster.dig(parent(name), 'dom')
+        @roster.dig(name, 'dom') || parent_row(name)&.dig('dom')
+      end
+
+      def parent_row(name) = row_of(parent(name))
+
+      def row_of(name)
+        @roster[name] || Rows.new.row(name) if name
       end
 
       def kind(name)

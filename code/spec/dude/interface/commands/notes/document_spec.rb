@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require 'dude/interface/commands/notes/document'
+require 'dude/local/path'
 
 module Dude
   module Interface
@@ -14,7 +15,8 @@ module Dude
           let(:no_nope) { 'no section named nope' }
           let(:cannot) { 'cannot read' }
           let(:no_riley) { 'no section named riley' }
-          let(:sut) { described_class.new(file, 'no local', cannot) }
+          let(:source) { Local::Path.new(file) }
+          let(:sut) { described_class.new(source, 'no local', cannot) }
 
           before do
             stub(Files).file?(file) { exists }
@@ -29,6 +31,18 @@ module Dude
             before { mock(Terminal).print(text) }
 
             it('prints the whole local') { sut.run([]) }
+          end
+
+          context 'with the riley section numbered' do
+            let(:sut) do
+              described_class.new(source, 'no local', cannot, numbered: true)
+            end
+            let(:text) { "## Riley\n\n- one\n\n| a |\n\n- two\n" }
+            let(:numbered) { "## Riley\n\n1  one\n\n| a |\n\n2  two\n" }
+
+            before { mock(Terminal).puts(numbered) }
+
+            it('numbers the items through a table') { sut.run(%w[riley]) }
           end
 
           context 'with the riley section' do
@@ -217,6 +231,38 @@ module Dude
             let(:missing) { 'no section named not a heading' }
 
             it('does not close the fence') { exits(%w[not a heading], missing) }
+          end
+
+          context 'with items cut by number' do
+            let(:text) do
+              "# Top\n\n- one\n- two\n\n## Sub\n\n- three\n\n# Other\n"
+            end
+            let(:cut) { "# Top\n\n- two\n\n## Sub\n\n\n# Other\n" }
+            let(:got) { sut.cut(%w[top], [3, 1]) }
+
+            it('cuts by number in any order') { expect(got).to eq cut }
+          end
+
+          context 'with a bullet with rows cut' do
+            let(:text) { "# Top\n\n- one\n  row\n- two\n" }
+            let(:got) { sut.cut(%w[top], [1]) }
+
+            it('cuts its rows too') { expect(got).to eq "# Top\n\n- two\n" }
+          end
+
+          context 'with a cut that is missing' do
+            let(:text) { "# Top\n\n- one\n- two\n" }
+
+            def cut_exits(words, numbers, msg)
+              expect_abort(msg) { sut.cut(words, numbers) }
+            end
+
+            it('aborts on a missing number') do
+              cut_exits(%w[top], [9], 'no item 9 in Top')
+            end
+
+            it('aborts on zero') { cut_exits(%w[top], [0], 'no item 0 in Top') }
+            it('aborts on no section') { cut_exits(%w[nope], [1], no_nope) }
           end
 
           context 'with no file' do

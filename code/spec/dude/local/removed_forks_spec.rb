@@ -106,7 +106,7 @@ module Dude
             }
           end
           let(:struck) { true }
-          let(:want) { { 'plum' => 3 } }
+          let(:want) { { 'plum' => 2 } }
 
           before do
             stub(registry).roster { roster }
@@ -139,11 +139,11 @@ module Dude
           let(:live) do
             [{ 'name' => 'oak ⑂ fig', 'state' => 'idle', 'status' => 'stale' }]
           end
-          let(:want) { { 'plum' => 2 } }
+          let(:want) { { 'plum' => 1 } }
 
           before do
             stub(registry).roster { roster }
-            stub(registry).plain_roster { roster.merge(removed_rows) }
+            stub(registry).known_rows { roster.merge(removed_rows) }
             stub(agents).rows { live }
           end
 

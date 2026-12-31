@@ -9,7 +9,8 @@ require_relative '../help/command'
 module Dude
   module Interface
     module Commands
-      class TranscriptCommand < Help::Command
+      Command = Help::Command
+      class TranscriptCommand < Command
         include Dude::Usage
         include Dude::Usage::Tally
 

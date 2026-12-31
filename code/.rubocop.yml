@@ -32,10 +32,11 @@ Eli/RealObject:
   Values:
     - Dude::Dudes::Moves::MoveTarget
     - Dude::Interface::Filters::Filter
+    - Dude::Local::Path
 
 Eli/FewFiles:
   Skip:
-    - "features/fixtures*"
+    - "features/support/fixtures*"
 
 Eli/MethodName:
   Allowed:
@@ -57,54 +58,30 @@ Eli/Port:
   Adapters:
     commands:
       - lib/dude/shell.rb
-      - lib/spec/home_guard.rb
-      - lib/spec/spawn_guard.rb
-      - lib/spec/path/host.rb
       - spec/spawn_guard_spec.rb
     clock:
       - lib/dude/clock.rb
       - spec/dude/clock_spec.rb
     terminal:
       - lib/dude/terminal.rb
-      - lib/rubygems_plugin.rb
-      - lib/spec/helpers.rb
-      - lib/spec/path/guard.rb
       - spec/dude/terminal_spec.rb
       - spec/rubygems_plugin_spec.rb
     disk:
       - lib/dude/files.rb
-      - lib/spec/home.rb
-      - lib/spec/home_guard.rb
-      - lib/spec/path/host.rb
       - spec/dude/files_spec.rb
     home:
       - lib/dude/env.rb
-      - lib/spec/home_guard.rb
       - spec/home_spec.rb
       - spec/spec_helper.rb
     env:
       - lib/dude/env.rb
-      - lib/cuke.rb
-      - lib/spec/home.rb
-      - lib/spec/home_guard.rb
-      - lib/spec/path/guard.rb
       - spec/dude/env_spec.rb
     processes:
       - lib/dude/shell.rb
-      - lib/dude/files.rb
-      - lib/spec/home.rb
-      - lib/spec/path/host.rb
       - spec/dude/shell_spec.rb
     network:
       - lib/dude/usage/spend/http.rb
       - spec/dude/usage/spend/http_spec.rb
     random:
       - lib/dude/interface/pomo/dice.rb
-    gems:
-      - lib/dude/eli.rb
-      - lib/dude/dudes/talk/loops/period.rb
-      - lib/dude/start/gems.rb
-      - spec/dude/eli_spec.rb
-      - spec/dude/start/gems_spec.rb
-      - spec/gemspec_spec.rb
 

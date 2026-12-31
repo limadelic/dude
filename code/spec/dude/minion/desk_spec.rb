@@ -23,6 +23,40 @@ module Dude
       end
     end
 
+    describe '#jobs' do
+      let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
+      let(:head) { '{"message":{"content":"cut"}}' }
+      let(:prompt) { 'cut' }
+      subject(:jobs) { sub; sut.jobs('/t/sid.jsonl', prompt) }
+
+      def sub
+        stub(Files).glob('/t/sid/subagents/agent-*.jsonl') { [file] }
+        stub(Files).head(file) { head }
+        stub(Files).found(file) { "a\nb" }
+      end
+
+      it('has the lines') { expect(jobs).to eq [["a\n", 'b']] }
+
+      context 'with another prompt' do
+        let(:prompt) { 'read' }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+
+      context 'with no prompt' do
+        let(:prompt) { nil }
+        let(:head) { raise 'read' }
+
+        it('reads no file') { expect(jobs).to eq [] }
+      end
+
+      context 'with no transcript' do
+        subject(:jobs) { sut.jobs(nil, prompt) }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+    end
+
     describe '#name' do
       let(:session) { Object.new }
       let(:roster) { Object.new }
@@ -130,6 +164,20 @@ module Dude
         let(:read) { nil }
 
         it('is 5 minutes') { expect(sut.limit('crow')).to eq 5 }
+      end
+
+      describe '#left' do
+        let(:stint) { Object.new }
+
+        before do
+          stub(Files).found('/t/sid/subagents/agent-a1.jsonl') { '' }
+          stub(Minion::Stint).new([], 3) { stint }
+          stub(stint).seconds_left { 42 }
+        end
+
+        it('is the seconds left of the minion') do
+          expect(sut.left('otter', '/t/sid.jsonl', 'a1')).to eq 42
+        end
       end
     end
 

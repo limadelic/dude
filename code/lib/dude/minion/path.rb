@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -22,7 +23,7 @@ module Dude
       private
 
       def expanded
-        File.expand_path(@path, @cwd)
+        Env.expand(@path, @cwd)
       end
 
       def real

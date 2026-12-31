@@ -23,7 +23,7 @@ module Dude
           "not a dude of this machine: #{home}; " \
       'open claude there and answer the trust prompt'
         end
-        let(:sut) { described_class.new(path, registry) }
+        let(:sut) { described_class.new(path, registry, nil) }
 
         before do
           stub(Files).exist?(path) { exists }
@@ -44,7 +44,7 @@ module Dude
 
           context 'when the path has a dot folder' do
             let(:sut) do
-              described_class.new("#{home}/./CLAUDE.md", registry)
+              described_class.new("#{home}/./CLAUDE.md", registry, nil)
             end
 
             it('prints the path line, then the file') { sut.call }
@@ -77,7 +77,8 @@ module Dude
           end
 
           context 'with the default registry' do
-            let(:sut) { described_class.new(path) }
+            let(:reader) { described_class::Reader.path }
+            let(:sut) { described_class.new(path, reader, nil) }
 
             before do
               mock(Roster::Reader).path { registry }
@@ -92,6 +93,76 @@ module Dude
           let(:rows) { { 'fig ⑂ w' => fork, 'fig' => { 'home' => home } } }
 
           it('prints the path line, then the file') { sut.call }
+        end
+
+        context 'when the session has a fork folder with the file' do
+          let(:sut) { described_class.new(path, registry, 'f1') }
+          let(:copy) { '/forks/f1/CLAUDE.md' }
+          let(:lines) { ['old rules'] }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Files).directory?('/forks/f1') { true }
+            stub(Files).exist?(copy) { true }
+            stub(Files).read(copy) { 'old rules' }
+            stub(Files).size(copy) { 9 }
+          end
+
+          it('prints the file of the fork folder') { sut.call }
+
+          context 'when the copy is over 10000 bytes' do
+            let(:lines) do
+              ["Read #{copy} now, all of it, before you do anything else."]
+            end
+
+            before { stub(Files).size(copy) { 10_001 } }
+
+            it('prints a pointer to the copy') { sut.call }
+          end
+        end
+
+        context 'when the session has no fork folder yet' do
+          let(:sut) { described_class.new(path, registry, 'f1') }
+          let(:seat) { Object.new }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Env).claude { '/fig' }
+            stub(Files).directory?('/forks') { true }
+            stub(Files).directory?('/forks/f1') { false }
+            mock(described_class::Seat).new('f1', claude: '/fig') { seat }
+            mock(seat).call
+          end
+
+          it('seats the session, then prints the file') { sut.call }
+        end
+
+        context 'when the forks folder is not there' do
+          let(:sut) { described_class.new(path, registry, 'f1') }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Files).directory?('/forks/f1') { false }
+            stub(Files).directory?('/forks') { false }
+            dont_allow(described_class::Seat).new
+          end
+
+          it('seats nothing') { sut.call }
+        end
+
+        context 'when the fork folder has no file of that name' do
+          let(:path) { "#{home}/CLAUDE.local.md" }
+          let(:sut) { described_class.new(path, registry, 'f1') }
+          let(:lines) { [] }
+
+          before do
+            stub(Env).forks { '/forks' }
+            stub(Files).directory?('/forks/f1') { true }
+            stub(Files).exist?('/forks/f1/CLAUDE.local.md') { false }
+            dont_allow(Terminal).puts
+          end
+
+          it('prints nothing') { sut.call }
         end
 
         context 'when the folder is not the home of any row' do
@@ -136,7 +207,7 @@ module Dude
         end
 
         context 'with the default files' do
-          let(:sut) { described_class.new(path, registry) }
+          let(:sut) { described_class.new(path, registry, nil) }
           let(:lines) { [] }
 
           before do

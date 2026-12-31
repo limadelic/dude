@@ -1,4 +1,7 @@
+require_relative 'bash/again'
 require_relative 'agent'
+require_relative 'bash/hard_kill'
+require_relative 'bash/shell'
 require_relative 'definitions'
 require_relative 'owner'
 require_relative 'refusal'
@@ -12,13 +15,17 @@ module Dude
   class Minion
     class Rule
       Address = Dudes::Talk::Address
+      Bash = Minion::Bash
+      Again = Bash::Again
       Gate = Dudes::Talk::Gate
+      HardKill = Bash::HardKill
       Own = Minion::Own
       Path = Minion::Path
+      Shell = Bash::Shell
 
-      TIME_UP = 'time is up: stop now, report what is done and ' \
-                'what is left. Tell the dude: BABY STEPS, cut the job ' \
-                'smaller and send a new minion'
+      TIME_UP = 'time is up: one Read is free, then stop and report ' \
+                'what is done and what is left. The dude sends a smaller ' \
+                'job, never the same one'
 
       PROMPT = 'no prompt for a minion: use one plain command per call, ' \
                'or report it to your owner'
@@ -34,6 +41,14 @@ module Dude
         return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
         talk(data, name) || dude_reason(data, name)
+      end
+
+      def hard_kill(data)
+        name = @desk.name(data['session_id'])
+        return unless name && data.key?('agent_id')
+
+        left = @desk.left(name, data.fetch('transcript_path'), data['agent_id'])
+        HardKill.new(data, left).input
       end
 
       private
@@ -55,15 +70,23 @@ module Dude
       def dude_reason(data, name)
         return refusal(data, name) unless data.key?('agent_id')
 
-        TIME_UP if late?(data, name)
+        return TIME_UP if late?(data, name)
+
+        Shell.new(data).reason
       end
 
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)
         return if picture_read?(data, name)
-        return agent_reason(data, name) if data['tool_name'] == 'Agent'
+        return agent(data, name) if data['tool_name'] == 'Agent'
 
         Refusal.new(data['tool_name']).reason
+      end
+
+      def agent(data, name)
+        prompt = data.dig('tool_input', 'prompt')
+        jobs = @desk.jobs(data['transcript_path'], prompt)
+        Again.new(jobs).reason || agent_reason(data, name)
       end
 
       def own?(data, name)
@@ -91,7 +114,8 @@ module Dude
         return false if Refusal.new(data['tool_name']).free?
 
         log = @desk.log(data.fetch('transcript_path'), data['agent_id'])
-        Stint.new(log, @desk.limit(name)).late?
+        stint = Stint.new(log, @desk.limit(name))
+        stint.late? && !stint.spare?(data['tool_name'], data['tool_use_id'])
       end
     end
   end

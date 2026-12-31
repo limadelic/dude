@@ -98,7 +98,8 @@ module Dude
 
       context 'with nothing to change' do
         let(:nope) do
-          'no piece named nope, pick from: brain, sun, moon, usage, models'
+          'no piece named nope, pick from: brain, pomo, sun, moon, ' \
+          'models, account'
         end
 
         before do

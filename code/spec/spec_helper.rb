@@ -1,9 +1,9 @@
-require_relative '../lib/spec/home'
+require 'simplecov'
+require_relative '../features/support/guards/home'
 Spec::Home.install
 
-require 'simplecov'
 require 'rr'
-require_relative '../lib/spec/path/guard'
+require_relative '../features/support/guards/path/guard'
 SimpleCov.command_name 'rspec'
 
 Spec::Path::Guard.install
@@ -26,7 +26,7 @@ Spec::Home.shell(File.expand_path('fixtures/shell', __dir__), ENV)
 #
 # See https://rubydoc.info/gems/rspec-core/RSpec/Core/Configuration
 
-require_relative '../lib/spec/helpers'
+require_relative '../features/support/guards/helpers'
 
 RSpec.configure do |config|
   config.include RR::DSL

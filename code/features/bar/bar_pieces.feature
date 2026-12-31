@@ -11,14 +11,14 @@ Feature: dude bar PIECE PIECE prints only these pieces, in the order typed
   Scenario: dude bar brain star names the word that is no piece with the pick list
     * > dude bar brain star
       """
-      no piece named star, pick from: brain, sun, moon, usage, models
+      no piece named star, pick from: brain, pomo, sun, moon, models, account
       """
 
   @roster:barred
   Scenario: dude bar brain usage foo names the word that is no piece after pieces
     * > dude bar brain usage foo
       """
-      no piece named foo, pick from: brain, sun, moon, usage, models
+      no piece named foo, pick from: brain, pomo, sun, moon, models, account
       """
 
   @roster:barnamed
@@ -46,7 +46,7 @@ Feature: dude bar PIECE PIECE prints only these pieces, in the order typed
   Scenario: dude lark bar brain foo names the word that is no piece after a piece
     * > dude lark bar brain foo
       """
-      no piece named foo, pick from: brain, sun, moon, usage, models
+      no piece named foo, pick from: brain, pomo, sun, moon, models, account
       """
 
   @roster:barnamed

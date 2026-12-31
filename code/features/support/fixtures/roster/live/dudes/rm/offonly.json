@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7f1a2b41",
+    "name": "Maple attic disk full",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5041,
+    "sessionId": "7f1a2b3c-3041-4000-8000-000000003041",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bowl"
+  },
+  {
+    "id": "7f1a2b42",
+    "name": "crow",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5042,
+    "sessionId": "7f1a2b3c-3042-4000-8000-000000003042",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bowl"
+  }
+]

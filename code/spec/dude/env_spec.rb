@@ -33,6 +33,24 @@ module Dude
       end
     end
 
+    describe 'delete' do
+      before { mock(ENV).delete('KEY') { 'value' } }
+
+      it('deletes a key') { expect(Env.delete('KEY')).to eq 'value' }
+    end
+
+    describe 'forks' do
+      let(:folder) { "#{described_class.claude}/dude/forks" }
+
+      it('is the forks folder of the dude') { expect(Env.forks).to eq(folder) }
+    end
+
+    describe 'rug' do
+      let(:file) { "#{described_class.claude}/dude/rug.json" }
+
+      it('is the rug file of the dude') { expect(Env.rug).to eq(file) }
+    end
+
     describe 'home' do
       let(:folder) { '/home/robin' }
 
@@ -61,6 +79,12 @@ module Dude
       before { stub(Dir).home { folder } }
 
       it('is the .claude of home') { expect(claude).to eq '/h/.claude' }
+    end
+
+    describe 'expand' do
+      it('expands a path') { expect(Env.expand('/a/../b')).to eq '/b' }
+
+      it('expands from a base') { expect(Env.expand('b', '/a')).to eq '/a/b' }
     end
 
     describe 'session' do

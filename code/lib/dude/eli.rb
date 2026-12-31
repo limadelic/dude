@@ -1,22 +1,31 @@
 require 'stringio'
 require_relative 'env'
 require_relative 'terminal'
+require_relative 'claude/agents'
 
 module Dude
   class Eli
+    include Claude
+
     def self.argv(file, word)
       ['local', *word, file]
     end
 
     def self.lint(argv)
-      require 'eli'
-      ::Eli::CLI.new(argv).run
+      linter.lint(argv)
     end
 
-    def self.sections(name)
-      require 'eli/template'
-      ::Eli::Template.sections(name)
+    def self.sections
+      require_relative 'claude/titles'
+      Titles.names
     end
+
+    def self.linter
+      require_relative 'claude/linter'
+      Linter
+    end
+
+    private_class_method :linter
 
     def self.local(argv)
       out = StringIO.new

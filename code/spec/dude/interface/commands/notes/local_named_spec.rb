@@ -12,6 +12,7 @@ module Dude
           let(:selection) { Object.new }
           let(:document) { Object.new }
           let(:path) { '/fig/ox/CLAUDE.local.md' }
+          let(:source) { Local::Path.new(path) }
           let(:missing) { 'no local at /fig/ox/CLAUDE.local.md' }
 
           before do
@@ -23,7 +24,7 @@ module Dude
           describe '#call' do
             context 'when the local is there' do
               before do
-                mock(Document).new(path, missing, missing) { document }
+                mock(Document).new(source, missing, missing) { document }
                 mock(document).run([])
               end
 
@@ -35,16 +36,17 @@ module Dude
             context 'when two dudes have names' do
               let(:second) { Object.new }
               let(:fig_path) { '/fig/fig/CLAUDE.local.md' }
+              let(:fig_source) { Local::Path.new(fig_path) }
               let(:fig_missing) { 'no local at /fig/fig/CLAUDE.local.md' }
 
               before do
                 stub(selection).dude_names { %w[ox fig] }
                 stub(Local::Resolver).path_of('fig') { fig_path }
-                mock(Document).new(path, missing, missing) do
+                mock(Document).new(source, missing, missing) do
                   document
                 end.ordered
                 mock(document).run([]).ordered
-                mock(Document).new(fig_path, fig_missing, fig_missing) do
+                mock(Document).new(fig_source, fig_missing, fig_missing) do
                   second
                 end.ordered
                 mock(second).run([]).ordered

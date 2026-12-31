@@ -19,6 +19,7 @@ module Dude
 
         before do
           stub(registry).removed_rows { rows }
+          stub(registry).removed { [] }
           stub(kit).live { live }
           stub(kit).taken? { |name, jobs| jobs.any? { _1['name'] == name } }
         end
