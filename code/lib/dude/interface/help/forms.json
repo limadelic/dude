@@ -31,5 +31,15 @@
     ["new dom NAME EMOJI", "Make a dom with an icon"],
     ["new dom NAME ⑂ FORK", "Make a dom for a fork"],
     ["new fork NAME", "Make a fork of this dude"]
+  ],
+  "ls": [
+    ["ls rm N...", "Take the rows with these numbers off the list"]
+  ],
+  "loops": [
+    ["loops rm N...", "Remove the loops with these numbers"]
+  ],
+  "todos": [
+    ["todos rm N...", "Cut the items with these numbers"],
+    ["todos set N WORDS", "Change the words of the item with that number"]
   ]
 }

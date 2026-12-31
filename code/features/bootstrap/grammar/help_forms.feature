@@ -35,3 +35,25 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude new dom NAME ⑂ FORK       # Make a dom for a fork
       dude new fork NAME             # Make a fork of this dude
       """
+
+  Scenario: Help of ls gives its line, then the form that takes rows off
+    * > dude help ls
+      """
+      dude ls          # List your dudes
+      dude ls rm N...  # Take the rows with these numbers off the list
+      """
+
+  Scenario: Help of loops gives its line, then the form that removes loops
+    * > dude help loops
+      """
+      dude loops          # List the dudes with a loop
+      dude loops rm N...  # Remove the loops with these numbers
+      """
+
+  Scenario: Help of todos gives its line, then the forms that cut and set items
+    * > dude help todos
+      """
+      dude [NAME] todos       # Print the todos of a dude
+      dude todos rm N...      # Cut the items with these numbers
+      dude todos set N WORDS  # Change the words of the item with that number
+      """

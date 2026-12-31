@@ -44,7 +44,7 @@ Feature: Help shows the commands and the words of a sentence
 
     Examples:
       | word   | line                                                                                                   |
-      | ls     | dude ls  # List your dudes                                                                             |
+      | ls     | dude ls          # List your dudes                                                                     |
       | dom    | dude dom NAME [COMMAND]  # List the dudes of a dom                                                     |
       | dons   | dude dons  # List each dom with its don                                                                |
       | solos  | dude solos [COMMAND]  # List the solo dudes                                                            |
@@ -54,7 +54,7 @@ Feature: Help shows the commands and the words of a sentence
       | idol   | dude idol NAME [COMMAND]  # Show the idol with that name                                               |
       | fork   | dude fork NAME [COMMAND]   # Show the forks with that name                                              |
       | nags   | dude nags [MESSAGE]  # List the dudes that wait for you                                                |
-      | loops  | dude loops  # List the dudes with a loop                                                               |
+      | loops  | dude loops          # List the dudes with a loop                                                       |
       | on     | dude [NAME] on  # Bring a dude back with his session                                                   |
       | off    | dude [NAME] off  # Stop a dude and keep his session                                                    |
       | sort   | dude dom NAME sort  # Sort the dudes of a dom, the don first                                           |
@@ -93,7 +93,8 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of two words prints a line for each, in order
     * > dude help ls solos
       """
-      dude ls  # List your dudes
+      dude ls          # List your dudes
+      dude ls rm N...  # Take the rows with these numbers off the list
       dude solos [COMMAND]  # List the solo dudes
       """
 
