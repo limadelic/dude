@@ -1,9 +1,16 @@
+require_relative 'unquoted'
+
 module Dude
   class Minion
     module Bash
       class Cards
-        WORK = /\bgh\s+((-R|--repo)\s+\S+\s+)?(issue|project)\s+[\w-]/
-        TOOLS = %w[Bash Agent].freeze
+        WORK = /\bgh\s+((-R|--repo)(\s+|=)\S+\s+)?(issue|project)\s+[\w-]/
+        WORD = /
+          \w+=\S* | do | then | else | if | while | until | ! | \{ |
+          time | env | command | exec | nohup |
+          xargs(?:\s+-\S+(?:\s+(?:\d+|\{\}))?)*
+        /x
+        RUN = /(?:\A|[;&|(`\n])\s*(?:(?:#{WORD})\s+)*#{WORK}/
 
         def initialize(owner, name, data)
           @owner = owner
@@ -20,15 +27,19 @@ module Dude
 
         private
 
-        def work? = TOOLS.include?(@data['tool_name']) && WORK.match?(text)
+        def work?
+          case @data['tool_name']
+          when 'Bash' then RUN.match?(Unquoted.new(field('command')).call)
+          when 'Agent' then WORK.match?(field('prompt'))
+          else false
+          end
+        end
 
         def mine? = @name == @owner || @name.start_with?("#{@owner} ⑂ ")
 
-        def text
+        def field(key)
           input = @data['tool_input']
-          return '' unless input.is_a?(Hash)
-
-          input.values_at('command', 'prompt').join(' ')
+          input.is_a?(Hash) ? input[key].to_s : ''
         end
       end
     end

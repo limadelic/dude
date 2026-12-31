@@ -22,6 +22,31 @@ module Dude
       it { expect(bash('gh --repo acme/app issue list')).to eq message }
       it { expect(bash('cd x && gh issue view 7')).to eq message }
       it { expect(agent('run `gh issue view 7`')).to eq message }
+      it { expect(bash('gh --repo=acme/app issue list')).to eq message }
+      it { expect(bash('echo x; gh issue list')).to eq message }
+      it { expect(bash('(gh issue list)')).to eq message }
+      it { expect(bash('X=1 gh issue list')).to eq message }
+      it { expect(bash('echo "$(gh issue list)"')).to eq message }
+      it { expect(bash('echo `gh issue list`')).to eq message }
+      it { expect(bash("echo hi\ngh issue list")).to eq message }
+      it { expect(bash('for x in 1; do gh issue list; done')).to eq message }
+      it { expect(bash('if gh issue list; then echo; fi')).to eq message }
+      it { expect(bash('echo a | xargs -n1 gh issue list')).to eq message }
+      it { expect(bash('echo a | xargs -n 1 gh issue list')).to eq message }
+      it { expect(bash('time gh issue list')).to eq message }
+      it { expect(bash('env X=1 gh issue list')).to eq message }
+      it { expect(bash('{ gh issue list; }')).to eq message }
+      it { expect(bash('! gh issue list')).to eq message }
+    end
+
+    context 'with the text of a card command' do
+      it { expect(bash('echo gh issue view 7')).to be_nil }
+      it { expect(bash('git commit -m "gh issue list $(cat t)"')).to be_nil }
+      it { expect(bash('git commit -m "gh issue list"')).to be_nil }
+      it { expect(bash("grep 'gh issue' notes")).to be_nil }
+      it { expect(bash('grep gh issue notes')).to be_nil }
+      it { expect(bash('git log --grep="gh issue"')).to be_nil }
+      it { expect(bash("cat <<'EOF'\ngh issue list\nEOF")).to be_nil }
     end
 
     context 'with other gh and git' do
