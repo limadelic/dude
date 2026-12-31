@@ -2,6 +2,7 @@ require_relative 'bash/again'
 require_relative 'agent'
 require_relative 'bash/cards'
 require_relative 'bash/hard_kill'
+require_relative 'bash/loops'
 require_relative 'bash/shell'
 require_relative '../dudes/talk/loops/guard'
 require_relative 'definitions'
@@ -24,6 +25,7 @@ module Dude
       Guard = Dudes::Talk::Loops::Guard
       HardKill = Bash::HardKill
       Human = Dudes::Talk::Loops::Human
+      Loops = Bash::Loops
       Own = Minion::Own
       Path = Minion::Path
       Shell = Bash::Shell
@@ -46,7 +48,7 @@ module Dude
         return prompt(data) if data['hook_event_name'] == 'PermissionRequest'
 
         talk(data, name) || cards(data, name) || cron(data) ||
-          dude_reason(data, name)
+          loops(data) || dude_reason(data, name)
       end
 
       def hard_kill(data)
@@ -71,6 +73,10 @@ module Dude
 
       def cron(data)
         Guard.new(data, Human.new(data['transcript_path'])).reason
+      end
+
+      def loops(data)
+        Loops.new(data, Human.new(data['transcript_path'])).reason
       end
 
       def text(input) = input['message'] || input['content']

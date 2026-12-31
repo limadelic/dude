@@ -66,7 +66,7 @@ class ToolCall
 
   def cron_input(arg)
     prompt, schedule = arg.split(', ', 2)
-    { 'prompt' => prompt, 'schedule' => schedule }.compact
+    { 'prompt' => prompt, 'cron' => schedule }.compact
   end
 
   def agent_input(arg)

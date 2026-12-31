@@ -1,4 +1,5 @@
 require_relative '../../../files'
+require_relative 'stop'
 
 module Dude
   module Dudes
@@ -25,22 +26,36 @@ module Dude
           private
 
           def add(found, line)
-            message = message(line)
-            return unless message
+            row = row(line)
+            return unless row
+            return found[:peer] = text(content(row)) if peer?(row)
 
+            message = classify(body(row)) if counted?(row)
+            record(found, message) if message
+          end
+
+          def record(found, message)
+            found.delete(:peer)
+            found.delete(:loop) if stop?(message)
             found[:last] = message
             found[message.first] = message.last
           end
 
-          def message(line)
+          def row(line)
             return unless line.include?(USER)
 
-            row = Files.data(line.dup.force_encoding('UTF-8').scrub)
-            classify(body(row)) if counted?(row)
+            data = Files.data(line.dup.force_encoding('UTF-8').scrub)
+            data if data.is_a?(Hash)
+          end
+
+          def peer?(row) = kind(row) == 'peer'
+
+          def stop?(message)
+            message.first == :plain && Stop.order?(message.last)
           end
 
           def counted?(row)
-            row.is_a?(Hash) && row['type'] == 'user' && !row['isMeta'] &&
+            row['type'] == 'user' && !row['isMeta'] &&
               !row['isSidechain'] && !row['isCompactSummary'] &&
               row['promptSource'] != 'system'
           end

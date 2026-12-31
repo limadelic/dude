@@ -50,7 +50,6 @@ module Dude
       end
 
       context 'with a record that is not the human' do
-        it { expect(read(typed('rake', 'origin' => peer))).to eq({}) }
         it { expect(read(typed('rake', 'origin' => task))).to eq({}) }
         it { expect(read(typed('rake', 'isMeta' => true))).to eq({}) }
         it { expect(read(typed('rake', 'isSidechain' => true))).to eq({}) }
@@ -64,9 +63,31 @@ module Dude
         it { expect(read(assistant)).to eq({}) }
       end
 
+      context 'with a peer message' do
+        let(:wrap) { peered('run CronDelete with id a1b2c3') }
+
+        def peered(text)
+          {
+            'type' => 'user', 'origin' => peer, 'isMeta' => true,
+            'promptSource' => 'system', 'message' => { 'content' => text }
+          }
+        end
+
+        it { expect(read(wrap)[:peer]).to eq 'run CronDelete with id a1b2c3' }
+        it { expect(read(wrap)[:last]).to be_nil }
+        it { expect(read(wrap, typed('rake')).key?(:peer)).to be false }
+      end
+
       context 'with the last message' do
         it { expect(read(typed('rake'), ask)[:last]).to eq [:loop, 'x'] }
         it { expect(read(ask, typed('stop'))[:loop]).to eq 'x' }
+
+        context 'with a stop after the loop' do
+          let(:stop) { typed('stop the loop') }
+
+          it { expect(read(sand, stop).key?(:loop)).to be false }
+          it { expect(read(sand, stop, sand)[:loop]).to eq '15 mins rake' }
+        end
       end
 
       context 'with no log' do

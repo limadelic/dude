@@ -2,6 +2,7 @@ require_relative '../../../terminal'
 require_relative '../attempt'
 require_relative '../message'
 require_relative 'line'
+require_relative '../order'
 require_relative '../../../claude/agents'
 require_relative 'attach'
 
@@ -68,7 +69,7 @@ module Dude
           end
 
           def message(row)
-            Message.new(row[0], "run CronDelete with id #{row[3]}")
+            Message.new(row[0], Order.delete(row[3]))
           end
         end
       end

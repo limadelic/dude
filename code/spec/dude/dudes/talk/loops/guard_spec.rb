@@ -70,10 +70,13 @@ module Dude
         let(:front) { 'every 5 minutes rake the sand' }
         let(:looped) { 'make a loop every 5 minutes: rake the sand' }
         let(:build) { 'check the build each hour, and do not push' }
+        let(:asked) { said('rake the sand') }
+        let(:fix) { 'Fix this: run the tests' }
+        let(:broken) { 'your loop is broken, rake the sand' }
 
         def plain(text, prompt = 'rake the sand') = cron(prompt, said(text))
 
-        it { expect(plain('rake the sand')).to be_nil }
+        it { expect(plain('rake the sand')).to eq refused }
         it { expect(plain(tail)).to be_nil }
         it { expect(plain(front)).to be_nil }
         it { expect(plain(looped)).to be_nil }
@@ -81,7 +84,11 @@ module Dude
         it { expect(plain('do not rake the sand')).to eq refused }
         it { expect(plain(build, 'push')).to eq refused }
         it { expect(plain(build, 'check the build')).to eq refused }
-        it { expect(wake('rake the sand', said('rake the sand'))).to be_nil }
+        it { expect(wake('rake the sand', asked)).to eq refused }
+        it { expect(plain(fix, 'run the tests')).to eq refused }
+        it { expect(plain('do not loop this: rake the sand')).to eq refused }
+        it { expect(plain('loop this: rake the sand')).to be_nil }
+        it { expect(plain(broken)).to eq refused }
         it { expect(cron('rake gate', said('rake the sand'))).to eq refused }
       end
 
@@ -106,6 +113,39 @@ module Dude
         it { expect(delete(said('do not stop the loop'))).to eq refused }
         it { expect(delete(said('never kill your loop'))).to eq refused }
         it { expect(delete(said('why is your loop so slow?'))).to eq refused }
+        it { expect(delete(said('stop all the loops'))).to be_nil }
+        it { expect(delete(said('don’t stop the loop'))).to eq refused }
+        it { expect(delete(said("don't ever stop the loop"))).to eq refused }
+        it { expect(delete(said('why did the loop stop?'))).to eq refused }
+        it { expect(delete(said('no stop the loop'))).to eq refused }
+        it { expect(delete(said('can you stop the loop?'))).to be_nil }
+      end
+
+      context 'with a peer message that orders the delete' do
+        let(:order) { 'run CronDelete with id a1b2c3' }
+        let(:other) { peers('run CronDelete with id 123') }
+
+        def peers(text) = { peer: text }
+
+        def deleting(id, log) = reason('CronDelete', { 'id' => id }, log)
+
+        it { expect(deleting('a1b2c3', peers(order))).to be_nil }
+        it { expect(deleting('c0ffee42', peers(order))).to eq refused }
+        it { expect(deleting('12', other)).to eq refused }
+        it { expect(deleting('a1b2c3', peers('stop the loop'))).to eq refused }
+        it { expect(deleting('a1b2c3', {})).to eq refused }
+      end
+
+      context 'with a cron that runs one time' do
+        let(:one_time) { { 'prompt' => 'rake', 'recurring' => false } }
+        let(:every) { { 'prompt' => 'rake', 'recurring' => true } }
+        let(:bare) { { 'prompt' => 'rake' } }
+
+        def once(input) = reason('CronCreate', input, nil)
+
+        it { expect(once(one_time)).to be_nil }
+        it { expect(once(every)).to eq refused }
+        it { expect(once(bare)).to eq refused }
       end
 
       context 'with a ScheduleWakeup that stops' do

@@ -5,7 +5,9 @@ module Dude
     module Talk
       module Loops
         class Plain
-          LOOP = /\bloop\b/i
+          LOOP = /\bloops?\b/i
+          LOOP_END = /\bloops?\b(.*)\z/i
+          NOT = /\b(?:do\s+not|don['’]t|never)\b/i
 
           def initialize(text)
             @text = text.to_s
@@ -15,21 +17,34 @@ module Dude
             at = @text.index(prompt)
             return false unless at
 
-            tail(@text[at + prompt.length..]) && head(@text[0...at])
+            before = @text[0...at].strip
+            after = @text[at + prompt.length..].delete('.,!').strip
+            tail(after) && head(before) && (marked?(before) || marked?(after))
           end
 
           private
 
-          def tail(text) = Interval.rest?(text.delete('.,!').strip)
+          def tail(text) = Interval.rest?(text)
 
           def head(text)
-            text = text.strip
-            Interval.rest?(text) || text.end_with?(':') || loop_end?(text)
+            Interval.rest?(text) || loop_end?(text) || colon_loop?(text)
           end
 
           def loop_end?(text)
-            at = text.rindex(LOOP)
-            at && Interval.rest?(text[at + 4..].sub(/[:,]\z/, '').strip)
+            found = LOOP_END.match(text)
+            found && !NOT.match?(text[0...found.begin(0)]) &&
+              Interval.rest?(found[1].sub(/[:,]\z/, '').strip)
+          end
+
+          def colon_loop?(text) = text.end_with?(':') && looped?(text)
+
+          def marked?(text)
+            !text.empty? && (Interval.rest?(text) || looped?(text))
+          end
+
+          def looped?(text)
+            at = text.index(LOOP)
+            at && !NOT.match?(text[0...at])
           end
         end
       end

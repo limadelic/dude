@@ -1,5 +1,6 @@
 require_relative 'human'
 require_relative 'interval'
+require_relative '../order'
 require_relative 'plain'
 require_relative 'stop'
 
@@ -21,16 +22,20 @@ module Dude
 
           def reason
             return unless TOOLS.include?(tool)
+            return if one_time?
 
             REFUSAL unless allowed?
           end
 
           private
 
+          def one_time? = tool == 'CronCreate' && @input['recurring'] == false
+
           def allowed?
             return false unless found
+            return true if ordered?
             return bare_loop? if raw_prompt.start_with?(AUTONOMOUS)
-            return stopping? if stop?
+            return Stop.ordered?(found) if stop?
 
             from_loop? || from_text?
           end
@@ -54,9 +59,9 @@ module Dude
             tool == 'ScheduleWakeup' && @input['stop'] == true
           end
 
-          def stopping?
-            kind, text = found[:last]
-            kind == :loop || Stop.order?(text.to_s)
+          def ordered?
+            tool == 'CronDelete' &&
+              Order.includes?(found[:peer].to_s, @input['id'])
           end
 
           def from_loop?
