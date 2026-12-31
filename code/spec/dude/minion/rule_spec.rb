@@ -130,7 +130,7 @@ module Dude
       let(:definitions) { Object.new }
       let(:text) { "---\nmodel: haiku\n---\n" }
       let(:input) { { 'prompt' => 'cut it', 'model' => 'haiku' } }
-      let(:same) { Minion::Again::SAME }
+      let(:same) { Minion::Bash::Again::SAME }
 
       def refused
         { type: 'tool_result', content: 'time is up:', is_error: true }

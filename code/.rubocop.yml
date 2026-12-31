@@ -84,11 +84,4 @@ Eli/Port:
       - spec/dude/usage/spend/http_spec.rb
     random:
       - lib/dude/interface/pomo/dice.rb
-    gems:
-      - lib/dude/eli.rb
-      - lib/dude/dudes/talk/loops/period.rb
-      - lib/dude/start/gems.rb
-      - spec/dude/eli_spec.rb
-      - spec/dude/start/gems_spec.rb
-      - spec/gemspec_spec.rb
 

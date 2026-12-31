@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/minion'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/minion'
 
 module Dude
-  describe Minion::Again do
+  describe Minion::Bash::Again do
     let(:same) { described_class::SAME }
     let(:asked) { '{"message":{"content":"cut the docs"}}' }
     let(:stop) { 'time is up: stop now' }

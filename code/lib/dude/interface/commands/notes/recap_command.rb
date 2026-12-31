@@ -13,7 +13,8 @@ module Dude
   module Interface
     module Commands
       module Notes
-        class RecapCommand < Help::Command
+        Command = Help::Command
+        class RecapCommand < Command
           Grammar = Interface::Grammar
           include Grammar
           include Local

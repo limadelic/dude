@@ -247,9 +247,7 @@ module Dude
                 end
               end
 
-              it('aborts for no folder') do
-                expect { sut.call }.to raise_error('aborted')
-              end
+              it('aborts') { expect { sut.call }.to raise_error('aborted') }
             end
           end
 

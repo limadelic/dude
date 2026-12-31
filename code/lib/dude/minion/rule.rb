@@ -1,4 +1,4 @@
-require_relative 'again'
+require_relative 'bash/again'
 require_relative 'agent'
 require_relative 'bash/hard_kill'
 require_relative 'bash/shell'
@@ -16,6 +16,7 @@ module Dude
     class Rule
       Address = Dudes::Talk::Address
       Bash = Minion::Bash
+      Again = Bash::Again
       Gate = Dudes::Talk::Gate
       HardKill = Bash::HardKill
       Own = Minion::Own

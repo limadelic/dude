@@ -1,6 +1,8 @@
+include Gem
+
 RSpec.describe 'duder.gemspec' do
   let(:sut) do
-    Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__))
+    Specification.load(File.expand_path('../duder.gemspec', __dir__))
   end
   let(:json) { 'lib/dude/usage/price_rates.json' }
   let(:forms) { 'lib/dude/interface/help/forms.json' }

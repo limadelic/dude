@@ -33,7 +33,8 @@ require_relative '../local/section/heard'
 
 module Dude
   module Interface
-    class Cli < Help::Command
+    Command = Help::Command
+    class Cli < Command
       Heard = Local::Section::Heard
       HEARD = Heard::ALL
       Entry = Grammar::Entry

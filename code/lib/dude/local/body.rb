@@ -11,7 +11,7 @@ module Dude
       LEVEL = '##'
       DEPTH = '#{1,2}'
 
-      def self.sections = @sections ||= Eli.sections('local')
+      def self.sections = @sections ||= Eli.sections
       def self.words(names = sections) = [*names.map(&:downcase), *ALIASES.keys]
 
       def self.section_of(word) = ALIASES.fetch(word, word)

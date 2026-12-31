@@ -46,9 +46,7 @@ module Dude
           let(:body) { ["- keep: wet soil\n", "  dry too\n", "- names: one\n"] }
           let(:local) { ["- names: two\n"] }
 
-          it('keeps the rows with their rule') do
-            expect(sut.lines).to eq(body[0..1])
-          end
+          it('keeps the rule and rows') { expect(sut.lines).to eq(body[0..1]) }
         end
 
         context 'when the local has the key of a rule with rows' do

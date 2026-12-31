@@ -17,7 +17,7 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
 
   Scenario: Eli global says what is missing when there is no global CLAUDE.md
     * > dude eli global
-      | no ~/.claude/CLAUDE.md |
+      | no global yet, write your rules in ~/.claude/CLAUDE.md |
 
   Scenario: Eli with a word that is not global or pr shows the usage
     * > dude eli junk
