@@ -1,15 +1,19 @@
 require 'pty'
 require 'shellwords'
 require 'timeout'
+require_relative '../guards/open_check'
+require_relative '../guards/path/guard'
 
 module PtyRun
+  OpenCheck = Spec::OpenCheck
+  Guard = Spec::Path::Guard
   REPLIES = { 'yes' => "y\n", 'no' => "n\n", 'ctrl-c' => "\x03" }.freeze
   PROMPT = 'Trust this folder?'.freeze
 
   def pty_run(args, answer)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
-    Spec::OpenCheck.run([Spec::Path::Guard.dir], { 'HOME' => @home }, %w[-dlic])
+    OpenCheck.run([Guard.dir], { 'HOME' => @home }, %w[-dlic])
     output = +''
     @status = in_time(output) { pty_spawn(args, answer, output) }.exitstatus
     @screen = @output = output.delete("\r")

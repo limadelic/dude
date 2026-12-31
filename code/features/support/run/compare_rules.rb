@@ -1,4 +1,7 @@
+require_relative 'constants'
+
 module CompareRules
+  ANSI = DudeGrammar::Constants::ANSI
   SGR = /\e\[([\d;]*)m/
   STRUCK_MARK = /\A(\s*)~(?!\/)/
   COLOR_ARGS = { '5' => 2, '2' => 4 }.freeze
@@ -36,7 +39,7 @@ module CompareRules
 
   def screen_rows
     @output.lines.map do |line|
-      [home_text(line.gsub(DudeGrammar::ANSI, '')).rstrip, struck_line?(line)]
+      [home_text(line.gsub(ANSI, '')).rstrip, struck_line?(line)]
     end
   end
 

@@ -4,8 +4,10 @@ require_relative '../du_stub'
 require_relative 'tag_jobs'
 require_relative 'tag_lock'
 require_relative 'tag_programs'
+require_relative '../run/constants'
 
 module TagFiles
+  ROOT = DudeGrammar::Constants::ROOT
   include DfStub, DuStub, TagJobs, TagLock, TagPrograms
 
   PLACES = {
@@ -76,7 +78,7 @@ module TagFiles
 
   def fixture_text(text)
     text.gsub('$HOME', File.realpath(@home))
-      .gsub('$DUDE', File.join(DudeGrammar::ROOT, 'bin', 'dude'))
+      .gsub('$DUDE', File.join(ROOT, 'bin', 'dude'))
       .gsub(/\$NOW(-\d+)?/) { |at| (Time.now.to_i + at[4..].to_i).to_s }
       .gsub(/\$ISO(-\d+)?/) { |at| iso_at(at[4..].to_i) }
   end

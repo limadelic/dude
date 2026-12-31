@@ -1,4 +1,10 @@
+require_relative 'minion_shell'
+
 module CommandRun
+  AGENT = MinionShell::AGENT
+  SESSION = MinionShell::SESSION
+  DataTable = Cucumber::MultilineArgument::DataTable
+
   def run_command(command)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
@@ -29,8 +35,8 @@ module CommandRun
   def where = @folder || lane
 
   def who
-    agent = MinionShell::AGENT if @minion
-    { session: @session_id || MinionShell::SESSION, agent: agent }
+    agent = AGENT if @minion
+    { session: @session_id || SESSION, agent: agent }
   end
 
   def cd?(command) = command.start_with?('cd ')
@@ -43,9 +49,7 @@ module CommandRun
   end
 
   def rows_check(arg)
-    return doc_check(arg) unless arg.is_a?(
-      Cucumber::MultilineArgument::DataTable
-    )
+    return doc_check(arg) unless arg.is_a?(DataTable)
 
     table_check(arg)
   end
