@@ -30,7 +30,7 @@ Feature: A name that is no dude, with a command, says so
       | ls nobody        | no dude named nobody |
       | mv nobody zed    | no dude named nobody |
 
-  Scenario Outline: <line> keeps its own answer
+  Scenario Outline: <line> gets its own answer
     * > dude <line>
       | <out> |
 

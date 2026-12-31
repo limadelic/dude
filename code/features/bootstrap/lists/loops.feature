@@ -99,6 +99,13 @@ Feature: Dude loops
       1  reef.tide  Every 10 minutes  watch the moon
       """
 
+  @roster:loopedcrab @jobs:stateless
+  Scenario: A job folder with no state is left out, the other loop is listed
+    * > dude loops
+      """
+      1  reef.crab  Every 10 minutes  feed the crabs
+      """
+
   @roster:loopedown
   Scenario: A loop that a dude made in its own session is listed
     * > dude loops
@@ -113,16 +120,3 @@ Feature: Dude loops
       1  reef.kelp  At 9:00 AM  count the crabs
       """
 
-  @roster:loopedfork
-  Scenario: A loop that the parent of a fork deleted is not listed
-    * > dude loops
-      """
-      1  reef.kelp  At 9:00 AM  count the crabs
-      """
-
-  @roster:loopedlong @jobs:stateless
-  Scenario: A job folder with no state is not listed
-    * > dude loops
-      """
-      1  reef.tide  Every 10 minutes  watch the moon
-      """

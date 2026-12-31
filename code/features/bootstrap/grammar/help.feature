@@ -3,40 +3,42 @@ Feature: Help shows the commands and the words of a sentence
 
   Scenario: Help lists the commands, the filters and the sentence commands
     * > dude help
-      """
-      Commands:
-        dude yolo                               # Agent view with no permission prompts
-        dude new [NAME] [color COLOR]           # Make a dude in this folder and start him
-        dude ls                                 # List your dudes
-        dude [NAME] on                          # Bring a dude back with his session
-        dude [NAME] off                         # Stop a dude and keep his session
-        dude NAME mv NEW                        # Give a dude a new name
-        dude [NAME] rm                          # Move a dude to /tmp
-        dude bar [PIECE...] [on|off]            # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
-        dude global [SECTION]                   # Print the global CLAUDE.md or one section of it
-        dude rug [SECTION|global [cp|SECTION]]  # Print the rug or one section
-        dude local [SECTION]                    # Print the local or one section
-        dude eli [global|local]                 # Check a rules file for faults, by line
-        dude hooks [on|off]                     # Put the dude hooks in or out of settings.json
-        dude recap                              # Before a compact, save what you typed in the local (dude hooks on runs it)
-
-      More:
-        dude doms                 # List doms: emoji, name, row count
-        dude don                  # Show the don of a dom
-        dude guide                # Open the guide of the book
-        dude hdd                  # Show the size of the dude and tmp folders
-        dude help [COMMAND]       # Describe available commands or one specific command
-        dude pomo [PHASE]         # Start the timer: work, break, long break; -sound -msg
-        dude set KEY [WORDS|off]  # Write a line of your local; off cuts it
-        dude tcr FILES            # Test && commit || revert
-        dude tree                 # Print a tree of all available commands
-        dude update               # Update dude to the newest version
-        dude version              # Print the version of dude
-
-      Sentence: dude FILTERS [COMMAND]
-      Sentence filters: all doms dons ls solos idols forks nags loops color NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat locals riley todo plans cards rules todos
-      """
+      | Commands: |
+      | dude yolo                               # Agent view with no permission prompts |
+      | dude new [NAME] [color COLOR]           # Make a dude in this folder and start him |
+      | dude ls                                 # List your dudes |
+      | dude [NAME] on                          # Bring a dude back with his session |
+      | dude [NAME] off                         # Stop a dude and keep his session |
+      | dude NAME mv NEW                        # Give a dude a new name |
+      | dude [NAME] rm                          # Move a dude to /tmp |
+      | dude bar [PIECE...] [on\|off] |
+      | # Print the bar or pieces: brain, pomo, sun, moon, models, account |
+      | on and off switch it |
+      | dude global [SECTION]                   # Print the global CLAUDE.md or one section of it |
+      | dude rug [SECTION\|global [cp\|SECTION]]  # Print the rug or one section |
+      | dude local [SECTION]                    # Print the local or one section |
+      | dude eli [global\|local]                 # Check a rules file for faults, by line |
+      | dude hooks [on\|off]                     # Put the dude hooks in or out of settings.json |
+      | dude recap |
+      | # Before a compact, save what you typed in the local |
+      | (dude hooks on runs it) |
+      | More: |
+      | dude doms                 # List doms: emoji, name, row count |
+      | dude don                  # Show the don of a dom |
+      | dude guide                # Open the guide of the book |
+      | dude hdd                  # Show the size of the dude and tmp folders |
+      | dude help [COMMAND]       # Describe available commands or one specific command |
+      | dude pomo [PHASE]         # Start the timer: work, break, long break; -sound -msg |
+      | dude set KEY [WORDS\|off]  # Write a line of your local; off cuts it |
+      | dude tcr FILES            # Test && commit \|\| revert |
+      | dude tree                 # Print a tree of all available commands |
+      | dude update               # Update dude to the newest version |
+      | dude version              # Print the version of dude |
+      | Sentence: dude FILTERS [COMMAND] |
+      | Sentence filters: all doms dons ls solos idols forks nags loops color NAME |
+      | solo NAME idol NAME fork NAME dom NAME don NAME |
+      | Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat |
+      | locals riley todo plans cards rules todos |
 
   Scenario Outline: Help of a word says in one line what it does
     * > dude help <word>
@@ -101,13 +103,13 @@ Feature: Help shows the commands and the words of a sentence
 
   Scenario: Help of a sentence word and a command word prints both lines
     * > dude help bar on
-      """
-      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
-      dude bar sort                 # Reset the order of the pieces, then list them
-      dude bar sort PIECE...        # Put these pieces first, then list them
-      dude bar account ICON         # Set the icon of your account
-      dude [NAME] on  # Bring a dude back with his session
-      """
+      | dude bar [PIECE...] [on\|off] |
+      | # Print the bar or pieces: brain, pomo, sun, moon, models, account |
+      | on and off switch it |
+      | dude bar sort                 # Reset the order of the pieces, then list them |
+      | dude bar sort PIECE...        # Put these pieces first, then list them |
+      | dude bar account ICON         # Set the icon of your account |
+      | dude [NAME] on  # Bring a dude back with his session |
 
   Scenario: Help of an unknown word among known ones prints the usage
     * > dude help ls gecko
