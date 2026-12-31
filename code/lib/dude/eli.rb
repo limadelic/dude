@@ -20,6 +20,11 @@ module Dude
       Titles.names
     end
 
+    def self.numbered?(name)
+      require_relative 'claude/titles'
+      Titles.numbered?(name)
+    end
+
     def self.linter
       require_relative 'claude/linter'
       Linter

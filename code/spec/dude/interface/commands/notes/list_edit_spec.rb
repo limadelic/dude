@@ -16,6 +16,10 @@ module Dude
             run(%W[todo rm #{number}])
           end
 
+          def refused(words, text)
+            expect { run(words) }.to raise_error(Refusal, text)
+          end
+
           def refuse(words)
             dont_allow(Files).write
             expect { run(words) }.to raise_error(Refusal)
@@ -28,6 +32,7 @@ module Dude
             stub(Local::Recap::Lock).key { 'lock' }
             stub(Local::Recap::Lock).new { lock }
             stub(lock).call { |&block| block.call }
+            stub(Local::Body).numbered?(anything) { true }
           end
 
           let(:lock) { Object.new }
@@ -44,8 +49,22 @@ module Dude
             refuse(%w[todo rm 9])
           end
 
-          it 'refuses riley, it cannot be numbered' do
-            expect { run(%w[riley set 1 x]) }.to raise_error(Refusal, /riley/)
+          context 'when a section has no bullets' do
+            let(:riley_text) do
+              'riley cannot be numbered, change it with: dude set riley WORDS'
+            end
+            let(:locals_text) do
+              'locals cannot be numbered, cut a line with: dude set KEY off'
+            end
+
+            before do
+              stub(Local::Body).numbered?('riley') { false }
+              stub(Local::Body).numbered?('locals') { false }
+            end
+
+            it('refuses riley') { refused(%w[riley set 1 x], riley_text) }
+
+            it('refuses locals') { refused(%w[locals rm 1], locals_text) }
           end
 
           it 'refuses a cut through a name that is not a dude' do

@@ -58,9 +58,18 @@ module Dude
           private
 
           def refuse
-            raise Refusal, RILEY if @sentence.command == 'riley'
+            raise Refusal, unnumbered if unnumbered?
             raise Refusal, NoNumber.text(@sentence.command) if numbers.empty?
             raise Refusal, ONE_NAME unless one_name?
+          end
+
+          def unnumbered? = !Body.numbered?(@sentence.command)
+
+          def unnumbered
+            name = @sentence.command
+            return RILEY if name == 'riley'
+
+            "#{name} cannot be numbered, cut a line with: dude set KEY off"
           end
 
           def edit(file)
