@@ -1,11 +1,11 @@
 @roster:order
 Feature: A word with @ is always a dude, never a command or a filter word
 
-  Scenario: Rm with @ takes out dude rm
+  Scenario: Rm with @ takes out the dude named rm
     * > dude rm @rm
       | removed: rm |
 
-  Scenario: -rm with @ brings dude rm back
+  Scenario: -rm with @ brings the dude named rm back
     * > dude rm @rm
       | removed: rm |
     * > dude -rm @rm
@@ -54,7 +54,7 @@ Feature: A word with @ is always a dude, never a command or a filter word
     * > dude @walter ask "@ noon"
       | “ask @ noon” → sent to walter |
 
-  Scenario Outline: -rm on a live dude is refused, for <line>
+  Scenario Outline: -rm of a name with no dude says no dude named it, for <line>
     * > dude <line>
       | <out> |
 
@@ -63,7 +63,7 @@ Feature: A word with @ is always a dude, never a command or a filter word
       | -rm walter  | no dude named walter |
       | -rm @walter | no dude named walter |
 
-  Scenario: A command word is never a dude
+  Scenario: A command that needs one dude is refused when its words mean more than one
     * > dude ls rm
       | that means more than one dude: name one |
 

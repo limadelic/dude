@@ -41,7 +41,7 @@ Feature: A name that is no dude, with a command, says so
       | nobody "hello there" | Usage: dude FILTERS [COMMAND]                |
 
   @roster:stops
-  Scenario: A name that is no dude before hooks says so
+  Scenario: A name that is no dude with hooks on says so and writes no settings.json
     * > dude walter hooks on
       | no dude named walter |
     * > ls -A ~/.claude

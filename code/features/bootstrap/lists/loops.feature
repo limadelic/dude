@@ -100,7 +100,7 @@ Feature: Dude loops
       """
 
   @roster:loopedcrab @jobs:stateless
-  Scenario: A job folder with no state is left out, the other loop is listed
+  Scenario: The loop count the crabs is not listed, its job has no state
     * > dude loops
       """
       1  reef.crab  Every 10 minutes  feed the crabs
@@ -114,7 +114,7 @@ Feature: Dude loops
       """
 
   @roster:loopedclear
-  Scenario: After a clear only the loop of the new session is listed
+  Scenario: After a clear the old session's loop is left out, only the new session's loop is listed
     * > dude loops
       """
       1  reef.kelp  At 9:00 AM  count the crabs

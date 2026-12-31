@@ -76,7 +76,6 @@ Feature: Help shows the commands and the words of a sentence
       | plans  | dude [NAME] plans   # Print the plans of a dude                                                        |
       | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
       | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
-      | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it |
       | global | dude global [SECTION]          # Print the global CLAUDE.md or one section of it                             |
       | local  | dude local [SECTION]  # Print the local or one section |
       | set    | dude set KEY [WORDS\|off]  # Write a line of your local; off cuts it |
@@ -111,6 +110,15 @@ Feature: Help shows the commands and the words of a sentence
       | dude bar account ICON         # Set the icon of your account |
       | dude [NAME] on  # Bring a dude back with his session |
 
+  Scenario: Help of bar prints its form
+    * > dude help bar
+      | dude bar [PIECE...] [on\|off] |
+      | # Print the bar or pieces: brain, pomo, sun, moon, models, account |
+      | on and off switch it |
+      | dude bar sort                 # Reset the order of the pieces, then list them |
+      | dude bar sort PIECE...        # Put these pieces first, then list them |
+      | dude bar account ICON         # Set the icon of your account |
+
   Scenario: Help of an unknown word among known ones prints the usage
     * > dude help ls gecko
       | Usage: dude FILTERS [COMMAND] |
@@ -119,7 +127,7 @@ Feature: Help shows the commands and the words of a sentence
     * > dude help gecko
       | Usage: dude FILTERS [COMMAND] |
 
-  Scenario: Help of recap shows the real commands
+  Scenario: Help of recap shows its two subcommands, help and tree
     * > dude recap help
       """
       Commands:
