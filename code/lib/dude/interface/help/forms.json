@@ -33,7 +33,7 @@
     ["new fork NAME", "Make a fork of this dude"]
   ],
   "ls": [
-    ["ls rm N...", "Take the rows with these numbers off the list"]
+    ["ls rm N...", "Remove these dudes, take plain sessions off the list"]
   ],
   "loops": [
     ["loops rm N...", "Remove the loops with these numbers"]
@@ -51,7 +51,8 @@
   ],
   "timeout": [
     ["timeout off", "Set the default limit back to 5 minutes"],
-    ["NAME timeout off", "Clear the time limit of that dude or dom"]
+    ["NAME timeout off", "Clear the time limit of that dude"],
+    ["dom NAME timeout off", "Clear the time limit of that dom"]
   ],
   "nags": [
     ["nags rm N...", "Clear the nags with these numbers"]

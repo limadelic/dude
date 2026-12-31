@@ -94,7 +94,7 @@ Feature: Help shows the commands and the words of a sentence
     * > dude help ls solos
       """
       dude ls          # List your dudes
-      dude ls rm N...  # Take the rows with these numbers off the list
+      dude ls rm N...  # Remove these dudes, take plain sessions off the list
       dude solos [COMMAND]  # List the solo dudes
       """
 

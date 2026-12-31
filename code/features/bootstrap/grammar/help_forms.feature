@@ -40,7 +40,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
     * > dude help ls
       """
       dude ls          # List your dudes
-      dude ls rm N...  # Take the rows with these numbers off the list
+      dude ls rm N...  # Remove these dudes, take plain sessions off the list
       """
 
   Scenario: Help of loops gives its line, then the form that removes loops
@@ -78,7 +78,8 @@ Feature: Help of fork, pomo and new shows their forms under the line
       """
       dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion
       dude timeout off               # Set the default limit back to 5 minutes
-      dude NAME timeout off          # Clear the time limit of that dude or dom
+      dude NAME timeout off          # Clear the time limit of that dude
+      dude dom NAME timeout off      # Clear the time limit of that dom
       """
 
   Scenario: Help of nags gives its line, then the form that clears nags
