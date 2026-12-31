@@ -1,5 +1,4 @@
-require_relative '../../../env'
-require_relative '../../../files'
+require_relative '../account_marks'
 
 module Dude
   module Interface
@@ -20,13 +19,10 @@ module Dude
           private
 
           def mark(email)
-            marks.find { |prefix, _| email.start_with?(prefix) }&.last
+            marks[AccountMarks.key(marks, email)]
           end
 
-          def marks
-            path = File.join(Env.claude, 'dude/accounts.json')
-            Files.data(Files.text(path, encoding: 'UTF-8')) || {}
-          end
+          def marks = AccountMarks.read
         end
       end
     end

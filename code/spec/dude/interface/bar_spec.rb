@@ -8,9 +8,10 @@ module Dude
       let(:switch) { Object.new }
       let(:pieces) { Object.new }
       let(:show) { Object.new }
+      let(:mark) { Object.new }
       let(:sut) do
         described_class.new(
-          state: state, switch: switch, pieces: pieces, show: show
+          state: state, switch: switch, pieces: pieces, show: show, mark: mark
         )
       end
       let(:usage) do
@@ -102,6 +103,12 @@ module Dude
         it('sorts by the words of the pieces') { expect(sorting).to eq :sorted }
 
         it('sorts no names') { expect(answer('sort')).to eq :listed }
+      end
+
+      context 'with an icon for the account' do
+        before { stub(mark).set('🎪') { :marked } }
+
+        it('sets the mark') { expect(answer('account', '🎪')).to eq :marked }
       end
 
       describe '.piece?' do

@@ -3,6 +3,7 @@ require_relative 'bar/pieces'
 require_relative 'bar/show'
 require_relative 'bar/state'
 require_relative 'bar/switch'
+require_relative 'bar/account_mark'
 require_relative 'bar/line/section_builder'
 
 module Dude
@@ -27,15 +28,17 @@ module Dude
 
       def initialize(
         state: State.new, switch: Switch.new(state),
-        pieces: Pieces.new(state, switch), show: Show.new(state, switch: switch)
+        pieces: Pieces.new(state, switch),
+        show: Show.new(state, switch: switch), mark: AccountMark.new(show)
       )
         @state = state
         @switch = switch
         @pieces = pieces
         @show = show
+        @mark = mark
       end
 
-      def run(words) = dispatch(words)
+      def run(words) = mark?(words) ? @mark.set(words.last) : dispatch(words)
 
       def named(name, *words) = @show.named(name, *names_of(words))
 
@@ -75,6 +78,10 @@ module Dude
       def piece?(words) = words.size == 2 && SWITCHES.include?(words[1])
 
       def switch?(words) = words.size == 1 && SWITCHES.include?(words.first)
+
+      def mark?(words)
+        words.size == 2 && words.first == 'account' && !words.last.ascii_only?
+      end
     end
   end
 end

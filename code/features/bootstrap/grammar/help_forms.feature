@@ -64,6 +64,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
       dude bar sort                 # Reset the order of the pieces, then list them
       dude bar sort PIECE...        # Put these pieces first, then list them
+      dude bar account ICON         # Set the icon of your account
       """
 
   Scenario: Help of dom gives its line, then the form that sorts the dudes

@@ -44,7 +44,8 @@
   ],
   "bar": [
     ["bar sort", "Reset the order of the pieces, then list them"],
-    ["bar sort PIECE...", "Put these pieces first, then list them"]
+    ["bar sort PIECE...", "Put these pieces first, then list them"],
+    ["bar account ICON", "Set the icon of your account"]
   ],
   "dom": [
     ["dom NAME sort", "Sort the dudes of a dom, the don first"]
