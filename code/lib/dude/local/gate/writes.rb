@@ -1,10 +1,12 @@
 require_relative 'copy'
 require_relative 'git'
+require_relative 'sort'
 
 module Dude
   module Local
     module Gate
       class Writes
+        TARGETS = { 'cp' => Copy, 'git' => Git, 'sort' => Sort }
         READERS = %w[
           cat head tail less more wc ls stat file diff cmp grep egrep fgrep
           rg cut tr nl od strings md5 shasum basename dirname
@@ -17,9 +19,8 @@ module Dude
         EDITORS = %w[sed awk]
         SHELLS = %w[bash sh zsh]
         SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
-        FIND_WRITES = %w[
-          -delete -exec -execdir -ok -okdir -fprint -fprint0 -fprintf -fls
-        ]
+        FIND_WRITES = %w[-delete -fprint -fprint0 -fprintf -fls]
+        EXECS = %w[-exec -execdir -ok -okdir]
 
         def initialize(name, args)
           @name = name
@@ -42,16 +43,29 @@ module Dude
         private
 
         def specific
-          return Copy.new(@args).targets if @name == 'cp'
+          klass = TARGETS[@name]
+          return klass.new(@args).targets if klass
           return @args.filter_map { |arg| arg[OF, 1] } if @name == 'dd'
-          return Git.new(@args).targets if @name == 'git'
           return find if @name == 'find'
 
           inplace if EDITORS.include?(@name)
         end
 
         def find
-          @args.intersect?(FIND_WRITES) ? @args : []
+          writes = @args.intersect?(FIND_WRITES) || execs_write?
+          writes ? @args : []
+        end
+
+        def execs_write?
+          @args.each_index.any? do |index|
+            EXECS.include?(@args[index]) &&
+              exec_writes?(@args[index + 1], @args.drop(index + 2))
+          end
+        end
+
+        def exec_writes?(program, rest)
+          name = File.basename(program.to_s)
+          SHELLS.include?(name) || Writes.new(name, rest).targets.any?
         end
 
         def inplace

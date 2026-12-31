@@ -4,7 +4,7 @@ module Dude
       class Git
         PASSES = %w[
           add blame commit diff fetch grep log ls-files push rev-parse show
-          status branch cat-file check-ignore
+          status branch cat-file check-ignore ls-tree
         ]
         VALUED = %w[-C -c]
 

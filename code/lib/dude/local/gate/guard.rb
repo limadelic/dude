@@ -1,6 +1,7 @@
 require 'shellwords'
 require_relative '../resolver'
 require_relative 'command'
+require_relative 'heredoc'
 require_relative 'writes'
 require_relative '../location'
 require_relative 'refusal'
@@ -64,11 +65,12 @@ module Dude
         end
 
         def bash_paths(command)
-          if unbalanced?(command) && command.include?('CLAUDE.local')
+          text = Heredoc.new(command).call
+          if unbalanced?(text) && text.include?('CLAUDE.local')
             raise ArgumentError, 'unbalanced quote'
           end
 
-          Statements.new(command).call.flat_map { |text| paths_in(text) }
+          Statements.new(text).call.flat_map { |part| paths_in(part) }
         end
 
         def paths_in(text)
@@ -80,7 +82,7 @@ module Dude
         end
 
         def part_paths(segment)
-          tokens = segment.scan(TOKEN)
+          tokens = segment.scan(TOKEN).take_while { !it.start_with?('#') }
           command = Command.new(tokens.map { |token| unquote(token) }).call
           redirects(tokens) + nested(command) + run(command)
         end

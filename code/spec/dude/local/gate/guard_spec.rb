@@ -54,7 +54,19 @@ module Dude
           'find /fixture/kent/CLAUDE.local.md -delete',
           'find /tmp -fprint /fixture/kent/CLAUDE.local.md',
           'find /fixture/kent/CLAUDE.local.md -exec tee {} +',
-          'xxd -r /tmp/x /fixture/kent/CLAUDE.local.md'
+          'xxd -r /tmp/x /fixture/kent/CLAUDE.local.md',
+          "cat > /fixture/kent/CLAUDE.local.md <<EOF\nsee\nEOF",
+          "cat <<EOF\nok\nEOF\ntee /fixture/kent/CLAUDE.local.md",
+          "bash <<EOF\ntee /fixture/kent/CLAUDE.local.md\nEOF",
+          "cat <<EOF\n$(tee /fixture/kent/CLAUDE.local.md)\nEOF",
+          "cat <<EOF | sh\ntee /fixture/kent/CLAUDE.local.md\nEOF",
+          'find /fixture/kent/CLAUDE.local.md -exec bash -c x {} +',
+          'sort -o /fixture/kent/CLAUDE.local.md /tmp/x',
+          'sort -o/fixture/kent/CLAUDE.local.md /tmp/x',
+          'sort --output=/fixture/kent/CLAUDE.local.md /tmp/x',
+          "ssh host <<EOF\ntee /fixture/kent/CLAUDE.local.md\nEOF",
+          %(echo "<<EOF"\ntee /fixture/kent/CLAUDE.local.md),
+          "echo $((1<<2))\ntee /fixture/kent/CLAUDE.local.md"
         ]
         script_list = [
           %(ruby -e "File.write('#{kent}','x')"),
@@ -123,7 +135,19 @@ module Dude
           'git show HEAD:/fixture/kent/CLAUDE.local.md',
           'git add /fixture/kent/CLAUDE.local.md',
           'git -C /fixture status /fixture/kent/CLAUDE.local.md',
-          'find /fixture/kent/CLAUDE.local.md -type f'
+          'find /fixture/kent/CLAUDE.local.md -type f',
+          '# read /fixture/kent/CLAUDE.local.md',
+          'ls # /fixture/kent/CLAUDE.local.md',
+          'cp /tmp/x # /fixture/kent/CLAUDE.local.md',
+          "cat > /tmp/x <<EOF\nsee /fixture/kent/CLAUDE.local.md\nEOF",
+          "cat <<'EOF'\ntee /fixture/kent/CLAUDE.local.md\nEOF",
+          %(cat <<"EOF"\ntee /fixture/kent/CLAUDE.local.md\nEOF),
+          "cat <<-EOF\n\tsee /fixture/kent/CLAUDE.local.md\n\tEOF",
+          "cat <<'EOF'\n$(tee /fixture/kent/CLAUDE.local.md)\nEOF",
+          'find . -name CLAUDE.local.md -exec grep -l x {} +',
+          'find /fixture/kent/CLAUDE.local.md -exec cat {} +',
+          'sort /fixture/kent/CLAUDE.local.md',
+          'git ls-tree HEAD /fixture/kent/CLAUDE.local.md'
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [
