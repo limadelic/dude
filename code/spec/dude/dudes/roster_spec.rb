@@ -43,6 +43,12 @@ module Dude
 
         it('puts the new row last') { mock(store).save(added) }
         it('follows core') { mock(parents).follow(data, 'dudes', ['otter']) }
+
+        context 'when the old rows have a home' do
+          let(:fig) { { 'id' => 'f1', 'home' => '/fig/dudes/fig' } }
+
+          it('keeps the home of each old row') { mock(store).save(added) }
+        end
       end
 
       describe '#claim' do

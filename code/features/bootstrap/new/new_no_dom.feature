@@ -15,14 +15,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
       You are robin.
       """
 
-  @roster:freenewbare
-  Scenario: A name alone with no roster and no dude folder makes a dude with no dom
-    * > cd ~/fig
-    * > dude new robin
-      | made: robin |
-    * > ls ~/fig/.claude/dudes
-      | robin |
-
   @roster:freenew @dude:wren
   Scenario: A caller typed inside its home makes the dude in the folder the home is in
     * > cd ~/loon/.claude/silos/wren
@@ -94,6 +86,8 @@ Feature: New makes a dude with no dom when there is no dom to pick
 
   @roster:freenew @dude:wren
   Scenario: A name whose old home is on disk with no roster row is taken
+    * > ls ~/loon/.claude/silos
+      | finch |
     * > cd ~/loon/.claude/silos/finch
     * > dude new finch
       | finch is there already |

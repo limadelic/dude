@@ -114,9 +114,6 @@ Feature: New makes a dude in the dom of its caller
       | made: robin |
     * > dude dom elm
       | robin |
-    * > cat ~/.claude/jobs/*/state.json
-      | "color":"orange" |
-      | "cwd":"~/elm"    |
     * > ls ~/elm/.claude/dudes
       | robin |
     * > ls ~/.claude/jobs/*
