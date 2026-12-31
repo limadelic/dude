@@ -246,6 +246,7 @@ module Dude
         let(:null) { edits.merge('hooks' => nil) }
         let(:empty) { edits.merge('hooks' => []) }
         let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
+        let(:auto) { { 'matcher' => 'auto', 'hooks' => [recap] } }
         let(:star) { { 'matcher' => '*', 'hooks' => [recap] } }
         let(:star_old) { { 'matcher' => '*', 'hooks' => [old_minion] } }
         let(:bash_old) { { 'matcher' => 'Bash', 'hooks' => [old_minion] } }
@@ -284,6 +285,10 @@ module Dude
 
         it 'keeps the bare recap beside a manual one' do
           expect(place('PreCompact', bare, manual)).to eq([bare])
+        end
+
+        it 'keeps the bare recap beside an auto one' do
+          expect(place('PreCompact', bare, auto)).to eq([bare])
         end
 
         it 'adds no recap to a star' do

@@ -1,7 +1,7 @@
 Feature: Recap after a clear
 
   @roster:clearseat @hook:clear
-  Scenario: After a clear the row takes the session of now
+  Scenario: After a clear the lark row takes the new session 7d3e9a10-4000-4000-8000-000000000002, not the old 0001
     * > dude recap
       """
       Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
@@ -11,7 +11,7 @@ Feature: Recap after a clear
       | 7d3e9a10-4000-4000-8000-000000000002 |
 
   @roster:clearseat @hook:ghost
-  Scenario: A session the roster does not know leaves the row as it is
+  Scenario: After a clear of the unknown session 7d3e9a10-4000-4000-8000-000000000003 the lark row keeps 0001
     * > dude recap
       """
       Your local: ~/fig/CLAUDE.local.md.
@@ -21,7 +21,7 @@ Feature: Recap after a clear
       | 7d3e9a10-4000-4000-8000-000000000001 |
 
   @roster:removedclear @hook:clearfork
-  Scenario: A clear of a fork of a removed dude gives the new session its rules
+  Scenario: After a clear, fork dude ⑂ feat of the removed dude gets the rules of dude
     * > dude rm dude
       | removed: dude |
     * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md
