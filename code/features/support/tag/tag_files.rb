@@ -7,6 +7,7 @@ require_relative 'tag_programs'
 require_relative '../run/constants'
 
 module TagFiles
+  NoSuchProcess = Errno::ESRCH
   ROOT = DudeGrammar::Constants::ROOT
   include DfStub, DuStub, TagJobs, TagLock, TagPrograms
 
@@ -112,7 +113,7 @@ module TagFiles
     lock = File.join(@home, 'pomo.lock')
     pid = File.exist?(lock) ? File.read(lock).to_i : 0
     Process.kill('TERM', -pid) if @pomo_status && pid.positive?
-  rescue Errno::ESRCH
+  rescue NoSuchProcess
     nil
   end
 

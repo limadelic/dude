@@ -68,7 +68,7 @@ class MinionShell
     Tempfile.create('minion') do |file|
       pid = Process.spawn(
         @env, 'zsh', '-lic', command,
-        chdir: @dir, in: File::NULL, out: file, err: file, pgroup: true
+        chdir: @dir, in: '/dev/null', out: file, err: file, pgroup: true
       )
       status = Process.wait2(pid).last
       [File.read(file.path), '', status.exitstatus]

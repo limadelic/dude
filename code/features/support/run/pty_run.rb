@@ -5,6 +5,8 @@ require_relative '../guards/open_check'
 require_relative '../guards/path/guard'
 
 module PtyRun
+  Expired = Timeout::Error
+  EIO = Errno::EIO
   OpenCheck = Spec::OpenCheck
   Guard = Spec::Path::Guard
   REPLIES = { 'yes' => "y\n", 'no' => "n\n", 'ctrl-c' => "\x03" }.freeze
@@ -21,7 +23,7 @@ module PtyRun
 
   def in_time(output, &)
     Timeout.timeout(120, &)
-  rescue Timeout::Error
+  rescue Expired
     raise "No answer from the terminal, its screen: #{output.inspect}"
   end
 
@@ -37,7 +39,7 @@ module PtyRun
     read_until(reader, output, PROMPT)
     writer.print(reply)
     drain(reader, output)
-  rescue EOFError, Errno::EIO
+  rescue EOFError, EIO
     nil
   end
 

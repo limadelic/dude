@@ -1,3 +1,5 @@
+DOTMATCH = File::FNM_DOTMATCH
+
 require 'fileutils'
 require 'json'
 require 'open3'
@@ -19,7 +21,7 @@ HOME_ROSTERS = %w[
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
-  files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
+  files = Dir.glob(File.join(@home, '**', '*.{json,md}'), DOTMATCH)
   files.each do |path|
     File.write(path, File.read(path).gsub('$HOME', File.realpath(@home)))
   end

@@ -3,6 +3,7 @@ require 'open3'
 require 'tmpdir'
 
 module GemSandbox
+  PATH_SEP = File::PATH_SEPARATOR
   RUBY_ASKS = 'puts Dir.home, Dir.tmpdir, Gem.bindir'.freeze
 
   def self.check!(env, root)
@@ -17,7 +18,7 @@ module GemSandbox
     home, tmp, bin = ask(env, 'ruby', '-rtmpdir', '-e', RUBY_ASKS)
     gem_home = ask(env, 'gem', 'env', 'home').first.to_s
     gem_path = ask(env, 'gem', 'env', 'gempath')
-      .first.split(File::PATH_SEPARATOR)
+      .first.split(PATH_SEP)
     [['HOME', home], ['GEM_HOME', gem_home]] +
       gem_path.map { ['GEM_PATH', _1] } +
       [['Gem.bindir', bin], ['TMPDIR', tmp]]

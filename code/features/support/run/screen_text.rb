@@ -6,6 +6,7 @@ require_relative '../guards/open_check'
 require_relative '../guards/path/guard'
 
 module ScreenText
+  NAMES = Spec::OpenCheck::NAMES
   ANSI = DudeGrammar::Constants::ANSI
   OpenCheck = Spec::OpenCheck
   Guard = Spec::Path::Guard
@@ -33,7 +34,7 @@ module ScreenText
   end
 
   def guarded
-    OpenCheck::NAMES
+    NAMES
   end
 
   def command_env(home: @home, pomo: pomo_env)
