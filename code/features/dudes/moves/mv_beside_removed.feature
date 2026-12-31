@@ -23,6 +23,10 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
     * > dude ls
       | walter |
+    * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
+      """
+      2
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -37,5 +41,9 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
     * > dude ls
       | sage |
+    * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
+      """
+      2
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
