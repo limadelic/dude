@@ -52,6 +52,8 @@ module Dude
         it { expect(cron('rake', loop_of('15 Mins rake'))).to be_nil }
         it { expect(cron('rake', loop_of('rake every hour'))).to be_nil }
         it { expect(cron('rake', loop_of('rake cada hora'))).to be_nil }
+        it { expect(cron('rake', loop_of('rake each hour'))).to be_nil }
+        it { expect(cron('rake', loop_of('rake each 5 minutes'))).to be_nil }
         it { expect(cron('rake', loop_of('rake hour'))).to eq refused }
         it { expect(cron('rake', loop_of('5m rake'))).to be_nil }
         it { expect(cron('rake', loop_of('rake every 2 hours'))).to be_nil }
@@ -63,9 +65,22 @@ module Dude
       end
 
       context 'with a prompt of the last message in plain text' do
-        let(:sand_now) { 'rake the sand now' }
+        let(:now) { 'rake the sand now' }
+        let(:tail) { 'rake the sand every 5 minutes' }
+        let(:front) { 'every 5 minutes rake the sand' }
+        let(:looped) { 'make a loop every 5 minutes: rake the sand' }
+        let(:build) { 'check the build each hour, and do not push' }
 
-        it { expect(cron('rake the sand', said(sand_now))).to be_nil }
+        def plain(text, prompt = 'rake the sand') = cron(prompt, said(text))
+
+        it { expect(plain('rake the sand')).to be_nil }
+        it { expect(plain(tail)).to be_nil }
+        it { expect(plain(front)).to be_nil }
+        it { expect(plain(looped)).to be_nil }
+        it { expect(plain(now)).to eq refused }
+        it { expect(plain('do not rake the sand')).to eq refused }
+        it { expect(plain(build, 'push')).to eq refused }
+        it { expect(plain(build, 'check the build')).to eq refused }
         it { expect(wake('rake the sand', said('rake the sand'))).to be_nil }
         it { expect(cron('rake gate', said('rake the sand'))).to eq refused }
       end
@@ -80,17 +95,26 @@ module Dude
       context 'with a stop' do
         it { expect(delete(loop_of('15 mins x'))).to be_nil }
         it { expect(delete(said('stop the loop'))).to be_nil }
-        it { expect(delete(said('Loop it'))).to be_nil }
+        it { expect(delete(said('kill your loop'))).to be_nil }
+        it { expect(delete(said('loop off'))).to be_nil }
+        it { expect(delete(said('quita el loop'))).to be_nil }
+        it { expect(delete(said('Loop it'))).to eq refused }
         it { expect(delete(said('stop'))).to eq refused }
         it { expect(delete({})).to eq refused }
         it { expect(delete(loop_of(''))).to be_nil }
         it { expect(delete(said('rake the sand'))).to eq refused }
+        it { expect(delete(said('do not stop the loop'))).to eq refused }
+        it { expect(delete(said('never kill your loop'))).to eq refused }
+        it { expect(delete(said('why is your loop so slow?'))).to eq refused }
       end
 
       context 'with a ScheduleWakeup that stops' do
         let(:stop) { { 'stop' => true } }
 
-        it { expect(reason('ScheduleWakeup', stop, said('loop'))).to be_nil }
+        def quit(text) = reason('ScheduleWakeup', stop, said(text))
+
+        it { expect(quit('stop the loop')).to be_nil }
+        it { expect(quit('loop')).to eq refused }
         it { expect(reason('ScheduleWakeup', stop, loop_of('x'))).to be_nil }
         it { expect(reason('ScheduleWakeup', stop, said('x'))).to eq refused }
         it { expect(reason('ScheduleWakeup', stop, nil)).to eq refused }

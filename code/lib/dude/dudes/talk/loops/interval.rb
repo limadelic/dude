@@ -9,7 +9,7 @@ module Dude
           ].freeze
           UNIT = UNITS.join('|')
           TIMED = /\A\d+\s*(?:#{UNIT})?\z/i
-          EVERY = /\A(?:every|cada)\s+(?:\d+\s*)?(?:#{UNIT})\z/i
+          EVERY = /\A(?:every|each|cada)\s+(?:\d+\s*)?(?:#{UNIT})\z/i
 
           def self.rest?(text)
             text.empty? || TIMED.match?(text) || EVERY.match?(text)

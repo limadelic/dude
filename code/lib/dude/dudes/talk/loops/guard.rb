@@ -1,5 +1,7 @@
 require_relative 'human'
 require_relative 'interval'
+require_relative 'plain'
+require_relative 'stop'
 
 module Dude
   module Dudes
@@ -9,7 +11,6 @@ module Dude
           TOOLS = %w[CronCreate CronDelete ScheduleWakeup].freeze
           AUTONOMOUS = '<<autonomous-loop'.freeze
           LOOP = '/loop '.freeze
-          WORD = /\bloop\b/i
           REFUSAL = 'only the human changes a loop, in their own words'.freeze
 
           def initialize(data, human)
@@ -55,7 +56,7 @@ module Dude
 
           def stopping?
             kind, text = found[:last]
-            kind == :loop || WORD.match?(text.to_s)
+            kind == :loop || Stop.order?(text.to_s)
           end
 
           def from_loop?
@@ -65,7 +66,7 @@ module Dude
             Interval.rest?(args.sub(prompt, '').strip)
           end
 
-          def from_text? = prompt? && found[:plain].to_s.include?(prompt)
+          def from_text? = prompt? && Plain.new(found[:plain]).carries?(prompt)
 
           def bare_loop? = found.key?(:loop) && Interval.rest?(found[:loop])
         end

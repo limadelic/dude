@@ -16,3 +16,8 @@ Feature: Only the human changes a loop, in their own words (stop)
   Scenario: The human typed `stop the loop`: finch can stop the loop
     * > CronDelete(a1b2c3)
       | allowed |
+
+  @roster:loop_i @dude:finch
+  Scenario: The human asked `why is your loop so slow?`: finch cannot stop the loop
+    * > CronDelete(a1b2c3)
+      | only the human changes a loop, in their own words |
