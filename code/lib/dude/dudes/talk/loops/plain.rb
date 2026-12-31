@@ -9,6 +9,7 @@ module Dude
           LOOP_END = /\bloops?\b(.*)\z/i
           NOT = /\b(?:do\s+not|don['’]t|never)\b/i
           ASKS = /\A(?:please\s+|\w+,\s*)?(?:can|could|will|would)\s+you\b/i
+          QUESTION = /\?(?=\s|\z)/
 
           def initialize(text)
             @text = text.to_s
@@ -25,7 +26,18 @@ module Dude
 
           private
 
-          def asked? = @text.include?('?') && !ASKS.match?(@text)
+          def asked?
+            QUESTION.match?(@text) && !ASKS.match?(@text) && !task?
+          end
+
+          def task?
+            before, after = @text.split(':', 2)
+            after && QUESTION.match?(after) && scheduled?(before)
+          end
+
+          def scheduled?(text)
+            LOOP.match?(text) || Interval.period?(text)
+          end
 
           def tail(text) = Interval.rest?(text)
 

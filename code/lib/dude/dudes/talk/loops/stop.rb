@@ -4,18 +4,21 @@ module Dude
       module Loops
         class Stop
           WORDS = %w[
-            stop kill cancel delete remove drop cut quit
-            para quita mata borra
+            stop kill cancel delete remove drop cut quit rm
+            quita mata borra
           ].freeze
           ENDS = 'end\s+(?:the|it|this|that|them|all|your|loops?)'
           NAMES = "#{WORDS.join('|')}|#{ENDS}"
+          PARA = /(?:\A|[[:punct:]])\s*para\b/i
           WORD = /\bloops?\b/i
           TURN = /\b(?:turn|switch|shut)\s+(?:\w+\s+)*off\b/i
-          LOOP_OFF = /loops?\s+(?:\d+\s+)?off\b/i
-          STOP = /\b(?:#{NAMES})\b|#{TURN}|#{LOOP_OFF}/i
-          NEGATION = /\b(?:do\s+not|don['’]t|never|no)\s+(?:\w+\s+)*/i
-          NEGATED = /#{NEGATION}(?:#{NAMES}|off)\b/i
-          ASK = /\A\s*(?:why|how|when|did|does|is)\b/i
+          LOOP_OFF = /loops?\s+(?!is\b)(?:\w+\s+){0,2}off\b/i
+          STOP = /\b(?:#{NAMES})\b|#{PARA}|#{TURN}|#{LOOP_OFF}/i
+          NOT = %q(do[ \t]+not|never|no|not|\w+n['’]t)
+          NEGATION = /\b(?:#{NOT})[ \t]+(?:\w+[ \t]+)*/i
+          NEGATED = /#{NEGATION}(?:#{NAMES}|para|off)\b/i
+          QUESTION = %w[why how when did does is should what who are which]
+          ASK = /\A\s*(?:#{QUESTION.join('|')})\b/i
 
           def self.order?(text)
             WORD.match?(text) && !ASK.match?(text) &&

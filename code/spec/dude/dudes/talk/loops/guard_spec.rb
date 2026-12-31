@@ -80,6 +80,11 @@ module Dude
         let(:fix) { 'Fix this: run the tests' }
         let(:broken) { 'your loop is broken, rake the sand' }
         let(:just) { 'the build takes an hour each day, why? just curious' }
+        let(:url) do
+          'check https://ci.acme.com/runs?branch=wip every 5 minutes'
+        end
+        let(:colon) { 'every 10 minutes check this: is the build green?' }
+        let(:loop_colon) { 'make a loop every 5 minutes: is the build green?' }
 
         def plain(text, prompt = 'rake the sand') = cron(prompt, said(text))
 
@@ -112,6 +117,9 @@ module Dude
         it { expect(plain('loop this: rake the sand')).to be_nil }
         it { expect(plain(broken)).to eq refused }
         it { expect(plain(just, just)).to eq refused }
+        it { expect(plain(url, url)).to be_nil }
+        it { expect(plain(colon, colon)).to be_nil }
+        it { expect(plain(loop_colon, loop_colon)).to be_nil }
         it { expect(cron('rake gate', said('rake the sand'))).to eq refused }
       end
 
@@ -126,6 +134,8 @@ module Dude
         let(:hour) { said('the loop runs at the end of the hour') }
         let(:want) { said("I don't want to stop the loop") }
         let(:please) { said('please do not ever stop the loop') }
+        let(:haz) { said('haz un loop para revisar el build') }
+        let(:green) { said('if the build is green, stop the loop') }
 
         it { expect(delete(loop_of('15 mins x'))).to be_nil }
         it { expect(delete(said('stop the loop'))).to be_nil }
@@ -155,6 +165,20 @@ module Dude
         it { expect(delete(said('why did the loop stop?'))).to eq refused }
         it { expect(delete(said('no stop the loop'))).to eq refused }
         it { expect(delete(said('can you stop the loop?'))).to be_nil }
+        it { expect(delete(said('dude loops 1 2 off'))).to be_nil }
+        it { expect(delete(said('dude loops finch off'))).to be_nil }
+        it { expect(delete(said('dude loops 1 rm'))).to be_nil }
+        it { expect(delete(said('dude loops rm 2'))).to be_nil }
+        it { expect(delete(said('the loop is off by an hour'))).to eq refused }
+        it { expect(delete(said("never push\nstop the loop"))).to be_nil }
+        it { expect(delete(said('the loop must not stop'))).to eq refused }
+        it { expect(delete(said("the loop doesn't stop"))).to eq refused }
+        it { expect(delete(said('should we stop the loop?'))).to eq refused }
+        it { expect(delete(said('what will stop the loop?'))).to eq refused }
+        it { expect(delete(green)).to be_nil }
+        it { expect(delete(haz)).to eq refused }
+        it { expect(delete(said('para el loop'))).to be_nil }
+        it { expect(delete(said('ya, para el loop'))).to be_nil }
       end
 
       context 'with a peer message that orders the delete' do
