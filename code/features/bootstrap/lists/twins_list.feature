@@ -1,10 +1,11 @@
 Feature: Twins lists the sessions that share a name and the strays
 
   @roster:doubled
-  Scenario: Twins lists the two sessions called plum.finch, and the stray fig.lark, a session in a folder that is no dom
+  Scenario: Twins lists the sessions 4901 and 4902 named plum.finch, and the stray fig.lark, a session in a folder that is no dom
     * > dude twins
-      | "pid": 4901 |
-      | "pid": 4902 |
+      | plum.finch |
+      | 4901 |
+      | 4902 |
       | fig.lark |
 
   @roster:doubled @claude:none
