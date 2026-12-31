@@ -45,7 +45,6 @@ Feature: Cat prints the local files the caller reads
 
       # Rules
 
-      - keep the sprouts damp: twice a day
       - names: one word
 
       Contents of ~/.claude/CLAUDE.local.md:
@@ -111,7 +110,6 @@ Feature: Cat prints the local files the caller reads
 
       # Rules
 
-      - keep the sprouts damp: twice a day
       - names: one word
 
       Contents of ~/.claude/CLAUDE.local.md:
