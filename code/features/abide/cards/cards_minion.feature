@@ -6,6 +6,6 @@ Feature: A minion of finch cannot do card work (robin owns the cards)
       | cards are for @robin, send it to them |
 
   @roster:cards @dude:robin @minion
-  Scenario: A minion of robin can name a card command (robin owns the cards)
-    * > echo gh issue view 7
-      | gh issue view 7 |
+  Scenario: A minion of robin can read a card (robin owns the cards)
+    * > Bash(gh issue view 7)
+      | allowed |

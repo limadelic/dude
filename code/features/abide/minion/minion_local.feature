@@ -35,50 +35,36 @@ Feature: The local of a dude
     * > Read(~/reef/.claude/silos/sage/CLAUDE.local.md)
       | allowed |
 
-  @roster:linked
-  Scenario Outline: The main session of a dude is denied an edit by <way>
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
+  @roster:linked @dude:dune
+  Scenario Outline: The main session of a dude cannot edit <way>
+    * > Edit(<path>)
+      | send the minion |
 
-    @hook:local_link
     Examples:
-      | way                    |
-      | a link to another file |
-
-    @hook:local_link_up
-    Examples:
-      | way                           |
-      | a link and back up to its own |
-
-    @hook:local_link_beside
-    Examples:
-      | way                             |
-      | a link that ends beside its own |
+      | way                                                        | path                           |
+      | the local of reef through a link in dune                     | ~/dune/link.md                 |
+      | the local of reef through a link in dune and back up         | ~/dune/in/../CLAUDE.local.md   |
+      | the local of dune through a link in reef and back up         | ~/reef/out/../CLAUDE.local.md  |
 
   @roster:folders
-  Scenario Outline: The main session of a dude is denied <case>
-    * > dude minion
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
+  Scenario: The main session of a dude cannot read its own local with Bash
+    * > Bash(cat ~/dune/.claude/silos/sage/CLAUDE.local.md)
+      | send the minion |
 
-    @hook:bash_on_own_local
+  @roster:linked @dude:dune
+  Scenario Outline: The main session of a dude can edit <case>
+    * > Edit(<path>)
+      | allowed |
+
     Examples:
-      | case                  |
-      | Bash on its own local |
+      | case                                  | path                  |
+      | its own local through a link to dune  | ~/way/CLAUDE.local.md |
 
-  @roster:linked
-  Scenario Outline: The main session of a dude can edit its own local <case>
-    * > dude minion
+  @roster:linked @dude:reed
+  Scenario Outline: The main session of a dude can edit <case>
+    * > Edit(<path>)
+      | allowed |
 
-    @hook:own_local_link
     Examples:
-      | case      |
-      | by a link |
-
-    @hook:own_local_missing
-    Examples:
-      | case              |
-      | that is not there |
+      | case                                  | path                   |
+      | a local of reed that is not there yet | ~/reed/CLAUDE.local.md |

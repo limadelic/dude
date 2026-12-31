@@ -51,6 +51,7 @@ class ToolCall
     return { 'file_path' => @shell.path(arg) } if FILES.include?(tool)
     return agent_input(arg) if tool == 'Agent'
     return send_input(arg) if tool == 'SendMessage'
+    return { 'command' => arg } if tool == 'Bash'
 
     loop_input(tool, arg)
   end
