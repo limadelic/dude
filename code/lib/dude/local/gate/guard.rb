@@ -6,11 +6,14 @@ require_relative 'writes'
 require_relative '../location'
 require_relative 'refusal'
 require_relative 'statements'
+require_relative '../../minion/bash/unquoted'
 
 module Dude
   module Local
     module Gate
       class Guard
+        Unquoted = Minion::Bash::Unquoted
+        PART = Unquoted::PART
         REDIRECT = />>?&?\|?(.*)\z/
         LOCAL = /\ACLAUDE\.local.*\.md\z/
         ITEM = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<=>)[&|]|&(?=>)|[^;&|\n'"]/
@@ -65,12 +68,16 @@ module Dude
         end
 
         def bash_paths(command)
-          text = Heredoc.new(command).call
+          text = uncommented(Heredoc.new(command).call)
           if unbalanced?(text) && text.include?('CLAUDE.local')
             raise ArgumentError, 'unbalanced quote'
           end
 
           Statements.new(text).call.flat_map { |part| paths_in(part) }
+        end
+
+        def uncommented(text)
+          text.scan(PART).reject { it.start_with?('#') }.join
         end
 
         def paths_in(text)

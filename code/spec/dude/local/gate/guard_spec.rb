@@ -66,7 +66,26 @@ module Dude
           'sort --output=/fixture/kent/CLAUDE.local.md /tmp/x',
           "ssh host <<EOF\ntee /fixture/kent/CLAUDE.local.md\nEOF",
           %(echo "<<EOF"\ntee /fixture/kent/CLAUDE.local.md),
-          "echo $((1<<2))\ntee /fixture/kent/CLAUDE.local.md"
+          "echo $((1<<2))\ntee /fixture/kent/CLAUDE.local.md",
+          "tee #{kent} <<EOF\nx\nEOF",
+          "/bin/bash <<EOF\ntee #{kent}\nEOF",
+          "bash -x <<EOF\ntee #{kent}\nEOF",
+          "sudo bash <<EOF\ntee #{kent}\nEOF",
+          "env X=1 sh <<EOF\ntee #{kent}\nEOF",
+          "cat <<EOF | /bin/sh\ntee #{kent}\nEOF",
+          "cd x && bash -s <<EOF\ntee #{kent}\nEOF",
+          "cat <<'EOF' | bash\ntee #{kent}\nEOF",
+          "ls # it's\ntee #{kent}\nls # x'",
+          'sort /tmp/x -o /fixture/kent/CLAUDE.local.md',
+          'sort /tmp/x --output /fixture/kent/CLAUDE.local.md',
+          'sort /tmp/x -o/fixture/kent/CLAUDE.local.md',
+          "sudo -u x bash <<EOF\ntee #{kent}\nEOF",
+          "env -i bash <<EOF\ntee #{kent}\nEOF",
+          "cat <<EOF | sudo bash\ntee #{kent}\nEOF",
+          "cat <<EOF | ssh host\ntee #{kent}\nEOF",
+          "cat > /tmp/run.sh <<EOF && bash /tmp/run.sh\ntee #{kent}\nEOF",
+          "cat <<EOF |bash\ntee #{kent}\nEOF",
+          "cat <<EOF|bash\ntee #{kent}\nEOF"
         ]
         script_list = [
           %(ruby -e "File.write('#{kent}','x')"),
@@ -147,7 +166,15 @@ module Dude
           'find . -name CLAUDE.local.md -exec grep -l x {} +',
           'find /fixture/kent/CLAUDE.local.md -exec cat {} +',
           'sort /fixture/kent/CLAUDE.local.md',
-          'git ls-tree HEAD /fixture/kent/CLAUDE.local.md'
+          'git ls-tree HEAD /fixture/kent/CLAUDE.local.md',
+          "gh pr create --body-file - <<'EOF'\ntee #{kent}\nEOF",
+          "git commit -F - <<'EOF'\ntee #{kent}\nEOF",
+          "cd x && cat > /tmp/x <<'EOF'\ntee #{kent}\nEOF",
+          "cat > /tmp/run.sh <<'EOF'\ntee #{kent}\nEOF",
+          "ls # don't touch #{kent}",
+          "sort #{kent} -o /tmp/x",
+          "sort -o /tmp/x #{kent}",
+          "sort /tmp/x --output /tmp/y #{kent}"
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [

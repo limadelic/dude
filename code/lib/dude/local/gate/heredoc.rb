@@ -4,39 +4,56 @@ module Dude
       class Heredoc
         START = /(?<!<)<<(-?)(['"]?)(\w+)\2/
         SUBSTITUTION = /\$\(([^()`]*)\)|`([^`]*)`/
-        SHELL = /\b(?:bash|sh|zsh)\b/
-        DATA = /\A\s*cat\b/
+        SEPARATOR = /;|&&|\|\||\||\(/
+        SHELLS = %w[bash sh zsh ssh]
         Doc = Struct.new(:word, :dash, :mode)
 
         def initialize(command)
           @command = command
+          @lines = command.each_line.to_a
         end
 
         def call
           doc = nil
-          @command.each_line.flat_map do |line|
-            doc, out = doc ? step(doc, line) : start(line)
+          @lines.each_with_index.flat_map do |line, index|
+            doc, out = doc ? step(doc, line) : start(line, index)
             out
           end.join
         end
 
         private
 
-        def start(line)
+        def start(line, index)
           match = START.match(line)
           return [nil, [line]] unless match
 
-          [Doc.new(match[3], match[1] == '-', mode(line, match[2])), [line]]
+          doc = Doc.new(match[3], match[1] == '-', mode(line, match))
+          return [nil, [line]] unless closed?(doc, index)
+
+          [doc, [line]]
+        end
+
+        def closed?(doc, index)
+          @lines.drop(index + 1).any? { ends?(doc, it) }
         end
 
         def step(doc, line)
           [(doc unless ends?(doc, line)), body(doc, line)]
         end
 
-        def mode(line, quote)
-          return :shell if SHELL.match?(line) || !DATA.match?(line)
+        def mode(line, match)
+          return :shell if shell?(line, match)
 
-          quote.empty? ? :expand : :literal
+          match[2].empty? ? :expand : :literal
+        end
+
+        def shell?(line, match)
+          head = line[0...match.begin(0)].split(SEPARATOR, -1).last.to_s
+          shells?(head) || shells?(line[match.end(0)..])
+        end
+
+        def shells?(text)
+          text.split(/[\s;&|()]+/).any? { SHELLS.include?(File.basename(it)) }
         end
 
         def ends?(doc, line)
