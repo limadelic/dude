@@ -5,7 +5,6 @@ require 'tempfile'
 class MinionShell
   SESSION = 'sid-dune-sage'.freeze
   AGENT = 'a1'.freeze
-  BACKGROUND = ' &'.freeze
   ROW = {
     'hook_event_name' => 'PreToolUse',
     'permission_mode' => 'bypassPermissions'
@@ -63,11 +62,7 @@ class MinionShell
 
   def transcript = File.join(jobs, "#{@session}.jsonl")
 
-  def bash_input(command)
-    background = command.end_with?(BACKGROUND)
-    text = background ? command.delete_suffix(BACKGROUND) : command
-    { 'command' => text, 'run_in_background' => background }
-  end
+  def bash_input(command) = { 'command' => command }
 
   def real(command)
     Tempfile.create('minion') do |file|
