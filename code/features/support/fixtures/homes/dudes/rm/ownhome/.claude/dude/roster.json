@@ -1,0 +1,10 @@
+{
+  "doms": {},
+  "dudes": {
+    "otter": {
+      "id": "7f1a2b70-4000-4000-8000-000000004000",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/dudes/otter"
+    }
+  }
+}

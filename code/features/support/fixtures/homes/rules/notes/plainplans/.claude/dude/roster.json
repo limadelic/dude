@@ -1,0 +1,14 @@
+{
+  "silos": {
+    "dude": {
+      "id": "7f1a2b72-4000-4000-8000-000000004002",
+      "emoji": "🎲",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/dude"
+    }
+  },
+  "doms": {
+    "fig": { "label": "fig", "path": "$HOME/fig", "don": "fig" }
+  }
+}
