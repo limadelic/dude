@@ -106,7 +106,7 @@ module Dude
 
         def local_title(name)
           title = Body.heading(name.join(' '))
-          Terminal.abort USAGE if title.nil? || !Body.numbered?(title)
+          Terminal.abort USAGE if title.nil? || title == 'Riley'
           title
         end
 

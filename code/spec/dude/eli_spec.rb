@@ -1,7 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/eli'
 require_relative '../../lib/dude/claude/linter'
-require_relative '../../lib/dude/claude/titles'
 
 include Eli
 
@@ -43,12 +42,6 @@ module Dude
       before { stub(Sections).local { template } }
 
       it('gives the template sections') { expect(sections).to eq(['Gig']) }
-    end
-
-    describe '.numbered?' do
-      before { stub(Claude::Titles).numbered?('Todo') { true } }
-
-      it('asks the titles') { expect(Eli.numbered?('Todo')).to eq(true) }
     end
 
     describe '.argv' do

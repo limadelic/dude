@@ -218,22 +218,6 @@ Feature: The Locals section of a core lists its live forks
         ~lark ⑂ dew
       """
 
-  Scenario: The Locals of a core has no numbers and rm is refused
-    * > dude otter locals
-      """
-      otter
-      - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md
-      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
-      """
-    * > dude otter locals rm 1
-      | locals cannot be numbered, cut a line with: dude set KEY off |
-    * > dude otter set dew off
-    * > dude otter locals
-      """
-      otter
-      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
-      """
-
   @roster:noid
   Scenario: A fork of a dude with no session is refused
     * > dude otter new fork kit

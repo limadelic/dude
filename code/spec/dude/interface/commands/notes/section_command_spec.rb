@@ -47,7 +47,6 @@ module Dude
               stub(body).lines { section }
               stub(Local::Body).new(path, verb) { body }
             end
-            stub(Local::Body).numbered?(anything) { true }
           end
 
           describe '#call' do
@@ -138,25 +137,9 @@ module Dude
               let(:names) { ['wren'] }
               let(:sections) { { ['wren.md', 'riley'] => ["- keep\n"] } }
 
-              before do
-                stub(Local::Body).numbered?('riley') { false }
-                mock(Terminal).puts("wren\n- keep\n")
-              end
+              before { mock(Terminal).puts("wren\n- keep\n") }
 
               it('prints the riley lines as they are') { sut.call }
-            end
-
-            context 'when the template has no bullets for the verb' do
-              let(:words) { %w[ls locals] }
-              let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'locals'] => ["- dew: x\n"] } }
-
-              before do
-                stub(Local::Body).numbered?('locals') { false }
-                mock(Terminal).puts("wren\n- dew: x\n")
-              end
-
-              it('prints the lines without numbers') { sut.call }
             end
 
             context 'when no dude has a section line' do

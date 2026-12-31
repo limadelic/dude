@@ -95,7 +95,7 @@ module Dude
 
           def lines_of(path)
             lines = Body.new(path, verb).lines
-            Body.numbered?(verb) ? Items.new(lines).numbered : lines
+            verb == 'riley' ? lines : Items.new(lines).numbered
           end
 
           def caller_name

@@ -25,17 +25,6 @@ module Dude
         end
       end
 
-      describe '.numbered?' do
-        before do
-          stub(Eli).sections { ['Todo', 'Riley'] }
-          stub(Eli).numbered?('Todo') { true }
-          stub(Eli).numbered?('Riley') { false }
-        end
-
-        it('todos numbered') { expect(Body.numbered?('todos')).to eq(true) }
-        it('riley no numbers') { expect(Body.numbered?('riley')).to eq(false) }
-      end
-
       describe '#lines' do
         before { mock(Text).read(path) { text } }
 

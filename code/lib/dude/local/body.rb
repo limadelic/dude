@@ -16,8 +16,6 @@ module Dude
 
       def self.section_of(word) = ALIASES.fetch(word, word)
 
-      def self.numbered?(word) = Eli.numbered?(heading(word))
-
       def self.heading(word, names = sections)
         names.find { |name| name.casecmp?(section_of(word)) }
       end

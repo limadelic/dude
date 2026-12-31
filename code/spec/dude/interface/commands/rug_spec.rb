@@ -20,7 +20,6 @@ module Dude
         before do
           stub(Rug::Github).new { github }
           stub(Rug::Choice).repo { rug_repo }
-          stub(Local::Body).numbered?(anything) { true }
         end
 
         context 'with a repo word that is the rug' do
@@ -203,25 +202,10 @@ module Dude
         end
 
         context 'with the riley section as the local section' do
-          before do
-            stub(Local::Body).heading('riley') { 'Riley' }
-            stub(Local::Body).numbered?('Riley') { false }
-          end
+          before { stub(Local::Body).heading('riley') { 'Riley' } }
 
           it('aborts on the usage') do
             expect_abort(usage) { sut.run(%w[rules cp 1 local riley]) }
-          end
-        end
-
-        context 'with the locals section as the local section' do
-          before do
-            stub(Local::Body).heading('locals') { 'Locals' }
-            stub(Local::Body).numbered?('Locals') { false }
-            dont_allow(Rug::Lines).new
-          end
-
-          it('aborts on the usage') do
-            expect_abort(usage) { sut.run(%w[rules cp 1 local locals]) }
           end
         end
 
