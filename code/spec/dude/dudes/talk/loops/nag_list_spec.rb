@@ -78,6 +78,15 @@ module Dude
         it('lists one numbered row') { expect(got).to eq(sonos) }
       end
 
+      describe 'a blocked job whose detail is a compact summary' do
+        let(:texts) { job(detail: summary) }
+        let(:summary) do
+          'Summary. If you need specific details from before compaction'
+        end
+
+        it('leaves out the job') { expect(got).to eq([]) }
+      end
+
       describe 'a job that is not blocked' do
         %w[done working].each do |state|
           context "when it is #{state}" do

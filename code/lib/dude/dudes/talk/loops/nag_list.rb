@@ -20,6 +20,7 @@ module Dude
 
           DAY = 86_400
           HOUR = 3600
+          SUMMARY = 'If you need specific details from before compaction'
 
           def call(picked)
             table(picked)
@@ -49,9 +50,15 @@ module Dude
 
           def blocked
             job_states
-              .select { |_path, state| state['state'] == 'blocked' }
+              .select { |_path, state| blocked?(state) }
               .map(&:first)
           end
+
+          def blocked?(state)
+            state['state'] == 'blocked' && !summary?(state['detail'])
+          end
+
+          def summary?(text) = text.to_s.include?(SUMMARY)
 
           def waiting
             all_rows
