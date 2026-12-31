@@ -370,6 +370,9 @@ module Dude
         end
         let(:mixed) { { 'hooks' => [minion, user] } }
         let(:data) { all_hooks([mixed], [mixed], [bare], [compact], [bare]) }
+        def prompt(*lines)
+          { 'hooks' => { 'UserPromptSubmit' => [{ 'hooks' => lines }] } }
+        end
 
         it 'takes out only ours and keeps the user hooks' do
           expect(sut.clear(data)).to eq(user_only)
@@ -393,6 +396,12 @@ module Dude
 
         it 'keeps null groups as they are' do
           expect(sut.clear(null_data)).to eq(null_data)
+        end
+
+        it('takes out all of ours') { expect(sut.clear(placed)).to eq({}) }
+
+        it('keeps the user hook of the prompt') do
+          expect(sut.clear(prompt(user, recap))).to eq(prompt(user))
         end
 
         it 'does not change its input' do
