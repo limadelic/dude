@@ -65,10 +65,11 @@ Feature: Mv renames a dude and moves it into a dom in one command
 
   @roster:folders
   Scenario: A dom with no label refuses the rename and changes nothing
+    * > cp ~/.claude/dude/roster.json ~/before
     * > dude bay.reed ⑂ tide mv tern dom reef
       | no label for reef |
-    * > cat ~/.claude/dude/roster.json
-      | "bay.reed ⑂ tide": { |
+    * > diff -s ~/before ~/.claude/dude/roster.json
+      | are identical |
 
   Scenario: A fork leaves its parent and moves into a dom, then turns off and on
     * > dude otter ⑂ dew mv crowd dom plum
