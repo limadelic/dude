@@ -39,6 +39,12 @@ module Dude
       nil
     end
 
+    def self.head(path)
+      open(path) { _1.gets }
+    rescue SystemCallError
+      nil
+    end
+
     def self.text(path, **options)
       read(path, **options)
     rescue SystemCallError

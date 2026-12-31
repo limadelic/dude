@@ -40,11 +40,26 @@ module Dude
         Files.found(File.join(base, "agent-#{agent}.jsonl"))&.lines || []
       end
 
+      def jobs(transcript, prompt)
+        return [] unless transcript && prompt
+
+        base = File.join(transcript.delete_suffix('.jsonl'), 'subagents')
+        Files.glob(File.join(base, 'agent-*.jsonl')).filter_map do
+          Files.found(_1)&.lines if asked?(_1, prompt)
+        end
+      end
+
       def left(name, transcript, agent)
         Stint.new(log(transcript, agent), limit(name)).seconds_left
       end
 
       private
+
+      def asked?(path, prompt)
+        row = Files.data(Files.head(path))
+        message = row['message'] if row.is_a?(Hash)
+        message.is_a?(Hash) && message['content'] == prompt
+      end
 
       def roster
         Reader.new(File.join(@home, 'dude', 'roster.json'))

@@ -23,6 +23,40 @@ module Dude
       end
     end
 
+    describe '#jobs' do
+      let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
+      let(:head) { '{"message":{"content":"cut"}}' }
+      let(:prompt) { 'cut' }
+      subject(:jobs) { sub; sut.jobs('/t/sid.jsonl', prompt) }
+
+      def sub
+        stub(Files).glob('/t/sid/subagents/agent-*.jsonl') { [file] }
+        stub(Files).head(file) { head }
+        stub(Files).found(file) { "a\nb" }
+      end
+
+      it('has the lines') { expect(jobs).to eq [["a\n", 'b']] }
+
+      context 'with another prompt' do
+        let(:prompt) { 'read' }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+
+      context 'with no prompt' do
+        let(:prompt) { nil }
+        let(:head) { raise 'read' }
+
+        it('reads no file') { expect(jobs).to eq [] }
+      end
+
+      context 'with no transcript' do
+        subject(:jobs) { sut.jobs(nil, prompt) }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+    end
+
     describe '#name' do
       let(:session) { Object.new }
       let(:roster) { Object.new }

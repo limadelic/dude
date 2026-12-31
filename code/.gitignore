@@ -5,3 +5,4 @@ site/
 !/spec/dude/dudes/dom/jobs/
 !features/support/fixtures/homes/*/.claude/jobs/
 !features/support/fixtures/homes/*/*/.claude/jobs/
+!features/support/fixtures/jobs/

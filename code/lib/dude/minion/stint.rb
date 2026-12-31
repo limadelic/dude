@@ -22,7 +22,42 @@ module Dude
         @minutes * 60 - (Clock.now - start)
       end
 
+      def spare?(tool, id) = tool == 'Read' && free_read?(id)
+
       private
+
+      def free_read?(id)
+        return false unless late?
+
+        first = reads_after(job_start + @minutes * 60).first
+        first.nil? || first == id
+      end
+
+      def reads_after(up)
+        rows.flat_map { |row| read_ids(row, up) }
+      end
+
+      def read_ids(row, up)
+        return [] unless row.is_a?(Hash) && after?(row, up)
+
+        blocks(row).select { read?(_1) }.map { _1['id'] }
+      end
+
+      def after?(row, up)
+        at = stamp(row['timestamp'])
+        !at.nil? && at >= up
+      end
+
+      def blocks(row)
+        message = row['message']
+        content = message['content'] if message.is_a?(Hash)
+        content.is_a?(Array) ? content : []
+      end
+
+      def read?(block)
+        block.is_a?(Hash) && block['type'] == 'tool_use' &&
+          block['name'] == 'Read'
+      end
 
       def rows
         @rows ||= @lines.map { Files.data(_1) }

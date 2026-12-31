@@ -99,5 +99,32 @@ module Dude
 
       it('skips the line') { expect(late('03:10')).to be true }
     end
+
+    def read(time, id)
+      at(time).merge('message' => { 'content' => [tool_use(id)] })
+    end
+
+    def tool_use(id) = { 'type' => 'tool_use', 'id' => id, 'name' => 'Read' }
+
+    def spare(time, id, tool = 'Read')
+      stub(Clock).now { Time.iso8601("2026-01-02T#{time}:00Z") }
+      described_class.new(lines, 5).spare?(tool, id)
+    end
+
+    context 'when a read is logged after the time' do
+      let(:rows) { [start, read('03:06', 'a')] }
+
+      it('is not spare') { expect(spare('03:07', 'b')).to be false }
+      it('is spare for its own read') { expect(spare('03:07', 'a')).to be true }
+    end
+
+    context 'when no read is logged after the time' do
+      let(:rows) { [start, read('03:04', 'a')] }
+
+      it('is spare first') { expect(spare('03:07', 'b')).to be true }
+
+      it('is not spare early') { expect(spare('03:04', 'b')).to be false }
+      it('not for Bash') { expect(spare('03:07', 'b', 'Bash')).to be false }
+    end
   end
 end
