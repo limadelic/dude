@@ -160,7 +160,7 @@ Feature: Ls rm N takes out the row of that number
       made: dude
       """
 
-  @hook:removed @roster:removedfree @claude:trusts_fig
+  @roster:removedfree @claude:trusts_fig
   Scenario: The fork of a removed dude prints the old rules, with no label
     * > dude rm dude
       | removed: dude |
@@ -168,7 +168,7 @@ Feature: Ls rm N takes out the row of that number
       """
       made: dude
       """
-    * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md
+    * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md < ~/removed.json
       """
       You are dude.
       """

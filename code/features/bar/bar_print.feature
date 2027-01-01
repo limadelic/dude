@@ -69,9 +69,9 @@ Feature: dude bar prints the bar that a session drew
     * > dude bar
       | the bar is off, put it on with: dude bar on |
 
-  @roster:barless @hook:status_line
+  @roster:barless
   Scenario: dude bar gets no input from the status line, so it prints the bar it drew
-    * > dude bar
+    * > dude bar < ~/status_line.json
       """
       🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
       """

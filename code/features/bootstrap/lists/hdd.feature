@@ -24,7 +24,7 @@ Feature: dude hdd shows where the disk goes
       $HOME/.claude/dude/disk.log
       """
 
-  @roster:stops @hook:bash_of_plain_claude @lock:due
+  @roster:stops @lock:due
   Scenario: A tool call starts the measurement of the hour
     * > dude minion
     * > ls ~/.claude/dude/disk*
