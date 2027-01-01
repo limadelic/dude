@@ -114,6 +114,17 @@ module Dude
         it('prints the dom list') { cli(%w[doms]) }
       end
 
+      describe '#migos' do
+        let(:command) { Object.new }
+
+        before do
+          stub(Cli::MigosCommand).new(%w[set kite], Cli::Loaded) { command }
+          mock(command).call
+        end
+
+        it('runs the migos command') { cli(%w[migos set kite]) }
+      end
+
       describe '#set' do
         before { mock_abort(usage_text) }
 

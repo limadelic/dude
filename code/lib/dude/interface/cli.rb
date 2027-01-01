@@ -20,6 +20,7 @@ require_relative '../usage/disk/hdd'
 require_relative '../start/commit/tcr'
 require_relative 'commands/notes/global'
 require_relative 'commands/rug'
+require_relative 'commands/acts/migos_command'
 require_relative '../minion/no_worktree'
 require_relative '../start/yolo'
 require_relative '../start/guide'
@@ -42,6 +43,7 @@ module Dude
       Notes = Dude::Interface::Commands::Notes
       TranscriptCommand = Interface::Commands::TranscriptCommand
       Rug = Interface::Commands::Rug
+      MigosCommand = Interface::Commands::Acts::MigosCommand
       Hooks = Interface::Hooks
       Bar = Interface::Bar
       NoWorktree = Minion::NoWorktree
@@ -88,6 +90,9 @@ module Dude
       def doms
         Terminal.puts List.new.call
       end
+
+      desc "migos", "Show your migos"
+      def migos(*words) = MigosCommand.new(words, Loaded).call
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
       def home_file(path) = HomeFile.new(path).call

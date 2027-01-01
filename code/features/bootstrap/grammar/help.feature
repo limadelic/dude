@@ -24,6 +24,7 @@ Feature: Help shows the commands and the words of a sentence
       | (dude hooks on runs it) |
       | More: |
       | dude doms                 # List doms: emoji, name, row count |
+      | dude migos                # Show your migos |
       | dude don                  # Show the don of a dom |
       | dude guide                # Open the guide of the book |
       | dude hdd                  # Show the size of the dude and tmp folders |

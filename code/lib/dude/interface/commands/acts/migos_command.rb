@@ -16,7 +16,6 @@ module Dude
           include Usage
 
           EMPTY = 'no migos, type: dude migos set NAME NAME'
-          TWO = 'that means more than one dude: name one'
 
           def initialize(words, registry, roster = Roster.new)
             @words = words
@@ -51,7 +50,7 @@ module Dude
           def answer(word)
             found = @registry.parentage.answering(word)
             raise NoDude.named(word, @registry) if found.empty?
-            raise Refusal, TWO if found.size > 1
+            raise Refusal, MANY if found.size > 1
 
             found.first
           end

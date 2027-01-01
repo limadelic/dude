@@ -117,3 +117,10 @@ Feature: Help of fork, pomo and new shows their forms under the line
       dude NAME mv NEW      # Give a dude a new name
       dude NAME mv dom DOM  # Move a dude to another dom
       """
+
+  Scenario: Help of migos gives its line, then the form that sets them
+    * > dude help migos
+      """
+      dude migos                # Show your migos
+      dude migos set NAME NAME  # Set your migos
+      """
