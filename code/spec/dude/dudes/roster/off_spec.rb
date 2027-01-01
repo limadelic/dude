@@ -56,6 +56,16 @@ module Dude
         it('takes nothing off') { expect(sut.show('Oak')).to be false }
       end
 
+      context 'when the hold does not yield' do
+        before do
+          stub(lock).hold
+          dont_allow(store).read
+          dont_allow(store).save
+        end
+
+        it('reads and saves in the hold') { sut.show('Maple') }
+      end
+
       context 'when it checks many sessions' do
         before { mock(store).read { {} }.once }
 

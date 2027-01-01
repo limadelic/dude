@@ -88,6 +88,18 @@ module Dude
           it('saves nothing') { claim }
           it('gives false') { expect(claim).to be(false) }
         end
+
+        context 'when the hold does not yield' do
+          let(:claim) { sut.claim('dudes', 'otter', otter) }
+
+          before do
+            stub(lock).hold
+            dont_allow(store).read
+            dont_allow(store).save
+          end
+
+          it('reads and saves in the hold') { claim }
+        end
       end
 
       describe '#add of a dom' do
