@@ -65,6 +65,8 @@ module Dude
         before do
           stub(Env).home { '/h' }
           stub(Shell).pid { 42 }
+          stub(Files).directory?('/h/dom/zulu') { false }
+          mock(Files).mkdir_p('/h/dom').ordered
           mock(Files).symlink('/fixture/new', '/h/dom/zulu.tmp.42').ordered
           mock(Files).rename('/h/dom/zulu.tmp.42', '/h/dom/zulu').ordered
         end

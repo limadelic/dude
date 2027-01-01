@@ -20,6 +20,7 @@ module Dude
         end
 
         def point(name, path)
+          Files.mkdir_p(dir)
           link = File.join(dir, name)
           temp = "#{link}.tmp.#{Shell.pid}"
           Files.symlink(path, temp)
