@@ -1,6 +1,7 @@
 require_relative '../../env'
 require_relative '../../files'
 require_relative '../../shell'
+require_relative '../../refusal'
 
 module Dude
   module Dudes
@@ -22,12 +23,22 @@ module Dude
         def point(name, path)
           Files.mkdir_p(dir)
           link = File.join(dir, name)
+          return refuse(link) if Files.directory?(link) && !Files.symlink?(link)
+
+          swap(link, path)
+        end
+
+        private
+
+        def refuse(link)
+          raise Refusal, "#{Env.tilde(link)} is a folder, not a link"
+        end
+
+        def swap(link, path)
           temp = "#{link}.tmp.#{Shell.pid}"
           Files.symlink(path, temp)
           Files.rename(temp, link)
         end
-
-        private
 
         def dir = File.join(Env.home, 'dom')
       end

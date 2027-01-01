@@ -76,6 +76,23 @@ module Dude
         end
       end
 
+      describe '#point over a folder' do
+        let(:message) { '~/dom/zulu is a folder, not a link' }
+
+        before do
+          stub(Env).home { '/h' }
+          stub(Files).mkdir_p('/h/dom')
+          stub(Files).directory?('/h/dom/zulu') { true }
+          stub(Files).symlink?('/h/dom/zulu') { false }
+          dont_allow(Files).symlink
+          dont_allow(Files).rename
+        end
+
+        def point = sut.point('zulu', '/fixture/new')
+
+        it('refuses') { expect { point }.to raise_error(Refusal, message) }
+      end
+
       describe '#link of a fork' do
         before do
           stub(Env).home { '/h' }
