@@ -285,15 +285,15 @@ module Spec
         end
 
         context 'when the scan and the names are clean' do
-        before do
-          stub_install
-          stub(Scan).hits(Guard::ROOT) { [] }
+          before do
+            stub_install
+            stub(Scan).hits(Guard::ROOT) { [] }
+          end
+
+          it('passes') { quiet { act } }
         end
 
-        it('passes') { quiet { act } }
-      end
-
-      context 'when the scan finds a full path' do
+        context 'when the scan finds a full path' do
           let(:hit) { "lib/run.rb: #{open_line}" }
           let(:msg) do
             "path guard: full path to a guarded command:\n#{hit}\n"
