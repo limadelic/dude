@@ -95,6 +95,17 @@ module Dude
           end
         end
 
+        context 'when a dom is on the home folder' do
+          let(:doms) { [{ 'name' => 'home', 'path' => '/home/walter' }] }
+          let(:at_home) { row(nil, '/home/walter') }
+          let(:under_home) { row(nil, '/home/walter/src') }
+
+          before { stub(Env).home { '/home/walter' } }
+
+          it('takes it at home') { expect(sut.dom_of(at_home)).to eq('home') }
+          it('no dom under home') { expect(sut.dom_of(under_home)).to be_nil }
+        end
+
         context 'when the cwd is a symlink' do
           before do
             stub(Files).realpath('/home/user/link/src') do

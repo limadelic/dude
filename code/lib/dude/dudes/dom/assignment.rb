@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -33,6 +34,8 @@ module Dude
         end
 
         def holds?(path, cwd)
+          return cwd == path if path == real(Env.home)
+
           cwd == path || cwd.start_with?("#{path}/")
         end
 
