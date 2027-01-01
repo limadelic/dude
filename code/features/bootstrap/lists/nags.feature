@@ -32,25 +32,18 @@ Feature: Dude nags
       """
 
   Scenario: Nags rm cuts the blocked nag with that number
-    * > dude nags
-      | 1  bay.reed |
-      | permission prompt: |
-      | 2  moss.pike |
-      | needs login |
     * > dude nags rm 2
+      | 2  moss.pike |
     * > dude nags
       | 1  bay.reed |
       | permission prompt: |
     * > dude moss.pike nags
 
   Scenario: Nags off clears the blocked nags and names the one that waits on a prompt
-    * > dude nags
-      | 1  bay.reed |
-      | 2  moss.pike |
     * > dude nags off
-      """
-      nags: 1 waits on a prompt, attach to answer
-      """
+      | nags: 1 waits on a prompt, attach to answer |
+      | 2  moss.pike |
+      | needs login |
     * > dude nags
       | 1  bay.reed |
       | permission prompt: |
