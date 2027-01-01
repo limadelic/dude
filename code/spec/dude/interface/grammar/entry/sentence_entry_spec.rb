@@ -40,6 +40,19 @@ module Dude
       end
     end
 
+    describe Cli, '.start of a dom point' do
+      let(:point) { Object.new }
+
+      before do
+        stub(Dudes::Dom::Jobs::Point).new('reef', '/fig', anything) { point }
+        mock(point).call
+      end
+
+      it('points the dom to the path as typed') do
+        described_class.start(%w[dom reef mv /fig])
+      end
+    end
+
     describe Cli, '.section?' do
       let(:bare) { Object.new }
 

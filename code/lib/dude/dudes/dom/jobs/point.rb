@@ -1,0 +1,71 @@
+require_relative '../store'
+require_relative '../folder'
+require_relative '../../roster'
+require_relative '../../../env'
+require_relative '../../../files'
+require_relative '../../../refusal'
+require_relative '../../../terminal'
+
+module Dude
+  module Dudes
+    module Dom
+      module Jobs
+        class Point
+          Roster = Dudes::Roster
+          MV = %w[dom mv].freeze
+
+          def self.form(args)
+            name, path = words(args)
+            [name, path] if path && path != 'dom'
+          end
+
+          def self.words(args)
+            return ['dude', args[2]] if args.size == 3 && args[0, 2] == MV
+            return unless args.size == 4 && args[0] == 'dom'
+
+            [args[1], args[3]] if args[2] == 'mv'
+          end
+
+          def initialize(
+            name, path, registry, folder = Folder.new, roster = Roster.new
+          )
+            @name = name
+            @path = path
+            @registry = registry
+            @folder = folder
+            @roster = roster
+          end
+
+          def call
+            store.open!(@name)
+            from = store.load.find { _1['name'] == @name }['path']
+            dir = folder_of
+            point(dir)
+            say(from, dir)
+          end
+
+          private
+
+          def store = Store.new(@registry)
+
+          def say(from, dir)
+            line = "moved #{@name}: #{Env.tilde(from)} → #{Env.tilde(dir)}"
+            Terminal.puts line
+          end
+
+          def folder_of
+            real = Files.real(Env.expand(@path))
+            return real if real && Files.directory?(real)
+
+            raise Refusal, "no folder at #{Env.tilde(Env.expand(@path))}"
+          end
+
+          def point(dir)
+            @folder.point(@name, dir)
+            @roster.point('doms', @name, dir)
+          end
+        end
+      end
+    end
+  end
+end

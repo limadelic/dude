@@ -2,6 +2,7 @@ require_relative '../../../terminal'
 require_relative '../../filters'
 require_relative '../../../dudes/no_dude'
 require_relative '../../../dudes/parentage'
+require_relative '../../../dudes/dom/jobs/point'
 require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
@@ -24,6 +25,7 @@ module Dude
         module SentenceEntry
           NoDude = Dudes::NoDude
           Parentage = Dudes::Parentage
+          Point = Dudes::Dom::Jobs::Point
           include Interface::Commands::Usage
           include Grammar::Names
           include Filters
@@ -45,6 +47,7 @@ module Dude
 
           def start(args = Terminal.args, config = {})
             return usage if dashed?(args)
+            return move_dom(args) if Point.form(args)
 
             args = checked(args, LOADED)
             return super unless Sentence.starts?(args) || section?(args)
@@ -53,6 +56,8 @@ module Dude
           end
 
           def section?(args) = BareCommand.section?(args)
+
+          def move_dom(args) = Point.new(*Point.form(args), LOADED).call
 
           def checked(args, registry)
             ForgottenMove.new(args, registry).check!
@@ -142,7 +147,6 @@ module Dude
           def handle_no_command_error(*)
             usage
           end
-
         end
       end
     end

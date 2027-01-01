@@ -25,6 +25,19 @@ module Dude
         it('makes the dom folder, then each link') { sut.link(links) }
       end
 
+      describe '#point' do
+        before do
+          stub(Env).home { '/h' }
+          stub(Shell).pid { 42 }
+          mock(Files).symlink('/fixture/new', '/h/dom/zulu.tmp.42').ordered
+          mock(Files).rename('/h/dom/zulu.tmp.42', '/h/dom/zulu').ordered
+        end
+
+        it('makes a link beside the dom link, then renames it over') do
+          sut.point('zulu', '/fixture/new')
+        end
+      end
+
       describe '#link of a fork' do
         before do
           stub(Env).home { '/h' }

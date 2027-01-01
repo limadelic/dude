@@ -1,0 +1,82 @@
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/dom/jobs/point'
+
+module Dude
+  module Dudes
+    describe Dom::Jobs::Point do
+      let(:sut) { described_class.new('reef', path, registry, folder, roster) }
+      let(:path) { '/home/walter/new' }
+      let(:old) { '/home/walter/old' }
+      let(:registry) { Object.new }
+      let(:store) { Object.new }
+      let(:folder) { Object.new }
+      let(:roster) { Object.new }
+
+      before do
+        stub(Dom::Store).new(registry) { store }
+        stub(store).open!('reef')
+        stub(store).load { [{ 'name' => 'reef', 'path' => old }] }
+        stub(Env).home { '/home/walter' }
+        stub(Terminal).puts
+      end
+
+      describe '.form' do
+        def form(words) = described_class.form(words)
+
+        it('is the name and the path as typed') do
+          expect(form(%w[dom reef mv /fig])).to eq(['reef', '/fig'])
+        end
+
+        it('is nil for a path of more words') do
+          expect(form(%w[dom reef mv My Dir])).to be_nil
+        end
+
+        it('is dude with no name') do
+          expect(form(%w[dom mv /Users/x])).to eq(['dude', '/Users/x'])
+        end
+
+        it('is nil for a dom to a dom') do
+          expect(form(%w[dom reef mv dom fig])).to be_nil
+        end
+
+        it('is nil with no path') { expect(form(%w[dom reef mv])).to be_nil }
+      end
+
+      describe '#call' do
+        before do
+          stub(Files).real(path) { path }
+          stub(Files).directory?(path) { true }
+          stub(folder).point
+          stub(roster).point
+        end
+
+        describe 'the points' do
+          before do
+            mock(folder).point('reef', path).ordered
+            mock(roster).point('doms', 'reef', path).ordered
+          end
+
+          it('points the link, then the roster') { sut.call }
+        end
+
+        describe 'the print' do
+          before { mock(Terminal).puts('moved reef: ~/old → ~/new') }
+
+          it('prints the move') { sut.call }
+        end
+      end
+
+      describe '#call with no folder' do
+        before do
+          stub(Files).real(path) { nil }
+          dont_allow(folder).point
+          dont_allow(roster).point
+        end
+
+        it('refuses the path') do
+          expect { sut.call }.to raise_error(Refusal, 'no folder at ~/new')
+        end
+      end
+    end
+  end
+end

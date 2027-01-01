@@ -334,6 +334,17 @@ module Dude
         it('sets the ordered list of a dude') { mock(store).save(saved) }
       end
 
+      describe '#point' do
+        let(:doms) { { 'reef' => { 'label' => 'r', 'path' => '/old' } } }
+        let(:pointed) { { 'label' => 'r', 'path' => '/new' } }
+        let(:saved) { rows({ 'fig' => fig, 'oak' => oak }, 'reef' => pointed) }
+
+        before { stub_write }
+        after { sut.point('doms', 'reef', '/new') }
+
+        it('sets the path of the dom row') { mock(store).save(saved) }
+      end
+
       describe '#move' do
         let(:plum) { { 'id' => 'f1', 'dom' => 'plum' } }
         let(:moved) { rows('fig' => plum, 'oak' => oak) }

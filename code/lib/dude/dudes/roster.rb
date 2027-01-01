@@ -75,6 +75,10 @@ module Dude
 
       def migos(name, names) = put('dudes', name, 'migos', names)
 
+      def point(group, name, path)
+        write(group, [name]) { |data| data[group][name]['path'] = path }
+      end
+
       def unfork(group, name, home)
         write(group, [name]) do |data|
           row = data[group][name].except('parent', 'fork')

@@ -1,5 +1,6 @@
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../../shell'
 
 module Dude
   module Dudes
@@ -10,6 +11,13 @@ module Dude
         def link(links)
           Files.mkdir_p(dir)
           links.each { Files.symlink(_1, File.join(dir, _2)) }
+        end
+
+        def point(name, path)
+          link = File.join(dir, name)
+          temp = "#{link}.tmp.#{Shell.pid}"
+          Files.symlink(path, temp)
+          Files.rename(temp, link)
         end
 
         private
