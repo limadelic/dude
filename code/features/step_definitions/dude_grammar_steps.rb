@@ -16,7 +16,7 @@ HOME_ROSTERS = %w[
   plain twobars
   folders stops checked moving retired switched sorting renaming locals
   roled whoami twice named byname freenew removedfree
-  removedfork clearseat migos pointing
+  clearseat migos pointing
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
