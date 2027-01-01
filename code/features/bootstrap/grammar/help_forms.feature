@@ -48,6 +48,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
       """
       dude loops          # List the dudes with a loop
       dude loops rm N...  # Remove the loops with these numbers
+      dude loops off      # Remove all loops
       """
 
   Scenario: Help of todos gives its line, then the forms that cut and set items
@@ -89,6 +90,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
       """
       dude nags [MESSAGE]  # List the dudes that wait for you
       dude nags rm N...    # Clear the nags with these numbers
+      dude nags off        # Clear all nags but those that wait on a prompt
       """
 
   Scenario: Help of plans gives its line, then the form that cuts items

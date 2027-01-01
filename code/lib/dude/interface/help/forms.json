@@ -37,7 +37,8 @@
     ["ls rm N...", "Remove these dudes, take plain sessions off the list"]
   ],
   "loops": [
-    ["loops rm N...", "Remove the loops with these numbers"]
+    ["loops rm N...", "Remove the loops with these numbers"],
+    ["loops off", "Remove all loops"]
   ],
   "todos": [
     ["todos rm N...", "Cut the items with these numbers"],
@@ -61,7 +62,8 @@
     ["dom NAME timeout off", "Clear the time limit of that dom"]
   ],
   "nags": [
-    ["nags rm N...", "Clear the nags with these numbers"]
+    ["nags rm N...", "Clear the nags with these numbers"],
+    ["nags off", "Clear all nags but those that wait on a prompt"]
   ],
   "plans": [
     ["plans rm N...", "Cut the items with these numbers"]
