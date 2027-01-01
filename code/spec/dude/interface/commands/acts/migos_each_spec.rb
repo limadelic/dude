@@ -131,6 +131,18 @@ module Dude
               it('is refused') { expect { run }.to raise_error(Refusal, text) }
             end
 
+            describe('-rm') do
+              let(:words) { %w[-rm] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('migos') do
+              let(:words) { %w[migos] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
             describe('todos rm 1') do
               let(:words) { %w[todos rm 1] }
 
