@@ -27,6 +27,36 @@ module Dude
             it('runs it in the typed order') { run }
           end
 
+          describe 'with color and no word' do
+            let(:words) { %w[color] }
+
+            before do
+              stub(runner).new(['@', 'wren', 'color'], registry) { wren }
+              stub(runner).new(['@', 'kite', 'color'], registry) { kite }
+              stub(wren).call
+              stub(kite).call
+              mock(Terminal).puts('wren')
+              mock(Terminal).puts('kite')
+            end
+
+            it('names each migo first') { run }
+          end
+
+          describe 'with timeout and no word' do
+            let(:words) { %w[timeout] }
+
+            before do
+              stub(runner).new(['@', 'wren', 'timeout'], registry) { wren }
+              stub(runner).new(['@', 'kite', 'timeout'], registry) { kite }
+              stub(wren).call
+              stub(kite).call
+              mock(Terminal).puts('wren')
+              mock(Terminal).puts('kite')
+            end
+
+            it('names each migo first') { run }
+          end
+
           describe 'with a word that is no command' do
             let(:words) { %w[grow] }
 

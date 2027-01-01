@@ -16,6 +16,7 @@ module Dude
           COMMANDS = Interface::Commands::COMMANDS
           MESSAGE = Interface::Commands::MESSAGE
           HINT = 'type: dude migos todo'
+          NAMED_BARE = %w[color timeout]
           include Filters
 
           def initialize(names, words, registry, runner = SentenceCommand)
@@ -28,11 +29,18 @@ module Dude
 
           def call
             refuse_word if unknown?
-            @names.each { |name| run(name) }
+            run_all
             Terminal.exit 1 if @failed
           end
 
           private
+
+          def run_all
+            @names.each do |name|
+              Terminal.puts name if bare?
+              run(name)
+            end
+          end
 
           def unknown?
             sentence = Sentence.new(@words)
@@ -51,6 +59,8 @@ module Dude
           rescue SystemExit
             @failed = true
           end
+
+          def bare? = @words.size == 1 && NAMED_BARE.include?(@words.first)
 
           def fail_with(text)
             Terminal.puts text

@@ -213,3 +213,25 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       3 wren
       3 kite
       """
+
+  @dude:otter
+  Scenario: Color with no word names each migo above its answer
+    * > dude migos set wren kite
+    * > dude migos color
+      """
+      wren
+      0 dudes
+      kite
+      0 dudes
+      """
+
+  @dude:otter
+  Scenario: Timeout with no word names each migo above its answer
+    * > dude migos set wren kite
+    * > dude migos timeout
+      """
+      wren
+      5 default
+      kite
+      5 default
+      """
