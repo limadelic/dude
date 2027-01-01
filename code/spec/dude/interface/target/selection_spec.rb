@@ -976,6 +976,16 @@ module Dude
               expect(sut.gone_named?).to be(true)
             end
           end
+
+          context 'when a dude of the name is on the roster' do
+            before do
+              stub(registry).removed { [] }
+              stub(registry).trashed { ['otter'] }
+              stub(registry).roster { roster_rows.merge('otter' => {}) }
+            end
+
+            it('is false') { expect(sut.gone_named?).to be(false) }
+          end
         end
 
         describe '#blocks with the forks' do

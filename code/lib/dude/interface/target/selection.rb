@@ -82,6 +82,8 @@ module Dude
           dudes = @selector.dudes
           return false if @selector.dom || dudes.empty?
 
+          return false if dudes.any? { |name| @registry.roster.key?(name) }
+
           (dudes - hidden - @registry.trashed).empty?
         end
 
