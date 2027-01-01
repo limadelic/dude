@@ -15,6 +15,10 @@ module Dude
 
         def target(name) = Files.readlink(File.join(dir, name))
 
+        def pointing?(name, path)
+          Files.symlink?(File.join(dir, name)) && target(name) == path
+        end
+
         def point(name, path)
           link = File.join(dir, name)
           temp = "#{link}.tmp.#{Shell.pid}"

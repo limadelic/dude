@@ -36,6 +36,31 @@ module Dude
         end
       end
 
+      describe '#pointing?' do
+        let(:path) { '/fixture/new' }
+        let(:target) { path }
+
+        before do
+          stub(Env).home { '/h' }
+          stub(Files).symlink?('/h/dom/zulu') { true }
+          stub(Files).readlink('/h/dom/zulu') { target }
+        end
+
+        it('is true') { expect(sut.pointing?('zulu', path)).to be true }
+
+        describe 'at another path' do
+          let(:target) { '/fixture/old' }
+
+          it('is false') { expect(sut.pointing?('zulu', path)).to be false }
+        end
+
+        describe 'with no link' do
+          before { stub(Files).symlink?('/h/dom/zulu') { false } }
+
+          it('is false') { expect(sut.pointing?('zulu', path)).to be false }
+        end
+      end
+
       describe '#point' do
         before do
           stub(Env).home { '/h' }

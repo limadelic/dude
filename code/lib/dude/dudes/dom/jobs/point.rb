@@ -48,9 +48,12 @@ module Dude
 
           def store = Store.new(@registry)
 
-          def was
-            row = store.load.find { _1['name'] == @name }
-            row['path'] || @folder.target(@name)
+          def row = store.load.find { _1['name'] == @name }
+
+          def was = row['path'] || @folder.target(@name)
+
+          def pointed?(dir)
+            row['path'] == dir && @folder.pointing?(@name, dir)
           end
 
           def say(from, dir)
@@ -66,8 +69,14 @@ module Dude
           end
 
           def point(dir)
+            return refuse(dir) if pointed?(dir)
+
             @folder.point(@name, dir)
             @roster.point('doms', @name, dir)
+          end
+
+          def refuse(dir)
+            raise Refusal, "dom #{@name} is in #{Env.tilde(dir)} already"
           end
         end
       end

@@ -52,7 +52,42 @@ module Dude
           stub(Files).real(path) { path }
           stub(Files).directory?(path) { true }
           stub(folder).point
+          stub(folder).pointing?('reef', path) { false }
           stub(roster).point
+        end
+
+        describe 'already there' do
+          let(:row) { { 'name' => 'reef', 'path' => path } }
+          let(:message) { 'dom reef is in ~/new already' }
+
+          before do
+            stub(folder).pointing?('reef', path) { true }
+            dont_allow(folder).point
+            dont_allow(roster).point
+          end
+
+          it('refuses') { expect { sut.call }.to raise_error(Refusal, message) }
+        end
+
+        describe 'only the roster is there' do
+          let(:row) { { 'name' => 'reef', 'path' => path } }
+
+          before do
+            mock(folder).point('reef', path).ordered
+            mock(roster).point('doms', 'reef', path).ordered
+          end
+
+          it('repairs the link and the roster') { sut.call }
+        end
+
+        describe 'only the link is there' do
+          before do
+            stub(folder).pointing?('reef', path) { true }
+            mock(folder).point('reef', path).ordered
+            mock(roster).point('doms', 'reef', path).ordered
+          end
+
+          it('repairs the roster') { sut.call }
         end
 
         describe 'the points' do
