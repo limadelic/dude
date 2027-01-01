@@ -63,3 +63,27 @@ Feature: Dom mv points a dom to another folder
       | 🎳 dude |
       | wren |
       | kite |
+
+  @roster:pointing
+  Scenario: With no name the dom dude moves to the home, and the list stays the same
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > readlink ~/dom/dude
+      """
+      ~
+      """
+    * > dude ls
+      """
+      🎳 dude
+        1  kite
+        2  wren
+      🔴 bay
+        3  heron
+      """
+
+  @roster:pointing
+  Scenario: A dom that is in the folder already is refused
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude dom mv ~
+      | dom dude is in ~ already |

@@ -18,5 +18,15 @@
     "sessionId": "7f1a2b30-4000-4000-8000-000000004002",
     "startedAt": 1796000000000,
     "cwd": "$HOME/dude/.claude/silos/kite"
+  },
+  {
+    "id": "7f1a2b30",
+    "name": "heron",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6203,
+    "sessionId": "7f1a2b30-4000-4000-8000-000000004003",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay/.claude/silos/heron"
   }
 ]
