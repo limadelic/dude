@@ -21,7 +21,7 @@ module Dude
 
         def call
           return cut unless @words
-          return replaced.join if @lines.any? { |line| line.match?(@prefix) }
+          return replaced.join if target
 
           inserted.join
         end
@@ -30,18 +30,24 @@ module Dude
 
         def unended? = @lines.any? && !@lines.last.end_with?("\n")
 
-        def cut
-          raise Refusal, "No line for #{@key} to cut" unless found?
-
-          @lines.reject { |line| line.match?(@prefix) }.join
+        def target
+          found = @lines.each_index.select { |at| @lines[at].match?(@prefix) }
+          todo = Section.new(@lines, TODO, LEVEL, DEPTH).body
+          found.find { |at| todo.cover?(at) } || found.first
         end
 
-        def found? = @lines.any? { |line| line.match?(@prefix) }
+        def cut
+          at = target
+          raise Refusal, "No line for #{@key} to cut" unless at
+
+          @lines.reject.with_index { |_, index| index == at }.join
+        end
 
         def entry = "- #{@key}: #{@words}\n"
 
         def replaced
-          @lines.map { |line| line.match?(@prefix) ? entry : line }
+          at = target
+          @lines.dup.tap { |lines| lines[at] = entry }
         end
 
         def inserted

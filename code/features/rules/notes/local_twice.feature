@@ -1,0 +1,58 @@
+Feature: Set and off touch one line of a key that stands in more than one section
+
+  @roster:twice @dude:sprig
+  Scenario: A key with words replaces only the line in Todo
+    * > dude set task bake the bread
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Locals
+
+      - task: keep the sheet in the drawer
+
+      ## Rules
+
+      - task: keep the sheet dry
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - task: bake the bread
+      """
+
+  @roster:twice @dude:sprig
+  Scenario: A key with off cuts only the line in Todo
+    * > dude set task off
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Locals
+
+      - task: keep the sheet in the drawer
+
+      ## Rules
+
+      - task: keep the sheet dry
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      """

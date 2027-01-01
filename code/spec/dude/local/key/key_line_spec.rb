@@ -109,6 +109,21 @@ module Dude
           end
         end
 
+        context 'when the key is in Rules and in Todo' do
+          let(:text) { "## Rules\n- role: old\n## Todo\n- role: old\n" }
+          let(:result) { "## Rules\n- role: old\n## Todo\n- role: nest\n" }
+
+          it('replaces only the Todo line') { expect(sut.call).to eq(result) }
+        end
+
+        context 'when the key to cut is in Rules and in Todo' do
+          let(:sut) { described_class.new(text, 'role', nil) }
+          let(:text) { "## Rules\n- role: old\n## Todo\n- role: old\n" }
+          let(:result) { "## Rules\n- role: old\n## Todo\n" }
+
+          it('cuts only the line in Todo') { expect(sut.call).to eq(result) }
+        end
+
         context 'when the key to cut is not there' do
           let(:sut) { described_class.new(text, 'role', nil) }
           let(:text) { "## Todo\n- dew: d\n" }
