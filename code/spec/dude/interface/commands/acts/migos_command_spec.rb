@@ -74,8 +74,8 @@ module Dude
             let(:words) { %w[set kent] }
 
             before do
-              stub(parentage).answering('kent') { ['dude.kent'] }
-              mock(roster).migos('dude', ['dude.kent'])
+              stub(parentage).answering('kent') { ['kite.kent'] }
+              mock(roster).migos('dude', ['kite.kent'])
             end
 
             it('stores the full name') { run }
