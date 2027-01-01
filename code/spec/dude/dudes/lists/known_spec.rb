@@ -47,6 +47,12 @@ module Dude
           it('keeps parked names') { expect(known.names).to eq(%w[napper]) }
         end
 
+        context 'with a name only the registry has' do
+          let(:roster_names) { ['sage'] }
+
+          it('keeps registry names') { expect(known.names).to eq(%w[sage]) }
+        end
+
         context 'with a removed name' do
           let(:roster_names) { ['dude'] }
           let(:dropped) { ['dude'] }
@@ -100,7 +106,20 @@ module Dude
             it('leaves out a name with no live job') do
               expect(known.pool).to eq([])
             end
+
+            it('keeps it in names') { expect(known.names).to eq(%w[dude]) }
+            it('hides it') { expect(known.hidden).to eq(%w[dude]) }
           end
+        end
+
+        describe '#dudes' do
+          let(:roster) do
+            { 'plain' => {}, 'plain ⑂ trill' => { 'fork' => 'plain' } }
+          end
+
+          before { stub(registry).roster { roster } }
+
+          it('leaves out forks') { expect(known.dudes).to eq(%w[plain]) }
         end
 
         describe '#answers?' do
