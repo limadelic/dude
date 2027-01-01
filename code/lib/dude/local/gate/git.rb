@@ -13,10 +13,20 @@ module Dude
         end
 
         def targets
-          PASSES.include?(sub) ? [] : @args
+          PASSES.include?(sub) ? outputs : @args
         end
 
         private
+
+        def outputs
+          @args.each_index.filter_map { output_of(@args[_1], @args[_1 + 1]) }
+        end
+
+        def output_of(arg, file)
+          return arg.delete_prefix('--output=') if arg.start_with?('--output=')
+
+          file if arg == '--output'
+        end
 
         def sub(args = @args)
           word, *rest = args

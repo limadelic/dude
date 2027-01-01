@@ -11,7 +11,7 @@ module Dude
           cat head tail less more wc ls stat file diff cmp grep egrep fgrep
           rg cut tr nl od strings md5 shasum basename dirname
           realpath readlink echo printf test cd pwd true false : gh
-          dude eli pbcopy open
+          dude eli pbcopy open jq bat
         ] + ['[', '[[']
         QUIET = READERS + %w[for case in done fi esac]
         INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/

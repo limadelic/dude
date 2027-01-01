@@ -17,6 +17,10 @@ module Dude
         it { expect(targets('status')).to eq([]) }
         it { expect(targets('-C', 'walter', 'status')).to eq([]) }
         it { expect(targets('--bare', 'status')).to eq([]) }
+        it { expect(targets('diff', '--output=x')).to eq(%w[x]) }
+        let(:tagged) { %w[tag a --output=x] }
+
+        it { expect(targets(*tagged)).to eq(tagged) }
       end
     end
   end
