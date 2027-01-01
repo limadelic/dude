@@ -7,3 +7,7 @@ Feature: Rm of a dude with a live fork
     * > dude dom plum
       | heron ⑂ dew |
       | heron ⑂ mist |
+
+  Scenario: Rm of a live fork by its short name says it is on already
+    * > dude dew -rm
+      | heron ⑂ dew is on already |

@@ -201,6 +201,24 @@ module Dude
           end
         end
 
+        context 'when -rm names a trashed dude and live dudes are not asked' do
+          let(:trashed) { ['otter'] }
+          let(:args) { %w[otter -rm] }
+
+          before { dont_allow(known).live }
+
+          it('finds it') { expect(rewrite(args)).to eq(%w[@ otter -rm]) }
+        end
+
+        context 'when -rm names a live fork by its short name' do
+          let(:known_pool) { roster.keys + ['otter ⑂ kit'] }
+          let(:fork) { ['@', 'otter ⑂ kit', '-rm'] }
+
+          before { stub(known).live { ['otter ⑂ kit'] } }
+
+          it('finds the fork') { expect(rewrite(%w[@kit -rm])).to eq(fork) }
+        end
+
         context 'when -rm names a removed dude with command words' do
           let(:removed) { { 'Fix color of bar' => {} } }
 
