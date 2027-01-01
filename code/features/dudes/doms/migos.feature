@@ -71,6 +71,24 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       no migos, type: dude migos set NAME NAME
       """
 
+  @dude:otter
+  Scenario: Migos of a dude that does not exist says so
+    * > dude @gecko migos
+      """
+      no dude named gecko
+      """
+
+  @dude:otter
+  Scenario: Migos of a removed dude says how to bring it back
+    * > dude wren rm
+      """
+      removed: wren
+      """
+    * > dude wren migos
+      """
+      wren is removed, bring it back with: dude wren on
+      """
+
   @dude:wren
   Scenario: The list of one dude is not the list of another
     * > dude migos
