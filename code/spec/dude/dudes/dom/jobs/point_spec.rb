@@ -28,6 +28,10 @@ module Dude
           expect(form(%w[dom reef mv /fig])).to eq(['reef', '/fig'])
         end
 
+        it('is the name and a bare home as typed') do
+          expect(form(%w[dom dude mv ~])).to eq(['dude', '~'])
+        end
+
         it('is nil for a path of more words') do
           expect(form(%w[dom reef mv My Dir])).to be_nil
         end

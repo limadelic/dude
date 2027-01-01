@@ -23,8 +23,10 @@ module Dude
             return ['dude', args[2]] if args.size == 3 && args[0, 2] == MV
             return unless args.size == 4 && args[0] == 'dom'
 
-            [args[1], args[3]] if args[2] == 'mv' && args[3].include?('/')
+            [args[1], args[3]] if args[2] == 'mv' && path?(args[3])
           end
+
+          def self.path?(word) = word.include?('/') || word == '~'
 
           def initialize(
             name, path, registry, folder = Folder.new, roster = Roster.new
