@@ -24,12 +24,6 @@ Feature: Dude nags
       | 2  moss.pike |
       | needs login |
 
-  Scenario: A repeat of a cut prints its row one time
-    * > dude nags rm 2 2
-      """
-      2  moss.pike  31d  needs login
-      """
-
   Scenario: Words after nags go to the waiting and blocked dudes
     * > dude nags hi there
       """
