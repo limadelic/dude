@@ -1,2 +1,0 @@
-{"type":"user","message":{"role":"user","content":"<command-name>/loop</command-name>\n<command-message>loop</command-message>\n<command-args>15 mins rake the sand</command-args>"}}
-{"type":"user","origin":{"kind":"human"},"promptSource":"typed","message":{"role":"user","content":"stop the loop"}}

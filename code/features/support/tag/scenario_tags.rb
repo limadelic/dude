@@ -21,8 +21,6 @@ module DudeGrammar
       scenario.tags.map { |tag| tag.name[DUDE, 1] }.compact.last
     end
 
-    def minion_of(scenario) = scenario.tags.any? { _1.name == '@minion' }
-
     def gem_mode(scenario)
       mode = scenario.tags.map { |tag| tag.name[GEM, 1] }.compact.last
       mode || 'offline'

@@ -138,7 +138,6 @@ end
 Before do |scenario|
   mode = tag_mode(scenario)
   caller_name = caller_of(scenario)
-  @minion = minion_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = roster_for(scenario, needs_home)
   roster_setup(roster) if roster

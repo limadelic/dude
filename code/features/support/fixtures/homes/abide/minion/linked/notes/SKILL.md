@@ -1,1 +1,0 @@
-../store/.claude/skills/s/SKILL.md

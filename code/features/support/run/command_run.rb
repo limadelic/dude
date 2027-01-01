@@ -1,8 +1,4 @@
-require_relative 'minion_shell'
-
 module CommandRun
-  AGENT = MinionShell::AGENT
-  SESSION = MinionShell::SESSION
   DataTable = Cucumber::MultilineArgument::DataTable
 
   def run_command(command)
@@ -13,30 +9,8 @@ module CommandRun
 
   def run_shell(command)
     return go_to(command.delete_prefix('cd ')) if cd?(command)
-    return minion_shell(command) if @minion || ToolCall.call?(command)
 
     capture('zsh', '-lic', command, input: @hook_input)
-  end
-
-  def minion_shell(command)
-    env = guarded_env(@home, pomo_env)
-    shell = MinionShell.new(env, home: File.realpath(@home), dir: where, **who)
-    out, errors, @status = minion_run(shell, command)
-    @screen = out
-    @output = out + errors
-  end
-
-  def minion_run(shell, command)
-    return ToolCall.new(shell).run(command) if ToolCall.call?(command)
-
-    shell.run(command)
-  end
-
-  def where = @folder || lane
-
-  def who
-    agent = AGENT if @minion
-    { session: @session_id || SESSION, agent: agent }
   end
 
   def cd?(command) = command.start_with?('cd ')

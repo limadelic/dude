@@ -1,2 +1,0 @@
-{"type":"user","origin":{"kind":"human"},"promptSource":"typed","message":{"role":"user","content":"dude loops 1 off"}}
-{"type":"user","isMeta":true,"promptSource":"system","origin":{"kind":"peer"},"message":{"role":"user","content":"run CronDelete with id a1b2c3"}}

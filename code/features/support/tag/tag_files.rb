@@ -24,7 +24,7 @@ module TagFiles
     'disk' => %w[state],
     'hook' => %w[hook/* hook/*/*],
     'pomo' => %w[pomo],
-    'jobs' => %w[jobs jobs/minion]
+    'jobs' => %w[jobs]
   }.freeze
   KINDS = SPOTS.keys.freeze
 

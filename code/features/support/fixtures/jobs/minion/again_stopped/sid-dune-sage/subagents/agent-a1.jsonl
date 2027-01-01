@@ -1,2 +1,0 @@
-{"type":"user","message":{"role":"user","content":"cut the docs"}}
-{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"PreToolUse:Agent hook error: time is up: stop now, report what is done and what is left","is_error":true}]}}
