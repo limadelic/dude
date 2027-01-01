@@ -36,7 +36,7 @@ module Dude
           let(:text) { "# Rules\n- old\n" }
 
           before do
-            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Files).write(path, "# Rules\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -45,7 +45,7 @@ module Dude
 
         context 'with no file' do
           before do
-            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Files).write(path, "# Rules\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -56,7 +56,7 @@ module Dude
           let(:numbers) { [2, 2] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Files).write(path, "# Rules\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -67,7 +67,7 @@ module Dude
           let(:text) { "# Rules\n- two\n" }
 
           before do
-            dont_allow(Files).replace
+            dont_allow(Files).write
             mock(Terminal).puts('there already: 2')
           end
 
@@ -80,7 +80,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            dont_allow(Files).replace
+            dont_allow(Files).write
             mock(Terminal).puts('there already: 1')
           end
 
@@ -94,7 +94,7 @@ module Dude
           let(:wrote) { "# Other\n- key: b\n\n# Rules\n- key: a\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -106,7 +106,7 @@ module Dude
           let(:text) { "# Rules\n- one\n" }
 
           before do
-            mock(Files).replace(path, "# Rules\n- one\n\n## Sub\n- two\n")
+            mock(Files).write(path, "# Rules\n- one\n\n## Sub\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -119,7 +119,7 @@ module Dude
           let(:wrote) { "# Rules\n- one\n\n## Sub\n- two\n\n# Other\n- x\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 2')
           end
 
@@ -133,7 +133,7 @@ module Dude
           let(:wrote) { "# Zed\n- z\n\n# Rules\n\n## Sub\n- two\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -145,7 +145,7 @@ module Dude
           let(:wrote) { "Words\n\n# Rules\n- old\n- two\n\n# Other\n- x\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 2')
           end
 
@@ -156,7 +156,7 @@ module Dude
           let(:text) { "# Other\n- x\n" }
 
           before do
-            mock(Files).replace(path, "# Other\n- x\n\n# Rules\n- two\n")
+            mock(Files).write(path, "# Other\n- x\n\n# Rules\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -167,7 +167,7 @@ module Dude
           let(:text) { "# Rules\n- old" }
 
           before do
-            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Files).write(path, "# Rules\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -180,7 +180,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- old\n- two\n# Other\n")
+            mock(Files).write(path, "# Rules\n- old\n- two\n# Other\n")
             mock(Terminal).puts('copied: 1')
           end
 
@@ -191,7 +191,7 @@ module Dude
           let(:text) { "# Rules\n- old\n\n" }
 
           before do
-            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Files).write(path, "# Rules\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -202,7 +202,7 @@ module Dude
           let(:text) { "# Rules\n- ⑂ old\n" }
 
           before do
-            mock(Files).replace(path, "# Rules\n- ⑂ old\n- two\n")
+            mock(Files).write(path, "# Rules\n- ⑂ old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -214,7 +214,7 @@ module Dude
           let(:real) { '/tmp/dotfiles/CLAUDE.md' }
 
           before do
-            mock(Files).replace(real, "# Rules\n- old\n- two\n")
+            mock(Files).write(real, "# Rules\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -226,7 +226,7 @@ module Dude
 
           before do
             stub(Files).found(path, encoding: 'UTF-8') { found }
-            dont_allow(Files).replace
+            dont_allow(Files).write
           end
 
           it 'raises and writes nothing' do
@@ -239,7 +239,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- two\n")
+            mock(Files).write(path, "# Rules\n- two\n")
             mock(Terminal).puts('copied: 1')
           end
 
@@ -250,7 +250,7 @@ module Dude
           let(:text) { "```\n# Rules\n```\n" }
 
           before do
-            mock(Files).replace(path, "```\n# Rules\n```\n\n# Rules\n- two\n")
+            mock(Files).write(path, "```\n# Rules\n```\n\n# Rules\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -264,7 +264,7 @@ module Dude
           let(:wrote) { "# Zed\n- z\n\n# Rules\n- one\n\n## Sub\n- two\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 2 1')
           end
 
@@ -277,7 +277,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- old\n- one\n\n## Sub\n- s\n")
+            mock(Files).write(path, "# Rules\n- old\n- one\n\n## Sub\n- s\n")
             mock(Terminal).puts('copied: 1')
           end
 
@@ -291,7 +291,7 @@ module Dude
           let(:wrote) { "# Rules\n- key: a\n\n## Sub\n- key: b\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -305,7 +305,7 @@ module Dude
           let(:wrote) { "# Rules\n- old\n- key: a\n\n## Sub\n- key: b\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -316,7 +316,7 @@ module Dude
           let(:numbers) { [] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- one\n- two\n")
+            mock(Files).write(path, "# Rules\n- one\n- two\n")
             mock(Terminal).puts('copied: 1 2')
           end
 
@@ -328,7 +328,7 @@ module Dude
           let(:text) { "## Todo\n- old\n" }
 
           before do
-            mock(Files).replace(path, "## Todo\n- old\n- two\n")
+            mock(Files).write(path, "## Todo\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -339,7 +339,7 @@ module Dude
           let(:sut) { described_class.new(doc, file: path, section: 'Todo') }
 
           before do
-            mock(Files).replace(path, "## Todo\n- two\n")
+            mock(Files).write(path, "## Todo\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 
@@ -352,7 +352,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            mock(Files).replace(path, "# Rules\n- one\n\n## Two\n- two\n")
+            mock(Files).write(path, "# Rules\n- one\n\n## Two\n- two\n")
             mock(Terminal).puts('copied: 1')
           end
 
@@ -366,7 +366,7 @@ module Dude
           let(:wrote) { "#{text}\n## How\n- two\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -379,7 +379,7 @@ module Dude
           let(:numbers) { [1] }
 
           before do
-            mock(Files).replace(path, "#{text}- two\n")
+            mock(Files).write(path, "#{text}- two\n")
             mock(Terminal).puts('copied: 1')
           end
 
@@ -394,7 +394,7 @@ module Dude
           let(:wrote) { "# Rules\n- r\n#{added}\n# Zed\n- z\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -409,7 +409,7 @@ module Dude
           let(:wrote) { "## Rules\n- two\n\n## Todo\n- old\n- two\n" }
 
           before do
-            mock(Files).replace(path, wrote)
+            mock(Files).write(path, wrote)
             mock(Terminal).puts('copied: 1')
           end
 
@@ -427,7 +427,7 @@ module Dude
           before do
             mock(Lock).new('lock/key') { lock }
             mock(lock).call { |&block| block.call }
-            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Files).write(path, "# Rules\n- old\n- two\n")
             mock(Terminal).puts('copied: 2')
           end
 

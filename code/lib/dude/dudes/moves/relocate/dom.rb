@@ -32,7 +32,7 @@ module Dude
           private
 
           def rewrite(text)
-            Files.binwrite(path, line(@new) + text.delete_prefix(line(@old)))
+            Files.write(path, line(@new) + text.delete_prefix(line(@old)))
           end
 
           def path = File.join(@home, 'CLAUDE.md')

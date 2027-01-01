@@ -14,7 +14,7 @@ module Dude
     Gone = Errno::ENOENT
 
     def_delegators :File,
-      :read, :binread, :readlines, :foreach, :open, :write,
+      :read, :binread, :readlines, :foreach, :open,
       :binwrite, :delete, :rename, :chmod, :symlink, :readlink,
       :realpath, :realdirpath, :exist?, :file?, :symlink?,
       :executable?, :readable?, :writable?, :identical?,
@@ -62,12 +62,27 @@ module Dude
       JSON.parse(data) if data
     end
 
-    def self.replace(path, text)
+    def self.write(path, text, **options)
+      return File.write(path, text, **options) if options.any? || !file?(path)
+
+      target = realpath(path)
+      raise Refused, path unless writable?(target)
+      return File.write(path, text) unless writable?(File.dirname(target))
+
+      swap(target, text, stat(target).mode & 07777)
+    end
+
+    def self.swap(path, text, mode)
       require_relative 'shell'
       temp = "#{path}.tmp.#{Shell.pid}"
-      write(temp, text)
+      write(temp, text, **(mode ? { perm: mode } : {}))
+      chmod(mode, temp) if mode
       rename(temp, path)
     end
+
+    def self.append(path, text) = File.write(path, text, mode: 'a')
+
+    def self.replace(path, text) = swap(path, text, nil)
 
     def self.save(path, data)
       mkdir_p(File.dirname(path))

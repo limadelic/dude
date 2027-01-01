@@ -13,7 +13,7 @@ class Ship
     def record(commit, number)
       return if known(commit)
 
-      Files.write(@path, "#{number} #{commit}\n", mode: 'a')
+      Files.append(@path, "#{number} #{commit}\n")
     end
 
     private

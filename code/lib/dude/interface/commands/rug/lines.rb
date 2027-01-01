@@ -95,7 +95,7 @@ module Dude
 
           def write(copied, lines)
             Files.mkdir_p(File.dirname(target))
-            Files.replace(target, Text.trim(Place.insert(lines, copied).join))
+            Text.write(target, Place.insert(lines, copied).join)
           end
 
           def target = Files.real(@file) || @file
