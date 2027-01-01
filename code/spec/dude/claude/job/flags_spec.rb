@@ -143,7 +143,7 @@ module Dude
             stub(Files).text(job_path) { json }
           end
 
-          it('finds the job with Claude::Job::Find') do
+          it('finds the job with the job finder') do
             expect(no_finder.flags).to eq(flags)
           end
         end
