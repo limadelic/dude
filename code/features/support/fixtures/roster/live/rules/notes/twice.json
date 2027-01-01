@@ -12,12 +12,5 @@
     "status": "idle",
     "pid": 6116,
     "cwd": "$HOME/fig/.claude/silos/lark"
-  },
-  {
-    "sessionId": "7f1a2b3c-0403-4000-8000-000000000403",
-    "name": "moth",
-    "status": "idle",
-    "pid": 6117,
-    "cwd": "$HOME/fig"
   }
 ]
