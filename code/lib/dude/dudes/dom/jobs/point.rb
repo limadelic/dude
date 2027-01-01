@@ -23,7 +23,7 @@ module Dude
             return ['dude', args[2]] if args.size == 3 && args[0, 2] == MV
             return unless args.size == 4 && args[0] == 'dom'
 
-            [args[1], args[3]] if args[2] == 'mv'
+            [args[1], args[3]] if args[2] == 'mv' && args[3].include?('/')
           end
 
           def initialize(

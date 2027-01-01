@@ -40,6 +40,10 @@ module Dude
         end
 
         it('is nil with no path') { expect(form(%w[dom reef mv])).to be_nil }
+
+        it('is nil for a new name with no slash') do
+          expect(form(%w[dom plum mv wren])).to be_nil
+        end
       end
 
       describe '#call' do
