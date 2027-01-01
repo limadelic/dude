@@ -167,6 +167,20 @@ module Dude
             it('is refused') { expect { run }.to raise_error(Refusal) }
           end
 
+          describe 'with an owner that is no dude' do
+            let(:words) { %w[set kite] }
+            let(:rows) { {} }
+            let(:msg) { 'no dude named dude' }
+
+            before do
+              stub(parentage).answering('kite') { ['kite'] }
+              mock(Dudes::NoDude).named('dude', registry) { raise Refusal, msg }
+              dont_allow(roster).migos(anything, anything)
+            end
+
+            it('is refused') { expect { run }.to raise_error(Refusal, msg) }
+          end
+
           describe 'with a name twice' do
             let(:words) { %w[set kite kite] }
 

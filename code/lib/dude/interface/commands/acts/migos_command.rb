@@ -66,11 +66,13 @@ module Dude
           end
 
           def set(words)
+            refuse_owner unless @registry.roster.key?(owner)
             names = words.map { |word| answer(word) }.uniq
             refuse_own if names.include?(owner)
             @roster.migos(owner, names)
           end
 
+          def refuse_owner = raise(NoDude.named(owner, @registry))
           def refuse_own = raise(Refusal, "#{owner} cannot be its own migo")
 
           def answer(word)

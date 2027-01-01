@@ -24,3 +24,21 @@ Feature: A dude named like a command word owns its migos
       wren
       no todos
       """
+
+  Scenario: A plain shell with no dude named dude refuses migos set
+    * > dude migos set kite.kent wren
+      """
+      no dude named dude
+      """
+
+  Scenario: A dude named eli refuses rm for migos and keeps both
+    * > dude eli migos set kite.kent wren
+    * > dude eli migos rm
+      """
+      rm does not run for migos, type: dude migos todo
+      """
+    * > dude eli migos
+      """
+      kite.kent
+      wren
+      """
