@@ -28,8 +28,8 @@ module Dude
         def move
           return unless local?
 
+          Title.new(local, old_name, @name).call
           Files.mv(local, own)
-          Title.new(own, old_name, @name).call
         end
 
         private

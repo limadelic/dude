@@ -36,38 +36,37 @@ module Dude
         end
 
         describe '#move' do
-          context 'when the fork has a local' do
-            before do
-              stub(Files).exist?(local) { true }
-              stub(Files).exist?(own) { false }
-              mock(Files).mv(local, own)
-            end
-
-            it('moves the local to own') { sut.move }
-          end
-
           context 'when the local has the title of the fork' do
             before do
               stub(Files).exist?(local) { true }
-              stub(Files).exist?(own) { true }
-              stub(Files).mv(local, own)
-              stub(Files).read(own, encoding: 'UTF-8') { "# wren ⑂ dew\n" }
-              mock(Files).write(own, "# kat\n")
+              stub(Files).read(local, encoding: 'UTF-8') { "# wren ⑂ dew\n" }
+              mock(Files).write(local, "# kat\n").ordered
+              mock(Files).mv(local, own).ordered
             end
 
-            it('retitles own with the dude name') { sut.move }
+            it('retitles local, then moves it to own') { sut.move }
+          end
+
+          context 'when the local has the title that is new already' do
+            before do
+              stub(Files).exist?(local) { true }
+              stub(Files).read(local, encoding: 'UTF-8') { "# kat\n" }
+              dont_allow(Files).write
+              mock(Files).mv(local, own)
+            end
+
+            it('moves the local to own without a new title') { sut.move }
           end
 
           context 'when the local has a first line a person wrote' do
             before do
               stub(Files).exist?(local) { true }
-              stub(Files).exist?(own) { true }
-              stub(Files).mv(local, own)
-              stub(Files).read(own, encoding: 'UTF-8') { "# my dew\n" }
+              stub(Files).read(local, encoding: 'UTF-8') { "# my dew\n" }
               dont_allow(Files).write
+              mock(Files).mv(local, own)
             end
 
-            it('keeps the first line') { sut.move }
+            it('keeps the first line and moves the local to own') { sut.move }
           end
 
           context 'when the fork has no local' do
