@@ -12,7 +12,7 @@ module Dude
           end
 
           def moves
-            [park, *sessions, roster, trash, [:folder]]
+            [*sessions, trash, [:folder], roster, park]
           end
 
           private

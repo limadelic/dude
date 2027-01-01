@@ -107,6 +107,23 @@ module Dude
               end
             end
           end
+
+          describe '#taken? of the own live fork under its new name' do
+            let(:fork) { { 'name' => 'wren ⑂ dew', 'sessionId' => 'd1' } }
+            let(:live) { [fork, dew] }
+
+            before do
+              stub(Lookup).new(live) { lookup }
+              stub(lookup).id('otter ⑂ dew', {}) { 'd1' }
+              stub(Birth::NameTaken).new('wren ⑂ dew', registry, rest) { check }
+              stub(check).call { false }
+              stub(registry).removed { [] }
+            end
+
+            it('is false') do
+              expect(sut.taken?('wren ⑂ dew', 'otter ⑂ dew')).to be false
+            end
+          end
         end
       end
     end

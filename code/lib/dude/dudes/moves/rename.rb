@@ -30,7 +30,7 @@ module Dude
         def check
           return failed("one name for #{@dudes.size} dudes") if @dudes.size != 1
 
-          taken = family.targets.find { |name| taken?(name) }
+          taken, = family.targets.find { |new, old| @known.taken?(new, old) }
           failed("#{taken} is there already") if taken
           failed("#{@new} is there already") if folder.blocked?
         end
@@ -61,10 +61,6 @@ module Dude
 
         def announce
           family.lines.each { |line| Terminal.puts line }
-        end
-
-        def taken?(name)
-          @known.taken?(name, dude.name)
         end
 
         def folder

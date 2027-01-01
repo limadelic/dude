@@ -43,7 +43,10 @@ module Dude
           ]
         end
         let(:targets) do
-          ['wren', 'wren', 'wren ⑂ dew', 'wren ⑂ heron', 'wren ⑂ crow']
+          {
+            'wren' => 'otter', 'wren ⑂ dew' => 'otter ⑂ dew',
+            'wren ⑂ heron' => 'otter ⑂ heron', 'wren ⑂ crow' => 'otter ⑂ crow'
+          }
         end
 
         it 'renames a dude, its removed fork and its live fork with no row' do
@@ -54,7 +57,7 @@ module Dude
           expect(family.lines).to eq(lines)
         end
 
-        it 'has the new name and each changed name as targets' do
+        it 'has each new name with its old name as targets' do
           expect(family.targets).to eq(targets)
         end
 
@@ -193,7 +196,7 @@ module Dude
           let(:new_name) { 'otter' }
 
           it 'has only the name as a target' do
-            expect(family.targets).to eq(['otter'])
+            expect(family.targets).to eq('otter' => 'otter')
           end
 
           it 'has only the name in its line' do

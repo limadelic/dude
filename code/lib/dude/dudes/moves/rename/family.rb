@@ -27,7 +27,7 @@ module Dude
           end
 
           def targets
-            [@new, *changed.values]
+            { @new => @name }.merge(changed.invert)
           end
 
           def home

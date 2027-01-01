@@ -13,16 +13,16 @@ module Dude
         let(:solos) { {} }
         let(:list) do
           [
-            [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes, solos],
             [:trash, names, homes, agents],
-            [:folder]
+            [:folder],
+            [:roster, names, homes, solos],
+            [:park, names, homes, agents]
           ]
         end
 
-        it('gives the family in order, trash before folder') do
+        it('gives the family in order, folder before roster and park') do
           expect(sut.moves).to eq(list)
         end
 
@@ -30,11 +30,11 @@ module Dude
           let(:names) { { 'otter' => 'wren' } }
           let(:list) do
             [
-              [:park, names, homes, agents],
               [:session, 'o1', 'wren', homes, agents],
-              [:roster, names, homes, solos],
               [:trash, names, homes, agents],
-              [:folder]
+              [:folder],
+              [:roster, names, homes, solos],
+              [:park, names, homes, agents]
             ]
           end
 
@@ -46,12 +46,12 @@ module Dude
           let(:agents) { {} }
           let(:list) do
             [
-              [:park, names, {}, {}],
               [:session, 'o1', 'wren', {}, {}],
               [:session, 'd1', 'wren ⑂ dew', {}, {}],
-              [:roster, names, {}, {}],
               [:trash, names, {}, {}],
-              [:folder]
+              [:folder],
+              [:roster, names, {}, {}],
+              [:park, names, {}, {}]
             ]
           end
 

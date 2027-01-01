@@ -35,12 +35,12 @@ module Dude
         let(:failure) { "#{taken_name} is there already" }
         let(:moves) do
           [
-            [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes, {}],
             [:trash, names, homes, agents],
-            [:folder]
+            [:folder],
+            [:roster, names, homes, {}],
+            [:park, names, homes, agents]
           ]
         end
         let(:act) { sut.method(action) }
@@ -52,7 +52,7 @@ module Dude
           stub(known).id('otter') { 'o1' }
           stub(known).id('otter ⑂ dew') { 'd1' }
           stub(known).taken?('wren', 'otter') { wren_taken }
-          stub(known).taken?('wren ⑂ dew', 'otter') { fork_taken }
+          stub(known).taken?('wren ⑂ dew', 'otter ⑂ dew') { fork_taken }
           stub(Rename::Folder).new(home, names, shared) { folder }
           stub(folder).homes { homes }
           stub(folder).agents { agents }
