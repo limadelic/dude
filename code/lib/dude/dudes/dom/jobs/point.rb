@@ -1,6 +1,7 @@
 require_relative '../store'
 require_relative '../folder'
 require_relative '../../roster'
+require_relative '../../roster/pointing'
 require_relative '../../../env'
 require_relative '../../../files'
 require_relative '../../../refusal'
@@ -12,6 +13,7 @@ module Dude
       module Jobs
         class Point
           Roster = Dudes::Roster
+          Pointing = Roster::Pointing
           MV = %w[dom mv].freeze
 
           def self.form(args)
@@ -74,7 +76,11 @@ module Dude
             return refuse(dir) if pointed?(dir)
 
             @folder.point(@name, dir)
-            @roster.point('doms', @name, dir)
+            @roster.point('doms', @name, dir, homes)
+          end
+
+          def homes
+            Pointing.new(@roster.rows, @registry).homes(@name)
           end
 
           def refuse(dir)

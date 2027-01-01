@@ -345,6 +345,22 @@ module Dude
         it('sets the path of the dom row') { mock(store).save(saved) }
       end
 
+      describe '#point with homes' do
+        let(:doms) { { 'reef' => { 'label' => 'r', 'path' => '/old' } } }
+        let(:pointed) { { 'label' => 'r', 'path' => '/new' } }
+        let(:fig_homed) { { 'id' => 'f1', 'home' => '/home/fig' } }
+        let(:saved) do
+          rows({ 'fig' => fig_homed, 'oak' => oak }, 'reef' => pointed)
+        end
+
+        before { stub_write }
+        after { sut.point('doms', 'reef', '/new', 'fig' => '/home/fig') }
+
+        it('sets the path and the homes in one save') do
+          mock(store).save(saved)
+        end
+      end
+
       describe '#move' do
         let(:plum) { { 'id' => 'f1', 'dom' => 'plum' } }
         let(:moved) { rows('fig' => plum, 'oak' => oak) }

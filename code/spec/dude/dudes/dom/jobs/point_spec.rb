@@ -58,6 +58,7 @@ module Dude
           stub(folder).point
           stub(folder).pointing?('reef', path) { false }
           stub(folder).target('reef') { old }
+          stub(roster).rows { {} }
           stub(roster).point
         end
 
@@ -79,7 +80,7 @@ module Dude
 
           before do
             mock(folder).point('reef', path).ordered
-            mock(roster).point('doms', 'reef', path).ordered
+            mock(roster).point('doms', 'reef', path, {}).ordered
             mock(Terminal).puts('moved reef: ~/old → ~/new')
           end
 
@@ -101,7 +102,7 @@ module Dude
           before do
             stub(folder).pointing?('reef', path) { true }
             mock(folder).point('reef', path).ordered
-            mock(roster).point('doms', 'reef', path).ordered
+            mock(roster).point('doms', 'reef', path, {}).ordered
           end
 
           it('repairs the roster') { sut.call }
@@ -110,7 +111,7 @@ module Dude
         describe 'the points' do
           before do
             mock(folder).point('reef', path).ordered
-            mock(roster).point('doms', 'reef', path).ordered
+            mock(roster).point('doms', 'reef', path, {}).ordered
           end
 
           it('points the link, then the roster') { sut.call }
@@ -127,10 +128,25 @@ module Dude
 
           before do
             mock(folder).point('reef', old).ordered
-            mock(roster).point('doms', 'reef', old).ordered
+            mock(roster).point('doms', 'reef', old, {}).ordered
           end
 
           it('points the link and the roster to the old path') { sut.call }
+        end
+
+        describe 'with a dude that has no home' do
+          let(:home) { '/old/.claude/dudes/fig' }
+          let(:rows) { { 'fig' => { 'dom' => 'reef' } } }
+          let(:pointing) { Object.new }
+
+          before do
+            stub(roster).rows { rows }
+            stub(Roster::Pointing).new(rows, registry) { pointing }
+            stub(pointing).homes('reef') { { 'fig' => home } }
+            mock(roster).point('doms', 'reef', path, { 'fig' => home })
+          end
+
+          it('gives the dude the home it has now') { sut.call }
         end
 
         describe 'with no path in the roster' do
