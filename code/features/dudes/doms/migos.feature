@@ -191,3 +191,25 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
       no plan named y
       """
+
+  @dude:otter
+  Scenario: Color runs for each migo in the typed order
+    * > dude migos set wren kite
+    * > dude migos color green
+      """
+      wren has no session
+      🎳 dude
+        ~wren
+      kite has no session
+      🎳 dude
+        ~kite
+      """
+
+  @dude:otter
+  Scenario: Timeout runs for each migo in the typed order
+    * > dude migos set wren kite
+    * > dude migos timeout 3
+      """
+      3 wren
+      3 kite
+      """

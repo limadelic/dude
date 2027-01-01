@@ -26,6 +26,15 @@ Feature: A name before migos is the owner of the list
       """
 
   @dude:wren
+  Scenario: The owner before migos runs the timeout for each migo
+    * > dude otter migos set wren kite
+    * > dude otter migos timeout 3
+      """
+      3 wren
+      3 kite
+      """
+
+  @dude:wren
   Scenario: Two owners are refused
     * > dude otter wren migos
       """
