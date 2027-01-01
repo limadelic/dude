@@ -40,12 +40,26 @@ module Dude
           context 'when the folder has a file of that name' do
             before do
               stub(Files).exist?(to) { true }
-              mock(Files).mv(to, '/tmp/t')
+              mock(Bak).aside(to)
               mock(Files).mv(File.join(home, local), to)
               mock(Files).mv(home, '/tmp/t')
             end
 
             it('puts the old file aside first') { sut.call }
+          end
+
+          context 'when the home has no local of the fork' do
+            let(:notes) { File.join(folder, 'home', 'notes.md') }
+
+            before do
+              stub(Files).entries(home) { ['notes.md'] }
+              stub(Files).exist?(notes) { false }
+              dont_allow(Files).mv(to, anything)
+              mock(Files).mv(File.join(home, 'notes.md'), notes)
+              mock(Files).mv(home, '/tmp/t')
+            end
+
+            it('keeps the trash local where it is') { sut.call }
           end
         end
       end

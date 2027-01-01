@@ -25,6 +25,7 @@ module Dude
       let(:kent_dir) { "#{home}/.claude/silos/kent" }
       let(:kent_on) { true }
       let(:registry) { Object.new }
+      let(:rows) { Object.new }
       let(:roster) { {} }
       let(:doms) { {} }
       let(:want) { nil }
@@ -50,6 +51,9 @@ module Dude
         stub(Files).exist?(kent_root) { !kent_text.nil? || idol_local }
         stub(Text).read(root) { root_text }
         stub(Text).read(kent_root) { kent_text }
+        stub(Dudes::Moves::Trash::Rows).new { rows }
+        stub(rows).newest(anything) { nil }
+        stub(rows).row(anything) { nil }
         stub(Files).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
         stub(Files).text("#{home}/CLAUDE.md") { don_text }
       end
@@ -827,6 +831,47 @@ module Dude
 
             it('takes the fork local in the home') { expect(path).to eq(want) }
           end
+        end
+      end
+
+      describe 'a fork whose parent home is gone and is in the trash' do
+        let(:name) { 'silo ⑂ zim' }
+        let(:stay) { Object.new }
+        let(:trashed) { '/trash/silo' }
+        let(:local_file) { "#{home}/CLAUDE.local.zim.md" }
+
+        before do
+          stub(Files).exist?(home) { false }
+          stub(rows).newest('silo') { trashed }
+        end
+
+        context 'when the path has no file' do
+          before do
+            stub(Files).exist?(local_file) { false }
+            mock(Dudes::Moves::Trash::Stay).new('silo', home, trashed) { stay }
+            mock(stay).call
+          end
+
+          it('calls stay') { expect(path).to eq(local_file) }
+        end
+
+        context 'when the path has a file' do
+          before do
+            stub(Files).exist?(local_file) { true }
+            dont_allow(Dudes::Moves::Trash::Stay).new
+          end
+
+          it('keeps the file') { expect(path).to eq(local_file) }
+        end
+
+        context 'when the parent home is there' do
+          before do
+            stub(Files).exist?(home) { true }
+            stub(Files).entries(home) { ['CLAUDE.md'] }
+            dont_allow(Dudes::Moves::Trash::Stay).new
+          end
+
+          it('asks nothing of the trash') { expect(path).to eq(local_file) }
         end
       end
     end

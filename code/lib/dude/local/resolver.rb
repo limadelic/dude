@@ -8,6 +8,7 @@ require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
 require_relative '../dudes/birth/forks/local_path'
+require_relative 'from_trash'
 
 module Dude
   module Local
@@ -127,7 +128,11 @@ module Dude
       end
 
       def fork_local
-        Resolver.fork_path(parent, fork) if parent
+        return unless parent
+
+        path = Resolver.fork_path(parent, fork)
+        FromTrash.new(base, parent, path).call
+        path
       end
 
       def idol_local

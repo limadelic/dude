@@ -1,10 +1,13 @@
 require_relative '../../../files'
+require_relative '../bak'
 
 module Dude
   module Dudes
     module Moves
       class Trash
         class Merge
+          Bak = Dudes::Moves::Bak
+
           def initialize(home, folder)
             @home, @folder = home, folder
           end
@@ -20,7 +23,7 @@ module Dude
 
           def move(file)
             to = File.join(@folder, 'home', file)
-            Files.mv(to, Files.mktmpdir) if Files.exist?(to)
+            Bak.aside(to)
             Files.mv(File.join(@home, file), to)
           end
         end
