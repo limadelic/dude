@@ -79,9 +79,7 @@ module Dude
         end
       end
 
-      def reseat(group, name, id)
-        write(group, [name]) { |data| data[group][name]['id'] = id }
-      end
+      def reseat(group, name, id) = put(group, name, 'id', id)
 
       def rehome(group, names, home)
         write(group, names) do |data|
@@ -96,6 +94,10 @@ module Dude
       end
 
       private
+
+      def put(group, name, field, value)
+        write(group, [name]) { |data| data[group][name][field] = value }
+      end
 
       def claim_locked(group, name, row)
         return false if row(group, name)
