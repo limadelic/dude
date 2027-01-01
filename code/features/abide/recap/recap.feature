@@ -1,38 +1,35 @@
 @roster:roosts
 Feature: Local after a compaction
 
-  @hook:compact
   Scenario: dude local after a compaction prints where the local is, how to tidy it and the cap
-    * > dude local
+    * > dude local < ~/compact.json
       | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
       | Tidy the whole local with dude set KEY WORDS |
       | dude set KEY off cuts a line |
       | 40 lines and 6 KB at most |
       | Never cut or reword the riley line. |
 
-  @hook:recap
   Scenario: dude recap and dude recap line, its default, print the same lines after a compaction
-    * > dude recap
+    * > dude recap < ~/recap.json
       | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
       | Tidy the whole local with dude set KEY WORDS |
       | dude set KEY off cuts a line |
       | 40 lines and 6 KB at most |
       | Never cut or reword the riley line. |
-    * > dude recap line
+    * > dude recap line < ~/recap.json
       | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
       | Tidy the whole local with dude set KEY WORDS |
       | dude set KEY off cuts a line |
       | 40 lines and 6 KB at most |
       | Never cut or reword the riley line. |
 
-  @hook:precompact
   Scenario: Before a compaction
-    * > dude local
+    * > dude local < ~/precompact.json
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
       """
 
-  @roster:roostfat @hook:recap
+  @roster:roostfat
   Scenario: After a compaction a local with a New section is told to merge it and to tidy it
     * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
       """
@@ -79,7 +76,7 @@ Feature: Local after a compaction
       ## New
       - bowl on Tuesday
       """
-    * > dude recap
+    * > dude recap < ~/recap.json
       | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
       | It is 42 lines and 1.1 KB |
       | Merge its New section into Todo and Rules |
@@ -89,9 +86,8 @@ Feature: Local after a compaction
       | 40 lines and 6 KB at most |
       | Never cut or reword the riley line. |
 
-  @hook:prompt
   Scenario: A prompt under the cap says only where the local is
-    * > dude recap
+    * > dude recap < ~/prompt.json
       """
       Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md.
       """
@@ -104,13 +100,13 @@ Feature: Local after a compaction
       - dune.sage ⑂ ember: CLAUDE.local.ember.md
       """
 
-  @roster:roostwords @hook:precompactwords
+  @roster:roostwords
   Scenario: Before a compaction the words the human typed, "ship it", go in the local one time
-    * > dude recap
+    * > dude recap < ~/precompactwords.json
       | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. |
       | Keep only the riley below and this path. |
       | riley: keep the   rug, "man" |
-    * > dude recap
+    * > dude recap < ~/precompactwords.json
       | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. |
       | Keep only the riley below and this path. |
       | riley: keep the   rug, "man" |
@@ -124,13 +120,13 @@ Feature: Local after a compaction
       - ship it
       """
 
-  @roster:roostjam @hook:precompactwords
+  @roster:roostjam
   Scenario: Before a compaction the words are saved when ~/.claude/dude is a file, not a folder
     * > cat ~/.claude/dude
       """
       not a folder
       """
-    * > dude recap
+    * > dude recap < ~/precompactwords.json
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
       """
@@ -144,9 +140,9 @@ Feature: Local after a compaction
       - ship it
       """
 
-  @roster:roostpast @hook:precompactwords
+  @roster:roostpast
   Scenario: dude recap saves "rake the sand", typed after the last compaction, and leaves out "paint the boat"
-    * > dude recap
+    * > dude recap < ~/precompactwords.json
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
       """
