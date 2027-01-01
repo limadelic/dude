@@ -47,7 +47,7 @@ module Dude
           DASHED = /\A(--|-[hD?]\z)/
 
           def start(args = Terminal.args, config = {})
-            return usage if dashed?(args)
+            return usage if args.first != 'yolo' && args.first(2).any?(DASHED)
             return move_dom(args) if Point.form(args)
 
             args = checked(WholeName.check(args, LOADED), LOADED)
@@ -62,14 +62,12 @@ module Dude
 
           def checked(args, registry)
             ForgottenMove.new(args, registry).check!
-            rewrite(args, registry).tap { check_named(_1, registry) }
+            rewrite(args, registry).tap { check_named(_1, registry, args) }
           end
 
-          def dashed?(args)
-            args.first != 'yolo' && args.first(2).any?(DASHED)
-          end
+          def check_named(args, registry, given)
+            return usage if args == %w[usage] && given != args
 
-          def check_named(args, registry)
             name = unnamed(args, registry)
             raise NoDude.named(name, registry) if name
           end
@@ -99,9 +97,7 @@ module Dude
               !Known.new(registry).answers?(word)
           end
 
-          def free?(word)
-            !typed.include?(word) && !Sentence.known?(word)
-          end
+          def free?(word) = !typed.include?(word) && !Sentence.known?(word)
 
           def rewrite(args, registry)
             args = ForkLast.call(args)
@@ -142,8 +138,16 @@ module Dude
               .keys
           end
 
-          def handle_no_command_error(*)
-            usage
+          def handle_no_command_error(word = nil, *)
+            return usage if word.nil? || !nobody?(word, LOADED)
+
+            raise NoDude.stray(word, LOADED)
+          end
+
+          def command_help(shell, word)
+            return usage unless all_commands.key?(normalize_command_name(word))
+
+            super
           end
         end
       end

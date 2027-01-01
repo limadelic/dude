@@ -16,6 +16,17 @@ module Dude
         back(name, "dude #{name} on")
       end
 
+      def self.stray(name, registry)
+        return named(name, registry) if gone?(name, registry)
+
+        new(fresh(name))
+      end
+
+      def self.fresh(name)
+        "no dude named #{name}, type: dude new #{name}, " \
+          'or dude help for the commands'
+      end
+
       def self.gone?(name, registry)
         registry.removed_rows.key?(name) || registry.trashed_rows.key?(name)
       end
@@ -32,7 +43,7 @@ module Dude
         registry.all_doms.dig(dom, 'removed')
       end
 
-      private_class_method :text, :back, :dom_gone?
+      private_class_method :text, :back, :dom_gone?, :fresh
     end
   end
 end

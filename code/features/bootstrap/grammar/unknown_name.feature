@@ -38,7 +38,8 @@ Feature: A name that is no dude, with a command, says so
       | line                 | out                                          |
       | help xyz             | Usage: dude FILTERS [COMMAND]                |
       | local riley          | no local here or above, start one with: dude set KEY WORDS |
-      | nobody "hello there" | Usage: dude FILTERS [COMMAND]                |
+      | nobody "hello there" | no dude named nobody, type: dude new nobody, or dude help for the commands |
+      | lst                  | no dude named lst, type: dude new lst, or dude help for the commands |
 
   @roster:stops
   Scenario: A name that is no dude with hooks on says so and writes no settings.json

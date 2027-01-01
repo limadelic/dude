@@ -21,9 +21,9 @@ Feature: Words after a set are a message to its dudes
     * > dude ls hi there
       | that means more than one dude: name one |
 
-  Scenario: Words with no set show the usage
+  Scenario: Words to a name with no dude say how to make one
     * > dude hi there
-      | Usage: |
+      | no dude named hi, type: dude new hi, or dude help for the commands |
 
   Scenario: A command with more words is a message, not the command
     * > dude otter off please now

@@ -19,11 +19,14 @@ Feature: A verb with no name says it needs one
     * > dude mv
       | mv needs a name |
 
+  Scenario: Loose words with no dude say to start with yolo
+    * > dude hi there
+      | no dudes yet, start with: dude yolo |
+
   Scenario Outline: Loose words show the usage
     * > dude <words>
       | Usage: dude FILTERS [COMMAND] |
     Examples:
       | words     |
-      | hi there  |
       | new solo  |
       | new color |

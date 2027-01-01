@@ -11,16 +11,16 @@ Feature: A command with subcommands takes no name
       | word       |
       | transcript |
 
-  Scenario Outline: A word that is gone prints the usage, for <words>
+  Scenario Outline: A word that is no dude says what to type, for <words>
     * > dude <words>
-      | Usage: dude FILTERS [COMMAND] |
+      | no dude named <name>, type: dude new <name>, or dude help for the commands |
 
     Examples:
-      | words        |
-      | dudes        |
-      | dudes list   |
-      | silos        |
-      | walter dudes |
+      | words        | name   |
+      | dudes        | dudes  |
+      | dudes list   | dudes  |
+      | silos        | silos  |
+      | walter dudes | walter |
 
   Scenario Outline: An extra word after <word> prints its usage
     * > dude <word> now

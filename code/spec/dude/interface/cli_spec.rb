@@ -130,7 +130,7 @@ module Dude
         end
 
         [
-          %w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]
+          %w[-gecko], %w[alley-pr]
         ].each do |words|
           context "when the words are #{words.join(' ')}" do
             before { mock_usage }
@@ -219,6 +219,42 @@ module Dude
           before { stub(known).names { ['walter'] } }
 
           it('raises it') { expect { run_on }.to raise_error(error, named) }
+        end
+      end
+
+      describe 'a bare name no dude has' do
+        before { stub(Registry::LOADED).known { ['walter'] } }
+
+        let(:fresh) do
+          'no dude named kiwi, type: dude new kiwi, ' \
+            "or dude help for the commands\n"
+        end
+
+        it('says what to type') { must_refuse(fresh) { cli(%w[kiwi]) } }
+      end
+
+      describe 'a wrong form' do
+        before { mock_usage }
+
+        it('gives usage') { start(%w[rm @a b]).to raise_error(quit) }
+      end
+
+      describe 'a name that is a dom' do
+        before do
+          stub(Registry::LOADED).doms { { 'fig' => Object.new } }
+          mock_usage
+        end
+
+        it('gives the usage for fig') do
+          start(%w[fig]).to raise_error(quit)
+        end
+      end
+
+      describe 'a short form of help' do
+        before { mock_usage }
+
+        it('gives the usage for hel xyz') do
+          start(%w[hel xyz]).to raise_error(quit)
         end
       end
 

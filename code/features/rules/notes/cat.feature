@@ -110,7 +110,7 @@ Feature: Cat prints the local files the caller reads
   @dude:sprig
   Scenario: Me is no word
     * > dude me
-      | Usage: dude FILTERS [COMMAND] |
+      | no dude named me, type: dude new me, or dude help for the commands |
 
   Scenario: Cat of a set gives the usage
     * > dude cat dom fig

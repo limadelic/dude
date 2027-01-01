@@ -34,11 +34,22 @@ module Dude
 
       def back(name) = "#{name} is removed, bring it back with: #{cmd}"
 
+      def fresh(name) = "no dude named #{name}, type: dude new #{name}, " \
+        'or dude help for the commands'
+
+      def unknown(name) = NoDude.stray(name, registry).message
+
       it('says a dude is removed') { expect(sentence('dude')).to eq(text) }
 
       it('says a name that never was is no dude') do
         expect(sentence('fig')).to eq('no dude named fig')
       end
+
+      it('says what to type for a name no dude has') do
+        expect(unknown('fig')).to eq(fresh('fig'))
+      end
+
+      it('says a removed name') { expect(unknown(pf)).to eq(back(pf)) }
 
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 
