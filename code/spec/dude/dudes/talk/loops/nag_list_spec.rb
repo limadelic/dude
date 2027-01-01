@@ -290,7 +290,9 @@ module Dude
         let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
         let(:error) { 'no nag 9' }
 
-        before { stub(Talk::Loops::NagRemove).new(picked) { remover } }
+        let(:lines) { sut.call(picked) }
+
+        before { stub(Talk::Loops::NagRemove).new(picked, lines) { remover } }
 
         context 'when a blocked nag is cleared' do
           let(:run) { sut.clear(picked, [1]) }

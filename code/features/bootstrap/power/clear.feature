@@ -3,6 +3,8 @@ Feature: Off and rm clear the nags and the loops of a set
 
   Scenario Outline: <command> clears the nags of the set
     * > dude dom bay nags <command>
+      | 1  bay.reed |
+      | needs login |
     * > dude nags
       | ash.wren |
 
@@ -15,6 +17,8 @@ Feature: Off and rm clear the nags and the loops of a set
     * > dude dom bay nags
       | 1  bay.reed |
     * > dude dom bay nags rm 1
+      | 1  bay.reed |
+      | needs login |
     * > dude nags
       | ash.wren |
 
@@ -29,6 +33,8 @@ Feature: Off and rm clear the nags and the loops of a set
 
   Scenario: With loops and nags, off clears the last one and the other narrows
     * > dude loops nags off
+      | 1  bay.reed |
+      | needs login |
     * > dude nags
       | ash.wren |
     * > dude loops

@@ -13,16 +13,24 @@ module Dude
           ATTACH = "nags: %d #{TEXT}"
           FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }
 
-          def initialize(rows) = @rows = rows
+          def initialize(rows, lines)
+            @rows = rows
+            @lines = lines
+          end
 
           def call(numbers)
             picked = numbers.map { |number| [number, row_for(number)] }
-            waiting, blocked = picked.partition { |_number, row| row[4] }
-            blocked.each { |_number, row| clear(row[3]) }
-            waiting.map { |number, _row| format(ATTACH, number) }
+            picked.map { |number, row| cut(number, row) }
           end
 
           private
+
+          def cut(number, row)
+            return format(ATTACH, number) if row[4]
+
+            clear(row[3])
+            @lines[number - 1]
+          end
 
           def row_for(number)
             row = number.is_a?(Integer) && number.positive? && @rows[number - 1]

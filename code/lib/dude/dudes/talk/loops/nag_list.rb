@@ -31,7 +31,7 @@ module Dude
           end
 
           def clear(found, numbers)
-            NagRemove.new(found).call(numbers).each { Terminal.puts _1 }
+            remove(found, numbers).each { Terminal.puts _1 }
             true
           rescue Error => e
             Terminal.warn e.message
@@ -43,6 +43,10 @@ module Dude
           end
 
           private
+
+          def remove(found, numbers)
+            NagRemove.new(found, table(found)).call(numbers)
+          end
 
           def nags
             (blocked | waiting).map { |path| nag(path) }
@@ -95,9 +99,7 @@ module Dude
             Time.at(row['startedAt'] / 1000)
           end
 
-          def waiting?(row)
-            row&.dig('status') == 'waiting'
-          end
+          def waiting?(row) = row&.dig('status') == 'waiting'
 
           def row_for(path)
             all_rows.find do |row|
