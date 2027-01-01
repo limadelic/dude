@@ -15,8 +15,8 @@ module Dude
 
         def self.of(command)
           text = Heredoc.new(command).call
-          parts = text.scan(PART).slice_after { it.match?(QUOTED) }
-          parts.filter_map { body(it) }.join("\n")
+          parts = text.scan(PART).slice_after { _1.match?(QUOTED) }
+          parts.filter_map { body(_1) }.join("\n")
         end
 
         def self.body(chunk)

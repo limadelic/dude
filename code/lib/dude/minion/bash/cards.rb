@@ -38,7 +38,7 @@ module Dude
 
         def bash?(command)
           texts = [command, Scripts.of(command)]
-          texts.any? { RUN.match?(Unquoted.new(it).call) }
+          texts.any? { RUN.match?(Unquoted.new(_1).call) }
         end
 
         def mine? = @name == @owner || @name.start_with?("#{@owner} ⑂ ")

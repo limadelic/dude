@@ -34,7 +34,7 @@ module Dude
 
         def text
           raw = @data.dig('tool_input', 'command').to_s
-          [raw, Scripts.of(raw)].map { Unquoted.new(it).call }.join("\n")
+          [raw, Scripts.of(raw)].map { Unquoted.new(_1).call }.join("\n")
         end
       end
     end

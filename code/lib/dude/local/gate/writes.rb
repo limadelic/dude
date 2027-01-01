@@ -30,7 +30,7 @@ module Dude
         def self.script(words)
           return unless SHELLS.include?(File.basename(words.first.to_s))
 
-          index = words.index { SCRIPT_FLAG.match?(it) }
+          index = words.index { SCRIPT_FLAG.match?(_1) }
           words[index + 1].to_s if index
         end
 
@@ -75,8 +75,8 @@ module Dude
         def script?
           return false unless SHELLS.include?(@name)
 
-          @args.take_while { it.start_with?('-') }
-            .any? { SCRIPT_FLAG.match?(it) }
+          @args.take_while { _1.start_with?('-') }
+            .any? { SCRIPT_FLAG.match?(_1) }
         end
       end
     end

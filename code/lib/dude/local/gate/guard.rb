@@ -60,7 +60,7 @@ module Dude
           end.grep(String)
         end
 
-        def tool = @input['tool_input'].then { it.is_a?(Hash) ? it : {} }
+        def tool = @input['tool_input'].then { _1.is_a?(Hash) ? _1 : {} }
 
         def local_paths(command)
           bash_paths(command).flat_map { |path| path.scan(LOCAL_PATH) }
@@ -76,7 +76,7 @@ module Dude
         end
 
         def uncommented(text)
-          text.scan(PART).reject { it.start_with?('#') }.join
+          text.scan(PART).reject { _1.start_with?('#') }.join
         end
 
         def paths_in(text)
@@ -88,7 +88,7 @@ module Dude
         end
 
         def part_paths(segment)
-          tokens = segment.scan(TOKEN).take_while { !it.start_with?('#') }
+          tokens = segment.scan(TOKEN).take_while { !_1.start_with?('#') }
           command = Command.new(tokens.map { |token| unquote(token) }).call
           redirects(tokens) + nested(command) + run(command)
         end

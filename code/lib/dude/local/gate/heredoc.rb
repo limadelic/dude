@@ -35,7 +35,7 @@ module Dude
         end
 
         def closed?(doc, index)
-          @lines.drop(index + 1).any? { ends?(doc, it) }
+          @lines.drop(index + 1).any? { ends?(doc, _1) }
         end
 
         def step(doc, line)
@@ -55,7 +55,7 @@ module Dude
         end
 
         def listed?(text, list)
-          text.split(/[\s;&|()]+/).any? { list.include?(File.basename(it)) }
+          text.split(/[\s;&|()]+/).any? { list.include?(File.basename(_1)) }
         end
 
         def ends?(doc, line)
@@ -70,7 +70,7 @@ module Dude
         end
 
         def code(line)
-          "-e \"#{line.chomp.gsub(/["\\$`]/) { "\\#{it}" }}\"\n"
+          "-e \"#{line.chomp.gsub(/["\\$`]/) { "\\#{_1}" }}\"\n"
         end
 
         def substitutions(line)
