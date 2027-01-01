@@ -1,6 +1,5 @@
 require_relative 'format'
 require_relative '../../pomo/state'
-require_relative '../../pomo/phase'
 require_relative '../../../clock'
 
 module Dude
@@ -9,7 +8,6 @@ module Dude
       module Line
         class PomoPiece
           State = Pomo::State
-          Phase = Pomo::Phase
           include Line
           include Format
 
@@ -45,8 +43,7 @@ module Dude
           def pomo_config(label)
             return POMO_TYPES[label] if POMO_TYPES[label]
 
-            key = Phase.named(label)&.break? ? 'break' : 'default'
-            POMO_TYPES[key]
+            POMO_TYPES['default']
           end
 
           def pomo_pct(total, end_time, now)

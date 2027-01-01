@@ -111,7 +111,7 @@ module Dude
         def dom_block(dom, rows, placed, kept)
           lines = dom_lines(dom, rows, placed, kept)
           header = Store.header(dom, dom['name'])
-          lines.empty? ? [] : [[header, lines]]
+          [[header, lines]]
         end
 
         def dom_lines(dom, rows, placed, kept)

@@ -51,6 +51,8 @@ module Dude
             it('gives nothing outside') do
               expect(sut.of('/elsewhere')).to be_nil
             end
+
+            it('no path') { expect(Place.new('z', nil).of('/z')).to be_nil }
           end
         end
       end
