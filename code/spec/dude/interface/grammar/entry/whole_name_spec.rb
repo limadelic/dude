@@ -8,6 +8,7 @@ module Dude
         describe WholeName, '.check' do
           let(:registry) { Object.new }
           let(:pool) { ['otter', 'otter ⑂ fig'] }
+          let(:known) { [] }
           let(:restorable) { [] }
           let(:args) { ['otter ⑂ nope', 'local'] }
           let(:text) { 'no dude named otter ⑂ nope' }
@@ -15,6 +16,7 @@ module Dude
 
           before do
             stub(Dudes::Lists::Known).pool { pool }
+            stub(registry).known { known }
             stub(registry).restorable { restorable }
             stub(registry).removed_rows { {} }
             stub(registry).trashed_rows { {} }
@@ -25,17 +27,31 @@ module Dude
           end
 
           context 'when the words are not quoted' do
+            let(:error) { Dudes::NoDude }
             let(:args) { ['otter', '⑂', 'nope', 'local'] }
 
-            it('refuses it') do
-              expect { checked }.to raise_error(Dudes::NoDude, text)
-            end
+            it('refuses it') { expect { checked }.to raise_error(error, text) }
           end
 
           context 'when the fork is live' do
             let(:args) { ['otter ⑂ fig', 'local'] }
 
             it('lets it through') { expect { checked }.not_to raise_error }
+          end
+
+          context 'when the roster knows the fork' do
+            let(:known) { ['otter ⑂ fig'] }
+            let(:args) { ['otter ⑂ fig', 'local'] }
+
+            before { dont_allow(Dudes::Lists::Known).pool }
+
+            it('lets it through') { expect(checked).to eq(args) }
+          end
+
+          context 'when only claude knows the fork' do
+            let(:args) { ['otter ⑂ fig', 'local'] }
+
+            it('lets it through') { expect(checked).to eq(args) }
           end
 
           context 'when the live fork is not quoted' do

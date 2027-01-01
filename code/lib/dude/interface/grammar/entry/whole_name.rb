@@ -26,8 +26,9 @@ module Dude
 
           def self.missing?(name, registry)
             Name.good?(name) && name.include?(FORK) &&
-              !Known.pool(registry).include?(name) &&
-              !registry.restorable.include?(name)
+              !registry.known.include?(name) &&
+              !registry.restorable.include?(name) &&
+              !Known.pool(registry).include?(name)
           end
 
           private_class_method :named, :missing?
