@@ -5,6 +5,7 @@ require_relative '../../roster'
 require_relative '../../sleep/parked'
 require_relative 'out'
 require_relative 'fork_files'
+require_relative 'stay'
 
 module Dude
   module Dudes
@@ -12,6 +13,8 @@ module Dude
       class Trash
         class Bin
           Out = Trash::Out
+          Rows = Trash::Rows
+          Stay = Trash::Stay
           ForkFiles = Trash::ForkFiles
           Parked = Dudes::Sleep::Parked
           Uninstall = Start::Uninstall
@@ -25,16 +28,23 @@ module Dude
 
           def call
             ForkFiles.new(@name, home).call
-            Out.new(@name, @id, row, off, home).put
+            put
             Roster.new.drop('dudes', @name)
             Parked.new.forget(@name)
           end
 
           private
 
+          def put
+            Out.new(@name, @id, row, off, home).put
+            Stay.new(@name, home, folder).call if home
+          end
+
           def row = Roster.new.row('dudes', @name) || Parentage.row(@name, @id)
 
           def off = Parked.new.read[@name]
+
+          def folder = Rows.new.folder(@id || @name)
 
           def home
             dir = row['home']
