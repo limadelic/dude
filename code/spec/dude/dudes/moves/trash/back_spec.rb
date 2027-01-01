@@ -33,6 +33,7 @@ module Dude
           stub(check).call { false }
           stub(registry).removed { [] }
           stub(kit).live { [] }
+          stub(registry).roster { {} }
           stub(rows).newest('otter') { '/tmp/d/rm/o1' }
           stub(Files).json('/tmp/d/rm/o1/row.json') { row }
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
@@ -63,6 +64,21 @@ module Dude
             end
 
             it('gives the dude back under its name') do
+              expect(sut.call).to be true
+            end
+          end
+
+          context 'when a migo of the dude is gone' do
+            let(:roster_row) do
+              { 'id' => 'o1', 'home' => home, 'migos' => %w[kite] }
+            end
+
+            before do
+              mock(roster).add('dudes', 'otter', came.except('migos'))
+              mock(files).back
+            end
+
+            it('gives the dude back with no gone migo') do
               expect(sut.call).to be true
             end
           end

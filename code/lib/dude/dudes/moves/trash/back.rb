@@ -20,6 +20,7 @@ module Dude
           RenamedFlags = Dudes::Moves::RenamedFlags
           NameTaken = Dudes::Birth::NameTaken
           Roster = Dudes::Roster
+          Migos = Roster::Migos
           Parked = Dudes::Sleep::Parked
           Rows = Dudes::Moves::Trash::Rows
           ForkNotes = Trash::Fork::Notes
@@ -96,6 +97,7 @@ module Dude
           def back_row(folder, name, roster)
             row = roster.merge('removed' => true)
             row = carry(folder, name, row) if moved?(folder)
+            row = Migos.keep(row, @registry.roster.keys)
             name == @name ? row : row.merge('was' => @name)
           end
 

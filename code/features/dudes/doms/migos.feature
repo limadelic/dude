@@ -265,3 +265,17 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       kite
       5 default
       """
+
+  @dude:otter
+  Scenario: A dude that comes back keeps only the migos that are still there
+    * > dude migos set kite wren
+    * > dude otter rm
+      | removed: otter |
+    * > dude wren rm
+      | removed: wren |
+    * > dude on
+      | back: otter |
+    * > dude migos
+      """
+      kite
+      """
