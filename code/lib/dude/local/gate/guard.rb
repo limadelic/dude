@@ -1,4 +1,3 @@
-require 'shellwords'
 require_relative '../resolver'
 require_relative 'command'
 require_relative 'heredoc'

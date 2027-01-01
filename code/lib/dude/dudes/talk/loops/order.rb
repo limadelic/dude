@@ -10,10 +10,10 @@ module Dude
 
           def self.delete(id) = "run CronDelete with id #{id}"
 
-          def self.from_order?(text) = FROM.match?(text)
+          def self.sent?(text) = FROM.match?(text)
 
           def self.includes?(text, id)
-            !id.to_s.empty? && from_order?(text) &&
+            !id.to_s.empty? && sent?(text) &&
               text.match?(/(?<!\w)#{Regexp.escape(delete(id))}(?!\w)/)
           end
         end

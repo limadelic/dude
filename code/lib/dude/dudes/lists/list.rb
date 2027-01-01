@@ -95,7 +95,7 @@ module Dude
         end
 
         def dom_blocks(doms, rows, placed, kept)
-          dom_order(doms, placed, kept, rows).flat_map do |name|
+          dom_order(doms, placed, kept, rows).map do |name|
             dom = @known.fetch(name)
             dom_block(dom, rows, placed, kept)
           end
@@ -111,7 +111,7 @@ module Dude
         def dom_block(dom, rows, placed, kept)
           lines = dom_lines(dom, rows, placed, kept)
           header = Store.header(dom, dom['name'])
-          [[header, lines]]
+          [header, lines]
         end
 
         def dom_lines(dom, rows, placed, kept)
