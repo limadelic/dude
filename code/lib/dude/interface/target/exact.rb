@@ -18,7 +18,7 @@ module Dude
         end
 
         def self.refuse(type, name)
-          raise NoDude, "no dude named #{name}" if type == NAMED
+          raise NoDude.unknown(name) if type == NAMED
 
           raise Refusal, "no #{type} named #{name}"
         end

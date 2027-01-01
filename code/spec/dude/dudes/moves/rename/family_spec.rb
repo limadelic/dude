@@ -211,6 +211,23 @@ module Dude
             expect(family.lines).to eq(['finch is heron now'])
           end
         end
+
+        describe '.renamed' do
+          let(:renamed) { described_class.method(:renamed) }
+          let(:fork) { 'otter ⑂ dew' }
+
+          it('gives the new name to the old one') do
+            expect(renamed.call('otter', 'otter', 'wren')).to eq 'wren'
+          end
+
+          it('gives the new name to a fork of the old one') do
+            expect(renamed.call(fork, 'otter', 'wren')).to eq 'wren ⑂ dew'
+          end
+
+          it('keeps a name that is not the old one or a fork of it') do
+            expect(renamed.call('otter2', 'otter', 'wren')).to eq 'otter2'
+          end
+        end
       end
     end
   end

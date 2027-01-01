@@ -1,15 +1,16 @@
 require_relative 'order'
 require_relative 'interval'
+require_relative 'saying'
 
 module Dude
   module Dudes
     module Talk
       module Loops
         class Guard
+          LOOP = Saying::LOOP
           TOOLS = %w[CronCreate CronDelete ScheduleWakeup].freeze
           WORD = /\bloops?\b/i
           MARKS = %w[<<autonomous-loop>> <<autonomous-loop-dynamic>>].freeze
-          LOOP = '/loop'.freeze
           TIME = /\A\d+[smhd]?(?:\s+|\z)/
           REFUSAL = 'only the human changes a loop, in their own words'.freeze
 
@@ -43,7 +44,7 @@ module Dude
           def marked?(found)
             return bare?(found) if tool == 'ScheduleWakeup'
 
-            bare?(found, :now)
+            bare?(found, :last_loop)
           end
 
           def stop_ok?(found) = self.class.named?(found) || ordered?(found)

@@ -51,6 +51,10 @@ module Dude
 
       it('says a removed name') { expect(unknown(pf)).to eq(back(pf)) }
 
+      it('makes no dude named a name') do
+        expect(NoDude.unknown('fig').message).to eq('no dude named fig')
+      end
+
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 
       it('says the dom of a fork') { expect(sentence(fork)).to eq(back(fork)) }

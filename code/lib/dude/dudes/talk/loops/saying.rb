@@ -6,6 +6,7 @@ module Dude
           MESSAGE = %r{<command-message>.*?</command-message>\s*}m
           COMMAND = %r{\A\s*(?:#{MESSAGE})?<command-name>(.*?)</command-name>}m
           ARGS = %r{<command-args>(.*?)</command-args>}m
+          LOOP = '/loop'.freeze
 
           def self.command(text)
             found = COMMAND.match(text)

@@ -17,6 +17,7 @@ module Dude
           DEFAULT = Name::DEFAULT
           Body = Local::Body
           Parentage = Dudes::Parentage
+          MARK = Parentage::MARK
           Known = Dudes::Lists::Known
 
           VERBS = [*Body.words, 'plan']
@@ -56,7 +57,7 @@ module Dude
           end
 
           def exact
-            [group.join(' '), group.join(' ⑂ ')]
+            [group.join(' '), group.join(MARK)]
               .find do |name|
                 dudes.include?(name) || (single? && known.dude?(name))
               end

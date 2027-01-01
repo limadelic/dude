@@ -9,7 +9,7 @@ module Dude
         module WholeName
           NoDude = Dudes::NoDude
           Known = Dudes::Lists::Known
-          FORK = Name::FORK
+          MARK = Name::MARK
 
           def self.check(args, registry)
             name = named(args)
@@ -19,13 +19,13 @@ module Dude
           end
 
           def self.named(args)
-            return args.first(3).join(' ') if args[1] == FORK.strip
+            return args.first(3).join(' ') if args[1] == MARK.strip
 
             args.first.to_s
           end
 
           def self.missing?(name, registry)
-            Name.good?(name) && name.include?(FORK) &&
+            Name.good?(name) && name.include?(MARK) &&
               !registry.known.include?(name) &&
               !registry.restorable.include?(name) &&
               !Known.pool(registry).include?(name)

@@ -6,18 +6,20 @@ require_relative '../../../terminal'
 require_relative 'session'
 require_relative '../hush'
 require_relative 'undo'
+require_relative '../../parentage'
 
 module Dude
   module Dudes
     module Birth
       module Forks
         class Creation
+          MARK = Parentage::MARK
           Hush = Birth::Hush
           Missing = Claude::Failure::Missing
           Listener = Dudes::Roster::Listener
 
           def self.of(dude, suffix, registry)
-            name = "#{dude.name} ⑂ #{suffix}"
+            name = "#{dude.name}#{MARK}#{suffix}"
             row = Row.new(name, dude, suffix)
             local = Listener.for(:fork).new(name)
             session = Session.new(name, dude, registry)

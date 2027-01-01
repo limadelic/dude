@@ -56,7 +56,7 @@ module Dude
           def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
           def check_name
-            no_dude(named_word) if named? && !name
+            raise NoDude.unknown(named_word) if named? && !name
           end
 
           def key
@@ -104,8 +104,6 @@ module Dude
           end
 
           def folder_path = @own.path || File.join(Env.here, ROOT)
-
-          def no_dude(word) = raise(NoDude, "no dude named #{word}")
         end
       end
     end

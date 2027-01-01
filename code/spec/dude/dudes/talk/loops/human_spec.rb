@@ -43,9 +43,11 @@ module Dude
         it { expect(read(typed('/clear'))[:last]).to eq '/clear' }
         it { expect(read(bare(clear))[:last]).to eq clear }
         it { expect(read(sand)[:loop]).to eq '15 mins rake' }
-        it { expect(read(sand)[:now]).to eq '15 mins rake' }
-        it { expect(read(typed(loop_text('')))[:now]).to eq '' }
-        it { expect(read(sand, typed('stop the loop')).key?(:now)).to be false }
+        it { expect(read(sand)[:last_loop]).to eq '15 mins rake' }
+        it { expect(read(typed(loop_text('')))[:last_loop]).to eq '' }
+        it do
+          expect(read(sand, typed('stop the loop'))).not_to include(:last_loop)
+        end
         it { expect(read(typed([1, *part]))[:last]).to eq 'rake' }
         it { expect(read(typed(nil))).to eq({}) }
       end

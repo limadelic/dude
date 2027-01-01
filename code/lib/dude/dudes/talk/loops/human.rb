@@ -7,9 +7,9 @@ module Dude
     module Talk
       module Loops
         class Human
+          LOOP = Saying::LOOP
           USER = '"user"'.freeze
           ATTACHMENT = '"attachment"'.freeze
-          LOOP = '/loop'.freeze
 
           def initialize(path)
             @path = path
@@ -54,7 +54,7 @@ module Dude
           def record(found, text)
             return if text.to_s.strip.empty?
 
-            found.delete(:now)
+            found.delete(:last_loop)
             found[:last] = text
             loop_order(found, text)
           end
@@ -64,7 +64,7 @@ module Dude
 
             args = Saying.args(text)
             found[:loop] = args
-            found[:now] = args
+            found[:last_loop] = args
           end
 
           def row(line)

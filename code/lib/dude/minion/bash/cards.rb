@@ -1,10 +1,12 @@
 require_relative 'scripts'
 require_relative 'unquoted'
+require_relative '../../dudes/parentage'
 
 module Dude
   class Minion
     module Bash
       class Cards
+        MARK = Dudes::Parentage::MARK
         WORK = /\bgh\s+((-R|--repo)(\s+|=)\S+\s+)?(issue|project)\s+[\w-]/
         WORD = /
           \w+=\S* | do | then | else | if | while | until | ! | \{ |
@@ -41,7 +43,7 @@ module Dude
           texts.any? { RUN.match?(Unquoted.new(_1).call) }
         end
 
-        def mine? = @name == @owner || @name.start_with?("#{@owner} ⑂ ")
+        def mine? = @name == @owner || @name.start_with?("#{@owner}#{MARK}")
 
         def field(key)
           input = @data['tool_input']

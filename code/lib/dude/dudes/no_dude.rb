@@ -4,12 +4,16 @@ module Dude
   module Dudes
     class NoDude < Refusal
       def self.named(name, registry)
+        return unknown(name) unless gone?(name, registry)
+
         new(text(name, registry))
       end
 
-      def self.text(name, registry)
-        return "no dude named #{name}" unless gone?(name, registry)
+      def self.unknown(name)
+        new("no dude named #{name}")
+      end
 
+      def self.text(name, registry)
         dom = dom_of(name, registry)
         return back(name, "dude dom #{dom} -rm") if dom_gone?(registry, dom)
 

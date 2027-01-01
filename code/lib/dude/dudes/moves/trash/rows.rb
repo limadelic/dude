@@ -22,7 +22,7 @@ module Dude
 
           def rename(names, family, homes, agents)
             names.each do |old, new|
-              renamer = family.new(old, new, {}, [])
+              renamer = ->(name) { family.renamed(name, old, new) }
               rename_rows(old, renamer, homes, agents)
             end
           end
@@ -66,8 +66,8 @@ module Dude
           end
 
           def renamed(row, renamer, homes, agents)
-            row['name'] = renamer.renamed(row['name'])
-            row['roster']['parent'] = renamer.renamed(row['roster']['parent'])
+            row['name'] = renamer.call(row['name'])
+            row['roster']['parent'] = renamer.call(row['roster']['parent'])
             row['off'] = renamed_off(row, homes, agents) if row['off']
             row
           end

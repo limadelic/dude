@@ -63,7 +63,7 @@ module Dude
           end
 
           def check_dude(name)
-            raise NoDude, "no dude named #{name}" unless dude?(name)
+            raise NoDude.unknown(name) unless dude?(name)
           end
 
           def dude?(name)

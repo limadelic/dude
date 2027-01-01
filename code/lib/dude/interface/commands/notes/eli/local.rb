@@ -40,7 +40,7 @@ module Dude
               return "no local at #{Env.tilde(path)}" if path
               return Block.missing(name) if session
 
-              raise NoDude, "no dude named #{name}"
+              raise NoDude.unknown(name)
             end
 
             def eli_argv(name, path)

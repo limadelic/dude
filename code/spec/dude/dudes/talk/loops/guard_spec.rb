@@ -106,8 +106,8 @@ module Dude
 
       context 'with an autonomous mark after the loop message' do
         let(:mark) { '<<autonomous-loop>>' }
-        let(:bare) { { last: '/loop', now: '' } }
-        let(:timed) { { last: '/loop 5m', now: '5m' } }
+        let(:bare) { { last: '/loop', last_loop: '' } }
+        let(:timed) { { last: '/loop 5m', last_loop: '5m' } }
         let(:stopped) { { last: 'stop the loop', loop: '' } }
 
         it { expect(cron(mark, said('stop the loop'))).to eq refused }

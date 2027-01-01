@@ -1,13 +1,14 @@
 require_relative '../../env'
 require_relative '../../files'
 require_relative 'jobs/place'
+require_relative '../parentage'
 
 module Dude
   module Dudes
     module Dom
       class Assignment
         DomPlace = Dudes::Dom::Jobs::Place
-        FORK = ' ⑂ '
+        MARK = Parentage::MARK
 
         def initialize(doms)
           @doms = doms
@@ -20,7 +21,7 @@ module Dude
         private
 
         def named(row)
-          base = row['name'].to_s.split(FORK).first.to_s
+          base = row['name'].to_s.split(MARK).first.to_s
           found = @doms.find do |dom|
             base == dom['name'] || base.start_with?("#{dom['name']}.")
           end
