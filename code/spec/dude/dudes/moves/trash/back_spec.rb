@@ -255,6 +255,30 @@ module Dude
 
             it('gives otter') { sut.call }
           end
+
+          context 'when a fork comes back with its local' do
+            let(:fork) { 'otter ⑂ kit' }
+            let(:local) { Object.new }
+            let(:forked) { row.merge('name' => fork) }
+            let(:sut) do
+              described_class.new(
+                fork, registry, kit: kit, roster: roster, parked: parked,
+                rows: rows
+              )
+            end
+
+            before do
+              stub(rows).newest(fork) { '/tmp/d/rm/o1' }
+              stub(Files).json('/tmp/d/rm/o1/row.json') { forked }
+              stub(Birth::NameTaken).new(fork, registry, []) { check }
+              stub(roster).row('dudes', 'otter') { roster_row }
+              stub(roster).add
+              stub(Trash::ForkLocal).new('/p/.claude/dudes/otter') { local }
+              mock(local).give('kit', '/tmp/d/rm/o1')
+            end
+
+            it('gives the local of the fork back') { sut.call }
+          end
         end
       end
     end

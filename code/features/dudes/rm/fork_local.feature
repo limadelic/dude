@@ -37,3 +37,31 @@ Feature: Rm of a dude with a live fork
       | task: write the sheet |
     * > cat ~/fig/.claude/dudes/otter/CLAUDE.md
       | otter notes |
+
+  Scenario: A new fork does not read the local of the removed one
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude "otter ⑂ kit" rm
+      | removed: otter ⑂ kit |
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit.md
+      """
+      # otter ⑂ kit
+      """
+
+  Scenario: The removed fork comes back with its local
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude "otter ⑂ kit" rm
+      | removed: otter ⑂ kit |
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude -rm "otter ⑂ kit"
+      """
+      back: otter ⑂ kit1
+      """
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit1.md
+      | task: write the sheet |

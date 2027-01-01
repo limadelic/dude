@@ -8,7 +8,9 @@ require_relative '../../sleep/parked'
 require_relative 'rows'
 require_relative 'fork_files'
 require_relative 'merge'
+require_relative 'fork_local'
 require_relative '../../home'
+require_relative '../../parentage'
 
 module Dude
   module Dudes
@@ -24,6 +26,9 @@ module Dude
           ForkFiles = Trash::ForkFiles
           Kit = Aside::Kit
           Home = Dudes::Home
+          ForkLocal = Trash::ForkLocal
+          Parentage = Dudes::Parentage
+          MARK = Parentage::MARK
 
           def initialize(name, registry, kit: Kit.new(registry),
             roster: Roster.new, parked: Parked.new, rows: Rows.new)
@@ -45,13 +50,22 @@ module Dude
             name = name_for(folder, row['roster'])
             back = back_row(folder, name, row['roster'])
             @roster.add('dudes', name, back)
-            restore(name, row, back)
+            restore(folder, name, row, back)
             Files.mv(folder, Files.mktmpdir)
           end
 
-          def restore(name, row, back)
+          def give_local(name, folder)
+            parent, fork = name.split(MARK, 2)
+            return unless fork
+
+            home = @roster.row('dudes', parent)&.dig('home')
+            ForkLocal.new(home).give(fork, folder) if home
+          end
+
+          def restore(folder, name, row, back)
             @parked.put(name, parked_row(name, row, back)) if row['off']
             ForkFiles.new(name, back['home'], @roster).back if name == @name
+            give_local(name, folder)
           end
 
           def parked_row(name, row, back)
