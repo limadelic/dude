@@ -7,6 +7,7 @@ require_relative '../usage'
 require_relative '../../grammar/sentence'
 require_relative '../../filters'
 require_relative 'migos_each'
+require_relative '../notes/plan_command'
 
 module Dude
   module Interface
@@ -21,7 +22,7 @@ module Dude
           Sentence = Grammar::Sentence
           Filters = Interface::Filters
           NAMED = Filters::NAMED
-          DOM = 'dom'
+          PlanCommand = Notes::PlanCommand
           SHAPES = [[:text], []]
 
           def self.shapes = SHAPES
@@ -43,17 +44,25 @@ module Dude
           private
 
           def each
-            names = migos
-            return Terminal.puts(empty) if names.empty?
+            with_names do |names|
+              next plan(names) if @words.first == 'plan'
 
-            MigosEach.new(names, @words, @registry).call
+              MigosEach.new(names, @words, @registry).call
+            end
           end
 
-          def show
+          def plan(names)
+            words = names.flat_map { [NAMED, _1] } + @words
+            PlanCommand.new(words, @registry).call
+          end
+
+          def show = with_names { |names| names.each { Terminal.puts _1 } }
+
+          def with_names
             names = migos
             return Terminal.puts(empty) if names.empty?
 
-            names.each { |name| Terminal.puts name }
+            yield names
           end
 
           def set(words)
@@ -77,12 +86,15 @@ module Dude
           def owner = @owner ||= named || Caller.new(@registry).name || 'dude'
 
           def named
-            raise Refusal, MANY if @sentence.terms.any? { _1.kind == DOM }
+            return if @sentence.terms.empty?
+            return @sentence.terms.first.name if single_named?
 
-            found = @sentence.terms.select { _1.kind == NAMED }
-            raise Refusal, MANY if found.size > 1
+            raise Refusal, MANY
+          end
 
-            found.first&.name
+          def single_named?
+            terms = @sentence.terms
+            terms.one? && terms.first.kind == NAMED && !terms.first.minus?
           end
 
           def empty = "no migos, type: dude #{prefix}migos set NAME NAME"

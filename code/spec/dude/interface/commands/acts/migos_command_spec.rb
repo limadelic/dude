@@ -55,6 +55,31 @@ module Dude
             it('says what to type for that owner') { run }
           end
 
+          describe 'with a solos term before it' do
+            let(:words) { %w[solos migos] }
+
+            it('is refused') { expect { run }.to raise_error(Refusal, two) }
+          end
+
+          describe 'with a minus name before it' do
+            let(:words) { %w[-@ otter migos] }
+
+            it('is refused') { expect { run }.to raise_error(Refusal, two) }
+          end
+
+          describe 'with plan and an id' do
+            let(:words) { %w[migos plan x] }
+            let(:plan) { Object.new }
+
+            before do
+              argv = %w[@ otter @ wren plan x]
+              stub(Notes::PlanCommand).new(argv, registry) { plan }
+              mock(plan).call
+            end
+
+            it('runs the plan for all migos at once') { run }
+          end
+
           describe 'with a dom before it' do
             let(:words) { %w[dom dude migos] }
 

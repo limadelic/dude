@@ -33,6 +33,27 @@ Feature: A name before migos is the owner of the list
       """
 
   @dude:wren
+  Scenario: A set of dudes before migos is refused
+    * > dude solos migos
+      """
+      that means more than one dude: name one
+      """
+
+  @dude:wren
+  Scenario: A don before migos is refused
+    * > dude don otter migos
+      """
+      that means more than one dude: name one
+      """
+
+  @dude:wren
+  Scenario: A minus name before migos is refused
+    * > dude -@ otter migos
+      """
+      that means more than one dude: name one
+      """
+
+  @dude:wren
   Scenario: A dom with more than one dude is refused
     * > dude dom dude migos
       """

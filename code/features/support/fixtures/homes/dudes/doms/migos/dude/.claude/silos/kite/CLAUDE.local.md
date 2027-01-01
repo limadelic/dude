@@ -5,3 +5,7 @@
 ## Todo
 
 - feed the gulls
+
+## Plans
+
+- x: notes/x.md

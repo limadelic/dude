@@ -35,12 +35,13 @@ module Dude
           private
 
           def unknown?
-            command = Sentence.new(@words).command
-            command == MESSAGE || !COMMANDS.key?(command)
+            sentence = Sentence.new(@words)
+            sentence.filters.any? || sentence.command == MESSAGE ||
+              !COMMANDS.key?(sentence.command)
           end
 
           def refuse_word
-            raise Refusal, "#{@words.first} is no command, #{HINT}"
+            raise Refusal, "#{@words.join(' ')} does not run for migos, #{HINT}"
           end
 
           def run(name)

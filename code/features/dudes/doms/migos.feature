@@ -126,9 +126,68 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
 
   @dude:otter
-  Scenario: A word that is no command is refused before any migo
+  Scenario: A word that does not run for migos is refused before any migo
     * > dude migos set kite
     * > dude migos grow
       """
-      grow is no command, type: dude migos todo
+      grow does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: A set of dudes after migos is refused before any migo
+    * > dude migos set kite
+    * > dude migos all
+      """
+      all does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: A dom after migos is refused before any migo
+    * > dude migos set kite
+    * > dude migos dom reef todo
+      """
+      dom reef todo does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: A name after migos is refused before any migo
+    * > dude migos set kite
+    * > dude migos @kite todo
+      """
+      @kite todo does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: The list command after migos is refused before any migo
+    * > dude migos set kite
+    * > dude migos ls
+      """
+      ls does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: Extra words after todo are refused before any migo
+    * > dude migos set kite
+    * > dude migos todo extra words
+      """
+      todo extra words does not run for migos, type: dude migos todo
+      """
+
+  @dude:otter
+  Scenario: A plan for the migos prints the name and the text of each one that has it
+    * > dude migos set wren kite
+    * > dude migos plan x
+      """
+      kite
+      # X
+
+      The kite has **one wing**.
+      """
+
+  @dude:otter
+  Scenario: A plan that no migo has names no plan
+    * > dude migos set wren kite
+    * > dude migos plan y
+      """
+      no plan named y
       """

@@ -32,9 +32,37 @@ module Dude
 
             before { dont_allow(runner).new(anything, anything) }
 
-            let(:text) { 'grow is no command, type: dude migos todo' }
+            let(:text) { 'grow does not run for migos, type: dude migos todo' }
 
             it('is refused') { expect { run }.to raise_error(Refusal, text) }
+          end
+
+          describe 'with a set word' do
+            let(:text) { 'all does not run for migos, type: dude migos todo' }
+
+            before { dont_allow(runner).new(anything, anything) }
+
+            describe('all') do
+              let(:words) { %w[all] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('dom') do
+              let(:words) { %w[dom reef todo] }
+              let(:text) do
+                'dom reef todo does not run for migos, type: dude migos todo'
+              end
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('ls') do
+              let(:words) { %w[ls] }
+              let(:text) { 'ls does not run for migos, type: dude migos todo' }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
           end
 
           describe 'with a migo that refuses' do
