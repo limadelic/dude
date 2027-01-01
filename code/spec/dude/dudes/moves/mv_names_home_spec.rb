@@ -26,29 +26,28 @@ module Dude
         end
 
         describe '.rename' do
+          let(:yielded) { home }
+
           before do
-            stub(rename).shared_home? { false }
             stub(Rename).new(dudes, new_name, registry, solos: {}) { rename }
-            mock(rename).write { rows.store(new_name, { 'home' => home }) }
+            stub(rename).write { |&block| block.call(yielded) }
           end
 
           context 'when the home is the dude alone' do
             before do
-              mock(loaded).load
               stub(Files).exist?(md) { true }
               stub(Files).exist?(local) { false }
               stub(Files).read(md, encoding: 'UTF-8') { "You are otter.\n" }
               mock(Files).write(md, "You are wren.\n")
             end
 
-            it('gives the new name the home of the new name') { act }
+            it('retitles the files of the new home') { act }
           end
 
           context 'when another dude has the same home' do
-            before do
-              stub(rename).shared_home? { true }
-              dont_allow(Files).write
-            end
+            let(:yielded) { nil }
+
+            before { dont_allow(Files).write }
 
             it('keeps the home that is shared, with no file written') { act }
           end
@@ -58,14 +57,13 @@ module Dude
             let(:new_name) { 'walt' }
 
             before do
-              mock(loaded).load
               stub(Files).exist?(md) { true }
               stub(Files).exist?(local) { false }
               stub(Files).read(md, encoding: 'UTF-8') { "You are wren.\n" }
               mock(Files).write(md, "You are walt.\n")
             end
 
-            it('gives the new name the home of the new name') { act }
+            it('retitles the files of the new home') { act }
           end
         end
 

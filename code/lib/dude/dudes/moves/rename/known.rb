@@ -1,6 +1,7 @@
 require_relative '../../../claude/agents'
 require_relative '../../lookup'
 require_relative '../../birth/name_taken'
+require_relative '../../sleep/parked'
 
 module Dude
   module Dudes
@@ -10,6 +11,7 @@ module Dude
           NameTaken = Birth::NameTaken
           Agents = Claude::Agents
           Lookup = Dudes::Lookup
+          Parked = Sleep::Parked
 
           attr_reader :rows, :live
 
@@ -25,11 +27,18 @@ module Dude
           end
 
           def taken?(name, dude)
+            return false if own_parked?(name, dude)
+
             NameTaken.new(name, @registry, others(dude)).call ||
               @registry.removed.include?(name)
           end
 
           private
+
+          def own_parked?(name, dude)
+            row = Parked.new.read[name]
+            row && row['id'] == id(dude)
+          end
 
           def others(dude)
             @live.reject { |row| row['sessionId'] == id(dude) }

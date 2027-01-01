@@ -35,11 +35,11 @@ module Dude
           failed("#{@new} is there already") if folder.blocked?
         end
 
-        def write
-          homes, agents = folder.homes, folder.agents
-          moves = Plan.new(family.names, known_ids, homes, agents, @solos).moves
-          Steps.new(folder).play(moves)
-          @settings&.rename_dudes(family.names)
+        def write(&block)
+          plan = plan_moves
+          play(plan.moves)
+          settle(&block)
+          play([plan.roster])
           announce
         end
 
@@ -53,6 +53,24 @@ module Dude
 
         def family
           @family ||= Family.new(dude.name, @new, @known.rows, @known.live)
+        end
+
+        def plan_moves
+          @homes = folder.homes
+          Plan.new(family.names, known_ids, @homes, folder.agents, @solos)
+        end
+
+        def play(moves) = Steps.new(folder).play(moves)
+
+        def settle
+          @settings&.rename_dudes(family.names)
+          yield new_home if block_given?
+        end
+
+        def new_home
+          return if shared_home?
+
+          @homes.fetch(family.home, family.home)
         end
 
         def known_ids

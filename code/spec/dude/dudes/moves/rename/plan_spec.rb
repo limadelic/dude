@@ -17,13 +17,16 @@ module Dude
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
             [:trash, names, homes, agents],
             [:folder],
-            [:roster, names, homes, solos],
             [:park, names, homes, agents]
           ]
         end
 
-        it('gives the family in order, folder before roster and park') do
+        it('gives the family in order, folder before park') do
           expect(sut.moves).to eq(list)
+        end
+
+        it('gives the roster move apart, last') do
+          expect(sut.roster).to eq([:roster, names, homes, solos])
         end
 
         context 'with one name' do
@@ -33,7 +36,6 @@ module Dude
               [:session, 'o1', 'wren', homes, agents],
               [:trash, names, homes, agents],
               [:folder],
-              [:roster, names, homes, solos],
               [:park, names, homes, agents]
             ]
           end
@@ -50,7 +52,6 @@ module Dude
               [:session, 'd1', 'wren ⑂ dew', {}, {}],
               [:trash, names, {}, {}],
               [:folder],
-              [:roster, names, {}, {}],
               [:park, names, {}, {}]
             ]
           end

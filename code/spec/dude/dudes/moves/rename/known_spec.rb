@@ -21,9 +21,14 @@ module Dude
           ]
         end
 
+        let(:parked) { Object.new }
+        let(:parked_rows) { {} }
+
         before do
           stub(registry).retired { retired }
           stub(Claude::Agents).new { source }
+          stub(Sleep::Parked).new { parked }
+          stub(parked).read { parked_rows }
         end
 
         describe 'the reads' do
@@ -104,6 +109,47 @@ module Dude
 
               it('is false') do
                 expect(sut.taken?('wren', 'otter')).to be false
+              end
+            end
+          end
+
+          describe '#taken? with a parked row under the new name' do
+            before do
+              stub(Lookup).new(live) { lookup }
+              stub(lookup).id('otter', { 'id' => 'o1' }) { 'o9' }
+              stub(Birth::NameTaken).new('wren', registry, rest) { check }
+              stub(registry).removed { [] }
+            end
+
+            context 'when the row is of the dude' do
+              let(:parked_rows) { { 'wren' => { 'id' => 'o9' } } }
+
+              before { dont_allow(check).call }
+
+              it('is false') do
+                expect(sut.taken?('wren', 'otter')).to be false
+              end
+            end
+
+            context 'when the row is of another id' do
+              let(:parked_rows) { { 'wren' => { 'id' => 'x1' } } }
+
+              before { mock(check).call { true } }
+
+              it('is true') do
+                expect(sut.taken?('wren', 'otter')).to be true
+              end
+            end
+
+            context 'when there is no row and no id' do
+              before do
+                stub(lookup).id('otter', { 'id' => 'o1' }) { nil }
+                stub(Birth::NameTaken).new('wren', registry, live) { check }
+                mock(check).call { true }
+              end
+
+              it('is true') do
+                expect(sut.taken?('wren', 'otter')).to be true
               end
             end
           end

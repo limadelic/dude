@@ -15,9 +15,7 @@ module Dude
 
         def self.rename(dudes, name, registry, solos = {})
           rename = Rename.new(dudes, name, registry, solos: solos)
-          shared = rename.shared_home?
-          rename.write
-          new(shared ? nil : home_of(name), dudes.first.name, name).call
+          rename.write { |home| new(home, dudes.first.name, name).call }
         end
 
         def self.home_of(name)
