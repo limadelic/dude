@@ -1,0 +1,156 @@
+require_relative '../../../../spec_helper'
+require 'dude/interface/commands/acts/migos_command'
+
+module Dude
+  module Interface
+    module Commands
+      module Acts
+        describe MigosCommand do
+          let(:sut) { described_class.new(words, registry, roster) }
+          let(:run) { sut.call }
+          let(:registry) { Object.new }
+          let(:roster) { Object.new }
+          let(:parentage) { Object.new }
+          let(:local) { Object.new }
+          let(:rows) { { 'dude' => { 'migos' => %w[otter wren] } } }
+          let(:two) { 'that means more than one dude: name one' }
+
+          before do
+            stub(registry).roster { rows }
+            stub(registry).parentage { parentage }
+            stub(Local::CallerLocal).new(registry) { local }
+            stub(local).name { 'dude' }
+          end
+
+          describe 'with no words' do
+            let(:words) { [] }
+
+            context 'with a list' do
+              before do
+                mock(Terminal).puts('otter')
+                mock(Terminal).puts('wren')
+              end
+
+              it('shows each migo on its line') { run }
+            end
+
+            context 'with no list' do
+              let(:rows) { {} }
+
+              before do
+                mock(Terminal).puts('no migos, type: dude migos set NAME NAME')
+              end
+
+              it('says what to type') { run }
+            end
+          end
+
+          describe 'with set and two names' do
+            let(:words) { %w[set kite plum] }
+
+            before do
+              stub(parentage).answering('kite') { ['kite'] }
+              stub(parentage).answering('plum') { ['plum'] }
+              mock(roster).migos('dude', %w[kite plum])
+            end
+
+            it('writes the list') { run }
+          end
+
+          describe 'with set and two names printed' do
+            let(:words) { %w[set kite plum] }
+
+            before do
+              stub(parentage).answering('kite') { ['kite'] }
+              stub(parentage).answering('plum') { ['plum'] }
+              stub(roster).migos(anything, anything)
+              dont_allow(Terminal).puts(anything)
+            end
+
+            it('prints nothing') { run }
+          end
+
+          describe 'with the last part of a name' do
+            let(:words) { %w[set kent] }
+
+            before do
+              stub(parentage).answering('kent') { ['dude.kent'] }
+              mock(roster).migos('dude', ['dude.kent'])
+            end
+
+            it('stores the full name') { run }
+          end
+
+          describe 'with a name that answers two dudes' do
+            let(:words) { %w[set kite] }
+
+            before do
+              stub(parentage).answering('kite') { %w[dude.kite oak.kite] }
+              dont_allow(roster).migos(anything, anything)
+            end
+
+            it('is refused') { expect { run }.to raise_error(Refusal, two) }
+          end
+
+          describe 'with a name that is not a dude' do
+            let(:words) { %w[set kite gecko] }
+
+            before do
+              stub(parentage).answering('kite') { ['kite'] }
+              stub(parentage).answering('gecko') { [] }
+              stub(Dudes::NoDude).named('gecko', registry) do
+                raise Refusal, 'no gecko'
+              end
+              dont_allow(roster).migos(anything, anything)
+            end
+
+            it('is refused with nothing written') do
+              expect { run }.to raise_error(Refusal, 'no gecko')
+            end
+          end
+
+          describe 'with the name of the caller' do
+            let(:words) { %w[set kite] }
+
+            before do
+              stub(parentage).answering('kite') { ['dude'] }
+              dont_allow(roster).migos(anything, anything)
+            end
+
+            it('is refused') { expect { run }.to raise_error(Refusal) }
+          end
+
+          describe 'with a name twice' do
+            let(:words) { %w[set kite kite] }
+
+            before do
+              stub(parentage).answering('kite') { ['kite'] }
+              mock(roster).migos('dude', ['kite'])
+            end
+
+            it('keeps its first place') { run }
+          end
+
+          describe 'with set and no names' do
+            let(:words) { %w[set] }
+
+            before { mock(roster).migos('dude', []) }
+
+            it('writes an empty list') { run }
+          end
+
+          describe 'with other words' do
+            let(:words) { %w[grow] }
+
+            before do
+              mock(Terminal).warn(Usage::TEXT)
+              mock(Terminal).exit(1) { raise SystemExit }
+            end
+
+            it('is the usage') { expect { run }.to raise_error(SystemExit) }
+          end
+        end
+      end
+    end
+  end
+end

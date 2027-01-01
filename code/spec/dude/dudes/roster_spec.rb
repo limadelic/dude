@@ -309,6 +309,16 @@ module Dude
         it('follows them') { mock(parents).follow(data, 'dudes', %w[fig oak]) }
       end
 
+      describe '#migos' do
+        let(:migo) { { **fig, 'migos' => ['oak'] } }
+        let(:saved) { rows('fig' => migo, 'oak' => oak) }
+
+        before { stub_write }
+        after { sut.migos('fig', ['oak']) }
+
+        it('sets the ordered list of a dude') { mock(store).save(saved) }
+      end
+
       describe '#move' do
         let(:plum) { { 'id' => 'f1', 'dom' => 'plum' } }
         let(:moved) { rows('fig' => plum, 'oak' => oak) }

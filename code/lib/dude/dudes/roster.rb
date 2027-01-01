@@ -72,6 +72,8 @@ module Dude
         write(group) { |data| data[group][name]['dom'] = dom }
       end
 
+      def migos(name, names) = put('dudes', name, 'migos', names)
+
       def unfork(group, name, home)
         write(group, [name]) do |data|
           row = data[group][name].except('parent', 'fork')
