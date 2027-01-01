@@ -2,6 +2,7 @@ require_relative '../../claude/failure/missing'
 require_relative '../sleep/parked'
 require_relative '../moves/aside'
 require_relative '../roster/off'
+require_relative '../parentage'
 require_relative '../../claude/agents'
 
 module Dude
@@ -13,6 +14,7 @@ module Dude
         Off = Dudes::Roster::Off
         Parked = Sleep::Parked
         Missing = Claude::Failure::Missing
+        Parentage = Dudes::Parentage
 
         def self.pool(registry)
           new(registry).pool
@@ -27,6 +29,16 @@ module Dude
 
         def names
           live | @registry.known | Parked.new.read.keys
+        end
+
+        def dude?(name)
+          @registry.roster.key?(name) || names.include?(name)
+        rescue Missing
+          false
+        end
+
+        def answers?(name)
+          Parentage.new(@registry.roster).answering(name).any? || dude?(name)
         end
 
         def pool

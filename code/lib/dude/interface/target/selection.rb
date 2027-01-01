@@ -55,7 +55,7 @@ module Dude
         end
 
         def all_names(every: false)
-          return Known.new(@registry).dudes if @sentence.every?
+          return known.dudes if @sentence.every?
 
           check_hidden
           (listed(every) | (@selector.dudes & parked_names)) - hidden
@@ -67,7 +67,7 @@ module Dude
           end
         end
 
-        def hidden = Known.new(@registry).hidden
+        def hidden = known.hidden
 
         def check_hidden
           gone = (@selector.dudes & hidden).first
@@ -75,7 +75,7 @@ module Dude
         end
 
         def dude_names(every: false)
-          all_names(every: every).select { |name| @registry.roster.key?(name) }
+          all_names(every: every).select { |name| known.dude?(name) }
         end
 
         def gone_named?
@@ -118,7 +118,9 @@ module Dude
           (dudes - known_dudes).first
         end
 
-        def known_dudes = @known_dudes ||= Known.new(@registry).names
+        def known = @known ||= Known.new(@registry)
+
+        def known_dudes = @known_dudes ||= known.names
 
         def parked_names = Parked.new.read.keys
 
@@ -126,7 +128,7 @@ module Dude
           text = @selector.contradictory? ? '' : listing
           return text unless text.empty?
 
-          return Nobody.new(Known.new(@registry)).list_text if unfiltered?
+          return Nobody.new(known).list_text if unfiltered?
 
           @selector.filtered? && !@selector.dom ? '0 dudes' : text
         end

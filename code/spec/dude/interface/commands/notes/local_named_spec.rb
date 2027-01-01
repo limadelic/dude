@@ -57,6 +57,17 @@ module Dude
               end
             end
 
+            context 'when the dude has no row' do
+              before do
+                stub(selection).dude_names { ['ox'] }
+                stub(Local::Resolver).path_of('ox') { nil }
+              end
+
+              it('says it has no local') do
+                expect { sut.call }.to raise_error(Refusal, 'ox has no local')
+              end
+            end
+
             context 'when the local file is missing' do
               before { stub(Files).file?(path) { false } }
 

@@ -9,9 +9,13 @@ module Dude
         let(:registry) { Object.new }
         let(:roster) { { 'lark ⑂ local' => {}, 'lark ⑂ trill' => {} } }
 
+        let(:known) { Object.new }
+
         before do
           stub(registry).roster { roster }
           stub(registry).doms { {} }
+          stub(Dudes::Lists::Known).new(registry) { known }
+          stub(known).dude? { false }
         end
 
         describe '#call' do
@@ -47,6 +51,22 @@ module Dude
             it 'reads the word as that fork' do
               expect(sut.call).to eq ['@', 'lark', '⑂', 'trill', 'todo']
             end
+          end
+
+          context 'when a live dude with no row is the name' do
+            let(:words) { %w[sage todo] }
+
+            before { stub(known).dude? { |name| name == 'sage' } }
+
+            it('reads it') { expect(sut.call).to eq(%w[@ sage todo]) }
+          end
+
+          context 'when a command has words after it' do
+            let(:words) { %w[todo rm 1] }
+
+            before { dont_allow(Dudes::Lists::Known).new }
+
+            it('asks no live list') { expect(sut.call).to be_nil }
           end
 
           context 'when the words are the two words of a fork' do

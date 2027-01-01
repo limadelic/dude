@@ -98,6 +98,23 @@ module Dude
             it { run(words) }
           end
 
+          context 'with a live dude that has no local' do
+            let(:words) { %w[@ sage todo rm 1] }
+            let(:selection) { Object.new }
+
+            before do
+              stub(own).name { nil }
+              stub(Target::Selection).new(words, nil) { selection }
+              stub(selection).dude_names { ['sage'] }
+              stub(Local::Resolver).path_of('sage') { nil }
+              dont_allow(Files).write
+            end
+
+            it do
+              expect { run(words) }.to raise_error(Refusal, 'sage has no local')
+            end
+          end
+
           context 'with no name for the caller' do
             before do
               stub(own).name { nil }

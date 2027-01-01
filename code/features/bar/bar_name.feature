@@ -40,3 +40,15 @@ Feature: dude NAME bar prints the saved bar of that dude
       """
       no dude named zed
       """
+
+  @roster:walters
+  Scenario: dude sage bar says the bar is off for a live dude with no row
+    * > dude walter mv sage
+      """
+      walter is walter1 now
+      walter is sage now
+      """
+    * > dude sage bar
+      """
+      the bar is off, put it on with: dude bar on
+      """

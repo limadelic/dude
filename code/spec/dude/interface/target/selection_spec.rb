@@ -642,6 +642,12 @@ module Dude
               expect(sut.dude_names).to eq(['rec.one'])
             end
 
+            context 'when a live dude has no row' do
+              let(:blocks) { [['🎳 rec', [['nag', 'a'], ['gull', 'b']]]] }
+
+              it('gives the live name') { expect(sut.dude_names).to eq %w[nag] }
+            end
+
             context(
               'when the names are asked with the list without struck rows'
             ) do

@@ -196,9 +196,9 @@ module Dude
               dont_allow(Local::Key::KeySet).new
             end
 
-            let(:refusal) { [Dudes::NoDude, 'no dude named fig'] }
+            let(:refusal) { [Dudes::NoDude, 'fig has no local'] }
 
-            it('says no dude') { expect { run }.to raise_error(*refusal) }
+            it('says no local') { expect { run }.to raise_error(*refusal) }
           end
 
           context 'when the named dude is unknown' do

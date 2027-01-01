@@ -70,6 +70,10 @@ Feature: The time of a minion
       walter is walter1 now
       walter is sage now
       """
+    * > dude sage timeout
+      | 3 sage |
+    * > dude walter timeout
+      | no dude named walter |
     * > grep -c sage ~/.claude/dude/settings.json
       """
       1

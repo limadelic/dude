@@ -240,9 +240,29 @@ Feature: Set writes or cuts a key line in the local of a dude
 
   @roster:sent
   Scenario: A key with words after a name that is no dude is refused with that name
-    * > dude dew set is down
+    * > dude brook set is down
       """
-      no dude named dew
+      no dude named brook
+      """
+
+  @roster:walters
+  Scenario: A live dude with no row says it has no local
+    * > dude walter mv sage
+      """
+      walter is walter1 now
+      walter is sage now
+      """
+    * > dude sage local
+      """
+      sage has no local
+      """
+    * > dude sage set task write the sheet
+      """
+      sage has no local
+      """
+    * > dude sage todos rm 1
+      """
+      sage has no local
       """
 
   @roster:roled

@@ -9,9 +9,13 @@ module Dude
         let(:registry) { Object.new }
         let(:roster) { { 'walter' => {} } }
 
+        let(:known) { Object.new }
+
         before do
           stub(registry).roster { roster }
           stub(registry).doms { {} }
+          stub(Dudes::Lists::Known).new(registry) { known }
+          stub(known).dude? { false }
         end
 
         describe '#call' do

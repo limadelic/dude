@@ -57,6 +57,16 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       | dash todos | fig.dash     | no todos              |
       | trill todo | lark ⑂ trill | 1  hum the scales      |
 
+  @roster:walters
+  Scenario: A live dude with no row: no todos by either word order
+    * > dude walter mv sage
+      | walter is walter1 now |
+      | walter is sage now |
+    * > dude todos sage
+      | no todos |
+    * > dude sage cat todos
+      | no todos |
+
   Scenario: The word cat before a section prints it
     * > dude lark cat todos
       | lark |

@@ -5,6 +5,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../grammar/value_group'
 require_relative '../../../minion/saved'
 require_relative '../../../dudes/no_dude'
+require_relative '../../../dudes/lists/known'
 require_relative '../usage'
 
 module Dude
@@ -16,6 +17,7 @@ module Dude
           NoDude = Dudes::NoDude
           include Usage
           NAMED = Filters::NAMED
+          Known = Dudes::Lists::Known
           Saved = Minion::Saved
           Store = Dudes::Dom::Store
           Sentence = Grammar::Sentence
@@ -66,7 +68,7 @@ module Dude
 
           def dude?(name)
             @registry.load
-            @registry.known.include?(name)
+            Known.new(@registry).dude?(name)
           end
 
           def off? = @sentence.words.first == 'off'

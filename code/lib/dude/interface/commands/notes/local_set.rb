@@ -100,7 +100,7 @@ module Dude
           end
 
           def named_path
-            Resolver.path_of(name) || no_dude(name)
+            Block.path_of(name)
           end
 
           def folder_path = @own.path || File.join(Env.here, ROOT)

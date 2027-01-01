@@ -1,8 +1,8 @@
 require_relative '../../../terminal'
 require_relative '../../filters'
 require_relative '../../../dudes/no_dude'
-require_relative '../../../dudes/parentage'
 require_relative '../../../dudes/dom/jobs/point'
+require_relative '../../../dudes/lists/known'
 require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
@@ -25,8 +25,8 @@ module Dude
       module Entry
         module SentenceEntry
           NoDude = Dudes::NoDude
-          Parentage = Dudes::Parentage
           Point = Dudes::Dom::Jobs::Point
+          Known = Dudes::Lists::Known
           include Interface::Commands::Usage
           include Grammar::Names
           include Filters
@@ -95,11 +95,8 @@ module Dude
           end
 
           def nobody?(word, registry)
-            named?(word) && !registry.doms.key?(word) && !owned?(word, registry)
-          end
-
-          def owned?(word, registry)
-            Parentage.new(registry.roster).answering(word).any?
+            named?(word) && !registry.doms.key?(word) &&
+              !Known.new(registry).answers?(word)
           end
 
           def free?(word)

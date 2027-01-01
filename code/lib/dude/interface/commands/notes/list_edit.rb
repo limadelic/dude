@@ -11,7 +11,6 @@ require_relative '../../../local/recap/lock'
 require_relative '../../../local/text'
 require_relative '../../../files'
 require_relative '../../../refusal'
-require_relative '../../../dudes/no_dude'
 require_relative '../../../terminal'
 require_relative '../../../env'
 
@@ -29,9 +28,8 @@ module Dude
           NoNumber = LocalSection::NoNumber
           Lock = Local::Recap::Lock
           Body = Local::Body
+          Block = Local::Block
           Text = Local::Text
-          Resolver = Local::Resolver
-          NoDude = Dudes::NoDude
           NO_FOLDER = Local::Block::NO_FOLDER
           NAMED = Filters::NAMED
           include Grammar
@@ -118,7 +116,7 @@ module Dude
           end
 
           def named_path
-            Resolver.path_of(name) || raise(NoDude, "no dude named #{name}")
+            Block.path_of(name)
           end
         end
       end
