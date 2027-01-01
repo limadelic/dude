@@ -8,18 +8,16 @@ module CommandRun
   end
 
   def run_shell(command)
-    return go_to(command.delete_prefix('cd ')) if cd?(command)
-
-    capture(command, input: '')
+    File.write(folder_file, '')
+    capture(kept(command), input: '')
+    folder = File.read(folder_file).strip
+    @folder = folder unless folder.empty?
   end
 
-  def cd?(command) = command.start_with?('cd ')
+  def kept(command) = "#{command}\nlast=$?\npwd > #{folder_file}\nexit $last"
 
-  def go_to(dir)
-    capture("cd #{dir} && pwd")
-    raise "cd #{dir} failed:\n#{@output}" unless @status.zero?
-
-    @folder = @screen.strip
+  def folder_file
+    @folder_file ||= File.join(Dir.mktmpdir('cukefolder'), 'folder')
   end
 
   def rows_check(arg)
