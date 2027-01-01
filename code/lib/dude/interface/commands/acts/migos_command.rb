@@ -24,7 +24,6 @@ module Dude
           NAMED = Filters::NAMED
           PlanCommand = Notes::PlanCommand
           SHAPES = [[:text], []]
-          ONE_WORD = %w[plan color]
 
           def self.shapes = SHAPES
 
@@ -54,7 +53,7 @@ module Dude
             end
           end
 
-          def lone? = ONE_WORD.include?(@words.first) && @words.size != 2
+          def lone? = @words.first == 'plan' && @words.size != 2
 
           def plan(names)
             words = names.flat_map { [NAMED, _1] } + @words

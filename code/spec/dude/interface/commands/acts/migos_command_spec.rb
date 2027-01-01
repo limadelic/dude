@@ -91,17 +91,6 @@ module Dude
             it('answers usage') { expect { run }.to raise_error(SystemExit) }
           end
 
-          describe 'with color and no word' do
-            let(:words) { %w[migos color] }
-
-            before do
-              stub(Terminal).warn(anything)
-              dont_allow(MigosEach).new(anything, anything, anything)
-            end
-
-            it('answers usage') { expect { run }.to raise_error(SystemExit) }
-          end
-
           describe 'with a dom before it' do
             let(:words) { %w[dom dude migos] }
 
