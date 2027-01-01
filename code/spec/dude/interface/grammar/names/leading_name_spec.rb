@@ -54,6 +54,7 @@ module Dude
             ['@', 'heron', '⑂', 'wren', 'reed is done'],
           ['reed', "a\nb c"] => ['@', 'reed', "a\nb c"],
           %w[eli local] => %w[eli local],
+          %w[eli migos] => %w[@ eli migos],
           %w[dom fig timeout 5] => %w[dom fig timeout 5],
           %w[dune.sage minion] => %w[@ dune.sage minion]
         }.each do |args, expected|

@@ -1,0 +1,11 @@
+{
+  "silos": {
+    "eli": { "id": "7f1a2b30-4000-4000-8000-000000005201", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/eli" },
+    "kite.kent": { "id": "7f1a2b30-4000-4000-8000-000000005202", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/kite.kent" },
+    "wren": { "id": "7f1a2b30-4000-4000-8000-000000005203", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/wren" },
+    "wren ⑂ eli": { "id": "7f1a2b30-4000-4000-8000-000000005204", "emoji": "🪨", "dom": "dude", "fork": "eli", "parent": "wren", "home": "$HOME/dude/.claude/silos/wren" }
+  },
+  "doms": {
+    "dude": { "label": "$HOME/dom/dude  🎳", "path": "$HOME/dude" }
+  }
+}
