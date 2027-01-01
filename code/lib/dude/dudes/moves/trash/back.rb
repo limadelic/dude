@@ -6,9 +6,9 @@ require_relative '../../birth/name_taken'
 require_relative '../../roster'
 require_relative '../../sleep/parked'
 require_relative 'rows'
-require_relative 'fork_files'
+require_relative 'fork/notes'
 require_relative 'merge'
-require_relative 'fork_local'
+require_relative 'fork/local'
 require_relative '../../home'
 
 module Dude
@@ -22,10 +22,10 @@ module Dude
           Roster = Dudes::Roster
           Parked = Dudes::Sleep::Parked
           Rows = Dudes::Moves::Trash::Rows
-          ForkFiles = Trash::ForkFiles
+          ForkNotes = Trash::Fork::Notes
           Kit = Aside::Kit
           Home = Dudes::Home
-          ForkLocal = Trash::ForkLocal
+          ForkLocal = Trash::Fork::Local
 
           def initialize(name, registry, kit: Kit.new(registry),
             roster: Roster.new, parked: Parked.new, rows: Rows.new)
@@ -53,7 +53,7 @@ module Dude
 
           def restore(folder, name, row, back)
             @parked.put(name, parked_row(name, row, back)) if row['off']
-            ForkFiles.new(name, back['home'], @roster).back if name == @name
+            ForkNotes.new(name, back['home'], @roster).back if name == @name
             ForkLocal.new(name).give(folder)
           end
 

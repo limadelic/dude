@@ -119,7 +119,7 @@ module Dude
             stub(trash).put
             stub(roster).drop('dudes', 'otter ⑂ kit')
             stub(parked).forget('otter ⑂ kit')
-            stub(Trash::ForkLocal).new('otter ⑂ kit') { local }
+            stub(Trash::Fork::Local).new('otter ⑂ kit') { local }
             mock(local).take(anything)
           end
 

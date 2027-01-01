@@ -66,7 +66,7 @@ module Dude
             stub(Dudes::Moves::Trash::Rows).new { trash }
             stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
             stub(Files).exist?('/trash/otter/CLAUDE.local.md') { false }
-            stub(Dudes::Moves::Trash::ForkLocal).new('otter ⑂ kit') { local }
+            stub(Dudes::Moves::Trash::Fork::Local).new('otter ⑂ kit') { local }
             mock(local).take('/trash/otter')
             mock(Files).write(path, text)
           end
@@ -82,7 +82,7 @@ module Dude
             stub(Dudes::Moves::Trash::Rows).new { trash }
             stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
             stub(Files).exist?('/trash/otter/CLAUDE.local.md') { true }
-            dont_allow(Dudes::Moves::Trash::ForkLocal).new
+            dont_allow(Dudes::Moves::Trash::Fork::Local).new
             dont_allow(Files).write(path, text)
           end
 
@@ -96,7 +96,7 @@ module Dude
           before do
             stub(Dudes::Moves::Trash::Rows).new { trash }
             stub(trash).newest('otter ⑂ kit') { nil }
-            dont_allow(Dudes::Moves::Trash::ForkLocal).new
+            dont_allow(Dudes::Moves::Trash::Fork::Local).new
             dont_allow(Files).write(path, text)
           end
 

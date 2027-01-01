@@ -8,7 +8,7 @@ require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
 require_relative '../dudes/birth/forks/local_path'
-require_relative 'from_trash'
+require_relative '../dudes/moves/trash/fork/restore'
 
 module Dude
   module Local
@@ -18,6 +18,7 @@ module Dude
       Locator = Dudes::Locator
       Index = Section::Index
       LocalPath = Dudes::Birth::Forks::LocalPath
+      Restore = Dudes::Moves::Trash::Fork::Restore
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
@@ -131,7 +132,7 @@ module Dude
         return unless parent
 
         path = Resolver.fork_path(parent, fork)
-        FromTrash.new(base, parent, path).call
+        Restore.new(base, parent, path).call
         path
       end
 

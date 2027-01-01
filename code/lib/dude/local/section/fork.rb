@@ -1,7 +1,7 @@
 require_relative '../resolver'
 require_relative '../../files'
 require_relative '../../dudes/moves/trash/rows'
-require_relative '../../dudes/moves/trash/fork_local'
+require_relative '../../dudes/moves/trash/fork/local'
 
 module Dude
   module Local
@@ -9,7 +9,7 @@ module Dude
       class Fork
         Resolver = Dude::Local::Resolver
         Rows = Dude::Dudes::Moves::Trash::Rows
-        ForkLocal = Dude::Dudes::Moves::Trash::ForkLocal
+        ForkLocal = Dude::Dudes::Moves::Trash::Fork::Local
         ROOT = ForkLocal::ROOT
 
         def initialize(name)

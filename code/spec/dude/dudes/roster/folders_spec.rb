@@ -1,9 +1,9 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/home/folders'
+require_relative '../../../../lib/dude/dudes/roster/folders'
 
 module Dude
   module Dudes
-    describe Home::Folders do
+    describe Roster::Folders do
       let(:sut) { described_class.new(owner, row, registry) }
       let(:owner) { 'otter' }
       let(:row) { { 'home' => '/fig/otter', 'dom' => 'fig' } }

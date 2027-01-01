@@ -1,10 +1,10 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/moves/trash/fork_local'
+require_relative '../../../../../spec_helper'
+require_relative '../../../../../../lib/dude/dudes/moves/trash/fork/local'
 
 module Dude
   module Dudes
     module Moves
-      describe Trash::ForkLocal do
+      describe Trash::Fork::Local do
         let(:home) { Object.new }
         let(:sut) { described_class.new('api ⑂ kit', home) }
         let(:kit1) { described_class.new('api ⑂ kit1', home) }

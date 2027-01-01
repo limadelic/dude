@@ -4,9 +4,9 @@ require_relative '../../place'
 require_relative '../../roster'
 require_relative '../../sleep/parked'
 require_relative 'out'
-require_relative 'fork_files'
+require_relative 'fork/notes'
 require_relative 'stay'
-require_relative 'fork_local'
+require_relative 'fork/local'
 
 module Dude
   module Dudes
@@ -16,8 +16,8 @@ module Dude
           Out = Trash::Out
           Rows = Trash::Rows
           Stay = Trash::Stay
-          ForkLocal = Trash::ForkLocal
-          ForkFiles = Trash::ForkFiles
+          ForkLocal = Trash::Fork::Local
+          ForkNotes = Trash::Fork::Notes
           Parked = Dudes::Sleep::Parked
           Uninstall = Start::Uninstall
           Git = Uninstall::GitCheck
@@ -29,7 +29,7 @@ module Dude
           end
 
           def call
-            ForkFiles.new(@name, home).call
+            ForkNotes.new(@name, home).call
             put
             Roster.new.drop('dudes', @name)
             Parked.new.forget(@name)

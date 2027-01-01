@@ -1,12 +1,12 @@
-require_relative '../../../../spec_helper'
-require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
+require_relative '../../../../../spec_helper'
+require_relative '../../../../../../lib/dude/dudes/moves/trash/fork/notes'
 
 include Errno
 
 module Dude
   module Dudes
     module Moves
-      describe Trash::ForkFiles do
+      describe Trash::Fork::Notes do
         let(:sut) { described_class.new('otter', home, roster) }
         let(:roster) { Object.new }
         let(:home) { '/fig/.claude/dudes/otter' }

@@ -4,7 +4,7 @@ require_relative '../dom/don_name'
 
 module Dude
   module Dudes
-    class Home
+    class Roster
       class Folders
         Place = Dudes::Place
         DonName = Dudes::Dom::DonName

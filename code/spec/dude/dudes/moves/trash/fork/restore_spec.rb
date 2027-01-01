@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/from_trash'
+require_relative '../../../../../spec_helper'
+require_relative '../../../../../../lib/dude/dudes/moves/trash/fork/restore'
 
 module Dude
   module Local
-    describe FromTrash do
+    describe Dudes::Moves::Trash::Fork::Restore do
       let(:sut) { described_class.new('silo', home, path) }
       let(:home) { '/p/silo' }
       let(:path) { "#{home}/CLAUDE.local.zim.md" }

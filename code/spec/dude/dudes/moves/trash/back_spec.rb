@@ -1,6 +1,6 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/trash/back'
-require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
+require_relative '../../../../../lib/dude/dudes/moves/trash/fork/notes'
 require_relative '../../../../../lib/dude/dudes/home'
 
 module Dude
@@ -38,7 +38,7 @@ module Dude
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
           stub(Files).mktmpdir { '/tmp/t' }
           stub(Files).mv('/tmp/d/rm/o1', '/tmp/t')
-          stub(Trash::ForkFiles).new { files }
+          stub(Trash::Fork::Notes).new { files }
           stub(files).back
           stub(Trash::Merge).new { merge }
           stub(merge).call
@@ -272,7 +272,7 @@ module Dude
               stub(Files).json('/tmp/d/rm/o1/row.json') { forked }
               stub(Birth::NameTaken).new(fork, registry, []) { check }
               stub(roster).add
-              stub(Trash::ForkLocal).new(fork) { local }
+              stub(Trash::Fork::Local).new(fork) { local }
               mock(local).give('/tmp/d/rm/o1')
             end
 
