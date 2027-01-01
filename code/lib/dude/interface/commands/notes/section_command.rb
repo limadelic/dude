@@ -35,6 +35,10 @@ module Dude
 
           def self.shapes = [['rm', :numbers], ['set', :number, :text], []]
 
+          def self.heading(owner, session)
+            SessionColors.new(Reader.new.call).tint(owner, session)
+          end
+
           def call
             return ListEdit.new(@words, @registry).call if edit?
             return (Terminal.puts "no #{word}" if super.empty?) unless bare?
@@ -119,13 +123,9 @@ module Dude
             "#{heading(owner)}\nno #{word}" if alone?
           end
 
-          def heading(owner) = colors.tint(owner, session(owner))
+          def heading(owner) = self.class.heading(owner, session(owner))
 
           def session(owner) = @registry.roster.dig(owner, 'id')
-
-          def colors
-            @colors ||= SessionColors.new(Reader.new.call)
-          end
 
           def alone? = terms.any? { |term| term.kind == NAMED }
 

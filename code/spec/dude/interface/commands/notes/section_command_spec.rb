@@ -49,6 +49,12 @@ module Dude
             end
           end
 
+          describe '.heading' do
+            it('is the bare name with no session color') do
+              expect(described_class.heading('wren', nil)).to eq('wren')
+            end
+          end
+
           describe '#call' do
             context 'with a solo, its fork and a core' do
               before do

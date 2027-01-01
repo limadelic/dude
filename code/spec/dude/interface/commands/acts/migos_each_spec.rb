@@ -9,6 +9,8 @@ module Dude
           let(:sut) { described_class.new(names, words, registry, runner) }
           let(:run) { sut.call }
           let(:registry) { Object.new }
+
+          before { stub(registry).roster { {} } }
           let(:runner) { Object.new }
           let(:kite) { Object.new }
           let(:wren) { Object.new }
@@ -35,11 +37,13 @@ module Dude
               stub(runner).new(['@', 'kite', 'color'], registry) { kite }
               stub(wren).call
               stub(kite).call
-              mock(Terminal).puts('wren')
-              mock(Terminal).puts('kite')
+              stub(Notes::SectionCommand).heading('wren', nil) { 'WREN' }
+              stub(Notes::SectionCommand).heading('kite', nil) { 'KITE' }
+              mock(Terminal).puts('WREN')
+              mock(Terminal).puts('KITE')
             end
 
-            it('names each migo first') { run }
+            it('names each migo in its color') { run }
           end
 
           describe 'with timeout and no word' do
@@ -50,11 +54,13 @@ module Dude
               stub(runner).new(['@', 'kite', 'timeout'], registry) { kite }
               stub(wren).call
               stub(kite).call
-              mock(Terminal).puts('wren')
-              mock(Terminal).puts('kite')
+              stub(Notes::SectionCommand).heading('wren', nil) { 'WREN' }
+              stub(Notes::SectionCommand).heading('kite', nil) { 'KITE' }
+              mock(Terminal).puts('WREN')
+              mock(Terminal).puts('KITE')
             end
 
-            it('names each migo first') { run }
+            it('names each migo in its color') { run }
           end
 
           describe 'with a word that is no command' do

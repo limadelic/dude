@@ -4,6 +4,7 @@ require_relative '../../grammar/sentence'
 require_relative '../../grammar/entry/sentence_command'
 require_relative '../../filters'
 require_relative '../../commands'
+require_relative '../notes/section_command'
 
 module Dude
   module Interface
@@ -13,6 +14,7 @@ module Dude
           Grammar = Interface::Grammar
           Sentence = Grammar::Sentence
           SentenceCommand = Grammar::Entry::SentenceCommand
+          SectionCommand = Notes::SectionCommand
           COMMANDS = Interface::Commands::COMMANDS
           MESSAGE = Interface::Commands::MESSAGE
           HINT = 'type: dude migos todo'
@@ -37,7 +39,7 @@ module Dude
 
           def run_all
             @names.each do |name|
-              Terminal.puts name if bare?
+              Terminal.puts SectionCommand.heading(name, session(name)) if bare?
               run(name)
             end
           end
@@ -61,6 +63,8 @@ module Dude
           end
 
           def bare? = @words.size == 1 && NAMED_BARE.include?(@words.first)
+
+          def session(name) = @registry.roster.dig(name, 'id')
 
           def fail_with(text)
             Terminal.puts text
