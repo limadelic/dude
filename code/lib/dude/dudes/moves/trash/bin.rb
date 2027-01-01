@@ -17,7 +17,6 @@ module Dude
           Rows = Trash::Rows
           Stay = Trash::Stay
           ForkLocal = Trash::ForkLocal
-          MARK = Parentage::MARK
           ForkFiles = Trash::ForkFiles
           Parked = Dudes::Sleep::Parked
           Uninstall = Start::Uninstall
@@ -41,15 +40,7 @@ module Dude
           def put
             Out.new(@name, @id, row, off, home).put
             Stay.new(@name, home, folder).call if home
-            take_local
-          end
-
-          def take_local
-            parent, fork = @name.split(MARK, 2)
-            return unless fork
-
-            home = Roster.new.row('dudes', parent)&.dig('home')
-            ForkLocal.new(home).take(fork, folder) if home
+            ForkLocal.new(@name).take(folder)
           end
 
           def row = Roster.new.row('dudes', @name) || Parentage.row(@name, @id)

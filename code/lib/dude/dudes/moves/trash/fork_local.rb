@@ -1,5 +1,7 @@
 require_relative '../../../files'
 require_relative '../../birth/forks/local_path'
+require_relative '../../parentage'
+require_relative 'fork_home'
 
 module Dude
   module Dudes
@@ -7,32 +9,45 @@ module Dude
       class Trash
         class ForkLocal
           LocalPath = Dudes::Birth::Forks::LocalPath
+          ForkHome = Trash::ForkHome
+          Parentage = Dudes::Parentage
+          MARK = Parentage::MARK
           ROOT = 'CLAUDE.local.md'
 
-          def initialize(home)
+          def initialize(name, home = ForkHome.new(name))
+            @fork = name.split(MARK, 2)[1]
             @home = home
           end
 
-          def take(fork, trash)
-            from = LocalPath.path(@home, fork)
-            return unless Files.exist?(from)
+          def take(trash)
+            return unless @fork
 
-            Files.mv(from, File.join(trash, ROOT))
+            from = @home.source
+            return unless from
+
+            Files.mv(LocalPath.path(from, @fork), File.join(trash, ROOT))
+            Files.rmdir(from) if @home.gone? && Files.empty?(from)
           end
 
-          def give(name, trash)
-            from = File.join(trash, ROOT)
-            return unless Files.exist?(from)
+          def give(trash)
+            return unless @fork
 
-            Files.mkdir_p(@home)
-            aside(name)
-            Files.mv(from, LocalPath.path(@home, name))
+            to = @home.target
+            put(File.join(trash, ROOT), to) if to
           end
 
           private
 
-          def aside(name)
-            to = LocalPath.path(@home, name)
+          def put(from, to)
+            return unless Files.exist?(from)
+
+            Files.mkdir_p(to)
+            aside(to)
+            Files.mv(from, LocalPath.path(to, @fork))
+          end
+
+          def aside(folder)
+            to = LocalPath.path(folder, @fork)
             Files.mv(to, Files.mktmpdir) if Files.exist?(to)
           end
         end

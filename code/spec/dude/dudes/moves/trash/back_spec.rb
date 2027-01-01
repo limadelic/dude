@@ -271,10 +271,9 @@ module Dude
               stub(rows).newest(fork) { '/tmp/d/rm/o1' }
               stub(Files).json('/tmp/d/rm/o1/row.json') { forked }
               stub(Birth::NameTaken).new(fork, registry, []) { check }
-              stub(roster).row('dudes', 'otter') { roster_row }
               stub(roster).add
-              stub(Trash::ForkLocal).new('/p/.claude/dudes/otter') { local }
-              mock(local).give('kit', '/tmp/d/rm/o1')
+              stub(Trash::ForkLocal).new(fork) { local }
+              mock(local).give('/tmp/d/rm/o1')
             end
 
             it('gives the local of the fork back') { sut.call }
