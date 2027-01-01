@@ -161,9 +161,17 @@ module Dude
     end
 
     context 'with a command already wrapped' do
-      let(:tool_input) { { 'command' => "#{Minion::Bash::Watcher::MARK} x" } }
+      let(:tool_input) { { 'command' => "#{Minion::Bash::Watcher::TRAP}\nls" } }
 
       it('is nil') { expect(input).to be_nil }
+    end
+
+    context 'with a command that only names the timer' do
+      let(:tool_input) { { 'command' => 'echo "a minion timer b"' } }
+
+      before { stub(watcher).wrap('echo "a minion timer b"', 59) { 'w59' } }
+
+      it('wraps it with the time left') { expect(input['command']).to eq 'w59' }
     end
 
     context 'with a PermissionRequest' do

@@ -5,7 +5,7 @@ module Dude
     module Bash
       class HardKill
         Watcher = Bash::Watcher
-        MARK = Watcher::MARK
+        TRAP = Watcher::TRAP
         DEFAULT = 120_000
         MAX = 600_000
         LONG = /
@@ -27,7 +27,7 @@ module Dude
         def applies?
           @data['hook_event_name'] == 'PreToolUse' &&
             @data['permission_mode'] == 'bypassPermissions' &&
-            @data['tool_name'] == 'Bash' && !command.include?(MARK)
+            @data['tool_name'] == 'Bash' && !command.start_with?(TRAP)
         end
 
         def tool_input = @data['tool_input']

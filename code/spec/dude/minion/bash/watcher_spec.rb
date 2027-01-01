@@ -7,10 +7,22 @@ module Dude
     let(:heredoc) { "cat <<EOF\nhi\nEOF" }
     let(:sentence) { 'time is up for this command, take a smaller one' }
     let(:trap) { "trap 'echo \"#{sentence}\" >&2; exit 143' TERM" }
-    let(:timer) { '(dude minion timer 59 $$ >/dev/null 2>&1 &)' }
+    let(:timer) { '(/opt/dude minion timer 59 $$ >/dev/null 2>&1 &)' }
+
+    let(:bin) { '/opt/dude' }
+
+    before { stub(Env).bin { bin } }
 
     it('traps TERM, then starts the timer with no pipes') do
       expect(wrapped).to eq "#{trap}\n#{timer}\nls"
+    end
+
+    context 'with a path that has a space' do
+      let(:bin) { '/my dude' }
+      let(:quoted) { '(/my\ dude' }
+      subject { wrapped }
+
+      it('quotes the full path for the shell') { is_expected.to include quoted }
     end
 
     it('keeps the newline of a command that has one') do
