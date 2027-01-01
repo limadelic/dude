@@ -5,6 +5,7 @@ require_relative '../../../lib/dude/claude/cli'
 module Dude
   module Start
     describe Boot do
+      NoAccess = Claude::Failure::NoAccess
       let(:encoding) { Object.new }
       let(:cli) { Object.new }
       let(:argv) { ['walter'] }
@@ -107,6 +108,22 @@ module Dude
         end
 
         it('aborts with the text of Claude::Failure::Missing') { boot }
+      end
+
+      context 'when the start is denied a write' do
+        let(:access) { Object.new }
+
+        before do
+          stub(access).message { 'closed' }
+          mock(encoding).default_external = 'UTF-8'
+          mock(cli).start(['walter']) do
+            raise Files::Refused, '/home/walter/.claude'
+          end
+          mock(NoAccess).new(is_a(Files::Refused)) { access }
+          mock(Terminal).abort('closed')
+        end
+
+        it('aborts with the sentence of the no access') { boot }
       end
 
       context 'with no encoding given' do

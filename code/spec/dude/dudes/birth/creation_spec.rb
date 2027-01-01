@@ -5,6 +5,7 @@ module Dude
   module Dudes
     module Birth
       describe Creation do
+        NoAccess = Claude::Failure::NoAccess
         around do |example|
           example.run
         rescue SystemExit
@@ -251,6 +252,18 @@ module Dude
           context 'when the step raises an error that is not of claude' do
             it_behaves_like 'a failed start', 'unexpected token',
               Files::Broken, 'unexpected token'
+          end
+
+          context 'when a write is denied' do
+            let(:access) { Object.new }
+
+            before do
+              stub(access).message { 'closed' }
+              mock(NoAccess).new(is_a(Files::Refused)) { access }
+            end
+
+            it_behaves_like 'a failed start', 'closed',
+              Files::Refused, '/plum/.claude'
           end
 
           context 'when claude is not on the path' do

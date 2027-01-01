@@ -1,4 +1,5 @@
 require_relative '../../claude/failure/missing'
+require_relative '../../claude/failure/no_access'
 require_relative '../../files'
 require_relative 'hush'
 require_relative '../../env'
@@ -16,6 +17,7 @@ module Dude
       class Creation
         Failed = Start::Failed
         Missing = Claude::Failure::Missing
+        NoAccess = Claude::Failure::NoAccess
 
         def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
@@ -105,7 +107,14 @@ module Dude
           undo
           raise error if error.is_a?(Missing)
 
-          failed(error.is_a?(SignalException) ? 'interrupted' : error.message)
+          failed(text(error))
+        end
+
+        def text(error)
+          return 'interrupted' if error.is_a?(SignalException)
+          return NoAccess.new(error).message if NoAccess.denied?(error)
+
+          error.message
         end
 
         def undo
