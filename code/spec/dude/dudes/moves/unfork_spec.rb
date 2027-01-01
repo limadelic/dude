@@ -48,16 +48,29 @@ module Dude
             stub(Files).exist?('/plum/pine') { false }
             stub(Roster::Listener).for(:unfork) { klass }
             stub(Trash::Fork::Notes).new { files }
-            mock(files).move('w1')
-            mock(klass).new('otter', 'dew', '/plum/pine', 'pine') { heir }
-            mock(heir).aside.ordered
-            mock(home).make.ordered
-            mock(heir).move.ordered
+            stub(files).move('w1')
+            stub(klass).new { heir }
+            stub(heir).aside
+            stub(heir).move
+            stub(home).make
           end
 
-          it('sets aside, makes, then moves') { sut.call }
+          context 'when it sets aside, makes and moves' do
+            before do
+              mock(klass).new('otter', 'dew', '/plum/pine', 'pine') { heir }
+              mock(heir).aside.ordered
+              mock(home).make.ordered
+              mock(heir).move.ordered
+            end
 
-          it('moves the copies of the fork to scratch') { sut.call }
+            it('sets aside, makes, then moves') { sut.call }
+          end
+
+          context 'when it moves the copies of the fork' do
+            before { mock(files).move('w1') }
+
+            it('moves the copies of the fork to scratch') { sut.call }
+          end
         end
 
         describe 'with a dom and no id' do

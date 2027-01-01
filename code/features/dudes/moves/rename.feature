@@ -158,12 +158,14 @@ Feature: Mv gives a dude a new name
     * > dude "api ⑂ kit" set task write the sheet
     * > dude "api ⑂ kit" mv kat
       | api ⑂ kit is kat now |
-    * > cat ~/pan/.claude/dudes/kat/CLAUDE.local.md
+    * > dude kat set plan ship it
+    * > dude kat local
       | task: write the sheet |
+      | plan: ship it |
 
   @roster:removedparent
   Scenario: A fork of a removed dude moves its task to the plain name
     * > dude "api ⑂ kit" mv kat
       | api ⑂ kit is kat now |
-    * > cat ~/pan/.claude/dudes/kat/CLAUDE.local.md
+    * > dude kat local
       | task: write the sheet |
