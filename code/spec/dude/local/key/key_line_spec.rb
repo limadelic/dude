@@ -116,6 +116,21 @@ module Dude
           it('replaces only the Todo line') { expect(sut.call).to eq(result) }
         end
 
+        context 'when riley is in Riley and in Todo' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Riley\n- riley: old\n\n## Todo\n- riley: old\n" }
+          let(:result) { "## Riley\n- riley: nest\n\n## Todo\n- riley: old\n" }
+
+          it('replaces the Riley line') { expect(sut.call).to eq(result) }
+        end
+
+        context 'when the key is only in Rules and there is no Todo' do
+          let(:text) { "## Rules\n- role: old\n" }
+          let(:result) { "## Rules\n- role: nest\n" }
+
+          it('replaces the line in Rules') { expect(sut.call).to eq(result) }
+        end
+
         context 'when the key to cut is in Rules and in Todo' do
           let(:sut) { described_class.new(text, 'role', nil) }
           let(:text) { "## Rules\n- role: old\n## Todo\n- role: old\n" }

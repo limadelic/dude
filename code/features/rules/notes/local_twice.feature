@@ -56,3 +56,34 @@ Feature: Set and off touch one line of a key that stands in more than one sectio
 
       - water the sprouts
       """
+
+  @roster:twice @dude:sprig
+  Scenario: A riley with words replaces only the line in Riley
+    * > echo '- riley: water the sprouts twice' >> ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+    * > dude set riley water the sprouts at dawn
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: water the sprouts at dawn
+
+      ## Locals
+
+      - task: keep the sheet in the drawer
+
+      ## Rules
+
+      - task: keep the sheet dry
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - task: write the sheet
+      - riley: water the sprouts twice
+      """

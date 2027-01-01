@@ -30,10 +30,12 @@ module Dude
 
         def unended? = @lines.any? && !@lines.last.end_with?("\n")
 
+        def home = @key == 'riley' ? RILEY : TODO
+
         def target
           found = @lines.each_index.select { |at| @lines[at].match?(@prefix) }
-          todo = Section.new(@lines, TODO, LEVEL, DEPTH).body
-          found.find { |at| todo.cover?(at) } || found.first
+          body = Section.new(@lines, home, LEVEL, DEPTH).body
+          found.find { |at| body.cover?(at) } || found.first
         end
 
         def cut
@@ -51,10 +53,9 @@ module Dude
         end
 
         def inserted
-          name = @key == 'riley' ? RILEY : TODO
-          section = Section.new(@lines, name, LEVEL, DEPTH)
+          section = Section.new(@lines, home, LEVEL, DEPTH)
           return filled(section) if section.start
-          return riley_placed if name == RILEY
+          return riley_placed if home == RILEY
 
           [*@lines, "\n", "## #{TODO}\n", entry]
         end
