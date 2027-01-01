@@ -165,6 +165,16 @@ module Dude
 
           it('holds the lock for the write') { sut.merge(changes) }
         end
+
+        describe 'when the lock does not yield' do
+          before do
+            stub(held).call
+            dont_allow(Files).read(path)
+            dont_allow(Files).write
+          end
+
+          it('reads and writes only in the lock') { sut.merge(changes) }
+        end
       end
     end
   end

@@ -436,6 +436,16 @@ module Dude
           it('reads and writes inside the lock') { subject }
         end
 
+        context 'when the lock does not yield' do
+          before do
+            stub(lock).call { [[], []] }
+            dont_allow(Files).found
+            dont_allow(Files).write
+          end
+
+          it('reads and writes only in the lock') { subject }
+        end
+
         context 'with a number not there' do
           let(:numbers) { [9] }
 

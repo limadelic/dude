@@ -16,7 +16,7 @@ module Dude
         before do
           stub(locks).key(file) { '/locks/silo.lock' }
           stub(locks).new('/locks/silo.lock') { lock }
-          mock(lock).call { |&block| block.call }
+          stub(lock).call { |&block| block.call }
         end
 
         context 'when the file has an old line of the key' do
@@ -55,6 +55,16 @@ module Dude
           end
 
           it('refuses') { expect { run }.to raise_error(Refusal, cannot) }
+        end
+
+        context 'when the lock does not yield' do
+          before do
+            stub(lock).call
+            dont_allow(Files).read(file)
+            dont_allow(Files).write
+          end
+
+          it('reads and writes only in the lock') { run }
         end
       end
     end
