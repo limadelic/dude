@@ -65,12 +65,28 @@ module Dude
           before do
             stub(Dudes::Moves::Trash::Rows).new { trash }
             stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(Files).exist?('/trash/otter/CLAUDE.local.md') { false }
             stub(Dudes::Moves::Trash::ForkLocal).new('otter ⑂ kit') { local }
             mock(local).take('/trash/otter')
             mock(Files).write(path, text)
           end
 
           it('takes the old local and writes a new one') { sut.make }
+        end
+
+        context 'when the trash has its row and its local' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(Files).exist?('/trash/otter/CLAUDE.local.md') { true }
+            dont_allow(Dudes::Moves::Trash::ForkLocal).new
+            dont_allow(Files).write(path, text)
+          end
+
+          it('keeps the local') { expect(sut.make).to be_nil }
         end
 
         context 'when the local is there and the trash has no row' do

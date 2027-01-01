@@ -10,6 +10,7 @@ module Dude
         Resolver = Dude::Local::Resolver
         Rows = Dude::Dudes::Moves::Trash::Rows
         ForkLocal = Dude::Dudes::Moves::Trash::ForkLocal
+        ROOT = ForkLocal::ROOT
 
         def initialize(name)
           @name = name
@@ -34,7 +35,7 @@ module Dude
 
         def clear
           folder = Rows.new.newest(@name)
-          return false unless folder
+          return false unless folder && !Files.exist?(File.join(folder, ROOT))
 
           ForkLocal.new(@name).take(folder)
           true
