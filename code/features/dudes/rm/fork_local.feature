@@ -1,5 +1,5 @@
 @roster:ownhome
-Feature: Rm keeps the local of a live fork where its dude is
+Feature: Rm of a dude with a live fork
 
   Scenario: A live fork keeps its local when its dude goes
     * > dude otter new fork kit
@@ -11,3 +11,14 @@ Feature: Rm keeps the local of a live fork where its dude is
       | task: write the sheet |
     * > cat ~/fig/.claude/dudes/otter/CLAUDE.md
       | No such file or directory |
+
+  Scenario: A new dude can take the name of the removed one
+    * > cd ~/fig
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude otter rm
+      | removed: otter |
+    * > dude new otter
+      """
+      made: otter
+      """

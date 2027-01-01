@@ -30,7 +30,7 @@ module Dude
           return refuse if choice.taken?(@name)
 
           clear_old
-          return refuse if Files.exist?(home.path)
+          return refuse if Home.taken?(home.path)
 
           Hush.run { attempt { make } }
         end

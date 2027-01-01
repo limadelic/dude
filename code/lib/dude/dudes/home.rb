@@ -1,9 +1,12 @@
 require_relative 'place'
 require_relative '../files'
+require_relative 'birth/forks/local_path'
 
 module Dude
   module Dudes
     class Home
+      LocalPath = Birth::Forks::LocalPath
+
       def initialize(folder, dom, name)
         @folder, @dom, @name = folder, dom, name
         @made = {}
@@ -12,6 +15,12 @@ module Dude
 
       def path
         Place.existing(@folder, @name)
+      end
+
+      def self.taken?(folder)
+        return false unless Files.exist?(folder)
+
+        Files.entries(folder).any? { LocalPath.fork_of(_1).nil? }
       end
 
       def self.files(name, dom)
