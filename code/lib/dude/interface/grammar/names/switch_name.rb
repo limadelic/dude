@@ -7,7 +7,7 @@ require_relative 'leading_name'
 require_relative 'group_name'
 require_relative '../../../dudes/moves/aside'
 require_relative '../../../dudes/lists/known'
-require_relative 'live_name'
+require_relative 'listed_name'
 require_relative '../../../dudes/roster/off'
 require_relative '../on_off_dude'
 require_relative '../value_group'
@@ -87,9 +87,10 @@ module Dude
             return pool unless word == REMOVED
 
             name = @at.strip(group).join(' ')
-            return removed_pool if removed_pool.include?(name)
+            return removed_pool if ListedName.new(removed_pool).named?(name)
 
-            LiveName.new(@registry).named?(name) ? pool : removed_pool
+            live = ListedName.new(Known.new(@registry).live)
+            live.named?(name) ? pool : removed_pool
           end
 
           def removed_pool

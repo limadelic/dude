@@ -193,6 +193,16 @@ module Dude
           end
         end
 
+        context 'when -rm names a removed fork that a live fork shares' do
+          let(:removed) { { 'otter ⑂ kit' => {} } }
+          let(:known_pool) { ['pip ⑂ kit'] }
+          before { stub(known).live { ['pip ⑂ kit'] } }
+
+          let(:expected) { ['@', 'otter ⑂ kit', '-rm'] }
+
+          it('finds it') { expect(rewrite(%w[@kit -rm])).to eq(expected) }
+        end
+
         context 'when -rm names a trashed dude' do
           let(:trashed) { ['otter'] }
 
