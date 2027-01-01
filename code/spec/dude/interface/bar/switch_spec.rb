@@ -124,15 +124,22 @@ module Dude
         context 'with another status line' do
           let(:settings) { { 'statusLine' => other } }
           let(:refusal) { 'another status line is there' }
+          let(:on_refusal) do
+            'another status line is in ~/.claude/settings.json, ' \
+              'take it out and type: dude bar on'
+          end
 
-          it('does not go on') { expect_abort(refusal) { sut.on } }
+          it('does not go on') { expect_abort(on_refusal) { sut.on } }
           it('does not go off') { expect_abort(refusal) { sut.off } }
           it('is off') { expect(sut.word).to eq 'off' }
         end
 
         context 'with settings that are not valid' do
           let(:settings) { nil }
-          let(:refusal) { 'settings.json is not valid JSON' }
+          let(:refusal) do
+            '~/.claude/settings.json is not valid JSON, ' \
+              'repair it and type the command again'
+          end
 
           it('does not go on') { expect_abort(refusal) { sut.on } }
           it('does not go off') { expect_abort(refusal) { sut.off } }

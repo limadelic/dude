@@ -62,7 +62,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario: Bar on leaves the status line of another tool as it is
     * > cp ~/.claude/settings.json ~/before
     * > dude bar on
-      | another status line is there |
+      | another status line is in ~/.claude/settings.json, take it out and type: dude bar on |
     * > diff -s ~/before ~/.claude/settings.json
       | are identical |
 
@@ -70,7 +70,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario: Broken settings stay as they are
     * > cp ~/.claude/settings.json ~/before
     * > dude bar on
-      | settings.json is not valid JSON |
+      | ~/.claude/settings.json is not valid JSON, repair it and type the command again |
     * > diff -s ~/before ~/.claude/settings.json
       | are identical |
 

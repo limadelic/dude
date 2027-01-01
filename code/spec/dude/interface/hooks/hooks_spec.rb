@@ -13,7 +13,10 @@ module Dude
       let(:data) { { 'theme' => 'dark' } }
       let(:other) { { 'theme' => 'dark', 'hooks' => {} } }
       let(:usage) { 'Usage: dude hooks [on|off]' }
-      let(:broken) { 'settings.json is not valid JSON' }
+      let(:broken) do
+        '~/.claude/settings.json is not valid JSON, ' \
+          'repair it and type the command again'
+      end
 
       before { stub(file).read { data } }
 

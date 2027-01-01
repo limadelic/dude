@@ -46,6 +46,18 @@ module Dude
               it('fails') { expect { sut.read }.to raise_error(Files::Refused) }
             end
 
+            context 'that is empty' do
+              let(:raw) { '' }
+
+              it('is an empty object') { expect(sut.read).to eq({}) }
+            end
+
+            context 'that is only blanks' do
+              let(:raw) { " \n\t " }
+
+              it('is an empty object') { expect(sut.read).to eq({}) }
+            end
+
             context 'that is not valid JSON' do
               let(:raw) { '{ "a": ' }
 

@@ -8,6 +8,9 @@ module Dude
       class SettingsFile
         MODE = 0o644
 
+        def self.broken = '~/.claude/settings.json is not valid JSON, ' \
+          'repair it and type the command again'.freeze
+
         def initialize(path, swap: Swap.new)
           @path = path
           @swap = swap
@@ -28,7 +31,8 @@ module Dude
         private
 
         def text
-          Files.exist?(@path) ? Files.read(@path) : '{}'
+          body = Files.exist?(@path) ? Files.read(@path) : ''
+          body.strip.empty? ? '{}' : body
         end
 
         def target

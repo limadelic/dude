@@ -101,10 +101,15 @@ module Dude
       end
 
       context 'when the start raises Claude::Failure::Missing' do
+        let(:text) do
+          'claude is not on PATH, install it from https://code.claude.com ' \
+            'and open a new terminal'
+        end
+
         before do
           mock(encoding).default_external = 'UTF-8'
           mock(cli).start(['walter']) { raise Claude::Failure::Missing }
-          mock(Terminal).abort('claude is not on PATH')
+          mock(Terminal).abort(text)
         end
 
         it('aborts with the text of Claude::Failure::Missing') { boot }

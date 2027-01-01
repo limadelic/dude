@@ -10,6 +10,10 @@ module Dude
       class Switch
         include Claude::Settings
 
+        OTHER = 'another status line is there'.freeze
+        ON_OTHER = 'another status line is in ~/.claude/settings.json, ' \
+          'take it out and type: dude bar on'.freeze
+
         def self.file
           path = File.join(Env.claude, 'settings.json')
           SettingsFile.new(path)
@@ -26,7 +30,7 @@ module Dude
         end
 
         def on
-          settings = allowed
+          settings = allowed(ON_OTHER)
           entry = Entry.new(@command, settings['statusLine'])
           return Terminal.puts('bar is on already') if entry.aimed?
 
@@ -35,7 +39,7 @@ module Dude
         end
 
         def off
-          settings = allowed
+          settings = allowed(OTHER)
           entry = Entry.new(@command, settings['statusLine'])
           return forget('bar is off already') if entry.gone?
 
@@ -50,13 +54,13 @@ module Dude
         private
 
         def read
-          @file.read || Terminal.abort('settings.json is not valid JSON')
+          @file.read || Terminal.abort(SettingsFile.broken)
         end
 
-        def allowed
+        def allowed(refusal)
           settings = read
           if Entry.new(@command, settings['statusLine']).other?
-            Terminal.abort('another status line is there')
+            Terminal.abort(refusal)
           end
           settings
         end

@@ -35,7 +35,7 @@ module Dude
 
       private
 
-      def read = @file.read || Terminal.abort('settings.json is not valid JSON')
+      def read = @file.read || Terminal.abort(SettingsFile.broken)
 
       def on
         data = read
