@@ -10,7 +10,7 @@ module Dude
         Reader = Dudes::Roster::Reader
 
         WHO = /\AYou are (?<name>.+?)(?<rest>\.|, a solo of [^\n]*\.)\n/
-        LOCAL = /\A# (?<name>.+)\n/
+        LOCAL = /\A(?<locals>## Locals\n(?:(?!#).*\n)*)?# (?<name>.+)\n/
         FIRST = { 'CLAUDE.md' => WHO, 'CLAUDE.local.md' => LOCAL }
 
         def self.rename(dudes, name, registry)
@@ -63,7 +63,7 @@ module Dude
 
         def first_line(file, match)
           return match[0] unless match[:name] == @old
-          return "# #{@new}\n" if file == 'CLAUDE.local.md'
+          return "#{match[:locals]}# #{@new}\n" if file == 'CLAUDE.local.md'
 
           "You are #{@new}#{match[:rest]}\n"
         end

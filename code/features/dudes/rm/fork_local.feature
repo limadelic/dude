@@ -137,4 +137,5 @@ Feature: Rm of a dude with a live fork
       back: otterx ⑂ kit
       """
     * > cat ~/fig/.claude/dudes/otterx/CLAUDE.local.kit.md
+      | # otterx ⑂ kit        |
       | task: write the sheet |

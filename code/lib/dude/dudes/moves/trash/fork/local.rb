@@ -56,11 +56,21 @@ module Dude
               Files.mkdir_p(to)
               aside(to)
               Files.mv(from, LocalPath.path(to, @fork))
+              retitle(LocalPath.path(to, @fork))
             end
 
             def aside(folder)
               to = LocalPath.path(folder, @fork)
               Files.mv(to, Files.mktmpdir) if Files.exist?(to)
+            end
+
+            def retitle(path)
+              text = Files.read(path, encoding: 'UTF-8')
+              return unless text.valid_encoding?
+
+              old = /\A# \S+#{MARK}#{Regexp.escape(@fork)}\n/
+              changed = text.sub(old) { "# #{@parent}#{MARK}#{@fork}\n" }
+              Files.write(path, changed) unless changed == text
             end
           end
         end

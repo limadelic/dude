@@ -55,6 +55,26 @@ module Dude
           it('keeps the old name further down') { sut.call }
         end
 
+        context 'with the title below the Locals' do
+          let(:texts) { { local => "## Locals\n\n- kit: x\n\n# otter\n" } }
+
+          before do
+            mock(Files).write(local, "## Locals\n\n- kit: x\n\n# wren\n")
+          end
+
+          it('gives a title below the Locals the new name') { sut.call }
+        end
+
+        context 'with a title below the Locals that a person changed' do
+          let(:texts) do
+            { local => "## Locals\n\n- kit: x\n\n# otter notes\n" }
+          end
+
+          before { dont_allow(Files).write }
+
+          it('keeps a title below the Locals a person changed') { sut.call }
+        end
+
         context 'with no newline after the first line' do
           let(:texts) { { md => "You are otter.\nmore" } }
 
