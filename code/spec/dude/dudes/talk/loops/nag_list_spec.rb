@@ -87,6 +87,12 @@ module Dude
         it('leaves out the job') { expect(got).to eq([]) }
       end
 
+      describe 'a blocked job whose detail starts with Summary:' do
+        let(:texts) { job(detail: 'Summary: State: a compact summary') }
+
+        it('leaves out the job') { expect(got).to eq([]) }
+      end
+
       describe 'a job that is not blocked' do
         %w[done working].each do |state|
           context "when it is #{state}" do

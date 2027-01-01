@@ -58,7 +58,7 @@ module Dude
             state['state'] == 'blocked' && !summary?(state['detail'])
           end
 
-          def summary?(text) = text.to_s.include?(SUMMARY)
+          def summary?(text) = text.to_s.match?(/\ASummary:|#{SUMMARY}/)
 
           def waiting
             all_rows

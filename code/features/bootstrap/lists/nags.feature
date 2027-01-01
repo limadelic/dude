@@ -13,6 +13,12 @@ Feature: Dude nags
       | 1  bay.reed |
       | permission prompt: |
 
+  @roster:summary @jobs:summary
+  Scenario: A compact summary is no nag
+    * > dude nags
+      | 1  fig.ash |
+      | Is the Summary: line right? |
+
   Scenario: Words after nags go to the waiting and blocked dudes
     * > dude nags hi there
       """
