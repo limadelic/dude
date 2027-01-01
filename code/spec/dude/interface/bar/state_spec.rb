@@ -254,6 +254,7 @@ module Dude
           end
 
           it('reads and writes in the hold') { sut.set('models', false) }
+          it('sorts in the hold') { sut.sort(%w[models]) }
         end
       end
 

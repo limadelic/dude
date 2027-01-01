@@ -149,14 +149,16 @@ module Dude
       end
 
       describe 'the hold' do
-        let(:settings) { { 'statusLine' => ours } }
+        context 'when the hold does not yield' do
+          before do
+            stub(file).hold
+            dont_allow(file).read
+            dont_allow(file).write
+          end
 
-        before do
-          mock(file).hold { |&block| block.call }
-          mock(Terminal).puts('bar is on already')
+          it('holds the file for on') { sut.on }
+          it('holds the file for off') { sut.off }
         end
-
-        it('holds the file for on') { halt { sut.on } }
       end
 
       describe '#on?' do
