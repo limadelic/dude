@@ -12,7 +12,8 @@ module Dude
           WORD = /\bloops?\b/i
           MARKS = %w[<<autonomous-loop>> <<autonomous-loop-dynamic>>].freeze
           TIME = /\A\d+[smhd]?(?:\s+|\z)/
-          REFUSAL = 'only the human changes a loop, in their own words'.freeze
+          REFUSAL = 'only the human changes a loop, ' \
+                    'they type /loop or dude loops rm N'.freeze
 
           def self.named?(found) = WORD.match?(found.to_h[:last].to_s)
 

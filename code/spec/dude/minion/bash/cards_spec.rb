@@ -3,7 +3,7 @@ require_relative '../../../../lib/dude/minion/bash/cards'
 
 module Dude
   describe Minion::Bash::Cards do
-    let(:message) { 'cards are for @robin, send it to them' }
+    let(:message) { 'cards are for @robin, type dude robin WORDS' }
 
     def reason(tool, input, owner: 'robin', name: 'finch')
       data = { 'tool_name' => tool, 'tool_input' => input }

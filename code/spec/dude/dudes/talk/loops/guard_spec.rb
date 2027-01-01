@@ -4,7 +4,9 @@ require_relative '../../../../../lib/dude/dudes/talk/loops/guard'
 module Dude
   module Dudes
     describe Talk::Loops::Guard do
-      let(:refused) { 'only the human changes a loop, in their own words' }
+      let(:refused) do
+        'only the human changes a loop, they type /loop or dude loops rm N'
+      end
       let(:order) { 'run CronDelete with id a1b2c3' }
       let(:one_time) { { 'prompt' => 'rake', 'recurring' => false } }
       let(:every) { one_time.merge('recurring' => true) }

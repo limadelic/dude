@@ -25,7 +25,7 @@ module Dude
           return unless @owner && work?
           return if mine?
 
-          "cards are for @#{@owner}, send it to them"
+          "cards are for @#{@owner}, type dude #{@owner} WORDS"
         end
 
         private

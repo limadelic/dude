@@ -53,17 +53,18 @@ module Dude
       before { stub(desk).cards { 'robin' } }
 
       it('sends it to the owner') do
-        expect(reason).to eq 'cards are for @robin, send it to them'
+        expect(reason).to eq 'cards are for @robin, type dude robin WORDS'
       end
     end
 
     context 'with a CronCreate the human did not ask for' do
       let(:tool) { 'CronCreate' }
       let(:input) { { 'prompt' => 'rake the sand' } }
-
-      it('refuses the loop') do
-        expect(reason).to eq 'only the human changes a loop, in their own words'
+      let(:loop_refusal) do
+        'only the human changes a loop, they type /loop or dude loops rm N'
       end
+
+      it('refuses the loop') { expect(reason).to eq loop_refusal }
     end
 
     context 'when no dude has the session' do
