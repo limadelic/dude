@@ -80,6 +80,28 @@ module Dude
             it('runs the plan for all migos at once') { run }
           end
 
+          describe 'with plan and two ids' do
+            let(:words) { %w[migos plan x y] }
+
+            before do
+              stub(Terminal).warn(anything)
+              dont_allow(Notes::PlanCommand).new(anything, anything)
+            end
+
+            it('answers usage') { expect { run }.to raise_error(SystemExit) }
+          end
+
+          describe 'with color and no word' do
+            let(:words) { %w[migos color] }
+
+            before do
+              stub(Terminal).warn(anything)
+              dont_allow(MigosEach).new(anything, anything, anything)
+            end
+
+            it('answers usage') { expect { run }.to raise_error(SystemExit) }
+          end
+
           describe 'with a dom before it' do
             let(:words) { %w[dom dude migos] }
 

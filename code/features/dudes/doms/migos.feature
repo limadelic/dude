@@ -185,6 +185,18 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
 
   @dude:otter
+  Scenario: A plan for the migos with two ids prints the usage line
+    * > dude migos set wren kite
+    * > dude migos plan x y
+      | Usage: dude FILTERS [COMMAND] |
+
+  @dude:otter
+  Scenario: A plan for the migos with no id prints the usage line
+    * > dude migos set wren kite
+    * > dude migos plan
+      | Usage: dude FILTERS [COMMAND] |
+
+  @dude:otter
   Scenario: A plan that no migo has names no plan
     * > dude migos set wren kite
     * > dude migos plan y
@@ -215,15 +227,10 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
 
   @dude:otter
-  Scenario: Color with no word names each migo above its answer
+  Scenario: Color with no word answers the usage line once
     * > dude migos set wren kite
     * > dude migos color
-      """
-      wren
-      0 dudes
-      kite
-      0 dudes
-      """
+      | Usage: dude FILTERS [COMMAND] |
 
   @dude:otter
   Scenario: Timeout with no word names each migo above its answer

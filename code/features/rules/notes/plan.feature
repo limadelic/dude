@@ -103,3 +103,7 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
   Scenario: An id that is rm names no plan of a dude
     * > dude lark plan rm
       | no plan named rm |
+
+  Scenario: A plan with two ids prints the usage line
+    * > dude plan hall moon
+      | Usage: dude FILTERS [COMMAND] |

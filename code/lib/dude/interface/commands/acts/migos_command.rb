@@ -24,6 +24,7 @@ module Dude
           NAMED = Filters::NAMED
           PlanCommand = Notes::PlanCommand
           SHAPES = [[:text], []]
+          ONE_WORD = %w[plan color]
 
           def self.shapes = SHAPES
 
@@ -44,12 +45,16 @@ module Dude
           private
 
           def each
+            return usage if lone?
+
             with_names do |names|
               next plan(names) if @words.first == 'plan'
 
               MigosEach.new(names, @words, @registry).call
             end
           end
+
+          def lone? = ONE_WORD.include?(@words.first) && @words.size != 2
 
           def plan(names)
             words = names.flat_map { [NAMED, _1] } + @words
