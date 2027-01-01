@@ -38,7 +38,7 @@ module Dude
 
           def call
             store.open!(@name)
-            from = store.load.find { _1['name'] == @name }['path']
+            from = was
             dir = folder_of
             point(dir)
             say(from, dir)
@@ -47,6 +47,11 @@ module Dude
           private
 
           def store = Store.new(@registry)
+
+          def was
+            row = store.load.find { _1['name'] == @name }
+            row['path'] || @folder.target(@name)
+          end
 
           def say(from, dir)
             line = "moved #{@name}: #{Env.tilde(from)} → #{Env.tilde(dir)}"

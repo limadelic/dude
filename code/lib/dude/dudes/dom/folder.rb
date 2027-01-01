@@ -13,6 +13,8 @@ module Dude
           links.each { Files.symlink(_1, File.join(dir, _2)) }
         end
 
+        def target(name) = Files.readlink(File.join(dir, name))
+
         def point(name, path)
           link = File.join(dir, name)
           temp = "#{link}.tmp.#{Shell.pid}"

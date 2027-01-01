@@ -11,11 +11,12 @@ module Dude
       let(:store) { Object.new }
       let(:folder) { Object.new }
       let(:roster) { Object.new }
+      let(:row) { { 'name' => 'reef', 'path' => old } }
 
       before do
         stub(Dom::Store).new(registry) { store }
         stub(store).open!('reef')
-        stub(store).load { [{ 'name' => 'reef', 'path' => old }] }
+        stub(store).load { [row] }
         stub(Env).home { '/home/walter' }
         stub(Terminal).puts
       end
@@ -67,6 +68,28 @@ module Dude
           before { mock(Terminal).puts('moved reef: ~/old → ~/new') }
 
           it('prints the move') { sut.call }
+        end
+
+        describe 'back to the old folder' do
+          let(:path) { old }
+
+          before do
+            mock(folder).point('reef', old).ordered
+            mock(roster).point('doms', 'reef', old).ordered
+          end
+
+          it('points the link and the roster to the old path') { sut.call }
+        end
+
+        describe 'with no path in the roster' do
+          let(:row) { { 'name' => 'reef' } }
+
+          before do
+            stub(folder).target('reef') { old }
+            mock(Terminal).puts('moved reef: ~/old → ~/new')
+          end
+
+          it('takes the link as the old folder') { sut.call }
         end
       end
 

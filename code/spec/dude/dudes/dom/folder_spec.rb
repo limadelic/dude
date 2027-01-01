@@ -25,6 +25,17 @@ module Dude
         it('makes the dom folder, then each link') { sut.link(links) }
       end
 
+      describe '#target' do
+        before do
+          stub(Env).home { '/h' }
+          stub(Files).readlink('/h/dom/zulu') { '/fixture/old' }
+        end
+
+        it('is where the dom link points') do
+          expect(sut.target('zulu')).to eq('/fixture/old')
+        end
+      end
+
       describe '#point' do
         before do
           stub(Env).home { '/h' }

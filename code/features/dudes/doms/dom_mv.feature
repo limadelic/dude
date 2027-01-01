@@ -44,3 +44,22 @@ Feature: Dom mv points a dom to another folder
       | 🎳 dude |
       | wren |
       | kite |
+
+  @roster:pointing
+  Scenario: A dom moved back to its old folder is as it was
+    * > dude dom dude
+      | 🎳 dude |
+      | wren |
+      | kite |
+    * > dude dom dude mv ~/fig
+      | moved dude: ~/dude → ~/fig |
+    * > dude dom dude mv ~/dude
+      | moved dude: ~/fig → ~/dude |
+    * > readlink ~/dom/dude
+      """
+      ~/dude
+      """
+    * > dude dom dude
+      | 🎳 dude |
+      | wren |
+      | kite |
