@@ -37,7 +37,7 @@ jobs:
       - name: Install elint
         working-directory: code
         run: |
-          gem install elint -v "$(bundle exec ruby -e 'print Gem.loaded_specs["elint"].version')"
+          cd "$(bundle info elint --path)" && gem build elint.gemspec && gem install elint-*.gem
 
       - run: bundle exec rspec --format progress --format json --out specs.json --format html --out specs.html
 
@@ -84,7 +84,7 @@ jobs:
       - name: Install elint
         working-directory: code
         run: |
-          gem install elint -v "$(bundle exec ruby -e 'print Gem.loaded_specs["elint"].version')"
+          cd "$(bundle info elint --path)" && gem build elint.gemspec && gem install elint-*.gem
 
       - name: Install dude
         working-directory: code
@@ -179,6 +179,9 @@ jobs:
           working-directory: code
 
       - run: bundle exec rubocop --fail-level R --format progress --format json --out lint.json --format html --out lint.html
+
+      - name: Check cukes
+        run: bundle exec eli cukes features
 
       - run: bundle exec rake names
 
