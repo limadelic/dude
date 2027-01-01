@@ -60,8 +60,8 @@ Feature: A word with @ is always a dude, never a command or a filter word
 
     Examples:
       | line        | out                  |
-      | -rm walter  | no dude named walter |
-      | -rm @walter | no dude named walter |
+      | -rm zed     | no dude named zed    |
+      | -rm @zed    | no dude named zed    |
 
   Scenario: A command that needs one dude is refused when its words mean more than one
     * > dude ls rm
