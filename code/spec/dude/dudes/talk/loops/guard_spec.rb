@@ -111,6 +111,12 @@ module Dude
         it { expect(cron(mark, timed)).to be_nil }
       end
 
+      context 'with stop the loop in the last message' do
+        let(:stopped) { said('stop the loop') }
+
+        it { expect(cron('rake the sand', stopped)).to eq refused }
+      end
+
       context 'with a cron that runs one time' do
         it { expect(reason('CronCreate', one_time)).to be_nil }
         it { expect(reason('CronCreate', every)).to eq refused }

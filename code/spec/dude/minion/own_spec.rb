@@ -34,6 +34,12 @@ module Dude
         before { stub(Files).realdirpath(reef) { reef } }
 
         it('cannot edit another') { expect(edit?(reef)).to be false }
+
+        context 'when the path is a link to it' do
+          before { stub(Files).realdirpath('/dune/link.md') { reef } }
+
+          it('cannot edit it') { expect(edit?('/dune/link.md')).to be false }
+        end
       end
 
       context 'when the path is a file beside its own' do

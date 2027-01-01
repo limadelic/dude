@@ -80,6 +80,8 @@ module Dude
       it { expect(bash('gh issue list', name: 'robin ⑂ dew')).to be_nil }
       it { expect(bash('gh issue list', name: 'robin2')).to eq message }
       it { expect(bash('gh issue list', owner: nil)).to be_nil }
+      it { expect(agent('run `gh issue view 7`', name: 'robin')).to be_nil }
+      it { expect(agent('run `gh issue view 7`', owner: nil)).to be_nil }
     end
   end
 end

@@ -65,6 +65,14 @@ module Dude
       it('allows a link to a skill') { expect(free?('/x/s', '/')).to be true }
     end
 
+    context 'when it is a link to a skill file' do
+      before do
+        stub(Files).realdirpath('/n/s.md') { '/x/.claude/skills/s/SKILL.md' }
+      end
+
+      it('allows it') { expect(free?('/n/s.md', '/')).to be true }
+    end
+
     context 'when it is a CLAUDE.md that links to notes' do
       let(:claude) { '/x/CLAUDE.md' }
 
