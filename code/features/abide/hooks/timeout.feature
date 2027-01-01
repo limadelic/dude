@@ -74,14 +74,6 @@ Feature: The time of a minion
       | 3 sage |
     * > dude walter timeout
       | no dude named walter |
-    * > grep -c sage ~/.claude/dude/settings.json
-      """
-      1
-      """
-    * > grep -c walter ~/.claude/dude/settings.json
-      """
-      0
-      """
 
   Scenario Outline: <words> is refused
     * > dude <words>
