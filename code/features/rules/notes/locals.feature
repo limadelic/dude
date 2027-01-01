@@ -39,18 +39,16 @@ Feature: The Locals section of a core lists its live forks
     * > dude "otter ⑂ dew" set task write the sheet
     * > dude "otter ⑂ dew" mv "otter ⑂ mist"
       | otter ⑂ dew is otter ⑂ mist now |
-    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.mist.md
+    * > dude "otter ⑂ mist" local
       | task: write the sheet |
 
+  @roster:movedkit
   Scenario: A new fork after the mv of its name starts with an empty local
-    * > dude otter new fork kit
-      | made: otter ⑂ kit |
-    * > dude "otter ⑂ kit" set task write the sheet
     * > dude "otter ⑂ kit" mv "otter ⑂ pip"
       | otter ⑂ kit is otter ⑂ pip now |
     * > dude otter new fork kit
       | made: otter ⑂ kit |
-    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+    * > dude "otter ⑂ kit" local
       """
       # otter ⑂ kit
       """
