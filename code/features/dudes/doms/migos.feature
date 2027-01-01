@@ -83,3 +83,22 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
       migos is a command, use @migos
       """
+
+  @dude:otter
+  Scenario: Todo runs for each migo in the typed order
+    * > dude migos set wren kite
+    * > dude migos todo
+      """
+      wren
+      no todos
+      kite
+      1  feed the gulls
+      """
+
+  @dude:otter
+  Scenario: A word that is no command is refused before any migo
+    * > dude migos set kite
+    * > dude migos grow
+      """
+      grow is no command, type: dude migos todo
+      """

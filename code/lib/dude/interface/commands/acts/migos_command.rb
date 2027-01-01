@@ -4,6 +4,7 @@ require_relative '../../../dudes/no_dude'
 require_relative '../../../local/caller_local'
 require_relative '../../../refusal'
 require_relative '../usage'
+require_relative 'migos_each'
 
 module Dude
   module Interface
@@ -27,10 +28,17 @@ module Dude
             return show if @words.empty?
             return set(@words.drop(1)) if @words.first == 'set'
 
-            usage
+            each
           end
 
           private
+
+          def each
+            names = migos
+            return Terminal.puts(EMPTY) if names.empty?
+
+            MigosEach.new(names, @words, @registry).call
+          end
 
           def show
             names = migos

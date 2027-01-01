@@ -1,0 +1,62 @@
+require_relative '../../../terminal'
+require_relative '../../../refusal'
+require_relative '../../grammar/sentence'
+require_relative '../../grammar/entry/sentence_command'
+require_relative '../../filters'
+require_relative '../../commands'
+
+module Dude
+  module Interface
+    module Commands
+      module Acts
+        class MigosEach
+          Grammar = Interface::Grammar
+          Sentence = Grammar::Sentence
+          SentenceCommand = Grammar::Entry::SentenceCommand
+          COMMANDS = Interface::Commands::COMMANDS
+          MESSAGE = Interface::Commands::MESSAGE
+          HINT = 'type: dude migos todo'
+          include Filters
+
+          def initialize(names, words, registry, runner = SentenceCommand)
+            @names = names
+            @words = words
+            @registry = registry
+            @runner = runner
+            @failed = false
+          end
+
+          def call
+            refuse_word if unknown?
+            @names.each { |name| run(name) }
+            Terminal.exit 1 if @failed
+          end
+
+          private
+
+          def unknown?
+            command = Sentence.new(@words).command
+            command == MESSAGE || !COMMANDS.key?(command)
+          end
+
+          def refuse_word
+            raise Refusal, "#{@words.first} is no command, #{HINT}"
+          end
+
+          def run(name)
+            @runner.new([NAMED, name, *@words], @registry).call
+          rescue Refusal => e
+            fail_with(e.message)
+          rescue SystemExit
+            @failed = true
+          end
+
+          def fail_with(text)
+            Terminal.puts text
+            @failed = true
+          end
+        end
+      end
+    end
+  end
+end

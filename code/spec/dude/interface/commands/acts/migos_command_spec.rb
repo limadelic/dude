@@ -139,15 +139,27 @@ module Dude
             it('writes an empty list') { run }
           end
 
-          describe 'with other words' do
-            let(:words) { %w[grow] }
+          describe 'with a command for each migo' do
+            let(:words) { %w[todo] }
+            let(:each) { Object.new }
 
             before do
-              mock(Terminal).warn(Usage::TEXT)
-              mock(Terminal).exit(1) { raise SystemExit }
+              stub(MigosEach).new(%w[otter wren], words, registry) { each }
+              mock(each).call
             end
 
-            it('is the usage') { expect { run }.to raise_error(SystemExit) }
+            it('runs it for each migo') { run }
+          end
+
+          describe 'with no list and a command' do
+            let(:words) { %w[todo] }
+            let(:rows) { {} }
+
+            before do
+              mock(Terminal).puts('no migos, type: dude migos set NAME NAME')
+            end
+
+            it('says what to type') { run }
           end
         end
       end
