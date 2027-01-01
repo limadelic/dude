@@ -62,7 +62,7 @@ module DudeGrammar
     dir = DudeGrammar.home(name)
     check_roster(name, dir)
     FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
-    home_roster
+    home_files
     write_logs(name)
   end
 
@@ -78,14 +78,15 @@ module DudeGrammar
   end
 
   OLD_SILOS = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
-  ROSTER_FILES = [
+  HOME_FILES = [
     '.claude/dude/roster.json',
     OLD_SILOS,
-    'scratch/rm/*/row.json'
+    'scratch/rm/*/row.json',
+    '*.json'
   ].freeze
 
-  def home_roster
-    ROSTER_FILES.each do |rel|
+  def home_files
+    HOME_FILES.each do |rel|
       Dir.glob(File.join(@home, rel)).each do |path|
         File.write(path, File.read(path).gsub('$HOME', @home))
       end
