@@ -58,6 +58,7 @@ module Dude
             'gig' => Commands::Notes::GigCommand,
             'plan' => Commands::Notes::PlanCommand,
             'cat' => Commands::Notes::CatCommand,
+            'migos' => Commands::Acts::MigosCommand,
             'minion' => MinionSentence,
             'riley' => Commands::Notes::SectionCommand,
             'todo' => Commands::Notes::SectionCommand,

@@ -382,7 +382,7 @@ module Dude
           let(:sut) { described_class }
           let(:listed) do
             'on off sort eli -rm rm color mv timeout new role gig plan cat ' \
-          'locals riley todo plans cards rules todos'
+          'migos locals riley todo plans cards rules todos'
           end
 
           it 'lists each command' do

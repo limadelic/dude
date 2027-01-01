@@ -45,6 +45,28 @@ module Dude
             end
           end
 
+          describe 'with the owner before it' do
+            let(:words) { %w[@ otter migos] }
+            let(:rows) { {} }
+            let(:text) { 'no migos, type: dude otter migos set NAME NAME' }
+
+            before { mock(Terminal).puts(text) }
+
+            it('says what to type for that owner') { run }
+          end
+
+          describe 'with a dom before it' do
+            let(:words) { %w[dom dude migos] }
+
+            it('is refused') { expect { run }.to raise_error(Refusal, two) }
+          end
+
+          describe 'with two owners' do
+            let(:words) { %w[@ otter @ wren migos] }
+
+            it('is refused') { expect { run }.to raise_error(Refusal, two) }
+          end
+
           describe 'with set and two names' do
             let(:words) { %w[set kite plum] }
 
@@ -140,11 +162,11 @@ module Dude
           end
 
           describe 'with a command for each migo' do
-            let(:words) { %w[todo] }
+            let(:words) { %w[migos todo] }
             let(:each) { Object.new }
 
             before do
-              stub(MigosEach).new(%w[otter wren], words, registry) { each }
+              stub(MigosEach).new(%w[otter wren], %w[todo], registry) { each }
               mock(each).call
             end
 
@@ -152,7 +174,7 @@ module Dude
           end
 
           describe 'with no list and a command' do
-            let(:words) { %w[todo] }
+            let(:words) { %w[migos todo] }
             let(:rows) { {} }
 
             before do
