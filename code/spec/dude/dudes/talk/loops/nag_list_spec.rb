@@ -297,7 +297,10 @@ module Dude
         context 'when a blocked nag is cleared' do
           let(:run) { sut.clear(picked, [1]) }
 
-          before { stub(remover).call([1]) { [] } }
+          before do
+            stub(remover).call([1]) { lines }
+            mock(Terminal).puts(lines.first)
+          end
 
           it('returns true') { expect(run).to be true }
         end
