@@ -23,6 +23,17 @@ module Dude
             it('moves the local to the trash') { sut.take('/trash/api') }
           end
 
+          context 'when the trash has a local' do
+            before do
+              stub(home).source { '/fig/api' }
+              stub(Files).exist?(trashed) { true }
+              stub(Files).mktmpdir { '/tmp/x' }
+              mock(Files).mv('/fig/api/CLAUDE.local.kit.md', '/tmp/x')
+            end
+
+            it('keeps the trashed local aside') { sut.take('/trash/api') }
+          end
+
           context 'when the fork has no local' do
             before do
               stub(home).source { nil }

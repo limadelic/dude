@@ -25,7 +25,7 @@ module Dude
             from = @home.source
             return unless from
 
-            Files.mv(LocalPath.path(from, @fork), File.join(trash, ROOT))
+            Files.mv(LocalPath.path(from, @fork), spot(trash))
             Files.rmdir(from) if @home.gone? && Files.empty?(from)
           end
 
@@ -37,6 +37,11 @@ module Dude
           end
 
           private
+
+          def spot(trash)
+            to = File.join(trash, ROOT)
+            Files.exist?(to) ? Files.mktmpdir : to
+          end
 
           def put(from, to)
             return unless Files.exist?(from)

@@ -53,6 +53,36 @@ module Dude
             end
           end
         end
+
+        context 'when the local is there and the trash has its row' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+          let(:local) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(Dudes::Moves::Trash::ForkLocal).new('otter ⑂ kit') { local }
+            mock(local).take('/trash/otter')
+            mock(Files).write(path, text)
+          end
+
+          it('takes the old local and writes a new one') { sut.make }
+        end
+
+        context 'when the local is there and the trash has no row' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { nil }
+            dont_allow(Dudes::Moves::Trash::ForkLocal).new
+            dont_allow(Files).write(path, text)
+          end
+
+          it('keeps the local') { sut.make }
+        end
       end
 
       describe '#drop' do

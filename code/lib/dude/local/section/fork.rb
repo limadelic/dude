@@ -1,11 +1,15 @@
 require_relative '../resolver'
 require_relative '../../files'
+require_relative '../../dudes/moves/trash/rows'
+require_relative '../../dudes/moves/trash/fork_local'
 
 module Dude
   module Local
     module Section
       class Fork
         Resolver = Dude::Local::Resolver
+        Rows = Dude::Dudes::Moves::Trash::Rows
+        ForkLocal = Dude::Dudes::Moves::Trash::ForkLocal
 
         def initialize(name)
           @name = name
@@ -14,7 +18,7 @@ module Dude
         def make
           path = Resolver.path_of(@name, known: true)
           return unless path && Files.directory?(File.dirname(path))
-          return if Files.exist?(path)
+          return if Files.exist?(path) && !clear
 
           Files.write(path, "# #{@name}\n")
           @made = path
@@ -24,6 +28,16 @@ module Dude
           return unless @made
 
           Files.mv(@made, Files.mktmpdir)
+        end
+
+        private
+
+        def clear
+          folder = Rows.new.newest(@name)
+          return false unless folder
+
+          ForkLocal.new(@name).take(folder)
+          true
         end
       end
     end
