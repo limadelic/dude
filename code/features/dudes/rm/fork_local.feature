@@ -65,3 +65,26 @@ Feature: Rm of a dude with a live fork
       """
     * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit1.md
       | task: write the sheet |
+
+  Scenario: A dude and its fork go and come back in one command
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude ls
+      | 1  otter       |
+      | 2  otter ⑂ kit |
+    * > dude ls rm 1 2
+      """
+      removed: otter
+      removed: otter ⑂ kit
+      """
+    * > dude -rm otter
+      """
+      back: otter
+      """
+    * > dude -rm "otter ⑂ kit"
+      """
+      back: otter ⑂ kit
+      """
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit.md
+      | task: write the sheet |
