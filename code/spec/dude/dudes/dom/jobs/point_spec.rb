@@ -32,7 +32,7 @@ module Dude
         end
 
         it('is dude with no name') do
-          expect(form(%w[dom mv /Users/x])).to eq(['dude', '/Users/x'])
+          expect(form(%w[dom mv /home/x])).to eq(['dude', '/home/x'])
         end
 
         it('is nil for a dom to a dom') do
