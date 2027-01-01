@@ -20,6 +20,7 @@ module Dude
 
       before do
         stub(store).read { data }
+        stub(store).hold { |&block| block.call }
         stub(Files).exist?(path) { file_exists }
       end
 
@@ -244,6 +245,18 @@ module Dude
         end
       end
 
+      describe 'the hold' do
+        context 'when the hold does not yield' do
+          before do
+            stub(store).hold
+            dont_allow(store).read
+            dont_allow(store).write
+          end
+
+          it('reads and writes in the hold') { sut.set('models', false) }
+        end
+      end
+
       describe '#forget' do
         context 'with a file' do
           let(:file_exists) { true }
@@ -258,6 +271,29 @@ module Dude
 
           it('removes nothing') { sut.forget }
         end
+
+        context 'with a file in the hold' do
+          let(:file_exists) { true }
+
+          before do
+            mock(store).hold
+            dont_allow(Files).delete
+          end
+
+          it('forgets in the hold') { sut.forget }
+        end
+      end
+
+      describe 'the last piece off' do
+        let(:data) { { 'pieces' => { 'models' => false } } }
+        let(:file_exists) { true }
+
+        before do
+          mock(store).hold { |&block| block.call }
+          mock(Files).delete(path)
+        end
+
+        it('drops an empty one with no second hold') { sut.set('models', true) }
       end
 
       describe '.no_piece' do

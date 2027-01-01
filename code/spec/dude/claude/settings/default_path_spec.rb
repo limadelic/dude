@@ -12,6 +12,7 @@ module Dude
           stub(Env).claude { '/h' }
           stub(SettingsFile).new('/h/dude/settings.json') { file }
           stub(file).read { {} }
+          stub(file).hold { |&block| block.call }
           mock(file).write({ 'statusLine' => bar })
         end
 

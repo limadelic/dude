@@ -15,7 +15,7 @@ module Dude
 
     def_delegators :File,
       :read, :binread, :readlines, :foreach, :open,
-      :binwrite, :delete, :rename, :chmod, :symlink, :readlink,
+      :delete, :rename, :chmod, :symlink, :readlink,
       :realpath, :realdirpath, :exist?, :file?, :symlink?,
       :executable?, :readable?, :writable?, :identical?,
       :stat, :lstat, :size, :mtime

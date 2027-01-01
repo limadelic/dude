@@ -145,6 +145,20 @@ module Dude
           end
         end
 
+        describe '#hold' do
+          let(:lock) { Object.new }
+          let(:held) { Object.new }
+          let(:sut) { described_class.new(path, swap: swap, lock: lock) }
+
+          before do
+            mock(lock).key(path) { 'key' }
+            mock(lock).new('key') { held }
+            mock(held).call { |&block| block.call }
+          end
+
+          it('holds the lock of its file') { sut.hold { :ok } }
+        end
+
         describe '#writable?' do
           before { mock(Files).writable?(path) { true } }
 

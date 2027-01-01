@@ -207,7 +207,7 @@ module Dude
                 mock(Files).binread(path) { text }
                 mock(Terminal).print(text)
                 dont_allow(texts).write
-                dont_allow(Files).binwrite
+                dont_allow(Files).write
                 dont_allow(Files).open
                 dont_allow(Files).mkdir_p
               end
@@ -220,7 +220,7 @@ module Dude
                 mock(Files).binread(path) { text }
                 mock(Terminal).puts("# Rules\n\n1  one\n")
                 dont_allow(texts).write
-                dont_allow(Files).binwrite
+                dont_allow(Files).write
                 dont_allow(Files).open
                 dont_allow(Files).mkdir_p
               end

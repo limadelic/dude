@@ -29,7 +29,17 @@ module Dude
           @record = record
         end
 
-        def on
+        def on = @file.hold { turn_on }
+
+        def off = @file.hold { turn_off }
+
+        def on? = Entry.new(@command, read['statusLine']).ours?
+
+        def word = on? ? 'on' : 'off'
+
+        private
+
+        def turn_on
           settings = allowed(ON_OTHER)
           entry = Entry.new(@command, settings['statusLine'])
           return Terminal.puts('bar is on already') if entry.aimed?
@@ -38,7 +48,7 @@ module Dude
           Terminal.puts 'bar is on'
         end
 
-        def off
+        def turn_off
           settings = allowed(OTHER)
           entry = Entry.new(@command, settings['statusLine'])
           return forget('bar is off already') if entry.gone?
@@ -46,12 +56,6 @@ module Dude
           @file.write(settings.except('statusLine'))
           forget('bar is off')
         end
-
-        def on? = Entry.new(@command, read['statusLine']).ours?
-
-        def word = on? ? 'on' : 'off'
-
-        private
 
         def read
           @file.read || Terminal.abort(SettingsFile.broken)

@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
+require_relative '../../../../lib/dude/local/recap/lock'
 
 module Dude
   module Dudes
@@ -16,6 +17,17 @@ module Dude
         before do
           stub(Files).json(path) { disk }
           stub(Files).save(path, anything) { |_, data| disk.replace(data) }
+          stub(Local::Recap::Lock).key(path) { 'key' }
+          stub(Local::Recap::Lock).new('key') { held }
+          stub(held).call { |&block| block.call }
+        end
+
+        let(:held) { Object.new }
+
+        describe 'the lock' do
+          before { mock(Local::Recap::Lock).new('key') { held } }
+
+          it('is held for a change') { sut.put('fig', fig) }
         end
 
         describe '.new' do

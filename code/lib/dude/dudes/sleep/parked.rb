@@ -1,5 +1,6 @@
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../../local/recap/lock'
 require_relative '../moves/renamed_row'
 
 module Dude
@@ -7,6 +8,7 @@ module Dude
     module Sleep
       class Parked
         RenamedRow = Dude::Dudes::Moves::RenamedRow
+        Lock = Local::Recap::Lock
 
         def initialize(path = nil)
           @path = path || File.join(Env.claude, 'dude', 'off.json')
@@ -21,27 +23,35 @@ module Dude
             'id' => id, 'cwd' => cwd,
             'flags' => flags
           }.merge(keep).compact
-          write(read.merge(name => row))
+          change { |data| data.merge(name => row) }
         end
 
         def put(name, row)
-          write(read.merge(name => row))
+          change { |data| data.merge(name => row) }
         end
 
         def delete(name)
-          write(read.except(name))
+          change { |data| data.except(name) }
         end
 
         def forget(name)
-          delete(name) if read.key?(name)
+          change { |data| data.except(name) if data.key?(name) }
         end
 
         def rename(names, homes, agents)
-          data = Files.json(@path)
-          write(renamed_rows(data, names, homes, agents)) if data
+          change do |data|
+            renamed_rows(data, names, homes, agents) unless data.empty?
+          end
         end
 
         private
+
+        def change
+          Lock.new(Lock.key(@path)).call do
+            data = yield(read)
+            write(data) if data
+          end
+        end
 
         def renamed_rows(data, names, homes, agents)
           data.to_h { |name, row| renamed(name, row, names, homes, agents) }

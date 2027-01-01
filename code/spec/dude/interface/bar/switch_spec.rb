@@ -21,6 +21,7 @@ module Dude
 
       before do
         stub(file).read { settings }
+        stub(file).hold { |&block| block.call }
         dont_allow(state).set
         dont_allow(state).sort
         dont_allow(Bar::State).new
@@ -145,6 +146,17 @@ module Dude
           it('does not go off') { expect_abort(refusal) { sut.off } }
           it('has no word') { expect_abort(refusal) { sut.word } }
         end
+      end
+
+      describe 'the hold' do
+        let(:settings) { { 'statusLine' => ours } }
+
+        before do
+          mock(file).hold { |&block| block.call }
+          mock(Terminal).puts('bar is on already')
+        end
+
+        it('holds the file for on') { halt { sut.on } }
       end
 
       describe '#on?' do

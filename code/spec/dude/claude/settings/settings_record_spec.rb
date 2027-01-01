@@ -22,6 +22,7 @@ module Dude
         before do
           stub(SettingsFile).new(path) { store }
           stub(store).read { record }
+          stub(store).hold { |&block| block.call }
           stub(Files).exist?(path) { exists }
         end
 
@@ -112,6 +113,29 @@ module Dude
             end
 
             it('writes nothing') { sut.put('timeout', nil) }
+          end
+
+          context 'with a block' do
+            let(:record) { kept.merge('timeout' => timeout) }
+            let(:more) { timeout.merge('x' => 1) }
+
+            before { mock(store).write(kept.merge('timeout' => more)) }
+
+            it('gives the old part to the block') do
+              sut.put('timeout') { _1.merge('x' => 1) }
+            end
+          end
+        end
+
+        describe 'the hold' do
+          context 'when the hold does not yield' do
+            before do
+              stub(store).hold
+              dont_allow(store).read
+              dont_allow(store).write
+            end
+
+            it('reads and writes in the hold') { sut.put('timeout', nil) }
           end
         end
 

@@ -18,7 +18,10 @@ module Dude
           'repair it and type the command again'
       end
 
-      before { stub(file).read { data } }
+      before do
+        stub(file).read { data }
+        stub(file).hold { |&block| block.call }
+      end
 
       def run(*words) = sut.run(words)
 
@@ -149,6 +152,18 @@ module Dude
             end
           end
         end
+      end
+
+      describe 'the hold' do
+        let(:placed) { data }
+
+        before do
+          stub(groups).place(data) { placed }
+          mock(file).hold { |&block| block.call }
+          mock(Terminal).puts('hooks are on already')
+        end
+
+        it('holds the file for on') { run('on') }
       end
 
       describe '#on?' do
