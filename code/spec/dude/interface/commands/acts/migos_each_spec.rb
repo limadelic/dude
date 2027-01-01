@@ -101,6 +101,55 @@ module Dude
             end
           end
 
+          describe 'with a word that changes a dude' do
+            let(:tail) { 'does not run for migos, type: dude migos todo' }
+            let(:text) { "#{words.join(' ')} #{tail}" }
+
+            before { dont_allow(runner).new(anything, anything) }
+
+            describe('rm') do
+              let(:words) { %w[rm] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('off') do
+              let(:words) { %w[off] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('mv robin') do
+              let(:words) { %w[mv robin] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('new robin') do
+              let(:words) { %w[new robin] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('todos rm 1') do
+              let(:words) { %w[todos rm 1] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('todos set 1 wren') do
+              let(:words) { %w[todos set 1 wren] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+
+            describe('nags rm 1') do
+              let(:words) { %w[nags rm 1] }
+
+              it('is refused') { expect { run }.to raise_error(Refusal, text) }
+            end
+          end
+
           describe 'with a migo that refuses' do
             let(:words) { %w[todo] }
 
