@@ -15,6 +15,8 @@ module Dude
         before do
           stub(registry).roster { {} }
           stub(registry).doms { {} }
+          stub(registry).load
+          stub(registry).all_doms { {} }
           stub(Trash::Rows).new { rows }
           stub(rows).row('otter') { nil }
           stub(Files).exist?(anything) { false }
@@ -41,6 +43,20 @@ module Dude
 
             it('finds the local in the place of the dom') do
               expect(sut.source).to eq('/fig/.claude/dudes/otter')
+            end
+          end
+
+          context 'when the parent is a don and the dom path has the local' do
+            before do
+              stub(registry).roster { { 'otter' => { 'dom' => 'fig' } } }
+              stub(registry).doms do
+                { 'fig' => { 'path' => '/fig', 'don' => 'otter' } }
+              end
+              stub(Files).exist?('/fig/CLAUDE.local.kit.md') { true }
+            end
+
+            it('finds the local in the path of the dom') do
+              expect(sut.source).to eq('/fig')
             end
           end
 
