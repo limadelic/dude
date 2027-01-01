@@ -22,6 +22,7 @@ module Dude
       it { expect(bash('gh --repo acme/app issue list')).to eq message }
       it { expect(bash('cd x && gh issue view 7')).to eq message }
       it { expect(agent('run `gh issue view 7`')).to eq message }
+      it { expect(agent('run `gh project item-list 1`')).to eq message }
       it { expect(bash('gh --repo=acme/app issue list')).to eq message }
       it { expect(bash('echo x; gh issue list')).to eq message }
       it { expect(bash('(gh issue list)')).to eq message }
