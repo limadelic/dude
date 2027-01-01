@@ -27,9 +27,9 @@ module Dude
       end
 
       def answering(word)
-        @roster.keys.select do |name|
-          name == word || name.end_with?(".#{word}", "⑂ #{word}")
-        end
+        return [word] if @roster.key?(word)
+
+        @roster.keys.select { |name| name.end_with?(".#{word}", "⑂ #{word}") }
       end
 
       def fork_named?(name, query)

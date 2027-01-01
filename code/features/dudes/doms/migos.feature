@@ -12,6 +12,15 @@ Feature: Migos are the dudes a dude keeps at hand, shown and set by name
       """
 
   @dude:otter
+  Scenario: A name that has a fork is still that dude
+    * > dude migos set kite wren
+    * > dude migos
+      """
+      kite
+      wren
+      """
+
+  @dude:otter
   Scenario: The last part of a name shows as the full name
     * > dude migos set reed
     * > dude migos

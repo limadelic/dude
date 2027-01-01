@@ -113,6 +113,14 @@ module Dude
         end
       end
 
+      describe '#answering a name that is also a role' do
+        let(:roster) { { 'oak' => {}, 'fig.oak' => {}, 'oak ⑂ feat' => {} } }
+
+        it('answers by the full name alone') do
+          expect(sut.answering('oak')).to eq(['oak'])
+        end
+      end
+
       describe '#fork_named?' do
         {
           'matches a fork by its full name' =>
