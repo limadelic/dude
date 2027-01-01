@@ -7,6 +7,7 @@ require_relative 'section/index'
 require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
+require_relative '../dudes/birth/forks/local_path'
 
 module Dude
   module Local
@@ -15,12 +16,13 @@ module Dude
       Don = Dudes::Dom::Don
       Locator = Dudes::Locator
       Index = Section::Index
+      LocalPath = Dudes::Birth::Forks::LocalPath
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
       def self.fork_path(folder, fork)
-        File.join(folder, "CLAUDE.local.#{fork}.md")
+        LocalPath.path(folder, fork)
       end
 
       def self.path_of(name, known: nil)
