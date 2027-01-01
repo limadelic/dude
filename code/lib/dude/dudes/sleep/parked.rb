@@ -1,13 +1,12 @@
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../moves/renamed_flags'
+require_relative '../moves/renamed_row'
 
 module Dude
   module Dudes
     module Sleep
       class Parked
-        RenamedFlags = Dude::Dudes::Moves::RenamedFlags
-        PATH_KEYS = %w[cwd label originCwd].freeze
+        RenamedRow = Dude::Dudes::Moves::RenamedRow
 
         def initialize(path = nil)
           @path = path || File.join(Env.claude, 'dude', 'off.json')
@@ -51,29 +50,7 @@ module Dude
         def renamed(name, row, names, homes, agents)
           return [name, row] unless names.key?(name)
 
-          [names[name], renamed_row(row, names[name], homes, agents)]
-        end
-
-        def renamed_row(row, new, homes, agents)
-          row = moved_paths(row, homes)
-          return row unless row.key?('flags')
-
-          flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
-          row.merge('flags' => flags)
-        end
-
-        def moved_paths(row, homes)
-          paths = row.slice(*PATH_KEYS)
-          row.merge(paths.transform_values { |path| moved(path, homes) })
-        end
-
-        def moved(path, homes)
-          from, to = homes.find { |home, _| inside?(path, home) }
-          from ? to + path.delete_prefix(from) : path
-        end
-
-        def inside?(path, home)
-          path.is_a?(String) && (path == home || path.start_with?("#{home}/"))
+          [names[name], RenamedRow.new(names[name], homes, agents).call(row)]
         end
 
         def write(data)

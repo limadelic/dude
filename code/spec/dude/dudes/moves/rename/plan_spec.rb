@@ -17,7 +17,7 @@ module Dude
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
             [:roster, names, homes, solos],
-            [:trash, names],
+            [:trash, names, homes, agents],
             [:folder]
           ]
         end
@@ -33,7 +33,7 @@ module Dude
               [:park, names, homes, agents],
               [:session, 'o1', 'wren', homes, agents],
               [:roster, names, homes, solos],
-              [:trash, names],
+              [:trash, names, homes, agents],
               [:folder]
             ]
           end
@@ -50,7 +50,7 @@ module Dude
               [:session, 'o1', 'wren', {}, {}],
               [:session, 'd1', 'wren ⑂ dew', {}, {}],
               [:roster, names, {}, {}],
-              [:trash, names],
+              [:trash, names, {}, {}],
               [:folder]
             ]
           end

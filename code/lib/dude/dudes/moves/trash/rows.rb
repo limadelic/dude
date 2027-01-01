@@ -1,5 +1,6 @@
 require_relative '../../../env'
 require_relative '../../../files'
+require_relative '../renamed_row'
 
 module Dude
   module Dudes
@@ -19,9 +20,10 @@ module Dude
 
           def rows = all.map(&:last)
 
-          def rename(names, family)
+          def rename(names, family, homes, agents)
             names.each do |old, new|
-              all.each { |folder, row| child(folder, row, old, new, family) }
+              renamer = family.new(old, new, {}, [])
+              rename_rows(old, renamer, homes, agents)
             end
           end
 
@@ -53,11 +55,28 @@ module Dude
             end
           end
 
-          def child(folder, row, old, new, family)
-            return unless row.dig('roster', 'parent') == old
+          def children(old)
+            all.select { |_folder, row| row.dig('roster', 'parent') == old }
+          end
 
-            row['name'] = family.new(old, new, {}, []).renamed(row['name'])
-            row['roster']['parent'] = new
+          def rename_rows(old, renamer, homes, agents)
+            children(old).each do |folder, row|
+              save(folder, renamed(row, renamer, homes, agents))
+            end
+          end
+
+          def renamed(row, renamer, homes, agents)
+            row['name'] = renamer.renamed(row['name'])
+            row['roster']['parent'] = renamer.renamed(row['roster']['parent'])
+            row['off'] = renamed_off(row, homes, agents) if row['off']
+            row
+          end
+
+          def renamed_off(row, homes, agents)
+            RenamedRow.new(row['name'], homes, agents).call(row['off'])
+          end
+
+          def save(folder, row)
             Files.save(File.join(folder, 'row.json'), row)
           end
 

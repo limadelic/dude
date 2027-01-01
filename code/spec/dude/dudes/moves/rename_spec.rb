@@ -39,7 +39,7 @@ module Dude
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
             [:roster, names, homes, {}],
-            [:trash, names],
+            [:trash, names, homes, agents],
             [:folder]
           ]
         end

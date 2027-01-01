@@ -27,7 +27,7 @@ module Dude
 
           def roster = [:roster, @names, @homes, @solos]
 
-          def trash = [:trash, @names]
+          def trash = [:trash, @names, @homes, @agents]
         end
       end
     end
