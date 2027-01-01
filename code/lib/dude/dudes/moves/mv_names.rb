@@ -13,8 +13,8 @@ module Dude
         LOCAL = /\A(?<locals>## Locals\n(?:(?!#).*\n)*)?# (?<name>.+)\n/
         FIRST = { 'CLAUDE.md' => WHO, 'CLAUDE.local.md' => LOCAL }
 
-        def self.rename(dudes, name, registry)
-          rename = Rename.new(dudes, name, registry)
+        def self.rename(dudes, name, registry, solos = {})
+          rename = Rename.new(dudes, name, registry, solos: solos)
           shared = rename.shared_home?
           rename.write
           new(shared ? nil : home_of(name), dudes.first.name, name).call

@@ -5,17 +5,18 @@ module Dude
   module Dudes
     module Moves
       describe Rename::Plan do
-        let(:sut) { described_class.new(names, ids, homes, agents) }
+        let(:sut) { described_class.new(names, ids, homes, agents, solos) }
         let(:names) { { 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' } }
         let(:ids) { { 'otter' => 'o1', 'otter ⑂ dew' => 'd1' } }
         let(:homes) { { '/h/otter' => '/h/wren' } }
         let(:agents) { { 'otter' => 'wren' } }
+        let(:solos) { {} }
         let(:list) do
           [
             [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes],
+            [:roster, names, homes, solos],
             [:trash, names],
             [:folder]
           ]
@@ -31,7 +32,7 @@ module Dude
             [
               [:park, names, homes, agents],
               [:session, 'o1', 'wren', homes, agents],
-              [:roster, names, homes],
+              [:roster, names, homes, solos],
               [:trash, names],
               [:folder]
             ]
@@ -48,7 +49,7 @@ module Dude
               [:park, names, {}, {}],
               [:session, 'o1', 'wren', {}, {}],
               [:session, 'd1', 'wren ⑂ dew', {}, {}],
-              [:roster, names, {}],
+              [:roster, names, {}, {}],
               [:trash, names],
               [:folder]
             ]

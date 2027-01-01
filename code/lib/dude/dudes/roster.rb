@@ -80,13 +80,6 @@ module Dude
         write(group, [name]) { Pointing.change(_1, group, name, path, homes) }
       end
 
-      def unfork(group, name, home)
-        write(group, [name]) do |data|
-          row = data[group][name].except('parent', 'fork')
-          data[group][name] = row.merge('type' => 'solo', 'home' => home)
-        end
-      end
-
       def reseat(group, name, id) = put(group, name, 'id', id)
 
       def rehome(group, names, home)
@@ -95,9 +88,9 @@ module Dude
         end
       end
 
-      def rename(names, homes)
+      def rename(names, homes, solos)
         write('dudes', [*names.keys, *names.values]) do |data|
-          Renamer.new(names, homes).call(data)
+          Renamer.new(names, homes, solos).call(data)
         end
       end
 

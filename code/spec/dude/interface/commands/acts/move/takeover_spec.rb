@@ -10,19 +10,20 @@ module Dude
           let(:kit) { Object.new }
           let(:family) { Object.new }
           let(:walter) { Dudes::Moves::MoveTarget.new('walter', 'w2', nil) }
+          let(:crew) { [walter] }
 
           before { stub(kit).aside(:old) { aside } }
 
           shared_examples 'a dude of the roster' do |rows|
             before do
-              mock(Dudes::Moves::MvNames).rename([walter], 'sage', rows)
+              mock(Dudes::Moves::MvNames).rename([walter], 'sage', rows, {})
               mock(Dudes::Moves::Family).new('plum', rows) { family }
               mock(family).move(walter)
               sut.takeover
             end
 
             it 'gets its new name and moves with the forks that it has there' do
-              sut.rename([walter], 'sage').then { sut.move([walter], 'plum') }
+              sut.rename(crew, 'sage', {}).then { sut.move(crew, 'plum') }
             end
           end
 

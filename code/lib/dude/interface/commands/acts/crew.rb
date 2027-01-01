@@ -47,15 +47,18 @@ module Dude
             reload
           end
 
-          def rename(dudes, name)
-            MvNames.rename(dudes, name, @registry)
+          def rename(dudes, name, solos)
+            MvNames.rename(dudes, name, @registry, solos)
             @kit.sort(dudes.first.dom) if dudes.first.dom
           end
 
           def fork?(dude) = Parentage.new(@registry.roster).fork?(dude.name)
 
-          def rehome(dude, name, dom)
+          def unfork(dude, name, dom)
             @kit.unfork(dude.name, name, dom, @registry)
+          end
+
+          def rehome(dude, name, dom)
             reload
             @kit.rehome(name, dom, @registry)
             MoveTarget.new(name, dude.id, dude.dom)

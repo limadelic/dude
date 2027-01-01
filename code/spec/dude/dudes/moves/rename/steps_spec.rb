@@ -20,7 +20,7 @@ module Dude
             [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes],
+            [:roster, names, homes, {}],
             [:trash, names],
             [:folder]
           ]
@@ -36,7 +36,7 @@ module Dude
             .new('d1', 'wren ⑂ dew', homes, agents) { second_leg }.ordered
           mock(second_leg).call.ordered
           mock(Roster).new { writer }.ordered
-          mock(writer).rename(names, homes).ordered
+          mock(writer).rename(names, homes, {}).ordered
           mock(Trash::Rows).new { trash }.ordered
           mock(trash).rename(names, Rename::Family).ordered
           mock(folder).call.ordered

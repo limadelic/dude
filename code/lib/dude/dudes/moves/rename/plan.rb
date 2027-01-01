@@ -3,11 +3,12 @@ module Dude
     module Moves
       class Rename
         class Plan
-          def initialize(names, ids, homes, agents)
+          def initialize(names, ids, homes, agents, solos)
             @names = names
             @ids = ids
             @homes = homes
             @agents = agents
+            @solos = solos
           end
 
           def moves
@@ -24,7 +25,7 @@ module Dude
             end
           end
 
-          def roster = [:roster, @names, @homes]
+          def roster = [:roster, @names, @homes, @solos]
 
           def trash = [:trash, @names]
         end

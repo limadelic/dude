@@ -9,7 +9,6 @@ module Dude
         let(:sut) { described_class.new('wren', 'pine', dom, registry) }
         let(:dom) { 'plum' }
         let(:registry) { Object.new }
-        let(:roster) { Object.new }
         let(:parentage) { Object.new }
         let(:home) { Object.new }
         let(:heir) { Object.new }
@@ -31,20 +30,16 @@ module Dude
 
           before do
             stub(parentage).row_of('otter') { nil }
-            mock(Roster).new { roster }
-            mock(roster).unfork('dudes', 'pine', nil)
             dont_allow(Files).mv
           end
 
-          it('frees the row with no home and moves no file') { sut.call }
+          it('moves no file and gives no home') { expect(sut.call).to be_nil }
         end
 
         describe 'with a dom' do
           let(:row) { { 'parent' => 'otter', 'fork' => 'dew', 'id' => 'w1' } }
 
           before do
-            stub(Roster).new { roster }
-            stub(roster).unfork
             stub(Files).exist?('/plum/pine') { false }
             stub(Roster::Listener).for(:unfork) { klass }
             stub(Trash::Fork::Notes).new { files }
@@ -54,6 +49,8 @@ module Dude
             stub(heir).move
             stub(home).make
           end
+
+          it('gives the new home') { expect(sut.call).to eq('/plum/pine') }
 
           context 'when it sets aside, makes and moves' do
             before do
@@ -75,8 +72,6 @@ module Dude
 
         describe 'with a dom and no id' do
           before do
-            stub(Roster).new { roster }
-            stub(roster).unfork
             stub(Files).exist?('/plum/pine') { false }
             stub(Roster::Listener).for(:unfork) { klass }
             stub(klass).new { heir }
@@ -92,7 +87,7 @@ module Dude
         describe 'when the name is not a fork' do
           let(:row) { { 'type' => 'solo' } }
 
-          before { dont_allow(Roster).new }
+          before { dont_allow(Trash::Fork::Notes).new }
 
           context 'when the row is not a fork' do
             it('does nothing') { sut.call }
@@ -107,8 +102,6 @@ module Dude
 
         describe 'with a home that is there' do
           before do
-            stub(Roster).new { roster }
-            stub(roster).unfork
             stub(Files).exist?('/plum/pine') { true }
             stub(Roster::Listener).for(:unfork) { klass }
             stub(klass).new { heir }
@@ -128,8 +121,6 @@ module Dude
 
           before do
             stub(parentage).row_of('otter') { otter }
-            stub(Roster).new { roster }
-            mock(roster).unfork('dudes', 'pine', beside)
             stub(Roster::Listener).for(:unfork) { klass }
             mock(klass).new('otter', 'dew', beside, 'pine') { heir }
             mock(heir).aside.ordered
@@ -137,7 +128,7 @@ module Dude
             mock(heir).move.ordered
           end
 
-          it('moves the local to the folder beside the parent') { sut.call }
+          it('moves it beside the parent') { expect(sut.call).to eq(beside) }
 
           context 'when the parent is a project folder' do
             let(:beside) { '/work/shop/.claude/dudes/pine' }
@@ -153,13 +144,11 @@ module Dude
 
           before do
             stub(parentage).row_of('otter') { {} }
-            stub(Roster).new { roster }
-            mock(roster).unfork('dudes', 'pine', nil)
             dont_allow(Files).mkdir_p
             dont_allow(Roster::Listener).for
           end
 
-          it('moves nothing and frees the row') { sut.call }
+          it('moves nothing and gives no home') { expect(sut.call).to be_nil }
         end
       end
     end

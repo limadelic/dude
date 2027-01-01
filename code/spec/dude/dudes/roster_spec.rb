@@ -271,31 +271,6 @@ module Dude
         it('follows core') { mock(parents).follow(data, 'dudes', ['fig']) }
       end
 
-      describe '#unfork' do
-        let(:fig) { { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
-        let(:solo) { { 'id' => 'f1', 'type' => 'solo', 'home' => '/new' } }
-        let(:dudes) { { 'fig' => solo, 'oak' => oak } }
-
-        before { stub_write }
-        after { sut.unfork('dudes', 'fig', '/new') }
-
-        it('makes the row a solo') { mock(store).save(rows(dudes)) }
-
-        context 'when the cores follow' do
-          let(:sut) { described_class.new('/fig', store: store, lock: lock) }
-          let(:parent) { Object.new }
-
-          before do
-            stub(Roster::Parents).new { parent }
-            mock(parent).follow(data, 'dudes', ['fig']) do |*, &work|
-              work.call
-            end
-          end
-
-          it('saves the row in the follow') { mock(store).save(rows(dudes)) }
-        end
-      end
-
       describe 'the store and the cores that it makes' do
         let(:sut) { described_class.new }
 
@@ -424,7 +399,7 @@ module Dude
         let(:renamed) { rows('fig' => fig, 'bark' => bark) }
 
         before { stub_write }
-        after { sut.rename({ 'oak' => 'bark' }, { '/old' => '/new' }) }
+        after { sut.rename({ 'oak' => 'bark' }, { '/old' => '/new' }, {}) }
 
         it('saves the new name and home') { mock(store).save(renamed) }
 

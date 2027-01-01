@@ -28,7 +28,7 @@ module Dude
         describe '.rename' do
           before do
             stub(rename).shared_home? { false }
-            stub(Rename).new(dudes, new_name, registry) { rename }
+            stub(Rename).new(dudes, new_name, registry, solos: {}) { rename }
             mock(rename).write { rows.store(new_name, { 'home' => home }) }
           end
 

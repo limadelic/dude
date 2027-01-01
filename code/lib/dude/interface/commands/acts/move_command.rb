@@ -54,7 +54,7 @@ module Dude
           end
 
           def enter(dude, name)
-            @crew.rename([dude], name)
+            @crew.rename([dude], name, unforked(dude, name, @dom))
             @crew.move([@crew.rehome(dude, name, @dom)], @dom)
           end
 
@@ -68,8 +68,15 @@ module Dude
           end
 
           def rename_all(dudes, name)
-            @crew.rename(dudes, name)
-            dudes.each { |dude| unfork(dude, name) }
+            dude = dudes.first
+            solos = unforked(dude, name, dude.dom)
+            @crew.rename(dudes, name, solos)
+            settle(dude, name) unless solos.empty?
+          end
+
+          def settle(dude, name)
+            moved = @crew.rehome(dude, name, dude.dom)
+            @crew.settle(moved) if dude.dom
           end
 
           def check_name(dudes, name)
@@ -77,11 +84,10 @@ module Dude
             @crew.label(dudes.first.dom) if dudes.first.dom
           end
 
-          def unfork(dude, name)
-            return if name.include?('⑂') || !@crew.fork?(dude)
+          def unforked(dude, name, dom)
+            return {} if name.include?('⑂') || !@crew.fork?(dude)
 
-            moved = @crew.rehome(dude, name, dude.dom)
-            @crew.settle(moved) if dude.dom
+            { dude.name => @crew.unfork(dude, name, dom) }
           end
 
           def move

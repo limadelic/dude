@@ -212,7 +212,8 @@ module Dude
                 mock(crew).label('plum').ordered
                 mock(crew).check(dudes, 'plum').ordered
                 mock(crew).takeover.ordered
-                mock(crew).rename([reed], 'pine').ordered
+                stub(crew).fork?(reed) { false }
+                mock(crew).rename([reed], 'pine', {}).ordered
                 mock(crew).rehome(reed, 'pine', 'plum') { renamed }.ordered
                 mock(crew).move([renamed], 'plum').ordered
               end
@@ -291,7 +292,7 @@ module Dude
                 dont_allow(crew).rehome
                 mock(crew).free!(dudes, 'pine').ordered
                 mock(crew).takeover.ordered
-                mock(crew).rename(dudes, 'pine').ordered
+                mock(crew).rename(dudes, 'pine', {}).ordered
               end
 
               it('renames without a move') { sut.call }

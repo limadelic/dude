@@ -13,11 +13,12 @@ module Dude
         Saved = Minion::Saved
 
         def initialize(
-          dudes, new_name, registry, settings: Saved.new
+          dudes, new_name, registry, solos: {}, settings: Saved.new
         )
           @dudes = dudes
           @new = new_name
           @known = Known.new(registry)
+          @solos = solos
           @settings = settings
         end
 
@@ -36,7 +37,7 @@ module Dude
 
         def write
           homes, agents = folder.homes, folder.agents
-          moves = Plan.new(family.names, known_ids, homes, agents).moves
+          moves = Plan.new(family.names, known_ids, homes, agents, @solos).moves
           Steps.new(folder).play(moves)
           @settings&.rename_dudes(family.names)
           announce

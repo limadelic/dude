@@ -54,9 +54,10 @@ module Dude
       end
       let(:elm) { { 'id' => 'e1', 'parent' => 'wren', 'removed' => true } }
 
+      let(:solos) { {} }
       let!(:old) { JSON.generate(data) }
 
-      before { described_class.new(names, homes).call(data) }
+      before { described_class.new(names, homes, solos).call(data) }
 
       it('keeps each row in its place') { expect(renamed.to_a).to eq(rows) }
       it('renames the parent of a fork') do
@@ -103,6 +104,16 @@ module Dude
         it 'takes the whole name as the fork' do
           expect(renamed['fog']['fork']).to eq('fog')
         end
+      end
+
+      context 'when a fork gets a plain name and a home' do
+        let(:names) { { 'otter ⑂ dew' => 'fog' } }
+        let(:solos) { { 'otter ⑂ dew' => '/homes/fog' } }
+        let(:solo) do
+          { 'id' => 'ot2', 'type' => 'solo', 'home' => '/homes/fog' }
+        end
+
+        it('is a solo of its own home') { expect(renamed['fog']).to eq(solo) }
       end
 
       context 'when the dude is removed' do
@@ -203,7 +214,7 @@ module Dude
         let(:back) { { 'wren' => 'otter', 'wren ⑂ dew' => 'otter ⑂ dew' } }
         let(:back_homes) { { '/homes/new' => '/homes/old' } }
 
-        before { described_class.new(back, back_homes).call(data) }
+        before { described_class.new(back, back_homes, {}).call(data) }
 
         it('gives the roster as it was') do
           expect(JSON.generate(data)).to eq(old)

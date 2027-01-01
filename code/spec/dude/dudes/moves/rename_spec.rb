@@ -38,7 +38,7 @@ module Dude
             [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes],
+            [:roster, names, homes, {}],
             [:trash, names],
             [:folder]
           ]

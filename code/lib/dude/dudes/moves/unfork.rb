@@ -24,7 +24,7 @@ module Dude
           return unless fork?
 
           files
-          Roster.new.unfork('dudes', @new, folder)
+          folder
         end
 
         private
