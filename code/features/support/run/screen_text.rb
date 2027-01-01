@@ -1,6 +1,6 @@
 require 'fileutils'
-require 'open3'
 require_relative 'constants'
+require_relative 'zsh'
 require_relative 'gem_sandbox'
 require_relative '../cover'
 require_relative '../guards/open_check'
@@ -16,10 +16,10 @@ module ScreenText
     @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
   end
 
-  def capture(*command, input: '', home: @home, pomo: pomo_env)
+  def capture(command, input: '', home: @home, pomo: pomo_env)
     env = guarded_env(home, pomo)
-    options = { chdir: @folder || lane(home:), stdin_data: input }
-    @screen, errors, status = Open3.capture3(env, *command, **options)
+    dir = @folder || lane(home:)
+    @screen, errors, status = Zsh.capture(env, dir, command, input:)
     @output = @screen + errors
     @status = status.exitstatus
   end

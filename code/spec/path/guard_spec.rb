@@ -61,8 +61,8 @@ module Spec
       end
 
       def stub_open(shell_env, flags, paths)
-        mock(Host).shell(shell_env, 'zsh', *flags, open_probe) do
-          probe(paths)
+        mock(Zsh).capture(shell_env, anything, open_probe, flags:) do
+          [probe(paths)]
         end
       end
 

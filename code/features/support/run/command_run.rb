@@ -10,13 +10,13 @@ module CommandRun
   def run_shell(command)
     return go_to(command.delete_prefix('cd ')) if cd?(command)
 
-    capture('zsh', '-lic', command, input: '')
+    capture(command, input: '')
   end
 
   def cd?(command) = command.start_with?('cd ')
 
   def go_to(dir)
-    capture('zsh', '-lic', "cd #{dir} && pwd")
+    capture("cd #{dir} && pwd")
     raise "cd #{dir} failed:\n#{@output}" unless @status.zero?
 
     @folder = @screen.strip
