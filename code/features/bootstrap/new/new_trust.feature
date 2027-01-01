@@ -23,5 +23,6 @@ Feature: New asks for trust and leaves nothing when it fails
 
   @claude:trusts_fig
   Scenario: A folder that the claude trusts makes the dude
+    * > cd ~/fig
     * > dude new robin
       | made: robin |

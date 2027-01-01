@@ -149,6 +149,7 @@ Feature: Ls rm N takes out the row of that number
   @roster:removedfree @claude:trusts_fig
   Scenario: Rm dude keeps the rules of its fork in forks, and new prints only made
     The fork dude ⑂ feat has the id 7f1a2b62-3000-4000-8000-000000003002 in the removedfree roster, and its rules are kept in the forks folder under that id.
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > cat ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003002/CLAUDE.md
@@ -162,6 +163,7 @@ Feature: Ls rm N takes out the row of that number
 
   @roster:removedfree @claude:trusts_fig
   Scenario: The fork of a removed dude prints the old rules, with no label
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new

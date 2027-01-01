@@ -55,6 +55,7 @@ Feature: -rm brings back a session that ls rm took off the list
 
   @roster:removedfree @claude:trusts_fig
   Scenario: Rm, then new keeps the name dude, and -rm dude brings the removed one back as dude1
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new
@@ -68,6 +69,7 @@ Feature: -rm brings back a session that ls rm took off the list
 
   @roster:oldremoved @claude:trusts_fig
   Scenario: Rm, then new prints only made, and -rm dude leaves the old removed dude1 alone
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new
@@ -87,6 +89,7 @@ Feature: -rm brings back a session that ls rm took off the list
 
   @roster:oldsilos @claude:trusts_fig
   Scenario: Rm, then new prints only made, and -rm dude brings the removed dude back as dude2
+    * > cd ~/fig
     * > dude ls
       """
         1  dude

@@ -2,6 +2,7 @@
 Feature: The name of a removed dude is free, and the removed dude comes back
 
   Scenario: Rm dude, then new makes dude
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new
@@ -14,6 +15,7 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       """
 
   Scenario: -rm dude brings the removed dude back as dude1
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new
@@ -22,6 +24,7 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       | back: dude1 |
 
   Scenario: A fork of a removed dude moves to dude1
+    * > cd ~/fig
     * > dude rm dude
       | removed: dude |
     * > dude new
