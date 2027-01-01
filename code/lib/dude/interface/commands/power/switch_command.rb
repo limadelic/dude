@@ -68,6 +68,8 @@ module Dude
 
           def self.already(name) = "#{name} is off already"
 
+          def self.on_already(name) = "#{name} is on already"
+
           def stop(dude)
             return shelve(dude) unless running?(dude)
 
@@ -117,7 +119,7 @@ module Dude
           def launch(dude) = [dude.name, dude.id, folder(dude)]
 
           def line((name, status, value))
-            return "#{name} is on already" if status == :on
+            return SwitchCommand.on_already(name) if status == :on
             return "on: #{name}" if status == :launched
 
             value

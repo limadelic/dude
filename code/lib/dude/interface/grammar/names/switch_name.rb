@@ -67,7 +67,7 @@ module Dude
 
           def named_args(group, word, rest)
             name = GroupName.new(
-              word == REMOVED ? removed_pool : pool
+              word == REMOVED && !live?(@at.strip(group)) ? removed_pool : pool
             ).named(@at.strip(group), marked: @at.marked?(group))
             return [NAMED, *parts(name, word), word, *rest] if name
             return [*rest, word, *group] if front_dom?(word, rest)
@@ -84,6 +84,12 @@ module Dude
 
           def removed_pool
             Aside.names(@registry) + Off.new.names + @registry.trashed
+          end
+
+          def live?(group)
+            name = group.join(' ')
+            !Aside.names(@registry).include?(name) &&
+              Known.new(@registry).live.include?(name)
           end
 
           def command?

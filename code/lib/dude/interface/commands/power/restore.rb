@@ -5,6 +5,7 @@ require_relative '../../../dudes/roster'
 require_relative '../../../dudes/roster/off'
 require_relative 'only_dom'
 require_relative 'pending'
+require_relative 'switch_command'
 require_relative '../../../dudes/sleep/relaunch'
 require_relative '../../../dudes/moves/trash/back'
 require_relative '../../../dudes/moves/trash/dom'
@@ -19,25 +20,37 @@ module Dude
           Back = Dudes::Moves::Trash::Back
           DomBack = Dudes::Moves::Trash::Dom
           Off = Dudes::Roster::Off
+          Known = Dudes::Lists::Known
           Filters = Interface::Filters
           NAMED = Filters::NAMED
           include Dudes
 
-          def initialize(words, registry, off: Off.new)
+          def initialize(
+            words, registry, off: Off.new, known: Known.new(registry)
+          )
             @words = words
             @registry = registry
             @off = off
+            @known = known
           end
 
           def call
             return back_off if off_back?
             return back_dudes if Back.new(name, @registry).call
+            return print_on if live_asked?
 
             Aside.takeover(@registry, @words)
             back_dudes
           end
 
           private
+
+          def live_asked?
+            !Aside.names(@registry).include?(name) &&
+              @known.live.include?(name)
+          end
+
+          def print_on = Terminal.puts SwitchCommand.on_already(name)
 
           def back_dudes
             given = back_dom

@@ -6,7 +6,9 @@ module Dude
     module Commands
       module Power
         describe Restore do
-          let(:sut) { described_class.new(words, registry, off: off) }
+          let(:sut) do
+            described_class.new(words, registry, off: off, known: known)
+          end
           let(:words) { %w[dom plum] }
           let(:registry) { Object.new }
           let(:off) { Object.new }
@@ -18,6 +20,7 @@ module Dude
           let(:targets) { [['otter', 'o1', '/fixture/plum']] }
           let(:results) { [['otter', :ok, nil]] }
           let(:back) { Object.new }
+          let(:known) { Object.new }
 
           before do
             stub(Dudes::Moves::Trash::Back).new(anything, registry) { back }
@@ -27,6 +30,8 @@ module Dude
             stub(pending).call { targets }
             stub(Dudes::Roster).new { writer }
             stub(registry).removed { [] }
+            stub(registry).removed_rows { {} }
+            stub(known).live { [] }
             stub(off).show { false }
           end
 
@@ -45,6 +50,18 @@ module Dude
           end
 
           describe '#call' do
+            context 'when the name is a live dude' do
+              let(:words) { %w[otter -rm] }
+
+              before do
+                stub(known).live { ['otter'] }
+              end
+
+              before { mock(Terminal).puts('otter is on already') }
+
+              it('says it is on already') { sut.call }
+            end
+
             context 'when the words name a dom' do
               before do
                 mock(Dudes::Moves::Aside).takeover(registry, words)

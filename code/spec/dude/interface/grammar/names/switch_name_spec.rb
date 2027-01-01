@@ -25,6 +25,7 @@ module Dude
         before do
           stub(Dudes::Lists::Known).new(registry) { known }
           stub(known).pool { known_pool }
+          stub(known).live { [] }
           stub(registry).roster { roster }
           stub(registry).removed { removed.keys }
           stub(registry).removed_rows { removed }
@@ -181,6 +182,14 @@ module Dude
               [['Maple attic', '-rm'], ['@', 'Maple attic', '-rm']]
           }.each do |name, (args, expected)|
             it(name) { expect(rewrite(args)).to eq(expected) }
+          end
+        end
+
+        context 'when -rm names a live dude' do
+          before { stub(known).live { ['kiwi'] } }
+
+          it('finds it among the live dudes') do
+            expect(rewrite(%w[kiwi -rm])).to eq(['@', 'kiwi', '-rm'])
           end
         end
 
