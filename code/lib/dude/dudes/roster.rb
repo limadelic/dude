@@ -2,6 +2,7 @@ require_relative 'roster/reader'
 require_relative 'parentage'
 require_relative 'roster/parents'
 require_relative 'roster/lock'
+require_relative 'roster/migos'
 require_relative 'roster/renamer'
 require_relative 'roster/store'
 
@@ -112,7 +113,7 @@ module Dude
         return unless row(group, name)
         return @store.discard if only_row?(group, name)
 
-        change(group, [name]) { |data| data[group].delete(name) }
+        change(group, [name]) { |data| Migos.new(data[group]).drop(name) }
       end
 
       def only_row?(group, name)

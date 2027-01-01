@@ -196,6 +196,21 @@ module Dude
 
             it('writes the dom') { mock(store).save(rows({})) }
           end
+
+          context 'when a migo is dropped' do
+            let(:otter) { { 'id' => 'ot1', 'migos' => %w[fig oak] } }
+            let(:data) do
+              {
+                'dudes' => { 'fig' => fig, 'oak' => oak, 'otter' => otter },
+                'doms' => doms
+              }
+            end
+            let(:kept) { { 'id' => 'ot1', 'migos' => ['oak'] } }
+
+            it('takes it out of the list') do
+              mock(store).save(rows('oak' => oak, 'otter' => kept))
+            end
+          end
         end
 
         context 'when the row is not there' do
