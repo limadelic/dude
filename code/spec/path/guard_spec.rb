@@ -14,6 +14,8 @@ module Spec
       let(:home) { "/fake/#{mark}/home" }
       let(:bin) { "/fake/#{mark}/bin" }
       let(:other) { "/fake/#{mark}/other" }
+      let(:second) { "/fake/#{mark}/second" }
+      let(:real) { "/fake/#{mark}/real" }
       let(:stubs) { "/fake/#{mark}/stubs" }
       let(:sys) { '/usr/bin' }
       let(:env) { { 'HOME' => home, 'ZDOTDIR' => home } }
@@ -49,6 +51,18 @@ module Spec
         before do
           mock(Lookup).find(['zsh', '-ic'], bin_env, names) do
             bin_found(bin, names)
+          end
+        end
+
+        it('passes') { expect(quiet { act }).to eq(names) }
+      end
+
+      context 'when the names resolve in the second folder' do
+        let(:act) { described_class.check([bin, second], bin_env) }
+
+        before do
+          mock(Lookup).find(['zsh', '-ic'], bin_env, names) do
+            bin_found(second, names)
           end
         end
 
@@ -102,6 +116,14 @@ module Spec
         before { stub_which(ENV.fetch('PATH'), bin_found(bin, names)) }
 
         it('searches the process PATH') { quiet { act } }
+      end
+
+      context 'when a run ends' do
+        let(:act) { described_class.remove(['/fake/folder']) }
+
+        before { mock(Host).remove('/fake/folder') }
+
+        it('removes the made-up folders') { quiet { act } }
       end
 
       context 'when a run ends with two folders' do
@@ -161,6 +183,22 @@ module Spec
 
         let(:msg) do
           "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
+        end
+
+        it('refuses') { kernel_abort(msg) { act } }
+      end
+
+      context 'when the zshrc of another home puts a real folder first' do
+        let(:act) { described_class.check([bin], other_env) }
+        let(:other_env) { bin_env.merge('HOME' => other) }
+        let(:msg) do
+          "path guard: zsh runs open from #{real}/open, not #{bin}/open\n"
+        end
+
+        before do
+          mock(Lookup).find(['zsh', '-ic'], other_env, names) do
+            bin_found(real, names)
+          end
         end
 
         it('refuses') { kernel_abort(msg) { act } }
@@ -246,7 +284,16 @@ module Spec
           it('cleans up at the exit') { quiet { act } }
         end
 
-        context 'when the scan finds a full path' do
+        context 'when the scan and the names are clean' do
+        before do
+          stub_install
+          stub(Scan).hits(Guard::ROOT) { [] }
+        end
+
+        it('passes') { quiet { act } }
+      end
+
+      context 'when the scan finds a full path' do
           let(:hit) { "lib/run.rb: #{open_line}" }
           let(:msg) do
             "path guard: full path to a guarded command:\n#{hit}\n"

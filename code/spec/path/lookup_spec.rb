@@ -116,6 +116,34 @@ module Spec
         end
       end
 
+      context 'when zsh prints each path with a newline' do
+        before do
+          stub_rc(home)
+          stub_probe(bin_env, %w[-ic], in_dir(bin))
+        end
+
+        it('reads each path without newline') do
+          expect(act).to eq(bin_found(bin, names))
+        end
+      end
+
+      context 'when the zshrc names the home twice' do
+        let(:second) { "/fake/#{mark}/second" }
+        let(:act) { described_class.find(['zsh', '-ic'], other_env, names) }
+
+        before do
+          stub_rc(home, zshrc: "# #{home}\n# #{home}\n")
+          stub_probe(bin_env, %w[-ic], in_dir(bin))
+          described_class.find(['zsh', '-ic'], bin_env, names)
+          stub_rc(other, zshrc: "# #{other}\n# #{home}\n")
+          stub_probe(other_env, %w[-ic], in_dir(second))
+        end
+
+        it('reads its own names') do
+          expect(act).to eq(bin_found(second, names))
+        end
+      end
+
       context 'when zsh does not print the last name' do
         before do
           stub_rc(home)
