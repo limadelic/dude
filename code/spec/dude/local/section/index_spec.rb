@@ -39,6 +39,21 @@ module Dude
         end
       end
 
+      describe '#rows' do
+        let(:text) { "# Locals\n\n- zoo.bob ⑂ pr (every fork): pr/x.md\n" }
+
+        it('strips the note') { expect(sut.rows.keys).to eq(['zoo.bob ⑂ pr']) }
+
+        context 'when the headings are Other, Locals and Notes' do
+          let(:text) do
+            "# Other\n\n- a: x\n\n# Locals\n\n- b: y\n\n" \
+            "# Notes\n\n- c: z\n"
+          end
+
+          it('takes only the Locals row') { expect(sut.rows).to eq('b' => 'y') }
+        end
+      end
+
       describe '#key' do
         let(:text) { "# Locals\n\n- zoo.bob ⑂ <pr>: pr/CLAUDE.local.md\n" }
 
