@@ -11,6 +11,7 @@ require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative '../names/forgotten_move'
 require_relative 'sentence_command'
+require_relative 'help_lists'
 require_relative '../../commands/usage'
 require_relative '../../help/book_shell'
 require_relative '../../registry'
@@ -26,6 +27,7 @@ module Dude
           include Interface::Commands::Usage
           include Grammar::Names
           include Filters
+          include HelpLists
           Body = Local::Body
           Registry = Interface::Registry
           LOADED = Registry::LOADED
@@ -37,7 +39,6 @@ module Dude
           SINGLE = Name::SINGLE
           NUMBER = CommandShapes::NUMBER
 
-          BookShell = Help::BookShell
           NAME_VERBS = [*Body.words, 'on', 'off', 'rm', 'ls'].freeze
           WORDS = [*SHOWN, *ALIASES.keys, *SWITCHES, SORT]
           DASHED = /\A(--|-[hD?]\z)/
@@ -142,12 +143,6 @@ module Dude
             usage
           end
 
-          def help(shell, subcommand = false)
-            super(BookShell.new(shell), subcommand)
-            shell.say "Sentence: dude FILTERS [COMMAND]"
-            shell.say "Sentence filters: #{Sentence.filter_words}"
-            shell.say "Sentence commands: #{Sentence.verbs}"
-          end
         end
       end
     end
