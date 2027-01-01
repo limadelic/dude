@@ -31,13 +31,19 @@ Feature: Words after a set are a message to its dudes
     * > dude otter on
       | otter is on already |
 
-  Scenario: A quoted fork name with no dude is refused, not sent
+  Scenario: Words to a fork name no dude has go to nobody, with quotes or without
+    * > dude "otter ⑂ nope" hello there
+      """
+      no dude named otter ⑂ nope
+      """
+    * > dude otter ⑂ nope hello there
+      """
+      no dude named otter ⑂ nope
+      """
+
+  Scenario: A fork name no dude has is refused for each command
     * > dude "otter ⑂ nope" local
       | no dude named otter ⑂ nope |
-    * > dude "otter ⑂ nope" hello there
-      | no dude named otter ⑂ nope |
-
-  Scenario: A fork name without quotes is refused the same way
     * > dude otter ⑂ nope off
       | no dude named otter ⑂ nope |
     * > dude otter ⑂ nope mv kat

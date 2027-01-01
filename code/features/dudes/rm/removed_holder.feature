@@ -43,3 +43,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
     * > dude dude2 off
       | dude2 is removed, bring it back with: dude dude2 on |
+
+  Scenario: A fork of a removed dude is refused, not sent
+    * > cd ~/fig
+    * > dude "dude2 ⑂ nope" hello there
+      | no dude named dude2 ⑂ nope |
+    * > dude "dude2 ⑂ nope" on
+      | no dude named dude2 ⑂ nope |
