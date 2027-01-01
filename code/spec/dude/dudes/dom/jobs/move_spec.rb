@@ -417,6 +417,24 @@ module Dude
               it('is false') { expect(sut.live?).to be_falsy }
             end
           end
+
+          describe 'a job found by its session id' do
+            let(:sut) { described_class.new(dom, name, id:) }
+
+            before do
+              files[state_path] = JSON.generate(state.merge('name' => 'fog'))
+            end
+
+            describe 'check' do
+              it('checks its transcript') { expect(sut.check).to eq(source) }
+            end
+
+            describe 'live?' do
+              let(:loads) { 0 }
+
+              it('is live') { expect(sut.live?).to be_truthy }
+            end
+          end
         end
       end
     end

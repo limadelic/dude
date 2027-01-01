@@ -13,3 +13,13 @@ Feature: A mv of a fork that stopped in the middle ends when it is typed again
       | otter is wren now |
     * > dude wren local
       | task: feed the otter |
+
+  @roster:halffog
+  Scenario: The first mv stopped before the roster had the new name, so the same mv again ends it
+    * > dude "otter ⑂ kit" mv fog dom plum
+      """
+      otter ⑂ kit is fog now
+      moved fog: ~/dom/fig  🔴 → ~/dom/plum  🔴
+      """
+    * > dude fog local
+      | task: write the sheet |

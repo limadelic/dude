@@ -33,7 +33,7 @@ module Dude
 
         private
 
-        def job(dude) = @jobs.new(@dom, dude.name)
+        def job(dude) = @jobs.new(@dom, dude.name, id: dude.id)
 
         def set_row(name)
           return unless @registry.roster.key?(name)

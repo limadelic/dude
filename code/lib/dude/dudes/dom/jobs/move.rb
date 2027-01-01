@@ -17,11 +17,12 @@ module Dude
           include Claude::Job
           Reader = Roster::Reader
 
-          def initialize(dom, name, place: nil, job: nil)
+          def initialize(dom, name, place: nil, job: nil, id: nil)
             @dom = dom
             @name = name
             @place = place
             @job = job
+            @id = id
           end
 
           def call
@@ -31,7 +32,7 @@ module Dude
             relocate(label, state_path, id)
           end
 
-          def live? = !!(@job || Find.new('name', @name).call)
+          def live? = !!(@job || found)
 
           def check
             id = session_id(job_path)
@@ -84,7 +85,11 @@ module Dude
           def job_path
             return StateFile.path(@job) if @job
 
-            Find.new('name', @name).call || missing
+            found || missing
+          end
+
+          def found
+            Find.new('name', @name).call || Find.new('sessionId', @id).call
           end
 
           def missing

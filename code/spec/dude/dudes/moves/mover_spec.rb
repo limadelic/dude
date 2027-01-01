@@ -20,7 +20,7 @@ module Dude
 
         before do
           stub(registry).roster { rows }
-          stub(jobs).new('plum', 'wren') { job }
+          stub(jobs).new('plum', 'wren', id: 'w1') { job }
           stub(job).live? { true }
         end
 
@@ -47,7 +47,7 @@ module Dude
             let(:roles) { {} }
 
             before do
-              stub(Dom::Jobs::Move).new('plum', 'wren') { job }
+              stub(Dom::Jobs::Move).new('plum', 'wren', id: 'w1') { job }
               stub(Roster).new { roster }
             end
 
