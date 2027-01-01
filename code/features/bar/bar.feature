@@ -24,13 +24,13 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   @settings:old_path_theme
   Scenario: Bar on replaces an old dude bar and keeps its refresh
-    * > grep -c old ~/.claude/settings.json
+    * > grep -c /old/bin/dude ~/.claude/settings.json
       """
       1
       """
     * > dude bar on
       | bar is on |
-    * > grep -c old ~/.claude/settings.json
+    * > grep -c /old/bin/dude ~/.claude/settings.json
       """
       0
       """
