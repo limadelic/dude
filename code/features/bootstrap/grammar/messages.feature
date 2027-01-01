@@ -31,6 +31,12 @@ Feature: Words after a set are a message to its dudes
     * > dude otter on
       | otter is on already |
 
+  Scenario: A quoted fork name with no dude is refused, not sent
+    * > dude "otter ⑂ nope" local
+      | no dude named otter ⑂ nope |
+    * > dude "otter ⑂ nope" hello there
+      | no dude named otter ⑂ nope |
+
   Scenario: A wrong color is not a message
     * > dude otter color gren
       | Usage: |

@@ -13,6 +13,7 @@ require_relative '../names/fork_last'
 require_relative '../names/forgotten_move'
 require_relative 'sentence_command'
 require_relative 'help_lists'
+require_relative 'whole_name'
 require_relative '../../commands/usage'
 require_relative '../../help/book_shell'
 require_relative '../../registry'
@@ -49,7 +50,7 @@ module Dude
             return usage if dashed?(args)
             return move_dom(args) if Point.form(args)
 
-            args = checked(args, LOADED)
+            args = checked(WholeName.check(args, LOADED), LOADED)
             return super unless Sentence.starts?(args) || section?(args)
 
             SentenceCommand.new(args, LOADED).call

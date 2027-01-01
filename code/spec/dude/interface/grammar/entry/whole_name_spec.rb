@@ -1,0 +1,49 @@
+require_relative '../../../../spec_helper'
+require 'dude/interface/grammar/entry/whole_name'
+
+module Dude
+  module Interface
+    module Grammar
+      module Entry
+        describe WholeName, '.check' do
+          let(:registry) { Object.new }
+          let(:pool) { ['otter', 'otter ⑂ fig'] }
+          let(:restorable) { [] }
+          let(:args) { ['otter ⑂ nope', 'local'] }
+          let(:text) { 'no dude named otter ⑂ nope' }
+          let(:checked) { described_class.check(args, registry) }
+
+          before do
+            stub(Dudes::Lists::Known).pool { pool }
+            stub(registry).restorable { restorable }
+            stub(registry).removed_rows { {} }
+            stub(registry).trashed_rows { {} }
+          end
+
+          it('refuses a fork name no dude has') do
+            expect { checked }.to raise_error(Dudes::NoDude, text)
+          end
+
+          context 'when the fork is live' do
+            let(:args) { ['otter ⑂ fig', 'local'] }
+
+            it('lets it through') { expect { checked }.not_to raise_error }
+          end
+
+          context 'when the fork is removed' do
+            let(:args) { ['otter ⑂ nope', 'on'] }
+            let(:restorable) { ['otter ⑂ nope'] }
+
+            it('lets it through') { expect { checked }.not_to raise_error }
+          end
+
+          context 'when the first word is a plain name' do
+            let(:args) { ['otter', 'look', 'at', 'the', '⑂', 'sign'] }
+
+            it('lets it through') { expect { checked }.not_to raise_error }
+          end
+        end
+      end
+    end
+  end
+end
