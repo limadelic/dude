@@ -51,7 +51,7 @@ module Dude
 
           def home
             dir = row['home']
-            dir if dir && Place.make(File.dirname(dir, 3), @name) == dir &&
+            dir if dir && Place.home_of?(dir, @name) &&
               Roster.new.sharers(dir) == [@name] && !@git.tracked?(dir)
           end
         end

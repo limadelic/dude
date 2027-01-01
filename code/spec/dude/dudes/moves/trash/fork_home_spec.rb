@@ -23,30 +23,34 @@ module Dude
         end
 
         describe '#source' do
+          let(:got) { sut.source }
+
           context 'when the parent is only in the trash' do
+            let(:want) { home }
+
             before do
               stub(rows).row('otter') { { 'home' => home } }
               stub(Files).exist?(local) { true }
             end
 
-            it('finds the local in the home of the trash') do
-              expect(sut.source).to eq(home)
-            end
+            it('finds the local in the trash home') { expect(got).to eq(want) }
           end
 
           context 'when the row has no home and the dom has the local' do
+            let(:want) { home }
+
             before do
               stub(registry).roster { { 'otter' => { 'dom' => 'fig' } } }
               stub(registry).doms { { 'fig' => { 'path' => '/fig' } } }
               stub(Files).exist?(placed) { true }
             end
 
-            it('finds the local in the place of the dom') do
-              expect(sut.source).to eq('/fig/.claude/dudes/otter')
-            end
+            it('finds the local in the dom place') { expect(got).to eq(want) }
           end
 
           context 'when the parent is a don and the dom path has the local' do
+            let(:want) { '/fig' }
+
             before do
               stub(registry).roster { { 'otter' => { 'dom' => 'fig' } } }
               stub(registry).doms do
@@ -55,15 +59,14 @@ module Dude
               stub(Files).exist?('/fig/CLAUDE.local.kit.md') { true }
             end
 
-            it('finds the local in the path of the dom') do
-              expect(sut.source).to eq('/fig')
-            end
+            it('finds the local in the dom path') { expect(got).to eq(want) }
           end
 
           context 'when the parent has no row' do
-            it('has no folder') do
-              expect([sut.source, sut.target]).to eq([nil, nil])
-            end
+            let(:got) { [sut.source, sut.target] }
+            let(:want) { [nil, nil] }
+
+            it('has no folder') { expect(got).to eq(want) }
           end
         end
 

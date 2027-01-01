@@ -9,6 +9,10 @@ module Dude
 
       def self.make(folder, name) = File.join(folder, '.claude', NEW, name)
 
+      def self.home_of?(folder, name)
+        make(File.dirname(folder, 3), name) == folder
+      end
+
       def self.old(folder, name) = File.join(folder, '.claude', OLD, name)
 
       def self.all(folder, name) = [old(folder, name), make(folder, name)]

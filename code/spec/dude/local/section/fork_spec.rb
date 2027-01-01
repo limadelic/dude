@@ -10,6 +10,7 @@ module Dude
       let(:folder) { true }
       let(:there) { false }
       let(:text) { "# otter ⑂ kit\n" }
+      let(:rows) { Object.new }
 
       before do
         stub(Resolver).path_of(
@@ -17,6 +18,8 @@ module Dude
         ) { resolved }
         stub(Files).directory?('/fixture/home') { folder }
         stub(Files).exist?(path) { there }
+        stub(Dudes::Moves::Trash::Rows).new { rows }
+        stub(rows).newest('otter ⑂ kit') { nil }
       end
 
       describe '#make' do

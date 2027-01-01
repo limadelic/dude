@@ -20,60 +20,57 @@ module Dude
       end
 
       describe '#all' do
-        it 'takes the home of the row, then the dude folders' do
-          expect(sut.all).to eq(['/fig/otter', silos, dudes])
-        end
+        let(:got) { sut.all }
+        let(:want) { ['/fig/otter', silos, dudes] }
+
+        it('takes the home, then the dude folders') { expect(got).to eq(want) }
 
         context 'when the row has no home' do
           let(:row) { { 'dom' => 'fig' } }
+          let(:want) { [silos, dudes] }
 
-          it 'takes only the dude folders' do
-            expect(sut.all).to eq([silos, dudes])
-          end
+          it('takes only the dude folders') { expect(got).to eq(want) }
         end
 
         context 'when the owner is the don of the dom' do
           let(:doms) { { 'fig' => { 'path' => '/fig', 'don' => 'otter' } } }
+          let(:want) { ['/fig/otter', silos, dudes, '/fig'] }
 
-          it 'takes the dom path last' do
-            expect(sut.all).to eq(['/fig/otter', silos, dudes, '/fig'])
-          end
+          it('takes the dom path last') { expect(got).to eq(want) }
         end
 
         context 'when the dom path has HOME' do
           let(:doms) { { 'fig' => { 'path' => '$HOME/fig' } } }
+          let(:got) { sut.all.last }
+          let(:want) { '/fixture/home/fig/.claude/dudes/otter' }
 
           before { stub(Env).home { '/fixture/home' } }
 
-          it 'takes the dude folders under the home' do
-            expect(sut.all.last).to eq('/fixture/home/fig/.claude/dudes/otter')
-          end
+          it('takes the dude folders in the dom') { expect(got).to eq(want) }
         end
 
         context 'when the dom has no path' do
           let(:doms) { { 'fig' => {} } }
+          let(:want) { ['/fig/otter'] }
 
-          it 'takes only the home' do
-            expect(sut.all).to eq(['/fig/otter'])
-          end
+          it('takes only the home') { expect(got).to eq(want) }
         end
 
         context 'when the owner is an idol' do
           let(:owner) { 'fig.oak' }
           let(:row) { { 'type' => 'idol', 'dom' => 'fig', 'home' => '/bob' } }
+          let(:got) { sut.all.last }
+          let(:want) { '/fig/.claude/dudes/fig.oak' }
 
-          it 'takes the role dude folders of the dom' do
-            expect(sut.all.last).to eq('/fig/.claude/dudes/fig.oak')
-          end
+          it('takes the role dude of the dom') { expect(got).to eq(want) }
         end
 
         context 'when the idol is not of the dom' do
           let(:owner) { 'oak' }
           let(:row) { { 'type' => 'idol', 'dom' => 'fig', 'home' => '/bob' } }
+          let(:want) { ['/bob'] }
 
-          it 'takes only the home' do
-            expect(sut.all).to eq(['/bob'])
-          end
+          it('takes only the home') { expect(got).to eq(want) }
         end
       end
     end

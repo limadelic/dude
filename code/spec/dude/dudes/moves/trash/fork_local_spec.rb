@@ -12,7 +12,10 @@ module Dude
         let(:back) { '/fig/api/CLAUDE.local.kit1.md' }
 
         describe '#take' do
-          before { stub(home).gone? { false } }
+          before do
+            stub(home).gone? { false }
+            stub(Files).exist?(trashed) { false }
+          end
 
           context 'when the fork has a local' do
             before do
@@ -46,13 +49,25 @@ module Dude
           context 'when the parent is gone and the folder is empty' do
             before do
               stub(home).gone? { true }
-              stub(home).source { '/fig/api' }
+              stub(home).source { '/fig/.claude/dudes/api' }
               stub(Files).mv
-              stub(Files).empty?('/fig/api') { true }
-              mock(Files).rmdir('/fig/api')
+              stub(Files).empty?('/fig/.claude/dudes/api') { true }
+              mock(Files).rmdir('/fig/.claude/dudes/api')
             end
 
             it('removes the folder') { sut.take('/trash/api') }
+          end
+
+          context 'when the parent is gone and the folder is a dom' do
+            before do
+              stub(home).gone? { true }
+              stub(home).source { '/fig' }
+              stub(Files).mv
+              stub(Files).empty?('/fig') { true }
+              dont_allow(Files).rmdir
+            end
+
+            it('keeps the dom folder') { sut.take('/trash/api') }
           end
 
           context 'when the parent is gone and a file is left' do

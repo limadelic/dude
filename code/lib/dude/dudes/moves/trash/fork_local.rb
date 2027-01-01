@@ -1,6 +1,7 @@
 require_relative '../../../files'
 require_relative '../../birth/forks/local_path'
 require_relative '../../parentage'
+require_relative '../../place'
 require_relative 'fork_home'
 
 module Dude
@@ -11,11 +12,12 @@ module Dude
           LocalPath = Dudes::Birth::Forks::LocalPath
           ForkHome = Trash::ForkHome
           Parentage = Dudes::Parentage
+          Place = Dudes::Place
           MARK = Parentage::MARK
           ROOT = 'CLAUDE.local.md'
 
           def initialize(name, home = ForkHome.new(name))
-            @fork = name.split(MARK, 2)[1]
+            @parent, @fork = name.split(MARK, 2)
             @home = home
           end
 
@@ -26,7 +28,7 @@ module Dude
             return unless from
 
             Files.mv(LocalPath.path(from, @fork), spot(trash))
-            Files.rmdir(from) if @home.gone? && Files.empty?(from)
+            Files.rmdir(from) if dead_home?(from)
           end
 
           def give(trash)
@@ -37,6 +39,10 @@ module Dude
           end
 
           private
+
+          def dead_home?(from)
+            @home.gone? && Place.home_of?(from, @parent) && Files.empty?(from)
+          end
 
           def spot(trash)
             to = File.join(trash, ROOT)
