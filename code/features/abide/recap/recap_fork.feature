@@ -1,8 +1,8 @@
-@roster:roostfork @hook:recapfork
+@roster:roostfork
 Feature: Recap of a fork
 
   Scenario: A fork after a compaction gets the local of the fork
-    * > dude recap
+    * > dude recap < ~/recapfork.json
       | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.ember.md (fork of sage). |
       | Your parent's local is not yours. |
       | Tidy the whole local with dude set KEY WORDS |
