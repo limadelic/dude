@@ -7,6 +7,8 @@ require_relative '../../roster'
 require_relative '../../sleep/parked'
 require_relative 'rows'
 require_relative 'fork_files'
+require_relative 'merge'
+require_relative '../../home'
 
 module Dude
   module Dudes
@@ -21,6 +23,7 @@ module Dude
           Rows = Dudes::Moves::Trash::Rows
           ForkFiles = Trash::ForkFiles
           Kit = Aside::Kit
+          Home = Dudes::Home
 
           def initialize(name, registry, kit: Kit.new(registry),
             roster: Roster.new, parked: Parked.new, rows: Rows.new)
@@ -80,7 +83,7 @@ module Dude
           def clash?(folder, roster)
             return false unless moved?(folder)
 
-            Files.exist?(File.join(File.dirname(roster['home']), @name))
+            Home.taken?(File.join(File.dirname(roster['home']), @name))
           end
 
           def others(roster)
@@ -98,6 +101,7 @@ module Dude
           def carry(folder, name, row)
             to = File.join(File.dirname(row['home']), name)
             Files.mkdir_p(File.dirname(to))
+            Merge.new(to, folder).call
             Files.mv(File.join(folder, 'home'), to)
             row.merge('home' => to)
           end

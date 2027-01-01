@@ -22,3 +22,18 @@ Feature: Rm of a dude with a live fork
       """
       made: otter
       """
+
+  Scenario: The removed dude comes back with its own name
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude otter rm
+      | removed: otter |
+    * > dude otter on
+      """
+      back: otter
+      """
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit.md
+      | task: write the sheet |
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.md
+      | otter notes |
