@@ -109,6 +109,22 @@ module Dude
           end
         end
 
+        context 'when riley is in an empty Riley and in Todo' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Riley\n\n## Todo\n- riley: old\n" }
+          let(:result) { "## Riley\n- riley: nest\n\n## Todo\n- riley: old\n" }
+
+          it('keeps Todo') { expect(sut.call).to eq(result) }
+        end
+
+        context 'when riley is in Todo and there is no Riley section' do
+          let(:sut) { described_class.new(text, 'riley', 'nest') }
+          let(:text) { "## Todo\n- riley: old\n" }
+          let(:result) { "## Riley\n- riley: nest\n\n## Todo\n- riley: old\n" }
+
+          it('keeps Todo') { expect(sut.call).to eq(result) }
+        end
+
         context 'when the key is in Rules and in Todo' do
           let(:text) { "## Rules\n- role: old\n## Todo\n- role: old\n" }
           let(:result) { "## Rules\n- role: old\n## Todo\n- role: nest\n" }

@@ -35,7 +35,14 @@ module Dude
         def target
           found = @lines.each_index.select { |at| @lines[at].match?(@prefix) }
           body = Section.new(@lines, home, LEVEL, DEPTH).body
-          found.find { |at| body.cover?(at) } || found.first
+          found.find { |at| body.cover?(at) } || fallback(found)
+        end
+
+        def fallback(found)
+          return found.first unless home == RILEY
+
+          todo = Section.new(@lines, TODO, LEVEL, DEPTH).body
+          found.find { |at| !todo.cover?(at) }
         end
 
         def cut

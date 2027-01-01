@@ -87,3 +87,15 @@ Feature: Set and off touch one line of a key that stands in more than one sectio
       - task: write the sheet
       - riley: water the sprouts twice
       """
+
+  @roster:twice @dude:sprig
+  Scenario: A riley with words in an empty Riley leaves the line in Todo
+    * > printf '## Riley\n## Todo\n- riley: old\n' > ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+    * > dude set riley water the sprouts at dawn
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      ## Riley
+      - riley: water the sprouts at dawn
+      ## Todo
+      - riley: old
+      """
