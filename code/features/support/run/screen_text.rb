@@ -2,6 +2,7 @@ require 'fileutils'
 require 'open3'
 require_relative 'constants'
 require_relative 'gem_sandbox'
+require_relative '../cover'
 require_relative '../guards/open_check'
 require_relative '../guards/path/guard'
 
@@ -45,7 +46,7 @@ module ScreenText
       'DUDE_SCRATCH' => File.join(home, 'scratch'),
       'skip_global_compinit' => '1'
     }
-    unbundled.merge(vars).merge(pomo)
+    unbundled.merge(vars).merge(pomo).merge(Cover.env)
   end
 
   def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }

@@ -41,6 +41,14 @@ jobs:
 
       - run: bundle exec rspec --format progress --format json --out specs.json --format html --out specs.html
 
+      - name: Keep the specs coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: specs-coverage-${{ github.run_id }}
+          path: code/coverage/.resultset.json
+          include-hidden-files: true
+
       - id: specs
         if: ${{ !cancelled() }}
         uses: limadelic/badge/specs@stable
@@ -117,6 +125,7 @@ jobs:
         working-directory: code
         env:
           CUCUMBER_PUBLISH_ENABLED: "false"
+          COVERAGE: "1"
         run: |
           mkdir -p "$RUNNER_TEMP/parts"
           grep -rc Scenario features --include='*.feature' |
@@ -133,6 +142,11 @@ jobs:
               cat "$part.log"
               exit $code
             ' cucumber
+
+      - name: Join the cukes coverage
+        if: ${{ !cancelled() }}
+        working-directory: code
+        run: bundle exec rake pack
 
       - name: Merge the reports
         if: ${{ !cancelled() }}
@@ -163,6 +177,14 @@ jobs:
         with:
           name: cukes-report-${{ github.run_id }}
           path: code/reports/
+
+      - name: Upload cukes coverage artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cukes-coverage-${{ github.run_id }}
+          path: code/coverage/cukes/.resultset.json
+          include-hidden-files: true
 
       - name: Upload book artifact
         if: ${{ !cancelled() && github.ref_name == 'wip' }}
@@ -213,6 +235,39 @@ jobs:
           color: ${{ steps.lint.outputs.color }}
           files: code/lint.json code/lint.html
           link: lint.html
+
+  cover:
+    needs: [cukes, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: specs-coverage-${{ github.run_id }}
+          path: code/coverage/parts/specs
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cukes-coverage-${{ github.run_id }}
+          path: code/coverage/parts
+
+      - run: bundle exec rake join
 
   badge:
     needs: [cukes, test, lint]
