@@ -334,3 +334,57 @@ Feature: Set writes or cuts a key line in the local of a dude
       - water the sprouts
       - task: off the wall
       """
+
+  @roster:reader
+  Scenario: A set that names two dudes is refused and writes neither local
+    * > dude new walter
+      | made: walter |
+    * > dude new wren
+      | made: wren |
+    * > dude walter set task write the sheet
+    * > dude wren set task write the sheet
+    * > dude walter wren set task bake the bread
+      """
+      that means more than one dude: name one
+      """
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Todo
+      - task: write the sheet
+      """
+    * > cat .claude/dudes/wren/CLAUDE.local.md
+      """
+      # wren
+
+      ## Todo
+      - task: write the sheet
+      """
+
+  @roster:reader
+  Scenario: A cut that names two dudes is refused and cuts neither local
+    * > dude new walter
+      | made: walter |
+    * > dude new wren
+      | made: wren |
+    * > dude walter set task write the sheet
+    * > dude wren set task write the sheet
+    * > dude walter wren set task off
+      """
+      that means more than one dude: name one
+      """
+    * > cat .claude/dudes/walter/CLAUDE.local.md
+      """
+      # walter
+
+      ## Todo
+      - task: write the sheet
+      """
+    * > cat .claude/dudes/wren/CLAUDE.local.md
+      """
+      # wren
+
+      ## Todo
+      - task: write the sheet
+      """

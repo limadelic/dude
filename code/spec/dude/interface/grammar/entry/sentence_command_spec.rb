@@ -12,6 +12,7 @@ require_relative(
   '../../../../../lib/dude/interface/commands/power/restore_command'
 )
 require_relative '../../../../../lib/dude/interface/commands/acts/color_command'
+require_relative '../../../../../lib/dude/interface/commands/acts/migos_command'
 require_relative '../../../../../lib/dude/interface/commands/acts/move_command'
 require 'dude/interface/commands/acts/timeout_command'
 require_relative '../../../../../lib/dude/interface/commands/new_command'
@@ -471,6 +472,12 @@ module Dude
               end
 
               it('sets the key of the caller') { sut.call }
+            end
+
+            context 'when two names come' do
+              let(:words) { %w[@ walter @ wren set role nest] }
+
+              it('is a set') { expect(sut).to be_set }
             end
 
             context 'when a dom comes before the key' do
