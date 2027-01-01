@@ -57,6 +57,7 @@ module Dude
           stub(Files).directory?(path) { true }
           stub(folder).point
           stub(folder).pointing?('reef', path) { false }
+          stub(folder).target('reef') { old }
           stub(roster).point
         end
 
@@ -79,9 +80,21 @@ module Dude
           before do
             mock(folder).point('reef', path).ordered
             mock(roster).point('doms', 'reef', path).ordered
+            mock(Terminal).puts('moved reef: ~/old → ~/new')
           end
 
           it('repairs the link and the roster') { sut.call }
+        end
+
+        describe 'with no link' do
+          let(:row) { { 'name' => 'reef', 'path' => old } }
+
+          before do
+            stub(folder).target('reef') { nil }
+            mock(Terminal).puts('moved reef: ~/old → ~/new')
+          end
+
+          it('takes the roster as the old folder') { sut.call }
         end
 
         describe 'only the link is there' do
@@ -135,6 +148,7 @@ module Dude
       describe '#call with no folder' do
         before do
           stub(Files).real(path) { nil }
+          stub(folder).target('reef') { old }
           dont_allow(folder).point
           dont_allow(roster).point
         end

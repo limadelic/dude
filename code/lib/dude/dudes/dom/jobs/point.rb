@@ -52,7 +52,7 @@ module Dude
 
           def row = store.load.find { _1['name'] == @name }
 
-          def was = row['path'] || @folder.target(@name)
+          def was = @folder.target(@name) || row['path']
 
           def pointed?(dir)
             row['path'] == dir && @folder.pointing?(@name, dir)

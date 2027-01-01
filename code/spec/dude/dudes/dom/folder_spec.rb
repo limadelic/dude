@@ -36,6 +36,15 @@ module Dude
         end
       end
 
+      describe '#target with no link' do
+        before do
+          stub(Env).home { '/h' }
+          stub(Files).readlink('/h/dom/zulu') { raise Files::Gone }
+        end
+
+        it('is nil') { expect(sut.target('zulu')).to be_nil }
+      end
+
       describe '#pointing?' do
         let(:path) { '/fixture/new' }
         let(:target) { path }

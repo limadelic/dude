@@ -7,6 +7,8 @@ module Dude
   module Dudes
     module Dom
       class Folder
+        Gone = Files::Gone
+
         def path = Env.here
 
         def link(links)
@@ -14,7 +16,11 @@ module Dude
           links.each { Files.symlink(_1, File.join(dir, _2)) }
         end
 
-        def target(name) = Files.readlink(File.join(dir, name))
+        def target(name)
+          Files.readlink(File.join(dir, name))
+        rescue Gone
+          nil
+        end
 
         def pointing?(name, path)
           Files.symlink?(File.join(dir, name)) && target(name) == path
