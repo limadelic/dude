@@ -88,3 +88,38 @@ Feature: Rm of a dude with a live fork
       """
     * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit.md
       | task: write the sheet |
+
+  Scenario: A fork that comes back first leaves the name of its parent free
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude "otter ⑂ kit" rm
+      | removed: otter ⑂ kit |
+    * > dude otter rm
+      | removed: otter |
+    * > dude "otter ⑂ kit" on
+      """
+      back: otter ⑂ kit
+      """
+    * > dude otter on
+      """
+      back: otter
+      """
+    * > cat ~/fig/.claude/dudes/otter/CLAUDE.local.kit.md
+      | task: write the sheet |
+
+  Scenario: A live fork that goes off and on leaves the name of its parent free
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude otter rm
+      | removed: otter |
+    * > dude "otter ⑂ kit" off
+      | off: otter ⑂ kit |
+    * > dude "otter ⑂ kit" on
+      """
+      on: otter ⑂ kit
+      """
+    * > dude otter on
+      """
+      back: otter
+      """
