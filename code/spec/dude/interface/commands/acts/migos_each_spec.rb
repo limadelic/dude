@@ -171,6 +171,17 @@ module Dude
             it('is refused') { expect { run }.to raise_error(Refusal, text) }
           end
 
+          describe 'with cat and a word' do
+            let(:words) { %w[cat todos] }
+            let(:text) do
+              'cat todos does not run for migos, type: dude migos todo'
+            end
+
+            before { dont_allow(runner).new(anything, anything) }
+
+            it('is refused') { expect { run }.to raise_error(Refusal, text) }
+          end
+
           describe 'with a migo that refuses' do
             let(:words) { %w[todo] }
 

@@ -18,7 +18,7 @@ module Dude
           COMMANDS = Interface::Commands::COMMANDS
           MESSAGE = Interface::Commands::MESSAGE
           HINT = 'type: dude migos todo'
-          REFUSED = %w[rm -rm off mv new migos]
+          REFUSED = %w[rm -rm off mv new migos cat]
           NAMED_BARE = %w[color timeout]
           include Filters
 
@@ -51,11 +51,7 @@ module Dude
               !COMMANDS.key?(sentence.command) || refused?(sentence.command)
           end
 
-          def refused?(command)
-            REFUSED.include?(command) || numbered? || bare_cat?
-          end
-
-          def bare_cat? = @words == %w[cat]
+          def refused?(command) = REFUSED.include?(command) || numbered?
 
           def numbered?
             %w[rm set].include?(@words[1]) && @words[2]&.match?(/\A\d+\z/)
