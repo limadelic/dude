@@ -10,7 +10,7 @@ module CommandRun
   def run_shell(command)
     return go_to(command.delete_prefix('cd ')) if cd?(command)
 
-    capture('zsh', '-lic', command, input: @hook_input)
+    capture('zsh', '-lic', command, input: '')
   end
 
   def cd?(command) = command.start_with?('cd ')

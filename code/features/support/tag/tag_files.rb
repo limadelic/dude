@@ -22,7 +22,6 @@ module TagFiles
     'bar' => %w[state],
     'off' => %w[state],
     'disk' => %w[state],
-    'hook' => %w[hook/* hook/*/*],
     'pomo' => %w[pomo],
     'jobs' => %w[jobs]
   }.freeze
@@ -37,7 +36,6 @@ module TagFiles
   end
 
   def tag_files(scenario)
-    @hook_input = ''
     @pomo_status = File.join(@home, 'pomo.status') if @home
     tag_kinds(scenario).each { |kind, name| tag_file(kind, name) }
     tag_programs(scenario)
@@ -87,8 +85,6 @@ module TagFiles
   def iso_at(secs) = (Time.now.utc + secs).strftime('%FT%T.%LZ')
 
   def place(kind, text)
-    return @hook_input = text if kind == 'hook'
-
     place_file(PLACES[kind], text)
   end
 
