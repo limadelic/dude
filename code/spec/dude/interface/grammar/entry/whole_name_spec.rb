@@ -24,8 +24,22 @@ module Dude
             expect { checked }.to raise_error(Dudes::NoDude, text)
           end
 
+          context 'when the words are not quoted' do
+            let(:args) { ['otter', '⑂', 'nope', 'local'] }
+
+            it('refuses it') do
+              expect { checked }.to raise_error(Dudes::NoDude, text)
+            end
+          end
+
           context 'when the fork is live' do
             let(:args) { ['otter ⑂ fig', 'local'] }
+
+            it('lets it through') { expect { checked }.not_to raise_error }
+          end
+
+          context 'when the live fork is not quoted' do
+            let(:args) { ['otter', '⑂', 'fig', 'local'] }
 
             it('lets it through') { expect { checked }.not_to raise_error }
           end

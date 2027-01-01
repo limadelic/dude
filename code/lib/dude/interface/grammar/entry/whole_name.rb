@@ -12,10 +12,16 @@ module Dude
           FORK = Name::FORK
 
           def self.check(args, registry)
-            name = args.first.to_s
+            name = named(args)
             raise NoDude.named(name, registry) if missing?(name, registry)
 
             args
+          end
+
+          def self.named(args)
+            return args.first(3).join(' ') if args[1] == FORK.strip
+
+            args.first.to_s
           end
 
           def self.missing?(name, registry)
@@ -24,7 +30,7 @@ module Dude
               !registry.restorable.include?(name)
           end
 
-          private_class_method :missing?
+          private_class_method :named, :missing?
         end
       end
     end
