@@ -42,6 +42,19 @@ Feature: The Locals section of a core lists its live forks
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.mist.md
       | task: write the sheet |
 
+  Scenario: A new fork after the mv of its name starts with an empty local
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude "otter ⑂ kit" mv "otter ⑂ pip"
+      | otter ⑂ kit is otter ⑂ pip now |
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
+      # otter ⑂ kit
+      """
+
   Scenario: Mv of a new fork retitles its local
     * > dude otter new fork kit
       | 🔴 fig             |
