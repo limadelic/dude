@@ -54,6 +54,16 @@ module Spec
 
         it('refuses it') { expect { go }.to raise_error(msg) }
       end
+
+      context 'when zsh finds no xdg-open' do
+        let(:found) { "/false/open\n" }
+        let(:msg) do
+          'path guard: zsh runs xdg-open from nothing, ' \
+            'not /false/xdg-open or /scenario/xdg-open'
+        end
+
+        it('refuses it') { expect { go }.to raise_error(msg) }
+      end
     end
   end
 end

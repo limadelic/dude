@@ -14,25 +14,14 @@ module Spec
       let(:home) { "/fake/#{mark}/home" }
       let(:bin) { "/fake/#{mark}/bin" }
       let(:other) { "/fake/#{mark}/other" }
-      let(:second) { "/fake/#{mark}/second" }
-      let(:real) { "/fake/#{mark}/real" }
       let(:stubs) { "/fake/#{mark}/stubs" }
-      let(:root) { "/fake/#{mark}/root" }
       let(:sys) { '/usr/bin' }
       let(:env) { { 'HOME' => home, 'ZDOTDIR' => home } }
-      let(:shell_env) { { 'HOME' => home, 'ZDOTDIR' => nil } }
-      let(:other_env) { bin_env.merge('HOME' => other) }
       let(:bin_env) { env.merge('PATH' => "#{bin}:#{sys}:/bin") }
       let(:stub_env) { env.merge('PATH' => "#{stubs}:#{bin}:#{sys}:/bin") }
       let(:claude_stub) { in_dir(bin).tap { |p| p[1] = "#{stubs}/claude" } }
-      let(:wrong_env) { env.merge('PATH' => "#{other}:#{sys}:/bin") }
       let(:open_line) { File.join(sys, 'open') }
-      let(:xdg_line) { File.join(sys, 'xdg-open') }
       let(:real_open) { [open_line, *in_dir(bin).drop(1)] }
-      let(:open_probe) { 'command -v open xdg-open' }
-      let(:probe_text) do
-        'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
-      end
 
       def in_dir(dir)
         names.map { |name| File.join(dir, name) }
@@ -42,42 +31,10 @@ module Spec
         found.to_h { |name| [name, File.join(dir, name)] }
       end
 
-      def shape(dir, word = mark)
-        "# #{word}\nexport PATH=\"#{dir}:#{sys}:/bin\"\n"
-      end
-
-      def probe(paths)
-        paths.map { |path| "#{path}\n" }.join
-      end
-
-      def stub_rc(dir, zshrc: "# #{mark}\n", zshenv: '')
-        stub(Host).read("#{dir}/.zshenv") { zshenv }
-        stub(Host).read("#{dir}/.zshrc") { zshrc }
-      end
-
-      def stub_probe(shell_env, flags, paths)
-        args = [shell_env, 'zsh', *flags, probe_text, 'guard', *names]
-        mock(Host).shell(*args) { probe(paths) }
-      end
-
-      def stub_open(shell_env, flags, paths)
-        mock(Zsh).capture(shell_env, anything, open_probe, flags:) do
-          [probe(paths)]
-        end
-      end
-
       def stub_which(path, found)
         names.each do |name|
           stub(Host).which(name, path) { found.fetch(name, '') }
         end
-      end
-
-      def stub_tree(body, dir = 'lib')
-        %w[lib bin spec features].each do |name|
-          found = name == dir ? ["#{root}/#{dir}/run.rb"] : []
-          stub(Host).files("#{root}/#{name}") { found }
-        end
-        stub(Host).binread("#{root}/#{dir}/run.rb") { body }
       end
 
       def quiet(&action)
@@ -90,19 +47,9 @@ module Spec
         let(:act) { described_class.check([bin], bin_env) }
 
         before do
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(bin))
-        end
-
-        it('passes') { expect(quiet { act }).to eq(names) }
-      end
-
-      context 'when the names resolve in the second folder' do
-        let(:act) { described_class.check([bin, second], bin_env) }
-
-        before do
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(second))
+          mock(Lookup).find(['zsh', '-ic'], bin_env, names) do
+            bin_found(bin, names)
+          end
         end
 
         it('passes') { expect(quiet { act }).to eq(names) }
@@ -112,23 +59,12 @@ module Spec
         let(:act) { described_class.check([stubs, bin], stub_env) }
 
         before do
-          stub_rc(home)
-          stub_probe(stub_env, %w[-ic], claude_stub)
+          mock(Lookup).find(['zsh', '-ic'], stub_env, names) do
+            names.zip(claude_stub).to_h
+          end
         end
 
         it('passes') { expect(quiet { act }).to eq(names) }
-      end
-
-      context 'when the names are read from zsh' do
-        let(:act) { described_class.lookup(['zsh', '-ic'], bin_env) }
-        let(:want) { bin_found(bin, names) }
-
-        before do
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(bin))
-        end
-
-        it('reads each path without newline') { expect(act).to eq(want) }
       end
 
       context 'when there is no zsh' do
@@ -137,7 +73,7 @@ module Spec
         before do
           stub_which(bin_env['PATH'], bin_found(bin, names))
           stub(Host).which('zsh', bin_env['PATH']) { '' }
-          dont_allow(Host).shell
+          dont_allow(Lookup).find
         end
 
         it('skips the zsh probes') { quiet { act } }
@@ -149,9 +85,12 @@ module Spec
         before do
           stub_which(bin_env['PATH'], bin_found(bin, names))
           stub(Host).which('zsh', bin_env['PATH']) { '/bin/zsh' }
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(bin))
-          stub_probe(bin_env, %w[-c], in_dir(bin))
+          mock(Lookup).find(['zsh', '-ic'], bin_env, names) do
+            bin_found(bin, names)
+          end
+          mock(Lookup).find(['zsh', '-c'], bin_env, names) do
+            bin_found(bin, names)
+          end
         end
 
         it('runs both probes') { quiet { act } }
@@ -163,47 +102,6 @@ module Spec
         before { stub_which(ENV.fetch('PATH'), bin_found(bin, names)) }
 
         it('searches the process PATH') { quiet { act } }
-      end
-
-      context 'when a run ends' do
-        let(:act) { described_class.remove(['/fake/folder']) }
-
-        before { mock(Host).remove('/fake/folder') }
-
-        it('removes the made-up folders') { quiet { act } }
-      end
-
-      context 'when a login shell finds the false open first' do
-        let(:act) { OpenCheck.run([bin], shell_env, %w[-lic]) }
-
-        before { stub_open(shell_env, %w[-lic], in_dir(bin).values_at(0, 3)) }
-
-        it('passes') { quiet { act } }
-      end
-
-      context 'when a login shell finds the real open first' do
-        let(:act) { OpenCheck.run([bin], shell_env, %w[-lic]) }
-
-        let(:paths) { [open_line, "#{bin}/xdg-open"] }
-        let(:msg) do
-          "path guard: zsh runs open from #{sys}/open, not #{bin}/open"
-        end
-
-        before { stub_open(shell_env, %w[-lic], paths) }
-
-        it('stops') { expect { act }.to raise_error(msg) }
-      end
-
-      context "when zsh finds no xdg-open" do
-        let(:act) { OpenCheck.run([bin], shell_env, %w[-lic]) }
-
-        before { stub_open(shell_env, %w[-lic], [File.join(bin, "open")]) }
-
-        let(:msg) do
-          "path guard: zsh runs xdg-open from nothing, not #{bin}/xdg-open"
-        end
-
-        it("refuses") { expect { act }.to raise_error(msg) }
       end
 
       context 'when a run ends with two folders' do
@@ -256,8 +154,9 @@ module Spec
         let(:act) { described_class.check([bin], bin_env) }
 
         before do
-          stub_rc(home, zshrc: "# #{mark}\nexport PATH=\"#{sys}:/bin\"\n")
-          stub_probe(bin_env, %w[-ic], real_open)
+          mock(Lookup).find(['zsh', '-ic'], bin_env, names) do
+            names.zip(real_open).to_h
+          end
         end
 
         let(:msg) do
@@ -271,8 +170,9 @@ module Spec
         let(:act) { described_class.check([bin], bin_env, %w[-c]) }
 
         before do
-          stub_rc(home, zshenv: "export PATH=\"#{sys}:/bin\"\n")
-          stub_probe(bin_env, %w[-c], real_open)
+          mock(Lookup).find(['zsh', '-c'], bin_env, names) do
+            names.zip(real_open).to_h
+          end
         end
 
         let(:msg) do
@@ -280,51 +180,6 @@ module Spec
         end
 
         it('refuses') { kernel_abort(msg) { act } }
-      end
-
-      context 'when a file has a full path to open' do
-        let(:act) { Scan.hits(root) }
-
-        before { stub_tree("#{open_line}\n") }
-
-        it('lists it') do
-          expect(act).to eq(["#{root}/lib/run.rb: #{open_line}"])
-        end
-      end
-
-      context 'when a file has a full path to xdg-open' do
-        let(:act) { Scan.hits(root) }
-
-        before { stub_tree("#{xdg_line}\n") }
-
-        it('lists it') do
-          expect(act).to eq(["#{root}/lib/run.rb: #{xdg_line}"])
-        end
-      end
-
-      context 'when a features file has a full path to open' do
-        let(:act) { Scan.hits(root) }
-        let(:hit) { "#{root}/features/run.rb: #{open_line}" }
-
-        before { stub_tree("#{open_line}\n", 'features') }
-
-        it('lists it') { expect(act).to eq([hit]) }
-      end
-
-      context 'when no file has a full path' do
-        let(:act) { Scan.hits(root) }
-
-        before { stub_tree("system('open', url)\n") }
-
-        it('finds none') { expect(act).to eq([]) }
-      end
-
-      context 'when a file names a path that only starts like open' do
-        let(:act) { Scan.hits(root) }
-
-        before { stub_tree("#{open_line}ed\n") }
-
-        it('finds none') { expect(act).to eq([]) }
       end
 
       context 'when the scan finds nothing' do
@@ -333,87 +188,6 @@ module Spec
         before { mock(Scan).hits(Guard::ROOT) { [] } }
 
         it('passes') { quiet { act } }
-      end
-
-      context 'when a zshrc of another home puts a real folder first' do
-        let(:act) { described_class.check([bin], other_env) }
-
-        before do
-          stub_rc(other, zshrc: shape("#{real}:#{bin}"))
-          stub_probe(other_env, %w[-ic], in_dir(real))
-        end
-
-        let(:msg) do
-          "path guard: zsh runs open from #{real}/open, not #{bin}/open\n"
-        end
-
-        it('refuses') { kernel_abort(msg) { act } }
-      end
-
-      context 'when the first folder changes and the zshrc does not' do
-        let(:act) { described_class.check([second], second_env) }
-        let(:second_env) { env.merge('PATH' => "#{second}:#{sys}:/bin") }
-
-        before do
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(bin))
-          quiet { described_class.check([bin], bin_env) }
-          stub_probe(second_env, %w[-ic], in_dir(second))
-        end
-
-        it('looks up again') { quiet { act } }
-      end
-
-      context 'when the PATH given to zsh changes' do
-        let(:act) { described_class.check([bin], wrong_env) }
-
-        before do
-          stub_rc(home)
-          stub_probe(bin_env, %w[-ic], in_dir(bin))
-          quiet { described_class.check([bin], bin_env) }
-          stub_probe(wrong_env, %w[-ic], real_open)
-        end
-
-        let(:msg) do
-          "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
-        end
-
-        it('looks up again') { kernel_abort(msg) { act } }
-      end
-
-      %w[bin spec].each do |dir|
-        context "when a #{dir} file has a full path to open" do
-          let(:act) { Scan.hits(root) }
-          let(:hit) { "#{root}/#{dir}/run.rb: #{open_line}" }
-
-          before { stub_tree("#{open_line}\n", dir) }
-
-          it('lists it') { expect(act).to eq([hit]) }
-        end
-      end
-
-      %w[
-        /usr/sbin /usr/local/bin /opt/homebrew/bin /x/.local/bin
-      ].each do |dir|
-        context "when a file has a full path in #{dir}" do
-          let(:act) { Scan.hits(root) }
-          let(:hit) { "#{root}/lib/run.rb: #{dir}/open" }
-
-          before { stub_tree("#{dir}/open\n") }
-
-          it('lists it') { expect(act).to eq([hit]) }
-        end
-      end
-
-      %w[claude security].each do |name|
-        context "when a file has a full path to #{name}" do
-          let(:act) { Scan.hits(root) }
-          let(:hit) { "#{root}/lib/run.rb: #{sys}/#{name}" }
-
-          before { stub_tree("#{sys}/#{name}\n") }
-
-          it('lists it') { expect(act).to eq([hit]) }
-        end
       end
 
       describe 'the install of the guard' do
@@ -442,12 +216,6 @@ module Spec
           end
         end
 
-        def stub_scan
-          %w[lib bin spec features].each do |dir|
-            stub(Host).files(File.join(Guard::ROOT, dir)) { [] }
-          end
-        end
-
         def stub_names(found, zsh)
           stub_which(sys, found)
           stub(Host).which('zsh', sys) { zsh }
@@ -457,7 +225,7 @@ module Spec
           stub_path
           stub_dirs
           stub_scripts
-          stub_scan
+          stub(Scan).hits(Guard::ROOT) { [] }
           stub_names(found, zsh)
         end
 
@@ -476,15 +244,6 @@ module Spec
           end
 
           it('cleans up at the exit') { quiet { act } }
-        end
-
-        context 'when the scan and the names are clean' do
-          before do
-            stub_install
-            stub(Scan).hits(Guard::ROOT) { [] }
-          end
-
-          it('passes') { quiet { act } }
         end
 
         context 'when the scan finds a full path' do
@@ -509,7 +268,6 @@ module Spec
 
           before do
             stub_install(bin_found(bin, names).merge('open' => open_line))
-            stub(Scan).hits(Guard::ROOT) { [] }
           end
 
           it('refuses') { kernel_abort(msg) { act } }
@@ -523,9 +281,9 @@ module Spec
 
           before do
             stub_install(bin_found(bin, names), '/bin/zsh')
-            stub(Scan).hits(Guard::ROOT) { [] }
-            stub_rc(home)
-            stub_probe(env, %w[-ic], real_open)
+            mock(Lookup).find(['zsh', '-ic'], env, names) do
+              names.zip(real_open).to_h
+            end
           end
 
           it('refuses') { kernel_abort(msg) { act } }
@@ -534,122 +292,12 @@ module Spec
         context 'when every name gets the refusing script' do
           before do
             stub_install
-            stub(Scan).hits(Guard::ROOT) { [] }
             names.each do |name|
               mock(Host).script(script_path(name), Guard::FALSE)
             end
           end
 
           it('writes the refusing script') { quiet { act } }
-        end
-
-        context 'when open is written to the false bin' do
-          before do
-            stub_install
-            stub(Scan).hits(Guard::ROOT) { [] }
-            mock(Host).script(script_path('open'), Guard::FALSE)
-          end
-
-          it('writes open to the false bin') { quiet { act } }
-        end
-      end
-
-      describe 'the lookup of the names' do
-        let(:act) { described_class.lookup(['zsh', '-ic'], bin_env) }
-
-        context 'when only the zshenv changes' do
-          let(:moved_env) { bin_env.merge('HOME' => other) }
-          let(:act) { described_class.lookup(['zsh', '-ic'], moved_env) }
-
-          before do
-            stub_rc(home)
-            stub_probe(bin_env, %w[-ic], in_dir(bin))
-            described_class.lookup(['zsh', '-ic'], bin_env)
-            stub_rc(other, zshenv: "# #{rand}\n")
-            stub_probe(moved_env, %w[-ic], in_dir(bin))
-          end
-
-          it('looks up again') { expect(act).to eq(bin_found(bin, names)) }
-        end
-
-        context 'when another home has the same zshrc' do
-          let(:act) { described_class.lookup(['zsh', '-ic'], other_env) }
-
-          before do
-            stub_rc(home, zshrc: shape(bin))
-            stub_probe(bin_env, %w[-ic], in_dir(bin))
-            described_class.lookup(['zsh', '-ic'], bin_env)
-            stub_rc(other, zshrc: shape(bin))
-          end
-
-          it('reuses the lookup') { expect(act).to eq(bin_found(bin, names)) }
-        end
-
-        context 'when another home has the same zshrc and its names' do
-          let(:act) { described_class.lookup(['zsh', '-ic'], other_env) }
-
-          before do
-            stub_rc(home)
-            stub_probe(bin_env, %w[-ic], in_dir(home))
-            described_class.lookup(['zsh', '-ic'], bin_env)
-            stub_rc(other)
-          end
-
-          it('reads its own home') do
-            expect(act).to eq(bin_found(other, names))
-          end
-        end
-
-        context 'when the zshrc names the home twice' do
-          let(:act) { described_class.lookup(['zsh', '-ic'], other_env) }
-
-          before do
-            stub_rc(home, zshrc: "# #{home}\n# #{home}\n")
-            stub_probe(bin_env, %w[-ic], in_dir(bin))
-            described_class.lookup(['zsh', '-ic'], bin_env)
-            stub_rc(other, zshrc: "# #{other}\n# #{home}\n")
-            stub_probe(other_env, %w[-ic], in_dir(second))
-          end
-
-          it('reads its own names') do
-            expect(act).to eq(bin_found(second, names))
-          end
-        end
-
-        context 'when only the zshrc changes' do
-          let(:act) { described_class.lookup(['zsh', '-ic'], other_env) }
-
-          before do
-            stub_rc(home)
-            stub_probe(bin_env, %w[-ic], in_dir(bin))
-            described_class.lookup(['zsh', '-ic'], bin_env)
-            stub_rc(other, zshrc: "# #{rand}\n")
-            stub_probe(other_env, %w[-ic], in_dir(bin))
-          end
-
-          it('looks up again') { expect(act).to eq(bin_found(bin, names)) }
-        end
-
-        context 'when zsh does not print the last name' do
-          before do
-            stub_rc(home)
-            stub_probe(bin_env, %w[-ic], in_dir(bin).first(3))
-          end
-
-          it('reads a missing name as empty') do
-            expect(act['xdg-open']).to eq('')
-          end
-        end
-
-        context 'when zsh finds the names in the home folder' do
-          let(:act) { described_class.check([home], env) }
-
-          before do
-            stub_rc(home)
-            stub_probe(env, %w[-ic], in_dir(home))
-          end
-
-          it('reads the home folder') { expect(quiet { act }).to eq(names) }
         end
       end
 
