@@ -100,7 +100,7 @@ Feature: Dude loops
       """
 
   @roster:loopedcrab @jobs:stateless
-  Scenario: The loop count the crabs is not listed, its job has no state
+  Scenario: A loop whose job has no state file is still listed
     * > dude loops
       """
       1  reef.crab  Every 10 minutes  feed the crabs
@@ -118,5 +118,12 @@ Feature: Dude loops
     * > dude loops
       """
       1  reef.kelp  At 9:00 AM  count the crabs
+      """
+
+  @roster:loopedfork
+  Scenario: A loop that the parent of a fork deleted is not listed
+    * > dude loops
+      """
+      1  reef.dory  At 9:00 AM  count the shells
       """
 

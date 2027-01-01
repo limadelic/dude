@@ -109,7 +109,7 @@ Feature: New makes a dude in the dom of its caller
     * > dude new solo gull dom elm
       | made: gull |
 
-  Scenario: A new dude with a dom and a color has both
+  Scenario: A new dude with a dom and a color is in that dom
     * > dude new robin dom elm color orange
       | made: robin |
     * > dude dom elm

@@ -30,3 +30,28 @@ Feature: Dude nags
       bay.reed waits on a prompt, attach to answer
       “hi there” → sent to moss.pike
       """
+
+  Scenario: Nags rm cuts the blocked nag with that number
+    * > dude nags
+      | 1  bay.reed |
+      | permission prompt: |
+      | 2  moss.pike |
+      | needs login |
+    * > dude nags rm 2
+    * > dude nags
+      | 1  bay.reed |
+      | permission prompt: |
+    * > dude moss.pike nags
+
+  Scenario: Nags off clears the blocked nags and names the one that waits on a prompt
+    * > dude nags
+      | 1  bay.reed |
+      | 2  moss.pike |
+    * > dude nags off
+      """
+      nags: 1 waits on a prompt, attach to answer
+      """
+    * > dude nags
+      | 1  bay.reed |
+      | permission prompt: |
+    * > dude moss.pike nags
