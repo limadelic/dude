@@ -98,6 +98,19 @@ Feature: Words that change a dude do not run for migos
       """
 
   @dude:otter
+  Scenario: Cat after migos is refused before any migo
+    * > dude migos set wren kite
+    * > dude migos cat
+      """
+      cat does not run for migos, type: dude migos todo
+      """
+    * > dude migos
+      """
+      wren
+      kite
+      """
+
+  @dude:otter
   Scenario: An edit by number after migos is refused before any migo
     * > dude migos set wren kite
     * > dude migos todos rm 1
