@@ -248,10 +248,8 @@ Feature: Set writes or cuts a key line in the local of a dude
   @roster:walters
   Scenario: A live dude with no row says it has no local
     * > dude walter mv sage
-      """
-      walter is walter1 now
-      walter is sage now
-      """
+      | walter is walter1 now |
+      | walter is sage now |
     * > dude sage local
       """
       sage has no local

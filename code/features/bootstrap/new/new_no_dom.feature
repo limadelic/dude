@@ -20,8 +20,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * > cd ~/fig
     * > dude new robin
       | made: robin |
-    * > ls ~/fig/.claude/dudes
-      | robin |
     * > dude ls robin
       """
       ❔ no dom

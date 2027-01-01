@@ -14,11 +14,6 @@ Feature: Ls lists the dudes, with their filters
       | 0 dudes |
 
   @roster:finches
-  Scenario: Silos is no dude name and gives the no dude hint
-    * > dude silos
-      | no dude named silos, type: dude new silos, or dude help for the commands |
-
-  @roster:finches
   Scenario: A name that is no dude is refused
     * > dude ls gecko
       | no dude named gecko |

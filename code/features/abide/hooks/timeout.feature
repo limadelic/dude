@@ -66,10 +66,8 @@ Feature: The time of a minion
     * > dude walter timeout 3
       | 3 walter |
     * > dude walter mv sage
-      """
-      walter is walter1 now
-      walter is sage now
-      """
+      | walter is walter1 now |
+      | walter is sage now |
     * > dude sage timeout
       | 3 sage |
     * > dude walter timeout

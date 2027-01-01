@@ -24,7 +24,9 @@ Feature: Global sections, and dudes named like a section
 
   Scenario: A part of a heading alone is not a section
     * > dude rule
-      | no dudes yet, start with: dude yolo |
+      """
+      no dudes yet, start with: dude yolo
+      """
 
   @roster:headed
   Scenario: A dude named like a heading wins over the section

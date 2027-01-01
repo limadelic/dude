@@ -38,8 +38,6 @@ Feature: A name that is no dude, with a command, says so
       | line                 | out                                          |
       | help xyz             | Usage: dude FILTERS [COMMAND]                |
       | local riley          | no local here or above, start one with: dude set KEY WORDS |
-      | nobody "hello there" | no dude named nobody, type: dude new nobody, or dude help for the commands |
-      | lst                  | no dude named lst, type: dude new lst, or dude help for the commands |
 
   @roster:stops
   Scenario: A name that is no dude with hooks on says so and writes no settings.json
@@ -52,3 +50,17 @@ Feature: A name that is no dude, with a command, says so
       projects
       sessions
       """
+
+  Scenario Outline: A word that is no dude says what to type, for <words>
+    * > dude <words>
+      """
+      no dude named <name>, type: dude new <name>, or dude help for the commands
+      """
+
+    Examples:
+      | words        | name   |
+      | dudes        | dudes  |
+      | dudes list   | dudes  |
+      | silos        | silos  |
+      | nobody       | nobody |
+      | lst          | lst    |

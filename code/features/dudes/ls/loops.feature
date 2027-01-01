@@ -122,6 +122,7 @@ Feature: Dude loops
 
   @roster:loopedfork
   Scenario: A loop that the parent of a fork deleted is not listed
+    The parent session of reef.dory made the loop watch the school and the loop count the shells, then deleted watch the school.
     * > dude loops
       """
       1  reef.dory  At 9:00 AM  count the shells

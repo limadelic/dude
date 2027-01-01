@@ -13,13 +13,12 @@ Feature: A command with subcommands takes no name
 
   Scenario Outline: A word that is no dude says what to type, for <words>
     * > dude <words>
-      | no dude named <name>, type: dude new <name>, or dude help for the commands |
+      """
+      no dude named <name>, type: dude new <name>, or dude help for the commands
+      """
 
     Examples:
       | words        | name   |
-      | dudes        | dudes  |
-      | dudes list   | dudes  |
-      | silos        | silos  |
       | walter dudes | walter |
 
   Scenario Outline: An extra word after <word> prints its usage
