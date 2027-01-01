@@ -37,7 +37,9 @@ module Dude
 
           def verb = @verb ||= (VERBS & [@words.first, @words.last]).first
 
-          def name = @name ||= group.empty? ? default : exact || last_part
+          def name
+            @name ||= group.empty? ? default : exact || last_part || live
+          end
 
           def default = (self.class.default if dudes.any? || verb == 'plan')
 
@@ -58,14 +60,16 @@ module Dude
 
           def exact
             [group.join(' '), group.join(MARK)]
-              .find do |name|
-                dudes.include?(name) || (single? && known.dude?(name))
-              end
+              .find { |name| dudes.include?(name) }
           end
 
           def single? = group.size == 1 && !short_taken?
 
           def known = @known ||= Known.new(@registry)
+
+          def live
+            group.first if single? && known.dude?(group.first)
+          end
 
           def last_part
             return unless single?

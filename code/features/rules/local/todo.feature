@@ -67,6 +67,12 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * > dude sage cat todos
       | no todos |
 
+  @roster:katlive
+  Scenario: A live dude that is the short name of a fork prints the fork's todo lines
+    * > dude kat todo
+      | sam ⑂ kat |
+      | 1  sheet: write it |
+
   Scenario: The word cat before a section prints it
     * > dude lark cat todos
       | lark |

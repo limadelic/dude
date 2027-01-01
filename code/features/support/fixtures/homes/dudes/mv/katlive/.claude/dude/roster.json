@@ -1,0 +1,23 @@
+{
+  "silos": {
+    "sam": {
+      "id": "7f1a2c10-3000-4000-8000-000000003101",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/sam"
+    },
+    "sam ⑂ kat": {
+      "id": "7f1a2c10-3000-4000-8000-000000003102",
+      "dom": "fig",
+      "fork": "kat",
+      "parent": "sam",
+      "home": "$HOME/fig/.claude/silos/sam"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "$HOME/dom/fig  🔴",
+      "path": "$HOME/fig"
+    }
+  }
+}

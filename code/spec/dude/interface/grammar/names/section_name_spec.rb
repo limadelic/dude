@@ -61,6 +61,16 @@ module Dude
             it('reads it') { expect(sut.call).to eq(%w[@ sage todo]) }
           end
 
+          context 'when a live dude has the short name of a fork' do
+            let(:words) { %w[trill todo] }
+
+            before { stub(known).dude? { |name| name == 'trill' } }
+
+            it('reads the fork') do
+              expect(sut.call).to eq(%w[@ lark ⑂ trill todo])
+            end
+          end
+
           context 'when a command has words after it' do
             let(:words) { %w[todo rm 1] }
 
