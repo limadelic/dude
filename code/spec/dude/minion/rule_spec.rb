@@ -30,6 +30,22 @@ module Dude
 
     it('sends the minion') { expect(reason).to eq 'send the minion' }
 
+    context 'with a Bash of the dude named dude' do
+      let(:name) { 'dude' }
+
+      before { stub(Minion::Own).new('dude') { own } }
+
+      it('sends the minion') { expect(reason).to eq 'send the minion' }
+    end
+
+    context 'with a Bash of the dude named bay.reed' do
+      let(:name) { 'bay.reed' }
+
+      before { stub(Minion::Own).new('bay.reed') { own } }
+
+      it('sends the minion') { expect(reason).to eq 'send the minion' }
+    end
+
     context 'with card work of a dude that is not the owner' do
       let(:tool) { 'Bash' }
       let(:input) { { 'command' => 'gh issue list' } }
@@ -279,6 +295,13 @@ module Dude
       context 'with a limit of 10 minutes' do
         let(:limit) { 10 }
         let(:row) { %({"timestamp":"#{(Time.now - 120).iso8601}"}) }
+
+        it('is silent within it') { expect(reason).to be_nil }
+      end
+
+      context 'with a limit of 10 minutes past 6 minutes' do
+        let(:limit) { 10 }
+        let(:row) { %({"timestamp":"#{(Time.now - 360).iso8601}"}) }
 
         it('is silent within it') { expect(reason).to be_nil }
       end

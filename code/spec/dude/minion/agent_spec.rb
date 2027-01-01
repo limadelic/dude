@@ -18,10 +18,22 @@ module Dude
       it('allows no model') { expect(reason).to be_nil }
     end
 
+    context 'when its file cannot be read' do
+      let(:text) { nil }
+
+      it('allows no model') { expect(reason).to be_nil }
+    end
+
     context 'when it asks for haiku' do
       let(:asked) { { 'model' => 'haiku' } }
 
       it('allows no background field') { expect(reason).to be_nil }
+    end
+
+    context 'when it asks for sonnet' do
+      let(:asked) { { 'model' => 'sonnet' } }
+
+      it('asks for haiku') { expect(reason).to match(/with model haiku/) }
     end
 
     context 'when it is in the background on haiku' do
