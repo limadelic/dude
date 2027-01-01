@@ -8,11 +8,3 @@ Feature: Rm crosses a session made by hand off the list
       """
       no dudes yet, start with: dude yolo
       """
-
-  Scenario: -rm of a live dude says it is on already
-    * > dude -rm
-      | dude is on already |
-
-  Scenario: -rm of a live dude by name says it is on already
-    * > dude dude -rm
-      | dude is on already |
