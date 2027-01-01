@@ -122,6 +122,16 @@ module Dude
               end
             end
 
+            context 'when ls rm is given zero, the word rm is refused' do
+              let(:words) { %w[ls rm 0] }
+
+              before { dont_allow(RetireCommand).new }
+
+              it 'refuses the rm word and takes nothing out' do
+                expect { sut.call }.to raise_error(SystemExit)
+              end
+            end
+
             context 'when rm takes numbers of a list' do
               let(:words) { %w[dom fig nags rm 2] }
 

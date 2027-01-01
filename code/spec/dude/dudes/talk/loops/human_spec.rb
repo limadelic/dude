@@ -46,10 +46,14 @@ module Dude
         it { expect(read(sand)[:now]).to eq '15 mins rake' }
         it { expect(read(typed(loop_text('')))[:now]).to eq '' }
         it { expect(read(sand, typed('stop the loop')).key?(:now)).to be false }
+        it { expect(read(typed([1, *part]))[:last]).to eq 'rake' }
+        it { expect(read(typed(nil))).to eq({}) }
       end
 
       context 'with a record that is not the human' do
         it { expect(read(typed('rake', 'origin' => task))).to eq({}) }
+        it { expect(read(%w[user])).to eq({}) }
+        it { expect(read(typed(nil).except('message'))).to eq({}) }
         it { expect(read(typed('rake', 'isMeta' => true))).to eq({}) }
         it { expect(read(typed('rake', 'isSidechain' => true))).to eq({}) }
         it { expect(read(typed('rake', 'isCompactSummary' => true))).to eq({}) }
@@ -117,6 +121,20 @@ module Dude
         it { expect(read(working('rake'))[:last]).to eq 'rake' }
         it { expect(read(sand, typing)[:last]).to eq 'stop the loop' }
         it { expect(read(sand, notice)[:last]).to eq loop_text('15 mins rake') }
+      end
+
+      context 'with an attachment that is not queued' do
+        let(:hook) do
+          {
+            'type' => 'attachment',
+            'attachment' => {
+              'type' => 'hook', 'prompt' => 'rake',
+              'origin' => { 'kind' => 'human' }
+            }
+          }
+        end
+
+        it { expect(read(hook)).to eq({}) }
       end
 
       context 'with no log' do

@@ -38,6 +38,12 @@ module Dude
       it('is silent') { expect(reason).to be_nil }
     end
 
+    context 'with a block that is no hash' do
+      let(:jobs) { [[asked, row(nil)]] }
+
+      it('is silent') { expect(reason).to be_nil }
+    end
+
     context 'with a hook error in front' do
       let(:stop) { 'PreToolUse:Agent hook error: time is up: x' }
 

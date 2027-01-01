@@ -17,19 +17,16 @@ module Dude
       let(:sonos) { ['1  sonos  1h  stuck'] }
       let(:nag) { ['1  nag  1h  stuck'] }
       let(:got) { sut.call(sut.rows) }
-      let(:rows_stubbed) { true }
 
       before do
         stub(Env).home { home }
-        stub(Files).glob("#{jobs}/*/state.json") { |pattern|
-          texts.keys.select { |file|
-            File.fnmatch(pattern, file)
-          }
-        }
+        stub(Files).glob("#{jobs}/*/state.json") do
+          texts.keys.grep(/state\.json\z/)
+        end
         texts.each { |path, text| stub(Files).read(path) { text } }
         stub(Clock).now { now }
         stub(Claude::Agents).new { agents }
-        stub(agents).rows('--all') { all_rows } if rows_stubbed
+        stub(agents).rows('--all') { all_rows }
       end
 
       def job(dir: 'a1b2c3d4', name: 'sonos', state: 'blocked',
@@ -128,6 +125,12 @@ module Dude
         let(:all_rows) { [{ 'id' => 'a1b2c3d4', 'name' => 'nag' }] }
 
         it('keeps the name from the job') { expect(got).to eq(sonos) }
+      end
+
+      describe 'a job with no name and no agent row' do
+        let(:texts) { job(name: nil) }
+
+        it('has no name') { expect(sut.names(nil)).to eq([nil]) }
       end
 
       describe 'a session waiting on a prompt' do
@@ -266,8 +269,6 @@ module Dude
 
       describe 'reads' do
         context 'when a blocked job is listed' do
-          let(:rows_stubbed) { false }
-
           before { mock(agents).rows('--all') { all_rows } }
 
           it('reads the agents once') { got }

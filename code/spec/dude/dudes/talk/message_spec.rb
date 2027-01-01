@@ -169,7 +169,7 @@ module Dude
           end
 
           it('takes the sender name given') do
-            expect(ordered).to include('loops')
+            expect(ordered.each_cons(2).to_a).to include(%w[--name loops])
           end
 
           context 'when haiku changed the text' do

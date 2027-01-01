@@ -79,9 +79,8 @@ module Dude
         end
 
         def cp(words)
-          case words
-          in [*title, 'cp', *rest] then lines(title, rest)
-          end
+          words => [*title, 'cp', *rest]
+          lines(title, rest)
         end
 
         def lines(title, rest)

@@ -19,7 +19,7 @@ module Dude
 
     after { timer.call }
 
-    it('goes in its own group first') { mock(Shell).set_group }
+    it('goes in its own group') { mock(Shell).set_group }
 
     it('looks at the pid every 0.05 seconds') { mock(Clock).pause(0.05) }
 

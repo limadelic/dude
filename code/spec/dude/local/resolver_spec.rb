@@ -431,6 +431,12 @@ module Dude
 
         describe '#indexed' do
           it('gives no entry') { expect(sut.indexed(['silo'])).to be_nil }
+
+          context 'with no home' do
+            before { stub(Files).realpath(home) { raise Files::Gone } }
+
+            it('gives no entry') { expect(sut.indexed(['silo'])).to be_nil }
+          end
         end
 
         context 'when the cwd is missing' do

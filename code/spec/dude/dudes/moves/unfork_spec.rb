@@ -151,6 +151,53 @@ module Dude
           it('moves nothing and gives no home') { expect(sut.call).to be_nil }
         end
       end
+
+      describe Unfork, 'when the name is not a fork' do
+        let(:sut) { described_class.new('wren', 'pine', 'plum', registry) }
+        let(:registry) { Object.new }
+        let(:row) { { 'type' => 'solo' } }
+
+        before { dont_allow(Roster).new }
+
+        context 'when the row is not a fork' do
+          before { stub(registry).roster { { 'wren' => row } } }
+
+          it('does nothing') { sut.call }
+        end
+
+        context 'when the name is not in the roster' do
+          before { stub(registry).roster { {} } }
+
+          it('does nothing') { sut.call }
+        end
+      end
+
+      describe Unfork, 'with a home that is there' do
+        let(:sut) { described_class.new('wren', 'pine', 'plum', registry) }
+        let(:registry) { Object.new }
+        let(:roster) { Object.new }
+        let(:home) { Object.new }
+        let(:heir) { Object.new }
+        let(:klass) { Object.new }
+        let(:row) { { 'parent' => 'otter', 'fork' => 'dew' } }
+
+        before do
+          stub(registry).roster { { 'wren' => row } }
+          stub(registry).doms { { 'plum' => { 'path' => '/plum' } } }
+          stub(Roster).new { roster }
+          stub(roster).unfork
+          stub(Home).new { home }
+          stub(home).path { '/plum/pine' }
+          stub(Files).exist?('/plum/pine') { true }
+          stub(Roster::Listener).for(:unfork) { klass }
+          stub(klass).new { heir }
+          stub(heir).aside
+          stub(heir).move
+          dont_allow(home).make
+        end
+
+        it('moves on without making the home') { sut.call }
+      end
     end
   end
 end

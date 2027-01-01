@@ -27,18 +27,31 @@ module Dude
       let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
       let(:head) { '{"message":{"content":"cut"}}' }
       let(:prompt) { 'cut' }
+      let(:found) { "a\nb" }
       subject(:jobs) { sub; sut.jobs('/t/sid.jsonl', prompt) }
 
       def sub
         stub(Files).glob('/t/sid/subagents/agent-*.jsonl') { [file] }
         stub(Files).head(file) { head }
-        stub(Files).found(file) { "a\nb" }
+        stub(Files).found(file) { found }
       end
 
       it('has the lines') { expect(jobs).to eq [["a\n", 'b']] }
 
       context 'with another prompt' do
         let(:prompt) { 'read' }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+
+      context 'with a file that is gone' do
+        let(:found) { nil }
+
+        it('is empty') { expect(jobs).to eq [] }
+      end
+
+      context 'with a head that is no row' do
+        let(:head) { '[]' }
 
         it('is empty') { expect(jobs).to eq [] }
       end

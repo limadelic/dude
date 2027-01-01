@@ -59,12 +59,10 @@ module Dude
 
         context 'when the local is there and the trash has its row' do
           let(:there) { true }
-          let(:trash) { Object.new }
           let(:local) { Object.new }
 
           before do
-            stub(Dudes::Moves::Trash::Rows).new { trash }
-            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(rows).newest('otter ⑂ kit') { '/trash/otter' }
             stub(Files).exist?('/trash/otter/CLAUDE.local.md') { false }
             stub(Dudes::Moves::Trash::Fork::Local).new('otter ⑂ kit') { local }
             mock(local).take('/trash/otter')
@@ -76,11 +74,9 @@ module Dude
 
         context 'when the trash has its row and its local' do
           let(:there) { true }
-          let(:trash) { Object.new }
 
           before do
-            stub(Dudes::Moves::Trash::Rows).new { trash }
-            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(rows).newest('otter ⑂ kit') { '/trash/otter' }
             stub(Files).exist?('/trash/otter/CLAUDE.local.md') { true }
             dont_allow(Dudes::Moves::Trash::Fork::Local).new
             dont_allow(Files).write(path, text)
@@ -91,11 +87,8 @@ module Dude
 
         context 'when the local is there and the trash has no row' do
           let(:there) { true }
-          let(:trash) { Object.new }
 
           before do
-            stub(Dudes::Moves::Trash::Rows).new { trash }
-            stub(trash).newest('otter ⑂ kit') { nil }
             dont_allow(Dudes::Moves::Trash::Fork::Local).new
             dont_allow(Files).write(path, text)
           end

@@ -34,6 +34,20 @@ module Dude
           end
         end
 
+        describe '#active?' do
+          context 'with a status file' do
+            before { stub(Files).exist?(status) { true } }
+
+            it('is active') { expect(sut.active?).to be true }
+          end
+
+          context 'with no status file' do
+            before { stub(Files).exist?(status) { false } }
+
+            it('is not active') { expect(sut.active?).to be false }
+          end
+        end
+
         describe '#read' do
           context 'with no status file' do
             before { stub(Files).exist?(status) { false } }

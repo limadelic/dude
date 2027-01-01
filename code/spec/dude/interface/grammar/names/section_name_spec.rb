@@ -71,6 +71,14 @@ module Dude
             it('refuses it') { expect { sut.call }.to raise_error(Refusal) }
           end
 
+          context 'when a session id is set' do
+            let(:words) { %w[todo] }
+
+            before { stub(Env).session { 'sid' } }
+
+            it('names no default dude') { expect(sut.call).to be_nil }
+          end
+
           context 'when no session id is set' do
             let(:words) { %w[todo] }
             let(:dude) { 'dude' }

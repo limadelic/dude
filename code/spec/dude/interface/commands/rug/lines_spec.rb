@@ -346,6 +346,19 @@ module Dude
           it('makes the section at the end') { subject }
         end
 
+        context 'with two sub sections of the same level' do
+          let(:part) { ["# Rules\n", "## One\n", "## Two\n", "- two\n"] }
+          let(:text) { "# Rules\n- one\n" }
+          let(:numbers) { [1] }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- one\n\n## Two\n- two\n")
+            mock(Terminal).puts('copied: 1')
+          end
+
+          it('copies it under the later sub section') { subject }
+        end
+
         context 'with a heading of the path in another section' do
           let(:part) { ["# Rules\n", "## How\n", "- two\n"] }
           let(:text) { "# Other\n## How\n- x\n\n# Rules\n- r\n" }

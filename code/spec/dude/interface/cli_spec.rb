@@ -177,6 +177,18 @@ module Dude
         end
       end
 
+      describe 'yolo alone' do
+        before { mock(Start::Yolo).new.mock!.run }
+
+        it('starts yolo') { cli(%w[yolo]) }
+      end
+
+      describe 'guide alone' do
+        before { mock(Start::Guide).new.mock!.run }
+
+        it('opens the guide') { cli(%w[guide]) }
+      end
+
       describe 'a NoDude from a command' do
         let(:known) { Object.new }
         let(:yes) { Object.new }

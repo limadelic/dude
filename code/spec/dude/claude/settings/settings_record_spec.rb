@@ -96,6 +96,15 @@ module Dude
             it('removes the file') { sut.put('timeout', nil) }
           end
 
+          context 'when the file is gone' do
+            let(:exists) { false }
+            let(:record) { { 'timeout' => timeout } }
+
+            before { dont_allow(Files).delete }
+
+            it('has no file to remove') { sut.put('timeout', nil) }
+          end
+
           context 'when nothing changes' do
             before do
               dont_allow(store).write

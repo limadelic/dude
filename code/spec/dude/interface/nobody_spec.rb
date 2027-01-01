@@ -40,6 +40,21 @@ module Dude
         let(:removed) { ['walter'] }
 
         it('says yolo') { expect(sut.list_text).to eq Nobody::YOLO }
+
+        context 'with a dude that is not removed' do
+          let(:names) { ['plum'] }
+
+          it('is empty') { expect(sut.list_text).to eq '' }
+        end
+
+        context 'with no dudes at all' do
+          let(:names) { [] }
+          let(:removed) { [] }
+
+          before { stub(yes).yes? { true } }
+
+          it('says to make one') { expect(sut.list_text).to eq Nobody::TEXT }
+        end
       end
 
       describe '#text' do

@@ -31,6 +31,7 @@ module Dude
           ['@ otter -rm', ['@ otter'], '-rm', []],
           ['dom fig forks rm', ['dom fig', 'forks'], 'rm', []],
           ['loops rm 1 3 4', ['loops'], 'rm', %w[1 3 4]],
+          ['loops rm walter', ['loops'], 'rm', %w[walter]],
           ['nags off', ['nags'], 'off', []],
           ['dom fig nags forks off', ['dom fig', 'nags', 'forks'], 'off', []],
           ['dom fig sort', ['dom fig'], 'sort', []],

@@ -10,6 +10,8 @@ module Dude
         let(:roster) { Object.new }
         let(:parked) { Object.new }
         let(:trash) { Object.new }
+        let(:rows) { Object.new }
+        let(:folder) { '/trash/o1' }
         let(:home) { '/fig/.claude/dudes/otter' }
         let(:row) { { 'id' => 'o1', 'type' => 'solo', 'home' => home } }
         let(:off) { { 'id' => 'o1', 'cwd' => '/fig' } }
@@ -26,6 +28,8 @@ module Dude
           stub(roster).sharers(home) { ['otter'] }
           stub(roster).forks('otter') { [] }
           stub(git).tracked?(home) { false }
+          stub(Trash::Rows).new { rows }
+          stub(rows).folder('o1') { folder }
         end
 
         describe '#call' do
@@ -96,7 +100,7 @@ module Dude
             before do
               stub(roster).forks('otter') { [{ 'fork' => 'kit' }] }
               stub_trash(row, home)
-              stub(Trash::Stay).new('otter', home, anything) { stay }
+              stub(Trash::Stay).new('otter', home, folder) { stay }
               mock(trash).put.ordered
               mock(stay).call.ordered
               mock(roster).drop('dudes', 'otter').ordered
@@ -120,7 +124,7 @@ module Dude
             stub(roster).drop('dudes', 'otter ⑂ kit')
             stub(parked).forget('otter ⑂ kit')
             stub(Trash::Fork::Local).new('otter ⑂ kit') { local }
-            mock(local).take(anything)
+            mock(local).take(folder)
           end
 
           it('takes the local of the fork to the trash') { sut.call }

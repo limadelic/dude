@@ -66,7 +66,7 @@ module Dude
       it { expect(bash("gh pr <<'EOF'\nsh -c 'gh issue list'\nEOF")).to be_nil }
     end
 
-    context 'with other gh and git' do
+    context 'with other gh and gh in a word' do
       it { expect(bash('gh pr list')).to be_nil }
       it { expect(bash('gh run view 1')).to be_nil }
       it { expect(bash('gh api repos/acme/app/actions/runs')).to be_nil }
@@ -74,6 +74,14 @@ module Dude
       it { expect(agent('the issue of the human')).to be_nil }
       it { expect(bash('tough issue list')).to be_nil }
       it { expect(bash('high project plan')).to be_nil }
+    end
+
+    context 'with a tool that is no shell or agent' do
+      it { expect(reason('Read', { 'command' => 'gh issue list' })).to be_nil }
+    end
+
+    context 'with a tool input that is no hash' do
+      it { expect(reason('Bash', nil)).to be_nil }
     end
 
     context 'with the owner' do

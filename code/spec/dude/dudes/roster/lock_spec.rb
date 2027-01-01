@@ -35,5 +35,13 @@ module Dude
         end
       end
     end
+
+    describe Roster::Lock, 'when the folder cannot be made' do
+      let(:sut) { described_class.new('/fig/roster.json') }
+
+      before { stub(Files).mkdir_p('/fig') { raise 'no' } }
+
+      it('raises the error') { expect { sut.hold { 1 } }.to raise_error('no') }
+    end
   end
 end

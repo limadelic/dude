@@ -23,13 +23,6 @@ module Dude
             }
           end
           let(:names) { roster.keys }
-          let(:sections) do
-            {
-              ['wren.md', 'todo'] => ["- water\n"],
-              ['wren ⑂ sprig.md', 'todo'] => ["- call\n"],
-              ['oak.md', 'todo'] => ["- rake\n"]
-            }
-          end
 
           before do
             stub(Claude::Job::Reader).new { reader }
@@ -42,11 +35,6 @@ module Dude
               'wren ⑂ sprig.md'
             end
             stub(Local::Resolver).path_of('oak') { 'oak.md' }
-            sections.each do |(path, verb), section|
-              body = Object.new
-              stub(body).lines { section }
-              stub(Local::Body).new(path, verb) { body }
-            end
           end
 
           describe '.heading' do
@@ -58,6 +46,15 @@ module Dude
           describe '#call' do
             context 'with a solo, its fork and a core' do
               before do
+                water = Object.new
+                stub(water).lines { ["- water\n"] }
+                stub(Local::Body).new('wren.md', 'todo') { water }
+                sprig = Object.new
+                stub(sprig).lines { ["- call\n"] }
+                stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { sprig }
+                oak = Object.new
+                stub(oak).lines { ["- rake\n"] }
+                stub(Local::Body).new('oak.md', 'todo') { oak }
                 mock(Terminal).puts("wren\n1  water\n").ordered
                 mock(Terminal).puts("wren ⑂ sprig\n1  call\n").ordered
                 mock(Terminal).puts("oak\n1  rake\n").ordered
@@ -72,7 +69,12 @@ module Dude
               let(:words) { %w[@ wren ⑂ sprig todo] }
               let(:names) { ['wren ⑂ sprig'] }
 
-              before { mock(Terminal).puts("wren ⑂ sprig\n1  call\n") }
+              before do
+                sprig = Object.new
+                stub(sprig).lines { ["- call\n"] }
+                stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { sprig }
+                mock(Terminal).puts("wren ⑂ sprig\n1  call\n")
+              end
 
               it 'prints the name and the section lines of the fork itself' do
                 sut.call
@@ -86,6 +88,9 @@ module Dude
               let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
               before do
+                water = Object.new
+                stub(water).lines { ["- water\n"] }
+                stub(Local::Body).new('wren.md', 'todo') { water }
                 mock(Terminal).puts(
                   "\e[38;2;0;0;0;48;2;22;163;74mwren\e[0m\n1  water\n"
                 )
@@ -107,6 +112,9 @@ module Dude
               let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
 
               before do
+                sprig = Object.new
+                stub(sprig).lines { ["- call\n"] }
+                stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { sprig }
                 mock(Terminal).puts(
                   "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n1  call\n"
                 )
@@ -121,7 +129,12 @@ module Dude
               let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
               let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
 
-              before { mock(Terminal).puts("wren\n1  water\n") }
+              before do
+                water = Object.new
+                stub(water).lines { ["- water\n"] }
+                stub(Local::Body).new('wren.md', 'todo') { water }
+                mock(Terminal).puts("wren\n1  water\n")
+              end
 
               it(
                 'prints the name line plain, with no escape codes'
@@ -131,9 +144,13 @@ module Dude
             context 'when the verb is rules' do
               let(:words) { %w[ls rules] }
               let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'rules'] => ["- rule\n"] } }
 
-              before { mock(Terminal).puts("wren\n1  rule\n") }
+              before do
+                rule = Object.new
+                stub(rule).lines { ["- rule\n"] }
+                stub(Local::Body).new('wren.md', 'rules') { rule }
+                mock(Terminal).puts("wren\n1  rule\n")
+              end
 
               it('prints the lines of the rules section') { sut.call }
             end
@@ -141,18 +158,26 @@ module Dude
             context 'when the verb is riley' do
               let(:words) { %w[ls riley] }
               let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'riley'] => ["- keep\n"] } }
 
-              before { mock(Terminal).puts("wren\n- keep\n") }
+              before do
+                keep = Object.new
+                stub(keep).lines { ["- keep\n"] }
+                stub(Local::Body).new('wren.md', 'riley') { keep }
+                mock(Terminal).puts("wren\n- keep\n")
+              end
 
               it('prints the riley lines as they are') { sut.call }
             end
 
             context 'when no dude has a section line' do
               let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'todo'] => [] } }
 
-              before { mock(Terminal).puts('no todos') }
+              before do
+                body = Object.new
+                stub(body).lines { [] }
+                stub(Local::Body).new('wren.md', 'todo') { body }
+                mock(Terminal).puts('no todos')
+              end
 
               it('says no todos in one line') { sut.call }
             end
@@ -160,9 +185,13 @@ module Dude
             context 'when a named dude has no section line' do
               let(:words) { %w[@ wren todo] }
               let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'todo'] => [] } }
 
-              before { mock(Terminal).puts("wren\nno todos") }
+              before do
+                body = Object.new
+                stub(body).lines { [] }
+                stub(Local::Body).new('wren.md', 'todo') { body }
+                mock(Terminal).puts("wren\nno todos")
+              end
 
               it('prints the name above no todos') { sut.call }
             end
@@ -170,11 +199,27 @@ module Dude
             context 'when the rules section is empty' do
               let(:words) { %w[ls rules] }
               let(:names) { ['wren'] }
-              let(:sections) { { ['wren.md', 'rules'] => [] } }
 
-              before { mock(Terminal).puts('no rules') }
+              before do
+                body = Object.new
+                stub(body).lines { [] }
+                stub(Local::Body).new('wren.md', 'rules') { body }
+                mock(Terminal).puts('no rules')
+              end
 
               it('says no rules in one line') { sut.call }
+            end
+
+            context 'when the section is cut or set' do
+              let(:words) { %w[todo rm 1] }
+              let(:edit) { Object.new }
+
+              before do
+                stub(ListEdit).new(words, registry) { edit }
+                mock(edit).call
+              end
+
+              it('hands the edit to ListEdit') { sut.call }
             end
 
             context 'when no dude is named' do
@@ -184,6 +229,9 @@ module Dude
               end
 
               before do
+                sprig = Object.new
+                stub(sprig).lines { ["- call\n"] }
+                stub(Local::Body).new('wren ⑂ sprig.md', 'todo') { sprig }
                 stub(Claude::Session).current { session }
                 stub(session).name { 'wren ⑂ sprig' }
                 stub(CallerSection).new(
@@ -254,6 +302,19 @@ module Dude
               end
 
               it('aborts') { expect { sut.call }.to raise_error('aborted') }
+            end
+
+            context 'when the local and the global are empty' do
+              let(:path) { 'wren.md' }
+              let(:global_lines) { [] }
+
+              before do
+                stub(Local::Body).new('wren.md', 'todo') { body }
+                mock(Terminal).puts('wren.md').ordered
+                mock(Terminal).puts('no todos').ordered
+              end
+
+              it('says no todos under the local path') { sut.call }
             end
           end
 
@@ -336,6 +397,15 @@ module Dude
               end
 
               it('prints only the local') { sut.call }
+            end
+
+            context 'when the caller has no local file' do
+              before do
+                stub(own).path { nil }
+                mock(Terminal).abort(anything) { raise 'aborted' }
+              end
+
+              it { expect { sut.call }.to raise_error('aborted') }
             end
           end
         end

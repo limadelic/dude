@@ -135,6 +135,19 @@ module Dude
 
           it('writes nothing') { expect { sut.call }.to raise_error(Refusal) }
         end
+
+        describe MoveCommand, 'rename into a bad name' do
+          let(:sut) do
+            described_class.new(%w[@ otter mv wa*lt dom plum], :rows, nil)
+          end
+
+          before do
+            mock(Terminal).warn(Usage::TEXT)
+            mock(Terminal).exit(1) { raise SystemExit }
+          end
+
+          it { expect { sut.call }.to raise_error(SystemExit) }
+        end
       end
     end
   end

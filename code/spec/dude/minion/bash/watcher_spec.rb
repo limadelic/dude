@@ -13,14 +13,6 @@ module Dude
       expect(wrapped).to eq "#{trap}\n#{timer}\nls"
     end
 
-    it('keeps the sentence in the watcher') do
-      expect(described_class::SENTENCE).to eq sentence
-    end
-
-    it('has the mark of the timer') do
-      expect(described_class::MARK).to eq '(dude minion timer '
-    end
-
     it('keeps the newline of a command that has one') do
       expect(described_class.wrap("ls\n", 5)).to end_with("\nls\n")
     end

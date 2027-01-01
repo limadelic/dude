@@ -58,6 +58,7 @@ module Dude
         it { expect(delete('a1b2c3', peers(order))).to be_nil }
         it { expect(delete('a1b2c3', peers(order, 'shell'))).to eq refused }
         it { expect(delete('c0ffee42', peers(order))).to eq refused }
+        it { expect(delete('a1b2', peers(order))).to eq refused }
         it { expect(cron('rake', peers(order))).to eq refused }
         it { expect(delete('a1b2c3', peers('stop the loop'))).to eq refused }
 
@@ -85,6 +86,10 @@ module Dude
         it { expect(repeat('check the build', thanks)).to be_nil }
         it { expect(repeat('rake the garden', thanks)).to eq refused }
         it { expect(repeat('check the build and more', thanks)).to eq refused }
+
+        let(:timed) { { last: 'thanks', loop: '5m' } }
+
+        it { expect(repeat('', timed)).to eq refused }
       end
 
       context 'with an autonomous mark after a bare loop' do

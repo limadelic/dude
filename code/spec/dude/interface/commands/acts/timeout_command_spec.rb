@@ -153,6 +153,19 @@ module Dude
             it('loads the roster') { run }
           end
 
+          describe 'with a dude switched off' do
+            let(:words) { %w[@ otter timeout off] }
+
+            before do
+              stub(registry).load
+              mock(saved).change(:dude, 'otter', nil)
+              stub(saved).of('otter', 'fig') { [10, 'dom fig'] }
+              mock(Terminal).puts('10 dom fig')
+            end
+
+            it('clears the time of the dude') { run }
+          end
+
           describe 'with two names' do
             let(:words) { %w[@ otter @ crow timeout] }
 

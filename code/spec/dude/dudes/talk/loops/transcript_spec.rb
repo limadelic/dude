@@ -52,6 +52,27 @@ module Dude
         it('has no task') { expect(sut.replay(tasks)).to eq({}) }
       end
 
+      context 'with a text item that names a delete' do
+        let(:lines) do
+          [
+            line(
+              'type' => 'text', 'name' => 'CronDelete',
+              'input' => { 'id' => 'a1' }
+            )
+          ]
+        end
+        let(:tasks) { { 'a1' => tide } }
+
+        it('keeps the tasks') { expect(sut.replay(tasks)).to eq('a1' => tide) }
+      end
+
+      context 'with a tool that is not cron' do
+        let(:lines) { [use('toolu_c', 'Cron', 'id' => 'a1')] }
+        let(:tasks) { { 'a1' => tide } }
+
+        it('keeps the tasks') { expect(sut.replay(tasks)).to eq('a1' => tide) }
+      end
+
       context 'with a create that carries an id' do
         let(:lines) { [use('toolu_b2', 'CronCreate', { 'id' => 'a1' })] }
         let(:tasks) { { 'a1' => tide } }
