@@ -35,6 +35,12 @@ module Dude
             [say(@name, @new), *rest]
           end
 
+          def renamed(name)
+            return name unless name == @name || marked?(name)
+
+            @new + name.delete_prefix(@name)
+          end
+
           private
 
           def say(old, new)
@@ -46,12 +52,6 @@ module Dude
           end
 
           def changed = names.reject { |old, new| old == new }
-
-          def renamed(name)
-            return name unless name == @name || marked?(name)
-
-            @new + name.delete_prefix(@name)
-          end
 
           def old_names
             [@name, *all_names.select { |name| fork?(name) }]

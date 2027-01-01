@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/trash/rows'
+require_relative '../../../../../lib/dude/dudes/moves/rename/family'
 
 module Dude
   module Dudes
@@ -80,6 +81,42 @@ module Dude
 
           it('gives nil when no row has the name') do
             expect(sut.newest('gull')).to be_nil
+          end
+        end
+
+        describe '#rename' do
+          let(:lark) do
+            { 'name' => 'lark ⑂ kit', 'roster' => { 'parent' => 'lark' } }
+          end
+          let(:gull) do
+            { 'name' => 'gull ⑂ kit', 'roster' => { 'parent' => 'gull' } }
+          end
+          let(:kept) do
+            { 'name' => 'larkx ⑂ kit', 'roster' => { 'parent' => 'larkx' } }
+          end
+
+          let(:names) { { 'lark' => 'larkx' } }
+          let(:family) { Rename::Family }
+
+          before do
+            stub(Files).entries('/tmp/x/rm') { %w[e f] }
+            stub(Files).json('/tmp/x/rm/e/row.json') { lark }
+            stub(Files).json('/tmp/x/rm/f/row.json') { gull }
+          end
+
+          context 'with a fork of the old name' do
+            before { mock(Files).save('/tmp/x/rm/e/row.json', kept) }
+
+            it('saves it with the new name') { sut.rename(names, family) }
+          end
+
+          context 'with a fork of another parent' do
+            before do
+              stub(Files).entries('/tmp/x/rm') { %w[f] }
+              dont_allow(Files).save
+            end
+
+            it('does not save it') { sut.rename(names, family) }
           end
         end
       end

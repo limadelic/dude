@@ -123,3 +123,18 @@ Feature: Rm of a dude with a live fork
       """
       back: otter
       """
+
+  Scenario: A removed fork follows the new name of its parent
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" set task write the sheet
+    * > dude "otter ⑂ kit" rm
+      | removed: otter ⑂ kit |
+    * > dude otter mv otterx
+      | otter is otterx now |
+    * > dude "otterx ⑂ kit" on
+      """
+      back: otterx ⑂ kit
+      """
+    * > cat ~/fig/.claude/dudes/otterx/CLAUDE.local.kit.md
+      | task: write the sheet |

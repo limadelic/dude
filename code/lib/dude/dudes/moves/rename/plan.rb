@@ -11,7 +11,7 @@ module Dude
           end
 
           def moves
-            [park, *sessions, roster, [:folder]]
+            [park, *sessions, roster, trash, [:folder]]
           end
 
           private
@@ -25,6 +25,8 @@ module Dude
           end
 
           def roster = [:roster, @names, @homes]
+
+          def trash = [:trash, @names]
         end
       end
     end
