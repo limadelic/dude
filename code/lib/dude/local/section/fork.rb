@@ -2,6 +2,7 @@ require_relative '../resolver'
 require_relative '../../files'
 require_relative '../../dudes/moves/trash/rows'
 require_relative '../../dudes/moves/trash/fork/local'
+require_relative 'title'
 
 module Dude
   module Local
@@ -21,7 +22,7 @@ module Dude
           return unless path && Files.directory?(File.dirname(path))
           return if Files.exist?(path) && !clear
 
-          Files.write(path, "# #{@name}\n")
+          Files.write(path, Title.line(@name))
           @made = path
         end
 

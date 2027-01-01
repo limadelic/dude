@@ -35,6 +35,37 @@ Feature: The Locals section of a core lists its live forks
       - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
       """
 
+  Scenario: Mv of a fork moves its local to the new name
+    * > dude "otter ⑂ dew" set task write the sheet
+    * > dude "otter ⑂ dew" mv "otter ⑂ mist"
+      | otter ⑂ dew is otter ⑂ mist now |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.mist.md
+      | task: write the sheet |
+
+  Scenario: Mv of a new fork retitles its local
+    * > dude otter new fork kit
+      | 🔴 fig             |
+      | ~otter            |
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" mv "otter ⑂ pip"
+      | otter ⑂ kit is otter ⑂ pip now |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.pip.md
+      """
+      # otter ⑂ pip
+      """
+
+  Scenario: A new fork that gets a plain name is titled with it
+    * > dude otter new fork kit
+      | 🔴 fig             |
+      | ~otter            |
+      | made: otter ⑂ kit |
+    * > dude "otter ⑂ kit" mv pip
+      | otter ⑂ kit is pip now |
+    * > cat ~/fig/.claude/dudes/pip/CLAUDE.local.md
+      """
+      # pip
+      """
+
   Scenario: Mv of a fork to a name of its own drops its row
     * > dude otter ⑂ dew mv crow
       | otter ⑂ dew is crow now |

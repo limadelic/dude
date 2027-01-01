@@ -98,6 +98,22 @@ module Dude
         end
       end
 
+      describe '#row_of' do
+        let(:trash) { Object.new }
+
+        before do
+          stub(Moves::Trash::Rows).new { trash }
+          stub(trash).row('fig') { { 'dom' => 'fig' } }
+        end
+
+        it('gives the row of a parent in the roster') do
+          expect(sut.row_of('oak')).to eq(roster['oak'])
+        end
+        it('gives the row of a removed parent from the trash rows') do
+          expect(sut.row_of('fig')).to eq({ 'dom' => 'fig' })
+        end
+      end
+
       describe '#answering' do
         let(:roster) do
           { 'otter' => {}, 'fig.oak' => {}, 'oak ⑂ feat' => {} }

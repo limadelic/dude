@@ -78,12 +78,17 @@ module DudeGrammar
   end
 
   OLD_SILOS = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
-  ROSTER_FILES = ['.claude/dude/roster.json', OLD_SILOS].freeze
+  ROSTER_FILES = [
+    '.claude/dude/roster.json',
+    OLD_SILOS,
+    'scratch/rm/*/row.json'
+  ].freeze
 
   def home_roster
     ROSTER_FILES.each do |rel|
-      path = File.join(@home, rel)
-      File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
+      Dir.glob(File.join(@home, rel)).each do |path|
+        File.write(path, File.read(path).gsub('$HOME', @home))
+      end
     end
   end
 

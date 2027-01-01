@@ -2,6 +2,7 @@ require_relative '../../files'
 require_relative '../roster'
 require_relative '../roster/listener'
 require_relative '../home'
+require_relative '../place'
 require_relative 'trash/fork/notes'
 
 module Dude
@@ -23,7 +24,7 @@ module Dude
           return unless fork?
 
           files
-          Roster.new.unfork('dudes', @new, home_path)
+          Roster.new.unfork('dudes', @new, folder)
         end
 
         private
@@ -31,7 +32,7 @@ module Dude
         def fork? = @row&.key?('fork') && !@new.include?('⑂')
 
         def files
-          return unless @dom
+          return unless folder
 
           heir.aside
           make
@@ -39,17 +40,26 @@ module Dude
           ForkNotes.new(@name).move(@row['id']) if @row['id']
         end
 
-        def home_path = @dom && home.path
+        def folder = @dom ? home.path : beside
+
+        def beside
+          row = @registry.parentage.row_of(parent)
+          parent_home = row&.dig('home')
+          Place.make(Place.start(parent_home), @new) if parent_home
+        end
 
         def make
+          return Files.mkdir_p(folder) unless @dom
+
           home.make unless Files.exist?(home.path)
         end
 
         def heir
-          @heir ||= Listener.for(:unfork).new(parent, @row['fork'], home.path)
+          @heir ||= Listener.for(:unfork).new(parent, fork_name, folder, @new)
         end
 
         def parent = @row['parent']
+        def fork_name = @row['fork']
 
         def home
           @home ||= Home.new(@registry.doms.dig(@dom, 'path'), @dom, @new)

@@ -2,6 +2,8 @@ require_relative '../resolver'
 require_relative '../folder'
 require_relative '../../files'
 require_relative '../../dudes/moves/bak'
+require_relative '../../dudes/parentage'
+require_relative 'title'
 
 module Dude
   module Local
@@ -10,11 +12,13 @@ module Dude
         Resolver = Dude::Local::Resolver
         Folder = Dude::Local::Folder
         Bak = Dudes::Moves::Bak
+        MARK = Dudes::Parentage::MARK
 
-        def initialize(parent, fork, home)
+        def initialize(parent, fork, home, name)
           @parent = parent
           @fork = fork
           @home = home
+          @name = name
         end
 
         def aside
@@ -22,10 +26,15 @@ module Dude
         end
 
         def move
-          Files.mv(local, own) if local?
+          return unless local?
+
+          Files.mv(local, own)
+          Title.new(own, old_name, @name).call
         end
 
         private
+
+        def old_name = "#{@parent}#{MARK}#{@fork}"
 
         def local? = local && Files.exist?(local)
 

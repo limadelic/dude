@@ -152,3 +152,18 @@ Feature: Mv gives a dude a new name
       elm
         ~elm.wren
       """
+
+  @roster:plainfork
+  Scenario: A fork of a dude with no dom moves its task to the plain name
+    * > dude "api ⑂ kit" set task write the sheet
+    * > dude "api ⑂ kit" mv kat
+      | api ⑂ kit is kat now |
+    * > cat ~/pan/.claude/dudes/kat/CLAUDE.local.md
+      | task: write the sheet |
+
+  @roster:removedparent
+  Scenario: A fork of a removed dude moves its task to the plain name
+    * > dude "api ⑂ kit" mv kat
+      | api ⑂ kit is kat now |
+    * > cat ~/pan/.claude/dudes/kat/CLAUDE.local.md
+      | task: write the sheet |

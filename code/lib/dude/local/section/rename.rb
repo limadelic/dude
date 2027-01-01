@@ -1,7 +1,7 @@
 require_relative '../../files'
-require_relative '../../dudes/parentage'
 require_relative '../key/section'
 require_relative 'index'
+require_relative 'moved_fork'
 
 module Dude
   module Local
@@ -10,7 +10,6 @@ module Dude
         Section = Key::Section
         HEADING = Index::HEADING
         ROW = Index::ROW
-        MARK = Dudes::Parentage::MARK
 
         def initialize(home, target, names)
           @home = home
@@ -18,7 +17,10 @@ module Dude
           @names = names
         end
 
-        def call = edit_local
+        def call
+          edit_local
+          @names.each { |old, new| MovedFork.new(@home, old, new).call }
+        end
 
         private
 
@@ -50,11 +52,9 @@ module Dude
         end
 
         def short_names
-          @names.to_h { |old, new| [last_fork(old), last_fork(new)] }
-        end
-
-        def last_fork(name)
-          name.split(MARK).last
+          @names.to_h do |old, new|
+            [MovedFork.last_fork(old), MovedFork.last_fork(new)]
+          end
         end
 
         def row_path(path)
