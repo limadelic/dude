@@ -1,26 +1,30 @@
 @roster:whoami
-Feature: Guide opens the guide of the book
+Feature: Guide
 
-  Scenario: Guide starts xvcd
-    * > dude guide
-      """
-      the guide is open
-      """
+  Rule: Guide opens the guide of the book
 
-  @xvcd:none
-  Scenario: With no xvcd guide says what to install
-    * > dude guide
-      """
-      no xvcd, run gem install xvcd
-      """
+    Scenario: Guide starts xvcd
+      * > dude guide
+        """
+        the guide is open
+        """
 
-  Scenario Outline: Guide takes no name and nothing after it, for <words>
-    * > dude <words>
-      """
-      Usage: dude FILTERS [COMMAND]
-      """
+  Rule: With no xvcd or with words guide says so
 
-    Examples:
-      | words       |
-      | guide opus  |
-      | guide --big |
+    @xvcd:none
+    Scenario: With no xvcd guide says what to install
+      * > dude guide
+        """
+        no xvcd, run gem install xvcd
+        """
+
+    Scenario Outline: Guide takes no name and nothing after it, for <words>
+      * > dude <words>
+        """
+        Usage: dude FILTERS [COMMAND]
+        """
+
+      Examples:
+        | words       |
+        | guide opus  |
+        | guide --big |
