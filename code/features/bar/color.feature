@@ -31,6 +31,18 @@ Feature: Color
   Rule: In a shell that is no dude, color acts on the dude named dude
 
     @roster:duded
+    Scenario: Color shows the color of dude
+      * > dude ls
+        """
+        elm
+          1  dude
+          2  swift
+          3  wren
+        """
+      * > dude color
+        | default |
+
+    @roster:duded
     Scenario: A color paints dude
       * > dude color orange
         | elm  |

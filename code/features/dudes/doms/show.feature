@@ -41,7 +41,7 @@ Feature: Doms show
         | unknown dom: nope |
 
     @roster:retired
-    Scenario: A dom that is not in the roster is unknown
+    Scenario: A dom that is not in the list of dudes is unknown
       * > dude dom gecko
         | unknown dom: gecko |
 

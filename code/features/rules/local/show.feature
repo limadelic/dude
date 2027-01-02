@@ -171,7 +171,7 @@ Feature: Local show
       * > dude local
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
-    @roster:whoami @roster:sprigless @dude:sprig
+    @roster:sprigless @dude:sprig
     Scenario: Local with no local file says so
       * > dude local
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
