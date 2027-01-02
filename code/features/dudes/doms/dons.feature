@@ -15,7 +15,7 @@ Feature: Dons
         | 🎳 plum.finch |
 
     @roster:donned
-    Scenario: A dom shows its don in the dons row format
+    Scenario: A dom shows its don in the line of dons
       * > dude don fig
         | 🔴 fig.finch |
 
@@ -31,7 +31,7 @@ Feature: Dons
         | 🐝 bee |
 
     @roster:claimed
-    Scenario: A dom with a CLAUDE.md don shows it in the dons row format
+    Scenario: A dom with a CLAUDE.md don shows it in the line of dons
       * > dude don ant
         | 🐜 ada |
 
@@ -51,16 +51,16 @@ Feature: Dons
         lark
         """
 
-  Rule: -fork leaves out the rows of forks
+  Rule: -fork leaves out the lines of forks
 
     @roster:figforks
-    Scenario: Dons with -fork lists the dons with no fork rows
+    Scenario: Dons with -fork lists the dons with no fork lines
       * > dude dons -fork
         | 🔴 otter |
         | 🎳 crow  |
 
     @roster:figforks
-    Scenario: Dons without an opt word keep the fork rows
+    Scenario: Dons without an opt word keep the fork lines
       * > dude dons
         | 🔴 otter     |
         | reed ⑂ feat |

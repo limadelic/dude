@@ -37,7 +37,7 @@ Feature: Find
         """
 
     @roster:painted
-    Scenario: After forks, a name with a star still finds the whole name
+    Scenario: After forks, a name with a star finds the whole name too
       * > dude forks plum*
         """
         plum
@@ -149,7 +149,7 @@ Feature: Find
   Rule: A ⑂ in the name alone does not make a fork
 
     @roster:forkprop
-    Scenario: A dude with a fork name in its row is a fork
+    Scenario: A dude that the list shows with a fork name is a fork
       * > dude forks
         | fig |
         | otter ⑂ feat |

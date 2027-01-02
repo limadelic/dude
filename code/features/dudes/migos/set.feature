@@ -15,7 +15,7 @@ Feature: Set
   Rule: A dude is one time in the list, by its full name
 
     @roster:migos @dude:otter
-    Scenario: A name that has a fork is still that dude
+    Scenario: A name that has a fork is that dude
       * > dude migos set kite wren
       * > dude migos
         """
@@ -94,7 +94,7 @@ Feature: Set
         """
 
     @roster:migos @dude:otter
-    Scenario: A dude that comes back keeps only the migos that are still there
+    Scenario: A dude that comes back keeps only the migos that are there
       * > dude migos set kite wren
       * > dude otter rm
         | removed: otter |

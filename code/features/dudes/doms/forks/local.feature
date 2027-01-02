@@ -1,4 +1,4 @@
-Feature: Own local
+Feature: Local
 
   Rule: A fork has a local of its own
 

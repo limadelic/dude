@@ -1,4 +1,4 @@
-Feature: Find
+Feature: Idols
 
   Rule: A short name lists the idol of each dom
 
@@ -58,7 +58,7 @@ Feature: Find
   Rule: A name with a star lists the idols and their forks
 
     @roster:benito
-    Scenario: An idol glob lists the idols and their forks
+    Scenario: An idol name with a star lists the idols and their forks
       * > dude idols *benito*
         | benito |
         | benito |
@@ -80,3 +80,23 @@ Feature: Find
     Scenario: An unknown idol role fails
       * > dude idol gecko
         | no idol named gecko |
+
+  Rule: An idol or a don prints its role line
+
+    @roster:roled
+    Scenario: The idols of a set print their own role line
+      * > dude idols role
+        | benito  walks the dogs |
+        | fig.finch  keeps the fig nest |
+
+    @roster:roled
+    Scenario: A don prints its own role line
+      * > dude otter role
+        | otter  runs the otter core |
+
+  Rule: A fork prints the role line of its idol
+
+    @roster:roledgone
+    Scenario: A fork of a removed idol prints the role line of its parent
+      * > dude rec.benito ⑂ pup role
+        | benito  walks the dogs |

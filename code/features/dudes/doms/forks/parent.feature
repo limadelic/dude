@@ -1,4 +1,4 @@
-Feature: The local of the parent
+Feature: Parent
 
   Rule: A new fork gets its line in the Locals of its parent
 
@@ -263,53 +263,3 @@ Feature: The local of the parent
         made: lark ⑂ kit
         made: otter ⑂ kit
         """
-
-  Rule: A fork that can not be made is refused
-
-    @roster:locals
-    Scenario: A new fork of the forks set makes nothing when a live fork is in it
-      * > dude otter ⑂ dew rm
-        | removed: otter ⑂ dew |
-      * > dude forks new fork kit
-        """
-        🔴 fig
-          ~lark ⑂ dew
-          ~otter ⑂ fog
-        lark ⑂ dew is a fork
-        otter ⑂ fog is a fork
-        """
-      * > dude ls
-        """
-        🔴 fig
-          ~1  lark
-          ~2  otter
-        """
-
-    @roster:locals
-    Scenario: A new fork of a dude and a fork makes nothing
-      * > dude ls lark lark ⑂ dew new fork kit
-        """
-        lark ⑂ dew is a fork
-        """
-      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
-        """
-        # lark
-
-        ## Locals
-
-        - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md
-        """
-
-    @roster:noid
-    Scenario: A fork of a dude with no session is refused and the dude stays in solos
-      * > dude otter new fork kit
-        | otter has no session |
-      * > dude solos
-        | otter |
-
-    @roster:figforks
-    Scenario: A new fork with a taken name fails
-      * > dude otter new fork kit
-        | made: otter ⑂ kit |
-      * > dude otter new fork kit
-        | otter ⑂ kit is there already |

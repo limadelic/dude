@@ -1,4 +1,11 @@
-Feature: Fork
+Feature: Rm
+
+  Rule: Rm strikes the fork through
+
+    @roster:painted
+    Scenario: Fork rm strikes the fork through
+      * > dude fork tern rm
+        | removed: plum.finch ⑂ tern |
 
   Rule: A live fork stays, with its local, when its dude goes
 

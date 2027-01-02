@@ -1,5 +1,5 @@
 @roster:migos @dude:wren
-Feature: Migos of another dude
+Feature: Others
 
   Rule: A name before migos is the owner
 

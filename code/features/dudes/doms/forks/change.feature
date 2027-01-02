@@ -26,12 +26,6 @@ Feature: Change
         1
         """
 
-  Rule: Rm strikes the fork through
-
-    Scenario: Fork rm strikes the fork through
-      * > dude fork tern rm
-        | removed: plum.finch ⑂ tern |
-
   Rule: Mv gives a fork a new name or a new dom
 
     Scenario: Fork mv with a new name gives the fork that name

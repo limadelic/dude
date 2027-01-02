@@ -1,4 +1,4 @@
-Feature: Dom
+Feature: Rm
 
   Rule: Rm strikes a dom in the list, and -rm brings it back
 
