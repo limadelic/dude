@@ -37,6 +37,10 @@ Feature: Rm takes a removed dude out of ls for good
       """
         ~1  reed
       """
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
+      """
+      reed
+      """
     * > dude walter off
       """
       walter is removed, bring it back with: dude walter on
