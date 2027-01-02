@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/unfork'
 require_relative '../../../../lib/dude/dudes/moves/trash/fork/notes'
-require_relative '../../../../lib/dude/dudes/moves/fork_words'
+require_relative '../../../../lib/dude/dudes/moves/trash/fork/words'
 
 module Dude
   module Dudes
@@ -50,7 +50,7 @@ module Dude
             stub(heir).aside
             stub(heir).move
             stub(home).make
-            stub(ForkWords).new { words }
+            stub(Trash::Fork::Words).new { words }
             stub(words).aside
             stub(words).move
           end

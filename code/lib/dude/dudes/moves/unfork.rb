@@ -4,7 +4,7 @@ require_relative '../roster/listener'
 require_relative '../home'
 require_relative '../place'
 require_relative 'trash/fork/notes'
-require_relative 'fork_words'
+require_relative 'trash/fork/words'
 
 module Dude
   module Dudes
@@ -12,6 +12,7 @@ module Dude
       class Unfork
         Listener = Roster::Listener
         ForkNotes = Trash::Fork::Notes
+        ForkWords = Trash::Fork::Words
 
         def initialize(name, new_name, dom, registry)
           @name = name
