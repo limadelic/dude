@@ -2,11 +2,11 @@ module Dude
   module Interface
     module Commands
       module Power
-        Back = Dudes::Moves::Trash::Back
-        Dom = Dudes::Moves::Trash::Dom
-        Relaunch = Dudes::Sleep::Relaunch
-        Retirement = Dudes::Dom::Retirement
-        Roster = Dudes::Roster
+        StubbedBack = Dudes::Moves::Trash::Back
+        StubbedDom = Dudes::Moves::Trash::Dom
+        StubbedRelaunch = Dudes::Sleep::Relaunch
+        StubbedRetirement = Dudes::Dom::Retirement
+        StubbedRoster = Dudes::Roster
 
         shared_context 'restore with stubs' do
           let(:sut) do
@@ -26,14 +26,14 @@ module Dude
           let(:known) { Object.new }
 
           before do
-            stub(Back).new(anything, registry) { back }
+            stub(StubbedBack).new(anything, registry) { back }
             stub(back).call { false }
             stub(back).refused? { false }
             stub(Env).session { 'g1' }
             stub(Pending).new(words, retired, 'g1') { pending }
             stub(pending).call { targets }
-            stub(Back).sessioned?(anything) { true }
-            stub(Roster).new { writer }
+            stub(StubbedBack).sessioned?(anything) { true }
+            stub(StubbedRoster).new { writer }
             stub(registry).removed { [] }
             stub(registry).removed_rows { {} }
             stub(registry).roster { {} }
@@ -45,23 +45,23 @@ module Dude
             targets.each do |name, _id, _folder|
               mock(writer).restore('dudes', name).ordered
             end
-            mock(Relaunch).new(targets) { relaunch }.ordered
+            mock(StubbedRelaunch).new(targets) { relaunch }.ordered
             stub(relaunch).call { results }
           end
 
           def refuse(*dudes)
             dudes.each do |name, id, _folder|
-              stub(Back).sessioned?(id) { false }
+              stub(StubbedBack).sessioned?(id) { false }
               dont_allow(writer).restore('dudes', name)
             end
           end
 
           def dom_trash(given)
             trash = Object.new
-            stub(Dom).new('plum', registry) { trash }
+            stub(StubbedDom).new('plum', registry) { trash }
             stub(trash).call { given }
             stub(registry).retired { retired }
-            stub(Retirement).new('plum', retired) { dom }
+            stub(StubbedRetirement).new('plum', retired) { dom }
           end
 
           def exits_one

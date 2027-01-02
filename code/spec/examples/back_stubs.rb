@@ -1,10 +1,10 @@
 module Dude
   module Dudes
     module Moves
-      NameTaken = Birth::NameTaken
-      Record = Claude::Transcript::Record
-      Notes = Trash::Fork::Notes
-      Merge = Trash::Merge
+      StubbedNameTaken = Birth::NameTaken
+      StubbedRecord = Claude::Transcript::Record
+      StubbedNotes = Trash::Fork::Notes
+      StubbedMerge = Trash::Merge
 
       shared_context 'with a dude in the trash' do
         let(:sut) do
@@ -30,7 +30,7 @@ module Dude
         let(:merge) { Object.new }
 
         before do
-          stub(NameTaken).new('otter', registry, []) { check }
+          stub(StubbedNameTaken).new('otter', registry, []) { check }
           stub(check).call { false }
           stub(registry).removed { [] }
           stub(kit).live { [] }
@@ -40,11 +40,11 @@ module Dude
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
           stub(Files).mktmpdir { '/tmp/t' }
           stub(Files).mv('/tmp/d/rm/o1', '/tmp/t')
-          stub(Record).new('o1') { transcript }
+          stub(StubbedRecord).new('o1') { transcript }
           stub(transcript).exist? { exists }
-          stub(Notes).new { files }
+          stub(StubbedNotes).new { files }
           stub(files).back
-          stub(Merge).new { merge }
+          stub(StubbedMerge).new { merge }
           stub(merge).call
         end
       end
