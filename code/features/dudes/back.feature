@@ -344,10 +344,10 @@ Feature: Back
         """
       * > dude ls
         | walter |
-      * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
-        """
-        2
-        """
+      * > jq . ~/.claude/jobs/7f1a2b71/state.json
+        | "name": "walter" |
+        | "cwd": "~/dom/plum  🎳" |
+        | "originCwd": "~/dom/plum  🎳" |
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -394,10 +394,10 @@ Feature: Back
         """
       * > dude ls
         | sage |
-      * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
-        """
-        2
-        """
+      * > jq . ~/.claude/jobs/7f1a2b71/state.json
+        | "name": "sage" |
+        | "cwd": "~/dom/plum  🎳" |
+        | "originCwd": "~/dom/plum  🎳" |
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -477,10 +477,31 @@ Feature: Back
 
     @roster:waltersfork
     Scenario: The live walter cannot move to the name of the removed walter
-      * > cp ~/.claude/dude/roster.json ~/before
       * > dude walter mv walter1 dom plum
         """
         walter1 is there already
         """
-      * > diff -s ~/before ~/.claude/dude/roster.json
-        | are identical |
+      * > jq . ~/.claude/dude/roster.json
+        """
+        {
+          "silos": {
+            "walter": {
+              "id": "7f1a2b70-3000-4000-8000-000000003010",
+              "type": "solo",
+              "removed": true
+            },
+            "walter ⑂ dew": {
+              "id": "7f1a2b72-3000-4000-8000-000000003012",
+              "type": "solo",
+              "fork": "dew",
+              "parent": "walter"
+            }
+          },
+          "doms": {
+            "plum": {
+              "label": "~/dom/plum  🎳",
+              "path": "~/plum"
+            }
+          }
+        }
+        """
