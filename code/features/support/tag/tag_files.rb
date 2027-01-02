@@ -5,11 +5,12 @@ require_relative 'tag_jobs'
 require_relative 'tag_lock'
 require_relative 'tag_programs'
 require_relative '../run/constants'
+require_relative 'fixture_log'
 
 module TagFiles
   NoSuchProcess = Errno::ESRCH
   ROOT = DudeGrammar::Constants::ROOT
-  include DfStub, DuStub, TagJobs, TagLock, TagPrograms
+  include DfStub, DuStub, TagJobs, TagLock, TagPrograms, FixtureLog
 
   PLACES = {
     'settings' => '.claude/settings.json',
@@ -67,6 +68,8 @@ module TagFiles
   def read_fixture(kind, name, ext = '.json')
     source = fixture_of(kind, "#{name}#{ext}")
     raise "no fixture file #{kind}/#{name}#{ext}" unless source
+
+    log_fixture("@#{kind}:#{name}", source)
 
     File.read(source)
   end

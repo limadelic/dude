@@ -61,7 +61,7 @@ module DudeGrammar
   def copy_fixture(name)
     dir = DudeGrammar.home(name)
     check_roster(name, dir)
-    FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
+    copy_home(name, dir)
     home_files
     write_logs(name)
   end
@@ -151,6 +151,7 @@ Before do |scenario|
   claude_as(mode) if mode
   gem_as(gem_mode(scenario)) if @bin
   @session_id = caller_id(caller_name) if caller_name
+  log_attach
 end
 
 Before('@xvcd:none') { without_xvcd }
