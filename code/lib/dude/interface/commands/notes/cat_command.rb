@@ -76,8 +76,9 @@ module Dude
           end
 
           def print_files(paths)
-            paths.each do |path|
-              Terminal.puts "Contents of #{path}:", Text.read(path), ''
+            paths.each_with_index do |path, index|
+              Terminal.puts '' if index.positive?
+              Terminal.puts "Contents of #{path}:", Text.read(path)
             end
           end
 
