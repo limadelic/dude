@@ -1,5 +1,5 @@
 Feature: Doms rm
-  Rm strikes a dom in the list, and -rm brings it back.
+  Rm shows a dom as removed in the list, and -rm brings it back.
 
   Rule: Rm shows a dom as removed, and -rm brings it back
 
