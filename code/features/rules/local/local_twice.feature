@@ -62,6 +62,31 @@ Feature: Set and off touch one line of a key that stands in more than one sectio
 
   @roster:twice @dude:sprig
   Scenario: Off typed twice says which line went each time
+    * > dude local
+      """
+      # sprig
+
+      ## Riley
+
+      - riley: keep the sprouts in the light
+
+      ## Locals
+
+      - task: keep the sheet in the drawer
+
+      ## Rules
+
+      - task: keep the sheet dry
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      - task: write the sheet
+      """
     * > dude set task off
       """
       2  task: write the sheet
