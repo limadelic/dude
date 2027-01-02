@@ -7,6 +7,7 @@
 [![cukes](https://limadelic.github.io/dude/main/cukes/badge.svg?v=52596515124)](https://limadelic.github.io/dude/main/cukes/report.html)
 [![specs](https://limadelic.github.io/dude/main/specs/badge.svg?v=52596515124)](https://limadelic.github.io/dude/main/specs/specs.html)
 [![lint](https://limadelic.github.io/dude/main/lint/badge.svg?v=52596515124)](https://limadelic.github.io/dude/main/lint/lint.html)
+[![coverage](https://limadelic.github.io/dude/main/coverage/badge.svg?v=52596515124)](https://limadelic.github.io/dude/main/coverage/index.html)
 
 <!-- badges-end -->
 

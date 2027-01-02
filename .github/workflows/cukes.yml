@@ -56,6 +56,20 @@ jobs:
           files: code/specs.json code/specs.html
           link: specs.html
 
+      - id: coverage
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/coverage@stable
+        with:
+          file: code/coverage/coverage.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@stable
+        with:
+          label: coverage
+          message: ${{ steps.coverage.outputs.message }}
+          color: ${{ steps.coverage.outputs.color }}
+          files: code/coverage/coverage.json
+
   cukes:
     if: github.event_name != 'delete'
     runs-on: ubuntu-latest
@@ -243,3 +257,4 @@ jobs:
         cukes=report.html
         specs=specs.html
         lint=lint.html
+        coverage=index.html
