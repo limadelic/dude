@@ -1,6 +1,6 @@
 Feature: Find
 
-  Rule: A role lists each idol with that role
+  Rule: A short name lists the idol of each dom
 
     @roster:roles
     Scenario: An idol role lists every idol with that role
@@ -18,13 +18,15 @@ Feature: Find
         | fig |
         | fig.finch |
 
+  Rule: The name of an idol itself leaves out its dom clones
+
     @roster:benito
     Scenario: An idol name lists only that idol, not its dom clones
       * > dude idol benito
         | benito |
         | benito |
 
-  Rule: Forks of an idol lists the forks of it
+  Rule: Forks of an idol name list the forks of each match
 
     @roster:roles
     Scenario: Forks of an idol role list the forks of every idol with that role
@@ -67,7 +69,7 @@ Feature: Find
         | rec.benito |
         | rec.benito ⑂ pup |
 
-  Rule: A name that is no idol is refused
+  Rule: A name of another type or of no idol is refused
 
     @roster:roles
     Scenario: A solo role does not match an idol role
