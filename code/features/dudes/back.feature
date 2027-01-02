@@ -348,6 +348,17 @@ Feature: Back
         | "name": "walter" |
         | "cwd": "~/dom/plum  🎳" |
         | "originCwd": "~/dom/plum  🎳" |
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter1": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true,
+            "was": "walter"
+          }
+        }
+        """
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -398,6 +409,23 @@ Feature: Back
         | "name": "sage" |
         | "cwd": "~/dom/plum  🎳" |
         | "originCwd": "~/dom/plum  🎳" |
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter1 ⑂ dew": {
+            "id": "7f1a2b72-3000-4000-8000-000000003012",
+            "type": "solo",
+            "fork": "dew",
+            "parent": "walter1"
+          },
+          "walter1": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true,
+            "was": "walter"
+          }
+        }
+        """
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
 
