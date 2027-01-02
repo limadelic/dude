@@ -1,55 +1,69 @@
 @roster:roled
-Feature: Dude todo prints the todo lines of the dudes in a set
+Feature: Todo
 
-  Scenario: A wide set prints the name and the todo lines of each solo with a todo
-    * > dude solos todo
-      | lark |
-      | 1  sing the high notes |
+  Rule: A set prints the name and the todo of each dude
 
-  Scenario: A dude with no local prints no todos
-    * > dude fig.dash todo
-      | fig.dash |
-      | no todos |
+    Scenario: A wide set prints the name and the todo lines of each solo with a todo
+      * > dude solos todo
+        | lark |
+        | 1  sing the high notes |
 
-  Scenario: A dom with no todo in any dude prints one line
-    * > dude dom rec todos
-      | no todos |
+    Scenario: A dom with no todo in any dude prints one line
+      * > dude dom rec todos
+        | no todos |
 
-  Scenario Outline: A dude local prints only the section that the verb names
-    * > dude lark <verb>
-      | lark |
-      | <line> |
-    Examples:
-      | verb  | line                          |
-      | riley | - keep the choir in tune      |
-      | todo  | 1  sing the high notes        |
-      | rules | 1  sing it loud               |
-      | plans | 1  book the hall              |
-      | cards | 1  #12: bake the bread, walter |
+  Rule: A dude local prints only the section the verb names
 
-  Scenario Outline: Todos of one dude print in the shell
-    * > dude <words>
-      | <name> |
-      | <line> |
-    Examples:
-      | words      | name         | line                  |
-      | lark todos | lark         | 1  sing the high notes |
-      | todos lark | lark         | 1  sing the high notes |
-      | todo @lark | lark         | 1  sing the high notes |
-      | dash todos | fig.dash     | no todos              |
-      | trill todo | lark ⑂ trill | 1  hum the scales      |
+    Scenario Outline: A dude local prints only the section that the verb names
+      * > dude lark <verb>
+        | lark |
+        | <line> |
+      Examples:
+        | verb  | line                          |
+        | riley | - keep the choir in tune      |
+        | todo  | 1  sing the high notes        |
+        | rules | 1  sing it loud               |
+        | plans | 1  book the hall              |
+        | cards | 1  #12: bake the bread, walter |
 
-  @roster:walters
-  Scenario: A live dude with no row: no todos by either word order
-    * > dude walter mv sage
-      | walter is walter1 now |
-      | walter is sage now |
-    * > dude todos sage
-      | no todos |
-    * > dude sage cat todos
-      | no todos |
+    Scenario Outline: Todos of one dude print in the shell
+      * > dude <words>
+        | <name> |
+        | <line> |
+      Examples:
+        | words      | name         | line                  |
+        | lark todos | lark         | 1  sing the high notes |
+        | todos lark | lark         | 1  sing the high notes |
+        | todo @lark | lark         | 1  sing the high notes |
+        | dash todos | fig.dash     | no todos              |
+        | trill todo | lark ⑂ trill | 1  hum the scales      |
 
-  Scenario: The word cat before a section prints it
-    * > dude lark cat todos
-      | lark |
-      | 1  sing the high notes |
+    Scenario: The word cat before a section prints it
+      * > dude lark cat todos
+        | lark |
+        | 1  sing the high notes |
+
+  Rule: A dude with no local or no row prints no todos
+
+    Scenario: A dude with no local prints no todos
+      * > dude fig.dash todo
+        | fig.dash |
+        | no todos |
+
+    @roster:walters
+    Scenario: A live dude with no row: no todos by either word order
+      * > dude walter mv sage
+        | walter is walter1 now |
+        | walter is sage now |
+      * > dude todos sage
+        | no todos |
+      * > dude sage cat todos
+        | no todos |
+
+  Rule: A name that is no dom has no cards
+
+    Scenario: A name that is no dom has no cards to print
+      * > dude dom gecko cards
+        """
+        unknown dom: gecko
+        """

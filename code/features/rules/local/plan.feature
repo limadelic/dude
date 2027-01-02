@@ -1,109 +1,119 @@
 @roster:planned
-Feature: Dude plan prints a plan file named in the Plans of a dude
+Feature: Plan
 
-  Scenario: A named dude prints the plan of its id
-    * > dude dude plan matrix
-      | no file at ~/.claude/plans/no-such-plan.md |
+  Rule: A dude prints the plan of its id or says no file
 
-  Scenario: A dude with no name prints the plan of its id
-    * > dude plan matrix
-      | no file at ~/.claude/plans/no-such-plan.md |
+    Scenario: A named dude prints the plan of its id
+      * > dude dude plan matrix
+        | no file at ~/.claude/plans/no-such-plan.md |
 
-  Scenario: A plan of the Plans prints as it is
-    * > dude dude plan hall
-      """
-      # Hall
+    Scenario: A dude with no name prints the plan of its id
+      * > dude plan matrix
+        | no file at ~/.claude/plans/no-such-plan.md |
 
-      The hall has **two doors**.
+    Scenario: A plan of the Plans prints as it is
+      * > dude dude plan hall
+        """
+        # Hall
 
-      Each door opens on the lane.
-      """
+        The hall has **two doors**.
 
-  Scenario: A dude with no name prints the plan of the Plans
-    * > dude plan hall
-      """
-      # Hall
+        Each door opens on the lane.
+        """
 
-      The hall has **two doors**.
+    Scenario: A dude with no name prints the plan of the Plans
+      * > dude plan hall
+        """
+        # Hall
 
-      Each door opens on the lane.
-      """
+        The hall has **two doors**.
 
-  Scenario: A plan with no id prints the usage line of a named dude
-    * > dude dude plan
-      | Usage: dude FILTERS [COMMAND] |
+        Each door opens on the lane.
+        """
 
-  Scenario: An id that is not in the Plans names no plan
-    * > dude plan nope
-      | no plan named nope |
+    Scenario: A named dude after the id prints its plan of the id
+      * > dude plan hall lark
+        """
+        # Lark hall
 
-  Scenario: A plan with no id prints the usage line
-    * > dude plan
-      | Usage: dude FILTERS [COMMAND] |
+        The lark hall has **one door**.
+        """
 
-  Scenario: An id that is a command word prints its plan
-    * > dude dude plan bar
-      """
-      # Bar
+  Rule: An id that is a command word or a name prints its plan
 
-      The bar is poured by hand.
-      """
+    Scenario: An id that is a command word prints its plan
+      * > dude dude plan bar
+        """
+        # Bar
 
-  Scenario: An id that is the name of a dude prints its plan
-    * > dude dude plan lark
-      """
-      # Lark
+        The bar is poured by hand.
+        """
 
-      The lark sings at dawn.
-      """
+    Scenario: An id that is the name of a dude prints its plan
+      * > dude dude plan lark
+        """
+        # Lark
 
-  Scenario: A dude with no name takes a command word as the id
-    * > dude plan bar
-      """
-      # Bar
+        The lark sings at dawn.
+        """
 
-      The bar is poured by hand.
-      """
+    Scenario: A dude with no name takes a command word as the id
+      * > dude plan bar
+        """
+        # Bar
 
-  Scenario: A dom prints the row and the plan of each dude with the id
-    * > dude dom fig plan hall
-      """
-      dude
-      # Hall
+        The bar is poured by hand.
+        """
 
-      The hall has **two doors**.
+  Rule: A dom prints the plan of each dude with the id
 
-      Each door opens on the lane.
-      lark
-      # Lark hall
+    Scenario: A dom prints the row and the plan of each dude with the id
+      * > dude dom fig plan hall
+        """
+        dude
+        # Hall
 
-      The lark hall has **one door**.
-      """
+        The hall has **two doors**.
 
-  Scenario: A dom where no dude has the id fails
-    * > dude dom fig plan nowhere
-      | no plan named nowhere |
+        Each door opens on the lane.
+        lark
+        # Lark hall
 
-  Scenario: A named dude after the id prints its plan of the id
-    * > dude plan hall lark
-      """
-      # Lark hall
+        The lark hall has **one door**.
+        """
 
-      The lark hall has **one door**.
-      """
+  Rule: A relative plan is read from the folder of the local
 
-  Scenario: A relative plan with no comma is read from the folder of the local
-    * > dude lark plan moon
-      """
-      # Moon
+    Scenario: A relative plan with no comma is read from the folder of the local
+      * > dude lark plan moon
+        """
+        # Moon
 
-      The moon is up at night.
-      """
+        The moon is up at night.
+        """
 
-  Scenario: An id that is rm names no plan of a dude
-    * > dude lark plan rm
-      | no plan named rm |
+  Rule: A wrong id, no id or two ids is refused
 
-  Scenario: A plan with two ids prints the usage line
-    * > dude plan hall moon
-      | Usage: dude FILTERS [COMMAND] |
+    Scenario: A plan with no id prints the usage line of a named dude
+      * > dude dude plan
+        | Usage: dude FILTERS [COMMAND] |
+
+    Scenario: An id that is not in the Plans names no plan
+      * > dude plan nope
+        | no plan named nope |
+
+    Scenario: A plan with no id prints the usage line
+      * > dude plan
+        | Usage: dude FILTERS [COMMAND] |
+
+    Scenario: A dom where no dude has the id fails
+      * > dude dom fig plan nowhere
+        | no plan named nowhere |
+
+    Scenario: An id that is rm names no plan of a dude
+      * > dude lark plan rm
+        | no plan named rm |
+
+    Scenario: A plan with two ids prints the usage line
+      * > dude plan hall moon
+        | Usage: dude FILTERS [COMMAND] |
