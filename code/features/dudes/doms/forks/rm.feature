@@ -10,7 +10,7 @@ Feature: Forks rm
   Rule: Rm of an off fork takes it off the list
 
     @roster:faded
-    Scenario: A dude that is off leaves the list
+    Scenario: An off fork leaves the list
       * > dude plum.finch ⑂ tern rm
         """
         removed: plum.finch ⑂ tern

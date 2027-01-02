@@ -15,28 +15,19 @@ Feature: Migos show
         kite
         """
 
-    Scenario: The owner before migos runs the command for each migo
-      * > dude otter migos set wren kite
-      * > dude otter migos todo
-        """
-        wren
-        no todos
-        kite
-        1  feed the gulls
-        """
-
-    Scenario: The owner before migos runs the timeout for each migo
-      * > dude otter migos set wren kite
-      * > dude otter migos timeout 3
-        """
-        3 wren
-        3 kite
-        """
-
     Scenario: An empty list of another owner says what to type
       * > dude kite migos
         """
         no migos, type: dude kite migos set NAME NAME
+        """
+
+  Rule: With no list it says what to type
+
+    @roster:migos @dude:otter
+    Scenario: Migos with no list says what to type
+      * > dude migos
+        """
+        no migos, type: dude migos set NAME NAME
         """
 
   Rule: A wrong owner is refused
@@ -69,4 +60,22 @@ Feature: Migos show
       * > dude dom dude migos
         """
         that means more than one dude: name one
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Migos of a dude that does not exist says so
+      * > dude @gecko migos
+        """
+        no dude named gecko
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Migos of a removed dude says how to bring it back
+      * > dude wren rm
+        """
+        removed: wren
+        """
+      * > dude wren migos
+        """
+        wren is removed, bring it back with: dude wren on
         """

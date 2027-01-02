@@ -199,7 +199,7 @@ Feature: Forks local
         1  fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
         """
 
-  Rule: Rm and -rm of a fork change its line
+  Rule: Rm and -rm of a fork change its line in the Locals
 
     @roster:locals
     Scenario: Rm of a fork drops its line from the Locals of the parent
@@ -267,7 +267,7 @@ Feature: Forks local
         # Bay tide
         """
 
-  Rule: Mv of a fork renames its line and its local
+  Rule: Mv of a fork renames its line in the Locals and its local
 
     @roster:locals
     Scenario: Mv of a fork renames its line
@@ -349,19 +349,6 @@ Feature: Forks local
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
         | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
         | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
-
-    @roster:locals
-    Scenario: A new fork of a dom with a removed fork is made
-      * > dude otter ⑂ dew rm
-        | removed: otter ⑂ dew |
-      * > dude dom fig new fork kit
-        """
-        🔴 fig
-          ~lark
-          ~otter
-        made: lark ⑂ kit
-        made: otter ⑂ kit
-        """
 
   Rule: Eli lists a fork under its full name
 

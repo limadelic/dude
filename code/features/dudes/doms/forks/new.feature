@@ -66,6 +66,21 @@ Feature: Forks new
       * > dude otter new fork kit
         | made: otter ⑂ kit |
 
+  Rule: A new fork beside a removed fork is made
+
+    @roster:locals
+    Scenario: A new fork of a dom with a removed fork is made
+      * > dude otter ⑂ dew rm
+        | removed: otter ⑂ dew |
+      * > dude dom fig new fork kit
+        """
+        🔴 fig
+          ~lark
+          ~otter
+        made: lark ⑂ kit
+        made: otter ⑂ kit
+        """
+
   Rule: A fork that can not be made is refused
 
     @roster:locals

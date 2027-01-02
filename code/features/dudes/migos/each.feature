@@ -90,6 +90,28 @@ Feature: Each
         no todos
         """
 
+  Rule: A name before migos runs it for the migos of that dude
+
+    @roster:migos @dude:wren
+    Scenario: The owner before migos runs the command for each migo
+      * > dude otter migos set wren kite
+      * > dude otter migos todo
+        """
+        wren
+        no todos
+        kite
+        1  feed the gulls
+        """
+
+    @roster:migos @dude:wren
+    Scenario: The owner before migos runs the timeout for each migo
+      * > dude otter migos set wren kite
+      * > dude otter migos timeout 3
+        """
+        3 wren
+        3 kite
+        """
+
   Rule: Plan prints the plan of each migo that has it
 
     @roster:migos @dude:otter

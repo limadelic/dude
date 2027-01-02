@@ -125,14 +125,7 @@ Feature: Migos set
         wren
         """
 
-  Rule: With no list it says what to type
-
-    @roster:migos @dude:otter
-    Scenario: Migos with no list says what to type
-      * > dude migos
-        """
-        no migos, type: dude migos set NAME NAME
-        """
+  Rule: Set with no name makes the list empty
 
     @roster:migos @dude:otter
     Scenario: Set with no name makes the list empty
@@ -178,20 +171,3 @@ Feature: Migos set
         no dude named dude
         """
 
-    @roster:migos @dude:otter
-    Scenario: Migos of a dude that does not exist says so
-      * > dude @gecko migos
-        """
-        no dude named gecko
-        """
-
-    @roster:migos @dude:otter
-    Scenario: Migos of a removed dude says how to bring it back
-      * > dude wren rm
-        """
-        removed: wren
-        """
-      * > dude wren migos
-        """
-        wren is removed, bring it back with: dude wren on
-        """

@@ -19,7 +19,7 @@ Feature: Gig
       * > dude wren ⑂ sprig gig
         | wren  tends the wren yard |
 
-  Rule: A removed dude says how to bring it back
+  Rule: Gig of a removed dude says how to bring it back
 
     @roster:roledgone
     Scenario: A removed dude has no gig line
