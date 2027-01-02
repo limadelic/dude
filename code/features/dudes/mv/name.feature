@@ -339,6 +339,11 @@ Feature: Mv name
         """
       * > dude bay.reed ⑂ tide mv tern dom reef
         | no label for reef |
+      * > dude dom bay
+        """
+        bay
+          ~bay.reed
+        """
       * > jq '.silos["bay.reed ⑂ tide"]' ~/.claude/dude/roster.json
         """
         {

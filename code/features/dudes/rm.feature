@@ -264,11 +264,40 @@ Feature: Rm
     Scenario: Rm takes a removed dude and its removed fork out of ls
       * > dude ls
         | 1  reed |
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "reed": {
+            "id": "7f1a2b80-3000-4000-8000-000000003020",
+            "type": "solo"
+          },
+          "walter": {
+            "id": "7f1a2b80-3000-4000-8000-000000003021",
+            "type": "solo",
+            "removed": true
+          },
+          "walter ⑂ dew": {
+            "id": "7f1a2b80-3000-4000-8000-000000003022",
+            "fork": "dew",
+            "parent": "walter",
+            "removed": true
+          }
+        }
+        """
       * > dude walter rm
         | removed: walter |
       * > dude ls
         """
           ~1  reed
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "reed": {
+            "id": "7f1a2b80-3000-4000-8000-000000003020",
+            "type": "solo"
+          }
+        }
         """
       * > dude walter off
         """

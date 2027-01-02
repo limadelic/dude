@@ -169,6 +169,25 @@ Feature: Back
         """
         no dudes yet, start with: dude yolo
         """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude1": {
+            "id": "7f1a2b62-3000-4000-8000-000000003002",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude1",
+            "removed": true,
+            "was": "dude"
+          },
+          "dude2": {
+            "id": "7f1a2b63-3000-4000-8000-000000003003",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2",
+            "removed": true,
+            "was": "dude"
+          }
+        }
+        """
       * > dude -rm dude
         """
         back: dude2
@@ -176,6 +195,23 @@ Feature: Back
       * > dude ls
         """
           1  dude2
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude1": {
+            "id": "7f1a2b62-3000-4000-8000-000000003002",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude1",
+            "removed": true,
+            "was": "dude"
+          },
+          "dude2": {
+            "id": "7f1a2b63-3000-4000-8000-000000003003",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2"
+          }
+        }
         """
       * > dude dude1 off
         | dude1 is removed, bring it back with: dude dude1 on |
@@ -209,10 +245,33 @@ Feature: Back
     @roster:removedmv
     Scenario: Color paints the live dude, the other one stays removed
       * > cd ~/fig
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude",
+            "removed": true
+          }
+        }
+        """
       * > dude dude color red
         """
         dude is dude2 now
           dude
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude2": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2",
+            "removed": true,
+            "was": "dude"
+          }
+        }
         """
       * > dude dude2 off
         | dude2 is removed, bring it back with: dude dude2 on |
@@ -220,10 +279,37 @@ Feature: Back
     @roster:removedmv
     Scenario: Off stops the live dude, the other one stays removed
       * > cd ~/fig
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude",
+            "removed": true
+          }
+        }
+        """
       * > dude dude off
         """
         dude is dude2 now
         off: dude
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude2": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2",
+            "removed": true,
+            "was": "dude"
+          },
+          "dude": {
+            "id": "7f1a2b61-3000-4000-8000-000000003001",
+            "type": "solo"
+          }
+        }
         """
       * > dude dude on
         | on: dude |
@@ -233,10 +319,33 @@ Feature: Back
     @roster:removedmv
     Scenario: A message goes to the live dude, not the removed one
       * > cd ~/fig
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude",
+            "removed": true
+          }
+        }
+        """
       * > dude dude hi there
         """
         dude is dude2 now
         “hi there” → sent to dude
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude2": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2",
+            "removed": true,
+            "was": "dude"
+          }
+        }
         """
       * > dude dude2 off
         | dude2 is removed, bring it back with: dude dude2 on |
@@ -244,11 +353,34 @@ Feature: Back
     @roster:removedmv
     Scenario: A fork of the live dude fails, the other stays removed
       * > cd ~/fig
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude",
+            "removed": true
+          }
+        }
+        """
       * > dude dude new fork feat
         """
           dude
         dude is dude2 now
         dude ⑂ feat: no folder
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "dude2": {
+            "id": "7f1a2b60-3000-4000-8000-000000003000",
+            "type": "solo",
+            "home": "~/fig/.claude/dudes/dude2",
+            "removed": true,
+            "was": "dude"
+          }
+        }
         """
       * > dude dude2 off
         | dude2 is removed, bring it back with: dude dude2 on |
@@ -285,7 +417,9 @@ Feature: Back
       Examples:
         | command   |
         | off       |
+        | hi there  |
         | color red |
+        | mv dude5  |
 
   Rule: The fork of a removed dude keeps its old rules
 
@@ -322,6 +456,16 @@ Feature: Back
 
     @roster:walters
     Scenario: The live walter gets a new name and the removed one is walter1
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true
+          }
+        }
+        """
       * > dude walter mv sage
         """
         walter is walter1 now
@@ -332,11 +476,32 @@ Feature: Back
         ❔ no dom
           1  sage
         """
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter1": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true,
+            "was": "walter"
+          }
+        }
+        """
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
 
     @roster:walters
     Scenario: The live walter moves to plum and the removed one is walter1
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true
+          }
+        }
+        """
       * > dude walter mv dom plum
         """
         walter is walter1 now
@@ -366,11 +531,35 @@ Feature: Back
 
     @roster:waltersfork
     Scenario: A new name leaves the removed walter1 its fork
+      * > jq .name ~/.claude/jobs/7f1a2b70/state.json
+        """
+        "walter"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b72/state.json
+        """
+        "walter ⑂ dew"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b71/state.json
+        """
+        "walter"
+        """
       * > dude walter mv sage
         """
         walter is walter1 now
         walter ⑂ dew is walter1 ⑂ dew now
         walter is sage now
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b70/state.json
+        """
+        "walter1"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b72/state.json
+        """
+        "walter1 ⑂ dew"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b71/state.json
+        """
+        "sage"
         """
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
@@ -381,11 +570,35 @@ Feature: Back
 
     @roster:waltersfork
     Scenario: Mv to a dom leaves the removed walter1 its fork
+      * > jq .name ~/.claude/jobs/7f1a2b70/state.json
+        """
+        "walter"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b72/state.json
+        """
+        "walter ⑂ dew"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b71/state.json
+        """
+        "walter"
+        """
       * > dude walter mv dom plum
         """
         walter is walter1 now
         walter ⑂ dew is walter1 ⑂ dew now
         moved walter: no dom → ~/dom/plum  🎳
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b70/state.json
+        """
+        "walter1"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b72/state.json
+        """
+        "walter1 ⑂ dew"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b71/state.json
+        """
+        "walter"
         """
       * > dude walter1 off
         | walter1 is removed, bring it back with: dude walter1 on |
@@ -505,31 +718,57 @@ Feature: Back
 
     @roster:waltersfork
     Scenario: The live walter cannot move to the name of the removed walter
+      * > jq .dudes ~/.claude/dude/roster.json
+        """
+        {
+          "walter": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true
+          },
+          "walter ⑂ dew": {
+            "id": "7f1a2b72-3000-4000-8000-000000003012",
+            "type": "solo",
+            "fork": "dew",
+            "parent": "walter"
+          }
+        }
+        """
       * > dude walter mv walter1 dom plum
         """
         walter1 is there already
         """
-      * > jq . ~/.claude/dude/roster.json
+      * > dude ls
+        """
+        ❔ no dom
+          1  walter
+          2  walter ⑂ dew
+        """
+      * > jq .dudes ~/.claude/dude/roster.json
         """
         {
-          "silos": {
-            "walter": {
-              "id": "7f1a2b70-3000-4000-8000-000000003010",
-              "type": "solo",
-              "removed": true
-            },
-            "walter ⑂ dew": {
-              "id": "7f1a2b72-3000-4000-8000-000000003012",
-              "type": "solo",
-              "fork": "dew",
-              "parent": "walter"
-            }
+          "walter": {
+            "id": "7f1a2b70-3000-4000-8000-000000003010",
+            "type": "solo",
+            "removed": true
           },
-          "doms": {
-            "plum": {
-              "label": "~/dom/plum  🎳",
-              "path": "~/plum"
-            }
+          "walter ⑂ dew": {
+            "id": "7f1a2b72-3000-4000-8000-000000003012",
+            "type": "solo",
+            "fork": "dew",
+            "parent": "walter"
           }
         }
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b70/state.json
+        """
+        "walter"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b71/state.json
+        """
+        "walter"
+        """
+      * > jq .name ~/.claude/jobs/7f1a2b72/state.json
+        """
+        "walter ⑂ dew"
         """

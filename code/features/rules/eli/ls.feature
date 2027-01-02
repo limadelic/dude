@@ -7,16 +7,18 @@ Feature: Eli ls
 
     Scenario: Ls eli checks the local of each dude
       * > dude ls eli
-        | 🦋 moth                                          |
-        | ~moth.wasp                                        |
-        | CLAUDE.local.md:2 local/nodate has a date         |
-        | moth.wasp ⑂ sting                                 |
-        | CLAUDE.local.sting.md:1 local/shape a fork        |
-        | CLAUDE.local.sting.md:2 local/keylen key has more |
-        | 🍄 lichen                                         |
-        | ~lichen.fern                                      |
-        | CLAUDE.local.md:2 local/keylen key has more       |
-        | 3 of 6 fail, 1 has no local                       |
+        """
+        🦋 moth
+          ~moth.wasp
+            ~/moth/.claude/silos/wasp/CLAUDE.local.md:2 local/nodate has a date, cut it
+          moth.wasp ⑂ sting
+            ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:1 local/shape a fork has no "## Riley"
+            ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:2 local/keylen key has more than 3 words, use 3 or less
+        🍄 lichen
+          ~lichen.fern
+            ~/lichen/.claude/silos/fern/CLAUDE.local.md:2 local/keylen key has more than 3 words, use 3 or less
+        3 of 6 fail, 1 has no local
+        """
 
   Rule: Eli shows only the dudes that fail, under their dom
 
