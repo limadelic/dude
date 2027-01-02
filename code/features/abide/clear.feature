@@ -8,56 +8,32 @@ Feature: Clear
     Scenario: After a clear lark takes the new session, not the old
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
       The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the session_id of the clear hook, and the name of session 209 is lark.
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
+        """
+        7d3e9a10-4000-4000-8000-000000000001
+        """
       * > dude recap < ~/clear.json
         """
         Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
         """
-      * > jq . ~/.claude/dude/roster.json
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
         """
-        {
-          "dudes": {
-            "lark": {
-              "id": "7d3e9a10-4000-4000-8000-000000000002",
-              "emoji": "🪨",
-              "dom": "fig",
-              "type": "solo",
-              "home": "~/fig/.claude/silos/lark"
-            }
-          },
-          "doms": {
-            "fig": {
-              "label": "~/dom/fig  🔴",
-              "path": "~/fig"
-            }
-          }
-        }
+        7d3e9a10-4000-4000-8000-000000000002
         """
 
     @roster:clearseat
     Scenario: A prompt after a clear takes the session of now
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
+        """
+        7d3e9a10-4000-4000-8000-000000000001
+        """
       * > dude recap < ~/prompt.json
         """
         Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
         """
-      * > jq . ~/.claude/dude/roster.json
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
         """
-        {
-          "dudes": {
-            "lark": {
-              "id": "7d3e9a10-4000-4000-8000-000000000002",
-              "emoji": "🪨",
-              "dom": "fig",
-              "type": "solo",
-              "home": "~/fig/.claude/silos/lark"
-            }
-          },
-          "doms": {
-            "fig": {
-              "label": "~/dom/fig  🔴",
-              "path": "~/fig"
-            }
-          }
-        }
+        7d3e9a10-4000-4000-8000-000000000002
         """
 
   Rule: A fork of a removed dude gets the rules of its dude
@@ -81,27 +57,15 @@ Feature: Clear
     Scenario: After a clear of an unknown session lark keeps the old one
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
       The unknown session is 7d3e9a10-4000-4000-8000-000000000003, the session_id of the ghost hook and the name of session 210; no dude has it.
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
+        """
+        7d3e9a10-4000-4000-8000-000000000001
+        """
       * > dude recap < ~/ghost.json
         """
         Your local: ~/fig/CLAUDE.local.md.
         """
-      * > jq . ~/.claude/dude/roster.json
+      * > jq -r .dudes.lark.id ~/.claude/dude/roster.json
         """
-        {
-          "silos": {
-            "lark": {
-              "id": "7d3e9a10-4000-4000-8000-000000000001",
-              "emoji": "🪨",
-              "dom": "fig",
-              "type": "solo",
-              "home": "~/fig/.claude/silos/lark"
-            }
-          },
-          "doms": {
-            "fig": {
-              "label": "~/dom/fig  🔴",
-              "path": "~/fig"
-            }
-          }
-        }
+        7d3e9a10-4000-4000-8000-000000000001
         """

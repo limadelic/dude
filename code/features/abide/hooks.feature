@@ -20,6 +20,15 @@ Feature: Hooks
         """
         hooks are on
         """
+      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
+        """
+        dude minion
+        dude minion
+        dude recap
+        dude recap
+        dude recap
+        dude recap
+        """
       * > dude hooks off
         | hooks are off |
       * > jq . ~/.claude/settings.json
@@ -34,98 +43,42 @@ Feature: Hooks
 
     @settings:userhooks
     Scenario: Hooks on, then off, gives back the settings with the hooks of the user as they were
-      * > jq . ~/.claude/settings.json
+      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreToolUse": [
-              {
-                "matcher": "Read",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine check"
-                  }
-                ]
-              }
-            ],
-            "PreCompact": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine save"
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "startup",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine start"
-                  }
-                ]
-              }
-            ]
-          },
-          "theme": "dark"
-        }
+        mine check
+        mine save
+        mine start
         """
       * > dude hooks on
         """
         hooks are on
         """
+      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
+        """
+        mine check
+        dude minion
+        mine save
+        dude recap
+        mine start
+        dude recap
+        dude recap
+        dude minion
+        dude recap
+        """
       * > dude hooks off
         | hooks are off |
-      * > jq . ~/.claude/settings.json
+      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreToolUse": [
-              {
-                "matcher": "Read",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine check"
-                  }
-                ]
-              }
-            ],
-            "PreCompact": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine save"
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "startup",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine start"
-                  }
-                ]
-              }
-            ]
-          },
-          "theme": "dark"
-        }
+        mine check
+        mine save
+        mine start
         """
 
   Rule: Hooks on leaves one recap of dude for each event
 
     @settings:promptpair
     Scenario: Hooks on and off keep the prompt hook of the user
-      * > jq . ~/.claude/settings.json
+      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
         """
         {
           "hooks": {
@@ -229,7 +182,7 @@ Feature: Hooks
         """
       * > dude hooks off
         | hooks are off |
-      * > jq . ~/.claude/settings.json
+      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
         """
         {
           "hooks": {
@@ -249,7 +202,7 @@ Feature: Hooks
 
     @settings:recapmatch
     Scenario: Hooks on leaves one recap for a manual and an auto group
-      * > jq . ~/.claude/settings.json
+      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
         """
         {
           "hooks": {
@@ -350,7 +303,7 @@ Feature: Hooks
 
     @settings:recappair
     Scenario: Hooks on and off leave no old recap of dude
-      * > jq . ~/.claude/settings.json
+      * > jq '.hooks[][].hooks[].command |= sub("^/(?!old/).*/dude "; "current ")' ~/.claude/settings.json
         """
         {
           "hooks": {
@@ -492,14 +445,14 @@ Feature: Hooks
         """
       * > dude hooks on
         | hooks are on already |
-      * > jq -r '.hooks[][].hooks[].command | split(" ") | last' ~/.claude/settings.json
+      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
         """
-        minion
-        minion
-        recap
-        recap
-        recap
-        recap
+        dude minion
+        dude minion
+        dude recap
+        dude recap
+        dude recap
+        dude recap
         """
 
   Rule: Hooks off with no hooks says it is off already

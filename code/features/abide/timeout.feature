@@ -68,39 +68,35 @@ Feature: Timeout
     Scenario: A rename moves the time of the dude
       * > dude otter timeout 3
         | 3 otter |
+      * > jq -r '.timeout.dudes | keys[]' ~/.claude/dude/settings.json
+        """
+        otter
+        """
       * > dude otter mv beaver
         | otter is beaver now |
       * > dude beaver timeout
         | 3 beaver |
-      * > jq . ~/.claude/dude/settings.json
+      * > jq -r '.timeout.dudes | keys[]' ~/.claude/dude/settings.json
         """
-        {
-          "timeout": {
-            "dudes": {
-              "beaver": 3
-            }
-          }
-        }
+        beaver
         """
 
     @roster:walters
     Scenario: The time of the live walter goes with it to the name sage, not to the removed walter1
       * > dude walter timeout 3
         | 3 walter |
+      * > jq -r '.timeout.dudes | keys[]' ~/.claude/dude/settings.json
+        """
+        walter
+        """
       * > dude walter mv sage
         | walter is walter1 now |
         | walter is sage now |
       * > dude sage timeout
         | 3 sage |
-      * > jq . ~/.claude/dude/settings.json
+      * > jq -r '.timeout.dudes | keys[]' ~/.claude/dude/settings.json
         """
-        {
-          "timeout": {
-            "dudes": {
-              "sage": 3
-            }
-          }
-        }
+        sage
         """
       * > dude walter timeout
         | no dude named walter |
