@@ -136,9 +136,7 @@ module Dude
 
               before { mock(check).call { true } }
 
-              it('is true') do
-                expect(sut.taken?('wren', 'otter')).to be true
-              end
+              it('is true') { expect(sut.taken?('wren', 'otter')).to be true }
             end
 
             context 'when there is no row and no id' do
@@ -148,9 +146,7 @@ module Dude
                 mock(check).call { true }
               end
 
-              it('is true') do
-                expect(sut.taken?('wren', 'otter')).to be true
-              end
+              it('is true') { expect(sut.taken?('wren', 'otter')).to be true }
             end
           end
 

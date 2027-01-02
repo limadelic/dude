@@ -205,9 +205,7 @@ module Dude
               mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
             end
 
-            it('yields nil') do
-              sut.write { |home| hook.yielded(home) }
-            end
+            it('yields nil') { sut.write { |home| hook.yielded(home) } }
           end
         end
 

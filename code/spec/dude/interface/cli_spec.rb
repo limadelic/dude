@@ -245,9 +245,7 @@ module Dude
           mock_usage
         end
 
-        it('gives the usage for fig') do
-          start(%w[fig]).to raise_error(quit)
-        end
+        it('gives the usage for fig') { start(%w[fig]).to raise_error(quit) }
       end
 
       describe 'a short form of help' do

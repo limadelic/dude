@@ -111,9 +111,7 @@ module Spec
           stub_probe(wrong_env, %w[-ic], real_open)
         end
 
-        it('looks up again') do
-          expect(act).to eq(names.zip(real_open).to_h)
-        end
+        it('looks up again') { expect(act).to eq(names.zip(real_open).to_h) }
       end
 
       context 'when zsh prints each path with a newline' do

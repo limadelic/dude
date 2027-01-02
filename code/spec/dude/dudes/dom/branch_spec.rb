@@ -13,16 +13,12 @@ module Dude
 
         describe '.parent' do
           it('gives the parent') { expect(Branch.parent(fork)).to eq('oak') }
-          it('gives nil for a dom') do
-            expect(Branch.parent('oak')).to be_nil
-          end
+          it('gives nil for a dom') { expect(Branch.parent('oak')).to be_nil }
         end
 
         describe '.fork?' do
           it('is true for a fork') { expect(Branch.fork?(fork)).to be true }
-          it('is false for a dom') do
-            expect(Branch.fork?('oak')).to be false
-          end
+          it('is false for a dom') { expect(Branch.fork?('oak')).to be false }
         end
 
         describe '.fork_named?' do

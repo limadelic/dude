@@ -22,9 +22,7 @@ module Dude
 
             it('numbers every row') { expect(sut.numbers).to eq([1, 2, 3]) }
 
-            it('never refuses') do
-              expect { sut.check([2]) }.not_to raise_error
-            end
+            it('never refuses') { expect { sut.check([2]) }.not_to raise_error }
           end
 
           context 'with an owner that has rows' do
@@ -65,9 +63,7 @@ module Dude
 
             it('numbers nothing') { expect(sut.numbers).to eq([]) }
 
-            it('never refuses') do
-              expect { sut.check([1]) }.not_to raise_error
-            end
+            it('never refuses') { expect { sut.check([1]) }.not_to raise_error }
           end
         end
       end

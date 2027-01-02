@@ -79,9 +79,7 @@ module Dude
             open_place(home)
           end
 
-          it('names the closed path') do
-            expect(says(pair)).to eq(sentence)
-          end
+          it('names the closed path') { expect(says(pair)).to eq(sentence) }
         end
 
         context 'when a folder has no execute bit' do
