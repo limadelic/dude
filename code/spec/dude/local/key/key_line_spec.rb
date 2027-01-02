@@ -162,6 +162,24 @@ module Dude
 
           it('refuses') { expect { sut.call }.to raise_error(Refusal, miss) }
         end
+
+        context 'when the row is asked for a line in Todo' do
+          let(:text) { "## Todo\n- dew: d\n- role: old\n" }
+
+          it('gives the numbered row') { expect(sut.row).to eq('2  role: old') }
+        end
+
+        context 'when the row is asked for a line in Rules after two items' do
+          let(:text) { "## Rules\n- dew: d\n- gig: e\n- role: old\n## Todo\n" }
+
+          it('counts Rules items') { expect(sut.row).to eq('3  role: old') }
+        end
+
+        context 'when the row is asked for a line above any heading' do
+          let(:text) { "- role: old\n## Todo\n- dew: d\n" }
+
+          it('gives the top row') { expect(sut.row).to eq('1  role: old') }
+        end
       end
     end
   end

@@ -26,6 +26,8 @@ module Dude
           end
 
           it('writes the new line') { run }
+
+          it('gives back nothing') { expect(run).to be_nil }
         end
 
         context 'when the file already has the line' do
@@ -46,6 +48,8 @@ module Dude
           end
 
           it('removes the line') { run }
+
+          it('gives back the row') { expect(run).to eq('1  role: old') }
         end
 
         context 'when the file cannot be read' do

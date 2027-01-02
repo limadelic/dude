@@ -1,10 +1,12 @@
 require_relative 'section'
+require_relative '../section/items'
 require_relative '../../refusal'
 
 module Dude
   module Local
     module Key
       class KeyLine
+        Items = Local::Section::Items
         TODO = 'Todo'
         RILEY = 'Riley'
         LOCALS = 'Locals'
@@ -26,9 +28,21 @@ module Dude
           inserted.join
         end
 
+        def row
+          at = target
+          part = span(at)
+          Items.new(@lines[part]).numbered[at - part.first].chomp
+        end
+
         private
 
         def unended? = @lines.any? && !@lines.last.end_with?("\n")
+
+        def span(at)
+          heads = Section.headings(@lines, DEPTH)
+          top = heads.select { _1 < at }.max
+          (top ? top + 1 : 0)...(heads.find { _1 > at } || @lines.size)
+        end
 
         def home = @key == 'riley' ? RILEY : TODO
 

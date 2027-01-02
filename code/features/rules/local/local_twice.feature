@@ -32,6 +32,9 @@ Feature: Set and off touch one line of a key that stands in more than one sectio
   @roster:twice @dude:sprig
   Scenario: A key with off cuts only the line in Todo
     * > dude set task off
+      """
+      2  task: write the sheet
+      """
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -55,6 +58,17 @@ Feature: Set and off touch one line of a key that stands in more than one sectio
       ## Todo
 
       - water the sprouts
+      """
+
+  @roster:twice @dude:sprig
+  Scenario: Off typed twice says which line went each time
+    * > dude set task off
+      """
+      2  task: write the sheet
+      """
+    * > dude set task off
+      """
+      1  task: keep the sheet in the drawer
       """
 
   @roster:twice @dude:sprig

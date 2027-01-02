@@ -19,14 +19,18 @@ module Dude
         end
 
         def call
-          @lock.new(@lock.key(@path)).call do
-            text = read
-            updated = KeyLine.new(text, @key, @words).call
-            Text.write(@path, updated) unless updated == text
-          end
+          @lock.new(@lock.key(@path)).call { edit }
         end
 
         private
+
+        def edit
+          text = read
+          line = KeyLine.new(text, @key, @words)
+          updated = line.call
+          Text.write(@path, updated) unless updated == text
+          line.row unless @words
+        end
 
         def read
           Text.read!(@path)

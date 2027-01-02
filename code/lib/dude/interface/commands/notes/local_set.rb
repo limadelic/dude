@@ -83,7 +83,8 @@ module Dude
           def write
             file = path
             Terminal.puts Env.tilde(file) unless name
-            KeySet.new(file, key, value).call
+            row = KeySet.new(file, key, value).call
+            Terminal.puts row if row
           end
 
           def path

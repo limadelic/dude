@@ -55,6 +55,9 @@ Feature: Set writes or cuts a key line in the local of a dude
   Scenario: A key with off is cut from the local
     * > dude set task write the sheet
     * > dude set task off
+      """
+      2  task: write the sheet
+      """
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -80,6 +83,9 @@ Feature: Set writes or cuts a key line in the local of a dude
   Scenario: A key that is a command word is cut with off
     * > dude set mv write the sheet
     * > dude set mv off
+      """
+      2  mv: write the sheet
+      """
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
       """
       # sprig
@@ -278,6 +284,9 @@ Feature: Set writes or cuts a key line in the local of a dude
       | made: walter |
     * > dude walter set mv write the sheet
     * > dude walter set mv off
+      """
+      1  mv: write the sheet
+      """
     * > cat .claude/dudes/walter/CLAUDE.local.md
       """
       # walter
@@ -291,6 +300,9 @@ Feature: Set writes or cuts a key line in the local of a dude
       | made: walter |
     * > dude @walter set task write the sheet
     * > dude @walter set task off
+      """
+      1  task: write the sheet
+      """
     * > cat .claude/dudes/walter/CLAUDE.local.md
       """
       # walter
@@ -317,6 +329,9 @@ Feature: Set writes or cuts a key line in the local of a dude
       | made: walter |
     * > dude walter set task write the sheet
     * > dude walter set task off
+      """
+      1  task: write the sheet
+      """
     * > cat .claude/dudes/walter/CLAUDE.local.md
       """
       # walter
