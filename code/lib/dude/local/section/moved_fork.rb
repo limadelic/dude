@@ -23,7 +23,7 @@ module Dude
         def call
           return unless [@old, @new].all? { |name| name.include?(MARK) }
 
-          move_local if last_fork(@old) != last_fork(@new)
+          move_local if MovedFork.last_fork(@old) != MovedFork.last_fork(@new)
           Title.new(local_of(@new), @old, @new).call
         end
 
@@ -36,9 +36,7 @@ module Dude
           Files.mv(local_of(@old), local_of(@new))
         end
 
-        def local_of(name) = LocalPath.path(@home, last_fork(name))
-
-        def last_fork(name) = self.class.last_fork(name)
+        def local_of(name) = LocalPath.path(@home, MovedFork.last_fork(name))
       end
     end
   end
