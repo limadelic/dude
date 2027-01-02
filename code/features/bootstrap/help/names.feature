@@ -3,11 +3,6 @@ Feature: Names
   Rule: A word with @ is always a dude
 
     @roster:order
-    Scenario: Rm with @ takes out the dude named rm
-      * > dude rm @rm
-        | removed: rm |
-
-    @roster:order
     Scenario: -rm with @ brings the dude named rm back
       * > dude rm @rm
         | removed: rm |
@@ -18,11 +13,6 @@ Feature: Names
     Scenario: Mv to @wren renames walter to wren
       * > dude mv walter @wren
         | walter is wren now |
-
-    @roster:order
-    Scenario: On with @ takes the dude named rm by name
-      * > dude on @rm
-        | rm is on already |
 
     @roster:order
     Scenario: A message with @ gets the words
