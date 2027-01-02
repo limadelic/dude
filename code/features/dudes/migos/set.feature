@@ -2,7 +2,7 @@ Feature: Set
 
   Rule: A set keeps the typed order
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Set three migos, then show them in the typed order
       * > dude migos set kite wren bay.reed
       * > dude migos
@@ -12,7 +12,7 @@ Feature: Set
         bay.reed
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A name that has a fork is still that dude
       * > dude migos set kite wren
       * > dude migos
@@ -21,7 +21,7 @@ Feature: Set
         wren
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: The last part of a name shows as the full name
       * > dude migos set reed
       * > dude migos
@@ -29,7 +29,7 @@ Feature: Set
         bay.reed
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A name typed two times is there one time
       * > dude migos set wren wren
       * > dude migos
@@ -37,7 +37,7 @@ Feature: Set
         wren
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Set with no name makes the list empty
       * > dude migos set kite
       * > dude migos set
@@ -48,7 +48,7 @@ Feature: Set
 
   Rule: Each dude has its own list
 
-    @dude:wren @roster:migos
+    @roster:migos @dude:wren
     Scenario: The list of one dude is not the list of another
       * > dude migos
         """
@@ -66,7 +66,7 @@ Feature: Set
 
   Rule: The list follows its dudes
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A migo that is renamed is renamed in the list
       * > dude migos set wren kite
       * > dude kite mv robin
@@ -77,7 +77,7 @@ Feature: Set
         robin
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A migo that is removed goes out of the list
       * > dude migos set wren kite
       * > dude kite rm
@@ -87,7 +87,7 @@ Feature: Set
         wren
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A migo that is off stays in the list
       * > dude migos set wren kite
       * > dude kite on
@@ -100,7 +100,7 @@ Feature: Set
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A dude that comes back keeps only the migos that are still there
       * > dude migos set kite wren
       * > dude otter rm
@@ -134,21 +134,21 @@ Feature: Set
 
   Rule: With no list it says what to type
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Migos with no list says what to type
       * > dude migos
         """
         no migos, type: dude migos set NAME NAME
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Migos of a dude that does not exist says so
       * > dude @gecko migos
         """
         no dude named gecko
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Migos of a removed dude says how to bring it back
       * > dude wren rm
         """
@@ -161,7 +161,7 @@ Feature: Set
 
   Rule: A wrong name is refused
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A name that is no dude is refused and the old list stays
       * > dude migos set kite
       * > dude migos set gecko
@@ -173,14 +173,14 @@ Feature: Set
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A dude cannot be its own migo
       * > dude migos set otter
         """
         otter cannot be its own migo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: The word migos is no name for a new dude
       * > dude new migos
         """

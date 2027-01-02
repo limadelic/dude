@@ -1,4 +1,4 @@
-@dude:wren @roster:migos
+@roster:migos @dude:wren
 Feature: Others
 
   Rule: A name before migos is the owner

@@ -2,7 +2,7 @@ Feature: Run
 
   Rule: A command runs for each migo
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Todo runs for each migo in the typed order
       * > dude migos set wren kite
       * > dude migos todo
@@ -13,7 +13,7 @@ Feature: Run
         1  feed the gulls
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Todos runs for each migo in the typed order
       * > dude migos set wren kite
       * > dude migos todos
@@ -35,7 +35,7 @@ Feature: Run
         no todos
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Color runs for each migo in the typed order
       * > dude migos set wren kite
       * > dude migos color green
@@ -48,7 +48,7 @@ Feature: Run
           ~kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Timeout runs for each migo in the typed order
       * > dude migos set wren kite
       * > dude migos timeout 3
@@ -57,7 +57,7 @@ Feature: Run
         3 kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Color with no word names each migo above its answer
       * > dude migos set wren kite
       * > dude migos color
@@ -68,7 +68,7 @@ Feature: Run
         0 dudes
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Timeout with no word names each migo above its answer
       * > dude migos set wren kite
       * > dude migos timeout
@@ -92,7 +92,7 @@ Feature: Run
 
   Rule: A plan for the migos
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A plan for the migos prints the name and the text of each one that has it
       * > dude migos set wren kite
       * > dude migos plan x
@@ -103,7 +103,7 @@ Feature: Run
         The kite has **one wing**.
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A plan that no migo has names no plan
       * > dude migos set wren kite
       * > dude migos plan y
@@ -111,13 +111,13 @@ Feature: Run
         no plan named y
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A plan for the migos with two ids prints the usage line
       * > dude migos set wren kite
       * > dude migos plan x y
         | Usage: dude FILTERS [COMMAND] |
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A plan for the migos with no id prints the usage line
       * > dude migos set wren kite
       * > dude migos plan
@@ -125,7 +125,7 @@ Feature: Run
 
   Rule: Words that change a dude are refused
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Rm after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos rm
@@ -143,7 +143,7 @@ Feature: Run
         no todos
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Off after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos off
@@ -156,7 +156,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Mv after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos mv robin
@@ -169,7 +169,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: New after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos new robin
@@ -182,7 +182,7 @@ Feature: Run
         no todos
         """
 
-    @dude:wren @roster:migos
+    @roster:migos @dude:wren
     Scenario: Rm with an owner before migos is refused before any migo
       * > dude otter migos set wren kite
       * > dude otter migos rm
@@ -195,7 +195,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Minus rm after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos -rm
@@ -208,7 +208,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Migos after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos migos
@@ -221,7 +221,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Cat after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos cat
@@ -234,7 +234,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Cat with a word after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos cat todos
@@ -247,7 +247,7 @@ Feature: Run
         kite
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: An edit by number after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos todos rm 1
@@ -279,7 +279,7 @@ Feature: Run
 
   Rule: Wrong words after migos are refused
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A word that does not run for migos is refused before any migo
       * > dude migos set kite
       * > dude migos grow
@@ -287,7 +287,7 @@ Feature: Run
         grow does not run for migos, type: dude migos todo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A set of dudes after migos is refused before any migo
       * > dude migos set kite
       * > dude migos all
@@ -295,7 +295,7 @@ Feature: Run
         all does not run for migos, type: dude migos todo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A dom after migos is refused before any migo
       * > dude migos set kite
       * > dude migos dom reef todo
@@ -303,7 +303,7 @@ Feature: Run
         dom reef todo does not run for migos, type: dude migos todo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: A name after migos is refused before any migo
       * > dude migos set kite
       * > dude migos @kite todo
@@ -311,7 +311,7 @@ Feature: Run
         @kite todo does not run for migos, type: dude migos todo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: The list command after migos is refused before any migo
       * > dude migos set kite
       * > dude migos ls
@@ -319,7 +319,7 @@ Feature: Run
         ls does not run for migos, type: dude migos todo
         """
 
-    @dude:otter @roster:migos
+    @roster:migos @dude:otter
     Scenario: Extra words after todo are refused before any migo
       * > dude migos set kite
       * > dude migos todo extra words
