@@ -215,6 +215,7 @@ Feature: Names
         | dudes list   | dudes  |
         | silos        | silos  |
         | nobody       | nobody |
+        | nobody "hello there" | nobody |
         | lst          | lst    |
 
     @roster:figforks

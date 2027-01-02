@@ -133,6 +133,10 @@ Feature: Forks new
           }
         }
         """
+      * > jq -r .doms.fig.label ~/.claude/dude/roster.json
+        | fig |
+      * > jq -r .doms.fig.path ~/.claude/dude/roster.json
+        | ~/fig |
 
     @roster:figforks
     Scenario: A new fork with a taken name fails
