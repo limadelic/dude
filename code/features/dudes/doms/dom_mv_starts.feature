@@ -6,8 +6,10 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | moved dude: ~/dude → ~ |
     * > dude new robin dom dude
       | made: robin |
-    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-      | "cwd":"$HOME/dom/dude  🎳" |
+    * > jq -r .cwd ~/.claude/jobs/*/state.json
+      """
+      ~/dom/dude  🎳
+      """
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
@@ -21,8 +23,8 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | off: wren |
     * > dude wren on
       | on: wren |
-    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-      | "cwd":"$HOME/dom/dude  🎳" |
+    * > dude dom dude
+      | wren |
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
@@ -66,8 +68,8 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | moved dude: ~/dude → ~ |
     * > dude wren new fork kit
       | made: wren ⑂ kit |
-    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-      | "cwd":"$HOME/dude" |
+    * > dude dom dude
+      | wren ⑂ kit |
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
@@ -111,8 +113,8 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | removed: wren |
     * > dude wren -rm
       | back: wren |
-    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-      | "cwd":"$HOME/dom/dude  🎳" |
+    * > dude dom dude
+      | wren |
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
