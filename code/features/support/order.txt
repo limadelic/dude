@@ -21,7 +21,7 @@ dudes/doms/forks/new
 dudes/doms/forks/find
 dudes/doms/forks/change
 dudes/doms/forks/own_local
-dudes/doms/forks/links_in_don
+dudes/doms/forks/parent_local
 dudes/doms/idols
 dudes/migos/set
 dudes/migos/run

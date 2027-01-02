@@ -1,7 +1,7 @@
 @roster:locals
-Feature: Links in a don
+Feature: The local of the parent
 
-  Rule: A new fork gets its row in the Locals of its core
+  Rule: A new fork gets its row in the Locals of its parent
 
     Scenario: A new fork of a core gets its Locals row
       * > dude otter new fork kit
@@ -199,7 +199,7 @@ Feature: Links in a don
         # pip
         """
 
-  Rule: The Locals of a core prints its items with numbers
+  Rule: The Locals of a parent has numbers, rm 1 cuts the first
 
     Scenario: The Locals of a core prints its items with numbers
       * > dude otter locals
