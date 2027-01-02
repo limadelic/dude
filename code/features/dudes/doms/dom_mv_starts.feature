@@ -1,0 +1,122 @@
+Feature: After dom mv the dudes of a dom start in the folder they had
+
+  @roster:pointing
+  Scenario: A robin made in the dom after the move starts in the old folder
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude new robin dom dude
+      | made: robin |
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dom/dude  🎳" |
+    * > readlink ~/dom/"dude  🎳"
+      | $HOME/dude |
+
+  @roster:pointing
+  Scenario: Wren comes back in the folder it has with no move
+    * > dude wren off
+      | off: wren |
+    * > dude wren on
+      | on: wren |
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dom/dude  🎳" |
+    * > readlink ~/dom/"dude  🎳"
+      | dude |
+
+  @roster:pointing
+  Scenario: Wren comes back in the folder it has after the move
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude wren off
+      | off: wren |
+    * > dude wren on
+      | on: wren |
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dom/dude  🎳" |
+    * > readlink ~/dom/"dude  🎳"
+      | $HOME/dude |
+
+  @roster:pointing
+  Scenario: A robin made after the move has its home in ~/.claude and its todo
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude new robin dom dude
+      | made: robin |
+    * > grep -ho '"home": "[^"]*robin[^"]*"' ~/.claude/dude/roster.json
+      | "home": "$HOME/.claude/dudes/robin" |
+    * > ls -A ~/.claude/dudes/robin
+      | CLAUDE.md |
+    * > dude robin todo
+      | robin |
+      | no todos |
+    * > dude robin set now "x"
+    * > dude robin todo
+      | robin |
+      | 1  now: x |
+
+  @roster:pointing
+  Scenario: The todo of a fork is the same before and after its dom moves
+    * > dude wren new fork kit
+      | made: wren ⑂ kit |
+    * > dude "wren ⑂ kit" set now "water the sprouts"
+    * > dude "wren ⑂ kit" todo
+      | wren ⑂ kit |
+      | 1  now: water the sprouts |
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude "wren ⑂ kit" off
+      | off: wren ⑂ kit |
+    * > dude "wren ⑂ kit" on
+      | on: wren ⑂ kit |
+    * > dude "wren ⑂ kit" todo
+      | wren ⑂ kit |
+      | 1  now: water the sprouts |
+
+  @roster:pointing
+  Scenario: A fork made after the move starts in the old folder
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude wren new fork kit
+      | made: wren ⑂ kit |
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dude" |
+    * > readlink ~/dom/"dude  🎳"
+      | $HOME/dude |
+
+  @roster:pointing
+  Scenario: A fork dom follows its dom to the home and back
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > readlink ~/dom/"dude ⑂ kit"
+      | $HOME/dude |
+    * > dude dom mv ~/dude
+      | moved dude: ~ → ~/dude |
+    * > readlink ~/dom/"dude ⑂ kit"
+      | dude |
+
+  @roster:pointing
+  Scenario: A dude removed and brought back after the move starts in the old folder
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude wren rm
+      | removed: wren |
+    * > dude wren -rm
+      | back: wren |
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dom/dude  🎳" |
+    * > readlink ~/dom/"dude  🎳"
+      | $HOME/dude |
+
+  @roster:pointing
+  Scenario: Wren comes back after the move to the home and the move back
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude dom mv ~/dude
+      | moved dude: ~ → ~/dude |
+    * > readlink ~/dom/"dude  🎳"
+      | dude |
+    * > dude wren off
+      | off: wren |
+    * > dude wren on
+      | on: wren |

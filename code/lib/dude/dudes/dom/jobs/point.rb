@@ -1,5 +1,6 @@
 require_relative '../store'
 require_relative '../folder'
+require_relative 'relabel'
 require_relative '../../roster'
 require_relative '../../roster/pointing'
 require_relative '../../../env'
@@ -44,7 +45,7 @@ module Dude
             store.open!(@name)
             from = was
             dir = folder_of
-            point(dir)
+            point(from, dir)
             say(from, dir)
           end
 
@@ -72,10 +73,11 @@ module Dude
             raise Refusal, "no folder at #{Env.tilde(Env.expand(@path))}"
           end
 
-          def point(dir)
+          def point(from, dir)
             return refuse(dir) if pointed?(dir)
 
             @folder.point(@name, dir)
+            Relabel.new(@name, @folder, store).call(from, dir)
             @roster.point('doms', @name, dir, homes)
           end
 

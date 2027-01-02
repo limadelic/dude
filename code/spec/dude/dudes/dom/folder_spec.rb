@@ -121,6 +121,31 @@ module Dude
         it('refuses') { expect { point }.to raise_error(Refusal, message) }
       end
 
+      describe '#aim' do
+        before do
+          stub(Env).home { '/h' }
+          stub(Shell).pid { 42 }
+          stub(Files).symlink?('/h/dom/zulu  🦓') { true }
+          mock(Files).symlink('/fixture/new', '/h/dom/zulu  🦓.tmp.42').ordered
+          mock(Files).rename('/h/dom/zulu  🦓.tmp.42', '/h/dom/zulu  🦓').ordered
+        end
+
+        it('points the label link by a rename') do
+          sut.aim('zulu  🦓', '/fixture/new')
+        end
+      end
+
+      describe '#aim with no link' do
+        before do
+          stub(Env).home { '/h' }
+          stub(Files).symlink?('/h/dom/zulu  🦓') { false }
+          dont_allow(Files).symlink
+          dont_allow(Files).rename
+        end
+
+        it('does nothing') { sut.aim('zulu  🦓', '/fixture/new') }
+      end
+
       describe '#link of a fork' do
         before do
           stub(Env).home { '/h' }

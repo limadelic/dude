@@ -34,6 +34,11 @@ module Dude
           swap(link, path)
         end
 
+        def aim(name, path)
+          link = File.join(dir, name)
+          swap(link, path) if Files.symlink?(link)
+        end
+
         private
 
         def refuse(link)

@@ -11,9 +11,12 @@ module Dude
       let(:store) { Object.new }
       let(:folder) { Object.new }
       let(:roster) { Object.new }
+      let(:relabel) { Object.new }
       let(:row) { { 'name' => 'reef', 'path' => old } }
 
       before do
+        stub(Dom::Jobs::Relabel).new('reef', folder, store) { relabel }
+        stub(relabel).call
         stub(Dom::Store).new(registry) { store }
         stub(store).open!('reef')
         stub(store).load { [row] }
@@ -96,6 +99,12 @@ module Dude
           end
 
           it('takes the roster as the old folder') { sut.call }
+        end
+
+        describe 'the label' do
+          before { mock(relabel).call(old, path) }
+
+          it('is moved with the dom') { sut.call }
         end
 
         describe 'only the link is there' do
