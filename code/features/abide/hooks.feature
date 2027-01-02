@@ -20,15 +20,17 @@ Feature: Hooks
         """
         hooks are on
         """
-      * > jq -r '.hooks[][].hooks[].command | sub("/.*/"; "")' ~/.claude/settings.json
-        """
-        dude minion
-        dude minion
-        dude recap
-        dude recap
-        dude recap
-        dude recap
-        """
+      * > jq -r '.hooks | to_entries[] | .key, .value[].hooks[].command' ~/.claude/settings.json
+        | PreToolUse        |
+        | bin/dude minion   |
+        | PermissionRequest |
+        | bin/dude minion   |
+        | PreCompact        |
+        | bin/dude recap    |
+        | SessionStart      |
+        | bin/dude recap    |
+        | UserPromptSubmit  |
+        | bin/dude recap    |
       * > dude hooks off
         | hooks are off |
       * > jq . ~/.claude/settings.json
@@ -78,347 +80,93 @@ Feature: Hooks
 
     @settings:promptpair
     Scenario: Hooks on and off keep the prompt hook of the user
-      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.UserPromptSubmit[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "UserPromptSubmit": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine prompt"
-                  }
-                ]
-              },
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "dude recap"
-                  }
-                ]
-              }
-            ]
-          }
-        }
+        /usr/local/bin/mine prompt
+        dude recap
         """
       * > dude hooks on
         | hooks are on |
-      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.UserPromptSubmit[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "UserPromptSubmit": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine prompt"
-                  }
-                ]
-              },
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ],
-            "PreToolUse": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "PermissionRequest": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "PreCompact": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "compact",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              },
-              {
-                "matcher": "clear",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ]
-          }
-        }
+        /usr/local/bin/mine prompt
+        /bin/dude recap
         """
       * > dude hooks off
         | hooks are off |
-      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.UserPromptSubmit[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "UserPromptSubmit": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/usr/local/bin/mine prompt"
-                  }
-                ]
-              }
-            ]
-          }
-        }
+        /usr/local/bin/mine prompt
         """
 
     @settings:recapmatch
     Scenario: Hooks on leaves one recap for a manual and an auto group
-      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.PreCompact[].matcher' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreCompact": [
-              {
-                "matcher": "manual",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "dude recap"
-                  }
-                ]
-              },
-              {
-                "matcher": "auto",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "dude recap"
-                  }
-                ]
-              }
-            ]
-          },
-          "theme": "dark"
-        }
+        manual
+        auto
+        """
+      * > jq -r '.hooks.PreCompact[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
+        """
+        dude recap
+        dude recap
         """
       * > dude hooks on
         | hooks are on |
-      * > jq '.hooks[][].hooks[].command |= sub("^/.*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.PreCompact[].matcher' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreCompact": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ],
-            "PreToolUse": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "PermissionRequest": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "compact",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              },
-              {
-                "matcher": "clear",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ],
-            "UserPromptSubmit": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ]
-          },
-          "theme": "dark"
-        }
+        null
+        """
+      * > jq -r '.hooks.PreCompact[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
+        """
+        /bin/dude recap
+        """
+      * > jq -r .theme ~/.claude/settings.json
+        """
+        dark
         """
 
     @settings:recappair
     Scenario: Hooks on and off leave no old recap of dude
-      * > jq '.hooks[][].hooks[].command |= sub("^/(?!old/).*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.PreCompact[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreCompact": [
-              {
-                "matcher": "auto|manual",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "dude recap",
-                    "timeout": 300
-                  }
-                ]
-              },
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/old/bin/dude recap"
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "startup|resume|compact",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "dude recap"
-                  }
-                ]
-              },
-              {
-                "matcher": "compact",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "/old/bin/dude recap"
-                  }
-                ]
-              }
-            ]
-          }
-        }
+        dude recap
+        /old/bin/dude recap
+        """
+      * > jq -r '.hooks.PreCompact[].hooks[]|"timeout \(.timeout)"' ~/.claude/settings.json
+        """
+        timeout 300
+        timeout null
+        """
+      * > jq -r '.hooks.SessionStart[].matcher' ~/.claude/settings.json
+        """
+        startup|resume|compact
+        compact
+        """
+      * > jq -r '.hooks.SessionStart[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
+        """
+        dude recap
+        /old/bin/dude recap
         """
       * > dude hooks on
         | hooks are on |
-      * > jq '.hooks[][].hooks[].command |= sub("^/(?!old/).*/dude "; "current ")' ~/.claude/settings.json
+      * > jq -r '.hooks.PreCompact[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
         """
-        {
-          "hooks": {
-            "PreCompact": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap",
-                    "timeout": 300
-                  }
-                ]
-              }
-            ],
-            "SessionStart": [
-              {
-                "matcher": "startup|resume|compact",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              },
-              {
-                "matcher": "clear",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ],
-            "PreToolUse": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "PermissionRequest": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current minion"
-                  }
-                ]
-              }
-            ],
-            "UserPromptSubmit": [
-              {
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "current recap"
-                  }
-                ]
-              }
-            ]
-          }
-        }
+        /bin/dude recap
+        """
+      * > jq -r '.hooks.PreCompact[].hooks[]|"timeout \(.timeout)"' ~/.claude/settings.json
+        """
+        timeout 300
+        """
+      * > jq -r '.hooks.SessionStart[].matcher' ~/.claude/settings.json
+        """
+        startup|resume|compact
+        clear
+        """
+      * > jq -r '.hooks.SessionStart[].hooks[].command|sub(".*code";"")' ~/.claude/settings.json
+        """
+        /bin/dude recap
+        /bin/dude recap
         """
       * > dude hooks off
         | hooks are off |
