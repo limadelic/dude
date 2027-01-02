@@ -52,7 +52,7 @@ module Dude
           context 'with an owner that has no row' do
             let(:owner) { 'moss.pike' }
 
-            it('numbers every row') { expect(sut.numbers).to eq([1, 2, 3]) }
+            it('numbers nothing') { expect(sut.numbers).to eq([]) }
 
             it('refuses the first row') do
               expect { sut.check([1]) }.to raise_error(Refusal, ash)

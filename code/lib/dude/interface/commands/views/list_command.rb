@@ -33,10 +33,7 @@ module Dude
 
           def off
             found = narrowed
-            rows = OwnRows.new(owner, found)
-            numbers = rows.numbers
-            rows.check(numbers)
-            clear(found, numbers)
+            clear(found, OwnRows.new(owner, found).numbers)
           end
 
           def rm(numbers)

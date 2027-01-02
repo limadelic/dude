@@ -327,9 +327,6 @@ module Dude
             let(:moss) do
               'nag 2 belongs to moss.pike, cut your own with: dude nags off'
             end
-            let(:bay) do
-              'nag 1 belongs to bay.reed, only bay.reed or the human cuts it'
-            end
 
             context 'when off is typed' do
               let(:words) { %w[nags off] }
@@ -361,11 +358,9 @@ module Dude
               let(:caller_name) { 'kite' }
               let(:words) { %w[nags off] }
 
-              before { dont_allow(nags).clear }
+              before { mock(nags).clear([nag_row, other_nag], []) { true } }
 
-              it('refuses the first nag') do
-                expect { sut.off }.to raise_error(Refusal, bay)
-              end
+              it('cuts nothing') { sut.off }
             end
 
             context 'when loops is off' do

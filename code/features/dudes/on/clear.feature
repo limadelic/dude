@@ -78,3 +78,13 @@ Feature: Off and rm clear the nags and the loops of a set
       | 2  bay.reed |
     * > dude nags
       | ash.wren |
+
+  @dude:bay.sand
+  Scenario: Nags off with no nag of its own cuts nothing
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |
+    * > dude nags off
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |

@@ -13,7 +13,7 @@ module Dude
           end
 
           def numbers
-            return every if @owner.nil? || own.empty?
+            return every if @owner.nil?
 
             own
           end
