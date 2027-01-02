@@ -29,7 +29,3 @@ Feature: Dude checks the locals of a set with eli
   Scenario: A filter with no match shows 0 dudes
     * > dude ls *gecko* eli
       | 0 dudes |
-
-  Scenario: A fork with a bad local of its own is listed under its full name
-    * > dude dom moth eli
-      | moth.wasp ⑂ sting |

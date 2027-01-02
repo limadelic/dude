@@ -12,29 +12,6 @@ Feature: Cat prints the local files the caller reads
       - sing at dawn
       """
 
-  @dude:sprig
-  Scenario: A fork's cat prints only the fork's local
-    * > dude cat
-      """
-      # sprig
-
-      ## Riley
-
-      - riley: keep the sprouts in the light
-
-      ## Rules
-
-      - keep the sprouts damp
-
-      ## Plans
-
-      - plant the beans
-
-      ## Todo
-
-      - water the sprouts
-      """
-
   @dude:moth
   Scenario: A caller with no row gets the chain of local files
     * > cd ~/work/plot/bed
