@@ -219,6 +219,10 @@ module Dude
             end
           end
 
+          context 'when message is followed by words' do
+            it('sends them') { expect(refused('message hello')).to be false }
+          end
+
           context 'when a command word is followed by more than one word' do
             [
               ['please stop now', ['@ dew', 'loops']],

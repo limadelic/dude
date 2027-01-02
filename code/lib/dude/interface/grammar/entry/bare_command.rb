@@ -98,7 +98,7 @@ module Dude
           end
 
           def refusable?
-            lone? && !SentenceHelp.line(word).nil?
+            lone? && word != MESSAGE && !SentenceHelp.line(word).nil?
           end
 
           def command = word
