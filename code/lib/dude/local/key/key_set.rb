@@ -22,7 +22,7 @@ module Dude
           @lock.new(@lock.key(@path)).call do
             text = read
             updated = KeyLine.new(text, @key, @words).call
-            Files.write(@path, updated) unless updated == text
+            Text.write(@path, updated) unless updated == text
           end
         end
 

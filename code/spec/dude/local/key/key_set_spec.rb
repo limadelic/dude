@@ -22,7 +22,7 @@ module Dude
         context 'when the file has an old line of the key' do
           before do
             stub(Files).read(file) { "- role: old\n" }
-            mock(Files).write(file, "- role: nest\n")
+            mock(Text).write(file, "- role: nest\n")
           end
 
           it('writes the new line') { run }
@@ -31,7 +31,7 @@ module Dude
         context 'when the file already has the line' do
           before do
             stub(Files).read(file) { "- role: nest\n" }
-            dont_allow(Files).write
+            dont_allow(Text).write
           end
 
           it('writes nothing') { run }
@@ -42,7 +42,7 @@ module Dude
 
           before do
             stub(Files).read(file) { "- role: old\n" }
-            mock(Files).write(file, '')
+            mock(Text).write(file, '')
           end
 
           it('removes the line') { run }
@@ -51,7 +51,7 @@ module Dude
         context 'when the file cannot be read' do
           before do
             stub(Files).read(file) { raise Files::Refused }
-            dont_allow(Files).write
+            dont_allow(Text).write
           end
 
           it('refuses') { expect { run }.to raise_error(Refusal, cannot) }

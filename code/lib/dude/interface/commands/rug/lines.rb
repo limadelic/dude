@@ -6,6 +6,7 @@ require_relative '../../../files'
 require_relative '../../../env'
 require_relative '../../../terminal'
 require_relative '../../../local/key/place'
+require_relative '../../../local/text'
 
 module Dude
   module Interface
@@ -17,6 +18,7 @@ module Dude
           ItemEdit = LocalSection::ItemEdit
           Section = Local::Key::Section
           Place = Local::Key::Place
+          Text = Local::Text
           Recap = Local::Recap
           Lock = Recap::Lock
           KEY = ItemEdit::KEY
@@ -93,7 +95,7 @@ module Dude
 
           def write(copied, lines)
             Files.mkdir_p(File.dirname(target))
-            Files.replace(target, Place.insert(lines, copied).join)
+            Files.replace(target, Text.trim(Place.insert(lines, copied).join))
           end
 
           def target = Files.real(@file) || @file

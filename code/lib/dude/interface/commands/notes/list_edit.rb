@@ -63,7 +63,7 @@ module Dude
 
           def edit(file)
             Lock.new(Lock.key(file)).call do
-              Files.write(file, updated(item_of(file)))
+              Text.write(file, updated(item_of(file)))
             end
             Terminal.puts Env.tilde(file) unless name
           end

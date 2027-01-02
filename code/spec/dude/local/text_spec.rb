@@ -32,6 +32,38 @@ module Dude
           end
         end
       end
+
+      describe '.write' do
+        before { mock(Files).write(file, want) }
+
+        context 'with an empty first line' do
+          let(:text) { "\n# a\n" }
+          let(:want) { "# a\n" }
+
+          it('drops it') { Text.write(file, text) }
+        end
+
+        context 'with an empty last line' do
+          let(:text) { "# a\n\n" }
+          let(:want) { "# a\n" }
+
+          it('drops it') { Text.write(file, text) }
+        end
+
+        context 'with an empty line between sections' do
+          let(:text) { "# a\n\n## b\n" }
+          let(:want) { text }
+
+          it('keeps it') { Text.write(file, text) }
+        end
+
+        context 'with an empty text' do
+          let(:text) { '' }
+          let(:want) { '' }
+
+          it('stays empty') { Text.write(file, text) }
+        end
+      end
     end
   end
 end

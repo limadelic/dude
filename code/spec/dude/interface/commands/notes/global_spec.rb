@@ -7,6 +7,7 @@ module Dude
     module Commands
       module Notes
         describe Global do
+          let(:texts) { Local::Text }
           let(:path) { '/fixture/home/CLAUDE.md' }
           let(:claude_path) { '/fixture/home/.claude/CLAUDE.md' }
           let(:document) { Object.new }
@@ -63,7 +64,7 @@ module Dude
                 numbered_doc(doc_path)
                 locked
                 mock(document).cut(%w[baby steps], [4, 2, 67]) { 'cut' }
-                mock(Files).write(path, 'cut')
+                mock(texts).write(path, 'cut')
                 mock(Terminal).puts('~/.claude/CLAUDE.md')
               end
 
@@ -123,7 +124,7 @@ module Dude
                   append
                 end
                 mock(append).call('rules', "- ask dude\n") { ['added'] }
-                mock(Files).write(path, 'added')
+                mock(texts).write(path, 'added')
                 mock(Terminal).puts('~/.claude/CLAUDE.md')
               end
 
@@ -147,7 +148,7 @@ module Dude
                   append
                 end
                 mock(append).call('café', "- señor\n") { ['added'] }
-                mock(Files).write(path, 'added')
+                mock(texts).write(path, 'added')
                 mock(Terminal).puts('~/.claude/CLAUDE.md')
               end
 
@@ -205,7 +206,7 @@ module Dude
               before do
                 mock(Files).binread(path) { text }
                 mock(Terminal).print(text)
-                dont_allow(Files).write
+                dont_allow(texts).write
                 dont_allow(Files).binwrite
                 dont_allow(Files).open
                 dont_allow(Files).mkdir_p
@@ -218,7 +219,7 @@ module Dude
               before do
                 mock(Files).binread(path) { text }
                 mock(Terminal).puts("# Rules\n\n1  one\n")
-                dont_allow(Files).write
+                dont_allow(texts).write
                 dont_allow(Files).binwrite
                 dont_allow(Files).open
                 dont_allow(Files).mkdir_p

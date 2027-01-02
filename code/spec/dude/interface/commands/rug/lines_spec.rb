@@ -187,6 +187,17 @@ module Dude
           it('ends the line with a newline') { subject }
         end
 
+        context 'with an empty line at the end of the file' do
+          let(:text) { "# Rules\n- old\n\n" }
+
+          before do
+            mock(Files).replace(path, "# Rules\n- old\n- two\n")
+            mock(Terminal).puts('copied: 2')
+          end
+
+          it('leaves no empty line at the end') { subject }
+        end
+
         context 'with a home that is not ascii' do
           let(:text) { "# Rules\n- ⑂ old\n" }
 

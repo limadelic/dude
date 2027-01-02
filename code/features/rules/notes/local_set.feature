@@ -250,7 +250,6 @@ Feature: Set writes or cuts a key line in the local of a dude
     * > dude fig.dash set role nest
     * > cat ~/fig/.claude/silos/dash/CLAUDE.local.md
       """
-
       ## Todo
       - role: nest
       """
@@ -266,7 +265,6 @@ Feature: Set writes or cuts a key line in the local of a dude
       # walter
 
       ## Todo
-
       """
 
   @roster:reader
@@ -280,7 +278,6 @@ Feature: Set writes or cuts a key line in the local of a dude
       # walter
 
       ## Todo
-
       """
 
   @roster:reader
@@ -307,7 +304,6 @@ Feature: Set writes or cuts a key line in the local of a dude
       # walter
 
       ## Todo
-
       """
 
   @roster:whoami @dude:sprig

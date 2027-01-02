@@ -6,25 +6,26 @@ module Dude
     module Commands
       module Notes
         describe ListEdit do
+          let(:texts) { Local::Text }
           let(:file) { '/fig/CLAUDE.local.md' }
           let(:own) { Object.new }
 
           def run(words) = ListEdit.new(words, nil, own: own).call
 
           def cut(number, text)
-            mock(Files).write(file, text)
+            mock(texts).write(file, text)
             run(%W[todo rm #{number}])
           end
 
           def refuse(words)
-            dont_allow(Files).write
+            dont_allow(texts).write
             expect { run(words) }.to raise_error(Refusal)
           end
 
           before do
             stub(own).name { 'lark' }
             stub(own).path { file }
-            stub(Local::Text).read { "## Todo\n\n- grow\n- call\n" }
+            stub(texts).read { "## Todo\n\n- grow\n- call\n" }
             stub(Local::Recap::Lock).key { 'lock' }
             stub(Local::Recap::Lock).new { lock }
             stub(lock).call { |&block| block.call }

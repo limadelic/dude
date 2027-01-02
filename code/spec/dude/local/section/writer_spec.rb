@@ -29,7 +29,7 @@ module Dude
         stub(Section::Block).new('otter', dudes, dir) { local_block }
         stub(Files).directory?(dir) { true }
         stub(Files).text { |file| files[file] }
-        stub(Files).write { |file, content| files[file] = content }
+        stub(Text).write { |file, content| files[file] = content }
       end
 
       it('puts the section first when missing') { expect(written).to eq(added) }
@@ -56,7 +56,7 @@ module Dude
       context 'with an empty block and no section' do
         let(:lines) { [] }
 
-        before { dont_allow(Files).write }
+        before { dont_allow(Text).write }
 
         it('writes nothing with an empty block and no section') { sut.call }
       end
@@ -64,7 +64,7 @@ module Dude
       context 'with the text already in place' do
         let(:text) { "#{section}# otter\n\nSome notes.\n" }
 
-        before { dont_allow(Files).write }
+        before { dont_allow(Text).write }
 
         it('writes nothing when the text is the same') { sut.call }
       end
@@ -72,7 +72,7 @@ module Dude
       context 'with no folder on disk' do
         before do
           stub(Files).directory?(dir) { false }
-          dont_allow(Files).write
+          dont_allow(Text).write
         end
 
         it('writes nothing when the core has no folder') { sut.call }
@@ -81,7 +81,7 @@ module Dude
       context 'with a folder of nil' do
         before do
           stub(folder).path { nil }
-          dont_allow(Files).write
+          dont_allow(Text).write
         end
 
         it('writes nothing when the folder of the core is nil') { sut.call }

@@ -102,7 +102,6 @@ Feature: The Locals section of a core lists its live forks
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
       """
       # lark
-
       """
 
   Scenario: A new fork of a core gets its Locals row
