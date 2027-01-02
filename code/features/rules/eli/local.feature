@@ -40,13 +40,12 @@ Feature: Eli local
     @roster:whoami
     Scenario: Eli local with a set in front shows what ls eli shows
       * > dude ls eli local
-        """
-        fig
-          ~heron
-            ~/fig/.claude/silos/heron/CLAUDE.local.md:1 local/gig needs a gig line, add "- gig: <words>" to "## Rules"
-            ~/fig/.claude/silos/heron/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>"
-        1 of 3 fail, 2 have no local
-        """
+        | fig |
+        | ~heron |
+        | ~/fig/.claude/silos/heron/CLAUDE.local.md:1 local/gig needs a gig line, |
+        | add "- gig: <words>" to "## Rules" |
+        | ~/fig/.claude/silos/heron/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>" |
+        | 1 of 3 fail, 2 have no local |
 
     @roster:whoami
     Scenario: Eli local with a name in front or behind lints that dude like eli does
