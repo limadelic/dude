@@ -235,10 +235,10 @@ Feature: The Locals section of a core lists its live forks
       """
 
   @roster:noid
-  Scenario: A fork of a dude with no session is refused and the dude stays in solos
+  Scenario: A fork of a dude with no session is refused
     * > dude otter new fork kit
       | otter has no session |
-    * > dude solos
+    * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
       | otter |
     * > jq -r .silos.otter.dom ~/.claude/dude/roster.json
       | fig |
