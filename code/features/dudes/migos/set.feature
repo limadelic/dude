@@ -1,4 +1,4 @@
-Feature: Set
+Feature: Migos set
 
   Rule: A set keeps the typed order
 

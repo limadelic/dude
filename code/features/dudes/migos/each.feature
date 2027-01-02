@@ -1,4 +1,4 @@
-Feature: Run
+Feature: Each
 
   Rule: A command runs for each migo
 

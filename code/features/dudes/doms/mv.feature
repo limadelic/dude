@@ -1,4 +1,4 @@
-Feature: Move
+Feature: Doms mv
 
   Rule: A dom points to another folder
 

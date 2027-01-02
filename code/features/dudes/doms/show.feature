@@ -1,4 +1,4 @@
-Feature: Show
+Feature: Doms show
 
   Rule: A dom lists its dudes
 

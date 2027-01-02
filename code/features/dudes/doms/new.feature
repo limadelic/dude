@@ -1,4 +1,4 @@
-Feature: New
+Feature: Doms new
 
   Rule: New makes a dom and doms shows it
 

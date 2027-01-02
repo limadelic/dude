@@ -1,4 +1,4 @@
-Feature: New
+Feature: Forks new
 
   Rule: A new fork sits beside its parent
 

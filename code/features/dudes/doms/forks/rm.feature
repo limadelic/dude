@@ -1,4 +1,4 @@
-Feature: Rm
+Feature: Forks rm
 
   Rule: Rm takes a fork out
 

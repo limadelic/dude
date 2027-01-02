@@ -1,4 +1,4 @@
-Feature: List
+Feature: Doms ls
 
   Rule: Each dom shows its emoji and its count
 
