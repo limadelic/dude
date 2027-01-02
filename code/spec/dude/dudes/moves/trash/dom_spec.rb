@@ -26,6 +26,22 @@ module Dude
             end
           end
 
+          context 'when a trashed dude of the dom has no session' do
+            let(:refused) { Object.new }
+
+            before do
+              stub(rows).dom_names('elm') { %w[elm elm.fern] }
+              stub(Trash::Back).new('elm', registry) { back }
+              stub(Trash::Back).new('elm.fern', registry) { refused }
+              stub(back).call { true }
+              stub(refused).call { false }
+            end
+
+            it('gives only the names brought back') do
+              expect(sut.call).to eq %w[elm]
+            end
+          end
+
           context 'when no trashed dude is of the dom' do
             before do
               stub(rows).dom_names('elm') { [] }

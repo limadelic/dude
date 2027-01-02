@@ -25,9 +25,11 @@ module Dude
           before do
             stub(Dudes::Moves::Trash::Back).new(anything, registry) { back }
             stub(back).call { false }
+            stub(back).refused? { false }
             stub(Env).session { 'g1' }
             stub(Pending).new(words, retired, 'g1') { pending }
             stub(pending).call { targets }
+            stub(Dudes::Moves::Trash::Back).sessioned?(anything) { true }
             stub(Dudes::Roster).new { writer }
             stub(registry).removed { [] }
             stub(registry).removed_rows { {} }
@@ -41,6 +43,62 @@ module Dude
             end
             mock(Dudes::Sleep::Relaunch).new(targets) { relaunch }.ordered
             stub(relaunch).call { results }
+          end
+
+          def refuse_one
+            stub(back).refused? { true }
+            stub(registry).retired { retired }
+            dont_allow(Dudes::Moves::Aside).takeover
+            dont_allow(Dudes::Sleep::Relaunch).new
+            refuse(*targets)
+          end
+
+          def refuse(*dudes)
+            dudes.each do |name, id, _folder|
+              stub(Dudes::Moves::Trash::Back).sessioned?(id) { false }
+              dont_allow(writer).restore('dudes', name)
+            end
+          end
+
+          def dom_trash(given)
+            trash = Object.new
+            stub(Dudes::Moves::Trash::Dom).new('plum', registry) { trash }
+            stub(trash).call { given }
+            stub(registry).retired { retired }
+            stub(Dudes::Dom::Retirement).new('plum', retired) { dom }
+          end
+
+          def mixed_dom
+            dom_trash([])
+            stub(Dudes::Moves::Aside).takeover(registry, words)
+            stub(dom).restore
+            refuse(targets[1])
+          end
+
+          def mixed_back
+            mock(writer).restore('dudes', 'otter')
+            mock(writer).restore('dudes', 'heron')
+            relaunch_on([targets[0], targets[2]], results)
+          end
+
+          def relaunch_on(list, results)
+            mock(Dudes::Sleep::Relaunch).new(list) { relaunch }
+            stub(relaunch).call { results }
+          end
+
+          def prints(*lines)
+            lines.each { |line| mock(Terminal).puts(line).ordered }
+          end
+
+          def refusals(*names)
+            names.each do |name|
+              line = "#{name} has no session to bring back"
+              mock(Terminal).puts(line).ordered
+            end
+          end
+
+          def exits_one
+            expect { sut.call }.to raise_error(having_attributes(status: 1))
           end
 
           def quiet
@@ -120,6 +178,114 @@ module Dude
 
                 it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
               end
+            end
+
+            context 'when the dude has no session to bring back' do
+              let(:words) { %w[otter -rm] }
+
+              before do
+                refuse_one
+                refusals('otter')
+              end
+
+              it('prints its line and exits 1') { exits_one }
+            end
+
+            context 'when a live dude has the same name' do
+              let(:words) { %w[otter -rm] }
+
+              before do
+                stub(known).live { ['otter'] }
+                refuse_one
+                refusals('otter')
+              end
+
+              it('refuses it too and exits 1') { exits_one }
+            end
+
+            context 'when the dude has no session id' do
+              let(:words) { %w[otter -rm] }
+              let(:targets) { [['otter', nil, '/fixture/plum']] }
+
+              before do
+                refuse_one
+                prints('otter has no session')
+              end
+
+              it('prints the short line and exits 1') { exits_one }
+            end
+
+            context 'when every dude of the dom has no session' do
+              let(:targets) do
+                [
+                  ['otter', 'o1', '/fixture/plum'],
+                  ['gull', 'g1', '/fixture/plum']
+                ]
+              end
+
+              before do
+                dom_trash([])
+                stub(Dudes::Moves::Aside).takeover(registry, words)
+                refuse(*targets)
+              end
+
+              before do
+                dont_allow(dom).restore
+                dont_allow(Dudes::Sleep::Relaunch).new
+                refusals('otter', 'gull')
+              end
+
+              it('keeps the dom removed and exits 1') { exits_one }
+            end
+
+            context 'when a dude of the dom has no session' do
+              let(:targets) do
+                [
+                  ['otter', 'o1', '/fixture/plum'],
+                  ['gull', 'g1', '/fixture/plum']
+                ]
+              end
+
+              before do
+                dom_trash(['otter'])
+                stub(Dudes::Moves::Aside).takeover(registry, words)
+                stub(dom).restore
+                refuse(targets.last)
+                mock(writer).restore('dudes', 'otter').twice
+              end
+
+              before do
+                relaunch_on([targets.first], [['otter', :ok, nil]])
+                prints('back: otter', 'gull has no session to bring back')
+              end
+
+              it('relaunches only the good one and exits 1') { exits_one }
+            end
+
+            context 'when a dom has good, refused and good dudes' do
+              let(:targets) do
+                [
+                  ['otter', 'o1', '/fixture/plum'],
+                  ['gull', 'g1', '/fixture/plum'],
+                  ['heron', 'h2', '/fixture/plum']
+                ]
+              end
+              let(:results) { [['otter', :ok, nil], ['heron', :ok, nil]] }
+              let(:lines) do
+                [
+                  'back: otter',
+                  'gull has no session to bring back',
+                  'back: heron'
+                ]
+              end
+
+              before do
+                mixed_dom
+                mixed_back
+                prints(*lines)
+              end
+
+              it('prints the lines in the order of the dom') { exits_one }
             end
 
             context 'when the word is a dude' do

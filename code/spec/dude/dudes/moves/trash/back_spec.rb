@@ -2,6 +2,7 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/trash/back'
 require_relative '../../../../../lib/dude/dudes/moves/trash/fork/notes'
 require_relative '../../../../../lib/dude/dudes/home'
+require_relative '../../../../../lib/dude/claude/transcript/record'
 
 module Dude
   module Dudes
@@ -19,6 +20,8 @@ module Dude
         let(:parked) { Object.new }
         let(:rows) { Object.new }
         let(:check) { Object.new }
+        let(:transcript) { Object.new }
+        let(:exists) { true }
         let(:files) { Object.new }
         let(:home) { '/p/.claude/dudes/otter' }
         let(:roster_row) { { 'id' => 'o1', 'home' => home } }
@@ -39,6 +42,8 @@ module Dude
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
           stub(Files).mktmpdir { '/tmp/t' }
           stub(Files).mv('/tmp/d/rm/o1', '/tmp/t')
+          stub(Claude::Transcript::Record).new('o1') { transcript }
+          stub(transcript).exist? { exists }
           stub(Trash::Fork::Notes).new { files }
           stub(files).back
           stub(Trash::Merge).new { merge }
@@ -46,6 +51,24 @@ module Dude
         end
 
         let(:merge) { Object.new }
+
+        describe '#refused?' do
+          context 'when the trashed session has no transcript' do
+            let(:exists) { false }
+
+            it('is refused') { expect(sut.refused?).to be true }
+          end
+
+          context 'when the trashed session has a transcript' do
+            it('is not refused') { expect(sut.refused?).to be false }
+          end
+
+          context 'when no trash row has the name' do
+            before { stub(rows).newest('otter') { nil } }
+
+            it('is not refused') { expect(sut.refused?).to be false }
+          end
+        end
 
         describe '#call' do
           context 'when no trash row has the name' do
@@ -55,6 +78,33 @@ module Dude
             end
 
             it('gives nothing back') { expect(sut.call).to be false }
+          end
+
+          context 'when the session has no transcript' do
+            let(:exists) { false }
+
+            before do
+              dont_allow(roster).add
+              dont_allow(parked).put
+              dont_allow(Files).mv('/tmp/d/rm/o1', '/tmp/t')
+            end
+
+            it('refuses before it gives or moves anything') do
+              expect(sut.call).to be false
+            end
+          end
+
+          context 'when the row has no session id' do
+            let(:roster_row) { { 'home' => home } }
+
+            before do
+              dont_allow(roster).add
+              dont_allow(Files).mv('/tmp/d/rm/o1', '/tmp/t')
+            end
+
+            it('refuses before it gives or moves anything') do
+              expect(sut.call).to be false
+            end
           end
 
           context 'when the name is free and the home stays' do

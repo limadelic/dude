@@ -37,7 +37,7 @@ module Dude
 
           def call
             return back_off if off_back?
-            return back_dudes if Back.new(name, @registry).call
+            return back_dudes if trashed?
             return print_on if live_asked?
 
             Aside.takeover(@registry, @words)
@@ -45,6 +45,11 @@ module Dude
           end
 
           private
+
+          def trashed?
+            back = Back.new(name, @registry)
+            back.call || back.refused?
+          end
 
           def live_asked?
             !Aside.names(@registry).include?(name) &&
@@ -54,11 +59,26 @@ module Dude
           def print_on = Terminal.puts Restore.on_already(name)
 
           def back_dudes
-            given = back_dom
-            retired = @registry.retired
-            targets = Pending.new(@words, retired, Env.session).call
-            unmark_all(targets, retired, given)
-            report(Relaunch.new(targets).call)
+            given, retired = back_dom, @registry.retired
+            list = targets(retired)
+            good, refused = split(list)
+            unmark_all(good, retired, given, refused)
+            report(ordered(list, good, refused))
+          end
+
+          def ordered(list, good, refused)
+            results = relaunch(good, refused) + refused.map(&method(:refusal))
+            results.sort_by { |name, *| list.map(&:first).index(name) }
+          end
+
+          def targets(retired) = Pending.new(@words, retired, Env.session).call
+
+          def split(list) = list.partition { |_, id| Back.sessioned?(id) }
+
+          def relaunch(good, refused)
+            return [] if good.empty? && refused.any?
+
+            Relaunch.new(good).call
           end
 
           def back_dom
@@ -74,9 +94,10 @@ module Dude
             Terminal.puts "back: #{name}"
           end
 
-          def unmark_all(targets, retired, given)
-            OnlyDom.new(@words).row(retired)&.restore
-            (given + targets.map(&:first)).each { |name| unmark(name) }
+          def unmark_all(good, retired, given, refused)
+            keep = given.empty? && good.empty? && refused.any?
+            OnlyDom.new(@words).row(retired)&.restore unless keep
+            (given + good.map(&:first)).each { |name| unmark(name) }
           end
 
           def unmark(name)
@@ -87,6 +108,10 @@ module Dude
             results.each { |result| Terminal.puts back_line(result) }
             failed = results.any? { |_name, status, _value| status == :failed }
             Terminal.exit 1 if failed
+          end
+
+          def refusal((name, id, _folder))
+            [name, :failed, "#{name} has no session#{' to bring back' if id}"]
           end
 
           def back_line((name, status, value))

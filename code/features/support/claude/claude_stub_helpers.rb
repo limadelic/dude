@@ -78,7 +78,7 @@ module ClaudeStubHelpers
 
   def dude_ids
     rows = roster_files.flat_map { |path| roster_rows(path) }
-    rows.map { |row| row['id'] }.compact
+    rows.reject { |row| row['silent'] }.map { |row| row['id'] }.compact
   end
 
   def roster_files

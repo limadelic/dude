@@ -32,6 +32,17 @@ Feature: Rm takes dudes out, and -rm brings them back
         otter
       """
 
+  @roster:pipless
+  Scenario: -rm of a removed dude with no session says so and keeps it removed
+    * > dude pip -rm
+      """
+      pip has no session to bring back
+      """
+    * > dude ls
+      """
+      no dudes yet, start with: dude yolo
+      """
+
   Scenario: Ls shows the dude the same before rm and after -rm
     * > dude ls otter
       """
