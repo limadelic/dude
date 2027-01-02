@@ -36,17 +36,15 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
 
   Scenario: Ls eli still checks the locals of the dudes
     * > dude ls eli
-      | 🦋 moth |
-      | ~moth.wasp |
-      | ~/moth/.claude/silos/wasp/CLAUDE.local.md:2 |
-      | local/nodate has a date, cut it |
-      | moth.wasp ⑂ sting |
-      | ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:1 |
-      | local/shape a fork has no "## Riley" |
-      | ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:2 |
-      | local/keylen key has more than 3 words, use 3 or less |
-      | 🍄 lichen |
-      | ~lichen.fern |
-      | ~/lichen/.claude/silos/fern/CLAUDE.local.md:2 |
-      | local/keylen key has more than 3 words, use 3 or less |
-      | 3 of 6 fail, 1 has no local |
+      """
+      🦋 moth
+        ~moth.wasp
+          ~/moth/.claude/silos/wasp/CLAUDE.local.md:2 local/nodate has a date, cut it
+        moth.wasp ⑂ sting
+          ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:1 local/shape a fork has no "## Riley"
+          ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:2 local/keylen key has more than 3 words, use 3 or less
+      🍄 lichen
+        ~lichen.fern
+          ~/lichen/.claude/silos/fern/CLAUDE.local.md:2 local/keylen key has more than 3 words, use 3 or less
+      3 of 6 fail, 1 has no local
+      """
