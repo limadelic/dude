@@ -10,9 +10,10 @@ Feature: Cards
       * > dude minion < ~/<goes on>
 
       Examples:
-        | work      | input      | who                        | goes on   |
-        | the board | board.json | the card dude              | card.json |
-        | the cards | cards.json | a minion of the card dude  | read.json |
+        | work              | input      | who                       | goes on   |
+        | the board         | board.json | the card dude             | card.json |
+        | the cards         | cards.json | the card dude             | card.json |
+        | a card in a shell | peek.json  | a minion of the card dude | read.json |
 
   Rule: With no card dude, each dude sends a minion to the cards
 
