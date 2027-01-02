@@ -1,18 +1,7 @@
 @roster:roled
 Feature: Todo
 
-  Rule: A set prints the name and the todo of each dude
-
-    Scenario: A wide set prints the name and the todo lines of each solo with a todo
-      * > dude solos todo
-        | lark |
-        | 1  sing the high notes |
-
-    Scenario: A dom with no todo in any dude prints one line
-      * > dude dom rec todos
-        | no todos |
-
-  Rule: A dude local prints only the section the verb names
+  Rule: A name and a section print only that section
 
     Scenario Outline: A dude local prints only the section that the verb names
       * > dude lark <verb>
@@ -43,7 +32,18 @@ Feature: Todo
         | lark |
         | 1  sing the high notes |
 
-  Rule: A dude with no local or no row prints no todos
+  Rule: A set prints the name and the todo of each dude
+
+    Scenario: A wide set prints the name and the todo lines of each solo with a todo
+      * > dude solos todo
+        | lark |
+        | 1  sing the high notes |
+
+    Scenario: A dom with no todo in any dude prints one line
+      * > dude dom rec todos
+        | no todos |
+
+  Rule: A dude with no local prints no todos
 
     Scenario: A dude with no local prints no todos
       * > dude fig.dash todo

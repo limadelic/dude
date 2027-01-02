@@ -26,6 +26,21 @@ Feature: Home
       * > cat ~/fig/.claude/dudes/otter/CLAUDE.md
         | otter notes |
 
+  Rule: Rm moves the tmp files out, and -rm gives them back
+
+    @roster:switched @jobs:otter_tmp
+    Scenario: Rm moves the tmp files out, and -rm gives them back
+      * > dude otter rm
+        | removed: otter |
+      * > ls $DUDE_SCRATCH/7f1a2b20
+        | draft.md |
+        | notes.txt |
+      * > dude otter -rm
+        | back: otter |
+      * > ls ~/.claude/jobs/7f1a2b20/tmp
+        | draft.md |
+        | notes.txt |
+
   Rule: Rm leaves a home in place when it is not the dude's own
 
     @roster:ownhome

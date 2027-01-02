@@ -56,6 +56,19 @@ Feature: Rug
         - sub rule
         """
 
+    Scenario: Rug global prints one section of the global of the rug repo
+      * > dude rug global rules
+        """
+        # Rules
+
+        - one rule
+        - two rule
+
+        ## Sub
+
+        - sub rule
+        """
+
   Rule: Rug section prints one section numbered
 
     Scenario: Rug section prints the section of the picked repo numbered
@@ -68,19 +81,6 @@ Feature: Rug
         # Rules
 
         1  walter rule
-        """
-
-    Scenario: Rug global prints one section of the global of the rug repo
-      * > dude rug global rules
-        """
-        # Rules
-
-        - one rule
-        - two rule
-
-        ## Sub
-
-        - sub rule
         """
 
     Scenario: Rug prints one section of the rug repo with its items numbered
@@ -235,7 +235,7 @@ Feature: Rug
         - sub rule
         """
 
-  Rule: Rug global rules copies lines to the todo
+  Rule: Rug global rules copies lines to your local
 
     @roster:whoami @dude:sprig
     Scenario: Rug global rules copies all its lines to the todo of your local

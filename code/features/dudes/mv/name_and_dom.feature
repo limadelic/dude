@@ -35,6 +35,24 @@ Feature: Name and dom
         moved fog: ~/dom/fig  🔴 → ~/dom/plum  🎳
         """
 
+    Scenario: A fork leaves its parent and moves into a dom, then turns off and on
+      * > dude otter ⑂ dew mv crowd dom plum
+        """
+        otter ⑂ dew is crowd now
+        moved crowd: ~/dom/fig  🔴 → ~/dom/plum  🎳
+        """
+      * > dude dom plum
+        """
+        🎳 plum
+          crow
+          crowd
+          jay
+        """
+      * > dude crowd off
+        | off: crowd |
+      * > dude crowd on
+        | on: crowd |
+
   Rule: The new name may be the name of the dom
 
     Scenario: The new name may be the name of the dom
@@ -53,26 +71,6 @@ Feature: Name and dom
           crow
           jay
         """
-
-  Rule: A fork leaves its parent, moves, then turns off and on
-
-    Scenario: A fork leaves its parent and moves into a dom, then turns off and on
-      * > dude otter ⑂ dew mv crowd dom plum
-        """
-        otter ⑂ dew is crowd now
-        moved crowd: ~/dom/fig  🔴 → ~/dom/plum  🎳
-        """
-      * > dude dom plum
-        """
-        🎳 plum
-          crow
-          crowd
-          jay
-        """
-      * > dude crowd off
-        | off: crowd |
-      * > dude crowd on
-        | on: crowd |
 
   Rule: A fork that moves into a home that is there keeps its files
 
@@ -130,7 +128,7 @@ Feature: Name and dom
       * > diff -s ~/before ~/.claude/dude/roster.json
         | are identical |
 
-  Rule: An off fork stops the mv before any write
+  Rule: An off dude or fork stops the move, nothing changes
 
     @roster:offfork
     Scenario: An off fork stops the mv before any rename or move

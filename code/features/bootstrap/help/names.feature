@@ -171,6 +171,24 @@ Feature: Names
         | nobody       | nobody |
         | lst          | lst    |
 
+    @roster:whoami @dude:sprig
+    Scenario: Me is no word
+      * > dude me
+        """
+        no dude named me, type: dude new me, or dude help for the commands
+        """
+
+    @roster:switched
+    Scenario: A fork name no dude has is refused for each command
+      * > dude "otter ⑂ nope" local
+        | no dude named otter ⑂ nope |
+      * > dude otter ⑂ nope off
+        | no dude named otter ⑂ nope |
+      * > dude otter ⑂ nope mv kat
+        | no dude named otter ⑂ nope |
+      * > dude otter ⑂ nope
+        | no dude named otter ⑂ nope |
+
     @roster:order
     Scenario Outline: -rm of a name with no dude says no dude named it, for <line>
       * > dude <line>
@@ -241,3 +259,10 @@ Feature: Names
         | sentence  | verb |
         | rm        | rm   |
         | mv walter | mv   |
+
+    @roster:livefinch
+    Scenario: A partial dude name is not a match
+      * > dude fig.finc
+        """
+        no dude named fig.finc, type: dude new fig.finc, or dude help for the commands
+        """

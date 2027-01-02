@@ -38,22 +38,6 @@ Feature: Global
         CLAUDE.md
         """
 
-  Rule: Ls eli still checks the locals
-
-    @roster:checked
-    Scenario: Ls eli still checks the locals of the dudes
-      * > dude ls eli
-        | 🦋 moth                                          |
-        | ~moth.wasp                                        |
-        | CLAUDE.local.md:2 local/nodate has a date         |
-        | moth.wasp ⑂ sting                                 |
-        | CLAUDE.local.sting.md:1 local/shape a fork        |
-        | CLAUDE.local.sting.md:2 local/keylen key has more |
-        | 🍄 lichen                                         |
-        | ~lichen.fern                                      |
-        | CLAUDE.local.md:2 local/keylen key has more       |
-        | 3 of 6 fail, 1 has no local                       |
-
   Rule: No global file says what is missing
 
     @roster:checked

@@ -25,21 +25,6 @@ Feature: Print
         - water the sprouts
         """
 
-    @roster:whoami @roster:bloom @dude:sprig
-    Scenario: Local shows its New section and its todo
-      * > dude local new
-        """
-        ## New
-
-        - sow the marigolds
-        """
-      * > dude local todo
-        """
-        ## Todo
-
-        - water the sprouts
-        """
-
     @roster:whoami @dude:sprig
     Scenario: Local with empty stdin prints the whole local
       * > dude local < /dev/null
@@ -87,6 +72,21 @@ Feature: Print
         | word  |
         | riley |
         | RILE  |
+
+    @roster:whoami @roster:bloom @dude:sprig
+    Scenario: Local shows its New section and its todo
+      * > dude local new
+        """
+        ## New
+
+        - sow the marigolds
+        """
+      * > dude local todo
+        """
+        ## Todo
+
+        - water the sprouts
+        """
 
   Rule: A dude name before local prints its local
 

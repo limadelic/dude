@@ -40,7 +40,7 @@ Feature: Local
         | ~/fig/.claude/silos/dude/CLAUDE.local.md:1 local/gig needs a gig line             |
         | ~/fig/.claude/silos/dude/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>" |
 
-  Rule: A set or a name lints like eli does
+  Rule: Eli local takes a set or the name of a dude
 
     @roster:whoami
     Scenario: Eli local with a set in front shows what ls eli shows

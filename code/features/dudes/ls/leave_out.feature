@@ -26,6 +26,16 @@ Feature: Leave out
         | fig |
         | fig.heron |
 
+    @roster:types
+    Scenario: A minus with a gone fork takes it out
+      * > dude forks -fork thorn
+        | 🌳 oak |
+        | oak ⑂ bloom |
+        | oak ⑂ sprout |
+        | pine |
+        | cedar ⑂ birch |
+        | cedar ⑂ fir |
+
   Rule: Two minus filters take out both
 
     @roster:roles

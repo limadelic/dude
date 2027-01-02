@@ -46,3 +46,8 @@ Feature: Name either side
         | line             |
         | dude color green |
         | color dude green |
+
+    @roster:figforks
+    Scenario: A new fork with the name last takes that dude
+      * > dude new fork kit otter
+        | made: otter ⑂ kit |

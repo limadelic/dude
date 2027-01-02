@@ -25,6 +25,51 @@ Feature: Dom
       * > dude doms
         | 🦓 zulu |
 
+    @roster:retired
+    Scenario: Rm after a dom shows the dudes of that dom struck
+      * > dude dom elm rm
+        | removed: elm.fern |
+      * > dude ls
+        | 3  heron     |
+
+    @roster:retired
+    Scenario: Rm after a dom shows the dom struck in every list
+      * > dude dom elm rm
+        | removed: 🌳 elm    |
+        | removed: elm      |
+        | removed: elm.fern |
+      * > dude ls
+        | 3  heron     |
+      * > dude doms
+        """
+        🎳 plum 6
+        ~🌳 elm  0
+        """
+      * > dude dom elm
+        | unknown dom: elm |
+
+    @roster:retired
+    Scenario: -rm on the dom brings its dudes back on
+      * > dude dom elm rm
+        | removed: 🌳 elm    |
+        | removed: elm      |
+        | removed: elm.fern |
+      * > dude dom elm -rm
+        | back: 🌳 elm |
+      * > dude ls
+        """
+        🎳 plum
+          1  plum
+          2  gull
+          3  heron
+          4  heron ⑂ dew
+          5  heron ⑂ mist
+          6  otter
+        🌳 elm
+          7  elm
+          8  elm.fern
+        """
+
   Rule: A removed dom keeps its forks, struck
 
     @roster:painted @roster:faded
@@ -128,6 +173,20 @@ Feature: Dom
           5  fig.lark
         """
 
+  Rule: On brings back a dude of a removed dom
+
+    @roster:painted
+    Scenario: On brings back a dude of a removed dom
+      * > dude dom plum rm
+        """
+        removed: plum
+        removed: plum.finch
+        removed: plum.finch ⑂ tern
+        removed: plum.wren
+        """
+      * > dude plum.finch on
+        | back: plum.finch |
+
   Rule: A dude of a removed dom says to bring back its dom
 
     @roster:painted
@@ -143,17 +202,3 @@ Feature: Dom
         """
         plum.finch is removed, bring it back with: dude dom plum -rm
         """
-
-  Rule: On brings back a dude of a removed dom
-
-    @roster:painted
-    Scenario: On brings back a dude of a removed dom
-      * > dude dom plum rm
-        """
-        removed: plum
-        removed: plum.finch
-        removed: plum.finch ⑂ tern
-        removed: plum.wren
-        """
-      * > dude plum.finch on
-        | back: plum.finch |

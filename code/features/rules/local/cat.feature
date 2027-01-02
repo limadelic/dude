@@ -1,7 +1,7 @@
 @roster:whoami
 Feature: Cat
 
-  Rule: Cat prints the local files that the caller reads
+  Rule: Cat prints the files of rules that the caller reads
 
     @dude:heron
     Scenario: A solo's cat prints only its own local
@@ -77,7 +77,7 @@ Feature: Cat
         - names: one word
         """
 
-  Rule: A caller with a row and no local gets the ask
+  Rule: Cat of a dude with no local says so
 
     @dude:dusk
     Scenario: A caller with a row and no local file gets the ask from cat
@@ -86,19 +86,12 @@ Feature: Cat
         No local for dusk: ask dude to add your row.
         """
 
-  Rule: Me, a set, or cat after set is refused
+  Rule: Cat of a set is refused
 
     Scenario: After a set cat is refused, not sent
       * > dude dom fig fork sprig cat
         """
         cat takes no name
-        """
-
-    @dude:sprig
-    Scenario: Me is no word
-      * > dude me
-        """
-        no dude named me, type: dude new me, or dude help for the commands
         """
 
     Scenario: Cat of a set gives the usage

@@ -30,6 +30,96 @@ Feature: Name reuse
       * > dude forks
         | dude ⑂ feat |
 
+  Rule: -rm gives the removed dude the first free name
+
+    @roster:removedfree @claude:trusts_fig
+    Scenario: -rm dude right after rm brings the dude back as dude
+      * > dude rm dude
+        | removed: dude |
+      * > dude -rm dude
+        | back: dude |
+      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+        """
+        You are dude.
+        """
+
+    @roster:removedfree @claude:trusts_fig
+    Scenario: Rm, then new keeps the name dude, and -rm dude brings the removed one back as dude1
+      * > cd ~/fig
+      * > dude rm dude
+        | removed: dude |
+      * > dude new
+        | made: dude |
+      * > dude -rm dude
+        | back: dude1 |
+      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+        """
+        You are dude.
+        """
+
+    @roster:oldremoved @claude:trusts_fig
+    Scenario: Rm, then new prints only made, and -rm dude leaves the old removed dude1 alone
+      * > cd ~/fig
+      * > dude rm dude
+        | removed: dude |
+      * > dude new
+        """
+        made: dude
+        """
+      * > dude -rm dude
+        | back: dude2 |
+      * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
+        """
+        You are dude1.
+        """
+      * > cat ~/fig/.claude/dudes/dude2/CLAUDE.md
+        """
+        You are dude.
+        """
+
+    @roster:oldsilos @claude:trusts_fig
+    Scenario: Rm, then new prints only made, and -rm dude brings the removed dude back as dude2
+      * > cd ~/fig
+      * > dude ls
+        """
+          1  dude
+        """
+      * > dude rm dude
+        | removed: dude |
+      * > dude new
+        """
+        made: dude
+        """
+      * > dude ls
+        """
+          1  dude
+        """
+      * > dude -rm dude
+        | back: dude2 |
+      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
+        """
+        You are dude.
+        """
+
+  Rule: -rm takes the last of two removed dudes of one name
+
+    @roster:tworemoved
+    Scenario: -rm takes the last removed dude and leaves the other removed
+      * > dude ls
+        """
+        no dudes yet, start with: dude yolo
+        """
+      * > dude -rm dude
+        """
+        back: dude2
+        """
+      * > dude ls
+        """
+          1  dude2
+        """
+      * > dude dude1 off
+        | dude1 is removed, bring it back with: dude dude1 on |
+
   Rule: A live dude takes the name from a removed one
 
     @roster:removedfree @claude:trusts_fig @roster:removedlive
@@ -76,92 +166,3 @@ Feature: Name reuse
         """
           1  quill
         """
-
-  Rule: A command to the live dude leaves the removed row as it is
-
-    @roster:removedmv
-    Scenario: Color paints the live dude and the removed dude keeps its row
-      * > cd ~/fig
-      * > dude dude color red
-        """
-        dude is dude2 now
-          dude
-        """
-      * > dude dude2 off
-        | dude2 is removed, bring it back with: dude dude2 on |
-
-    @roster:removedmv
-    Scenario: Off stops the live dude and the removed dude keeps its row
-      * > cd ~/fig
-      * > dude dude off
-        """
-        dude is dude2 now
-        off: dude
-        """
-      * > dude dude on
-        | on: dude |
-      * > dude dude2 off
-        | dude2 is removed, bring it back with: dude dude2 on |
-
-    @roster:removedmv
-    Scenario: A message reaches the live dude and the removed dude keeps its row
-      * > cd ~/fig
-      * > dude dude hi there
-        """
-        dude is dude2 now
-        “hi there” → sent to dude
-        """
-      * > dude dude2 off
-        | dude2 is removed, bring it back with: dude dude2 on |
-
-    @roster:removedmv
-    Scenario: A fork of a live dude with no row fails and the removed dude keeps its row
-      * > cd ~/fig
-      * > dude dude new fork feat
-        """
-          dude
-        dude is dude2 now
-        dude ⑂ feat: no folder
-        """
-      * > dude dude2 off
-        | dude2 is removed, bring it back with: dude dude2 on |
-
-  Rule: A removed dude stays out while its own job has its name
-
-    @roster:ownlive
-    Scenario Outline: Its own job works, and a command does not find the removed dude
-      * > cd ~/fig
-      * > dude dude <command>
-        """
-        dude is removed, bring it back with: dude dude on
-        """
-
-      Examples:
-        | command   |
-        | off       |
-        | hi there  |
-        | color red |
-        | mv dude5  |
-
-    @roster:ownstop
-    Scenario Outline: Its own job is stopped, and a command does not find the removed dude
-      * > cd ~/fig
-      * > dude dude <command>
-        """
-        dude is removed, bring it back with: dude dude on
-        """
-
-      Examples:
-        | command   |
-        | off       |
-        | color red |
-
-  Rule: A fork of a removed dude is refused
-
-    @roster:removedmv
-    Scenario: A fork of a removed dude is refused, not sent
-      * > cd ~/fig
-      * > dude "dude2 ⑂ nope" hello there
-        | no dude named dude2 ⑂ nope |
-      * > dude "dude2 ⑂ nope" on
-        | no dude named dude2 ⑂ nope |

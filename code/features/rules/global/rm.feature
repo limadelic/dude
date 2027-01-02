@@ -1,20 +1,6 @@
 @roster:sections @roster:globalcut
 Feature: Rm
 
-  Rule: A numbered section prints its items with their rows
-
-    Scenario: A numbered global section prints its items with their rows
-      * > dude global cuts
-        """
-        # Cuts
-
-        1  first
-        2  second
-           with a row
-        3  third
-        4  fourth
-        """
-
   Rule: Rm cuts the numbers in any order and prints the path
 
     Scenario: rm cuts three numbers in any order and prints the path

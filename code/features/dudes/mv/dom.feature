@@ -100,7 +100,7 @@ Feature: Dom
           otter
         """
 
-  Rule: A cleared dude moves with the log of the session of now
+  Rule: After a clear a dude moves with its new log
 
     @roster:clearing
     Scenario: A cleared dude moves with the log of the session after its clear
@@ -191,7 +191,7 @@ Feature: Dom
         You are otter, a solo of fig.
         """
 
-  Rule: An off dude or fork stops the move before any write
+  Rule: An off dude or fork stops the move, nothing changes
 
     @roster:moving @roster:offfork
     Scenario: An off fork stops the move before any write
@@ -218,7 +218,7 @@ Feature: Dom
           wren
         """
 
-  Rule: Mv refuses everybody and moves nothing
+  Rule: Mv of more than one dude to a dom is refused
 
     @roster:moving
     Scenario Outline: Move refuses a set that is everybody and moves nothing

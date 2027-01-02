@@ -104,6 +104,13 @@ Feature: Find
         | 🍂 oak |
         | oak.wren ⑂ dew |
 
+  Rule: A dom and a plain name find only that dude
+
+    @roster:figforks
+    Scenario: A plain name after a dom takes only that name
+      * > dude dom fig otter off
+        | otter is off already |
+
   Rule: A command for one fork fails when two have its suffix
 
     @roster:twintern

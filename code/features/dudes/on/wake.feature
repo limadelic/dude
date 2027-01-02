@@ -72,7 +72,7 @@ Feature: Wake
         on: wren
         """
 
-  Rule: On after a clear resumes the session of now
+  Rule: On after a clear resumes the new session
 
     @roster:clearoff
     Scenario: On of a dude with no live row resumes the session of its job
@@ -105,6 +105,15 @@ Feature: Wake
         | off: finch |
       * > dude finch on
         | on: finch |
+
+  Rule: On brings back a dude with no job
+
+    @roster:offrow
+    Scenario: On brings back a dude whose job folder was taken out
+      * > dude dom plum off
+        | wren is off already |
+      * > dude wren on
+        | on: wren |
 
   Rule: A command word that is no dude is left to its command
 

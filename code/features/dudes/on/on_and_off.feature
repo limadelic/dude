@@ -129,7 +129,7 @@ Feature: On and off
         jay ⑂ wick is on already
         """
 
-  Rule: A pattern of doms stops or starts each dom it matches
+  Rule: A star of doms stops or starts each dom it matches
 
     @roster:forkdoms
     Scenario: Off with a pattern stops each dom that it matches
@@ -220,13 +220,6 @@ Feature: On and off
           9   jay
           10  jay ⑂ mist
           11  jay ⑂ wick
-        """
-
-    @roster:diedon
-    Scenario: A message to a dude whose session ended says it is off
-      * > dude wren the rug ties the room
-        """
-        wren is off
         """
 
   Rule: A busy dude does not stop

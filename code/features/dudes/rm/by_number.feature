@@ -146,127 +146,19 @@ Feature: By number
       * > dude -rm "Maple attic disk full"
         | back: Maple attic disk full |
 
-  Rule: -rm gives the removed dude the first free name
-
-    @roster:removedfree @claude:trusts_fig
-    Scenario: -rm dude right after rm brings the dude back as dude
-      * > dude rm dude
-        | removed: dude |
+    @roster:removedlive
+    Scenario: -rm of a name that is off the list leaves the list as it was
+      * > dude ls
+        """
+          1  dude
+        """
+      * > dude ls rm 1
+        | off the list: dude |
       * > dude -rm dude
         | back: dude |
-      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
-        """
-        You are dude.
-        """
-
-    @roster:removedfree @claude:trusts_fig
-    Scenario: Rm, then new keeps the name dude, and -rm dude brings the removed one back as dude1
-      * > cd ~/fig
-      * > dude rm dude
-        | removed: dude |
-      * > dude new
-        | made: dude |
-      * > dude -rm dude
-        | back: dude1 |
-      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
-        """
-        You are dude.
-        """
-
-    @roster:oldremoved @claude:trusts_fig
-    Scenario: Rm, then new prints only made, and -rm dude leaves the old removed dude1 alone
-      * > cd ~/fig
-      * > dude rm dude
-        | removed: dude |
-      * > dude new
-        """
-        made: dude
-        """
-      * > dude -rm dude
-        | back: dude2 |
-      * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
-        """
-        You are dude1.
-        """
-      * > cat ~/fig/.claude/dudes/dude2/CLAUDE.md
-        """
-        You are dude.
-        """
-
-    @roster:oldsilos @claude:trusts_fig
-    Scenario: Rm, then new prints only made, and -rm dude brings the removed dude back as dude2
-      * > cd ~/fig
       * > dude ls
         """
           1  dude
-        """
-      * > dude rm dude
-        | removed: dude |
-      * > dude new
-        """
-        made: dude
-        """
-      * > dude ls
-        """
-          1  dude
-        """
-      * > dude -rm dude
-        | back: dude2 |
-      * > cat ~/fig/.claude/dudes/dude/CLAUDE.md
-        """
-        You are dude.
-        """
-
-  Rule: The fork of a removed dude keeps its old rules
-
-    @roster:removedfree @claude:trusts_fig
-    Scenario: Rm dude keeps the rules of its fork in forks, and new prints only made
-      The fork dude ⑂ feat has the id 7f1a2b62-3000-4000-8000-000000003002 in the removedfree roster, and its rules are kept in the forks folder under that id.
-      * > cd ~/fig
-      * > dude rm dude
-        | removed: dude |
-      * > cat ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003002/CLAUDE.md
-        """
-        You are dude.
-        """
-      * > dude new
-        """
-        made: dude
-        """
-
-    @roster:removedfree @claude:trusts_fig
-    Scenario: The fork of a removed dude prints the old rules, with no label
-      * > cd ~/fig
-      * > dude rm dude
-        | removed: dude |
-      * > dude new
-        """
-        made: dude
-        """
-      * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md < ~/removed.json
-        """
-        You are dude.
-        """
-
-  Rule: Rm of an off fork takes it off the list
-
-    @roster:faded
-    Scenario: A dude that is off leaves the list
-      * > dude plum.finch ⑂ tern rm
-        """
-        removed: plum.finch ⑂ tern
-        """
-      * > dude ls
-        """
-        ash
-          1  ash.heron
-        plum
-          2  plum.finch
-          3  plum.wren
-        fig
-          4  fig.finch
-          5  fig.finch ⑂ egret
-          6  fig.lark
         """
 
   Rule: A number that is no row takes nothing out
@@ -301,24 +193,9 @@ Feature: By number
           1  dude
         """
 
-  Rule: -rm of a name in no list, or off the list, changes nothing
+  Rule: -rm of a name in no list is refused
 
     @roster:rmnumber
     Scenario: -rm of a name that is in no list says what it said before
       * > dude gecko -rm
         | no dude named gecko |
-
-    @roster:removedlive
-    Scenario: -rm of a name that is off the list leaves the list as it was
-      * > dude ls
-        """
-          1  dude
-        """
-      * > dude ls rm 1
-        | off the list: dude |
-      * > dude -rm dude
-        | back: dude |
-      * > dude ls
-        """
-          1  dude
-        """

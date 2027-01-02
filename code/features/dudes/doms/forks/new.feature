@@ -17,6 +17,16 @@ Feature: New
         1
         """
 
+    @roster:figforks
+    Scenario: A plain name takes a new fork
+      * > dude otter new fork kit
+        | made: otter ⑂ kit |
+
+    @roster:figforks
+    Scenario: A new fork takes another dude's name
+      * > dude otter new fork reed
+        | made: otter ⑂ reed |
+
   Rule: New fork in a session makes a fork of that dude
 
     @roster:otterfig @jobs:otterblue @dude:otter

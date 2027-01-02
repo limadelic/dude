@@ -190,7 +190,7 @@ Feature: By number
         - grow: new
         """
 
-  Rule: A plain shell cuts the items of another dude
+  Rule: A plain shell cuts in the nearest or named local
 
     @roster:roled
     Scenario: A plain shell cuts the items of another dude

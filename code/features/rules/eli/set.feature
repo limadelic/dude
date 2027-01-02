@@ -1,6 +1,21 @@
 @roster:checked
 Feature: Set
 
+  Rule: Ls eli prints each fault of each local
+
+    Scenario: Ls eli still checks the locals of the dudes
+      * > dude ls eli
+        | 🦋 moth                                          |
+        | ~moth.wasp                                        |
+        | CLAUDE.local.md:2 local/nodate has a date         |
+        | moth.wasp ⑂ sting                                 |
+        | CLAUDE.local.sting.md:1 local/shape a fork        |
+        | CLAUDE.local.sting.md:2 local/keylen key has more |
+        | 🍄 lichen                                         |
+        | ~lichen.fern                                      |
+        | CLAUDE.local.md:2 local/keylen key has more       |
+        | 3 of 6 fail, 1 has no local                       |
+
   Rule: Eli shows only the dudes that fail, under their dom
 
     Scenario: Eli shows only the dudes that fail, under their dom

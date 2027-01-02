@@ -1,6 +1,6 @@
 Feature: Strike through
 
-  Rule: Rm of a removed dude takes it out of ls for good
+  Rule: Rm of a removed dude takes it out of ls
 
     @roster:homeless
     Scenario: Rm takes a removed dude with no dom out of ls, its files stay

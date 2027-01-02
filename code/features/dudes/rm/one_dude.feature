@@ -118,53 +118,6 @@ Feature: One dude
         removed: dew
         """
 
-  Rule: Rm after a dom strikes the dom, and -rm brings it back
-
-    @roster:retired
-    Scenario: Rm after a dom shows the dudes of that dom struck
-      * > dude dom elm rm
-        | removed: elm.fern |
-      * > dude ls
-        | 3  heron     |
-
-    @roster:retired
-    Scenario: Rm after a dom shows the dom struck in every list
-      * > dude dom elm rm
-        | removed: 🌳 elm    |
-        | removed: elm      |
-        | removed: elm.fern |
-      * > dude ls
-        | 3  heron     |
-      * > dude doms
-        """
-        🎳 plum 6
-        ~🌳 elm  0
-        """
-      * > dude dom elm
-        | unknown dom: elm |
-
-    @roster:retired
-    Scenario: -rm on the dom brings its dudes back on
-      * > dude dom elm rm
-        | removed: 🌳 elm    |
-        | removed: elm      |
-        | removed: elm.fern |
-      * > dude dom elm -rm
-        | back: 🌳 elm |
-      * > dude ls
-        """
-        🎳 plum
-          1  plum
-          2  gull
-          3  heron
-          4  heron ⑂ dew
-          5  heron ⑂ mist
-          6  otter
-        🌳 elm
-          7  elm
-          8  elm.fern
-        """
-
   Rule: A dude with no dom goes and comes back
 
     @roster:nodom
@@ -213,24 +166,19 @@ Feature: One dude
           7  elm
         """
 
-  Rule: -rm takes the last of two removed dudes of one name
+  Rule: A removed dude with no job shows nothing
 
-    @roster:tworemoved
-    Scenario: -rm takes the last removed dude and leaves the other removed
+    @roster:removedlive
+    Scenario: A removed dude with no row shows nothing beside the other
+      * > dude rm dude
+        """
+        dude is dude1 now
+        removed: dude
+        """
       * > dude ls
         """
         no dudes yet, start with: dude yolo
         """
-      * > dude -rm dude
-        """
-        back: dude2
-        """
-      * > dude ls
-        """
-          1  dude2
-        """
-      * > dude dude1 off
-        | dude1 is removed, bring it back with: dude dude1 on |
 
   Rule: A dude whose kept files are gone is forgotten
 
@@ -277,7 +225,7 @@ Feature: One dude
       * > dude ls
         | pip |
 
-  Rule: -rm of a dude that does not come up keeps its row
+  Rule: -rm of a dude that does not come up keeps it removed
 
     @roster:retired @claude:stuck
     Scenario: -rm of a dude that does not come up keeps its row
@@ -316,19 +264,14 @@ Feature: One dude
           otter
         """
 
-  Rule: An unknown name or dom fails
+  Rule: An unknown name fails
 
     @roster:retired
     Scenario: Rm with an unknown name fails
       * > dude gecko rm
         | no dude named gecko |
 
-    @roster:retired
-    Scenario: A dom that is not in the roster is unknown
-      * > dude dom gecko
-        | unknown dom: gecko |
-
-  Rule: Rm and -rm refuse everybody
+  Rule: Rm and -rm of all the dudes are refused
 
     @roster:retired
     Scenario Outline: Rm refuses a set that is everybody and takes nothing out

@@ -72,15 +72,6 @@ Feature: Off
       * > ls $DUDE_SCRATCH
         | 7e7e7e7f.job |
 
-  Rule: On brings back a dude whose job folder is out
-
-    @roster:offrow
-    Scenario: On brings back a dude whose job folder was taken out
-      * > dude dom plum off
-        | wren is off already |
-      * > dude wren on
-        | on: wren |
-
   Rule: Off of a cleared dude parks the session that resumes
 
     @roster:offrow @roster:clearoff
@@ -94,7 +85,7 @@ Feature: Off
       * > cat ~/.claude/launches
         | --resume 7d3e9a10-4000-4000-8000-000000000002 |
 
-  Rule: An off dude with no row shows plain
+  Rule: An off dude shows plain
 
     @roster:removedlive
     Scenario: An off dude with no row shows plain beside the removed one
@@ -119,21 +110,7 @@ Feature: Off
       * > dude wren on
         | on: wren |
 
-  Rule: A removed dude with no row shows nothing
-
-    @roster:removedlive
-    Scenario: A removed dude with no row shows nothing beside the other
-      * > dude rm dude
-        """
-        dude is dude1 now
-        removed: dude
-        """
-      * > dude ls
-        """
-        no dudes yet, start with: dude yolo
-        """
-
-  Rule: Off and rm move the scratch out, on and -rm give it back
+  Rule: Off moves the scratch out, on gives it back
 
     @roster:switched @jobs:otter_tmp
     Scenario: Off moves the tmp files out, and on gives them back
@@ -144,19 +121,6 @@ Feature: Off
         | notes.txt |
       * > dude otter on
         | on: otter |
-      * > ls ~/.claude/jobs/7f1a2b20/tmp
-        | draft.md |
-        | notes.txt |
-
-    @roster:switched @jobs:otter_tmp
-    Scenario: Rm moves the tmp files out, and -rm gives them back
-      * > dude otter rm
-        | removed: otter |
-      * > ls $DUDE_SCRATCH/7f1a2b20
-        | draft.md |
-        | notes.txt |
-      * > dude otter -rm
-        | back: otter |
       * > ls ~/.claude/jobs/7f1a2b20/tmp
         | draft.md |
         | notes.txt |

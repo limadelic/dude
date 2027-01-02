@@ -85,16 +85,17 @@ Feature: Print
         2  use plans as scratch pads
         """
 
-    Scenario: A section of the global alone prints like global with its words
-      * > dude git
+    @roster:globalcut
+    Scenario: A numbered global section prints its items with their rows
+      * > dude global cuts
         """
-        # GIT
+        # Cuts
 
-        1  never commit to main
-
-        ## Git flow
-
-        2  push the branch when done
+        1  first
+        2  second
+           with a row
+        3  third
+        4  fourth
         """
 
   Rule: The caller's rules come first, then the global
@@ -145,7 +146,19 @@ Feature: Print
       * > dude haiku
         | ok state: idle pid 4242 |
 
-  Rule: Without global, a part of a heading is no section
+  Rule: Without global only a whole heading is a section
+
+    Scenario: A section of the global alone prints like global with its words
+      * > dude git
+        """
+        # GIT
+
+        1  never commit to main
+
+        ## Git flow
+
+        2  push the branch when done
+        """
 
     Scenario: A part of a heading alone is not a section
       * > dude rule

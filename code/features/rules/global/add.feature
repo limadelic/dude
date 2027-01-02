@@ -100,8 +100,6 @@ Feature: Add
         - four
         """
 
-  Rule: A region goes above the first section or after a sub
-
     @roster:globalplaces
     Scenario: A region made before the first section goes above it
       * > dude global alpha add one
@@ -199,7 +197,7 @@ Feature: Add
         - ask dude rm the old notes
         """
 
-  Rule: A section in the file gets its item with no .eli.yml
+  Rule: A section in the file needs no good .eli.yml
 
     @roster:globalbroken
     Scenario: A section in the file gets its item when .eli.yml cannot be read
@@ -215,7 +213,7 @@ Feature: Add
         - two
         """
 
-  Rule: A section in neither file nor .eli.yml is refused
+  Rule: A section with no known place is refused
 
     @roster:globalbroken
     Scenario: A section not in the file is refused when .eli.yml cannot be read

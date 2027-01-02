@@ -85,6 +85,14 @@ Feature: Types
           otter
         """
 
+    @roster:finches
+    Scenario: A dom filter with a dude name lists that dude
+      * > dude dom fig fig.finch
+        """
+        🔴 fig
+          ~fig.finch
+        """
+
   Rule: A gone fork shows only by its full name, struck
 
     @roster:types
@@ -106,18 +114,6 @@ Feature: Types
       * > dude fork oak ⑂ thorn
         | 🌳 oak |
         | ~oak ⑂ thorn |
-
-  Rule: A minus with a gone fork takes it out
-
-    @roster:types
-    Scenario: A minus with a gone fork takes it out
-      * > dude forks -fork thorn
-        | 🌳 oak |
-        | oak ⑂ bloom |
-        | oak ⑂ sprout |
-        | pine |
-        | cedar ⑂ birch |
-        | cedar ⑂ fir |
 
   Rule: A solo name that is no solo is refused
 

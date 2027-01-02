@@ -1,15 +1,7 @@
 @roster:planned
 Feature: Plan
 
-  Rule: A dude prints the plan of its id or says no file
-
-    Scenario: A named dude prints the plan of its id
-      * > dude dude plan matrix
-        | no file at ~/.claude/plans/no-such-plan.md |
-
-    Scenario: A dude with no name prints the plan of its id
-      * > dude plan matrix
-        | no file at ~/.claude/plans/no-such-plan.md |
+  Rule: A dude prints the plan of its id
 
     Scenario: A plan of the Plans prints as it is
       * > dude dude plan hall
@@ -91,6 +83,16 @@ Feature: Plan
 
         The moon is up at night.
         """
+
+  Rule: A plan with no file says where it should be
+
+    Scenario: A named dude prints the plan of its id
+      * > dude dude plan matrix
+        | no file at ~/.claude/plans/no-such-plan.md |
+
+    Scenario: A dude with no name prints the plan of its id
+      * > dude plan matrix
+        | no file at ~/.claude/plans/no-such-plan.md |
 
   Rule: A wrong id, no id or two ids is refused
 

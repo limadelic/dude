@@ -43,3 +43,8 @@ Feature: Show
     Scenario: An unknown forked dom fails with its full name
       * > dude dom fig ⑂ gecko
         | unknown dom: fig ⑂ gecko |
+
+    @roster:retired
+    Scenario: A dom that is not in the roster is unknown
+      * > dude dom gecko
+        | unknown dom: gecko |

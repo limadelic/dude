@@ -129,7 +129,7 @@ Feature: Name
           reed
         """
 
-  Rule: A fork alone gets the name as typed
+  Rule: A fork gets a new name, its parent keeps its own
 
     @roster:renaming
     Scenario: A fork alone gets the name as typed
@@ -184,7 +184,7 @@ Feature: Name
           wren ⑂ fix
         """
 
-  Rule: A cleared dude is renamed by the session of now
+  Rule: After a clear a dude can get a new name
 
     @roster:renaming @roster:clearing
     Scenario: A cleared dude is renamed by the session of now

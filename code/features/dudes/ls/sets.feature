@@ -1,6 +1,6 @@
 Feature: Sets
 
-  Rule: All takes each dude, and no removed dude or fork
+  Rule: All takes each dude, no removed one
 
     @roster:allfilter
     Scenario: All off and all on take each dude, and no removed dude or fork
@@ -53,23 +53,6 @@ Feature: Sets
         """
         rm takes one dude at a time: name one
         """
-
-  Rule: A name that two live sessions have is refused
-
-    @roster:twins
-    Scenario: Rm of a name that two live sessions have is refused
-      * > dude rm dude
-        | more than one dude named dude |
-
-    @roster:twins
-    Scenario: Off of a name that two live sessions have is refused
-      * > dude off
-        | more than one dude named dude |
-
-    @roster:twins
-    Scenario: Color of a name that two live sessions have is refused
-      * > dude color green
-        | more than one dude named dude |
 
   Rule: All with a filter beside it is refused
 

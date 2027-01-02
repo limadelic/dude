@@ -38,6 +38,15 @@ Feature: Message
         | gull: no answer from gull  |
         | “hi there” → sent to heron |
 
+  Rule: Words that do not arrive are a failure
+
+    @roster:switched @claude:unsent
+    Scenario: Words that do not arrive are a failure
+      * > dude heron hi there
+        """
+        heron: the words did not arrive
+        """
+
   Rule: A dude that is off gets no words and stays off
 
     @roster:switched
@@ -47,13 +56,11 @@ Feature: Message
       * > dude finch off
         | finch is off already |
 
-  Rule: Words that do not arrive are a failure
-
-    @roster:switched @claude:unsent
-    Scenario: Words that do not arrive are a failure
-      * > dude heron hi there
+    @roster:switched @roster:diedon
+    Scenario: A message to a dude whose session ended says it is off
+      * > dude wren the rug ties the room
         """
-        heron: the words did not arrive
+        wren is off
         """
 
   Rule: A message to all dudes is refused
@@ -72,7 +79,7 @@ Feature: Message
         no dude named hi, type: dude new hi, or dude help for the commands
         """
 
-  Rule: A fork name with no dude is refused for words and commands
+  Rule: A fork name with no dude gets no words
 
     @roster:switched
     Scenario: Words to a fork name no dude has go to nobody, with quotes or without
@@ -84,14 +91,3 @@ Feature: Message
         """
         no dude named otter ⑂ nope
         """
-
-    @roster:switched
-    Scenario: A fork name no dude has is refused for each command
-      * > dude "otter ⑂ nope" local
-        | no dude named otter ⑂ nope |
-      * > dude otter ⑂ nope off
-        | no dude named otter ⑂ nope |
-      * > dude otter ⑂ nope mv kat
-        | no dude named otter ⑂ nope |
-      * > dude otter ⑂ nope
-        | no dude named otter ⑂ nope |

@@ -15,6 +15,8 @@ Feature: No name is you
         | riley | - riley: keep the sprouts in the light |
         | plans | 1  plant the beans                    |
 
+  Rule: With no dude in the session it is the section of dude
+
     @roster:plain
     Scenario Outline: A section of dude prints
       * > dude <word>
