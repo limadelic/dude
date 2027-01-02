@@ -9,16 +9,22 @@ module Dude
     let(:trap) { "trap 'echo \"#{sentence}\" >&2; exit 143' TERM" }
     let(:timer) { '(dude minion timer 59 $$ >/dev/null 2>&1 &)' }
 
+    let(:bin) { 'dude' }
+
+    before { stub(Env).bin { bin } }
+
     it('traps TERM, then starts the timer with no pipes') do
       expect(wrapped).to eq "#{trap}\n#{timer}\nls"
     end
 
-    it('keeps the sentence in the watcher') do
-      expect(described_class::SENTENCE).to eq sentence
+    context 'with another path' do
+      let(:bin) { '/x' }
+
+      it('has the path') { expect(wrapped).to match '/x' }
     end
 
-    it('has the mark of the timer') do
-      expect(described_class::MARK).to eq '(dude minion timer '
+    it('keeps the sentence in the watcher') do
+      expect(described_class::SENTENCE).to eq sentence
     end
 
     it('keeps the newline of a command that has one') do
