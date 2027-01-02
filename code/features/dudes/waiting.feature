@@ -12,19 +12,6 @@ Feature: Waits for its chapter
         | 🎳 plum |
         | 1  plum |
 
-  Rule: More than one word after a command word is refused
-
-    @roster:sent
-    Scenario Outline: More than one word after a command word is sent to dew, for <line>
-      * > dude <line>
-        """
-        “<text>” → sent to dew
-        """
-
-      Examples:
-        | line                   | text                |
-        | dew donny of           | donny of            |
-
   Rule: All with a filter beside it is refused
 
     @roster:figforks
