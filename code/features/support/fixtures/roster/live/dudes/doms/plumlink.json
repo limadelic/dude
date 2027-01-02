@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7f1a2b3c",
+    "name": "otter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6501,
+    "sessionId": "7f1a2b3c-5001-4000-8000-000000005001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/otter"
+  }
+]

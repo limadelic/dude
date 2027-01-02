@@ -120,3 +120,35 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | off: wren |
     * > dude wren on
       | on: wren |
+
+  @roster:pointing
+  Scenario: The link with no emoji is left as it is after the move
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude wren off
+      | off: wren |
+    * > dude wren on
+      | on: wren |
+    * > readlink ~/dom/"dude🎳"
+      | dude |
+
+  @roster:plumlink
+  Scenario: A dom whose label is its name link does not move home
+    * > dude dom plum mv ~
+      | dom plum can not move to ~, its dudes would not start there |
+    * > readlink ~/dom/plum
+      | $HOME/plum |
+
+  @roster:plumlink
+  Scenario: A dom whose label is its name link moves to another folder
+    * > dude dom plum mv ~/fig
+      | moved plum: ~/plum → ~/fig |
+    * > dude otter off
+      | off: otter |
+    * > dude otter on
+      | on: otter |
+
+  @roster:unlabeled
+  Scenario: A dom with no label does not move home
+    * > dude dom plum mv ~
+      | dom plum can not move to ~, its dudes would not start there |

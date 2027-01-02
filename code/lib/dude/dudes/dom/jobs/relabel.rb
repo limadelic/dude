@@ -21,6 +21,7 @@ module Dude
 
           def labels(from)
             @store.load.filter_map { _1['label'] if own?(_1, from) }
+              .reject { File.basename(_1) == @name }
           end
 
           def own?(dom, from)

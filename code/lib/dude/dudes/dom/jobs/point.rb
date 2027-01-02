@@ -1,5 +1,6 @@
 require_relative '../store'
 require_relative '../folder'
+require_relative 'place'
 require_relative 'relabel'
 require_relative '../../roster'
 require_relative '../../roster/pointing'
@@ -75,6 +76,7 @@ module Dude
 
           def point(from, dir)
             return refuse(dir) if pointed?(dir)
+            return stranded(dir) if stranded?(dir)
 
             @folder.point(@name, dir)
             Relabel.new(@name, @folder, store).call(from, dir)
@@ -87,6 +89,18 @@ module Dude
 
           def refuse(dir)
             raise Refusal, "dom #{@name} is in #{Env.tilde(dir)} already"
+          end
+
+          def stranded?(dir) = Place.home?(dir) && !labeled?
+
+          def labeled?
+            label = row['label']
+            label && File.basename(label) != @name
+          end
+
+          def stranded(dir)
+            raise Refusal, "dom #{@name} can not move to #{Env.tilde(dir)}, " \
+                           'its dudes would not start there'
           end
         end
       end

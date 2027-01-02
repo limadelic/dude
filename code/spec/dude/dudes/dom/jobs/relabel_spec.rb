@@ -53,6 +53,22 @@ module Dude
         it('follows the dom') { sut.call('/old', '/fig') }
       end
 
+      describe 'a label that is the name link' do
+        let(:doms) { [{ 'name' => 'reef', 'label' => '~/dom/reef' }] }
+
+        before { dont_allow(folder).aim }
+
+        it('is not aimed') { sut.call('/old', '/fig') }
+      end
+
+      describe 'a dom with no label' do
+        let(:doms) { [{ 'name' => 'reef' }] }
+
+        before { dont_allow(folder).aim }
+
+        it('is not aimed') { sut.call('/old', '/fig') }
+      end
+
       describe 'a fork that leads elsewhere' do
         let(:doms) { [own, fork] }
 

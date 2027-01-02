@@ -55,6 +55,8 @@ module Dude
       end
 
       describe '#call' do
+        let(:at_home) { false }
+
         before do
           stub(Files).real(path) { path }
           stub(Files).directory?(path) { true }
@@ -63,6 +65,7 @@ module Dude
           stub(folder).target('reef') { old }
           stub(roster).rows { {} }
           stub(roster).point
+          stub(Dom::Jobs::Place).home?(path) { at_home }
         end
 
         describe 'already there' do
@@ -76,6 +79,55 @@ module Dude
           end
 
           it('refuses') { expect { sut.call }.to raise_error(Refusal, message) }
+        end
+
+        describe 'to the home' do
+          let(:at_home) { true }
+          let(:path) { '/home/walter' }
+          let(:message) do
+            'dom reef can not move to ~, its dudes would not start there'
+          end
+
+          describe 'with no label' do
+            before do
+              dont_allow(folder).point
+              dont_allow(roster).point
+            end
+
+            it('refuses') do
+              expect { sut.call }.to raise_error(Refusal, message)
+            end
+          end
+
+          describe 'with the name link as its label' do
+            let(:row) do
+              { 'name' => 'reef', 'path' => old, 'label' => '~/dom/reef' }
+            end
+
+            before do
+              dont_allow(folder).point
+              dont_allow(roster).point
+            end
+
+            it('refuses') do
+              expect { sut.call }.to raise_error(Refusal, message)
+            end
+          end
+
+          describe 'with a label of its own' do
+            let(:row) do
+              { 'name' => 'reef', 'path' => old, 'label' => '~/dom/reef  🎳' }
+            end
+
+            before do
+              mock(relabel).call(old, path)
+              mock(folder).point('reef', path)
+              mock(roster).point('doms', 'reef', path, {})
+              mock(Terminal).puts('moved reef: ~/old → ~')
+            end
+
+            it('moves with the label') { sut.call }
+          end
         end
 
         describe 'only the roster is there' do
