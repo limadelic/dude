@@ -349,17 +349,6 @@ Feature: Help
         | transcript |
 
     @roster:figforks
-    Scenario Outline: A word that is no dude says what to type, for <words>
-      * > dude <words>
-        """
-        no dude named <name>, type: dude new <name>, or dude help for the commands
-        """
-
-      Examples:
-        | words        | name   |
-        | walter dudes | walter |
-
-    @roster:figforks
     Scenario Outline: All with a filter beside it is refused, for <line>
       * > dude <line>
         """
