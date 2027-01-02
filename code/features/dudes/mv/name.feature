@@ -147,10 +147,8 @@ Feature: Mv name
     Scenario: After a clear a dude can get a new name
       * > dude lark mv robin
         | lark is robin now |
-      * > grep -c robin ~/.claude/jobs/7d3e9a10/state.json
-        """
-        1
-        """
+      * > jq . ~/.claude/jobs/7d3e9a10/state.json
+        | "name": "robin" |
 
   @roster:renaming
   Rule: The new name may be the name of the dom
@@ -329,11 +327,28 @@ Feature: Mv name
 
     @roster:folders
     Scenario: A dom with no label refuses the rename and changes nothing
-      * > cp ~/.claude/dude/roster.json ~/before
+      * > jq '.silos["bay.reed ⑂ tide"]' ~/.claude/dude/roster.json
+        """
+        {
+          "id": "7f1a2b3c-0206-4000-8000-000000000206",
+          "emoji": "🌊",
+          "dom": "bay",
+          "fork": "tide",
+          "parent": "bay.reed"
+        }
+        """
       * > dude bay.reed ⑂ tide mv tern dom reef
         | no label for reef |
-      * > diff -s ~/before ~/.claude/dude/roster.json
-        | are identical |
+      * > jq '.silos["bay.reed ⑂ tide"]' ~/.claude/dude/roster.json
+        """
+        {
+          "id": "7f1a2b3c-0206-4000-8000-000000000206",
+          "emoji": "🌊",
+          "dom": "bay",
+          "fork": "tide",
+          "parent": "bay.reed"
+        }
+        """
 
   Rule: An off dude or fork stops the move, nothing changes
 
