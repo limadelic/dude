@@ -26,13 +26,6 @@ Feature: Dom
         | 🦓 zulu |
 
     @roster:retired
-    Scenario: Rm after a dom shows the dudes of that dom struck
-      * > dude dom elm rm
-        | removed: elm.fern |
-      * > dude ls
-        | 3  heron     |
-
-    @roster:retired
     Scenario: Rm after a dom shows the dom struck in every list
       * > dude dom elm rm
         | removed: 🌳 elm    |

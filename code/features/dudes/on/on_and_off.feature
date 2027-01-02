@@ -22,13 +22,6 @@ Feature: On and off
 
   Rule: On starts a dude that is off
 
-    @roster:diedon
-    Scenario: On starts a dude that is off
-      * > dude wren on
-        | on: wren |
-      * > dude wren on
-        | wren is on already |
-
     Scenario: On after off wakes the dude again
       * > dude otter off
         | off: otter |
@@ -52,6 +45,8 @@ Feature: On and off
     Scenario: A dude whose session died with no process comes on
       * > dude wren on
         | on: wren |
+      * > dude wren on
+        | wren is on already |
       * > dude ls
         """
         🎳 plum

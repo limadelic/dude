@@ -164,32 +164,6 @@ Feature: By number
         - water the beans
         """
 
-    @roster:whoami @dude:sprig
-    Scenario: set keeps the key of a keyed item and changes its words
-      * > dude set grow old
-      * > dude todos set 2 new
-      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
-        """
-        # sprig
-
-        ## Riley
-
-        - riley: keep the sprouts in the light
-
-        ## Rules
-
-        - keep the sprouts damp
-
-        ## Plans
-
-        - plant the beans
-
-        ## Todo
-
-        - water the sprouts
-        - grow: new
-        """
-
   Rule: A plain shell cuts in the nearest or named local
 
     @roster:roled

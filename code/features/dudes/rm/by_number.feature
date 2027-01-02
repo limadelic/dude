@@ -11,12 +11,16 @@ Feature: By number
         | 3  otter                  |
         | 4  otter ⑂ feat           |
       * > dude ls rm 2
-        | off the list: Maple attic disk full |
+        """
+        off the list: Maple attic disk full
+        """
       * > dude ls
-        | 🎳 plum         |
-        | 1  plum         |
-        | 2  otter        |
-        | 3  otter ⑂ feat |
+        """
+        🎳 plum
+          1  plum
+          2  otter
+          3  otter ⑂ feat
+        """
 
     @roster:offonly
     Scenario: Ls rm 1 takes a plain session off the list with no roster
@@ -54,20 +58,6 @@ Feature: By number
           1  plum
           2  Maple attic disk full
           3  otter
-        """
-
-    @roster:rmnumber
-    Scenario: Ls rm 2 takes a session with a space off the list, whole output
-      * > dude ls rm 2
-        """
-        off the list: Maple attic disk full
-        """
-      * > dude ls
-        """
-        🎳 plum
-          1  plum
-          2  otter
-          3  otter ⑂ feat
         """
 
     @roster:removedlive

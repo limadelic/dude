@@ -37,15 +37,10 @@ Feature: Nags
   Rule: Nags rm cuts the nag with that number
 
     @roster:nagged
-    Scenario: A cut prints the row of the nag it took
-      * > dude nags rm 2
-        | 2  moss.pike |
-        | needs login |
-
-    @roster:nagged
     Scenario: Nags rm cuts the blocked nag with that number
       * > dude nags rm 2
         | 2  moss.pike |
+        | needs login |
       * > dude nags
         | 1  bay.reed |
         | permission prompt: |

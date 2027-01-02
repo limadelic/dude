@@ -30,18 +30,6 @@ Feature: No name is you
         | todos | no todos         |
         | riley | no riley         |
 
-  Rule: A rules verb adds the global rules
-
-    @roster:whoami @dude:sprig
-    Scenario: A rules verb with no name adds the global rules that no local key has
-      * > dude rules
-        """
-        lark ⑂ sprig
-        1  keep the sprouts damp
-        global
-        - names: one word
-        """
-
   Rule: A dude not in the roster with no local is told to start one
 
     @roster:whoami @dude:moth

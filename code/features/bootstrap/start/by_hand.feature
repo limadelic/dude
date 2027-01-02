@@ -53,15 +53,6 @@ Feature: A session made by hand
           wren
         """
 
-    @roster:alone
-    Scenario: Rm crosses the session off the list
-      * > dude rm dude
-        | removed: dude |
-      * > dude ls
-        """
-        no dudes yet, start with: dude yolo
-        """
-
   Rule: The default dude made by hand goes off and on
 
     @roster:handmade

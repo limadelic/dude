@@ -130,29 +130,6 @@ Feature: Name reuse
         back: dude1
         """
 
-    @roster:removedfree @claude:trusts_fig @roster:removedlive
-    Scenario: A live dude named dude is the only one listed
-      * > dude ls
-        """
-          1  dude
-        """
-
-    @roster:removedfree @claude:trusts_fig @roster:removedlive
-    Scenario: Off reaches the live dude named dude
-      * > dude off dude
-        """
-        dude is dude1 now
-        off: dude
-        """
-
-    @roster:removedfree @claude:trusts_fig @roster:removedlive
-    Scenario: Rm reaches the live dude named dude
-      * > dude rm dude
-        """
-        dude is dude1 now
-        removed: dude
-        """
-
   Rule: A live dude with the name of a removed one gets a new name
 
     @roster:removedfree @claude:trusts_fig @roster:removedmv

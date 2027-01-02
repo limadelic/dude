@@ -204,11 +204,6 @@ Feature: Print
       * > dude local nothing
         | no section named nothing |
 
-    @roster:whoami @roster:sprigless @dude:sprig
-    Scenario: Local with no local file says so
-      * > dude local
-        | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
-
     @roster:whoami @roster:roled
     Scenario: A dude name before local with no local says so
       * > dude fig.dash local

@@ -27,6 +27,8 @@ Feature: Name and dom
 
         # wren
         """
+      * > cat ~/plum/.claude/dudes/wren/CLAUDE.md
+        | You are wren, a solo of plum. |
 
     Scenario: A fork gets the new name and moves into the dom
       * > dude fork dew mv fog dom plum

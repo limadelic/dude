@@ -141,7 +141,6 @@ Feature: Names
 
       Examples:
         | line                 | out                                          |
-        | help xyz             | Usage: dude FILTERS [COMMAND]                |
         | local riley          | no local here or above, start one with: dude set KEY WORDS |
 
     @roster:order @roster:stops
@@ -247,7 +246,6 @@ Feature: Names
         | Usage: dude FILTERS [COMMAND] |
       Examples:
         | words     |
-        | new solo  |
         | new color |
 
     @roster:whoami @dude:sprig

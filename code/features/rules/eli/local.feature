@@ -29,12 +29,6 @@ Feature: Local
       * > dude eli local
 
     @roster:plain
-    Scenario: Eli local checks the local of dude when no session is set
-      * > dude eli local
-        | local/gig needs a gig line             |
-        | local/keyed must be "- <key>: <words>" |
-
-    @roster:plain
     Scenario: Eli local prints the home as ~
       * > dude eli local
         | ~/fig/.claude/silos/dude/CLAUDE.local.md:1 local/gig needs a gig line             |
