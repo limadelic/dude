@@ -50,6 +50,17 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude pip -rm
       | pip is on already |
 
+  @roster:pipless
+  Scenario: -rm of an off dude with a removed row says it is off
+    * > dude new pip
+      | made: pip |
+    * > dude pip off
+      | off: pip |
+    * > dude pip -rm
+      | pip is off |
+    * > dude ls
+      | pip |
+
   Scenario: Ls shows the dude the same before rm and after -rm
     * > dude ls otter
       """

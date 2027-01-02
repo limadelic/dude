@@ -39,9 +39,9 @@ module Dude
             return back_off if off_back?
             return back_dudes if back.call
             return print_on if live_asked?
+            return print_off if off_row?
 
-            Aside.takeover(@registry, @words) unless back.refused?
-            back_dudes
+            take_over
           end
 
           private
@@ -53,7 +53,16 @@ module Dude
               (back.refused? || !Aside.names(@registry).include?(name))
           end
 
+          def off_row? = back.refused? && @registry.roster.key?(name)
+
           def print_on = Terminal.puts Restore.on_already(name)
+
+          def print_off = report([[name, :failed, "#{name} is off"]])
+
+          def take_over
+            Aside.takeover(@registry, @words) unless back.refused?
+            back_dudes
+          end
 
           def back_dudes
             given, retired = back_dom, @registry.retired

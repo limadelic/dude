@@ -33,6 +33,7 @@ module Dude
             stub(Dudes::Roster).new { writer }
             stub(registry).removed { [] }
             stub(registry).removed_rows { {} }
+            stub(registry).roster { {} }
             stub(known).live { [] }
             stub(off).show { false }
           end
@@ -178,6 +179,19 @@ module Dude
 
                 it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
               end
+            end
+
+            context 'when an off dude has a removed row with no session' do
+              let(:words) { %w[pip -rm] }
+
+              before do
+                stub(back).refused? { true }
+                stub(registry).roster { { 'pip' => {} } }
+                dont_allow(Dudes::Moves::Aside).takeover
+                prints('pip is off')
+              end
+
+              it('prints it is off and exits 1') { exits_one }
             end
 
             context 'when the dude has no session to bring back' do
