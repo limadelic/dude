@@ -26,11 +26,18 @@ Feature: Loops
         1  reef.tide  Every 10 minutes  watch the moon
         """
 
-    @roster:loopedcrab @jobs:stateless
-    Scenario: A loop whose job has no state file is still listed
+    @roster:loopedlong @jobs:stateless
+    Scenario: A job folder with no state is not listed
+      * > ls ~/.claude/jobs/7c4a2e08-0081-4000-8000-000000000081
+        | parent-transcript.jsonl |
+      * > cd ~/.claude/jobs/7c4a2e08-0081-4000-8000-000000000081
+      * > jq -r '.attachment.tasks[].prompt' parent-transcript.jsonl
+        """
+        count the crabs
+        """
       * > dude loops
         """
-        1  reef.crab  Every 10 minutes  feed the crabs
+        1  reef.tide  Every 10 minutes  watch the moon
         """
 
     @roster:loopedown
@@ -76,6 +83,19 @@ Feature: Loops
       * > dude loops
         """
         1  reef.dory  At 9:00 AM  count the shells
+        """
+
+    @roster:forkkelp
+    Scenario: The parent of reef.kelp deleted a loop, the other stays
+      The parent of reef.kelp made check the tide and count the crabs, then deleted check the tide.
+      * > cd ~/.claude/projects/reef
+      * > jq -r '.message.content[].name' 7c4a2e07-0072-4000-8000-000000000072.jsonl
+        | CronDelete |
+      * > jq -r '.message.content[].input.id' 7c4a2e07-0072-4000-8000-000000000072.jsonl
+        | t0001 |
+      * > dude loops
+        """
+        1  reef.kelp  At 9:00 AM  count the crabs
         """
 
   Rule: Loops rm and off name each loop they remove

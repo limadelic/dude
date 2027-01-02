@@ -74,12 +74,47 @@ Feature: Ls
   Rule: Twins lists the sessions with the same name, and the strays
 
     @roster:doubled
-    Scenario: Twins lists two sessions with one name, and a session in a folder that is no dom
+    Scenario: Twins lists the sessions that share a name, and the strays
       * > dude twins
-        | plum.finch |
-        | 4901 |
-        | 4902 |
-        | fig.lark |
+        """
+        {
+          "twins": [
+            {
+              "name": "plum.finch",
+              "sessions": [
+                {
+                  "name": "plum.finch",
+                  "sessionId": "5e7c0a10-0901-4000-8000-000000000901",
+                  "pid": 4901,
+                  "state": "idle",
+                  "status": "idle",
+                  "cwd": "~/plum",
+                  "startedAt": 1796000000901,
+                  "color": "red"
+                },
+                {
+                  "name": "plum.finch",
+                  "sessionId": "5e7c0a10-0902-4000-8000-000000000902",
+                  "pid": 4902,
+                  "state": "idle",
+                  "status": "idle",
+                  "cwd": "~/plum",
+                  "startedAt": 1796000000902,
+                  "color": null
+                }
+              ]
+            }
+          ],
+          "strays": [
+            {
+              "name": "fig.lark",
+              "sessionId": "5e7c0a10-0904-4000-8000-000000000904",
+              "state": "idle",
+              "cwd": "~/tmp/fig"
+            }
+          ]
+        }
+        """
 
   Rule: A filter with no match says 0 dudes
 
@@ -87,6 +122,17 @@ Feature: Ls
     Scenario: A filter with no match says 0 dudes
       * > dude ls *gecko*
         | 0 dudes |
+
+    @roster:keyed
+    Scenario: A roster with the dudes key lists its finch dudes
+      * > jq -r 'keys[]' ~/.claude/dude/roster.json
+        | dudes |
+        | doms |
+      * > dude ls *finch
+        | 🎳 plum     |
+        | plum.finch |
+        | 🔴 fig      |
+        | fig.finch  |
 
   Rule: With no dude at all ls says how to start
 
