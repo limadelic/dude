@@ -3,12 +3,12 @@ Feature: Strike through
   Rule: Rm of a removed dude takes it out of ls
 
     @roster:homeless
-    Scenario: Rm takes a removed dude with no dom out of ls, its files stay
-      * > dude ls
-        | no dudes yet, start with: dude yolo |
+    Scenario: Rm takes the removed walter out of ls, its files stay
+      * > dude ls walter
+        | 0 dudes |
       * > dude walter rm
         | removed: walter |
-      * > dude ls
+      * > dude ls walter
         | no dudes yet, start with: dude yolo |
       * > ls ~/lane/.claude/dudes/walter
         | notes.md |

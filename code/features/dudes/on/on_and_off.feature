@@ -67,7 +67,9 @@ Feature: On and off
 
   Rule: On brings back a dude with no job
 
-    Scenario: On brings back a dude that has no job
+    Scenario: On gives finch a new start when Claude has no finch
+      * > dude ls finch
+        | finch |
       * > dude finch on
         | on: finch |
 

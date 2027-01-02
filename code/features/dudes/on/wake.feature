@@ -86,7 +86,9 @@ Feature: Wake
   Rule: A dude with no dom comes back on
 
     @roster:nodomstopped
-    Scenario: On respawns a stopped dude with no dom
+    Scenario: On starts the stopped finch, a dude with no dom
+      * > dude ls finch
+        | finch |
       * > dude finch on
         | on: finch |
 

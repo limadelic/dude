@@ -168,7 +168,9 @@ Feature: Dude
   Rule: A removed dude comes back as a new dude
 
     @roster:byname @dude:wren
-    Scenario: A removed dude comes back as a new dude
+    Scenario: The removed gull comes back as a new dude
+      * > dude ls gull
+        | 0 dudes |
       * > dude new solo gull dom elm
         | made: gull |
 

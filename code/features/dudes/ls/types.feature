@@ -116,7 +116,7 @@ Feature: Types
         | ~oak ⑂ thorn |
 
     @roster:locals
-    Scenario: A dude named without a fork word does not show its removed forks
+    Scenario: A dude named alone does not show its removed forks
       * > dude ls lark
         """
         🔴 fig
