@@ -113,6 +113,28 @@ Feature: Local rm
         2  gig: plain words, one job.
         """
 
+    @roster:plain
+    Scenario: Rm of the last plan leaves no plans
+      * > dude dude plans
+        """
+        dude
+        1  plan the night
+        """
+      * > dude dude plans rm 1
+      * > dude dude plans
+        | no plans |
+
+    @roster:roled
+    Scenario: Rm of the last rule leaves no rules
+      * > dude lark rules
+        """
+        lark
+        1  sing it loud
+        """
+      * > dude lark rules rm 1
+      * > dude lark rules
+        | no rules |
+
   Rule: A plain shell cuts in the named local, or in the nearest one
 
     @roster:roled
