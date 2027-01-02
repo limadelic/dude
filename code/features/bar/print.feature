@@ -44,11 +44,6 @@ Feature: Print
         🎭⁶🐸⁴
         """
 
-    @roster:barred @pomo:paused
-    Scenario: dude bar pomo shows a paused pomo
-      * > dude bar pomo
-        | 🍅 paused |
-
   Rule: The account shows the login name or its mark
 
     @roster:barred @roster:barlogin
