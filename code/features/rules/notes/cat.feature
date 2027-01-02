@@ -102,7 +102,7 @@ Feature: Cat prints the local files the caller reads
       | todo fork sprig     |
 
   Scenario: Without a session cat prints the chain of local files
-    * > cd ~/work/plot
+    * > cd ~/work/plot/bed
     * > dude cat
       """
       Contents of ~/.claude/CLAUDE.md:
@@ -117,6 +117,9 @@ Feature: Cat prints the local files the caller reads
 
       Contents of ~/work/plot/CLAUDE.md:
       Plot rule: water the beds first.
+
+      Contents of ~/work/plot/bed/CLAUDE.local.md:
+      Bed note: the bed is full.
       """
 
   Scenario: After a set cat is refused, not sent
