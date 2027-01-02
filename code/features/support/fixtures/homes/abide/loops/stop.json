@@ -1,1 +1,1 @@
-{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"CronDelete","tool_input":{"id":"a1b2c3"},"transcript_path":"$HOME/plain.jsonl"}
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"CronDelete","tool_input":{"id":"a1b2c3"},"transcript_path":"$HOME/talk/plain.jsonl"}
