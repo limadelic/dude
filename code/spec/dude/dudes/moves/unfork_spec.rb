@@ -1,6 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/unfork'
 require_relative '../../../../lib/dude/dudes/moves/trash/fork/notes'
+require_relative '../../../../lib/dude/dudes/moves/fork_words'
 
 module Dude
   module Dudes
@@ -38,6 +39,7 @@ module Dude
 
         describe 'with a dom' do
           let(:row) { { 'parent' => 'otter', 'fork' => 'dew', 'id' => 'w1' } }
+          let(:words) { Object.new }
 
           before do
             stub(Files).exist?('/plum/pine') { false }
@@ -48,9 +50,24 @@ module Dude
             stub(heir).aside
             stub(heir).move
             stub(home).make
+            stub(ForkWords).new { words }
+            stub(words).aside
+            stub(words).move
           end
 
           it('gives the new home') { expect(sut.call).to eq('/plum/pine') }
+
+          context 'when it moves the words of the fork' do
+            before { mock(words).move.ordered }
+
+            it('moves them after the home is made') { sut.call }
+          end
+
+          context 'when it sets the words of the home aside' do
+            before { mock(words).aside.ordered }
+
+            it('sets them aside before the home is made') { sut.call }
+          end
 
           context 'when it sets aside, makes and moves' do
             before do

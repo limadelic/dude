@@ -4,6 +4,7 @@ require_relative '../roster/listener'
 require_relative '../home'
 require_relative '../place'
 require_relative 'trash/fork/notes'
+require_relative 'fork_words'
 
 module Dude
   module Dudes
@@ -35,9 +36,19 @@ module Dude
           return unless folder
 
           heir.aside
+          words.aside
           make
+          settle
+        end
+
+        def settle
           heir.move
+          words.move
           ForkNotes.new(@name).move(@row['id']) if @row['id']
+        end
+
+        def words
+          @words ||= ForkWords.new(@row['id'], parent, @new, @dom, folder)
         end
 
         def folder = @dom ? home.path : beside

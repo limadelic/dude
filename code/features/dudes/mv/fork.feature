@@ -64,6 +64,20 @@ Feature: Mv fork
       * > dude kat local
         | task: write the sheet |
 
+    @roster:removedfree @claude:trusts_fig
+    Scenario: A fork keeps its CLAUDE.md as a dude of its own
+      * > cd ~/fig
+      * > dude rm dude
+        | removed: dude |
+      * > echo "my own words" >> ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003002/CLAUDE.md
+      * > dude "dude ⑂ feat" mv kat
+        | dude ⑂ feat is kat now |
+      * > cat ~/fig/.claude/dudes/kat/CLAUDE.md
+        """
+        You are kat.
+        my own words
+        """
+
   Rule: A fork moves by its fork name
 
     @roster:moving
