@@ -72,6 +72,16 @@ Feature: Timeout
         | otter is beaver now |
       * > dude beaver timeout
         | 3 beaver |
+      * > jq . ~/.claude/dude/settings.json
+        """
+        {
+          "timeout": {
+            "dudes": {
+              "beaver": 3
+            }
+          }
+        }
+        """
 
     @roster:walters
     Scenario: The time of the live walter goes with it to the name sage, not to the removed walter1
@@ -82,6 +92,16 @@ Feature: Timeout
         | walter is sage now |
       * > dude sage timeout
         | 3 sage |
+      * > jq . ~/.claude/dude/settings.json
+        """
+        {
+          "timeout": {
+            "dudes": {
+              "sage": 3
+            }
+          }
+        }
+        """
       * > dude walter timeout
         | no dude named walter |
 

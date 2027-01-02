@@ -101,6 +101,7 @@ Feature: Recap
         """
         The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
         """
+      * > dude recap guard
 
   Rule: A dude with a New section is told to merge it
 
@@ -159,6 +160,16 @@ Feature: Recap
         | tidy the whole local with dude set KEY WORDS |
         | dude set KEY off cuts a line |
         | 40 lines and 6 KB at most |
+        | Never cut or reword the riley line. |
+
+    @roster:roostfat
+    Scenario: A prompt over the cap orders the tidy again
+      * > dude recap < ~/prompt.json
+        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. It is 42 lines and 1.1 KB. |
+        | Merge its New section into Todo and Rules, remove the New section and its heading, |
+        | then tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: |
+        | one short line per key, cut what is done or old, |
+        | move the details of a dude to its local, 40 lines and 6 KB at most. |
         | Never cut or reword the riley line. |
 
   Rule: A fork gets the local of the fork
