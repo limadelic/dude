@@ -191,16 +191,16 @@ module Dude
               it('prints its line and exits 1') { exits_one }
             end
 
-            context 'when a live dude has the same name' do
+            context 'when a live dude has the same name and no session' do
               let(:words) { %w[otter -rm] }
 
               before do
                 stub(known).live { ['otter'] }
                 refuse_one
-                refusals('otter')
+                mock(Terminal).puts('otter is on already')
               end
 
-              it('refuses it too and exits 1') { exits_one }
+              it('says it is on already') { sut.call }
             end
 
             context 'when the dude has no session id' do

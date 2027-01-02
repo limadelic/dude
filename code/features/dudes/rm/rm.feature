@@ -43,6 +43,13 @@ Feature: Rm takes dudes out, and -rm brings them back
       no dudes yet, start with: dude yolo
       """
 
+  @roster:pipless
+  Scenario: -rm of a live dude with a removed row says it is on already
+    * > dude new pip
+      | made: pip |
+    * > dude pip -rm
+      | pip is on already |
+
   Scenario: Ls shows the dude the same before rm and after -rm
     * > dude ls otter
       """

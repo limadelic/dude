@@ -37,23 +37,20 @@ module Dude
 
           def call
             return back_off if off_back?
-            return back_dudes if trashed?
+            return back_dudes if back.call
             return print_on if live_asked?
 
-            Aside.takeover(@registry, @words)
+            Aside.takeover(@registry, @words) unless back.refused?
             back_dudes
           end
 
           private
 
-          def trashed?
-            back = Back.new(name, @registry)
-            back.call || back.refused?
-          end
+          def back = @back ||= Back.new(name, @registry)
 
           def live_asked?
-            !Aside.names(@registry).include?(name) &&
-              @known.live.include?(name)
+            @known.live.include?(name) &&
+              (back.refused? || !Aside.names(@registry).include?(name))
           end
 
           def print_on = Terminal.puts Restore.on_already(name)
