@@ -52,7 +52,7 @@ Feature: What the minion hook denies and allows
     * > dude minion < ~/caller/bash_of_plain_claude.json
 
   @roster:stops
-  Scenario: The dude is denied Bash, a session with no row goes on
+  Scenario: A session that is not in the list of dudes can do the work
     * > dude minion < ~/caller/bash_of_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -60,7 +60,7 @@ Feature: What the minion hook denies and allows
     * > dude minion < ~/caller/bash_with_no_row.json
 
   @roster:stops
-  Scenario: Main session is denied Bash, dune.sage leaves no-row alone
+  Scenario: A minion for one dude leaves an unknown session alone
     * > dude minion < ~/tool/bash.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -68,7 +68,7 @@ Feature: What the minion hook denies and allows
     * > dude minion dune.sage < ~/caller/bash_with_no_row.json
 
   @roster:linked
-  Scenario: A parked dude is denied, a folder session file goes on
+  Scenario: A session file that is a folder stops nothing
     * > dude minion < ~/caller/bash_of_a_parked_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -84,7 +84,7 @@ Feature: What the minion hook denies and allows
     * > dude minion < ~/bash_of_a_sub.json
 
   @roster:stops
-  Scenario: Another dude is denied, dune.sage leaves it alone
+  Scenario: A minion for one dude leaves another dude alone
     * > dude minion < ~/caller/another_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -92,7 +92,7 @@ Feature: What the minion hook denies and allows
     * > dude minion dune.sage < ~/caller/another_dude.json
 
   @roster:stops
-  Scenario: The dude is denied its Bash call, dune.sage leaves a fork
+  Scenario: A minion for one dude leaves a fork of it alone
     * > dude minion < ~/caller/bash_of_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -107,7 +107,7 @@ Feature: What the minion hook denies and allows
       """
 
   @roster:stops
-  Scenario: Another dude is denied, the name can come before minion
+  Scenario: The name can come before minion
     * > dude minion < ~/caller/another_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -115,7 +115,7 @@ Feature: What the minion hook denies and allows
     * > dude dune.sage minion < ~/caller/another_dude.json
 
   @roster:stops
-  Scenario: The main session is denied Bash, send_message goes on
+  Scenario: Another tool of the main session can do the work
     * > dude minion < ~/tool/bash.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
@@ -123,7 +123,7 @@ Feature: What the minion hook denies and allows
     * > dude minion < ~/tool/send_message.json
 
   @roster:linked
-  Scenario: A parked dude is denied its Bash call
+  Scenario: A dude that is off is denied its Bash call
     * > dude minion < ~/caller/bash_of_a_parked_dude.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
