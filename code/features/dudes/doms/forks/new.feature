@@ -85,7 +85,7 @@ Feature: Forks new
   Rule: A fork that can not be made is refused
 
     @roster:locals
-    Scenario: A new fork makes nothing beside a live fork
+    Scenario: A set with a live fork in it gets no new fork
       * > dude otter ⑂ dew rm
         | removed: otter ⑂ dew |
       * > dude forks new fork kit
@@ -124,6 +124,15 @@ Feature: Forks new
         | otter has no session |
       * > dude solos
         | otter |
+      * > jq .silos ~/.claude/dude/roster.json
+        """
+        {
+          "otter": {
+            "dom": "fig",
+            "type": "solo"
+          }
+        }
+        """
 
     @roster:figforks
     Scenario: A new fork with a taken name fails
