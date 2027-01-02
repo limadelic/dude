@@ -43,6 +43,7 @@ module Dude
           ['dude yolo', '# Agent view with no permission prompts']
         end
         let(:doms_row) { ['dude doms', '# List doms: emoji, name, row count'] }
+        let(:message_line) { 'dude NAME TEXT  # Send words to a dude' }
 
         it 'gives the usage and the description in one line' do
           expect(described_class.text(%w[help solos])).to eq solos_line
@@ -80,6 +81,10 @@ module Dude
           expect(described_class.line('timeout')).to eq timeout_line
         end
 
+        it 'gives the line of message' do
+          expect(described_class.text(%w[help message])).to eq message_line
+        end
+
         it 'gives the line of a section word of the local' do
           expect(described_class.line('rules')).to eq rules_line
         end
@@ -102,7 +107,7 @@ module Dude
           expect(described_class.line('list')).to be_nil
         end
         it('no line for these only') do
-          expect(missing).to eq %w[list message @]
+          expect(missing).to eq %w[list @]
         end
         it('has no old line') do
           expect(SentenceHelp::LINES.keys - words).to eq []

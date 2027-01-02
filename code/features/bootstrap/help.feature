@@ -15,6 +15,7 @@ Feature: Help
         | dude [NAME] off                         # Stop a dude and keep his session |
         | dude NAME mv NEW                        # Give a dude a new name |
         | dude [NAME] rm                          # Move a dude to /tmp |
+        | dude NAME TEXT                          # Send words to a dude |
         | dude bar [PIECE...] [on\|off] |
         | # Print the bar or pieces: brain, pomo, sun, moon, models, account |
         | on and off switch it |

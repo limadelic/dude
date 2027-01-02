@@ -36,6 +36,7 @@ module Dude
             '[NAME] color [COLOR]', 'Show or set the color of a dude'
           ],
           'mv' => ['NAME mv NEW', 'Give a dude a new name'],
+          'message' => ['NAME TEXT', 'Send words to a dude'],
           'timeout' => [
             '[NAME] timeout [MINUTES]', 'Show or set the time limit of a minion'
           ],
@@ -54,7 +55,7 @@ module Dude
         }
 
         BOOK = %w[
-          yolo new ls on off mv rm bar global rug local eli hooks recap
+          yolo new ls on off mv rm message bar global rug local eli hooks recap
         ]
 
         def start(args = Terminal.args, config = {})
