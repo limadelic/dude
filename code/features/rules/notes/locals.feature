@@ -240,3 +240,11 @@ Feature: The Locals section of a core lists its live forks
       | otter has no session |
     * > dude solos
       | otter |
+    * > jq -r .silos.otter.dom ~/.claude/dude/roster.json
+      | fig |
+    * > jq -r .silos.otter.type ~/.claude/dude/roster.json
+      | solo |
+    * > jq -r .doms.fig.label ~/.claude/dude/roster.json
+      | fig |
+    * > jq -r .doms.fig.path ~/.claude/dude/roster.json
+      | ~/fig |
