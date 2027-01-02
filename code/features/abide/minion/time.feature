@@ -15,23 +15,23 @@ Feature: A minion and its time
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: one Read is free, then stop and report what is done and what is left. The dude sends a smaller job, never the same one"}}
       """
 
-  @roster:stops
+  @roster:stops @jobs:minion/old_minion
   Scenario: A minion with no log can do the work
+    * > dude minion < ~/caller/minion_no_log.json
     * > dude minion < ~/caller/old_minion.json
-    * > dude minion < ~/caller/bash_of_dude.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: one Read is free, then stop and report what is done and what is left. The dude sends a smaller job, never the same one"}}
       """
 
   @roster:stops @jobs:minion/old_minion
   Scenario: The time of its dom lets the minion go on
+    * > dude minion < ~/caller/old_minion.json
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: one Read is free, then stop and report what is done and what is left. The dude sends a smaller job, never the same one"}}
+      """
     * > dude dom dune timeout 99999999
       | 99999999 dom dune |
     * > dude minion < ~/caller/old_minion.json
-    * > dude minion < ~/caller/bash_of_dude.json
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
-      """
 
   @roster:stops @jobs:minion/old_minion
   Scenario: The time of its dude stops the minion
