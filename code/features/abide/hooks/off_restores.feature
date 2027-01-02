@@ -1,31 +1,82 @@
 @roster:stops
 Feature: Hooks off gives back the settings that were there before on
 
-  Scenario Outline: Dude hooks on, then off, gives back <settings>
-    * > cp ~/.claude/settings.json ~/before
+  @settings:hooksonoff
+  Scenario: Hooks on then off gives back the same settings
     * > dude hooks on
       """
       hooks are on
       """
     * > dude hooks off
       | hooks are off |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
-
-    @settings:hooksonoff
-    Examples: the settings with no hooks of their own
-      | settings                                |
-      | the settings with no hooks of their own |
-
-    @settings:userhooks
-    Examples: the settings with the hooks of the user
-      | settings                                  |
-      | the settings with the hooks of the user   |
+    * > jq . ~/.claude/settings.json
+      """
+      {
+        "theme": "dark",
+        "env": {
+          "CLAUDE_X": "1"
+        }
+      }
+      """
 
   @settings:nohooks
   Scenario: Hooks off with no hooks changes nothing and says it is off already
-    * > cp ~/.claude/settings.json ~/before
     * > dude hooks off
       | hooks are off already |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
+    * > jq . ~/.claude/settings.json
+      """
+      {
+        "theme": "dark"
+      }
+      """
+
+  @settings:userhooks
+  Scenario: Hooks off gives back the user hooks
+    * > dude hooks on
+      """
+      hooks are on
+      """
+    * > dude hooks off
+      """
+      hooks are off
+      """
+    * > jq . ~/.claude/settings.json
+      """
+      {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Read",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine check"
+                }
+              ]
+            }
+          ],
+          "PreCompact": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine save"
+                }
+              ]
+            }
+          ],
+          "SessionStart": [
+            {
+              "matcher": "startup",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine start"
+                }
+              ]
+            }
+          ]
+        },
+        "theme": "dark"
+      }
+      """

@@ -2,28 +2,18 @@
 Feature: Local after a compaction
 
   @hook:compact
-  Scenario: dude local after a compaction prints where the local is, how to tidy it and the cap
+  Scenario: After a compaction
     * > dude local
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-      | Tidy the whole local with dude set KEY WORDS |
-      | dude set KEY off cuts a line |
-      | 40 lines and 6 KB at most |
-      | Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @hook:recap
-  Scenario: dude recap and dude recap line, its default, print the same lines after a compaction
+  Scenario: A recap after a compaction
     * > dude recap
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-      | Tidy the whole local with dude set KEY WORDS |
-      | dude set KEY off cuts a line |
-      | 40 lines and 6 KB at most |
-      | Never cut or reword the riley line. |
-    * > dude recap line
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-      | Tidy the whole local with dude set KEY WORDS |
-      | dude set KEY off cuts a line |
-      | 40 lines and 6 KB at most |
-      | Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @hook:precompact
   Scenario: Before a compaction
@@ -32,62 +22,26 @@ Feature: Local after a compaction
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
       """
 
+  @hook:recap
+  Scenario: Recap line prints where the local is
+    * > dude recap line
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
+
   @roster:roostfat @hook:recap
-  Scenario: After a compaction a local with a New section is told to merge it and to tidy it
-    * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
-      """
-      ## Rules
-      - rug1: it ties the room
-      - rug2: it ties the room
-      - rug3: it ties the room
-      - rug4: it ties the room
-      - rug5: it ties the room
-      - rug6: it ties the room
-      - rug7: it ties the room
-      - rug8: it ties the room
-      - rug9: it ties the room
-      - rug10: it ties the room
-      - rug11: it ties the room
-      - rug12: it ties the room
-      - rug13: it ties the room
-      - rug14: it ties the room
-      - rug15: it ties the room
-      - rug16: it ties the room
-      - rug17: it ties the room
-      - rug18: it ties the room
-      - rug19: it ties the room
-      - rug20: it ties the room
-      - rug21: it ties the room
-      - rug22: it ties the room
-      - rug23: it ties the room
-      - rug24: it ties the room
-      - rug25: it ties the room
-      - rug26: it ties the room
-      - rug27: it ties the room
-      - rug28: it ties the room
-      - rug29: it ties the room
-      - rug30: it ties the room
-      - rug31: it ties the room
-      - rug32: it ties the room
-      - rug33: it ties the room
-      - rug34: it ties the room
-      - rug35: it ties the room
-      - rug36: it ties the room
-      - rug37: it ties the room
-      - rug38: it ties the room
-      - rug39: it ties the room
-      ## New
-      - bowl on Tuesday
-      """
+  Scenario: After a compaction it orders the merge and the tidy
     * > dude recap
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-      | It is 42 lines and 1.1 KB |
-      | Merge its New section into Todo and Rules |
-      | remove the New section and its heading |
-      | tidy the whole local with dude set KEY WORDS |
-      | dude set KEY off cuts a line |
-      | 40 lines and 6 KB at most |
-      | Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. It is 42 lines and 1.1 KB. Merge its New section into Todo and Rules, remove the New section and its heading, then tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
+
+  @roster:roostfat @hook:prompt
+  Scenario: A prompt over the cap orders the tidy again
+    * > dude recap
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. It is 42 lines and 1.1 KB. Merge its New section into Todo and Rules, remove the New section and its heading, then tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @hook:prompt
   Scenario: A prompt under the cap says only where the local is
@@ -105,15 +59,17 @@ Feature: Local after a compaction
       """
 
   @roster:roostwords @hook:precompactwords
-  Scenario: Before a compaction the words the human typed, "ship it", go in the local one time
+  Scenario: Before a compaction the new words go in the local one time
     * > dude recap
-      | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. |
-      | Keep only the riley below and this path. |
-      | riley: keep the   rug, "man" |
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only the riley below and this path.
+      - riley: keep the   rug, "man"
+      """
     * > dude recap
-      | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. |
-      | Keep only the riley below and this path. |
-      | riley: keep the   rug, "man" |
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only the riley below and this path.
+      - riley: keep the   rug, "man"
+      """
     * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
       """
       ## Riley
@@ -125,11 +81,7 @@ Feature: Local after a compaction
       """
 
   @roster:roostjam @hook:precompactwords
-  Scenario: Before a compaction the words are saved when ~/.claude/dude is a file, not a folder
-    * > cat ~/.claude/dude
-      """
-      not a folder
-      """
+  Scenario: Before a compaction the words are saved with no lock too
     * > dude recap
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
@@ -145,7 +97,7 @@ Feature: Local after a compaction
       """
 
   @roster:roostpast @hook:precompactwords
-  Scenario: dude recap saves "rake the sand", typed after the last compaction, and leaves out "paint the boat"
+  Scenario: Before a compaction only the words since the last one go in the local
     * > dude recap
       """
       The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
@@ -159,6 +111,9 @@ Feature: Local after a compaction
 
       - rake the sand
       """
+
+  Scenario: Recap guard prints nothing
+    * > dude recap guard
 
   Scenario Outline: A word after recap gives its usage, for <word>
     * > dude recap <word>

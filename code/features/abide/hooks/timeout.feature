@@ -60,9 +60,19 @@ Feature: The time of a minion
       | otter is beaver now |
     * > dude beaver timeout
       | 3 beaver |
+    * > jq . ~/.claude/dude/settings.json
+      """
+      {
+        "timeout": {
+          "dudes": {
+            "beaver": 3
+          }
+        }
+      }
+      """
 
   @roster:walters
-  Scenario: The time of the live walter goes with it to the name sage, not to the removed walter1
+  Scenario: The live walter keeps its time when the removed one is set aside
     * > dude walter timeout 3
       | 3 walter |
     * > dude walter mv sage
@@ -70,13 +80,15 @@ Feature: The time of a minion
       walter is walter1 now
       walter is sage now
       """
-    * > grep -c sage ~/.claude/dude/settings.json
+    * > jq . ~/.claude/dude/settings.json
       """
-      1
-      """
-    * > grep -c walter ~/.claude/dude/settings.json
-      """
-      0
+      {
+        "timeout": {
+          "dudes": {
+            "sage": 3
+          }
+        }
+      }
       """
 
   Scenario Outline: <words> is refused
