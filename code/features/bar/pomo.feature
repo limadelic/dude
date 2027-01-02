@@ -45,7 +45,7 @@ Feature: Pomo
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
 
-  Rule: Minus words go with the phase
+  Rule: Minus words are said after the phase
 
     @pomo:none
     Scenario: Pomo break with both minus words says so

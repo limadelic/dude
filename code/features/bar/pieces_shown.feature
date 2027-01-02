@@ -122,12 +122,6 @@ Feature: Pieces shown
         | bar brain nope |
         | bar sort nope  |
 
-    @roster:whoami
-    Scenario: Other words print the usage
-      * > dude bar nope on off
-        | Usage: dude bar [on\|off\|PIECE...\|PIECE on\|off\|sort [PIECE...]] |
-        | pieces: brain pomo sun moon models account |
-
     @roster:barred
     Scenario: dude bar brain star names the word that is no piece with the pick list
       * > dude bar brain star
@@ -148,6 +142,14 @@ Feature: Pieces shown
         """
         no piece named foo, pick from: brain, pomo, sun, moon, models, account
         """
+
+  Rule: Other words print the usage
+
+    @roster:whoami
+    Scenario: Other words print the usage
+      * > dude bar nope on off
+        | Usage: dude bar [on\|off\|PIECE...\|PIECE on\|off\|sort [PIECE...]] |
+        | pieces: brain pomo sun moon models account |
 
   Rule: A switch or sort takes no name
 

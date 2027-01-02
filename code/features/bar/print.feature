@@ -9,7 +9,7 @@ Feature: Print
         🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
         """
 
-  Rule: A piece word prints only that piece
+  Rule: Piece words print only those pieces
 
     @roster:barred
     Scenario Outline: dude bar <word> prints only the brain

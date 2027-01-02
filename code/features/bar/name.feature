@@ -1,7 +1,7 @@
 @roster:barnamed
 Feature: Name
 
-  Rule: Dude NAME bar prints the bar of that dude
+  Rule: A name shows its brain, and the sun and moon of the caller
 
     Scenario Outline: dude <line> prints the brain of lark and the sun and moon of the caller
       * > dude <line>
