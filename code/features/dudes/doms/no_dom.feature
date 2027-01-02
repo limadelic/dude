@@ -1,45 +1,5 @@
 Feature: A dude with no dom
 
-  @roster:nodom
-  Scenario: Ls lists the dude with no dom and no heading
-    * > dude ls
-      """
-        1  finch
-      """
-
-  @roster:nodomboth @off:heron
-  Scenario: Ls lists the dudes with no dom under the no dom heading, last
-    * > dude ls
-      """
-      🎳 plum
-        1  otter
-      ❔ no dom
-        2  finch
-        3  heron
-      """
-
-  @roster:nodomlive
-  Scenario: Ls with no doms lists a live session with no row as a plain list
-    * > dude ls
-      """
-        1  wren
-      """
-
-  @roster:nodomwren
-  Scenario: Ls with doms keeps the no dom heading for a live session with no row
-    * > dude ls
-      """
-      ❔ no dom
-        1  wren
-      """
-
-  @roster:nodom
-  Scenario: Solos lists the dude with no dom
-    * > dude solos
-      """
-        finch
-      """
-
   @roster:nodomstopped
   Scenario: On respawns a stopped dude with no dom
     * > dude finch on

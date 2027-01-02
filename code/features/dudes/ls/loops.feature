@@ -1,130 +1,145 @@
 @roster:looped
-Feature: Dude loops
+Feature: Loops
 
-  Scenario: The loops list the looped dudes
-    * > dude loops
-      """
-      1  dune.sage  At 9:00 AM       sweep the dunes
-      2  reef.kelp  Every 5 minutes  check the tide
-      """
+  Rule: Loops list the looped dudes, one line each
 
-  Scenario: Ls loops lists the same loops
-    * > dude ls loops
-      """
-      1  dune.sage  At 9:00 AM       sweep the dunes
-      2  reef.kelp  Every 5 minutes  check the tide
-      """
+    Scenario: The loops list the looped dudes
+      * > dude loops
+        """
+        1  dune.sage  At 9:00 AM       sweep the dunes
+        2  reef.kelp  Every 5 minutes  check the tide
+        """
 
-  Scenario: A dom lists its own loops
-    * > dude dom reef loops
-      """
-      1  reef.kelp  Every 5 minutes  check the tide
-      """
+    Scenario: Ls loops lists the same loops
+      * > dude ls loops
+        """
+        1  dune.sage  At 9:00 AM       sweep the dunes
+        2  reef.kelp  Every 5 minutes  check the tide
+        """
 
-  Scenario Outline: A name lists the loops of that dude, for <line>
-    * > dude <line>
-      """
-      1  dune.sage  At 9:00 AM  sweep the dunes
-      """
+    @roster:loopedlong
+    Scenario: A long loop is one line with the time in plain words
+      * > dude loops
+        """
+        1  reef.tide  Every 10 minutes  watch the moon
+        """
 
-    Examples:
-      | line            |
-      | dune.sage loops |
-      | loops dune.sage |
+    @roster:loopedcrab @jobs:stateless
+    Scenario: A loop whose job has no state file is still listed
+      * > dude loops
+        """
+        1  reef.crab  Every 10 minutes  feed the crabs
+        """
 
-  Scenario Outline: A wrong word after loops is refused, for <line>
-    * > dude <line>
-      """
-      <out>
-      """
+    @roster:loopedown
+    Scenario: A loop that a dude made in its own session is listed
+      * > dude loops
+        """
+        1  reef.kelp  Every 5 minutes  check the tide
+        """
 
-    Examples:
-      | line          | out                  |
-      | loops nobody  | no dude named nobody |
-      | loops rm nope | no loop nope         |
-      | loops rm 9    | no loop 9            |
-      | loops stopp   | no dude named stopp  |
+  Rule: A dom or a name lists only its loops
 
-  Scenario: Loops rm names each loop it removes
-    * > dude loops rm 1 2
-      """
-      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
-      “remove Every 5 minutes check the tide” → sent to reef.kelp
-      """
+    Scenario: A dom lists its own loops
+      * > dude dom reef loops
+        """
+        1  reef.kelp  Every 5 minutes  check the tide
+        """
 
-  Scenario: Loops off names each loop it removes
-    * > dude loops off
-      """
-      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
-      “remove Every 5 minutes check the tide” → sent to reef.kelp
-      """
+    Scenario Outline: A name lists the loops of that dude, for <line>
+      * > dude <line>
+        """
+        1  dune.sage  At 9:00 AM  sweep the dunes
+        """
 
-  Scenario: Free words after loops go to each looped dude
-    * > dude loops please stop now
-      """
-      “please stop now” → sent to reef.kelp
-      “please stop now” → sent to dune.sage
-      """
+      Examples:
+        | line            |
+        | dune.sage loops |
+        | loops dune.sage |
 
-  Scenario: Words after loops go to a dude with a loop
-    * > dude reef.kelp loops please stop now
-      """
-      “please stop now” → sent to reef.kelp
-      """
+  Rule: After a clear only the new session's loop is listed
 
-  Scenario: Words after loops skip a dude with no loop
-    * > dude reef.tide loops please stop now
-      """
-      0 dudes
-      """
+    @roster:loopedclear
+    Scenario: After a clear the old session's loop is left out, only the new session's loop is listed
+      * > dude loops
+        """
+        1  reef.kelp  At 9:00 AM  count the crabs
+        """
 
-  @roster:loopedmulti
-  Scenario: Loops rm names a loop of many lines by its first line
-    * > dude loops rm 1
-      """
-      “remove Every 10 minutes Check the rolls” → sent to donny
-      """
+  Rule: A loop that the parent of a fork deleted is not listed
 
-  @roster:loopedmulti @claude:held @jobs:donny_yolo
-  Scenario: A loop that is removed waits for a yes from a dude with no prompts
-    * > dude loops rm 1
-      """
-      “remove Every 10 minutes Check the rolls” → held by donny
-      """
+    @roster:loopedfork
+    Scenario: A loop that the parent of a fork deleted is not listed
+      The parent session of reef.dory made the loop watch the school and the loop count the shells, then deleted watch the school.
+      * > dude loops
+        """
+        1  reef.dory  At 9:00 AM  count the shells
+        """
 
-  @roster:loopedlong
-  Scenario: A long loop is one line with the time in plain words
-    * > dude loops
-      """
-      1  reef.tide  Every 10 minutes  watch the moon
-      """
+  Rule: Loops rm and off name each loop they remove
 
-  @roster:loopedcrab @jobs:stateless
-  Scenario: A loop whose job has no state file is still listed
-    * > dude loops
-      """
-      1  reef.crab  Every 10 minutes  feed the crabs
-      """
+    Scenario: Loops rm names each loop it removes
+      * > dude loops rm 1 2
+        """
+        “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+        “remove Every 5 minutes check the tide” → sent to reef.kelp
+        """
 
-  @roster:loopedown
-  Scenario: A loop that a dude made in its own session is listed
-    * > dude loops
-      """
-      1  reef.kelp  Every 5 minutes  check the tide
-      """
+    Scenario: Loops off names each loop it removes
+      * > dude loops off
+        """
+        “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+        “remove Every 5 minutes check the tide” → sent to reef.kelp
+        """
 
-  @roster:loopedclear
-  Scenario: After a clear the old session's loop is left out, only the new session's loop is listed
-    * > dude loops
-      """
-      1  reef.kelp  At 9:00 AM  count the crabs
-      """
+    @roster:loopedmulti
+    Scenario: Loops rm names a loop of many lines by its first line
+      * > dude loops rm 1
+        """
+        “remove Every 10 minutes Check the rolls” → sent to donny
+        """
 
-  @roster:loopedfork
-  Scenario: A loop that the parent of a fork deleted is not listed
-    The parent session of reef.dory made the loop watch the school and the loop count the shells, then deleted watch the school.
-    * > dude loops
-      """
-      1  reef.dory  At 9:00 AM  count the shells
-      """
+  Rule: A dude with no prompts holds the remove for a yes
 
+    @roster:loopedmulti @claude:held @jobs:donny_yolo
+    Scenario: A loop that is removed waits for a yes from a dude with no prompts
+      * > dude loops rm 1
+        """
+        “remove Every 10 minutes Check the rolls” → held by donny
+        """
+
+  Rule: Words after loops go only to the looped dudes
+
+    Scenario: Free words after loops go to each looped dude
+      * > dude loops please stop now
+        """
+        “please stop now” → sent to reef.kelp
+        “please stop now” → sent to dune.sage
+        """
+
+    Scenario: Words after loops go to a dude with a loop
+      * > dude reef.kelp loops please stop now
+        """
+        “please stop now” → sent to reef.kelp
+        """
+
+    Scenario: Words after loops skip a dude with no loop
+      * > dude reef.tide loops please stop now
+        """
+        0 dudes
+        """
+
+  Rule: A wrong word after loops is refused
+
+    Scenario Outline: A wrong word after loops is refused, for <line>
+      * > dude <line>
+        """
+        <out>
+        """
+
+      Examples:
+        | line          | out                  |
+        | loops nobody  | no dude named nobody |
+        | loops rm nope | no loop nope         |
+        | loops rm 9    | no loop 9            |
+        | loops stopp   | no dude named stopp  |
