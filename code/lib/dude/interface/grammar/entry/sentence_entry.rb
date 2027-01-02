@@ -2,6 +2,7 @@ require_relative '../../../terminal'
 require_relative '../../filters'
 require_relative '../../../dudes/no_dude'
 require_relative '../../../dudes/parentage'
+require_relative '../../../dudes/dom/jobs/point'
 require_relative '../../bar'
 require_relative '../name'
 require_relative '../sentence'
@@ -11,6 +12,7 @@ require_relative '../names/switch_name'
 require_relative '../names/fork_last'
 require_relative '../names/forgotten_move'
 require_relative 'sentence_command'
+require_relative 'help_lists'
 require_relative '../../commands/usage'
 require_relative '../../help/book_shell'
 require_relative '../../registry'
@@ -23,9 +25,11 @@ module Dude
         module SentenceEntry
           NoDude = Dudes::NoDude
           Parentage = Dudes::Parentage
+          Point = Dudes::Dom::Jobs::Point
           include Interface::Commands::Usage
           include Grammar::Names
           include Filters
+          include HelpLists
           Body = Local::Body
           Registry = Interface::Registry
           LOADED = Registry::LOADED
@@ -37,13 +41,13 @@ module Dude
           SINGLE = Name::SINGLE
           NUMBER = CommandShapes::NUMBER
 
-          BookShell = Help::BookShell
           NAME_VERBS = [*Body.words, 'on', 'off', 'rm', 'ls'].freeze
           WORDS = [*SHOWN, *ALIASES.keys, *SWITCHES, SORT]
           DASHED = /\A(--|-[hD?]\z)/
 
           def start(args = Terminal.args, config = {})
             return usage if dashed?(args)
+            return move_dom(args) if Point.form(args)
 
             args = checked(args, LOADED)
             return super unless Sentence.starts?(args) || section?(args)
@@ -52,6 +56,8 @@ module Dude
           end
 
           def section?(args) = BareCommand.section?(args)
+
+          def move_dom(args) = Point.new(*Point.form(args), LOADED).call
 
           def checked(args, registry)
             ForgottenMove.new(args, registry).check!
@@ -140,13 +146,6 @@ module Dude
 
           def handle_no_command_error(*)
             usage
-          end
-
-          def help(shell, subcommand = false)
-            super(BookShell.new(shell), subcommand)
-            shell.say "Sentence: dude FILTERS [COMMAND]"
-            shell.say "Sentence filters: #{Sentence.filter_words}"
-            shell.say "Sentence commands: #{Sentence.verbs}"
           end
         end
       end

@@ -7,8 +7,12 @@ module Dude
       module Jobs
         class Place
           def self.inside?(folder, root)
+            return folder == root if home?(root)
+
             folder == root || folder.to_s.start_with?("#{root}/")
           end
+
+          def self.home?(root) = [Env.home, Files.real(Env.home)].include?(root)
 
           def initialize(label, path)
             @label = label

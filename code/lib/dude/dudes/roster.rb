@@ -1,6 +1,7 @@
 require_relative 'roster/reader'
 require_relative 'parentage'
 require_relative 'roster/parents'
+require_relative 'dom/jobs/pointing'
 require_relative 'roster/lock'
 require_relative 'roster/migos'
 require_relative 'roster/renamer'
@@ -9,6 +10,8 @@ require_relative 'roster/store'
 module Dude
   module Dudes
     class Roster
+      Pointing = Dudes::Dom::Jobs::Pointing
+
       def initialize(
         path = Reader.path,
         store: Store.new(path), parents: Parents.new, lock: Lock.new(path)
@@ -26,17 +29,15 @@ module Dude
         @store.read.dig(group, name)
       end
 
+      def rows = @store.read.fetch('dudes', {})
+
       def forks(name)
-        rows = @store.read.fetch('dudes', {}).values
-        rows.select do |row|
+        rows.values.select do |row|
           row['parent'] == name && row['id'] && !row['removed']
         end
       end
 
-      def sharers(home)
-        rows = @store.read.fetch('dudes', {})
-        rows.select { |_, row| row['home'] == home }.keys
-      end
+      def sharers(home) = rows.select { |_, row| row['home'] == home }.keys
 
       def claim(group, name, row)
         @lock.hold { claim_locked(group, name, row) }
@@ -74,6 +75,10 @@ module Dude
       end
 
       def migos(name, names) = put('dudes', name, 'migos', names)
+
+      def point(group, name, path, homes = {})
+        write(group, [name]) { Pointing.change(_1, group, name, path, homes) }
+      end
 
       def unfork(group, name, home)
         write(group, [name]) do |data|

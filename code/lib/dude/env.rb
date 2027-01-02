@@ -30,7 +30,7 @@ module Dude
 
     def self.tilde(text)
       home = Regexp.escape(Env.home)
-      text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')
+      text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/|\z)}, '~')
     end
   end
 end

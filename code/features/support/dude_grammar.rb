@@ -102,11 +102,11 @@ module DudeGrammar
   end
 
   def link_dom(name, dom)
-    target = in_home(dom['path'])
     label = dom['label']
-    FileUtils.mkdir_p([File.join(@home, 'dom'), target])
-    FileUtils.ln_sf(target, File.join(@home, 'dom', name))
-    FileUtils.ln_sf(target, label) if label&.start_with?(@home)
+    link = File.join(@home, 'dom', name)
+    FileUtils.mkdir_p([File.join(@home, 'dom'), in_home(dom['path'])])
+    FileUtils.ln_sf(in_home(dom['path']), link)
+    FileUtils.ln_sf(name, label) if label&.start_with?(@home) && label != link
   end
 
   def in_home(path) = path.sub(/\A~/, @home)

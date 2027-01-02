@@ -2,12 +2,12 @@ module ClaudeTrustStub
   def trust_stub
     <<~RUBY
       #!#{RbConfig.ruby}
-      home = ENV.fetch('HOME')
+      home = File.realpath(ENV.fetch('HOME'))
       list = File.join(home, '.claude', 'trusted')
-      folder = Dir.pwd
+      folder = File.realpath(Dir.pwd)
       trusted = File.exist?(list) ? File.read(list).split("\\n") : nil
       all = trusted == ['*']
-      ok = all || (trusted.nil? ? folder != home : trusted.include?(folder))
+      ok = folder != home && (all || trusted.nil? || trusted.include?(folder))
       add = ARGV.each_cons(2).to_h['--add-dir']
       if add && !(all || trusted.nil? || trusted.include?(add))
         puts "Added folder not trusted: \#{add}. Leave out its --add-dir or, if you trust it, run claude there once."

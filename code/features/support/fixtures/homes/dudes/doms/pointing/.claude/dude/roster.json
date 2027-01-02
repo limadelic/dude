@@ -1,0 +1,11 @@
+{
+  "silos": {
+    "wren": { "id": "7f1a2b30-4000-4000-8000-000000004001", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/wren" },
+    "kite": { "id": "7f1a2b30-4000-4000-8000-000000004002", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/kite" },
+    "heron": { "id": "7f1a2b30-4000-4000-8000-000000004003", "emoji": "🪨", "dom": "bay", "type": "solo", "home": "$HOME/bay/.claude/silos/heron" }
+  },
+  "doms": {
+    "dude": { "label": "$HOME/dom/dude  🎳", "path": "$HOME/dude" },
+    "bay": { "label": "$HOME/dom/bay  🔴", "path": "$HOME/bay" }
+  }
+}

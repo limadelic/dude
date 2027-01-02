@@ -3,7 +3,7 @@ require_relative 'constants'
 module CompareRules
   ANSI = DudeGrammar::Constants::ANSI
   SGR = /\e\[([\d;]*)m/
-  STRUCK_MARK = /\A(\s*)~(?!\/)/
+  STRUCK_MARK = /\A(\s*)~(?!\/|\s*\z)/
   COLOR_ARGS = { '5' => 2, '2' => 4 }.freeze
 
   def struck_line?(line)

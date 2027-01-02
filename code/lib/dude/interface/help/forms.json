@@ -52,7 +52,8 @@
     ["migos set NAME NAME", "Set your migos"]
   ],
   "dom": [
-    ["dom NAME sort", "Sort the dudes of a dom, the don first"]
+    ["dom NAME sort", "Sort the dudes of a dom, the don first"],
+    ["dom [NAME] mv PATH", "Point a dom to another folder"]
   ],
   "timeout": [
     ["timeout off", "Set the default limit back to 5 minutes"],

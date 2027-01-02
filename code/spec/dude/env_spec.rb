@@ -111,6 +111,9 @@ module Dude
       {
         'is a tilde for a path in the home' =>
           ['/fixture/fig/.claude/dudes/robin', '~/.claude/dudes/robin'],
+        'is a tilde for the home itself' => ['/fixture/fig', '~'],
+        'keeps a name that only starts like the home' =>
+          ['/fixture/figx', '/fixture/figx'],
         'keeps a folder that only starts like the home' =>
           ['/fixture/fig-other/x', '/fixture/fig-other/x'],
         'keeps a path outside the home' => ['/elsewhere/x', '/elsewhere/x'],
