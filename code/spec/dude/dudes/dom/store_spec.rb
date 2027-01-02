@@ -233,6 +233,35 @@ module Dude
         end
       end
 
+      describe '#on_home' do
+        let(:home) { { 'label' => '~/dom/dude🎳', 'path' => '/fixture/home' } }
+
+        before do
+          stub(Dom::Jobs::Place).home? { |path| path == '/fixture/home' }
+        end
+
+        context 'when the folder is the home and a dom is on it' do
+          before do
+            stub(Env).here { '/fixture/home' }
+            stub(registry).all_doms { dude_doms.merge('dude' => home) }
+          end
+
+          it('names the dom on the home') { expect(sut.on_home).to eq('dude') }
+        end
+
+        context 'when the folder is the home and no dom is on it' do
+          before { stub(Env).here { '/fixture/home' } }
+
+          it('names no dom') { expect(sut.on_home).to be_nil }
+        end
+
+        context 'when the folder is not the home' do
+          before { stub(Env).here { '/fixture/elsewhere' } }
+
+          it('names no dom') { expect(sut.on_home).to be_nil }
+        end
+      end
+
       describe '#names' do
         it 'lists the dom names' do
           expect(sut.names).to eq(%w[alpha beta])

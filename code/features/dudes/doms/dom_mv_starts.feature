@@ -1,6 +1,21 @@
 Feature: After dom mv the dudes of a dom start in the folder they had
 
   @roster:pointing
+  Scenario: A dude made in the home after the move starts in its dom
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > cd ~
+    * > dude new fern
+      | made: fern |
+    * > dude ls fern
+      """
+      🎳 dude
+        fern
+      """
+    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
+      | "cwd":"$HOME/dom/dude  🎳" |
+
+  @roster:pointing
   Scenario: A robin made in the dom after the move starts in the old folder
     * > dude dom mv ~
       | moved dude: ~/dude → ~ |

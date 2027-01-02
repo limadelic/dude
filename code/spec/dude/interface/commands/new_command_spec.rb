@@ -12,6 +12,7 @@ module Dude
         let(:creation) { Object.new }
         let(:fig) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
         let(:doms) { [fig] }
+        let(:on_home) { nil }
         let(:unknown) { 'unknown dom: gecko' }
         let(:agents) { Object.new }
         let(:live) { [] }
@@ -45,6 +46,7 @@ module Dude
           stub(Target::Targets).new(words, registry) { targets }
           stub(Target::Selection).new(words, registry) { selection }
           stub(Dudes::Roster).new { roster }
+          stub(store).on_home { on_home }
         end
 
         def run_sut
@@ -174,6 +176,23 @@ module Dude
           end
 
           it('makes the solo with no dom and the color') { run_sut }
+        end
+
+        context 'when the caller is in the home with no dom' do
+          let(:words) { %w[new robin] }
+          let(:on_home) { 'dude' }
+          let(:home) { { 'name' => 'dude', 'path' => '/fixture/home' } }
+          let(:doms) { [fig, home] }
+
+          before do
+            caller_in(nil)
+            mock(store).open!('dude')
+            mock(Dudes::Birth::Creation)
+              .new('robin', home, registry, nil) { creation }
+            mock(creation).call
+          end
+
+          it('makes the solo of the dom on the home') { run_sut }
         end
 
         context 'when the caller is a fork with no dom' do
