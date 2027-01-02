@@ -104,7 +104,7 @@ Feature: Forks rm
         | No such file or directory |
 
     @roster:retired
-    Scenario: The dude is struck and its live fork stays live
+    Scenario: The dude is removed and its live fork stays live
       * > dude heron rm
         | removed: heron |
       * > dude dom plum

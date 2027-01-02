@@ -4,7 +4,7 @@ Feature: Doms rm
   Rule: Rm strikes a dom in the list, and -rm brings it back
 
     @roster:finches
-    Scenario: Rm shows the dom struck in the list
+    Scenario: Rm shows the dom as removed in the list
       * > cd ~/zulu
       * > dude new dom zulu 🦓
         | made: 🦓 zulu |
@@ -27,7 +27,7 @@ Feature: Doms rm
         | 🦓 zulu |
 
     @roster:retired
-    Scenario: Rm after a dom shows the dom struck in every list
+    Scenario: Rm after a dom shows the dom as removed in every list
       * > dude dom elm rm
         | removed: 🌳 elm    |
         | removed: elm      |
@@ -64,7 +64,7 @@ Feature: Doms rm
           8  elm.fern
         """
 
-  Rule: A removed dom keeps its forks, struck
+  Rule: A removed dom keeps its forks, shown as removed
 
     @roster:faded
     Scenario: A removed dom keeps its forks in the list

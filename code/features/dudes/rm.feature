@@ -2,10 +2,10 @@ Feature: Rm
   Rm takes a dude out and shows it struck.
   Ls rm N takes out the dude with that number.
 
-  Rule: Rm shows the dude struck, and -rm brings it back
+  Rule: Rm shows the dude as removed, and -rm brings it back
 
     @roster:retired
-    Scenario: rm shows the dude struck
+    Scenario: Rm shows the dude as removed
       * > dude otter rm
         | removed: otter |
       * > dude ls otter
@@ -234,7 +234,7 @@ Feature: Rm
       * > cat ~/fig/.claude/silos/otter/CLAUDE.md
         | otter notes |
 
-  Rule: Rm of a struck dude takes it off the list
+  Rule: Rm of a removed dude takes it off the list
 
     @roster:homeless
     Scenario: Rm takes the removed walter out of ls, its files stay

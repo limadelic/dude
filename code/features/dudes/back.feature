@@ -452,7 +452,7 @@ Feature: Back
   Rule: -rm of a dude that does not come up keeps it removed
 
     @roster:retired @claude:stuck
-    Scenario: -rm of a dude that does not come up leaves it struck
+    Scenario: -rm of a dude that does not come up leaves it removed
       * > dude otter rm
         | removed: otter |
       * > dude otter -rm
