@@ -27,24 +27,25 @@ module CompareRules
     text.start_with?('~') && !text.start_with?('~/')
   end
 
-  def home_text(text)
-    text.gsub('$HOME', '~').gsub(File.realpath(@home), '~')
+  def home_text(text, home)
+    text.gsub('$HOME', '~').gsub(File.realpath(home), '~')
   end
 
-  def doc_rows(text)
+  def doc_rows(text, home)
     text.lines.map do |line|
-      [home_text(line.sub(STRUCK_MARK, '\1')).rstrip, line.match?(STRUCK_MARK)]
+      shown = home_text(line.sub(STRUCK_MARK, '\1'), home)
+      [shown.rstrip, line.match?(STRUCK_MARK)]
     end
   end
 
-  def screen_rows
-    @output.lines.map do |line|
-      [home_text(line.gsub(ANSI, '')).rstrip, struck_line?(line)]
+  def printed_rows(output, home)
+    output.lines.map do |line|
+      [home_text(line.gsub(ANSI, ''), home).rstrip, struck_line?(line)]
     end
   end
 
-  def trim_rows(rows)
-    rows.reverse.drop_while { |text, struck| text.empty? && !struck }.reverse
+  def same_rows?(wanted, printed, home)
+    doc_rows(wanted, home) == printed_rows(printed, home)
   end
 
   def rows_text(rows)

@@ -41,16 +41,16 @@ module CommandRun
   end
 
   def line_check(text)
-    wanted = home_text(text)
-    found = home_text(plain).lines.any? { |line| line.include?(wanted) }
+    wanted = home_text(text, @home)
+    found = home_text(plain, @home).lines.any? { |line| line.include?(wanted) }
     raise "Expected a line with '#{text}' in:\n#{plain}" unless found
   end
 
   def doc_check(text)
-    wanted = trim_rows(doc_rows(text.to_s))
-    found = trim_rows(screen_rows)
-    return if wanted == found
+    return if same_rows?(text.to_s, @output, @home)
 
-    raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(found)}"
+    wanted = doc_rows(text.to_s, @home)
+    printed = printed_rows(@output, @home)
+    raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(printed)}"
   end
 end
