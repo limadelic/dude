@@ -66,7 +66,6 @@ Feature: Mv gives a dude a new name
 
   Scenario Outline: A name that is taken changes nothing
     * > dude otter mv <name>
-      |        |
       | <name> |
     * > dude dom fig
       """
