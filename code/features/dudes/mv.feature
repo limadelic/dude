@@ -373,6 +373,19 @@ Feature: Mv
       * > cat ~/plum/.claude/dudes/wren/CLAUDE.md
         | You are wren, a solo of plum. |
 
+    Scenario: A new name and a new dom change the first line at the new home
+      * > dude otter mv wren dom plum
+        """
+        otter is wren now
+        otter ⑂ dew is wren ⑂ dew now
+        moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
+        moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳
+        """
+      * > cat ~/plum/.claude/dudes/wren/CLAUDE.md
+        """
+        You are wren, a solo of plum.
+        """
+
     Scenario: A fork gets the new name and moves into the dom
       * > dude fork dew mv fog dom plum
         """

@@ -171,6 +171,11 @@ Feature: Local show
       * > dude local
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
+    @roster:whoami @roster:sprigless @dude:sprig
+    Scenario: Local with no local file says so
+      * > dude local
+        | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+
     @roster:sprigless @dude:moth
     Scenario: A named session that is not in the list of dudes shows the local of its folder
       * > cd ~/work/plot/bed

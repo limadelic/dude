@@ -108,6 +108,32 @@ Feature: Local set
         """
 
     @roster:whoami @dude:sprig
+    Scenario: set keeps the key of a keyed item and changes its words
+      * > dude set grow old
+      * > dude todos set 2 new
+      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+        """
+        # sprig
+
+        ## Riley
+
+        - riley: keep the sprouts in the light
+
+        ## Rules
+
+        - keep the sprouts damp
+
+        ## Plans
+
+        - plant the beans
+
+        ## Todo
+
+        - water the sprouts
+        - grow: new
+        """
+
+    @roster:whoami @dude:sprig
     Scenario: set changes the whole text of an item with no key
       * > dude todos set 1 "water the beans"
       * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md

@@ -389,6 +389,20 @@ Feature: Rm
           3  otter ⑂ feat
         """
 
+    @roster:rmnumber
+    Scenario: Ls rm 2 takes a session with a space off the list
+      * > dude ls rm 2
+        """
+        off the list: Maple attic disk full
+        """
+      * > dude ls
+        """
+        🎳 plum
+          1  plum
+          2  otter
+          3  otter ⑂ feat
+        """
+
     @roster:offonly
     Scenario: Ls rm 1 takes a plain session off the list when there is no list of dudes
       * > dude ls

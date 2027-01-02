@@ -38,6 +38,15 @@ Feature: Claude
         no dudes yet, start with: dude yolo
         """
 
+    @roster:alone
+    Scenario: Rm crosses the session off the list
+      * > dude rm dude
+        | removed: dude |
+      * > dude ls
+        """
+        no dudes yet, start with: dude yolo
+        """
+
     @roster:nodomlive
     Scenario: -rm brings back a session made by hand
       * > dude wren rm

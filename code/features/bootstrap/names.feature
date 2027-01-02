@@ -187,6 +187,7 @@ Feature: Names
 
       Examples:
         | line                 | out                                          |
+        | help xyz             | Usage: dude FILTERS [COMMAND]                |
         | local riley          | no local here or above, start one with: dude set KEY WORDS |
 
     @roster:stops
@@ -215,6 +216,17 @@ Feature: Names
         | silos        | silos  |
         | nobody       | nobody |
         | lst          | lst    |
+
+    @roster:figforks
+    Scenario Outline: A word that is no dude says what to type, with a command after, for <words>
+      * > dude <words>
+        """
+        no dude named <name>, type: dude new <name>, or dude help for the commands
+        """
+
+      Examples:
+        | words        | name   |
+        | walter dudes | walter |
 
     @roster:whoami @dude:sprig
     Scenario: Me is no word
@@ -292,6 +304,7 @@ Feature: Names
         | Usage: dude FILTERS [COMMAND] |
       Examples:
         | words     |
+        | new solo  |
         | new color |
 
     @roster:whoami @dude:sprig

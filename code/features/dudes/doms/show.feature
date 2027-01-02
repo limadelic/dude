@@ -40,6 +40,11 @@ Feature: Doms show
       * > dude dom nope
         | unknown dom: nope |
 
+    @roster:retired
+    Scenario: A dom that is not in the roster is unknown
+      * > dude dom gecko
+        | unknown dom: gecko |
+
     @roster:branched
     Scenario: An unknown forked dom fails with its full name
       * > dude dom fig ⑂ gecko
