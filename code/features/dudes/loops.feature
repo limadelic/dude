@@ -80,14 +80,6 @@ Feature: Loops
     @roster:loopedfork
     Scenario: A loop that the parent of a fork deleted is not listed
       The parent session of reef.dory made the loop watch the school and the loop count the shells, then deleted watch the school.
-      * > dude loops
-        """
-        1  reef.dory  At 9:00 AM  count the shells
-        """
-
-    @roster:forkkelp
-    Scenario: The parent of reef.kelp deleted a loop, the other stays
-      The parent of reef.kelp made check the tide and count the crabs, then deleted check the tide.
       * > cd ~/.claude/projects/reef
       * > jq -r '.message.content[].name' 7c4a2e07-0072-4000-8000-000000000072.jsonl
         | CronDelete |
@@ -95,7 +87,7 @@ Feature: Loops
         | t0001 |
       * > dude loops
         """
-        1  reef.kelp  At 9:00 AM  count the crabs
+        1  reef.dory  At 9:00 AM  count the shells
         """
 
   Rule: Loops rm and off name each loop they remove

@@ -34,6 +34,17 @@ Feature: Ls
         | 🔴 fig      |
         | fig.finch  |
 
+    @roster:keyed
+    Scenario: A roster with the dudes key lists its finch dudes
+      * > jq -r 'keys[]' ~/.claude/dude/roster.json
+        | dudes |
+        | doms |
+      * > dude ls *finch
+        | 🎳 plum     |
+        | plum.finch |
+        | 🔴 fig      |
+        | fig.finch  |
+
   Rule: A dude with no dom stands last, under no dom
 
     @roster:nodomboth @off:heron
@@ -122,17 +133,6 @@ Feature: Ls
     Scenario: A filter with no match says 0 dudes
       * > dude ls *gecko*
         | 0 dudes |
-
-    @roster:keyed
-    Scenario: A roster with the dudes key lists its finch dudes
-      * > jq -r 'keys[]' ~/.claude/dude/roster.json
-        | dudes |
-        | doms |
-      * > dude ls *finch
-        | 🎳 plum     |
-        | plum.finch |
-        | 🔴 fig      |
-        | fig.finch  |
 
   Rule: With no dude at all ls says how to start
 
