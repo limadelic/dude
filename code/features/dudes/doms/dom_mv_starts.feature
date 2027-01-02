@@ -23,8 +23,10 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | off: wren |
     * > dude wren on
       | on: wren |
-    * > dude dom dude
-      | wren |
+    * > jq -r .cwd ~/.claude/jobs/*/state.json
+      """
+      ~/dom/dude  🎳
+      """
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
@@ -68,8 +70,10 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | moved dude: ~/dude → ~ |
     * > dude wren new fork kit
       | made: wren ⑂ kit |
-    * > dude dom dude
-      | wren ⑂ kit |
+    * > jq -r .cwd ~/.claude/jobs/*/state.json
+      """
+      ~/dude
+      """
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
@@ -113,8 +117,10 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | removed: wren |
     * > dude wren -rm
       | back: wren |
-    * > dude dom dude
-      | wren |
+    * > jq -r .cwd ~/.claude/jobs/*/state.json
+      """
+      ~/dom/dude  🎳
+      """
     * > readlink ~/dom/"dude  🎳"
       """
       ~/dude
