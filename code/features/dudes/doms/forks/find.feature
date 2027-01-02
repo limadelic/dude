@@ -104,29 +104,6 @@ Feature: Find
         | 🍂 oak |
         | oak.wren ⑂ dew |
 
-  Rule: A ⑂ in the name alone does not make a fork
-
-    @roster:forkprop
-    Scenario: A dude with a fork name in its row is a fork
-      * > dude forks
-        | fig |
-        | otter ⑂ feat |
-      * > dude fork feat
-        | fig |
-        | otter ⑂ feat |
-
-    @roster:forkprop
-    Scenario: A dude with the mark in its name only is not a fork
-      * > dude forks
-        | fig |
-        | otter ⑂ feat |
-      * > dude ls -forks
-        | fig |
-        | otter |
-        | finch ⑂ feat |
-        | reed |
-        | reed ⑂ dew |
-
   Rule: A command for one fork fails when two have its suffix
 
     @roster:twintern
@@ -161,3 +138,26 @@ Feature: Find
     Scenario: An unknown suffix fails
       * > dude fork gecko
         | no fork named gecko |
+
+  Rule: A ⑂ in the name alone does not make a fork
+
+    @roster:forkprop
+    Scenario: A dude with a fork name in its row is a fork
+      * > dude forks
+        | fig |
+        | otter ⑂ feat |
+      * > dude fork feat
+        | fig |
+        | otter ⑂ feat |
+
+    @roster:forkprop
+    Scenario: A dude with the mark in its name only is not a fork
+      * > dude forks
+        | fig |
+        | otter ⑂ feat |
+      * > dude ls -forks
+        | fig |
+        | otter |
+        | finch ⑂ feat |
+        | reed |
+        | reed ⑂ dew |
