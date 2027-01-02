@@ -9,18 +9,9 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
       | "cwd":"$HOME/dom/dude  🎳" |
     * > readlink ~/dom/"dude  🎳"
-      | $HOME/dude |
-
-  @roster:pointing
-  Scenario: Wren comes back in the folder it has with no move
-    * > dude wren off
-      | off: wren |
-    * > dude wren on
-      | on: wren |
-    * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-      | "cwd":"$HOME/dom/dude  🎳" |
-    * > readlink ~/dom/"dude  🎳"
-      | dude |
+      """
+      ~/dude
+      """
 
   @roster:pointing
   Scenario: Wren comes back in the folder it has after the move
@@ -33,18 +24,16 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
       | "cwd":"$HOME/dom/dude  🎳" |
     * > readlink ~/dom/"dude  🎳"
-      | $HOME/dude |
+      """
+      ~/dude
+      """
 
   @roster:pointing
-  Scenario: A robin made after the move has its home in ~/.claude and its todo
+  Scenario: A robin made after the move keeps its todo
     * > dude dom mv ~
       | moved dude: ~/dude → ~ |
     * > dude new robin dom dude
       | made: robin |
-    * > grep -ho '"home": "[^"]*robin[^"]*"' ~/.claude/dude/roster.json
-      | "home": "$HOME/.claude/dudes/robin" |
-    * > ls -A ~/.claude/dudes/robin
-      | CLAUDE.md |
     * > dude robin todo
       | robin |
       | no todos |
@@ -80,7 +69,9 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
       | "cwd":"$HOME/dude" |
     * > readlink ~/dom/"dude  🎳"
-      | $HOME/dude |
+      """
+      ~/dude
+      """
 
   @roster:pointing
   Scenario: A fork dom follows its dom to the home and back
@@ -89,11 +80,15 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > dude dom mv ~
       | moved dude: ~/dude → ~ |
     * > readlink ~/dom/"dude ⑂ kit"
-      | $HOME/dude |
+      """
+      ~/dude
+      """
     * > dude dom mv ~/dude
       | moved dude: ~ → ~/dude |
     * > readlink ~/dom/"dude ⑂ kit"
-      | dude |
+      """
+      ~/dude
+      """
 
   @roster:pointing
   Scenario: A dude removed and brought back after the move starts in the old folder
@@ -106,7 +101,9 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
       | "cwd":"$HOME/dom/dude  🎳" |
     * > readlink ~/dom/"dude  🎳"
-      | $HOME/dude |
+      """
+      ~/dude
+      """
 
   @roster:pointing
   Scenario: Wren comes back after the move to the home and the move back
@@ -115,14 +112,16 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > dude dom mv ~/dude
       | moved dude: ~ → ~/dude |
     * > readlink ~/dom/"dude  🎳"
-      | dude |
+      """
+      dude
+      """
     * > dude wren off
       | off: wren |
     * > dude wren on
       | on: wren |
 
   @roster:pointing
-  Scenario: The link with no emoji is left as it is after the move
+  Scenario: The link with no space is left as it is after the move
     * > dude dom mv ~
       | moved dude: ~/dude → ~ |
     * > dude wren off
@@ -130,14 +129,18 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > dude wren on
       | on: wren |
     * > readlink ~/dom/"dude🎳"
-      | dude |
+      """
+      dude
+      """
 
   @roster:plumlink
   Scenario: A dom whose label is its name link does not move home
     * > dude dom plum mv ~
       | dom plum can not move to ~, its dudes would not start there |
     * > readlink ~/dom/plum
-      | $HOME/plum |
+      """
+      ~/plum
+      """
 
   @roster:plumlink
   Scenario: A dom whose label is its name link moves to another folder

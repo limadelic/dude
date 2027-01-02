@@ -15,7 +15,6 @@ module Dude
       module Jobs
         class Point
           Roster = Dudes::Roster
-          Pointing = Dudes::Dom::Jobs::Pointing
           MV = %w[dom mv].freeze
 
           def self.form(args)
