@@ -17,6 +17,7 @@ module Dude
       let(:pf) { 'plum.finch' }
       let(:fork) { 'plum.finch ⑂ tern' }
       let(:cmd) { 'dude dom plum -rm' }
+      let(:message) { NoDude.unknown('fig').message }
 
       let(:parentage) { Object.new }
       let(:trash) { { 'plum.wren' => { 'dom' => 'plum' } } }
@@ -47,15 +48,11 @@ module Dude
         expect(sentence('fig')).to eq('no dude named fig')
       end
 
-      it('says what to type for a name no dude has') do
-        expect(unknown('fig')).to eq(fresh('fig'))
-      end
+      it('says what to type') { expect(unknown('fig')).to eq(fresh('fig')) }
 
       it('says a removed name') { expect(unknown(pf)).to eq(back(pf)) }
 
-      it('makes no dude named a name') do
-        expect(NoDude.unknown('fig').message).to eq('no dude named fig')
-      end
+      it('says no dude named fig') { expect(message).to eq 'no dude named fig' }
 
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 

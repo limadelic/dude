@@ -22,9 +22,9 @@ module Dude
             stub(registry).trashed_rows { {} }
           end
 
-          it('refuses a fork name no dude has') do
-            expect { checked }.to raise_error(Dudes::NoDude, text)
-          end
+          def refuse = raise_error(Dudes::NoDude, text)
+
+          it('refuses a fork name no dude has') { expect { checked }.to refuse }
 
           context 'when the words are not quoted' do
             let(:error) { Dudes::NoDude }

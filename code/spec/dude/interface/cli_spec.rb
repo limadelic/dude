@@ -251,9 +251,9 @@ module Dude
       describe 'a short form of help' do
         before { mock_usage }
 
-        it('gives the usage for hel xyz') do
-          start(%w[hel xyz]).to raise_error(quit)
-        end
+        let(:exits) { raise_error(quit) }
+
+        it('prints the usage for hel xyz') { start(%w[hel xyz]).to exits }
       end
 
       describe 'a command word that is no name' do

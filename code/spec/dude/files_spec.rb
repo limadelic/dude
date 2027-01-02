@@ -191,12 +191,11 @@ module Dude
 
       context 'when the file is not writable' do
         let(:writable) { false }
+        let(:refused) { raise_error(Files::Refused, /off/) }
 
         before { stub(File).file?(path) { true } }
 
-        it('refuses a file that is not writable') do
-          expect { written }.to raise_error(Files::Refused, /off/)
-        end
+        it('refuses a file it cannot write') { expect { written }.to refused }
       end
 
       context 'when there is no file' do

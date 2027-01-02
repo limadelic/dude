@@ -186,11 +186,11 @@ module Dude
         end
 
         context 'when -rm names a live dude' do
+          let(:args) { %w[kiwi -rm] }
+          let(:out) { ['@', 'kiwi', '-rm'] }
           before { stub(known).live { ['kiwi'] } }
 
-          it('finds it among the live dudes') do
-            expect(rewrite(%w[kiwi -rm])).to eq(['@', 'kiwi', '-rm'])
-          end
+          it('finds it among live dudes') { expect(rewrite(args)).to eq(out) }
         end
 
         context 'when -rm names a removed fork that a live fork shares' do

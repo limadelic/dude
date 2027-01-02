@@ -37,9 +37,9 @@ module Dude
               stub(refused).call { false }
             end
 
-            it('gives only the names brought back') do
-              expect(sut.call).to eq %w[elm]
-            end
+            let(:names) { sut.call }
+
+            it('names only those brought back') { expect(names).to eq %w[elm] }
           end
 
           context 'when no trashed dude is of the dom' do

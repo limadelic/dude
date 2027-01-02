@@ -51,9 +51,9 @@ module Dude
               stub(store).verify!('nope') { raise Refusal, text }
             end
 
-            it 'checks the dom before the dude' do
-              expect { sut.call }.to raise_error(Refusal, 'unknown dom: nope')
-            end
+            def refuse = raise_error(Refusal, 'unknown dom: nope')
+
+            it('checks the dom first') { expect { sut.call }.to refuse }
           end
 
           context 'when the dude is unknown' do

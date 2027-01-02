@@ -25,9 +25,10 @@ module Dude
         end
 
         describe '#call' do
-          it 'prints emoji, name and row count of each dom in roster order' do
-            expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
-          end
+          let(:screen) { "🎳 dude  6\n🔴 rec  27" }
+          let(:text) { sut.call }
+
+          it('prints emoji, name, count in order') { expect(text).to eq screen }
 
           context 'when a dom has no rows' do
             let(:counts) { { 'dude' => 6, 'rec' => 0 } }
@@ -167,9 +168,11 @@ module Dude
               }
             end
 
-            it 'prints a middle branch mark for each fork but the last' do
-              expect(sut.call).to eq "🔴 fig  4\n├─ dew  4\n├─ feat 5\n└─ reed 2"
+            let(:screen) do
+              "🔴 fig  4\n├─ dew  4\n├─ feat 5\n└─ reed 2"
             end
+
+            it('marks each fork but the last') { expect(sut.call).to eq screen }
           end
 
           context 'when two parents have forks in the list' do

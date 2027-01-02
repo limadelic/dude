@@ -24,9 +24,7 @@ module Dude
         describe '.fork_named?' do
           it('matches the full name') { expect(named?(fork, fork)).to be true }
           it('matches the label') { expect(named?(fork, 'sprout')).to be true }
-          it('leaves out the parent') do
-            expect(named?(fork, 'oak')).to be false
-          end
+          it('skips the parent') { expect(named?(fork, 'oak')).to be false }
           it('leaves out a dom') { expect(named?('oak', 'oak')).to be false }
           it('matches a label glob') { expect(named?(feat, 'fe*')).to be true }
           it('matches a full name glob') do
@@ -36,12 +34,10 @@ module Dude
         end
 
         describe '.label' do
-          it('gives the label of a fork') do
-            expect(Branch.label(fork)).to eq('sprout')
-          end
-          it('gives the name of a dom') do
-            expect(Branch.label('oak')).to eq('oak')
-          end
+          def label(name = fork) = Branch.label(name)
+
+          it('gives the label of a fork') { expect(label).to eq('sprout') }
+          it('gives the name of a dom') { expect(label('oak')).to eq('oak') }
         end
       end
     end

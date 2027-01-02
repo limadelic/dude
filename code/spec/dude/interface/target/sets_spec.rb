@@ -42,6 +42,8 @@ module Dude
 
           context 'when a don is given' do
             let(:don_name) { Object.new }
+            let(:act) { sut.call(selector) }
+            let(:sets) { [['rec.one']] }
 
             before do
               stub(selector).filters { [] }
@@ -50,14 +52,14 @@ module Dude
               stub(don_name).call { 'rec.one' }
             end
 
-            it 'gives the name of the don as the set' do
-              expect(sut.call(selector)).to eq([['rec.one']])
-            end
+            it('gives the don name as the set') { expect(act).to eq(sets) }
           end
 
           context 'when a filter and a don are given' do
             let(:filter) { 'nags' }
             let(:don_name) { Object.new }
+            let(:act) { sut.call(selector) }
+            let(:sets) { [['plum.wren'], ['rec.one']] }
 
             before do
               stub(nags).names(registry) { ['plum.wren'] }
@@ -66,15 +68,15 @@ module Dude
               stub(don_name).call { 'rec.one' }
             end
 
-            it 'gives the filter set first, then the don set' do
-              expect(sut.call(selector)).to eq([['plum.wren'], ['rec.one']])
-            end
+            it('gives the filter set, then the don') { expect(act).to eq(sets) }
           end
         end
 
         describe '#minus' do
           let(:clause) { Object.new }
           let(:kept) { { type: 'solo', forks: false, sets: [['plum.wren']] } }
+          let(:act) { sut.minus(selector) }
+          let(:want) { [kept.merge(dom: 'rec')] }
 
           before do
             stub(selector).minus { [clause] }
@@ -86,9 +88,7 @@ module Dude
             stub(nags).names(registry) { ['plum.wren'] }
           end
 
-          it 'gives the type, forks, sets and options of the clause' do
-            expect(sut.minus(selector)).to eq([kept.merge(dom: 'rec')])
-          end
+          it('gives type, forks, sets and options') { expect(act).to eq(want) }
         end
       end
     end

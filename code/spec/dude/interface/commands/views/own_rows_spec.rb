@@ -17,6 +17,8 @@ module Dude
             'nag 1 belongs to ash.wren, only ash.wren or the human cuts it'
           end
 
+          def check(numbers) = sut.check(numbers)
+
           context 'with no owner' do
             let(:owner) { nil }
 
@@ -27,34 +29,24 @@ module Dude
 
           context 'with an owner that has rows' do
             let(:owner) { 'ash.wren' }
+            let(:refusal) { raise_error(Refusal, bay) }
+            let(:stray) { [9, 0, -1, 'x'] }
+            let(:stop) { raise_error }
 
             it('numbers its own rows') { expect(sut.numbers).to eq([1, 3]) }
 
-            it('never refuses its own') do
-              expect { sut.check([3, 1]) }.not_to raise_error
-            end
-
-            it('refuses another dude') do
-              expect { sut.check([2]) }.to raise_error(Refusal, bay)
-            end
-
-            it('refuses the first of several') do
-              expect { sut.check([2, 1]) }.to raise_error(Refusal, bay)
-            end
-
-            it('leaves a number with no row') do
-              expect { sut.check([9, 0, -1, 'x']) }.not_to raise_error
-            end
+            it('never refuses its own') { expect { check([3, 1]) }.not_to stop }
+            it('refuses another dude') { expect { check([2]) }.to refusal }
+            it('names the first of two') { expect { check([2, 1]) }.to refusal }
+            it('skips unknown numbers') { expect { check(stray) }.not_to stop }
           end
 
           context 'with an owner that has no row' do
             let(:owner) { 'moss.pike' }
+            let(:refusal) { raise_error(Refusal, ash) }
 
             it('numbers nothing') { expect(sut.numbers).to eq([]) }
-
-            it('refuses the first row') do
-              expect { sut.check([1]) }.to raise_error(Refusal, ash)
-            end
+            it('refuses the first row') { expect { check([1]) }.to refusal }
           end
 
           context 'with no rows' do

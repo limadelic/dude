@@ -36,9 +36,9 @@ module Dude
             mock(Shell).capture3(*args, chdir: folder) { [out, '', ok] }
           end
 
-          it('prints the owner') do
-            expect(sut.call).to eq '- #171: todos, code'
-          end
+          let(:line) { '- #171: todos, code' }
+
+          it('prints the owner') { expect(sut.call).to eq line }
         end
 
         context 'with a bold owner and an @ in backticks' do

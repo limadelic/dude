@@ -115,14 +115,14 @@ module Spec
       end
 
       context 'when zsh prints each path with a newline' do
+        let(:want) { bin_found(bin, names) }
+
         before do
           stub_rc(home)
           stub_probe(bin_env, %w[-ic], in_dir(bin))
         end
 
-        it('reads each path without newline') do
-          expect(act).to eq(bin_found(bin, names))
-        end
+        it('reads each path without newline') { expect(act).to eq(want) }
       end
 
       context 'when the zshrc names the home twice' do
@@ -155,15 +155,14 @@ module Spec
 
       context 'when zsh finds the names in the home folder' do
         let(:act) { described_class.find(['zsh', '-ic'], env, names) }
+        let(:want) { bin_found(home, names) }
 
         before do
           stub_rc(home)
           stub_probe(env, %w[-ic], in_dir(home))
         end
 
-        it('reads the home folder') do
-          expect(act).to eq(bin_found(home, names))
-        end
+        it('reads the home folder') { expect(act).to eq(want) }
       end
     end
   end

@@ -119,11 +119,11 @@ module Dude
             let(:record) { kept.merge('timeout' => timeout) }
             let(:more) { timeout.merge('x' => 1) }
 
+            def with_x(part) = part.merge('x' => 1)
+
             before { mock(store).write(kept.merge('timeout' => more)) }
 
-            it('gives the old part to the block') do
-              sut.put('timeout') { _1.merge('x' => 1) }
-            end
+            it('hands over the old part') { sut.put('timeout') { with_x(_1) } }
           end
         end
 

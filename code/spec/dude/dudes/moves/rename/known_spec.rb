@@ -105,11 +105,11 @@ module Dude
             end
 
             context 'when the name is free' do
+              let(:taken) { sut.taken?('wren', 'otter') }
+
               before { mock(check).call { false } }
 
-              it('is false') do
-                expect(sut.taken?('wren', 'otter')).to be false
-              end
+              it('is false') { expect(taken).to be false }
             end
           end
 
@@ -124,11 +124,11 @@ module Dude
             context 'when the row is of the dude' do
               let(:parked_rows) { { 'wren' => { 'id' => 'o9' } } }
 
+              let(:taken) { sut.taken?('wren', 'otter') }
+
               before { dont_allow(check).call }
 
-              it('is false') do
-                expect(sut.taken?('wren', 'otter')).to be false
-              end
+              it('is false') { expect(taken).to be false }
             end
 
             context 'when the row is of another id' do
@@ -153,6 +153,7 @@ module Dude
           describe '#taken? of the own live fork under its new name' do
             let(:fork) { { 'name' => 'wren ⑂ dew', 'sessionId' => 'd1' } }
             let(:live) { [fork, dew] }
+            let(:answer) { sut.taken?('wren ⑂ dew', 'otter ⑂ dew') }
 
             before do
               stub(Lookup).new(live) { lookup }
@@ -162,9 +163,7 @@ module Dude
               stub(registry).removed { [] }
             end
 
-            it('is false') do
-              expect(sut.taken?('wren ⑂ dew', 'otter ⑂ dew')).to be false
-            end
+            it('is false') { expect(answer).to be false }
           end
         end
       end

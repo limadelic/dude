@@ -137,15 +137,14 @@ module Dude
 
         context 'when it is made with a session and no finder' do
           let(:no_finder) { described_class.new(session) }
+          let(:found) { no_finder.flags }
 
           before do
             mock(Find).session(session) { job_path }
             stub(Files).text(job_path) { json }
           end
 
-          it('finds the job with the job finder') do
-            expect(no_finder.flags).to eq(flags)
-          end
+          it('finds the job with the job finder') { expect(found).to eq(flags) }
         end
       end
     end

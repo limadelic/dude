@@ -175,7 +175,7 @@ module Dude
             it('plays the moves, the settings, then the roster') { sut.write }
           end
 
-          context 'with a block' do
+          context 'with a block for the new home' do
             before do
               mock(steps).play(moves).ordered
               mock(settings).rename_dudes(names).ordered
@@ -185,9 +185,7 @@ module Dude
               mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
             end
 
-            it('yields the new home before the roster') do
-              sut.write { |home| hook.yielded(home) }
-            end
+            it('yields before the roster') { sut.write { hook.yielded(_1) } }
           end
 
           context 'with a shared home' do

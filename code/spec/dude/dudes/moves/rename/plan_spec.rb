@@ -21,13 +21,14 @@ module Dude
           ]
         end
 
-        it('gives the family in order, folder before park') do
-          expect(sut.moves).to eq(list)
-        end
+        let(:move) { [:roster, names, homes, solos] }
+        let(:roster) { sut.roster }
 
-        it('gives the roster move apart, last') do
-          expect(sut.roster).to eq([:roster, names, homes, solos])
-        end
+        let(:moves) { sut.moves }
+
+        it('gives the family, folder before park') { expect(moves).to eq(list) }
+
+        it('gives the roster move apart, last') { expect(roster).to eq(move) }
 
         context 'with one name' do
           let(:names) { { 'otter' => 'wren' } }

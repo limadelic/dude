@@ -8,6 +8,7 @@ module Dude
       let(:clear) { '<command-name>/clear</command-name>' }
       let(:sand) { typed(loop_text('15 mins rake')) }
       let(:ask) { typed(loop_text('x')) }
+      let(:kept) { read(sand, typed('stop the loop')) }
       let(:peer) { { 'kind' => 'peer' } }
       let(:task) { { 'kind' => 'task-notification' } }
       let(:assistant) { { 'type' => 'assistant', 'content' => 'rake' } }
@@ -45,9 +46,7 @@ module Dude
         it { expect(read(sand)[:loop]).to eq '15 mins rake' }
         it { expect(read(sand)[:last_loop]).to eq '15 mins rake' }
         it { expect(read(typed(loop_text('')))[:last_loop]).to eq '' }
-        it do
-          expect(read(sand, typed('stop the loop'))).not_to include(:last_loop)
-        end
+        it('drops the loop on stop') { expect(kept).not_to include(:last_loop) }
         it { expect(read(typed([1, *part]))[:last]).to eq 'rake' }
         it { expect(read(typed(nil))).to eq({}) }
       end

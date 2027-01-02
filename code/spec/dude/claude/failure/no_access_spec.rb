@@ -19,6 +19,8 @@ module Dude
 
         def says(error) = NoAccess.new(error).message
 
+        def refuse(path) = says(Files::Refused.new(path))
+
         def open_place(path)
           stub(Files).exist?(path) { true }
           stub(Files).readable?(path) { true }
@@ -27,18 +29,14 @@ module Dude
           stub(Files).executable?(path) { true }
         end
 
-        it('names a closed place') do
-          expect(says(Files::Refused.new(claude))).to eq(sentence)
-        end
+        it('names a closed place') { expect(refuse(claude)).to eq(sentence) }
 
         context 'when the error names a missing file in a closed folder' do
           let(:tmp) { "#{claude}/.settings123.tmp" }
 
           before { stub(Files).exist?(tmp) { false } }
 
-          it('names the closed folder') do
-            expect(says(Files::Refused.new(tmp))).to eq(sentence)
-          end
+          it('names the closed folder') { expect(refuse(tmp)).to eq(sentence) }
         end
 
         context 'when a missing path sits under a closed folder' do
@@ -65,9 +63,7 @@ module Dude
             stub(Files).directory?(file) { false }
           end
 
-          it('names the folder of the file') do
-            expect(says(Files::Refused.new(file))).to eq(sentence)
-          end
+          it('names its folder') { expect(refuse(file)).to eq(sentence) }
         end
 
         context 'when a rename names two paths and the second is closed' do
@@ -96,23 +92,20 @@ module Dude
             stub(Files).executable?(folder) { false }
           end
 
-          it('names the folder itself') do
-            expect(says(Files::Refused.new(folder))).to eq(cache)
-          end
+          it('names the folder itself') { expect(refuse(folder)).to eq(cache) }
         end
 
         context 'when nothing is closed' do
           let(:file) { "#{home}/notes" }
           let(:error) { Files::Refused.new(file) }
+          let(:message) { error.message }
 
           before do
             open_place(file)
             open_place(home)
           end
 
-          it('keeps the message of the error') do
-            expect(says(error)).to eq(error.message)
-          end
+          it('keeps the error message') { expect(says(error)).to eq(message) }
         end
 
         context 'when the home has a space' do
@@ -124,9 +117,7 @@ module Dude
 
           before { stub(Files).exist?('/home/walter/my home') { true } }
 
-          it('escapes the chmod path') do
-            expect(says(Files::Refused.new(claude))).to eq(spaced)
-          end
+          it('escapes the chmod path') { expect(refuse(claude)).to eq(spaced) }
         end
 
         describe '.denied?' do
@@ -134,13 +125,13 @@ module Dude
             NoAccess.denied?(SystemCallError.new(nil, number))
           end
 
+          let(:gone) { NoAccess.denied?(Files::Gone.new) }
+
           { 'EPERM' => 1, 'EACCES' => 13, 'EROFS' => 30 }.each do |name, number|
             it("is true for #{name}") { expect(denied?(number)).to be(true) }
           end
 
-          it('is false for ENOENT') do
-            expect(NoAccess.denied?(Files::Gone.new)).to be(false)
-          end
+          it('is false for ENOENT') { expect(gone).to be(false) }
         end
       end
     end

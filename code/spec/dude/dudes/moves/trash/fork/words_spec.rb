@@ -59,9 +59,12 @@ module Dude
         end
 
         describe 'with words to set aside' do
-          before { stub(Files).exist?(source) { true } }
+          before do
+            stub(Files).exist?(source) { true }
+            mock(Bak).aside(target)
+          end
 
-          it('sets the home file aside') { mock(Bak).aside(target); sut.aside }
+          it('sets the home file aside') { sut.aside }
         end
       end
     end

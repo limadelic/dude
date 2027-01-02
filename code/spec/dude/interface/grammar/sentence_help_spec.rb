@@ -10,6 +10,7 @@ module Dude
             Filters::SETS.words
         end
         let(:missing) { words.select { described_class.line(_1).nil? } }
+        let(:act) { described_class.text(%w[help message]) }
         let(:app) { Object.new.extend(described_class) }
         let(:no_super) { /no superclass method 'start'/ }
         let(:yolo_line) { 'dude yolo  # Agent view with no permission prompts' }
@@ -81,9 +82,7 @@ module Dude
           expect(described_class.line('timeout')).to eq timeout_line
         end
 
-        it 'gives the line of message' do
-          expect(described_class.text(%w[help message])).to eq message_line
-        end
+        it('gives the line of message') { expect(act).to eq message_line }
 
         it 'gives the line of a section word of the local' do
           expect(described_class.line('rules')).to eq rules_line

@@ -35,10 +35,9 @@ module Dude
 
         context 'when the human says no' do
           let(:answer) { false }
+          let(:failing) { raise_error(Failure::Failed, refusal) }
 
-          it 'raises the refusal of claude' do
-            expect { sut.call }.to raise_error(Failure::Failed, refusal)
-          end
+          it('raises the refusal of claude') { expect { sut.call }.to failing }
         end
 
         context 'when another session is new with a different name' do

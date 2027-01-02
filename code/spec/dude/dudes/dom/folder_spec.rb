@@ -52,9 +52,7 @@ module Dude
             stub(Files).real('/h/dom/zulu') { '/h/zulu' }
           end
 
-          it('is the folder the link leads to') do
-            expect(sut.real('zulu')).to eq('/h/zulu')
-          end
+          it('follows the link') { expect(sut.real('zulu')).to eq('/h/zulu') }
         end
 
         describe '#pointing?' do

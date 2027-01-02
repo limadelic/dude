@@ -346,12 +346,11 @@ module Dude
 
             context 'when rm takes the number of another dude' do
               let(:words) { %w[nags] }
+              let(:refusal) { raise_error(Refusal, moss) }
 
               before { dont_allow(nags).clear }
 
-              it('refuses') do
-                expect { sut.rm([2]) }.to raise_error(Refusal, moss)
-              end
+              it('refuses another dude') { expect { sut.rm([2]) }.to refusal }
             end
 
             context 'when off has no own nag' do

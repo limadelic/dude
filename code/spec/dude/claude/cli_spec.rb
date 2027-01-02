@@ -108,9 +108,7 @@ module Dude
           context 'when the output ends with empty lines' do
             let(:out) { "starting\nno room\n\n" }
 
-            it('raises the last line not empty') do
-              expect { result }.to no_room
-            end
+            it('raises the last nonempty line') { expect { result }.to no_room }
           end
 
           context 'when the message is on stderr' do

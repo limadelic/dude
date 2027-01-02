@@ -146,9 +146,7 @@ module Dude
 
             before { dont_allow(Files).write }
 
-            it('raises a dom error') do
-              expect { sut.call }.to raise_error(Unknown)
-            end
+            it('raises Unknown') { expect { sut.call }.to raise_error(Unknown) }
           end
         end
       end

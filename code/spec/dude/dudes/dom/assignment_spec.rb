@@ -17,8 +17,12 @@ module Dude
             { 'name' => name, 'cwd' => cwd }
           end
 
-          it 'takes the dom named by the row over the dom of its cwd' do
-            expect(sut.dom_of(row('beta', '/home/user/dom/alpha'))).to eq 'beta'
+          def dom_at(path) = sut.dom_of(row(nil, path))
+
+          context 'when the row names a dom and its cwd is in another' do
+            let(:named) { row('beta', alpha['path']) }
+
+            it('takes the named dom') { expect(sut.dom_of(named)).to eq 'beta' }
           end
 
           it 'takes the dom of a fork by its base name' do
@@ -107,19 +111,21 @@ module Dude
               end
             end
 
-            it 'takes the dom for a cwd in the folder its label leads to' do
-              expect(sut.dom_of(in_label)).to eq('home')
+            let(:elsewhere) { '/home/user/elsewhere' }
+
+            context 'and the cwd is in the folder the label leads to' do
+              it('takes the dom') { expect(sut.dom_of(in_label)).to eq('home') }
             end
 
-            it('takes no dom for a cwd in neither folder') do
-              expect(sut.dom_of(row(nil, '/home/user/elsewhere'))).to be_nil
+            context 'and the cwd is in neither folder' do
+              it('takes no dom') { expect(dom_at(elsewhere)).to be_nil }
             end
           end
 
-          context 'when a dom has no label' do
-            it('takes no dom for a cwd outside its path') do
-              expect(sut.dom_of(row(nil, '/home/user/dude'))).to be_nil
-            end
+          context 'when the cwd is outside a dom with no label' do
+            let(:outside) { '/home/user/dude' }
+
+            it('takes no dom') { expect(dom_at(outside)).to be_nil }
           end
 
           context 'when the row has no name' do

@@ -22,6 +22,8 @@ module Dude
             sut.call
           end
 
+          let(:refusal) { raise_error(Unknown, text) }
+
           context 'with a label that has a tilde' do
             let(:doms) { { 'zoo' => { 'label' => '~/dom/zoo🦁' } } }
 
@@ -44,17 +46,13 @@ module Dude
           end
 
           context 'with a dom that is not known' do
-            it('raises for no dom') do
-              expect { label }.to raise_error(Unknown, text)
-            end
+            it('raises for no dom') { expect { label }.to refusal }
           end
 
           context 'with a nil label' do
             let(:doms) { { 'zoo' => { 'label' => nil } } }
 
-            it('raises for nil label') do
-              expect { label }.to raise_error(Unknown, text)
-            end
+            it('raises for nil label') { expect { label }.to refusal }
           end
         end
       end

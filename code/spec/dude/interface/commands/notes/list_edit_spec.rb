@@ -101,6 +101,7 @@ module Dude
           context 'with a live dude that has no local' do
             let(:words) { %w[@ sage todo rm 1] }
             let(:selection) { Object.new }
+            let(:refusal) { raise_error(Refusal, 'sage has no local') }
 
             before do
               stub(own).name { nil }
@@ -110,9 +111,7 @@ module Dude
               dont_allow(Files).write
             end
 
-            it do
-              expect { run(words) }.to raise_error(Refusal, 'sage has no local')
-            end
+            it('refuses to edit it') { expect { run(words) }.to refusal }
           end
 
           context 'with no name for the caller' do

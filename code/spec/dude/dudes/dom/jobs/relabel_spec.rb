@@ -107,6 +107,7 @@ module Dude
 
       describe 'the forks it returns' do
         let(:doms) { [own, fork] }
+        let(:forks) { sut.call('/old', '/fig') }
 
         before do
           stub(folder).target('reef  🐠') { '/old' }
@@ -115,9 +116,7 @@ module Dude
           mock(folder).aim('reef ⑂ kit', 'reef')
         end
 
-        it('are the forks that follow') do
-          expect(sut.call('/old', '/fig')).to eq(['reef ⑂ kit'])
-        end
+        it('are the forks that follow') { expect(forks).to eq ['reef ⑂ kit'] }
       end
     end
   end
