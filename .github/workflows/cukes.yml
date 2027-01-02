@@ -224,7 +224,7 @@ jobs:
 
   cover:
     needs: [cukes, test]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name != 'delete' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
