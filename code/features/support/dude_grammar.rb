@@ -82,7 +82,7 @@ module DudeGrammar
     '.claude/dude/roster.json',
     OLD_SILOS,
     'scratch/rm/*/row.json',
-    '*.json'
+    '**/*.json'
   ].freeze
 
   def home_files
