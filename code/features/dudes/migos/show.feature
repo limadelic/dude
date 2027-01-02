@@ -2,6 +2,14 @@
 Feature: Migos show
   Migos prints the list of migos.
 
+  Rule: Migos alone prints your own list
+
+    Scenario: Migos prints the list of the caller
+      * > dude migos
+        """
+        kite
+        """
+
   Rule: A name before migos is the owner
 
     Scenario: The owner before migos shows its list
