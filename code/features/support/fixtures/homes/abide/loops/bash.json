@@ -1,1 +1,1 @@
-{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"dude loops 1 off"},"transcript_path":"$HOME/talk/plain.jsonl","agent_id":"a1b2"}
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"dude loops 1 off"},"transcript_path":"$HOME/talks/plain.jsonl","agent_id":"a1b2"}
