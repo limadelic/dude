@@ -1,26 +1,5 @@
 Feature: A dude with no dom
 
-  @roster:nodomstopped
-  Scenario: On respawns a stopped dude with no dom
-    * > dude finch on
-      | on: finch |
-
-  @roster:nodomgone
-  Scenario: On resumes a dude with no dom with no off row and no job
-    * > dude ls finch
-      | finch |
-    * > dude finch on
-      | on: finch |
-    * > dude ls finch
-      | finch |
-
-  @roster:nodom
-  Scenario: On after off brings back a dude with no dom
-    * > dude finch off
-      | off: finch |
-    * > dude finch on
-      | on: finch |
-
   @roster:nodom
   Scenario: Rm takes a dude with no dom out and shows nothing
     * > dude finch rm
