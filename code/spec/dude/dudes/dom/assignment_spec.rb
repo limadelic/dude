@@ -87,6 +87,40 @@ module Dude
           expect(sut.dom_of(row('x', nil))).to be_nil
         end
 
+        context 'when a dom label leads to another folder than its path' do
+          let(:home) do
+            {
+              'name' => 'home', 'path' => '/home/walter',
+              'label' => '/home/walter/dom/home'
+            }
+          end
+
+          let(:doms) { [home] }
+
+          let(:in_label) { row(nil, '/home/walter/dude/src') }
+
+          before do
+            stub(Env).home { '/home/walter' }
+            stub(Files).realpath('/home/walter/dom/home') do
+              '/home/walter/dude'
+            end
+          end
+
+          it 'takes the dom for a cwd in the folder its label leads to' do
+            expect(sut.dom_of(in_label)).to eq('home')
+          end
+
+          it('takes no dom for a cwd in neither folder') do
+            expect(sut.dom_of(row(nil, '/home/user/elsewhere'))).to be_nil
+          end
+        end
+
+        context 'when a dom has no label' do
+          it('takes no dom for a cwd outside its path') do
+            expect(sut.dom_of(row(nil, '/home/user/dude'))).to be_nil
+          end
+        end
+
         context 'when the row has no name' do
           let(:nameless) { row(nil, alpha['path']) }
 

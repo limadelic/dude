@@ -29,10 +29,20 @@ module Dude
 
         def placed(row)
           cwd = real(row['cwd'].to_s)
-          held = @doms.select do |dom|
-            dom['path'] && holds?(real(dom['path']), cwd)
-          end
-          held.max_by { |dom| real(dom['path']).size }&.dig('name')
+          held = @doms.select { |dom| dom['path'] && held_by(dom, cwd).any? }
+          held.max_by { |dom| held_by(dom, cwd).map(&:size).max }&.dig('name')
+        end
+
+        def held_by(dom, cwd)
+          folders(dom).select { |folder| holds?(folder, cwd) }
+        end
+
+        def folders(dom)
+          [real(dom['path']), label(dom)].compact.uniq
+        end
+
+        def label(dom)
+          real(Env.expand(dom['label'])) if dom['label']
         end
 
         def holds?(path, cwd) = DomPlace.inside?(cwd, path)

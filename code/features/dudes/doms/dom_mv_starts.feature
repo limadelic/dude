@@ -179,6 +179,19 @@ Feature: After dom mv the dudes of a dom start in the folder they had
     * > dude otter on
       | on: otter |
 
+  @roster:strangers
+  Scenario: A dude that is not in the roster stays in its dom after the move
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude ls
+      """
+      🎳 dude
+        1  finch
+        2  heron
+        3  kite
+        4  wren
+      """
+
   @roster:unlabeled
   Scenario: A dom with no label does not move home
     * > dude dom plum mv ~
