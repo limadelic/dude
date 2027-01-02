@@ -178,9 +178,9 @@ Feature: Recap
       * > dude recap < ~/recapfork.json
         | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.ember.md (fork of sage). |
         | Your parent's local is not yours. |
-        | Tidy the whole local with dude set KEY WORDS |
-        | dude set KEY off cuts a line |
-        | 40 lines and 6 KB at most |
+        | Tidy the whole local with dude set KEY WORDS, dude set KEY off cuts a line: |
+        | one short line per key, cut what is done or old, |
+        | move the details of a dude to its local, 40 lines and 6 KB at most. |
         | Never cut or reword the riley line. |
 
   Rule: At each prompt, a local under the cap gives only its path

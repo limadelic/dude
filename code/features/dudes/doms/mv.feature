@@ -104,8 +104,10 @@ Feature: Doms mv
         🎳 dude
           fern
         """
-      * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-        | "cwd":"$HOME/dom/dude  🎳" |
+      * > jq -r .cwd ~/.claude/jobs/*/state.json
+        """
+        ~/dom/dude  🎳
+        """
 
     @roster:pointing
     Scenario: A robin made in the dom after the move starts in the old folder
@@ -113,8 +115,10 @@ Feature: Doms mv
         | moved dude: ~/dude → ~ |
       * > dude new robin dom dude
         | made: robin |
-      * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-        | "cwd":"$HOME/dom/dude  🎳" |
+      * > jq -r .cwd ~/.claude/jobs/*/state.json
+        """
+        ~/dom/dude  🎳
+        """
       * > readlink ~/dom/"dude  🎳"
         """
         ~/dude
@@ -128,8 +132,10 @@ Feature: Doms mv
         | off: wren |
       * > dude wren on
         | on: wren |
-      * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-        | "cwd":"$HOME/dom/dude  🎳" |
+      * > jq -r .cwd ~/.claude/jobs/*/state.json
+        """
+        ~/dom/dude  🎳
+        """
       * > readlink ~/dom/"dude  🎳"
         """
         ~/dude
@@ -141,8 +147,10 @@ Feature: Doms mv
         | moved dude: ~/dude → ~ |
       * > dude wren new fork kit
         | made: wren ⑂ kit |
-      * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-        | "cwd":"$HOME/dude" |
+      * > jq -r .cwd ~/.claude/jobs/*/state.json
+        """
+        ~/dude
+        """
       * > readlink ~/dom/"dude  🎳"
         """
         ~/dude
@@ -156,8 +164,10 @@ Feature: Doms mv
         | removed: wren |
       * > dude wren -rm
         | back: wren |
-      * > grep -ho '"cwd":"[^"]*"' ~/.claude/jobs/*/state.json
-        | "cwd":"$HOME/dom/dude  🎳" |
+      * > jq -r .cwd ~/.claude/jobs/*/state.json
+        """
+        ~/dom/dude  🎳
+        """
       * > readlink ~/dom/"dude  🎳"
         """
         ~/dude

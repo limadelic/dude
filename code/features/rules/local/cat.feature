@@ -37,6 +37,24 @@ Feature: Cat
         Bed note: the bed is full.
         """
 
+    Scenario: With no session, cat prints the chain of local files
+      * > cd ~/work/plot
+      * > dude cat
+        """
+        Contents of ~/.claude/CLAUDE.md:
+        Home rule: write plain words.
+
+        # Rules
+
+        - names: one word
+
+        Contents of ~/.claude/CLAUDE.local.md:
+        Home local: keep the tide low.
+
+        Contents of ~/work/plot/CLAUDE.md:
+        Plot rule: water the beds first.
+        """
+
   Rule: Cat with a section prints that section
 
     @dude:sprig
