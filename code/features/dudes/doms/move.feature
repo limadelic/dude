@@ -80,7 +80,16 @@ Feature: Move
       * > dude dom "dude ⑂ kit" mv ~/fig
         | moved dude ⑂ kit: ~/dude → ~/fig |
 
-  Rule: The dudes start in the folder they had
+    @roster:plumlink
+    Scenario: A dom whose label is its name link moves to another folder
+      * > dude dom plum mv ~/fig
+        | moved plum: ~/plum → ~/fig |
+      * > dude otter off
+        | off: otter |
+      * > dude otter on
+        | on: otter |
+
+  Rule: After a move to the home, dudes start in the old folder
 
     @roster:pointing
     Scenario: A dude made in the home after the move starts in its dom
@@ -126,38 +135,6 @@ Feature: Move
         """
 
     @roster:pointing
-    Scenario: A robin made after the move keeps its todo
-      * > dude dom mv ~
-        | moved dude: ~/dude → ~ |
-      * > dude new robin dom dude
-        | made: robin |
-      * > dude robin todo
-        | robin |
-        | no todos |
-      * > dude robin set now "x"
-      * > dude robin todo
-        | robin |
-        | 1  now: x |
-
-    @roster:pointing
-    Scenario: The todo of a fork is the same before and after its dom moves
-      * > dude wren new fork kit
-        | made: wren ⑂ kit |
-      * > dude "wren ⑂ kit" set now "water the sprouts"
-      * > dude "wren ⑂ kit" todo
-        | wren ⑂ kit |
-        | 1  now: water the sprouts |
-      * > dude dom mv ~
-        | moved dude: ~/dude → ~ |
-      * > dude "wren ⑂ kit" off
-        | off: wren ⑂ kit |
-      * > dude "wren ⑂ kit" on
-        | on: wren ⑂ kit |
-      * > dude "wren ⑂ kit" todo
-        | wren ⑂ kit |
-        | 1  now: water the sprouts |
-
-    @roster:pointing
     Scenario: A fork made after the move starts in the old folder
       * > dude dom mv ~
         | moved dude: ~/dude → ~ |
@@ -200,6 +177,40 @@ Feature: Move
       * > dude wren on
         | on: wren |
 
+  Rule: A dude keeps its todo and its dom
+
+    @roster:pointing
+    Scenario: A robin made after the move keeps its todo
+      * > dude dom mv ~
+        | moved dude: ~/dude → ~ |
+      * > dude new robin dom dude
+        | made: robin |
+      * > dude robin todo
+        | robin |
+        | no todos |
+      * > dude robin set now "x"
+      * > dude robin todo
+        | robin |
+        | 1  now: x |
+
+    @roster:pointing
+    Scenario: The todo of a fork is the same before and after its dom moves
+      * > dude wren new fork kit
+        | made: wren ⑂ kit |
+      * > dude "wren ⑂ kit" set now "water the sprouts"
+      * > dude "wren ⑂ kit" todo
+        | wren ⑂ kit |
+        | 1  now: water the sprouts |
+      * > dude dom mv ~
+        | moved dude: ~/dude → ~ |
+      * > dude "wren ⑂ kit" off
+        | off: wren ⑂ kit |
+      * > dude "wren ⑂ kit" on
+        | on: wren ⑂ kit |
+      * > dude "wren ⑂ kit" todo
+        | wren ⑂ kit |
+        | 1  now: water the sprouts |
+
     @roster:strangers
     Scenario: A dude that is not in the roster stays in its dom after the move
       * > dude dom mv ~
@@ -212,6 +223,8 @@ Feature: Move
           3  kite
           4  wren
         """
+
+  Rule: A new dude gets its home in the new folder of the dom
 
     @roster:pointing
     Scenario: A dude made in a fork dom after a move to a folder gets its home there
@@ -274,6 +287,8 @@ Feature: Move
         dude
         """
 
+  Rule: What is not part of the move stays as it is
+
     @roster:pointing
     Scenario: The link with no space is left as it is after the move
       * > dude dom mv ~
@@ -286,15 +301,6 @@ Feature: Move
         """
         dude
         """
-
-    @roster:plumlink
-    Scenario: A dom whose label is its name link moves to another folder
-      * > dude dom plum mv ~/fig
-        | moved plum: ~/plum → ~/fig |
-      * > dude otter off
-        | off: otter |
-      * > dude otter on
-        | on: otter |
 
     @roster:pointing
     Scenario: A fork dom with a folder of its own keeps it when its dom moves

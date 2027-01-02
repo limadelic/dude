@@ -16,7 +16,7 @@ Feature: Find
         | off tern     | plum.finch ⑂ tern is off already |
         | tern color purple | plum.finch ⑂ tern |
 
-  Rule: A star after forks finds the own name
+  Rule: After forks, a star finds the name after ⑂ too
 
     @roster:painted
     Scenario: After forks, a name with a star finds the fork by its own name
@@ -104,7 +104,7 @@ Feature: Find
         | 🍂 oak |
         | oak.wren ⑂ dew |
 
-  Rule: Only a row with a fork prop is a fork
+  Rule: A ⑂ in the name alone does not make a fork
 
     @roster:forkprop
     Scenario: A dude with a fork name in its row is a fork
@@ -127,7 +127,7 @@ Feature: Find
         | reed |
         | reed ⑂ dew |
 
-  Rule: Two forks with one suffix name both, and nothing runs
+  Rule: A command for one fork fails when two have its suffix
 
     @roster:twintern
     Scenario Outline: <line> names both forks and fails

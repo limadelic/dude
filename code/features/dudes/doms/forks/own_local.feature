@@ -40,14 +40,6 @@ Feature: Own local
         - keep it short
         """
 
-    @roster:whoami @roster:forkshort @dude:lark
-    Scenario: A full fork name before todo prints the todo of that fork
-      * > dude "lark ⑂ local" todo
-        """
-        lark ⑂ local
-        1  hum the local
-        """
-
     @roster:folders
     Scenario: A fork of a solo in a subfolder gets the fork local
       * > dude local < ~/fork_in_subfolder.json
@@ -85,6 +77,14 @@ Feature: Own local
       * > dude kat todo
         | sam ⑂ kat |
         | 1  sheet: write it |
+
+    @roster:whoami @roster:forkshort @dude:lark
+    Scenario: A full fork name before todo prints the todo of that fork
+      * > dude "lark ⑂ local" todo
+        """
+        lark ⑂ local
+        1  hum the local
+        """
 
   Rule: Eli lists a fork under its full name
 

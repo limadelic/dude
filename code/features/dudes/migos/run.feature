@@ -90,7 +90,7 @@ Feature: Run
         no todos
         """
 
-  Rule: A plan for the migos
+  Rule: Plan prints the plan of each migo that has it
 
     @roster:migos @dude:otter
     Scenario: A plan for the migos prints the name and the text of each one that has it
@@ -111,19 +111,7 @@ Feature: Run
         no plan named y
         """
 
-    @roster:migos @dude:otter
-    Scenario: A plan for the migos with two ids prints the usage line
-      * > dude migos set wren kite
-      * > dude migos plan x y
-        | Usage: dude FILTERS [COMMAND] |
-
-    @roster:migos @dude:otter
-    Scenario: A plan for the migos with no id prints the usage line
-      * > dude migos set wren kite
-      * > dude migos plan
-        | Usage: dude FILTERS [COMMAND] |
-
-  Rule: Words that change a dude are refused
+  Rule: Rm, off, mv, new and edits by number are refused
 
     @roster:migos @dude:otter
     Scenario: Rm after migos is refused before any migo
@@ -209,45 +197,6 @@ Feature: Run
         """
 
     @roster:migos @dude:otter
-    Scenario: Migos after migos is refused before any migo
-      * > dude migos set wren kite
-      * > dude migos migos
-        """
-        migos does not run for migos, type: dude migos todo
-        """
-      * > dude migos
-        """
-        wren
-        kite
-        """
-
-    @roster:migos @dude:otter
-    Scenario: Cat after migos is refused before any migo
-      * > dude migos set wren kite
-      * > dude migos cat
-        """
-        cat does not run for migos, type: dude migos todo
-        """
-      * > dude migos
-        """
-        wren
-        kite
-        """
-
-    @roster:migos @dude:otter
-    Scenario: Cat with a word after migos is refused before any migo
-      * > dude migos set wren kite
-      * > dude migos cat todos
-        """
-        cat todos does not run for migos, type: dude migos todo
-        """
-      * > dude migos
-        """
-        wren
-        kite
-        """
-
-    @roster:migos @dude:otter
     Scenario: An edit by number after migos is refused before any migo
       * > dude migos set wren kite
       * > dude migos todos rm 1
@@ -325,4 +274,55 @@ Feature: Run
       * > dude migos todo extra words
         """
         todo extra words does not run for migos, type: dude migos todo
+        """
+
+    @roster:migos @dude:otter
+    Scenario: A plan for the migos with two ids prints the usage line
+      * > dude migos set wren kite
+      * > dude migos plan x y
+        | Usage: dude FILTERS [COMMAND] |
+
+    @roster:migos @dude:otter
+    Scenario: A plan for the migos with no id prints the usage line
+      * > dude migos set wren kite
+      * > dude migos plan
+        | Usage: dude FILTERS [COMMAND] |
+
+    @roster:migos @dude:otter
+    Scenario: Migos after migos is refused before any migo
+      * > dude migos set wren kite
+      * > dude migos migos
+        """
+        migos does not run for migos, type: dude migos todo
+        """
+      * > dude migos
+        """
+        wren
+        kite
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Cat after migos is refused before any migo
+      * > dude migos set wren kite
+      * > dude migos cat
+        """
+        cat does not run for migos, type: dude migos todo
+        """
+      * > dude migos
+        """
+        wren
+        kite
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Cat with a word after migos is refused before any migo
+      * > dude migos set wren kite
+      * > dude migos cat todos
+        """
+        cat todos does not run for migos, type: dude migos todo
+        """
+      * > dude migos
+        """
+        wren
+        kite
         """

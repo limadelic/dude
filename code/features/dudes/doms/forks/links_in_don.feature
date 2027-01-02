@@ -49,17 +49,7 @@ Feature: Links in a don
         | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
         | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
 
-    Scenario: A new fork that gets a plain name is titled with it
-      * > dude otter new fork kit
-        | 🔴 fig             |
-        | ~otter            |
-        | made: otter ⑂ kit |
-      * > dude "otter ⑂ kit" mv pip
-        | otter ⑂ kit is pip now |
-      * > cat ~/fig/.claude/dudes/pip/CLAUDE.local.md
-        """
-        # pip
-        """
+  Rule: A new fork starts with its own local
 
     @roster:movedkit
     Scenario: A new fork after the mv of its name starts with an empty local
@@ -80,6 +70,18 @@ Feature: Links in a don
         """
         - riley: tune the kit
         """
+
+    Scenario: On of a new fork finds it on
+      * > dude otter new fork kit
+        | 🔴 fig             |
+        | ~otter            |
+        | made: otter ⑂ kit |
+      * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+        """
+        # otter ⑂ kit
+        """
+      * > dude otter ⑂ kit on
+        | otter ⑂ kit is on already |
 
   Rule: Rm and -rm of a fork change its row
 
@@ -185,6 +187,18 @@ Feature: Links in a don
         | - dew: ~/fig/.claude/silos/wren/CLAUDE.local.dew.md |
         | - fog: ~/fig/.claude/silos/wren/CLAUDE.local.fog.md |
 
+    Scenario: A new fork that gets a plain name is titled with it
+      * > dude otter new fork kit
+        | 🔴 fig             |
+        | ~otter            |
+        | made: otter ⑂ kit |
+      * > dude "otter ⑂ kit" mv pip
+        | otter ⑂ kit is pip now |
+      * > cat ~/fig/.claude/dudes/pip/CLAUDE.local.md
+        """
+        # pip
+        """
+
   Rule: The Locals of a core prints its items with numbers
 
     Scenario: The Locals of a core prints its items with numbers
@@ -226,19 +240,7 @@ Feature: Links in a don
         made: otter ⑂ kit
         """
 
-    Scenario: On of a new fork finds it on
-      * > dude otter new fork kit
-        | 🔴 fig             |
-        | ~otter            |
-        | made: otter ⑂ kit |
-      * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
-        """
-        # otter ⑂ kit
-        """
-      * > dude otter ⑂ kit on
-        | otter ⑂ kit is on already |
-
-  Rule: A dude named without a fork word does not show its gone forks
+  Rule: A removed fork shows only when you name it
 
     Scenario: A dude named without a fork word does not show its gone forks
       * > dude ls lark
@@ -255,7 +257,7 @@ Feature: Links in a don
           ~lark ⑂ dew
         """
 
-  Rule: Words that make no fork are refused
+  Rule: A fork that can not be made is refused
 
     Scenario: A new fork of the forks set makes nothing when a live fork is in it
       * > dude otter ⑂ dew rm

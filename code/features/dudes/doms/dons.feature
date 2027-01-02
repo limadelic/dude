@@ -51,7 +51,7 @@ Feature: Dons
         lark
         """
 
-  Rule: Opt words pick the rows
+  Rule: -fork leaves out the rows of forks
 
     @roster:figforks
     Scenario: Dons with -fork lists the dons with no fork rows
@@ -66,12 +66,7 @@ Feature: Dons
         | reed ⑂ feat |
         | 🎳 crow      |
 
-    @roster:figforks
-    Scenario: Dons with an unknown opt word prints dude's usage
-      * > dude dons -bogus
-        | Usage: dude FILTERS [COMMAND] |
-
-  Rule: A filter picks the dons
+  Rule: After nags, don keeps only the nags of that don
 
     @roster:donnagged
     Scenario: A don filter keeps the don that has a nag and drops the other nags
@@ -94,3 +89,8 @@ Feature: Dons
     Scenario: An unknown dom in the chain is an error
       * > dude nags don nobody
         | unknown dom: nobody |
+
+    @roster:figforks
+    Scenario: Dons with an unknown opt word prints dude's usage
+      * > dude dons -bogus
+        | Usage: dude FILTERS [COMMAND] |

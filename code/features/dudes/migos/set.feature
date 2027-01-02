@@ -12,6 +12,8 @@ Feature: Set
         bay.reed
         """
 
+  Rule: A dude is one time in the list, by its full name
+
     @roster:migos @dude:otter
     Scenario: A name that has a fork is still that dude
       * > dude migos set kite wren
@@ -35,15 +37,6 @@ Feature: Set
       * > dude migos
         """
         wren
-        """
-
-    @roster:migos @dude:otter
-    Scenario: Set with no name makes the list empty
-      * > dude migos set kite
-      * > dude migos set
-      * > dude migos
-        """
-        no migos, type: dude migos set NAME NAME
         """
 
   Rule: Each dude has its own list
@@ -142,24 +135,15 @@ Feature: Set
         """
 
     @roster:migos @dude:otter
-    Scenario: Migos of a dude that does not exist says so
-      * > dude @gecko migos
+    Scenario: Set with no name makes the list empty
+      * > dude migos set kite
+      * > dude migos set
+      * > dude migos
         """
-        no dude named gecko
-        """
-
-    @roster:migos @dude:otter
-    Scenario: Migos of a removed dude says how to bring it back
-      * > dude wren rm
-        """
-        removed: wren
-        """
-      * > dude wren migos
-        """
-        wren is removed, bring it back with: dude wren on
+        no migos, type: dude migos set NAME NAME
         """
 
-  Rule: A wrong name is refused
+  Rule: Migos that can not be are refused
 
     @roster:migos @dude:otter
     Scenario: A name that is no dude is refused and the old list stays
@@ -192,4 +176,22 @@ Feature: Set
       * > dude migos set kite.kent wren
         """
         no dude named dude
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Migos of a dude that does not exist says so
+      * > dude @gecko migos
+        """
+        no dude named gecko
+        """
+
+    @roster:migos @dude:otter
+    Scenario: Migos of a removed dude says how to bring it back
+      * > dude wren rm
+        """
+        removed: wren
+        """
+      * > dude wren migos
+        """
+        wren is removed, bring it back with: dude wren on
         """
