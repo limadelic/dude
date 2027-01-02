@@ -11,7 +11,7 @@ module Dude
           end
           let(:sut) { described_class.new(owner, rows) }
           let(:bay) do
-            'nag 2 belongs to bay.reed, only bay.reed or the human cuts it'
+            'nag 2 belongs to bay.reed, cut your own with: dude nags off'
           end
           let(:ash) do
             'nag 1 belongs to ash.wren, only ash.wren or the human cuts it'

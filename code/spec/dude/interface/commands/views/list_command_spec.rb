@@ -325,7 +325,7 @@ module Dude
           describe 'nags off and rm typed by a dude' do
             let(:caller_name) { 'bay.reed' }
             let(:moss) do
-              'nag 2 belongs to moss.pike, only moss.pike or the human cuts it'
+              'nag 2 belongs to moss.pike, cut your own with: dude nags off'
             end
             let(:bay) do
               'nag 1 belongs to bay.reed, only bay.reed or the human cuts it'

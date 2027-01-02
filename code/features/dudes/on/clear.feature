@@ -63,7 +63,7 @@ Feature: Off and rm clear the nags and the loops of a set
       | 2  bay.reed |
     * > dude nags rm 1
       """
-      nag 1 belongs to ash.wren, only ash.wren or the human cuts it
+      nag 1 belongs to ash.wren, cut your own with: dude nags off
       """
     * > dude nags
       | 1  ash.wren |

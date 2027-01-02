@@ -42,7 +42,13 @@ module Dude
 
           def refusal(number)
             name = row_of(number).first
-            "nag #{number} belongs to #{name}, only #{name} #{HUMAN}"
+            "nag #{number} belongs to #{name}, #{how(name)}"
+          end
+
+          def how(name)
+            return 'cut your own with: dude nags off' unless own.empty?
+
+            "only #{name} #{HUMAN}"
           end
 
           def row_of(number)
