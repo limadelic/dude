@@ -69,18 +69,6 @@ Feature: Idols
         | rec.benito |
         | rec.benito ⑂ pup |
 
-  Rule: A name of another type or of no idol is refused
-
-    @roster:roles
-    Scenario: A solo role does not match an idol role
-      * > dude solo finch
-        | no solo named finch |
-
-    @roster:roles
-    Scenario: An unknown idol role fails
-      * > dude idol gecko
-        | no idol named gecko |
-
   Rule: An idol or a don prints its role line
 
     @roster:roled
@@ -100,3 +88,15 @@ Feature: Idols
     Scenario: A fork of a removed idol prints the role line of its parent
       * > dude rec.benito ⑂ pup role
         | benito  walks the dogs |
+
+  Rule: A name of another type or of no idol is refused
+
+    @roster:roles
+    Scenario: A solo role does not match an idol role
+      * > dude solo finch
+        | no solo named finch |
+
+    @roster:roles
+    Scenario: An unknown idol role fails
+      * > dude idol gecko
+        | no idol named gecko |

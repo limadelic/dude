@@ -66,9 +66,6 @@ dudes/rm/beside_removed
 dudes/rm/strike_through
 dudes/rm/home
 dudes/rm/by_number
-dudes/migos/set
-dudes/migos/run
-dudes/migos/others
 dudes/doms/new
 dudes/doms/list
 dudes/doms/show
@@ -82,3 +79,6 @@ dudes/doms/forks/change
 dudes/doms/forks/local
 dudes/doms/forks/parent
 dudes/doms/forks/rm
+dudes/migos/set
+dudes/migos/run
+dudes/migos/others

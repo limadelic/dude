@@ -149,7 +149,7 @@ Feature: Find
   Rule: A ⑂ in the name alone does not make a fork
 
     @roster:forkprop
-    Scenario: A dude that the list shows with a fork name is a fork
+    Scenario: Forks lists otter ⑂ feat, a fork
       * > dude forks
         | fig |
         | otter ⑂ feat |
@@ -158,7 +158,7 @@ Feature: Find
         | otter ⑂ feat |
 
     @roster:forkprop
-    Scenario: A dude with the mark in its name only is not a fork
+    Scenario: Ls -forks keeps finch ⑂ feat, its name has ⑂ but it is no fork
       * > dude forks
         | fig |
         | otter ⑂ feat |
