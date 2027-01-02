@@ -196,3 +196,51 @@ Feature: After dom mv the dudes of a dom start in the folder they had
   Scenario: A dom with no label does not move home
     * > dude dom plum mv ~
       | dom plum can not move to ~, its dudes would not start there |
+
+  @roster:pointing
+  Scenario: A dude made in a fork dom after a move to a folder gets its home there
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom mv ~/fig
+      | moved dude: ~/dude → ~/fig |
+    * > dude new fern dom "dude ⑂ kit"
+      | made: fern |
+    * > ls ~/fig/.claude/dudes
+      """
+      fern
+      """
+
+  @roster:pointing
+  Scenario: A dude made in a fork dom after a move to the home gets its home with the dudes of the dom
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude new fern dom "dude ⑂ kit"
+      | made: fern |
+    * > dude new robin dom dude
+      | made: robin |
+    * > ls ~/.claude/dudes
+      """
+      fern
+      robin
+      """
+
+  @roster:pointing
+  Scenario: A fork dom with a folder of its own keeps it when its dom moves
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom "dude ⑂ kit" mv ~/fig
+      | moved dude ⑂ kit: ~/dude → ~/fig |
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude new fern dom "dude ⑂ kit"
+      | made: fern |
+    * > ls ~/fig/.claude/dudes
+      """
+      fern
+      """
+    * > readlink ~/dom/"dude ⑂ kit"
+      """
+      ~/fig
+      """

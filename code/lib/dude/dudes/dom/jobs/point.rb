@@ -86,12 +86,12 @@ module Dude
             return stranded(dir) if stranded?(dir)
 
             @folder.point(@name, dir)
-            Relabel.new(@name, @folder, store).call(from, dir)
-            @roster.point('doms', @name, dir, homes)
+            forks = Relabel.new(@name, @folder, store).call(from, dir)
+            [@name, *forks].each { @roster.point('doms', _1, dir, homes(_1)) }
           end
 
-          def homes
-            Pointing.new(@roster.rows, @registry).homes(@name)
+          def homes(dom)
+            Pointing.new(@roster.rows, @registry).homes(dom)
           end
 
           def refuse(dir)

@@ -104,6 +104,21 @@ module Dude
 
         it('is not moved') { sut.call('/old', '/fig') }
       end
+
+      describe 'the forks it returns' do
+        let(:doms) { [own, fork] }
+
+        before do
+          stub(folder).target('reef  🐠') { '/old' }
+          stub(folder).target('reef ⑂ kit') { 'reef' }
+          mock(folder).aim('reef  🐠', 'reef')
+          mock(folder).aim('reef ⑂ kit', 'reef')
+        end
+
+        it('are the forks that follow') do
+          expect(sut.call('/old', '/fig')).to eq(['reef ⑂ kit'])
+        end
+      end
     end
   end
 end

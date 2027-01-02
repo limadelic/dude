@@ -197,6 +197,16 @@ module Dude
           it('points the link, then the roster') { sut.call }
         end
 
+        describe 'with a fork that follows' do
+          before do
+            mock(relabel).call(old, path) { ['reef ⑂ kit'] }
+            mock(roster).point('doms', 'reef', path, {})
+            mock(roster).point('doms', 'reef ⑂ kit', path, {})
+          end
+
+          it('points the fork to the new path') { sut.call }
+        end
+
         describe 'the print' do
           before { mock(Terminal).puts('moved reef: ~/old → ~/new') }
 
