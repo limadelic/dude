@@ -48,8 +48,12 @@ Feature: Bar on
       * > dude bar brain on
         | bar is on   |
         | brain is on |
+      * > jq -r .statusLine.command ~/.claude/settings.json
+        | dude bar |
       * > dude bar < ~/status.json
-        | 🧠 |
+        """
+        🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+        """
 
   Rule: Bar off takes the dude bar out
 

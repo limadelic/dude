@@ -122,6 +122,14 @@ Feature: Bar show
     Scenario Outline: dude bar <word> off turns the brain off
       * > dude bar <word> off
         | brain is off |
+      * > jq . ~/.claude/dude/bar.json
+        """
+        {
+          "pieces": {
+            "context": false
+          }
+        }
+        """
       * > dude bar
         """
         🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
