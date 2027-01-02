@@ -271,7 +271,7 @@ jobs:
 
   badge:
     needs: [cukes, test, lint, cover]
-    if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip"]'), github.ref_name) }}
+    if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip","tree"]'), github.ref_name) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -299,7 +299,7 @@ jobs:
 
   badges:
     needs: [cukes, test, lint, cover]
-    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
+    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip","tree"]'), github.ref_name)) }}
     permissions:
       contents: write
       actions: read
