@@ -40,7 +40,8 @@ Feature: A minion and its time
     * > dude dune.sage timeout 1
       | 1 dune.sage |
     * > dude minion < ~/caller/old_minion.json
-      | time is up: one Read is free, then stop and report what is done and what is left. The dude sends a smaller job, never the same one |
+      | time is up: one Read is free, then stop and report what is done and what is |
+      | left. The dude sends a smaller job, never the same one |
 
   @roster:stops @jobs:minion/old_minion
   Scenario: A minion past its time can Read one result
@@ -53,4 +54,5 @@ Feature: A minion and its time
   @roster:stops @jobs:minion/old_minion_read
   Scenario: A minion past its time is stopped at its second Read
     * > dude minion < ~/caller/read_old_minion.json
-      | time is up: one Read is free, then stop and report what is done and what is left. The dude sends a smaller job, never the same one |
+      | time is up: one Read is free, then stop and report what is done and what is |
+      | left. The dude sends a smaller job, never the same one |
