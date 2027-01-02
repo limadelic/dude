@@ -64,20 +64,6 @@ jobs:
           files: code/specs.json code/specs.html
           link: specs.html
 
-      - id: coverage
-        if: ${{ !cancelled() }}
-        uses: limadelic/badge/coverage@stable
-        with:
-          file: code/coverage/coverage.json
-
-      - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@stable
-        with:
-          label: coverage
-          message: ${{ steps.coverage.outputs.message }}
-          color: ${{ steps.coverage.outputs.color }}
-          files: code/coverage/coverage.json
-
   cukes:
     if: github.event_name != 'delete'
     runs-on: ubuntu-latest
@@ -269,8 +255,22 @@ jobs:
 
       - run: bundle exec rake join
 
+      - id: coverage
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/coverage@stable
+        with:
+          file: code/coverage/coverage.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@stable
+        with:
+          label: coverage
+          message: ${{ steps.coverage.outputs.message }}
+          color: ${{ steps.coverage.outputs.color }}
+          files: code/coverage/coverage.json
+
   badge:
-    needs: [cukes, test, lint]
+    needs: [cukes, test, lint, cover]
     if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip"]'), github.ref_name) }}
     runs-on: ubuntu-latest
     permissions:
@@ -298,7 +298,7 @@ jobs:
         run: ruby .github/badge.rb
 
   badges:
-    needs: [cukes, test, lint]
+    needs: [cukes, test, lint, cover]
     if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
     permissions:
       contents: write
