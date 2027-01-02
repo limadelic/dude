@@ -17,7 +17,7 @@ Feature: Leave out
         | elm.wren |
 
     @roster:finches
-    Scenario: A minus glob takes out the names that match
+    Scenario: A star with a dash takes out the names that match
       * > dude ls -*finch*
         | 🎳 plum |
         | plum |

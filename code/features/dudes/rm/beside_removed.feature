@@ -1,9 +1,9 @@
 Feature: Beside a removed dude
 
-  Rule: A command to the live dude leaves the removed one as it is
+  Rule: A command to the live dude keeps the other one removed
 
     @roster:removedmv
-    Scenario: Color paints the live dude and the removed dude keeps its row
+    Scenario: Color paints the live dude, the other one stays removed
       * > cd ~/fig
       * > dude dude color red
         """
@@ -14,7 +14,7 @@ Feature: Beside a removed dude
         | dude2 is removed, bring it back with: dude dude2 on |
 
     @roster:removedmv
-    Scenario: Off stops the live dude and the removed dude keeps its row
+    Scenario: Off stops the live dude, the other one stays removed
       * > cd ~/fig
       * > dude dude off
         """
@@ -27,7 +27,7 @@ Feature: Beside a removed dude
         | dude2 is removed, bring it back with: dude dude2 on |
 
     @roster:removedmv
-    Scenario: A message reaches the live dude and the removed dude keeps its row
+    Scenario: A message goes to the live dude, not the removed one
       * > cd ~/fig
       * > dude dude hi there
         """
@@ -38,7 +38,7 @@ Feature: Beside a removed dude
         | dude2 is removed, bring it back with: dude dude2 on |
 
     @roster:removedmv
-    Scenario: A fork of a live dude with no row fails and the removed dude keeps its row
+    Scenario: A fork of the live dude fails, the other stays removed
       * > cd ~/fig
       * > dude dude new fork feat
         """

@@ -3,7 +3,7 @@ Feature: Clear
   Rule: After a clear the dude goes on in the new session
 
     @roster:clearseat
-    Scenario: After a clear the lark row takes the new session, not the old session
+    Scenario: After a clear lark takes the new session, not the old
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
       The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the session_id of the clear hook, and the name of session 209 is lark.
       * > dude recap < ~/clear.json
@@ -37,7 +37,7 @@ Feature: Clear
   Rule: A clear of an unknown session changes no dude
 
     @roster:clearseat
-    Scenario: After a clear of an unknown session the lark row keeps the old session
+    Scenario: After a clear of an unknown session lark keeps the old one
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
       The unknown session is 7d3e9a10-4000-4000-8000-000000000003, the session_id of the ghost hook and the name of session 210; no dude has it.
       * > dude recap < ~/ghost.json

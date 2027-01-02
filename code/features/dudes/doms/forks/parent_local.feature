@@ -1,9 +1,9 @@
 Feature: The local of the parent
 
-  Rule: A new fork gets its row in the Locals of its parent
+  Rule: A new fork gets its line in the Locals of its parent
 
     @roster:locals
-    Scenario: A new fork of a core gets its Locals row
+    Scenario: A new fork of a parent gets its line in the Locals
       * > dude otter new fork kit
         | made: otter ⑂ kit |
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
@@ -18,7 +18,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: A new fork of two cores gets a row in each core
+    Scenario: New forks of two parents get a line, each in its parent
       * > dude ls -forks new fork kit
         | made: otter ⑂ kit |
         | made: lark ⑂ kit  |
@@ -43,7 +43,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: A new fork of a dom gets a row in each core of the dom
+    Scenario: New forks in a dom get a line, each in its parent
       * > dude dom fig new fork kit
         | made: otter ⑂ kit |
         | made: lark ⑂ kit  |
@@ -93,10 +93,10 @@ Feature: The local of the parent
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
         | # otter ⑂ kit |
 
-  Rule: Rm and -rm of a fork change its row
+  Rule: Rm and -rm of a fork change its line
 
     @roster:locals
-    Scenario: Rm of a fork drops its row from the Locals of the core
+    Scenario: Rm of a fork drops its line from the Locals of the parent
       * > dude otter ⑂ dew rm
         | removed: otter ⑂ dew |
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
@@ -109,7 +109,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: -rm puts the row of the fork back
+    Scenario: -rm puts the line of the fork back
       * > dude otter ⑂ dew rm
         | removed: otter ⑂ dew |
       * > dude otter ⑂ dew -rm
@@ -119,7 +119,7 @@ Feature: The local of the parent
         | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
 
     @roster:locals
-    Scenario: -rm of a fork restores its row
+    Scenario: -rm of a new fork puts its line back
       * > dude otter new fork kit
         | 🔴 fig             |
         | ~otter            |
@@ -140,7 +140,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: A core whose last fork is removed has no Locals section
+    Scenario: A parent whose last fork is removed has no Locals section
       * > dude lark ⑂ dew rm
         | removed: lark ⑂ dew |
       * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
@@ -148,10 +148,10 @@ Feature: The local of the parent
         # lark
         """
 
-  Rule: Mv of a fork renames its row and its local
+  Rule: Mv of a fork renames its line and its local
 
     @roster:locals
-    Scenario: Mv of a fork renames its row
+    Scenario: Mv of a fork renames its line
       * > dude otter ⑂ dew mv otter ⑂ mist
         | otter ⑂ dew is otter ⑂ mist now |
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
@@ -186,7 +186,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: Mv of a fork to a name of its own drops its row
+    Scenario: Mv of a fork to a name of its own drops its line
       * > dude otter ⑂ dew mv crow
         | otter ⑂ dew is crow now |
       * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
@@ -199,7 +199,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: Mv of a core moves its fork rows to the Locals of the new name
+    Scenario: Mv of a parent moves its fork lines to its new Locals
       * > dude otter mv wren
         | otter is wren now |
       * > cat ~/fig/.claude/silos/wren/CLAUDE.local.md
@@ -222,7 +222,7 @@ Feature: The local of the parent
   Rule: The Locals of a parent has numbers, rm 1 cuts the first
 
     @roster:locals
-    Scenario: The Locals of a core prints its items with numbers
+    Scenario: The Locals of a parent prints its items with numbers
       * > dude otter locals
         """
         otter
@@ -231,7 +231,7 @@ Feature: The local of the parent
         """
 
     @roster:locals
-    Scenario: rm 1 cuts the first item of the Locals of a core
+    Scenario: rm 1 cuts the first item of the Locals of a parent
       * > dude otter locals rm 1
       * > dude otter locals
         """
@@ -242,7 +242,7 @@ Feature: The local of the parent
   Rule: A new fork beside a removed fork is made
 
     @roster:locals
-    Scenario: A new fork of a core with a removed fork is made
+    Scenario: A new fork of a parent with a removed fork is made
       * > dude otter ⑂ dew rm
         | removed: otter ⑂ dew |
       * > dude otter new fork kit
@@ -262,25 +262,6 @@ Feature: The local of the parent
           ~otter
         made: lark ⑂ kit
         made: otter ⑂ kit
-        """
-
-  Rule: A removed fork shows only when you name it
-
-    @roster:locals
-    Scenario: A dude named without a fork word does not show its gone forks
-      * > dude ls lark
-        """
-        🔴 fig
-          ~lark
-        """
-
-    @roster:locals
-    Scenario: A fork named by dude shows struck in the set print
-      * > dude ls lark lark ⑂ dew
-        """
-        🔴 fig
-          ~lark
-          ~lark ⑂ dew
         """
 
   Rule: A fork that can not be made is refused

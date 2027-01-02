@@ -133,7 +133,7 @@ Feature: Name and dom
   Rule: An off dude or fork stops the move, nothing changes
 
     @roster:offfork
-    Scenario: An off fork stops the mv before any rename or move
+    Scenario: An off fork stops the new name and dom, nothing changes
       * > dude wren mv sage dom plum
         | wren ⑂ dew is off |
       * > dude dom fig

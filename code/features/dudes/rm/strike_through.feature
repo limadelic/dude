@@ -45,7 +45,7 @@ Feature: Strike through
         """
 
     @roster:retired
-    Scenario: A second rm takes a struck dude out of ls for good
+    Scenario: A second rm says how to bring the dude back
       * > dude otter rm
         | removed: otter |
       * > dude otter rm

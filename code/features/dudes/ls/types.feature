@@ -93,10 +93,10 @@ Feature: Types
           ~fig.finch
         """
 
-  Rule: A gone fork shows only by its full name, struck
+  Rule: A removed fork shows only by its full name, struck
 
     @roster:types
-    Scenario: Gone forks stay out of the dudes list
+    Scenario: Removed forks stay out of the dudes list
       * > dude ls
         | 🌳 oak |
         | oak |
@@ -110,10 +110,27 @@ Feature: Types
         | cedar ⑂ fir |
 
     @roster:types
-    Scenario: A gone fork is found by its full name and shows struck
+    Scenario: A removed fork is found by its full name and shows struck
       * > dude fork oak ⑂ thorn
         | 🌳 oak |
         | ~oak ⑂ thorn |
+
+    @roster:locals
+    Scenario: A dude named without a fork word does not show its removed forks
+      * > dude ls lark
+        """
+        🔴 fig
+          ~lark
+        """
+
+    @roster:locals
+    Scenario: A fork named by dude shows struck in the set print
+      * > dude ls lark lark ⑂ dew
+        """
+        🔴 fig
+          ~lark
+          ~lark ⑂ dew
+        """
 
   Rule: A solo name that is no solo is refused
 

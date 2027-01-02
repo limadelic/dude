@@ -89,7 +89,7 @@ Feature: Dom
   Rule: After a clear a dude moves with its new log
 
     @roster:clearing
-    Scenario: A cleared dude moves with the log of the session after its clear
+    Scenario: After a clear a dude moves with its new log
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the sessionId of its job state before the clear.
       The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the resumeSessionId of the same job state; its log is the file in projects/fig with the text after clear.
       The job folder 7d3e9a10 is the job of lark.
@@ -180,7 +180,7 @@ Feature: Dom
   Rule: An off dude or fork stops the move, nothing changes
 
     @roster:moving @roster:offfork
-    Scenario: An off fork stops the move before any write
+    Scenario: An off fork stops the move, nothing changes
       * > dude wren mv plum
         | wren ⑂ dew is off |
       * > dude dom fig
@@ -190,7 +190,7 @@ Feature: Dom
         """
 
     @roster:moving @roster:switched
-    Scenario: An off dude stops the move before any write
+    Scenario: An off dude stops the move, nothing changes
       * > dude wren mv elm
         | wren is off |
       * > dude dom plum
@@ -207,7 +207,7 @@ Feature: Dom
   Rule: Mv of more than one dude to a dom is refused
 
     @roster:moving
-    Scenario Outline: Move refuses a set that is everybody and moves nothing
+    Scenario Outline: Mv of more than one dude to a dom is refused
       * > dude <words>
         | that means more than one dude: name one |
       * > dude dom fig

@@ -40,7 +40,7 @@ Feature: Name
         """
 
     @roster:walters
-    Scenario: dude sage bar says the bar is off for a live dude with no row
+    Scenario: A dude with a new name and no bar says the bar is off
       * > dude walter mv sage
         | walter is walter1 now |
         | walter is sage now |

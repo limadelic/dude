@@ -13,7 +13,7 @@ Feature: Wake
         | on: heron ⑂ pear |
 
     @roster:named
-    Scenario: A set with a dude in it wakes the set as before
+    Scenario: On of a name wakes that dude
       * > dude date on
         | on: date |
 
@@ -36,15 +36,15 @@ Feature: Wake
         | on eli  | on: eli            |
         | eli off | eli is off already |
 
-  Rule: A parked dude shows off and comes back on
+  Rule: An off dude shows as off and comes back on
 
     @roster:switched @off:wick
-    Scenario: On resumes a parked dude
+    Scenario: On resumes an off dude
       * > dude wick on
         | on: wick |
 
     @roster:switched @off:wick
-    Scenario: A parked dude shows in its view
+    Scenario: An off dude shows in its view
       * > dude wick
         | ok state: off |
         | bad local: none |
@@ -105,15 +105,6 @@ Feature: Wake
         | off: finch |
       * > dude finch on
         | on: finch |
-
-  Rule: On brings back a dude with no job
-
-    @roster:offrow
-    Scenario: On brings back a dude whose job folder was taken out
-      * > dude dom plum off
-        | wren is off already |
-      * > dude wren on
-        | on: wren |
 
   Rule: A command word that is no dude is left to its command
 

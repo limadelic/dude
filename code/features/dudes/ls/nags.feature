@@ -56,7 +56,7 @@ Feature: Nags
       * > dude nags
         | ash.wren |
 
-  Rule: Off clears the blocked nags of the set
+  Rule: Off, or rm with no number, clears the blocked nags
 
     @roster:nagged
     Scenario: Nags off clears the blocked nags and names the one that waits on a prompt

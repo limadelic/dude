@@ -169,7 +169,7 @@ Feature: One dude
   Rule: A removed dude with no job shows nothing
 
     @roster:removedlive
-    Scenario: A removed dude with no row shows nothing beside the other
+    Scenario: Two removed dudes of one name are not in ls
       * > dude rm dude
         """
         dude is dude1 now
@@ -208,14 +208,14 @@ Feature: One dude
         """
 
     @roster:retired @roster:pipless
-    Scenario: -rm of a live dude with a removed row says it is on already
+    Scenario: -rm of a live dude that was removed says it is on already
       * > dude new pip
         | made: pip |
       * > dude pip -rm
         | pip is on already |
 
     @roster:retired @roster:pipless
-    Scenario: -rm of an off dude with a removed row says it is off
+    Scenario: -rm of an off dude that was removed says it is off
       * > dude new pip
         | made: pip |
       * > dude pip off
@@ -228,7 +228,7 @@ Feature: One dude
   Rule: -rm of a dude that does not come up keeps it removed
 
     @roster:retired @claude:stuck
-    Scenario: -rm of a dude that does not come up keeps its row
+    Scenario: -rm of a dude that does not come up leaves it struck
       * > dude otter rm
         | removed: otter |
       * > dude otter -rm
@@ -242,7 +242,7 @@ Feature: One dude
   Rule: A busy dude, or one that does not stop, stays
 
     @roster:retired
-    Scenario: A dude that does not stop fails and shows as a normal row
+    Scenario: A dude that does not stop fails and stays on the list
       * > dude gull rm
         | gull: Could not stop gull |
       * > dude dom plum
@@ -271,10 +271,10 @@ Feature: One dude
       * > dude gecko rm
         | no dude named gecko |
 
-  Rule: Rm and -rm of all the dudes are refused
+  Rule: Rm and -rm of a whole list are refused
 
     @roster:retired
-    Scenario Outline: Rm refuses a set that is everybody and takes nothing out
+    Scenario Outline: Rm of a whole list is refused and takes nothing out
       * > dude <words>
         | <output> |
       * > dude ls otter
@@ -290,11 +290,24 @@ Feature: One dude
         | * rm           | that means more than one dude: name one    |
         | rm *           | that means more than one dude: name one    |
         | ls -*finch* rm | that means more than one dude: name one    |
+
+    @roster:retired
+    Scenario Outline: Rm with the words in a wrong order shows the usage
+      * > dude <words>
+        | <output> |
+      * > dude ls otter
+        """
+        🎳 plum
+          otter
+        """
+
+      Examples:
+        | words | output |
         | ls otter rm 1  | Usage: dude FILTERS [COMMAND]              |
         | rm ls 1        | Usage: dude FILTERS [COMMAND]              |
 
     @roster:retired
-    Scenario Outline: Restore refuses a set that is everybody and brings nothing back
+    Scenario Outline: -rm of a whole list is refused and brings nothing back
       * > dude otter rm
         | removed: otter |
       * > dude <words>

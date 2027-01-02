@@ -18,7 +18,7 @@ Feature: Sets
         """
 
     @roster:allfilter @roster:painted
-    Scenario: All color paints each dude on the list, no removed one and no fork
+    Scenario: All color paints each dude and fork, no removed one
       * > dude fig.lark rm
         | removed: fig.lark |
       * > dude all color orange

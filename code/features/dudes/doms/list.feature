@@ -72,7 +72,7 @@ Feature: List
         """
 
     @roster:branched
-    Scenario: A dom glob before forks prints the same tree as the glob alone
+    Scenario: doms fig* forks prints the same tree as doms fig*
       * > dude doms fig* forks
         """
         🔴 fig  3

@@ -1,6 +1,6 @@
 Feature: By number
 
-  Rule: Ls rm N takes out the row of that number
+  Rule: Ls rm N takes that number off the list
 
     @roster:rmnumber
     Scenario: Ls rm 2 takes a plain session off the list and it stays off
@@ -47,7 +47,7 @@ Feature: By number
         """
 
     @roster:rmnumber
-    Scenario: Ls rm 4 takes out a fork of the list, whole output
+    Scenario: Ls rm 4 takes out a fork of the list
       * > dude ls rm 4
         """
         removed: otter ⑂ feat
@@ -73,10 +73,10 @@ Feature: By number
       * > dude ls
         | no dudes yet, start with: dude yolo |
 
-  Rule: Ls rm with more numbers takes out each row
+  Rule: Ls rm with more numbers takes each off the list
 
     @roster:rmnumber
-    Scenario: Ls rm 1 3 with Maple left between, whole output
+    Scenario: Ls rm 1 3 takes out two, the one between stays
       * > dude ls rm 1 3
         """
         removed: plum
@@ -130,14 +130,14 @@ Feature: By number
         """
 
     @roster:rmnumber
-    Scenario: Ls rm 2 then -rm of a one word name shows the session on the list again
+    Scenario: After ls rm 2, -rm before the name shows the session again
       * > dude ls rm 2
         | off the list: Maple attic disk full |
       * > dude -rm "Maple attic disk full"
         | back: Maple attic disk full |
 
     @roster:removedlive
-    Scenario: -rm of a name that is off the list leaves the list as it was
+    Scenario: -rm of a name puts the session on the list again
       * > dude ls
         """
           1  dude
@@ -186,6 +186,6 @@ Feature: By number
   Rule: -rm of a name in no list is refused
 
     @roster:rmnumber
-    Scenario: -rm of a name that is in no list says what it said before
+    Scenario: -rm of a name in no list is refused
       * > dude gecko -rm
         | no dude named gecko |

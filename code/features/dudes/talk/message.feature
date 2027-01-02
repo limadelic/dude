@@ -3,7 +3,7 @@ Feature: Message
   Rule: Words after a name go as a message
 
     @roster:sent
-    Scenario Outline: More than one word after a command word is sent to dew, for <line>
+    Scenario Outline: Words after a name go to that dude
       * > dude <line>
         """
         “<text>” → sent to dew

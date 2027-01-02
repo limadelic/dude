@@ -105,7 +105,7 @@ Feature: Name
         | on: wren |
 
     @roster:renaming
-    Scenario: A parked dude that is renamed comes back
+    Scenario: An off dude that gets a new name comes back
       * > dude otter off
         | off: otter |
       * > dude otter mv wren
@@ -132,7 +132,7 @@ Feature: Name
   Rule: A fork gets a new name, its parent keeps its own
 
     @roster:renaming
-    Scenario: A fork alone gets the name as typed
+    Scenario: A fork gets a new name, its parent keeps its own
       * > dude otter ⑂ dew mv otter ⑂ fog
         | otter ⑂ dew is otter ⑂ fog now |
       * > dude dom fig
@@ -187,7 +187,7 @@ Feature: Name
   Rule: After a clear a dude can get a new name
 
     @roster:renaming @roster:clearing
-    Scenario: A cleared dude is renamed by the session of now
+    Scenario: After a clear a dude can get a new name
       * > dude lark mv robin
         | lark is robin now |
       * > grep -c robin ~/.claude/jobs/7d3e9a10/state.json
@@ -312,7 +312,7 @@ Feature: Name
         """
 
     @roster:finches
-    Scenario: Rename of two dudes fails and counts dudes
+    Scenario: A star that means two dudes gets no new name
       * > dude ls *finch mv gecko
         | one name for 2 dudes |
 

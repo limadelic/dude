@@ -86,11 +86,11 @@ Feature: Plan
 
   Rule: A plan with no file says where it should be
 
-    Scenario: A named dude prints the plan of its id
+    Scenario: Plan of a named dude with no file says where it goes
       * > dude dude plan matrix
         | no file at ~/.claude/plans/no-such-plan.md |
 
-    Scenario: A dude with no name prints the plan of its id
+    Scenario: Plan with no name and no file says where it goes
       * > dude plan matrix
         | no file at ~/.claude/plans/no-such-plan.md |
 

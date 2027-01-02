@@ -36,7 +36,7 @@ Feature: Removed name
   Rule: The removed twin keeps its job and its fork
 
     @roster:waltersfork
-    Scenario: The live walter gets a new name
+    Scenario: A new name leaves the removed walter1 its fork
       * > dude walter mv sage
         """
         walter is walter1 now
@@ -51,7 +51,7 @@ Feature: Removed name
         | sage |
 
     @roster:waltersfork
-    Scenario: The live walter moves to plum
+    Scenario: Mv to a dom leaves the removed walter1 its fork
       * > dude walter mv dom plum
         """
         walter is walter1 now

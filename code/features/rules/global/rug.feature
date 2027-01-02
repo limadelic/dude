@@ -277,7 +277,7 @@ Feature: Rug
         | there already: 2 |
 
     @roster:whoami @dude:sprig
-    Scenario: Rug global rules copies a line to the todo when the riley has it
+    Scenario: A line in the local rules can go to the todo too
       * > dude rug global rules cp 2 local rules
         """
         copied: 2

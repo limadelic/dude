@@ -53,7 +53,7 @@ Feature: Cat
         | plans   | 1  plant the beans                     |
 
     @dude:heron
-    Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
+    Scenario Outline: todo fork sprig prints its todo, with or without cat
       * > dude <command>
         """
         lark ⑂ sprig

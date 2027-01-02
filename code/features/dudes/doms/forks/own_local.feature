@@ -96,7 +96,7 @@ Feature: Own local
   Rule: A moved fork takes its local
 
     @roster:folders
-    Scenario: Mv of a fork of a removed core moves its local to the new name
+    Scenario: Mv of a fork of a removed parent moves its local too
       * > dude bay.reed rm
         | removed: bay.reed |
       * > dude bay.reed ⑂ tide mv crow dom bay
@@ -109,7 +109,7 @@ Feature: Own local
   Rule: A word that is no section goes to the fork as a message
 
     @roster:roled
-    Scenario: A word after a fork that is no section verb is a message to the fork
+    Scenario: A word after a fork that is no section is sent to the fork
       * > dude dom fig fork sprig notes
         | “notes” → sent to wren ⑂ sprig |
 

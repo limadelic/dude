@@ -101,7 +101,7 @@ Feature: Add
         """
 
     @roster:globalplaces
-    Scenario: A region made before the first section goes above it
+    Scenario: A new section made before the first goes above it
       * > dude global alpha add one
         """
         ~/.claude/CLAUDE.md
@@ -124,7 +124,7 @@ Feature: Add
         """
 
     @roster:globalplaces
-    Scenario: A region made after a section with a sub-section goes after the sub-section
+    Scenario: A new section goes after the subsection of the one before
       * > dude global gamma add x
         """
         ~/.claude/CLAUDE.md

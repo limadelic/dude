@@ -71,6 +71,13 @@ Feature: On and off
       * > dude finch on
         | on: finch |
 
+    @roster:offrow
+    Scenario: On brings back a dude whose job folder was taken out
+      * > dude dom plum off
+        | wren is off already |
+      * > dude wren on
+        | on: wren |
+
   Rule: Off and on take each dude of a set
 
     Scenario: Off and on take each dude of the set
@@ -127,7 +134,7 @@ Feature: On and off
   Rule: A star of doms stops or starts each dom it matches
 
     @roster:forkdoms
-    Scenario: Off with a pattern stops each dom that it matches
+    Scenario: Off with a star stops each dom that it matches
       * > dude doms fig* off
         """
         off: otter
@@ -138,7 +145,7 @@ Feature: On and off
         | crow is on already |
 
     @roster:forkdoms
-    Scenario: On with a pattern starts each dom that it matches
+    Scenario: On with a star starts each dom that it matches
       * > dude doms fig* off
         """
         off: otter
@@ -253,7 +260,7 @@ Feature: On and off
       * > dude otter on
         | otter is on already |
 
-    Scenario: A pattern that matches no dom says so
+    Scenario: A star that matches no dom says so
       * > dude doms zz* off
         | No dom matches zz*. Type dude doms to see the doms. |
 

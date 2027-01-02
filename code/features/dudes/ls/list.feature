@@ -22,10 +22,10 @@ Feature: List
         | 🎳 plum |
         | otter   |
 
-  Rule: A glob keeps its dudes under their doms
+  Rule: A star keeps its dudes under their doms
 
     @roster:finches
-    Scenario: A glob keeps the finch dudes under their doms
+    Scenario: A star keeps the finch dudes under their doms
       * > dude ls *finch
         | 🎳 plum     |
         | plum.finch |
@@ -46,7 +46,7 @@ Feature: List
         """
 
     @roster:nodomwren
-    Scenario: Ls with doms keeps the no dom heading for a live session with no row
+    Scenario: With doms, ls puts a new live session under no dom
       * > dude ls
         """
         ❔ no dom
@@ -63,7 +63,7 @@ Feature: List
         """
 
     @roster:nodomlive
-    Scenario: Ls with no doms lists a live session with no row as a plain list
+    Scenario: With no doms, ls shows a new live session as a plain list
       * > dude ls
         """
           1  wren
