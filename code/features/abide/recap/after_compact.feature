@@ -26,7 +26,7 @@ Feature: After compact
         | 40 lines and 6 KB at most |
         | Never cut or reword the riley line. |
 
-  Rule: A local with a New section is told to merge it
+  Rule: A dude with a New section is told to merge it
 
     @roster:roosts @roster:roostfat
     Scenario: After a compaction a local with a New section is told to merge it and to tidy it
@@ -85,7 +85,19 @@ Feature: After compact
         | 40 lines and 6 KB at most |
         | Never cut or reword the riley line. |
 
-  Rule: A prompt under the cap says only where the local is
+  Rule: A fork gets the local of the fork
+
+    @roster:roostfork
+    Scenario: A fork after a compaction gets the local of the fork
+      * > dude recap < ~/recapfork.json
+        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.ember.md (fork of sage). |
+        | Your parent's local is not yours. |
+        | Tidy the whole local with dude set KEY WORDS |
+        | dude set KEY off cuts a line |
+        | 40 lines and 6 KB at most |
+        | Never cut or reword the riley line. |
+
+  Rule: With a local under the cap a prompt gives only its path
 
     @roster:roosts
     Scenario: A prompt under the cap says only where the local is
@@ -101,18 +113,6 @@ Feature: After compact
         # Locals
         - dune.sage ⑂ ember: CLAUDE.local.ember.md
         """
-
-  Rule: A fork gets the local of the fork
-
-    @roster:roostfork
-    Scenario: A fork after a compaction gets the local of the fork
-      * > dude recap < ~/recapfork.json
-        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.ember.md (fork of sage). |
-        | Your parent's local is not yours. |
-        | Tidy the whole local with dude set KEY WORDS |
-        | dude set KEY off cuts a line |
-        | 40 lines and 6 KB at most |
-        | Never cut or reword the riley line. |
 
   Rule: A word after recap gives its usage
 

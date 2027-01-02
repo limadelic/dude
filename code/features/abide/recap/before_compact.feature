@@ -1,13 +1,15 @@
 @roster:roosts
 Feature: Before compact
 
-  Rule: Before a compaction the words of the human go in the local
+  Rule: A compaction keeps only the path of the local
 
     Scenario: Before a compaction
       * > dude local < ~/precompact.json
         """
         The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
         """
+
+  Rule: Before a compaction the words of the human go in the local
 
     @roster:roostwords
     Scenario: Before a compaction the words the human typed, "ship it", go in the local one time

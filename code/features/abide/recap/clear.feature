@@ -1,6 +1,6 @@
 Feature: Clear
 
-  Rule: After a clear the row takes the new session
+  Rule: After a clear the dude goes on in the new session
 
     @roster:clearseat
     Scenario: After a clear the lark row takes the new session, not the old session
@@ -34,7 +34,7 @@ Feature: Clear
         You are dude.
         """
 
-  Rule: After a clear of an unknown session the row keeps the old
+  Rule: A clear of an unknown session changes no dude
 
     @roster:clearseat
     Scenario: After a clear of an unknown session the lark row keeps the old session
