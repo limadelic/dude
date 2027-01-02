@@ -214,6 +214,20 @@ module Dude
         it('is on already') { halt { sut.on } }
       end
 
+      context 'with no command' do
+        let(:sut) { described_class.new(state, file: file, record: record) }
+        let(:line) { ours.merge('command' => '/opt/tools/dude bar') }
+
+        before do
+          mock(Env).bin { '/opt/tools/dude' }
+          mock(file).write(bare.merge('statusLine' => line))
+          mock(record).put('statusLine', line)
+          mock(Terminal).puts('bar is on')
+        end
+
+        it('writes the bin with bar as the command') { halt { sut.on } }
+      end
+
       context 'with the default record' do
         let(:sut) { described_class.new(state, command: command, file: file) }
         let(:turn) { halt { sut.on } }

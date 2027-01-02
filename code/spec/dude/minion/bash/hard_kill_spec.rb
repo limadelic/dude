@@ -174,6 +174,14 @@ module Dude
       it('wraps it with the time left') { expect(input['command']).to eq 'w59' }
     end
 
+    context 'with a trap of its own' do
+      let(:tool_input) { { 'command' => "trap 'echo bye' EXIT\nls" } }
+
+      before { stub(watcher).wrap(tool_input['command'], 59) { 'w' } }
+
+      it('gets the limit') { expect(input['command']).to eq 'w' }
+    end
+
     context 'with a PermissionRequest' do
       let(:data) { super().merge('hook_event_name' => 'PermissionRequest') }
 

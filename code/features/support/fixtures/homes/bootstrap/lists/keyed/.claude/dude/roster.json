@@ -1,0 +1,32 @@
+{
+  "dudes": {
+    "plum": {
+      "id": "7f1a2b3c-0021-4000-8000-000000000021",
+      "emoji": "🎳",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "plum.finch": {
+      "id": "7f1a2b3c-0022-4000-8000-000000000022",
+      "emoji": "🧑",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "fig": {
+      "id": "7f1a2b3c-0023-4000-8000-000000000023",
+      "emoji": "🔴",
+      "dom": "fig",
+      "type": "silo"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-0024-4000-8000-000000000024",
+      "emoji": "🧑",
+      "dom": "fig",
+      "type": "silo"
+    }
+  },
+  "doms": {
+    "plum": { "label": "🎳 plum", "path": "~/bowl" },
+    "fig": { "label": "🔴 fig", "path": "~/fig", "don": "fig" }
+  }
+}

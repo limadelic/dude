@@ -25,6 +25,10 @@ module Dude
       it('quotes the full path for the shell') { is_expected.to include quoted }
     end
 
+    it('keeps the sentence in the watcher') do
+      expect(described_class::SENTENCE).to eq sentence
+    end
+
     it('keeps the newline of a command that has one') do
       expect(described_class.wrap("ls\n", 5)).to end_with("\nls\n")
     end
