@@ -218,5 +218,9 @@ Feature: Print
 
     @roster:none
     Scenario: A section word with no dude at all follows the folder like local
+      * > dude ls
+        """
+        no dudes yet, start with: dude yolo
+        """
       * > dude todo
         | no local here or above, start one with: dude set KEY WORDS |

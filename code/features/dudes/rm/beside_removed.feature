@@ -54,6 +54,10 @@ Feature: Beside a removed dude
     @roster:ownlive
     Scenario Outline: Its own job works, and a command does not find the removed dude
       * > cd ~/fig
+      * > dude ls dude
+        """
+        0 dudes
+        """
       * > dude dude <command>
         """
         dude is removed, bring it back with: dude dude on
@@ -69,6 +73,10 @@ Feature: Beside a removed dude
     @roster:ownstop
     Scenario Outline: Its own job is stopped, and a command does not find the removed dude
       * > cd ~/fig
+      * > dude ls dude
+        """
+        0 dudes
+        """
       * > dude dude <command>
         """
         dude is removed, bring it back with: dude dude on

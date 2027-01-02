@@ -34,5 +34,7 @@ Feature: No name is you
 
     @roster:whoami @dude:moth
     Scenario: A caller with no row and no local above is told to start one
+      * > dude ls moth
+        | no dude named moth |
       * > dude todo
         | no local here or above, start one with: dude set KEY WORDS |

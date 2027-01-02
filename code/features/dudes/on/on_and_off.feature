@@ -68,6 +68,23 @@ Feature: On and off
   Rule: On brings back a dude with no job
 
     Scenario: On gives finch a new start when Claude has no finch
+      * > dude ls
+        """
+        🎳 plum
+          ~1   finch
+          2   gull
+          3   heron
+          4   otter
+          5   tern
+          6   wren
+        🌳 elm
+          7   elm.fern
+          8   elm.reed
+        🌰 oak
+          9   jay
+          10  jay ⑂ mist
+          11  jay ⑂ wick
+        """
       * > dude ls finch
         | finch |
       * > dude finch on

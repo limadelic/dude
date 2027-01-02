@@ -87,6 +87,10 @@ Feature: Wake
 
     @roster:nodomstopped
     Scenario: On starts the stopped finch, a dude with no dom
+      * > dude ls
+        """
+          1  finch
+        """
       * > dude ls finch
         | finch |
       * > dude finch on
