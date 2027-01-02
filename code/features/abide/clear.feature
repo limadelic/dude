@@ -33,6 +33,33 @@ Feature: Clear
         }
         """
 
+    @roster:clearseat
+    Scenario: A prompt after a clear takes the session of now
+      * > dude recap < ~/prompt.json
+        """
+        Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
+        """
+      * > jq . ~/.claude/dude/roster.json
+        """
+        {
+          "dudes": {
+            "lark": {
+              "id": "7d3e9a10-4000-4000-8000-000000000002",
+              "emoji": "🪨",
+              "dom": "fig",
+              "type": "solo",
+              "home": "~/fig/.claude/silos/lark"
+            }
+          },
+          "doms": {
+            "fig": {
+              "label": "~/dom/fig  🔴",
+              "path": "~/fig"
+            }
+          }
+        }
+        """
+
   Rule: A fork of a removed dude gets the rules of its dude
 
     @roster:removedclear
