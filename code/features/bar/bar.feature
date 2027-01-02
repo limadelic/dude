@@ -1,27 +1,42 @@
 @roster:whoami
 Feature: Bar on and off put the dude bar in and out of the Claude Code status line
 
+  @roster:barless
   Scenario: Bar on with no settings writes the dude bar
     * > dude bar on
       | bar is on |
-    * > cat ~/.claude/settings.json
-      | dude bar", |
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
+    * > dude bar < ~/status.json
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """
 
   @settings:theme_env
   Scenario: Bar on keeps the other settings
     * > dude bar on
       | bar is on |
-    * > cat ~/.claude/settings.json
-      | "theme": "dark", |
-      | dude bar",       |
+    * > jq .theme ~/.claude/settings.json
+      """
+      "dark"
+      """
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
 
   @settings:old_path_theme
-  Scenario: Bar on replaces an old dude bar
+  Scenario: Bar on replaces an old dude bar and keeps its refresh
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      """
+      /old/bin/dude status_line
+      """
     * > dude bar on
       | bar is on |
-    * > cat ~/.claude/settings.json
-      | dude bar",           |
-      | "refreshInterval": 5 |
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
+    * > jq .statusLine.refreshInterval ~/.claude/settings.json
+      """
+      5
+      """
 
   @roster:barless
   Scenario: A piece on with the bar off shows in the bar after a turn
@@ -30,8 +45,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar brain on
       | bar is on   |
       | brain is on |
-    * > cat ~/.claude/settings.json
-      | dude bar", |
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
     * > dude bar < ~/status.json
       | 🧠 |
 
@@ -41,10 +56,10 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | bar is on already |
 
   @settings:other_bar
-  Scenario: Another status line stays
+  Scenario: Bar on leaves the status line of another tool as it is
     * > dude bar on
       | another status line is there |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       | "command": "/usr/local/bin/other status_line" |
 
   @settings:broken_theme
@@ -58,7 +73,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario: Bar off takes the dude bar out
     * > dude bar off
       | bar is off |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
       {
         "theme": "dark",
@@ -74,7 +89,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | bar is on |
     * > dude bar off
       | bar is off |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
       {
         "theme": "dark",
@@ -90,10 +105,10 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | bar is off already |
 
   @settings:other_bar
-  Scenario: Bar off leaves another status line
+  Scenario: Bar off leaves the status line of another tool as it is
     * > dude bar off
       | another status line is there |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       | "command": "/usr/local/bin/other status_line" |
 
   Scenario: A piece goes off and on again

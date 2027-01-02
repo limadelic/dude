@@ -178,6 +178,20 @@ module Dude
         it('drops the old name') { expect(renamed).not_to have_key('oak') }
       end
 
+      context 'when a migo is renamed' do
+        let(:names) { { 'oak' => 'bark' } }
+        let(:dudes) do
+          {
+            'otter' => { 'id' => 'ot1', 'migos' => %w[oak fig] },
+            'oak' => { 'id' => 'o1' }
+          }
+        end
+
+        it('renames the migo in the list') do
+          expect(renamed['otter']['migos']).to eq(%w[bark fig])
+        end
+      end
+
       context 'when the fork has no row' do
         let(:names) { { 'otter ⑂ ghost' => 'wren ⑂ ghost' } }
         let(:homes) { {} }

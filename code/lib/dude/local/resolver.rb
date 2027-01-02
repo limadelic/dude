@@ -7,6 +7,8 @@ require_relative 'section/index'
 require_relative '../dudes/dom/don'
 require_relative 'folder'
 require_relative '../dudes/locator'
+require_relative '../dudes/birth/forks/local_path'
+require_relative '../dudes/moves/trash/fork/restore'
 
 module Dude
   module Local
@@ -15,12 +17,14 @@ module Dude
       Don = Dudes::Dom::Don
       Locator = Dudes::Locator
       Index = Section::Index
+      LocalPath = Dudes::Birth::Forks::LocalPath
+      Restore = Dudes::Moves::Trash::Fork::Restore
 
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
       def self.fork_path(folder, fork)
-        File.join(folder, "CLAUDE.local.#{fork}.md")
+        LocalPath.path(folder, fork)
       end
 
       def self.path_of(name, known: nil)
@@ -125,7 +129,11 @@ module Dude
       end
 
       def fork_local
-        Resolver.fork_path(parent, fork) if parent
+        return unless parent
+
+        path = Resolver.fork_path(parent, fork)
+        Restore.new(base, parent, path).call
+        path
       end
 
       def idol_local

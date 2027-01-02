@@ -6,7 +6,10 @@ require_relative '../../birth/name_taken'
 require_relative '../../roster'
 require_relative '../../sleep/parked'
 require_relative 'rows'
-require_relative 'fork_files'
+require_relative 'fork/notes'
+require_relative 'merge'
+require_relative 'fork/local'
+require_relative '../../home'
 
 module Dude
   module Dudes
@@ -19,8 +22,10 @@ module Dude
           Roster = Dudes::Roster
           Parked = Dudes::Sleep::Parked
           Rows = Dudes::Moves::Trash::Rows
-          ForkFiles = Trash::ForkFiles
+          ForkNotes = Trash::Fork::Notes
           Kit = Aside::Kit
+          Home = Dudes::Home
+          ForkLocal = Trash::Fork::Local
 
           def initialize(name, registry, kit: Kit.new(registry),
             roster: Roster.new, parked: Parked.new, rows: Rows.new)
@@ -42,13 +47,14 @@ module Dude
             name = name_for(folder, row['roster'])
             back = back_row(folder, name, row['roster'])
             @roster.add('dudes', name, back)
-            restore(name, row, back)
+            restore(folder, name, row, back)
             Files.mv(folder, Files.mktmpdir)
           end
 
-          def restore(name, row, back)
+          def restore(folder, name, row, back)
             @parked.put(name, parked_row(name, row, back)) if row['off']
-            ForkFiles.new(name, back['home'], @roster).back if name == @name
+            ForkNotes.new(name, back['home'], @roster).back if name == @name
+            ForkLocal.new(name).give(folder)
           end
 
           def parked_row(name, row, back)
@@ -80,7 +86,7 @@ module Dude
           def clash?(folder, roster)
             return false unless moved?(folder)
 
-            Files.exist?(File.join(File.dirname(roster['home']), @name))
+            Home.taken?(File.join(File.dirname(roster['home']), @name))
           end
 
           def others(roster)
@@ -98,6 +104,7 @@ module Dude
           def carry(folder, name, row)
             to = File.join(File.dirname(row['home']), name)
             Files.mkdir_p(File.dirname(to))
+            Merge.new(to, folder).call
             Files.mv(File.join(folder, 'home'), to)
             row.merge('home' => to)
           end

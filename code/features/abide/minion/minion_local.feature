@@ -21,9 +21,16 @@ Feature: The local of a dude
 
   @roster:folders
   Scenario Outline: The main session of a dude is denied <case>
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
     @hook:another_file
@@ -71,9 +78,16 @@ Feature: The local of a dude
 
   @roster:linked
   Scenario Outline: The main session of a dude is denied an edit by <way>
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
     @hook:local_link

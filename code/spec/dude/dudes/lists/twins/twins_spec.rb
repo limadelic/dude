@@ -19,13 +19,17 @@ module Dude
         end
 
         def row(id, name = 'finch', cwd = '/fig')
-          { 'name' => name, 'sessionId' => id, 'state' => 'idle', 'cwd' => cwd }
+          {
+            'name' => name, 'sessionId' => id, 'state' => 'idle',
+            'status' => 'busy', 'cwd' => cwd, 'startedAt' => 'nine'
+          }
         end
 
         def session(id)
           {
             'name' => 'finch', 'sessionId' => id, 'state' => 'idle',
-            'cwd' => '/fig', 'color' => nil
+            'status' => 'busy', 'cwd' => '/fig', 'startedAt' => 'nine',
+            'color' => nil
           }
         end
 

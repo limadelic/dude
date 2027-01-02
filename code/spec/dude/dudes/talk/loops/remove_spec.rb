@@ -40,7 +40,7 @@ module Dude
 
       def sends(name, id, kind)
         text = "run CronDelete with id #{id}"
-        mock(Talk::Message).new(name, text)
+        mock(Talk::Message).new(name, text, 'loops')
           .ordered { sender(name, kind) }
       end
 

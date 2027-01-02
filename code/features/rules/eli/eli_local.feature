@@ -9,6 +9,22 @@ Feature: Dude lints the local of this session with eli inside dude
 
   @roster:tidy @dude:dusk
   Scenario: Eli local prints nothing when the local of this session is clean
+    * > cat ~/fig/.claude/silos/dusk/CLAUDE.local.md
+      """
+      # dusk
+
+      ## Riley
+
+      - gig: keep the tide low
+
+      ## Todo
+
+      - water: the sprouts
+
+      ## Rules
+
+      - damp: keep the sprouts damp
+      """
     * > dude eli local
 
   @dude:dusk

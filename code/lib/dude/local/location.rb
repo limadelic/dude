@@ -12,24 +12,17 @@ module Dude
       def ancestors = Pathname.new(@cwd).ascend.map(&:to_s).reverse
 
       def expand(path)
-        Env.expand(expanded(path), @cwd)
+        Env.expand(Env.home_in(path), @cwd)
       end
 
       def real(path)
-        path = expanded(path)
+        path = Env.home_in(path)
         return Files.realpath(path) if Files.exist?(path)
 
         dir = File.dirname(path)
         return path unless Files.directory?(dir)
 
         File.join(Files.realpath(dir), File.basename(path))
-      end
-
-      private
-
-      def expanded(path)
-        home = Env.home
-        path.sub(/\A~(?=\/|\z)/, home).gsub(/\$(?:\{HOME\}|HOME)/, home)
       end
     end
   end

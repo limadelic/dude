@@ -89,6 +89,41 @@ module Dude
 
             it('keeps the old home where it is') { sut.call }
           end
+
+          context 'when the dude has a live fork' do
+            let(:stay) { Object.new }
+
+            before do
+              stub(roster).forks('otter') { [{ 'fork' => 'kit' }] }
+              stub_trash(row, home)
+              stub(Trash::Stay).new('otter', home, anything) { stay }
+              mock(trash).put.ordered
+              mock(stay).call.ordered
+              mock(roster).drop('dudes', 'otter').ordered
+              mock(parked).forget('otter')
+            end
+
+            it('trashes, stays the local, then drops') { sut.call }
+          end
+        end
+
+        describe 'a fork' do
+          let(:sut) { described_class.new('otter ⑂ kit', 'o1', git) }
+          let(:fork) { { 'id' => 'o1', 'type' => 'solo' } }
+          let(:local) { Object.new }
+
+          before do
+            stub(roster).row('dudes', 'otter ⑂ kit') { fork }
+            stub(roster).forks('otter ⑂ kit') { [] }
+            stub(Trash::Out).new('otter ⑂ kit', 'o1', fork, nil, nil) { trash }
+            stub(trash).put
+            stub(roster).drop('dudes', 'otter ⑂ kit')
+            stub(parked).forget('otter ⑂ kit')
+            stub(Trash::Fork::Local).new('otter ⑂ kit') { local }
+            mock(local).take(anything)
+          end
+
+          it('takes the local of the fork to the trash') { sut.call }
         end
       end
     end

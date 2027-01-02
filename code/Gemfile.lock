@@ -1,7 +1,14 @@
+GIT
+  remote: https://github.com/limadelic/eli.git
+  revision: 6c9a3612507159cb560f19340a01fb14d00fdb62
+  ref: 6c9a3612507159cb560f19340a01fb14d00fdb62
+  specs:
+    elint (0.1.4)
+
 PATH
   remote: .
   specs:
-    duder (0.2.7)
+    duder (0.3.0)
       cronex
       elint (~> 0.1.3)
       thor
@@ -44,7 +51,6 @@ GEM
     cucumber-tag-expressions (8.1.0)
     diff-lcs (1.6.2)
     docile (1.4.1)
-    elint (0.1.3)
     ffi (1.17.4)
     ffi (1.17.4-arm64-darwin)
     json (2.19.3)
@@ -117,7 +123,7 @@ DEPENDENCIES
   cucumber
   cucumber-cucumber-expressions (~> 18.1)
   duder!
-  elint (= 0.1.3)
+  elint!
   rake
   rr
   rspec

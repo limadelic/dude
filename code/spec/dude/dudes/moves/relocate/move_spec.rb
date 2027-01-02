@@ -194,6 +194,35 @@ module Dude
             it('does not move a fork') { move.call }
           end
 
+          context 'a dom on the home' do
+            let(:doms) { { 'plum' => { 'path' => '/home/walter' } } }
+            let(:new) { '/home/walter/.claude/dudes/otter' }
+
+            before { stub(Env).home { '/home/walter' } }
+
+            context 'a home in the claude folder' do
+              let(:old) { '/home/walter/.claude/silos/otter' }
+
+              before { dont_allow(merger_class).new }
+
+              it('does not move a home in the claude folder') { move.call }
+            end
+
+            context 'a home in another folder of the home' do
+              let(:old) { '/home/walter/plum/.claude/dudes/otter' }
+
+              before do
+                mock(merger_class).new(old, new) { merger }
+                mock(merger).call
+                stub_parked
+                stub_roster
+                stub_renames
+              end
+
+              it('moves a home in another folder') { move.call }
+            end
+          end
+
           context 'a home already in its dom' do
             let(:old) { '/plum/.claude/silos/otter' }
 

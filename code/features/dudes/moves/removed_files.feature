@@ -8,12 +8,24 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       walter is sage now
       """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter1" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter1 ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "sage" |
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter1 ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      sage
+      """
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
+    * > dude walter1 ⑂ dew off
+      | off: walter1 ⑂ dew |
+    * > dude ls
+      | sage |
 
   Scenario: The live walter moves to plum
     * > dude walter mv dom plum
@@ -22,45 +34,58 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       moved walter: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter1" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter1 ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter1 ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      walter
+      """
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
+    * > dude walter1 ⑂ dew off
+      | off: walter1 ⑂ dew |
+    * > dude ls
+      | walter |
 
-  Scenario: The name that the removed walter gets is taken
+  Scenario: The live walter cannot move to the name of the removed walter
     * > dude walter mv walter1 dom plum
       """
       walter1 is there already
       """
-    * > cat ~/.claude/jobs/7f1a2b70/state.json
-      | "name": "walter" |
-    * > cat ~/.claude/jobs/7f1a2b72/state.json
-      | "name": "walter ⑂ dew" |
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
-    * > cat ~/.claude/dude/roster.json
+    * > dude ls
       """
-      {
-        "silos": {
-          "walter": {
-            "id": "7f1a2b70-3000-4000-8000-000000003010",
-            "type": "solo",
-            "removed": true
-          },
-          "walter ⑂ dew": {
-            "id": "7f1a2b72-3000-4000-8000-000000003012",
-            "type": "solo",
-            "fork": "dew",
-            "parent": "walter"
-          }
-        },
-        "doms": {
-          "plum": {
-            "label": "$HOME/dom/plum  🎳",
-            "path": "$HOME/plum"
-          }
-        }
-      }
+      ❔ no dom
+        1  walter
+        2  walter ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      walter
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter ⑂ dew
+      """
+    * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
+      """
+      walter
+      walter ⑂ dew
+      """
+    * > jq -r '.silos.walter.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.silos["walter ⑂ dew"].parent' ~/.claude/dude/roster.json
+      """
+      walter
       """

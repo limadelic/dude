@@ -31,6 +31,13 @@ module Dude
             it('gives none') { expect(held).to eq([]) }
           end
 
+          context 'when his own session is stopped' do
+            let(:id) { 'd1' }
+            let(:state) { 'stopped' }
+
+            it('gives none') { expect(held).to eq([]) }
+          end
+
           context 'when the session is stopped' do
             let(:state) { 'stopped' }
 

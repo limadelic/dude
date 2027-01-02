@@ -1,4 +1,6 @@
 module CommandRun
+  DataTable = Cucumber::MultilineArgument::DataTable
+
   def run_command(command)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
@@ -21,9 +23,7 @@ module CommandRun
   end
 
   def rows_check(arg)
-    return doc_check(arg) unless arg.is_a?(
-      Cucumber::MultilineArgument::DataTable
-    )
+    return doc_check(arg) unless arg.is_a?(DataTable)
 
     table_check(arg)
   end

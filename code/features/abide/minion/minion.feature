@@ -2,9 +2,16 @@ Feature: What the minion hook denies and allows
 
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
     @hook:bash
@@ -24,9 +31,16 @@ Feature: What the minion hook denies and allows
 
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call too
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
     @hook:grep
@@ -61,16 +75,30 @@ Feature: What the minion hook denies and allows
 
   @roster:stops @hook:bash_of_dude
   Scenario: The dude itself is denied its Bash call
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
   @roster:stops @hook:bash_of_another_dude
   Scenario: Another dude is denied its Bash call too
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
   @roster:stops @hook:bash_of_plain_claude
@@ -89,7 +117,7 @@ Feature: What the minion hook denies and allows
   Scenario: A session file that is a folder stops nothing
     * > dude minion
 
-  @roster:stops @hook:bash_of_a_sub @jobs:new_minion
+  @roster:stops @hook:bash_of_a_sub @jobs:minion/new
   Scenario: A sub of a dude can do the work
     * > dude minion
 
@@ -109,9 +137,16 @@ Feature: What the minion hook denies and allows
 
   @roster:stops @hook:bash_of_dude
   Scenario: The name with @ can come after minion
-    * > dude minion @dude
+    * > dude minion @dude > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """
 
   @roster:stops @hook:another_dude
@@ -124,7 +159,14 @@ Feature: What the minion hook denies and allows
 
   @roster:linked @hook:bash_of_a_parked_dude
   Scenario: A parked dude is denied its Bash call
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion"
+        }
+      }
       """

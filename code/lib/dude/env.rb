@@ -24,9 +24,13 @@ module Dude
 
     def self.expand(path, base = nil) = File.expand_path(path, base)
 
+    def self.home_in(path)
+      path.sub(/\A~(?=\/|\z)/, home).gsub(/\$(?:\{HOME\}|HOME)/, home)
+    end
+
     def self.tilde(text)
       home = Regexp.escape(Env.home)
-      text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')
+      text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/|\z)}, '~')
     end
   end
 end

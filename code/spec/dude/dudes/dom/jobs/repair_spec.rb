@@ -8,7 +8,6 @@ module Dude
       let(:registry) { Object.new }
       let(:owner) { Object.new }
       let(:owner_dom) { 'zoo' }
-      let(:place) { Object.new }
       let(:reader) { Object.new }
       let(:file) { Object.new }
       let(:mover) { Object.new }
@@ -30,8 +29,7 @@ module Dude
         stub(registry).doms { { 'zoo' => { 'path' => '/z' } } }
         stub(registry).parentage { owner }
         stub(owner).dom('oak ⑂ fig') { owner_dom }
-        stub(Dom::Jobs::Place).new('zoo🦁', '/z') { place }
-        stub(place).of('/z/den') { 'zoo🦁/den' }
+        stub(Files).exist? { false }
         stub(Claude::Job::Reader).new { reader }
         stub(reader).call { jobs }
         stub(Claude::Transcript::Record).new('s1') { file }
@@ -49,7 +47,6 @@ module Dude
         let(:jobs) { [job('/jobs/j1', cwd: '/elsewhere')] }
 
         before do
-          stub(place).of('/elsewhere') { nil }
           dont_allow(Dom::Jobs::Move).new
         end
 
@@ -62,6 +59,18 @@ module Dude
         before { dont_allow(Dom::Jobs::Move).new }
 
         it('skips the job') { sut.call }
+      end
+
+      describe 'a session under the home of a dom on the home' do
+        let(:jobs) { [job('/jobs/j1', cwd: '/home/walter/src')] }
+
+        before do
+          stub(registry).doms { { 'zoo' => { 'path' => '/home/walter' } } }
+          stub(Env).home { '/home/walter' }
+          dont_allow(Dom::Jobs::Move).new
+        end
+
+        it('does not touch the session') { sut.call }
       end
 
       describe 'two jobs' do

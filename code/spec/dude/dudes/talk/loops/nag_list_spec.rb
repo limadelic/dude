@@ -78,6 +78,21 @@ module Dude
         it('lists one numbered row') { expect(got).to eq(sonos) }
       end
 
+      describe 'a blocked job whose detail is a compact summary' do
+        let(:texts) { job(detail: summary) }
+        let(:summary) do
+          'Summary. If you need specific details from before compaction'
+        end
+
+        it('leaves out the job') { expect(got).to eq([]) }
+      end
+
+      describe 'a blocked job whose detail starts with Summary:' do
+        let(:texts) { job(detail: 'Summary: State: a compact summary') }
+
+        it('leaves out the job') { expect(got).to eq([]) }
+      end
+
       describe 'a job that is not blocked' do
         %w[done working].each do |state|
           context "when it is #{state}" do
@@ -275,7 +290,9 @@ module Dude
         let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
         let(:error) { 'no nag 9' }
 
-        before { stub(Talk::Loops::NagRemove).new(picked) { remover } }
+        let(:lines) { sut.call(picked) }
+
+        before { stub(Talk::Loops::NagRemove).new(picked, lines) { remover } }
 
         context 'when a blocked nag is cleared' do
           let(:run) { sut.clear(picked, [1]) }

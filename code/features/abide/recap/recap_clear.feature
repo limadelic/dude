@@ -6,7 +6,7 @@ Feature: Recap after a clear
       """
       Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq . ~/.claude/dude/roster.json
       """
       {
         "dudes": {
@@ -33,7 +33,7 @@ Feature: Recap after a clear
       """
       Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq . ~/.claude/dude/roster.json
       """
       {
         "dudes": {
@@ -60,14 +60,23 @@ Feature: Recap after a clear
       """
       Your local: ~/fig/CLAUDE.local.md.
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq . ~/.claude/dude/roster.json
       """
       {
         "silos": {
-          "lark": { "id": "7d3e9a10-4000-4000-8000-000000000001", "emoji": "🪨", "dom": "fig", "type": "solo", "home": "~/fig/.claude/silos/lark" }
+          "lark": {
+            "id": "7d3e9a10-4000-4000-8000-000000000001",
+            "emoji": "🪨",
+            "dom": "fig",
+            "type": "solo",
+            "home": "~/fig/.claude/silos/lark"
+          }
         },
         "doms": {
-          "fig": { "label": "~/dom/fig  🔴", "path": "~/fig" }
+          "fig": {
+            "label": "~/dom/fig  🔴",
+            "path": "~/fig"
+          }
         }
       }
       """

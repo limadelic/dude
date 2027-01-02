@@ -12,7 +12,8 @@ module Dude
       }
       let(:file) { Object.new }
       let(:finished) { Talk::Loops::NagRemove::FINISHED }
-      let(:sut) { described_class.new(rows) }
+      let(:lines) { ['1  sonos  1h  stuck', '2  alpha  2d  waits'] }
+      let(:sut) { described_class.new(rows, lines) }
 
       describe 'rm 1' do
         before do
@@ -20,7 +21,7 @@ module Dude
           mock(file).merge(finished)
         end
 
-        it('clears the job') { expect(sut.call([1])).to eq([]) }
+        it('prints the row it cut') { expect(sut.call([1])).to eq([lines[0]]) }
       end
 
       describe 'rm 1 2' do
@@ -32,7 +33,7 @@ module Dude
           mock(file).merge(finished).times(2)
         end
 
-        it('clears every chosen job, in order') { expect(go).to eq([]) }
+        it('clears every chosen job, in order') { expect(go).to eq(lines) }
       end
 
       describe 'rm 2 1' do
@@ -44,7 +45,7 @@ module Dude
           mock(file).merge(finished).times(2)
         end
 
-        it('keeps the order given') { expect(go).to eq([]) }
+        it('keeps the order given') { expect(go).to eq(lines.reverse) }
       end
 
       describe 'no such nag' do
@@ -117,10 +118,10 @@ module Dude
             mock(file).merge(finished)
           end
 
-          it('prints the attach line for two rows') do
-            expect(two).to eq(attach)
+          it('prints the attach line and the row cut') do
+            expect(two).to eq(attach + [lines[1]])
           end
-          it('clears the other row') { expect(two).to eq(attach) }
+          it('clears the other row') { expect(two).to eq(attach + [lines[1]]) }
         end
       end
     end

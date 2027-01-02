@@ -1,4 +1,5 @@
 require_relative '../parentage'
+require_relative 'migos'
 
 module Dude
   module Dudes
@@ -13,6 +14,7 @@ module Dude
 
         def call(data)
           data['dudes'] = dudes(data['dudes'])
+          Migos.new(data['dudes']).swap(@names)
           data['doms'].each_value { |row| swap(row, 'don', @names) }
         end
 

@@ -1,6 +1,7 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/trash/back'
-require_relative '../../../../../lib/dude/dudes/moves/trash/fork_files'
+require_relative '../../../../../lib/dude/dudes/moves/trash/fork/notes'
+require_relative '../../../../../lib/dude/dudes/home'
 
 module Dude
   module Dudes
@@ -37,9 +38,13 @@ module Dude
           stub(Files).exist?('/tmp/d/rm/o1/home') { false }
           stub(Files).mktmpdir { '/tmp/t' }
           stub(Files).mv('/tmp/d/rm/o1', '/tmp/t')
-          stub(Trash::ForkFiles).new { files }
+          stub(Trash::Fork::Notes).new { files }
           stub(files).back
+          stub(Trash::Merge).new { merge }
+          stub(merge).call
         end
+
+        let(:merge) { Object.new }
 
         describe '#call' do
           context 'when no trash row has the name' do
@@ -132,6 +137,7 @@ module Dude
             before do
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
+              stub(Files).entries(home) { ['CLAUDE.md'] }
               stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
               end
@@ -196,6 +202,7 @@ module Dude
             before do
               stub(Files).exist?('/tmp/d/rm/o1/home') { true }
               stub(Files).exist?(home) { true }
+              stub(Files).entries(home) { ['CLAUDE.md'] }
               stub(check).call { true }
               stub(Aside).free_name('otter', registry, [], kit, home) do
                 'otter1'
@@ -234,6 +241,42 @@ module Dude
             end
 
             it('renames the flags with no home to rename') { sut.call }
+          end
+
+          context 'when the folder holds only a fork local' do
+            before do
+              stub(Files).exist?('/tmp/d/rm/o1/home') { true }
+              stub(Files).exist?(home) { true }
+              stub(Files).entries(home) { ['CLAUDE.local.kit.md'] }
+              stub(Files).mkdir_p('/p/.claude/dudes')
+              stub(Files).mv('/tmp/d/rm/o1/home', home)
+              mock(roster).add('dudes', 'otter', came)
+            end
+
+            it('gives otter') { sut.call }
+          end
+
+          context 'when a fork comes back with its local' do
+            let(:fork) { 'otter ⑂ kit' }
+            let(:local) { Object.new }
+            let(:forked) { row.merge('name' => fork) }
+            let(:sut) do
+              described_class.new(
+                fork, registry, kit: kit, roster: roster, parked: parked,
+                rows: rows
+              )
+            end
+
+            before do
+              stub(rows).newest(fork) { '/tmp/d/rm/o1' }
+              stub(Files).json('/tmp/d/rm/o1/row.json') { forked }
+              stub(Birth::NameTaken).new(fork, registry, []) { check }
+              stub(roster).add
+              stub(Trash::Fork::Local).new(fork) { local }
+              mock(local).give('/tmp/d/rm/o1')
+            end
+
+            it('gives the local of the fork back') { sut.call }
           end
         end
       end

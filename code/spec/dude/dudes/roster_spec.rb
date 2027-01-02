@@ -43,6 +43,12 @@ module Dude
 
         it('puts the new row last') { mock(store).save(added) }
         it('follows core') { mock(parents).follow(data, 'dudes', ['otter']) }
+
+        context 'when the old rows have a home' do
+          let(:fig) { { 'id' => 'f1', 'home' => '/fig/dudes/fig' } }
+
+          it('keeps the home of each old row') { mock(store).save(added) }
+        end
       end
 
       describe '#claim' do
@@ -190,6 +196,21 @@ module Dude
 
             it('writes the dom') { mock(store).save(rows({})) }
           end
+
+          context 'when a migo is dropped' do
+            let(:otter) { { 'id' => 'ot1', 'migos' => %w[fig oak] } }
+            let(:data) do
+              {
+                'dudes' => { 'fig' => fig, 'oak' => oak, 'otter' => otter },
+                'doms' => doms
+              }
+            end
+            let(:kept) { { 'id' => 'ot1', 'migos' => ['oak'] } }
+
+            it('takes it out of the list') do
+              mock(store).save(rows('oak' => oak, 'otter' => kept))
+            end
+          end
         end
 
         context 'when the row is not there' do
@@ -301,6 +322,43 @@ module Dude
 
         it('sets the home of each row') { mock(store).save(rehomed) }
         it('follows them') { mock(parents).follow(data, 'dudes', %w[fig oak]) }
+      end
+
+      describe '#migos' do
+        let(:migo) { { **fig, 'migos' => ['oak'] } }
+        let(:saved) { rows('fig' => migo, 'oak' => oak) }
+
+        before { stub_write }
+        after { sut.migos('fig', ['oak']) }
+
+        it('sets the ordered list of a dude') { mock(store).save(saved) }
+      end
+
+      describe '#point' do
+        let(:doms) { { 'reef' => { 'label' => 'r', 'path' => '/old' } } }
+        let(:pointed) { { 'label' => 'r', 'path' => '/new' } }
+        let(:saved) { rows({ 'fig' => fig, 'oak' => oak }, 'reef' => pointed) }
+
+        before { stub_write }
+        after { sut.point('doms', 'reef', '/new') }
+
+        it('sets the path of the dom row') { mock(store).save(saved) }
+      end
+
+      describe '#point with homes' do
+        let(:doms) { { 'reef' => { 'label' => 'r', 'path' => '/old' } } }
+        let(:pointed) { { 'label' => 'r', 'path' => '/new' } }
+        let(:fig_homed) { { 'id' => 'f1', 'home' => '/home/fig' } }
+        let(:saved) do
+          rows({ 'fig' => fig_homed, 'oak' => oak }, 'reef' => pointed)
+        end
+
+        before { stub_write }
+        after { sut.point('doms', 'reef', '/new', 'fig' => '/home/fig') }
+
+        it('sets the path and the homes in one save') do
+          mock(store).save(saved)
+        end
       end
 
       describe '#move' do

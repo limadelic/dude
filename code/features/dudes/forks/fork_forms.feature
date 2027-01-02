@@ -6,13 +6,16 @@ Feature: The forms of a fork: on, color and rm
       | on: plum.finch ⑂ tern |
 
   Scenario: Fork color sets the color of the fork
+    The fork tern of plum.finch has the job folder 5e7c0a10-0105-4000-8000-000000000105, the id of plum.finch ⑂ tern in the painted roster.
     * > dude fork tern color blue
       """
       plum
         plum.finch ⑂ tern
       """
-    * > cat ~/.claude/jobs/5e7c0a10-0105-4000-8000-000000000105/state.json
-      | "color": "blue" |
+    * > jq -r .color ~/.claude/jobs/5e7c0a10-0105-4000-8000-000000000105/state.json
+      """
+      blue
+      """
 
   @roster:forkdoms
   Scenario: Fork off stops the fork and keeps its session

@@ -17,7 +17,12 @@ Feature: Hooks on a second time says they are on already
       """
     * > dude hooks on
       | hooks are on already |
-    * > grep -c command ~/.claude/settings.json
+    * > jq -r '.hooks[][].hooks[].command | split(" ") | last' ~/.claude/settings.json
       """
-      12
+      minion
+      minion
+      recap
+      recap
+      recap
+      recap
       """

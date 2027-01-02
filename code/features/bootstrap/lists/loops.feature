@@ -115,6 +115,11 @@ Feature: Dude loops
 
   @roster:loopedfork
   Scenario: A loop that the parent of a fork deleted is not listed
+    * > cd ~/.claude/projects/reef
+    * > jq -r '.message.content[].name' 7c4a2e07-0072-4000-8000-000000000072.jsonl
+      | CronDelete |
+    * > jq -r '.message.content[].input.id' 7c4a2e07-0072-4000-8000-000000000072.jsonl
+      | t0001 |
     * > dude loops
       """
       1  reef.kelp  At 9:00 AM  count the crabs
@@ -122,7 +127,14 @@ Feature: Dude loops
 
   @roster:loopedlong @jobs:stateless
   Scenario: A job folder with no state is not listed
+    * > ls ~/.claude/jobs/7c4a2e08-0081-4000-8000-000000000081
+      | parent-transcript.jsonl |
+    * > jq -r '.attachment.tasks[].prompt' ~/.claude/jobs/7c4a2e08-0081-4000-8000-000000000081/parent-transcript.jsonl
+      """
+      count the crabs
+      """
     * > dude loops
       """
       1  reef.tide  Every 10 minutes  watch the moon
       """
+

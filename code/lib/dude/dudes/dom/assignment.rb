@@ -1,9 +1,12 @@
+require_relative '../../env'
 require_relative '../../files'
+require_relative 'jobs/place'
 
 module Dude
   module Dudes
     module Dom
       class Assignment
+        DomPlace = Dudes::Dom::Jobs::Place
         FORK = ' ⑂ '
 
         def initialize(doms)
@@ -32,9 +35,7 @@ module Dude
           held.max_by { |dom| real(dom['path']).size }&.dig('name')
         end
 
-        def holds?(path, cwd)
-          cwd == path || cwd.start_with?("#{path}/")
-        end
+        def holds?(path, cwd) = DomPlace.inside?(cwd, path)
 
         def real(path)
           Files.realpath(path)

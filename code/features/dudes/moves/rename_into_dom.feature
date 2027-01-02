@@ -67,8 +67,24 @@ Feature: Mv renames a dude and moves it into a dom in one command
   Scenario: A dom with no label refuses the rename and changes nothing
     * > dude bay.reed ⑂ tide mv tern dom reef
       | no label for reef |
-    * > cat ~/.claude/dude/roster.json
-      | "bay.reed ⑂ tide": { |
+    * > dude dom bay
+      """
+      bay
+        ~bay.reed
+      """
+    * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
+      """
+      bay.reed
+      bay.reed ⑂ tide
+      dune.sage
+      elm.wren
+      fir.lark
+      lark
+      moss.fern
+      reef.sage
+      zed
+      zed ⑂ spark
+      """
 
   Scenario: A fork leaves its parent and moves into a dom, then turns off and on
     * > dude otter ⑂ dew mv crowd dom plum

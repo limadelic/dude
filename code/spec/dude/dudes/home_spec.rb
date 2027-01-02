@@ -282,6 +282,32 @@ module Dude
           it('deletes the two files it wrote') { sut.discard }
         end
       end
+
+      describe 'taken?' do
+        let(:there) { true }
+        let(:names) { ['CLAUDE.local.kit.md'] }
+
+        before do
+          stub(Files).exist?(folder) { there }
+          stub(Files).entries(folder) { names }
+        end
+
+        context 'when a file is not a local of a fork' do
+          let(:names) { ['CLAUDE.md', 'CLAUDE.local.kit.md'] }
+
+          it('is taken') { expect(Home.taken?(folder)).to be(true) }
+        end
+
+        context 'when only locals of forks are there' do
+          it('is free') { expect(Home.taken?(folder)).to be(false) }
+        end
+
+        context 'when the folder is not there' do
+          let(:there) { false }
+
+          it('is free') { expect(Home.taken?(folder)).to be(false) }
+        end
+      end
     end
   end
 end

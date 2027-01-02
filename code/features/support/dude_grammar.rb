@@ -1,10 +1,13 @@
 require_relative 'claude/claude_modes'
 require_relative 'claude/claude_stub_helpers'
 require_relative 'claude/gem_modes'
+require_relative 'run/constants'
+require_relative 'tag/patterns'
+require_relative 'tag/scenario_tags'
 require_relative 'run/command_run'
 require_relative 'run/compare_rules'
 require_relative 'run/paint_check'
-require_relative 'tag_files'
+require_relative 'tag/tag_files'
 require_relative 'xvcd_stub'
 require 'fileutils'
 require 'json'
@@ -14,7 +17,6 @@ require 'tmpdir'
 
 module DudeGrammar
   FIXTURES = File.expand_path('fixtures', __dir__)
-  ROOT = File.expand_path('../..', __dir__)
 
   def self.fixture(*places)
     hits = places.flat_map { |place| Dir.glob("#{FIXTURES}/#{place}") }
@@ -31,12 +33,8 @@ module DudeGrammar
     fixture("homes/*/#{name}", "homes/*/*/#{name}")
   end
 
-  ANSI = /\e\[[\d;]*m/
-  ROSTER = /\A@roster:(.+)\z/
-  CLAUDE = /\A@claude:(.+)\z/
-  GEM = /\A@gem:(.+)\z/
-  DUDE = /\A@dude:(.+)\z/
-  NO_ROSTER = 'none'
+  include Constants
+  include Patterns
   include PaintCheck
   include ClaudeStubHelpers
   include ClaudeModes
@@ -45,6 +43,7 @@ module DudeGrammar
   include CompareRules
   include TagFiles
   include XvcdStub
+  include ScenarioTags
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
@@ -98,11 +97,11 @@ module DudeGrammar
   end
 
   def link_dom(name, dom)
-    target = in_home(dom['path'])
     label = dom['label']
-    FileUtils.mkdir_p([File.join(@home, 'dom'), target])
-    FileUtils.ln_sf(target, File.join(@home, 'dom', name))
-    FileUtils.ln_sf(target, label) if label&.start_with?(@home)
+    link = File.join(@home, 'dom', name)
+    FileUtils.mkdir_p([File.join(@home, 'dom'), in_home(dom['path'])])
+    FileUtils.ln_sf(in_home(dom['path']), link)
+    FileUtils.ln_sf(name, label) if label&.start_with?(@home) && label != link
   end
 
   def in_home(path) = path.sub(/\A~/, @home)
@@ -137,11 +136,10 @@ module DudeGrammar
 end
 
 Before do |scenario|
-  name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
   mode = tag_mode(scenario)
   caller_name = caller_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
-  roster = name || (DudeGrammar::NO_ROSTER if needs_home)
+  roster = roster_for(scenario, needs_home)
   roster_setup(roster) if roster
   tag_files(scenario)
   claude_as(mode) if mode
@@ -152,20 +150,3 @@ end
 Before('@xvcd:none') { without_xvcd }
 
 After { stop_timer if @home }
-
-def roster_of(tag)
-  tag[DudeGrammar::ROSTER, 1]
-end
-
-def tag_mode(scenario)
-  scenario.tags.map { |tag| tag.name[DudeGrammar::CLAUDE, 1] }.compact.last
-end
-
-def caller_of(scenario)
-  scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
-end
-
-def gem_mode(scenario)
-  mode = scenario.tags.map { |tag| tag.name[DudeGrammar::GEM, 1] }.compact.last
-  mode || 'offline'
-end

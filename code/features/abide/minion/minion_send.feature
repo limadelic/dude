@@ -2,9 +2,16 @@ Feature: How to send a minion
 
   @roster:stops
   Scenario Outline: The main session of a dude is told how to send <agent>
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"<reason>"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "<reason>"
+        }
+      }
       """
 
     @hook:agent_foreground

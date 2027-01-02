@@ -138,12 +138,17 @@ Feature: Mv gives a dude a new name
   Scenario: A cleared dude is renamed by the session of now
     * > dude lark mv robin
       | lark is robin now |
-    * > cat ~/.claude/jobs/7d3e9a10/state.json
-      | "name": "robin" |
+    * > jq -r .name ~/.claude/jobs/7d3e9a10/state.json
+      """
+      robin
+      """
 
   @roster:folders
   Scenario: A dude in a dom with no label keeps its name
     * > dude elm.wren mv crow
       | no label for elm |
-    * > cat ~/.claude/dude/roster.json
-      | "elm.wren" |
+    * > dude dom elm
+      """
+      elm
+        ~elm.wren
+      """

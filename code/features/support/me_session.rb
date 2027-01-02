@@ -15,8 +15,7 @@ module MeSession
   end
 
   def session_rows
-    Dir.glob(File.join(@home, '.claude', 'sessions', '*.json')).map do |path|
-      JSON.parse(File.read(path))
-    end
+    paths = Dir.glob(File.join(@home, '.claude', 'sessions', '*.json'))
+    paths.select { File.file?(_1) }.map { JSON.parse(File.read(_1)) }
   end
 end

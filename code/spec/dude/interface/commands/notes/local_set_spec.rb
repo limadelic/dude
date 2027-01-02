@@ -265,6 +265,36 @@ module Dude
               expect { run }.to raise_error(Refusal, start)
             end
           end
+
+          context 'when a set names two dudes' do
+            let(:words) { %w[@ fig set role nest] }
+
+            before do
+              stub(Target::Selection)
+                .new(words, registry) { selection }
+              stub(selection).dude_names { %w[fig ox] }
+              dont_allow(Local::Key::KeySet).new
+            end
+
+            it('refuses') do
+              expect { run }.to raise_error(Refusal, Usage::MANY)
+            end
+          end
+
+          context 'when a cut names two dudes' do
+            let(:words) { %w[@ fig set role off] }
+
+            before do
+              stub(Target::Selection)
+                .new(words, registry) { selection }
+              stub(selection).dude_names { %w[fig ox] }
+              dont_allow(Local::Key::KeySet).new
+            end
+
+            it('refuses') do
+              expect { run }.to raise_error(Refusal, Usage::MANY)
+            end
+          end
         end
       end
     end

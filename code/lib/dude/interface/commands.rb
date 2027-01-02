@@ -24,6 +24,7 @@ module Dude
         'gig' => 'interface/commands/notes/gig_command',
         'plan' => 'interface/commands/notes/plan_command',
         'cat' => 'interface/commands/notes/cat_command',
+        'migos' => 'interface/commands/acts/migos_command',
         'minion' => 'interface/grammar/entry/minion_sentence'
       }
 

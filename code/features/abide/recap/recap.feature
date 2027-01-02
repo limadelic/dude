@@ -109,7 +109,7 @@ Feature: Local after a compaction
 
       ## New
 
-      - ship it
+      - rake the sand
       """
 
   Scenario: Recap guard prints nothing

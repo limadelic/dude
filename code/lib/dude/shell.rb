@@ -42,6 +42,27 @@ module Dude
 
     def self.kill(signal, pid) = Process.kill(signal, pid)
 
+    def self.alive?(pid)
+      kill(0, pid)
+      true
+    rescue Errno::ESRCH
+      false
+    end
+
+    def self.leader?(pid)
+      Process.getpgid(pid) == pid
+    rescue Errno::ESRCH
+      false
+    end
+
+    def self.set_group = Process.setpgrp
+
+    def self.signal_group(signal, pid)
+      Process.kill(signal, -pid)
+    rescue Errno::ESRCH
+      nil
+    end
+
     def self.pid = Process.pid
 
     def self.group = Process.getpgrp

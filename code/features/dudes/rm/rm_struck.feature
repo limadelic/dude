@@ -18,8 +18,14 @@ Feature: Rm takes a removed dude out of ls for good
     * > dude heron rm
       | removed: heron |
     * > dude dom fig
-      | otter |
-      | reed  |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        otter
+        otter ⑂ dew
+        reed
+      """
 
   @roster:strikefork
   Scenario: Rm takes a removed dude and its removed fork out of ls
@@ -28,18 +34,16 @@ Feature: Rm takes a removed dude out of ls for good
     * > dude walter rm
       | removed: walter |
     * > dude ls
-      | reed |
-    * > cat ~/.claude/dude/roster.json
       """
-      {
-        "dudes": {
-          "reed": {
-            "id": "7f1a2b80-3000-4000-8000-000000003020",
-            "type": "solo"
-          }
-        },
-        "doms": {}
-      }
+        ~1  reed
+      """
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
+      """
+      reed
+      """
+    * > dude walter off
+      """
+      walter is removed, bring it back with: dude walter on
       """
 
   @roster:homeless

@@ -55,6 +55,19 @@ Feature: On and off start and stop dudes
         1  dude
       """
 
+  @roster:empty
+  Scenario: On turns on the new dude when its removed namesake is in the trash
+    * > dude new api
+      | made: api |
+    * > dude api rm
+      | removed: api |
+    * > dude new api
+      | made: api |
+    * > dude api off
+      | off: api |
+    * > dude api on
+      | on: api |
+
   Scenario: Off and on take each dude of the set
     * > dude dom elm off
       """

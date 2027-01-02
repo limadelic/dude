@@ -15,6 +15,7 @@ module Dude
         let(:homes) { Object.new }
         let(:home) { Object.new }
         let(:there) { false }
+        let(:names) { ['CLAUDE.md'] }
         let(:taken) { sut.taken?('robin') }
 
         before do
@@ -24,6 +25,7 @@ module Dude
           stub(homes).new(folder, 'fig', 'robin') { home }
           stub(home).path { "#{folder}/robin" }
           stub(Files).exist?("#{folder}/robin") { there }
+          stub(Files).entries("#{folder}/robin") { names }
         end
 
         describe '#free' do
@@ -124,6 +126,13 @@ module Dude
             let(:there) { true }
 
             it('is taken') { expect(taken).to be(true) }
+          end
+
+          context 'when the home folder has only locals of forks' do
+            let(:there) { true }
+            let(:names) { ['CLAUDE.local.kit.md'] }
+
+            it('is free') { expect(taken).to be(false) }
           end
         end
       end

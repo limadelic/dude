@@ -19,6 +19,12 @@ module Dude
 
           def rows = all.map(&:last)
 
+          def rename(names, family)
+            names.each do |old, new|
+              all.each { |folder, row| child(folder, row, old, new, family) }
+            end
+          end
+
           def dom_names(dom)
             doms = all.to_h do |_folder, row|
               [row['name'], row.dig('roster', 'dom')]
@@ -45,6 +51,14 @@ module Dude
               row = read(folder(id))
               [folder(id), row] if row
             end
+          end
+
+          def child(folder, row, old, new, family)
+            return unless row.dig('roster', 'parent') == old
+
+            row['name'] = family.new(old, new, {}, []).renamed(row['name'])
+            row['roster']['parent'] = new
+            Files.save(File.join(folder, 'row.json'), row)
           end
 
           def read(folder)

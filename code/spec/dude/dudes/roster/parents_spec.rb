@@ -13,7 +13,12 @@ module Dude
       let(:data) { { 'dudes' => old, 'doms' => {} } }
       let(:save) { Object.new }
 
+      let(:trash) { Object.new }
+      let(:trashed) { nil }
+
       before { stub(save).call { data['dudes'] = new } }
+      before { stub(Roster::Parents::Rows).new { trash } }
+      before { stub(trash).row { trashed } }
 
       after do
         described_class.new(locals).follow(data, 'dudes', names) { save.call }
@@ -64,6 +69,15 @@ module Dude
 
       context 'when no name is given' do
         let(:names) { [] }
+
+        it('regenerates nothing') { dont_allow(locals).new }
+      end
+
+      context 'when the core of a fork is in the trash' do
+        let(:trashed) { { 'id' => 'o1' } }
+        let(:old) { { 'otter ⑂ kit' => { 'parent' => 'otter' } } }
+        let(:new) { old }
+        let(:names) { ['otter ⑂ kit'] }
 
         it('regenerates nothing') { dont_allow(locals).new }
       end

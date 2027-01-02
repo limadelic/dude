@@ -29,6 +29,8 @@ module Dude
 
       def pictures = saved.pictures
 
+      def cards = saved.cards
+
       def limit(name)
         registry = roster
         registry.load

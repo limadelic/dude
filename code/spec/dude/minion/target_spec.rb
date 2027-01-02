@@ -29,6 +29,7 @@ module Dude
       it('is not a session with no name') { expect(target(nil)).to be_nil }
       it('is the asked dude') { expect(target('reed', 'reed')).to eq 'reed' }
       it('is not another dude') { expect(target('reed', 'dude')).to be_nil }
+      it('is not its fork') { expect(target('reed ⑂ feat', 'reed')).to be_nil }
       it('is not the asked dude') { expect(target(nil, 'reed')).to be_nil }
       it('is any asked name') { expect(target('bee', 'bee')).to eq 'bee' }
     end

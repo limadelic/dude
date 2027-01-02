@@ -9,6 +9,7 @@ require_relative '../../../local/caller_local'
 require_relative '../../target/selection'
 require_relative '../../../terminal'
 require_relative '../../../env'
+require_relative '../usage'
 
 module Dude
   module Interface
@@ -21,6 +22,7 @@ module Dude
           NoDude = Dudes::NoDude
           include Grammar
           include Local
+          include Usage
           NAMED = Filters::NAMED
           KeySet = Local::Key::KeySet
           Right = Local::Gate::Right
@@ -70,7 +72,13 @@ module Dude
 
           def named_word = @sentence.terms.find { _1.kind == NAMED }.name
 
-          def named = Selection.new(@words, @registry).dude_names.first
+          def named = one(Selection.new(@words, @registry).dude_names)
+
+          def one(names)
+            raise Refusal, MANY if names.size > 1
+
+            names.first
+          end
 
           def write
             file = path

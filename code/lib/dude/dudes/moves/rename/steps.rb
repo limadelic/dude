@@ -1,6 +1,8 @@
 require_relative '../../sleep/parked'
 require_relative '../../roster'
 require_relative '../session_rename'
+require_relative 'family'
+require_relative '../trash/rows'
 
 module Dude
   module Dudes
@@ -8,6 +10,7 @@ module Dude
       class Rename
         class Steps
           Parked = Sleep::Parked
+          Rows = Trash::Rows
 
           def initialize(folder)
             @folder = folder
@@ -29,6 +32,10 @@ module Dude
 
           def roster(names, homes)
             Roster.new.rename(names, homes)
+          end
+
+          def trash(names)
+            Rows.new.rename(names, Family)
           end
 
           def folder = @folder.call

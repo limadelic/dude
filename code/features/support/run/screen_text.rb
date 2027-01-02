@@ -1,8 +1,16 @@
 require 'fileutils'
 require 'open3'
+require_relative 'constants'
 require_relative 'gem_sandbox'
+require_relative '../guards/open_check'
+require_relative '../guards/path/guard'
 
 module ScreenText
+  NAMES = Spec::OpenCheck::NAMES
+  ANSI = DudeGrammar::Constants::ANSI
+  OpenCheck = Spec::OpenCheck
+  Guard = Spec::Path::Guard
+
   def self.gem_path
     @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
   end
@@ -17,16 +25,16 @@ module ScreenText
 
   def guarded_env(home, pomo)
     env = command_env(home:, pomo:)
-    Spec::OpenCheck.run(openers, env, %w[-lic], guarded)
+    OpenCheck.run(openers, env, %w[-lic], guarded)
     env
   end
 
   def openers
-    [Spec::Path::Guard.dir]
+    [Guard.dir]
   end
 
   def guarded
-    Spec::OpenCheck::NAMES
+    NAMES
   end
 
   def command_env(home: @home, pomo: pomo_env)
@@ -48,7 +56,7 @@ module ScreenText
 
   def screen_text(text)
     wanted = text.gsub('$HOME', File.realpath(@home)).lines.map(&:rstrip)
-    found = @screen.gsub(DudeGrammar::ANSI, '').lines.map(&:rstrip)
+    found = @screen.gsub(ANSI, '').lines.map(&:rstrip)
     raise "Expected:\n#{text}\ngot:\n#{@screen}" unless found == wanted
   end
 end

@@ -189,6 +189,56 @@ module Dude
       it('sends the signal') { described_class.kill('TERM', 7) }
     end
 
+    describe '.alive?' do
+      context 'when the pid is there' do
+        before { mock(Process).kill(0, 7) }
+
+        it('is true') { expect(described_class.alive?(7)).to be true }
+      end
+
+      context 'when the pid is gone' do
+        before { mock(Process).kill(0, 7) { raise Errno::ESRCH } }
+
+        it('is false') { expect(described_class.alive?(7)).to be false }
+      end
+    end
+
+    describe '.leader?' do
+      context 'when the pid leads its group' do
+        before { mock(Process).getpgid(7) { 7 } }
+
+        it('is true') { expect(described_class.leader?(7)).to be true }
+      end
+
+      context 'when the pid is gone' do
+        before { mock(Process).getpgid(7) { raise Errno::ESRCH } }
+
+        it('is false') { expect(described_class.leader?(7)).to be false }
+      end
+    end
+
+    describe '.set_group' do
+      before { mock(Process).setpgrp }
+
+      it('puts the process in its own group') { described_class.set_group }
+    end
+
+    describe '.signal_group' do
+      before { mock(Process).kill('TERM', -7) }
+
+      it('sends the signal to the group') do
+        described_class.signal_group('TERM', 7)
+      end
+    end
+
+    describe '.signal_group when the group is gone' do
+      before { mock(Process).kill('KILL', -7) { raise Errno::ESRCH } }
+
+      it('takes no error') do
+        expect { described_class.signal_group('KILL', 7) }.not_to raise_error
+      end
+    end
+
     describe '.options' do
       it('has no err') do
         expect(described_class.options('.', nil).keys).to eq %i[chdir in]

@@ -1,13 +1,17 @@
 require_relative 'roster/reader'
 require_relative 'parentage'
 require_relative 'roster/parents'
+require_relative 'dom/jobs/pointing'
 require_relative 'roster/lock'
+require_relative 'roster/migos'
 require_relative 'roster/renamer'
 require_relative 'roster/store'
 
 module Dude
   module Dudes
     class Roster
+      Pointing = Dudes::Dom::Jobs::Pointing
+
       def initialize(
         path = Reader.path,
         store: Store.new(path), parents: Parents.new, lock: Lock.new(path)
@@ -25,17 +29,15 @@ module Dude
         @store.read.dig(group, name)
       end
 
+      def rows = @store.read.fetch('dudes', {})
+
       def forks(name)
-        rows = @store.read.fetch('dudes', {}).values
-        rows.select do |row|
+        rows.values.select do |row|
           row['parent'] == name && row['id'] && !row['removed']
         end
       end
 
-      def sharers(home)
-        rows = @store.read.fetch('dudes', {})
-        rows.select { |_, row| row['home'] == home }.keys
-      end
+      def sharers(home) = rows.select { |_, row| row['home'] == home }.keys
 
       def claim(group, name, row)
         @lock.hold { claim_locked(group, name, row) }
@@ -72,6 +74,12 @@ module Dude
         write(group) { |data| data[group][name]['dom'] = dom }
       end
 
+      def migos(name, names) = put('dudes', name, 'migos', names)
+
+      def point(group, name, path, homes = {})
+        write(group, [name]) { Pointing.change(_1, group, name, path, homes) }
+      end
+
       def unfork(group, name, home)
         write(group, [name]) do |data|
           row = data[group][name].except('parent', 'fork')
@@ -79,9 +87,7 @@ module Dude
         end
       end
 
-      def reseat(group, name, id)
-        write(group, [name]) { |data| data[group][name]['id'] = id }
-      end
+      def reseat(group, name, id) = put(group, name, 'id', id)
 
       def rehome(group, names, home)
         write(group, names) do |data|
@@ -97,6 +103,10 @@ module Dude
 
       private
 
+      def put(group, name, field, value)
+        write(group, [name]) { |data| data[group][name][field] = value }
+      end
+
       def claim_locked(group, name, row)
         return false if row(group, name)
 
@@ -108,7 +118,7 @@ module Dude
         return unless row(group, name)
         return @store.discard if only_row?(group, name)
 
-        change(group, [name]) { |data| data[group].delete(name) }
+        change(group, [name]) { |data| Migos.new(data[group]).drop(name) }
       end
 
       def only_row?(group, name)

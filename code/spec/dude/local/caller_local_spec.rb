@@ -51,6 +51,13 @@ module Dude
 
           it('is nil') { expect(sut.dom).to be_nil }
         end
+
+        context 'when the caller has no row' do
+          let(:roster) { {} }
+          before { stub(parentage).dom('wren') { nil } }
+
+          it('is nil') { expect(sut.dom).to be_nil }
+        end
       end
 
       describe '#path' do

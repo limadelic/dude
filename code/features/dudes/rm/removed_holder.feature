@@ -8,21 +8,28 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       dude is dude2 now
         dude
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq .doms ~/.claude/dude/roster.json
       """
-      {
-        "doms": {},
-        "dudes": {
-          "dude2": {
-            "id": "7f1a2b60-3000-4000-8000-000000003000",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude2",
-            "removed": true,
-            "was": "dude"
-          }
-        }
-      }
+      {}
       """
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
+      """
+      dude2
+      """
+    * > jq -r '.dudes.dude2.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
+      """
+      dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
+    * > dude dude2 off
+      | dude2 is removed, bring it back with: dude dude2 on |
 
   Scenario: Off stops the live dude and the removed dude keeps its row
     * > cd ~/fig
@@ -31,25 +38,27 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       dude is dude2 now
       off: dude
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "doms": {},
-        "dudes": {
-          "dude2": {
-            "id": "7f1a2b60-3000-4000-8000-000000003000",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude2",
-            "removed": true,
-            "was": "dude"
-          },
-          "dude": {
-            "id": "7f1a2b61-3000-4000-8000-000000003001",
-            "type": "solo"
-          }
-        }
-      }
+      dude
+      dude2
       """
+    * > jq -r '.dudes.dude2.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
+      """
+      dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
+    * > dude dude on
+      | on: dude |
+    * > dude dude2 off
+      | dude2 is removed, bring it back with: dude dude2 on |
 
   Scenario: A message reaches the live dude and the removed dude keeps its row
     * > cd ~/fig
@@ -58,21 +67,24 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       dude is dude2 now
       “hi there” → sent to dude
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "doms": {},
-        "dudes": {
-          "dude2": {
-            "id": "7f1a2b60-3000-4000-8000-000000003000",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude2",
-            "removed": true,
-            "was": "dude"
-          }
-        }
-      }
+      dude2
       """
+    * > jq -r '.dudes.dude2.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
+      """
+      dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
+    * > dude dude2 off
+      | dude2 is removed, bring it back with: dude dude2 on |
 
   Scenario: A fork of a live dude with no row fails and the removed dude keeps its row
     * > cd ~/fig
@@ -82,18 +94,21 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       dude is dude2 now
       dude ⑂ feat: no folder
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "doms": {},
-        "dudes": {
-          "dude2": {
-            "id": "7f1a2b60-3000-4000-8000-000000003000",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude2",
-            "removed": true,
-            "was": "dude"
-          }
-        }
-      }
+      dude2
       """
+    * > jq -r '.dudes.dude2.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
+      """
+      dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
+    * > dude dude2 off
+      | dude2 is removed, bring it back with: dude dude2 on |

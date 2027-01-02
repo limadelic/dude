@@ -10,6 +10,9 @@ Feature: Ls lists the dudes, with their filters
 
   @roster:keyed
   Scenario: A roster with the dudes key lists its finch dudes
+    * > jq -r 'keys[]' ~/.claude/dude/roster.json
+      | dudes |
+      | doms |
     * > dude ls *finch
       | 🎳 plum     |
       | plum.finch |

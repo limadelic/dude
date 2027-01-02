@@ -22,6 +22,7 @@ module Dude
       stub(Minion::Own).new('reed') { own }
       stub(own).local? { false }
       stub(desk).pictures { [] }
+      stub(desk).cards { nil }
       stub(Dudes::Talk::Address).call('dune.sage') { 'dune.sage' }
       stub(Dudes::Talk::Gate).new('reed', 'dune.sage', 'hi') { gate }
       stub(gate).reason { talk_reason }
@@ -29,10 +30,53 @@ module Dude
 
     it('sends the minion') { expect(reason).to eq 'send the minion' }
 
+    context 'with a Bash of the dude named dude' do
+      let(:name) { 'dude' }
+
+      before { stub(Minion::Own).new('dude') { own } }
+
+      it('sends the minion') { expect(reason).to eq 'send the minion' }
+    end
+
+    context 'with a Bash of the dude named bay.reed' do
+      let(:name) { 'bay.reed' }
+
+      before { stub(Minion::Own).new('bay.reed') { own } }
+
+      it('sends the minion') { expect(reason).to eq 'send the minion' }
+    end
+
+    context 'with card work of a dude that is not the owner' do
+      let(:tool) { 'Bash' }
+      let(:input) { { 'command' => 'gh issue list' } }
+
+      before { stub(desk).cards { 'robin' } }
+
+      it('sends it to the owner') do
+        expect(reason).to eq 'cards are for @robin, send it to them'
+      end
+    end
+
+    context 'with a CronCreate the human did not ask for' do
+      let(:tool) { 'CronCreate' }
+      let(:input) { { 'prompt' => 'rake the sand' } }
+
+      it('refuses the loop') do
+        expect(reason).to eq 'only the human changes a loop, in their own words'
+      end
+    end
+
     context 'when no dude has the session' do
       let(:name) { nil }
 
       it('is silent') { expect(reason).to be_nil }
+
+      context 'with a CronCreate' do
+        let(:tool) { 'CronCreate' }
+        let(:input) { { 'prompt' => 'rake the sand' } }
+
+        it('is silent') { expect(reason).to be_nil }
+      end
     end
 
     context 'with SendMessage' do
@@ -251,6 +295,13 @@ module Dude
       context 'with a limit of 10 minutes' do
         let(:limit) { 10 }
         let(:row) { %({"timestamp":"#{(Time.now - 120).iso8601}"}) }
+
+        it('is silent within it') { expect(reason).to be_nil }
+      end
+
+      context 'with a limit of 10 minutes past 6 minutes' do
+        let(:limit) { 10 }
+        let(:row) { %({"timestamp":"#{(Time.now - 360).iso8601}"}) }
 
         it('is silent within it') { expect(reason).to be_nil }
       end

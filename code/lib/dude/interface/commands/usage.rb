@@ -10,6 +10,7 @@ module Dude
         include Grammar
 
         TEXT = 'Usage: dude FILTERS [COMMAND]'
+        MANY = 'that means more than one dude: name one'
 
         def usage
           Terminal.warn TEXT
@@ -23,7 +24,7 @@ module Dude
         def needs_one(terms)
           return unless Everybody.new(terms).call
 
-          raise Refusal, 'that means more than one dude: name one'
+          raise Refusal, MANY
         end
       end
     end

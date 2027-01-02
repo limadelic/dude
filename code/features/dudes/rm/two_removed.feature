@@ -14,23 +14,23 @@ Feature: -rm brings back the last of two removed dudes of one name
       """
         1  dude2
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "doms": {},
-        "dudes": {
-          "dude1": {
-            "id": "7f1a2b62-3000-4000-8000-000000003002",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude1",
-            "removed": true,
-            "was": "dude"
-          },
-          "dude2": {
-            "id": "7f1a2b63-3000-4000-8000-000000003003",
-            "type": "solo",
-            "home": "~/fig/.claude/dudes/dude2"
-          }
-        }
-      }
+      dude1
+      dude2
       """
+    * > jq -r '.dudes.dude1.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.dude1.was' ~/.claude/dude/roster.json
+      """
+      dude
+      """
+    * > jq -r '.dudes[].home' ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude1
+      ~/fig/.claude/dudes/dude2
+      """
+    * > dude dude1 off
+      | dude1 is removed, bring it back with: dude dude1 on |

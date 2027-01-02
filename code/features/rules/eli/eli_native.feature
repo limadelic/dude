@@ -8,6 +8,12 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
 
   @roster:lean
   Scenario: Eli global prints nothing when the global CLAUDE.md is clean
+    * > cat ~/.claude/CLAUDE.md
+      """
+      # Core rules
+
+      - be concise
+      """
     * > dude eli global
 
   @roster:starred
@@ -16,6 +22,11 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
       | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |
 
   Scenario: Eli global says what is missing when there is no global CLAUDE.md
+    * > ls ~/.claude
+      """
+      dude
+      projects
+      """
     * > dude eli global
       | no global yet, write your rules in ~/.claude/CLAUDE.md |
 

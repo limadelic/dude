@@ -20,14 +20,16 @@ module Dude
                       'Then stop.'
 
         NOT_ARRIVED = 'the words did not arrive'
+        SENDER = 'shell'
 
         def self.sent(name, text, kind)
           "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
         end
 
-        def initialize(name, text)
+        def initialize(name, text, sender = SENDER)
           @name = name
           @text = text
+          @sender = sender
           @agents = Agents.new
         end
 
@@ -70,7 +72,7 @@ module Dude
           [
             '-p', '--model', 'haiku', '--tools', 'SendMessage',
             '--strict-mcp-config', '--output-format', 'stream-json',
-            '--verbose', '--name', 'shell', '--no-session-persistence',
+            '--verbose', '--name', @sender, '--no-session-persistence',
             '--system-prompt', format(INSTRUCTION, @name),
             "<words>#{@text}</words>"
           ]

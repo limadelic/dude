@@ -71,7 +71,7 @@ module Dude
           def set?
             @sentence.command == MESSAGE &&
               @sentence.words.first == 'set' && @sentence.words.size > 2 &&
-              (@sentence.terms.empty? || single_name?)
+              @sentence.terms.all? { _1.kind == NAMED }
           end
 
           def named_bar?

@@ -33,7 +33,7 @@ module Dude
           return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
           NameTaken.new(n, @registry, @rows).call ||
-            Files.exist?(home_of(n).path)
+            Home.taken?(home_of(n).path)
         end
 
         private

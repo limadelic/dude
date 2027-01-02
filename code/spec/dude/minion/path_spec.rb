@@ -32,6 +32,8 @@ module Dude
         'allows the local of a dude' => ['/x/CLAUDE.local.reed.md', true],
         'allows the local of dude.kent' =>
           ['/x/CLAUDE.local.dude.kent.md', true],
+        'allows the local of a silo' =>
+          ['/reef/.claude/silos/sage/CLAUDE.local.md', true],
         'refuses CLAUDE.notes' => ['/x/CLAUDE.notes.md', false],
         'refuses CLAUDE.md.md' => ['/x/CLAUDE.md.md', false],
         'allows a plan' => ['/x/.claude/plans/a.md', true],
@@ -49,6 +51,8 @@ module Dude
         'refuses dots from cwd' => ['../../s.txt', '/x/.claude/plans', false],
         'allows a skill from .claude' =>
           ['skills/SKILL.md', '/x/.claude', true],
+        'allows a skill of a folder from .claude' =>
+          ['skills/s/SKILL.md', '/x/.claude', true],
         'refuses a skill from work' => ['skills/s/SKILL.md', '/x/work', false]
       }.each do |name, (path, cwd, wanted)|
         it(name) { expect(free_on(path, cwd)).to be wanted }
@@ -59,6 +63,14 @@ module Dude
       before { stub(Files).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
       it('allows a link to a skill') { expect(free?('/x/s', '/')).to be true }
+    end
+
+    context 'when it is a link to a skill file' do
+      before do
+        stub(Files).realdirpath('/n/s.md') { '/x/.claude/skills/s/SKILL.md' }
+      end
+
+      it('allows it') { expect(free?('/n/s.md', '/')).to be true }
     end
 
     context 'when it is a CLAUDE.md that links to notes' do

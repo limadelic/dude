@@ -34,6 +34,20 @@ module Dude
         before { stub(Files).realdirpath(reef) { reef } }
 
         it('cannot edit another') { expect(edit?(reef)).to be false }
+
+        context 'when the path is a link to it' do
+          before { stub(Files).realdirpath('/dune/link.md') { reef } }
+
+          it('cannot edit it') { expect(edit?('/dune/link.md')).to be false }
+        end
+      end
+
+      context 'when the path is a file beside its own' do
+        let(:beside) { '/dune/notes/.keep' }
+
+        before { stub(Files).realdirpath(beside) { beside } }
+
+        it('cannot edit a file beside') { expect(edit?(beside)).to be false }
       end
 
       context 'when the path has dots' do
@@ -102,6 +116,18 @@ module Dude
       it('is its own through its link') do
         expect(edit?('/dune/x')).to be true
       end
+    end
+
+    context 'when it is a local not there yet' do
+      let(:own) { '/reed/CLAUDE.local.md' }
+      let(:sut) { described_class.new('reed') }
+
+      before do
+        stub(Local::Resolver).path_of('reed') { own }
+        stub(Files).realdirpath(own) { own }
+      end
+
+      it('can edit it') { expect(edit?(own)).to be true }
     end
 
     context 'when it has no local' do

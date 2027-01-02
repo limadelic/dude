@@ -126,6 +126,12 @@ module Dude
           end
         end
 
+        context 'when there is no session id' do
+          let(:id) { nil }
+
+          it('has no name') { expect(sut.name).to be_nil }
+        end
+
         context 'when neither holds this session id' do
           let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
           let(:disk) { { session_file => session_row } }

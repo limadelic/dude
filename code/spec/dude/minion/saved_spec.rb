@@ -95,8 +95,12 @@ module Dude
     describe '#rename_dudes' do
       let(:names) { { 'otter' => 'crow' } }
       let(:moved) { { 'dudes' => { 'crow' => 3 } } }
+      let(:cards) { nil }
 
-      before { stub(record).part('pictures') { pictures } }
+      before do
+        stub(record).part('pictures') { pictures }
+        stub(record).part('cards') { cards }
+      end
 
       context 'with the time of the dude' do
         let(:timeout) { { 'dudes' => { 'otter' => 3 } } }
@@ -147,6 +151,25 @@ module Dude
 
         it('keeps the rest') { sut.rename_dudes(names) }
       end
+
+      context 'with the cards of the dude' do
+        let(:cards) { 'otter' }
+
+        before do
+          stub(record).part('timeout') { nil }
+          mock(record).put('timeout', {})
+          mock(record).put('pictures', [])
+          mock(record).put('cards', 'crow')
+        end
+
+        it('moves the cards to the new name') { sut.rename_dudes(names) }
+      end
+    end
+
+    describe '#cards' do
+      before { stub(record).part('cards') { 'robin' } }
+
+      it('is the owner of the cards') { expect(sut.cards).to eq 'robin' }
     end
   end
 end

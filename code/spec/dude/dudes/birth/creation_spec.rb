@@ -379,6 +379,7 @@ module Dude
               mock(kit).trash('robin')
               stub(Home).new(folder, dom_name, 'robin') { home }
               stub(Files).exist?(path) { true }
+              stub(Files).entries(path) { ['CLAUDE.md'] }
               dont_allow(kit).start
             end
 
@@ -449,6 +450,17 @@ module Dude
 
               it('paints the solo orange') { made { sut.call } }
             end
+          end
+
+          context 'when the home folder has only locals of forks' do
+            before do
+              stub(Files).exist?(path) { true }
+              stub(Files).entries(path) { ['CLAUDE.local.kit.md'] }
+              starts
+              places
+            end
+
+            it('makes the dude in it') { made { sut.call } }
           end
         end
 

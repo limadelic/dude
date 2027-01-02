@@ -82,6 +82,21 @@ module Dude
               it('says each dude that got it') { expect(quiet).to be_nil }
             end
 
+            context 'when a command is sent to a dude' do
+              let(:words) { %w[dom finch run CronDelete with id a1b2c3] }
+              let(:text) { 'run CronDelete with id a1b2c3' }
+              let(:finch) { Dudes::Moves::MoveTarget.new('finch', 'f1', 'dom') }
+              let(:dudes) { [finch] }
+              let(:live) { [{ 'name' => 'finch' }] }
+
+              before do
+                stub(Terminal).puts
+                mock(Dudes::Talk::Message).new('finch', text) { fern }
+              end
+
+              it('sends it with the default name') { expect(quiet).to be_nil }
+            end
+
             context 'when a dude is not live' do
               let(:live) { [{ 'name' => 'elm.reed' }] }
 

@@ -121,6 +121,18 @@ module Dude
       end
     end
 
+    describe '#cards' do
+      let(:file) { Object.new }
+
+      before do
+        stub(Claude::Settings::SettingsFile)
+          .new('/h/dude/settings.json') { file }
+        stub(file).read { { 'cards' => 'robin' } }
+      end
+
+      it('is the owner of the cards') { expect(sut.cards).to eq 'robin' }
+    end
+
     describe '#limit' do
       let(:file) { Object.new }
       let(:roster) { Object.new }

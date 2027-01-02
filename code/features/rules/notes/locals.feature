@@ -238,17 +238,13 @@ Feature: The Locals section of a core lists its live forks
   Scenario: A fork of a dude with no session is refused
     * > dude otter new fork kit
       | otter has no session |
-    * > cat ~/.claude/dude/roster.json
-      """
-      {
-        "silos": {
-          "otter": {
-            "dom": "fig",
-            "type": "solo"
-          }
-        },
-        "doms": {
-          "fig": { "label": "fig", "path": "~/fig" }
-        }
-      }
-      """
+    * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
+      | otter |
+    * > jq -r .silos.otter.dom ~/.claude/dude/roster.json
+      | fig |
+    * > jq -r .silos.otter.type ~/.claude/dude/roster.json
+      | solo |
+    * > jq -r .doms.fig.label ~/.claude/dude/roster.json
+      | fig |
+    * > jq -r .doms.fig.path ~/.claude/dude/roster.json
+      | ~/fig |

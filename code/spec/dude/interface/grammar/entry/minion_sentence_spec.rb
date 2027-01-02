@@ -46,6 +46,19 @@ module Dude
             end
           end
 
+          context 'when it is the timer' do
+            let(:words) { %w[minion timer 59 999] }
+            let(:timer) { Object.new }
+
+            before do
+              mock(Minion::Bash::Timer).new('59', '999') { timer }
+              mock(timer).call
+              dont_allow(launcher).start
+            end
+
+            it('runs the timer without the disk') { sut.call }
+          end
+
           context 'when the minion runs' do
             let(:words) { %w[minion dune.sage] }
             let(:minion) { Object.new }

@@ -35,7 +35,7 @@ Feature: Help shows the commands and the words of a sentence
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: all doms dons ls solos idols forks nags loops color NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat locals riley todo plans cards rules todos
+      Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat migos locals riley todo plans cards rules todos
       """
 
   Scenario Outline: Help of a word says in one line what it does
@@ -109,6 +109,15 @@ Feature: Help shows the commands and the words of a sentence
       dude [NAME] on  # Bring a dude back with his session
       """
 
+  Scenario: Help of bar prints its form
+    * > dude help bar
+      """
+      dude bar [PIECE...] [on|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it
+      dude bar sort                 # Reset the order of the pieces, then list them
+      dude bar sort PIECE...        # Put these pieces first, then list them
+      dude bar account ICON         # Set the icon of your account
+      """
+
   Scenario: Help of an unknown word among known ones prints the usage
     * > dude help ls gecko
       | Usage: dude FILTERS [COMMAND] |
@@ -117,7 +126,7 @@ Feature: Help shows the commands and the words of a sentence
     * > dude help gecko
       | Usage: dude FILTERS [COMMAND] |
 
-  Scenario: Help of recap shows the real commands
+  Scenario: Help of recap shows its two subcommands, help and tree
     * > dude recap help
       """
       Commands:

@@ -12,25 +12,20 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       ❔ no dom
         1  sage
       """
-    * > cat ~/.claude/dude/roster.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "dudes": {
-          "walter1": {
-            "id": "7f1a2b70-3000-4000-8000-000000003010",
-            "type": "solo",
-            "removed": true,
-            "was": "walter"
-          }
-        },
-        "doms": {
-          "plum": {
-            "label": "$HOME/dom/plum  🎳",
-            "path": "$HOME/plum"
-          }
-        }
-      }
+      walter1
       """
+    * > jq -r '.dudes.walter1.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.walter1.was' ~/.claude/dude/roster.json
+      """
+      walter
+      """
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
 
   Scenario: The live walter moves to plum and the removed one is walter1
     * > dude walter mv dom plum
@@ -38,28 +33,26 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       walter is walter1 now
       moved walter: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "walter" |
-      | "cwd": "$HOME/dom/plum  🎳" |
-    * > cat ~/.claude/dude/roster.json
+    * > dude ls
+      | walter |
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "dudes": {
-          "walter1": {
-            "id": "7f1a2b70-3000-4000-8000-000000003010",
-            "type": "solo",
-            "removed": true,
-            "was": "walter"
-          }
-        },
-        "doms": {
-          "plum": {
-            "label": "$HOME/dom/plum  🎳",
-            "path": "$HOME/plum"
-          }
-        }
-      }
+      walter1
       """
+    * > jq -r '.dudes.walter1.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.walter1.was' ~/.claude/dude/roster.json
+      """
+      walter
+      """
+    * > jq -r .cwd ~/.claude/jobs/7f1a2b71/state.json
+      """
+      ~/dom/plum  🎳
+      """
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |
 
   @roster:waltersfork
   Scenario: The fork of the removed walter stays with walter1
@@ -70,31 +63,24 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       walter is sage now
       moved sage: no dom → ~/dom/plum  🎳
       """
-    * > cat ~/.claude/jobs/7f1a2b71/state.json
-      | "name": "sage" |
-      | "cwd": "$HOME/dom/plum  🎳" |
-    * > cat ~/.claude/dude/roster.json
+    * > dude ls
+      | sage |
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      {
-        "dudes": {
-          "walter1 ⑂ dew": {
-            "id": "7f1a2b72-3000-4000-8000-000000003012",
-            "type": "solo",
-            "fork": "dew",
-            "parent": "walter1"
-          },
-          "walter1": {
-            "id": "7f1a2b70-3000-4000-8000-000000003010",
-            "type": "solo",
-            "removed": true,
-            "was": "walter"
-          }
-        },
-        "doms": {
-          "plum": {
-            "label": "$HOME/dom/plum  🎳",
-            "path": "$HOME/plum"
-          }
-        }
-      }
+      walter1
+      walter1 ⑂ dew
       """
+    * > jq -r '.dudes["walter1 ⑂ dew"].parent' ~/.claude/dude/roster.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      sage
+      """
+    * > jq -r .cwd ~/.claude/jobs/7f1a2b71/state.json
+      """
+      ~/dom/plum  🎳
+      """
+    * > dude walter1 off
+      | walter1 is removed, bring it back with: dude walter1 on |

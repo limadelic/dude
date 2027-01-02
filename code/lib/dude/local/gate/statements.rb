@@ -3,7 +3,7 @@ module Dude
     module Gate
       class Statements
         SPLIT = /\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^'"\\]+|./m
-        BREAK = /\$\{[^{}()`]*\}|\$\(|[`(){}]/
+        BREAK = /\{\}|\$\{[^{}()`]*\}|\$\(|[`(){}]/
         QUOTED_BREAK = /\$\{[^{}()`]*\}|\$\(|`/
         SUBSTITUTION = /\$\(([^()`]*)\)/
         MARK = "\0"
@@ -28,7 +28,7 @@ module Dude
         end
 
         def keep(hit)
-          hit.start_with?('${') ? hit : MARK
+          hit.start_with?('${', '{}') ? hit : MARK
         end
       end
     end

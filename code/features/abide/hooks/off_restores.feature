@@ -9,7 +9,7 @@ Feature: Hooks off gives back the settings that were there before on
       """
     * > dude hooks off
       | hooks are off |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
       {
         "theme": "dark",
@@ -23,7 +23,7 @@ Feature: Hooks off gives back the settings that were there before on
   Scenario: Hooks off with no hooks changes nothing and says it is off already
     * > dude hooks off
       | hooks are off already |
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
       {
         "theme": "dark"
@@ -40,7 +40,7 @@ Feature: Hooks off gives back the settings that were there before on
       """
       hooks are off
       """
-    * > cat ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
       {
         "hooks": {

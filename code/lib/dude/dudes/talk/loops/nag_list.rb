@@ -20,6 +20,7 @@ module Dude
 
           DAY = 86_400
           HOUR = 3600
+          SUMMARY = 'If you need specific details from before compaction'
 
           def call(picked)
             table(picked)
@@ -30,7 +31,7 @@ module Dude
           end
 
           def clear(found, numbers)
-            NagRemove.new(found).call(numbers).each { Terminal.puts _1 }
+            remove(found, numbers).each { Terminal.puts _1 }
             true
           rescue Error => e
             Terminal.warn e.message
@@ -43,15 +44,25 @@ module Dude
 
           private
 
+          def remove(found, numbers)
+            NagRemove.new(found, table(found)).call(numbers)
+          end
+
           def nags
             (blocked | waiting).map { |path| nag(path) }
           end
 
           def blocked
             job_states
-              .select { |_path, state| state['state'] == 'blocked' }
+              .select { |_path, state| blocked?(state) }
               .map(&:first)
           end
+
+          def blocked?(state)
+            state['state'] == 'blocked' && !summary?(state['detail'])
+          end
+
+          def summary?(text) = text.to_s.match?(/\ASummary:|#{SUMMARY}/)
 
           def waiting
             all_rows
@@ -88,9 +99,7 @@ module Dude
             Time.at(row['startedAt'] / 1000)
           end
 
-          def waiting?(row)
-            row&.dig('status') == 'waiting'
-          end
+          def waiting?(row) = row&.dig('status') == 'waiting'
 
           def row_for(path)
             all_rows.find do |row|

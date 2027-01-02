@@ -26,9 +26,16 @@ Feature: What the main session can read
 
   @roster:stops
   Scenario Outline: The main session of a dude is told to ask for <file>
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion, and ask for only what you need"
+        }
+      }
       """
 
     @hook:read_lookup
@@ -54,9 +61,16 @@ Feature: What the main session can read
   @roster:pictures
   @hook:read_picture_donny
   Scenario: A dude not listed in the pictures is told to ask for a picture
-    * > dude minion
+    * > dude minion > ~/answer.json
+    * > jq . ~/answer.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
+      {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "send the minion, and ask for only what you need"
+        }
+      }
       """
 
   @roster:linked

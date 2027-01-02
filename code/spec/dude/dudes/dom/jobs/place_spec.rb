@@ -18,6 +18,21 @@ module Dude
         it('skips a nil cwd') { expect(inside(nil)).to eq(false) }
       end
 
+      describe '.inside? with the home as a link' do
+        before do
+          stub(Env).home { '/home/walter' }
+          stub(Files).real('/home/walter') { '/real/walter' }
+        end
+
+        def inside(folder)
+          described_class.inside?(folder, '/real/walter')
+        end
+
+        it('takes the home') { expect(inside('/real/walter')).to eq(true) }
+
+        it('skips a sub') { expect(inside('/real/walter/src')).to eq(false) }
+      end
+
       describe '#of' do
         let(:sut) { described_class.new('/zoo🦁', '/zoo') }
 

@@ -10,6 +10,7 @@ module Dude
       let(:folder) { true }
       let(:there) { false }
       let(:text) { "# otter ⑂ kit\n" }
+      let(:rows) { Object.new }
 
       before do
         stub(Resolver).path_of(
@@ -17,6 +18,8 @@ module Dude
         ) { resolved }
         stub(Files).directory?('/fixture/home') { folder }
         stub(Files).exist?(path) { there }
+        stub(Dudes::Moves::Trash::Rows).new { rows }
+        stub(rows).newest('otter ⑂ kit') { nil }
       end
 
       describe '#make' do
@@ -52,6 +55,52 @@ module Dude
               sut.make
             end
           end
+        end
+
+        context 'when the local is there and the trash has its row' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+          let(:local) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(Files).exist?('/trash/otter/CLAUDE.local.md') { false }
+            stub(Dudes::Moves::Trash::Fork::Local).new('otter ⑂ kit') { local }
+            mock(local).take('/trash/otter')
+            mock(Files).write(path, text)
+          end
+
+          it('takes the old local and writes a new one') { sut.make }
+        end
+
+        context 'when the trash has its row and its local' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { '/trash/otter' }
+            stub(Files).exist?('/trash/otter/CLAUDE.local.md') { true }
+            dont_allow(Dudes::Moves::Trash::Fork::Local).new
+            dont_allow(Files).write(path, text)
+          end
+
+          it('keeps the local') { expect(sut.make).to be_nil }
+        end
+
+        context 'when the local is there and the trash has no row' do
+          let(:there) { true }
+          let(:trash) { Object.new }
+
+          before do
+            stub(Dudes::Moves::Trash::Rows).new { trash }
+            stub(trash).newest('otter ⑂ kit') { nil }
+            dont_allow(Dudes::Moves::Trash::Fork::Local).new
+            dont_allow(Files).write(path, text)
+          end
+
+          it('keeps the local') { sut.make }
         end
       end
 

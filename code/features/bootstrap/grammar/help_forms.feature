@@ -72,6 +72,7 @@ Feature: Help of fork, pomo and new shows their forms under the line
       """
       dude dom NAME [COMMAND]  # List the dudes of a dom
       dude dom NAME sort       # Sort the dudes of a dom, the don first
+      dude dom [NAME] mv PATH  # Point a dom to another folder
       """
 
   Scenario: Help of timeout gives its line, then the forms that reset and clear the limit
@@ -116,4 +117,11 @@ Feature: Help of fork, pomo and new shows their forms under the line
       """
       dude NAME mv NEW      # Give a dude a new name
       dude NAME mv dom DOM  # Move a dude to another dom
+      """
+
+  Scenario: Help of migos gives its line, then the form that sets them
+    * > dude help migos
+      """
+      dude migos                # Show your migos
+      dude migos set NAME NAME  # Set your migos
       """

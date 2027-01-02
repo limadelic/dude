@@ -7,7 +7,7 @@ Feature: Color takes the live job when old jobs share its session
       plum
         ~plum.wren
       """
-    * > cat ~/.claude/jobs/5e7c0a10-0104-4000-8000-000000000104/state.json
+    * > jq . ~/.claude/jobs/5e7c0a10-0104-4000-8000-000000000104/state.json
       """
       {
         "name": "plum.wren",
@@ -17,7 +17,7 @@ Feature: Color takes the live job when old jobs share its session
         "color": "blue"
       }
       """
-    * > cat ~/.claude/jobs/0ld0ld00/state.json
+    * > jq . ~/.claude/jobs/0ld0ld00/state.json
       """
       {
         "name": "plum.old",
@@ -27,7 +27,7 @@ Feature: Color takes the live job when old jobs share its session
         "createdAt": "2030-01-01T00:00:00.000Z"
       }
       """
-    * > cat ~/.claude/jobs/0ld0ld01/state.json
+    * > jq . ~/.claude/jobs/0ld0ld01/state.json
       """
       {
         "name": "plum.old",
@@ -37,3 +37,5 @@ Feature: Color takes the live job when old jobs share its session
         "createdAt": "2030-01-01T00:00:00.000Z"
       }
       """
+    * > dude dom plum
+      | plum.old |

@@ -9,6 +9,7 @@ require_relative 'claude_broken_stub'
 require_relative 'security_stub'
 
 module ClaudeStubHelpers
+  DOTMATCH = File::FNM_DOTMATCH
   include ClaudeSendStub
   include ClaudeBgStub
   include ClaudeTrustStub
@@ -81,8 +82,7 @@ module ClaudeStubHelpers
   end
 
   def roster_files
-    pattern = File.join(@home, '**', '{roster,silos}.json')
-    Dir.glob(pattern, File::FNM_DOTMATCH)
+    Dir.glob(File.join(@home, '**', '{roster,silos}.json'), DOTMATCH)
   end
 
   def roster_rows(path)

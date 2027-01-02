@@ -246,6 +246,7 @@ module Dude
         let(:null) { edits.merge('hooks' => nil) }
         let(:empty) { edits.merge('hooks' => []) }
         let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
+        let(:auto) { { 'matcher' => 'auto', 'hooks' => [recap] } }
         let(:star) { { 'matcher' => '*', 'hooks' => [recap] } }
         let(:star_old) { { 'matcher' => '*', 'hooks' => [old_minion] } }
         let(:bash_old) { { 'matcher' => 'Bash', 'hooks' => [old_minion] } }
@@ -284,6 +285,10 @@ module Dude
 
         it 'keeps the bare recap beside a manual one' do
           expect(place('PreCompact', bare, manual)).to eq([bare])
+        end
+
+        it 'keeps the bare recap beside an auto one' do
+          expect(place('PreCompact', bare, auto)).to eq([bare])
         end
 
         it 'adds no recap to a star' do
@@ -370,6 +375,9 @@ module Dude
         end
         let(:mixed) { { 'hooks' => [minion, user] } }
         let(:data) { all_hooks([mixed], [mixed], [bare], [compact], [bare]) }
+        def prompt(*lines)
+          { 'hooks' => { 'UserPromptSubmit' => [{ 'hooks' => lines }] } }
+        end
 
         it 'takes out only ours and keeps the user hooks' do
           expect(sut.clear(data)).to eq(user_only)
@@ -393,6 +401,12 @@ module Dude
 
         it 'keeps null groups as they are' do
           expect(sut.clear(null_data)).to eq(null_data)
+        end
+
+        it('takes out all of ours') { expect(sut.clear(placed)).to eq({}) }
+
+        it('keeps the user hook of the prompt') do
+          expect(sut.clear(prompt(user, recap))).to eq(prompt(user))
         end
 
         it 'does not change its input' do

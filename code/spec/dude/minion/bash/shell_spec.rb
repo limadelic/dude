@@ -31,5 +31,30 @@ module Dude
 
       it('is silent') { expect(reason).to be_nil }
     end
+
+    def reason_of(command)
+      input = { 'command' => command, 'run_in_background' => false }
+      described_class.new('tool_name' => tool, 'tool_input' => input).reason
+    end
+
+    [
+      'ls &', 'ls & ', 'sleep 5 & echo x', '(ls &)', "ls # x\nls &",
+      "bash <<EOF\nls &\nEOF", 'echo "$(ls &)"', 'echo "$(ls "$D" &)"',
+      "/bin/bash <<EOF\nls &\nEOF", "cat <<EOF | sh\nls &\nEOF",
+      "bash -c \"$(cat <<'EOF'\nls &\nEOF\n)\""
+    ].each do |command|
+      it("refuses #{command.inspect}") { expect(reason_of(command)).to eq ask }
+    end
+
+    [
+      'ls && pwd', 'ls 2>&1', 'ls &> /tmp/x', 'echo "a & b"', "echo 'a &'",
+      'echo a \& b', 'curl "http://x/?a=1&b=2"', 'exec 3<&0', 'ls |& cat',
+      'ls # a & b', "cat > /tmp/x <<EOF\nQ & A\nEOF",
+      "gh pr create --body-file - <<'EOF'\nQ & A\nEOF",
+      "git commit -F - <<'EOF'\nls &\nEOF",
+      'git commit -m "Use \`x\` & y"', 'git commit -m "a & b $(cat t)"'
+    ].each do |command|
+      it("is silent for #{command}") { expect(reason_of(command)).to be_nil }
+    end
   end
 end

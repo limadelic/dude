@@ -34,7 +34,7 @@ module Dude
 
           def leading
             words = @args.flat_map(&:split)
-            return @args unless leads?(words.first)
+            return @args unless leads?(words.first, words[1])
 
             tokens, used = walk(words)
             tokens == words.take(used) ? @args : tokens + tail(used)
@@ -42,8 +42,8 @@ module Dude
 
           private
 
-          def leads?(word)
-            !word.nil? && (WORDS.include?(word) || plain?(word))
+          def leads?(word, nxt)
+            !word.nil? && (WORDS.include?(word) || plain?(word, nxt))
           end
 
           def walk(words, ctx = nil)
@@ -87,7 +87,7 @@ module Dude
 
           def span_at(words)
             word = words.first
-            return unless plain?(word)
+            return unless plain?(word, words[1])
 
             fork_at(word, words.drop(1)) ||
               ([[word], 1] if single?(words)) ||
@@ -133,8 +133,9 @@ module Dude
 
           def name?(word) = known?(word) && !VERBS.include?(word)
 
-          def plain?(word)
+          def plain?(word, nxt = nil)
             return false if VERBS.include?(word) || word.include?('*')
+            return true if nxt == 'migos' && known?(word)
 
             !Sentence.known?(word) && !@commands.include?(word.tr('-', '_'))
           end

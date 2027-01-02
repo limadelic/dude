@@ -1,3 +1,5 @@
+DOTMATCH = File::FNM_DOTMATCH
+
 require 'fileutils'
 require 'json'
 require 'open3'
@@ -13,11 +15,11 @@ World(MeSession)
 HOME_ROSTERS = %w[
   plain twobars
   folders stops checked moving retired switched sorting renaming locals
-  roled whoami named byname freenew removedfree clearseat
+  roled whoami twice named byname freenew removedfree clearseat migos pointing
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
-  files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
+  files = Dir.glob(File.join(@home, '**', '*.{json,md}'), DOTMATCH)
   files.each do |path|
     File.write(path, File.read(path).gsub('$HOME', File.realpath(@home)))
   end

@@ -1,0 +1,13 @@
+{
+  "silos": {
+    "dude": { "id": "7f1a2b30-4000-4000-8000-000000005000", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/dude" },
+    "otter": { "id": "7f1a2b30-4000-4000-8000-000000005001", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/otter" },
+    "wren": { "id": "7f1a2b30-4000-4000-8000-000000005002", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/wren", "migos": ["kite"] },
+    "kite": { "id": "7f1a2b30-4000-4000-8000-000000005003", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/kite" },
+    "bay.reed": { "id": "7f1a2b30-4000-4000-8000-000000005004", "emoji": "🪨", "dom": "dude", "type": "solo", "home": "$HOME/dude/.claude/silos/bay.reed" },
+    "wren ⑂ kite": { "id": "7f1a2b30-4000-4000-8000-000000005005", "emoji": "🪨", "dom": "dude", "fork": "kite", "parent": "wren", "home": "$HOME/dude/.claude/silos/wren" }
+  },
+  "doms": {
+    "dude": { "label": "$HOME/dom/dude  🎳", "path": "$HOME/dude" }
+  }
+}
