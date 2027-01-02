@@ -114,10 +114,11 @@ Feature: New makes a dude in the dom of its caller
       | made: robin |
     * > dude dom elm
       | robin |
-    * > dude color robin
-      """
-      elm
-        robin
-      """
+    * > jq -r .color ~/.claude/jobs/*/state.json
+      | orange |
+    * > jq -r .cwd ~/.claude/jobs/*/state.json
+      | ~/elm |
     * > ls ~/elm/.claude/dudes
       | robin |
+    * > ls ~/.claude/jobs/*
+      | order |
