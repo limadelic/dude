@@ -1,0 +1,2 @@
+{"type":"user","origin":{"kind":"human"},"promptSource":"typed","message":{"role":"user","content":"hi"}}
+{"type":"user","isMeta":true,"promptSource":"system","origin":{"kind":"peer"},"message":{"role":"user","content":"/loop 15 mins rake the sand"}}

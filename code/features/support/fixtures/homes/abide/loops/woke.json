@@ -1,0 +1,1 @@
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"ScheduleWakeup","tool_input":{"delaySeconds":600,"prompt":"/loop rake the garden","reason":"rake"},"transcript_path":"$HOME/bare.jsonl"}

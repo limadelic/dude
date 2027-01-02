@@ -1,0 +1,1 @@
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"Agent","tool_input":{"prompt":"gh project item-list 1 --owner acme","model":"haiku"},"transcript_path":"$HOME/talk.jsonl"}
