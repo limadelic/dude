@@ -84,6 +84,7 @@ Feature: Help
         | plans  | dude [NAME] plans   # Print the plans of a dude                                                        |
         | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
         | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
+        | bar    | dude bar [PIECE...] [on\|off]  # Print the bar or pieces: brain, pomo, sun, moon, models, account; on and off switch it |
         | global | dude global [SECTION]          # Print the global CLAUDE.md or one section of it                             |
         | local  | dude local [SECTION]  # Print the local or one section |
         | set    | dude set KEY [WORDS\|off]  # Write a line of your local; off cuts it |

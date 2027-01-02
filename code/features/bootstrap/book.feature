@@ -77,6 +77,8 @@ Feature: Book
         | removed: dude |
       * > dude -rm
         | back: dude |
+      * > dude off
+        | off: dude |
 
     @roster:reader
     Scenario: Chapter 1, a removed dude comes back by name in both orders
