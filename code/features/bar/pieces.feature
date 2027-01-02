@@ -106,7 +106,7 @@ Feature: Pieces
   Rule: A line that bar does not know prints the usage
 
     @roster:whoami
-    Scenario: Other words print the usage
+    Scenario: Unknown words after bar print the usage
       * > dude bar nope on off
         | Usage: dude bar [on\|off\|PIECE...\|PIECE on\|off\|sort [PIECE...]] |
         | pieces: brain pomo sun moon models account |

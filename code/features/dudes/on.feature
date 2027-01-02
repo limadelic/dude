@@ -286,7 +286,7 @@ Feature: On
   @roster:switched
   Rule: Ls with on or off prints the usage
 
-    Scenario Outline: Ls only lists
+    Scenario Outline: Ls takes no on or off
       * > dude <words>
         | Usage: dude FILTERS [COMMAND] |
 

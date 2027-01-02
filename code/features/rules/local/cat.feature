@@ -16,7 +16,7 @@ Feature: Cat
         """
 
     @dude:moth
-    Scenario: A caller that is not in the list of dudes gets each local file up the folders
+    Scenario: A caller not in the list of dudes gets each CLAUDE file up its folders
       * > cd ~/work/plot/bed
       * > dude cat
         """
@@ -54,7 +54,7 @@ Feature: Cat
         | plans   | 1  plant the beans                     |
 
     @dude:heron
-    Scenario Outline: todo fork sprig prints its todo, with or without cat
+    Scenario Outline: A fork's todo prints its todo, with or without cat
       * > dude <command>
         """
         lark ⑂ sprig
@@ -81,7 +81,7 @@ Feature: Cat
   Rule: Cat of a dude with no local says so
 
     @dude:dusk
-    Scenario: A caller in the list of dudes with no local file is told to start one
+    Scenario: A dude with no local is told to ask dude for its row
       * > dude cat
         """
         No local for dusk: ask dude to add your row.
@@ -89,7 +89,7 @@ Feature: Cat
 
   Rule: Cat of a set is refused
 
-    Scenario: Cat after a set is refused, and no message goes out
+    Scenario: Cat after a set is refused
       * > dude dom fig fork sprig cat
         """
         cat takes no name

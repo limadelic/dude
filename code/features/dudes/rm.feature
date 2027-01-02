@@ -234,7 +234,7 @@ Feature: Rm
   Rule: Rm of a removed dude takes it off the list
 
     @roster:homeless
-    Scenario: Rm takes the removed walter out of ls, and ls says the way back
+    Scenario: Rm of a removed dude makes ls say the way back
       * > dude ls walter
         | 0 dudes |
       * > dude walter rm
@@ -445,7 +445,7 @@ Feature: Rm
         | rm needs a name |
 
     @roster:named
-    Scenario: Rm with the words the file takes no dude
+    Scenario: Rm with extra words after a name takes no dude
       * > dude kiwi rm the file
         """
         Usage: dude FILTERS [COMMAND]

@@ -5,7 +5,7 @@ Feature: Plan
 
   Rule: A dude prints the plan of its id
 
-    Scenario: A dude with no name prints the plan of the Plans
+    Scenario: With no dude named, plan ID prints that plan
       * > dude plan hall
         """
         # Hall
@@ -15,7 +15,7 @@ Feature: Plan
         Each door opens on the lane.
         """
 
-    Scenario: A plan of the Plans prints as it is
+    Scenario: A dude named dude prints the plan of the Plans
       * > dude dude plan hall
         """
         # Hall
@@ -61,7 +61,7 @@ Feature: Plan
 
   Rule: A dom prints the plan of each dude with the id
 
-    Scenario: A dom prints the row and the plan of each dude with the id
+    Scenario: A dom prints the name and the plan of each dude with the id
       * > dude dom fig plan hall
         """
         dude

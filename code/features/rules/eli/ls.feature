@@ -28,7 +28,7 @@ Feature: Eli ls
         | 🍄 lichen |
         | lichen.fern |
 
-    Scenario: Each dude that fails has eli's lines under its name
+    Scenario: Each dude that fails shows eli's lines
       * > dude ls eli
         | local/nodate has a date |
         | local/keylen key has more than 3 words |

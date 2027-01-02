@@ -220,7 +220,7 @@ Feature: New
   Rule: A folder that claude trusts makes the dude
 
     @claude:trusts_fig
-    Scenario: A folder that the claude trusts makes the dude
+    Scenario: New in a folder that claude trusts makes the dude
       * > cd ~/fig
       * > dude new robin
         | made: robin |

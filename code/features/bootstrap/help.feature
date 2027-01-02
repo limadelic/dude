@@ -308,7 +308,7 @@ Feature: Help
   Rule: Dashes, extra names and unknown words are refused
 
     @roster:figforks
-    Scenario Outline: A word with dashes gives the usage and sends nothing, for <words>
+    Scenario Outline: A word with dashes gives the usage, for <words>
       * > dude <words>
         """
         Usage: dude FILTERS [COMMAND]

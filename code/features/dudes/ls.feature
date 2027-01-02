@@ -335,7 +335,7 @@ Feature: Ls
       * > dude color green
         | more than one dude named dude |
 
-  Rule: With no claude twins says so
+  Rule: Twins says so when claude is not there
 
     @roster:doubled @claude:none
     Scenario: With no claude on the path it says so

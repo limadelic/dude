@@ -51,7 +51,7 @@ Feature: Add
         """
 
     @roster:globalplaces
-    Scenario: SECTION in other case than the title still finds the section
+    Scenario: A section typed in other case still finds the section
       * > dude global BETA add x
         """
         ~/.claude/CLAUDE.md

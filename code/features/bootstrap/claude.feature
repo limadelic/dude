@@ -81,7 +81,7 @@ Feature: Claude
         """
 
     @roster:nodomlive
-    Scenario: Color sets the color of a session made by hand
+    Scenario: Color takes a session made by hand
       * > dude wren color red
         """
           wren

@@ -63,7 +63,7 @@ Feature: Color
   Rule: Color paints each dude of a set
 
     @roster:painted
-    Scenario: One dude takes the color
+    Scenario: Color on one dude keeps it under its dom
       * > dude idol fig.finch color green
         """
         fig
@@ -76,7 +76,7 @@ Feature: Color
         """
 
     @roster:painted
-    Scenario: Each dude in a set takes the color
+    Scenario: Color on a set keeps each dude under its dom
       * > dude idols *finch* color green
         """
         plum
@@ -217,7 +217,7 @@ Feature: Color
   Rule: The old sessions of a dude stay as they are
 
     @roster:paintold
-    Scenario: Color paints plum.wren blue; the stopped and working plum.old jobs stay the same
+    Scenario: Color on one dude leaves its old job files unchanged
       The stopped plum.old job is the file 0ld0ld00, the working plum.old job is the file 0ld0ld01.
       The row of dude dom plum proves the old plum.old jobs stay listed beside plum.wren.
       * > cp ~/.claude/jobs/0ld0ld00/state.json ~/stopped

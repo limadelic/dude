@@ -63,10 +63,10 @@ Feature: Forks rm
         # otter ⑂ kit
         """
 
-  Rule: A dude and its fork go and come back in one command
+  Rule: A dude and its fork go out in one command
 
     @roster:ownhome
-    Scenario: A dude and its fork go and come back in one command
+    Scenario: One rm takes out a dude and its fork, two -rm bring them back
       * > dude otter new fork kit
         | made: otter ⑂ kit |
       * > dude "otter ⑂ kit" set task write the sheet

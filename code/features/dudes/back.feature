@@ -36,7 +36,7 @@ Feature: Back
   Rule: On turns on the new dude, not its removed twin
 
     @roster:empty
-    Scenario: On turns on the new dude when its removed namesake is in the trash
+    Scenario: On turns on the new dude when the old one is removed
       * > dude new api
         | made: api |
       * > dude api rm

@@ -136,7 +136,7 @@ Feature: Local show
   Rule: In a plain shell, a section word prints the section of the dude named dude
 
     @roster:plain
-    Scenario Outline: A section of dude prints
+    Scenario Outline: A section word in a plain shell prints that section of dude
       * > dude <word>
         """
         dude
@@ -166,7 +166,7 @@ Feature: Local show
         | ~/plum/wren | ~/plum/wren/CLAUDE.local.md |
 
     @roster:sprigless @dude:sprig
-    Scenario: In its session a dude has its own local in any folder
+    Scenario: From any folder a dude looks for its own local
       * > cd ~/work/plot/bed
       * > dude local
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |

@@ -64,7 +64,7 @@ Feature: Bar on
   Rule: Bar off takes the dude bar out
 
     @roster:whoami @settings:dude_status_line_keys
-    Scenario: Dude bar off takes its status line out and keeps the dark theme and CLAUDE_X
+    Scenario: Bar off takes out its status line and keeps the other settings
       * > grep -c statusLine ~/.claude/settings.json
         """
         1
@@ -160,7 +160,7 @@ Feature: Bar on
   Rule: Bar on and bar off take no name
 
     @roster:barnamed
-    Scenario Outline: dude lark <words> is refused
+    Scenario Outline: Bar on or off with a name is refused
       * > dude lark <words>
         """
         <out> takes no name

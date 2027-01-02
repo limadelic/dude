@@ -52,7 +52,7 @@ Feature: Names
         | color dude green |
 
     @roster:figforks
-    Scenario: A new fork with the name last takes that dude
+    Scenario: New fork with a dude name last forks that dude
       * > dude new fork kit otter
         | made: otter ⑂ kit |
 
@@ -229,7 +229,7 @@ Feature: Names
         | walter dudes | walter |
 
     @roster:whoami @dude:sprig
-    Scenario: Me is no word
+    Scenario: Me is a name, not the caller
       * > dude me
         """
         no dude named me, type: dude new me, or dude help for the commands
@@ -299,7 +299,7 @@ Feature: Names
         """
 
     @roster:empty
-    Scenario Outline: Loose words show the usage
+    Scenario Outline: A new with no name shows the usage
       * > dude <words>
         | Usage: dude FILTERS [COMMAND] |
       Examples:

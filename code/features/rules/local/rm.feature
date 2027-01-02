@@ -304,7 +304,7 @@ Feature: Local rm
         | rm 1 0  | Usage: dude FILTERS [COMMAND]               |
 
     @roster:whoami @dude:sprig
-    Scenario: A cut through a name that is not a dude changes nothing
+    Scenario: A cut through a set of dudes changes nothing
       * > dude set one first
       * > dude solos todos rm 1
         """

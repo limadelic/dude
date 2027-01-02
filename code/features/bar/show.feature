@@ -60,7 +60,7 @@ Feature: Bar show
   Rule: The account shows the login name or an icon that you set
 
     @roster:barlogin
-    Scenario: Dude bar account shows walter for the login walter@example.com, with no mark
+    Scenario: Dude bar account shows the login name, with no mark
       * > dude bar account
         | walter |
 

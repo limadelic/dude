@@ -5,7 +5,7 @@ Feature: Guide
 
   Rule: Guide opens the guide of the book
 
-    Scenario: Guide starts xvcd
+    Scenario: Guide says the guide is open
       * > dude guide
         """
         the guide is open

@@ -53,7 +53,7 @@ Feature: Pomo
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
 
-  Rule: -sound and -msg turn off the sound and the message
+  Rule: Pomo takes -sound and -msg
 
     @pomo:none
     Scenario: Pomo break with both minus words says so

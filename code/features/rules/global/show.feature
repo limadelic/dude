@@ -118,7 +118,7 @@ Feature: Global show
 
   Rule: With no word global, only a whole heading names a section
 
-    Scenario: A section of the global alone prints like global with its words
+    Scenario: A section name alone prints that section of the global
       * > dude git
         """
         # GIT
