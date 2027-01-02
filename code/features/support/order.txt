@@ -44,7 +44,9 @@ dudes/nags
 dudes/on
 dudes/off
 dudes/message
-dudes/mv
+dudes/mv/name
+dudes/mv/dom
+dudes/mv/fork
 dudes/rm
 dudes/back
 dudes/doms/new
