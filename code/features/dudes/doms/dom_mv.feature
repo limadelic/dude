@@ -87,3 +87,10 @@ Feature: Dom mv points a dom to another folder
       | moved dude: ~/dude → ~ |
     * > dude dom mv ~
       | dom dude is in ~ already |
+
+  @roster:pointing
+  Scenario: A fork dom moved to a folder prints the folder it leads to
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom "dude ⑂ kit" mv ~/fig
+      | moved dude ⑂ kit: ~/dude → ~/fig |

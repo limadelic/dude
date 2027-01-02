@@ -46,6 +46,17 @@ module Dude
           it('is nil') { expect(sut.target('zulu')).to be_nil }
         end
 
+        describe '#real' do
+          before do
+            stub(Env).home { '/h' }
+            stub(Files).real('/h/dom/zulu') { '/h/zulu' }
+          end
+
+          it('is the folder the link leads to') do
+            expect(sut.real('zulu')).to eq('/h/zulu')
+          end
+        end
+
         describe '#pointing?' do
           let(:path) { '/fixture/new' }
           let(:target) { path }

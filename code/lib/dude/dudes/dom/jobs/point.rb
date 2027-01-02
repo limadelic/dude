@@ -43,8 +43,8 @@ module Dude
 
           def call
             store.open!(@name)
-            from = was
             dir = folder_of
+            from = was(dir)
             point(from, dir)
             say(from, dir)
           end
@@ -55,7 +55,15 @@ module Dude
 
           def row = store.load.find { _1['name'] == @name }
 
-          def was = @folder.target(@name) || row['path']
+          def was(dir)
+            link = @folder.target(@name)
+            return row['path'] unless link
+
+            from = relative?(link) ? @folder.real(@name) || link : link
+            from == dir ? row['path'] : from
+          end
+
+          def relative?(link) = !link.start_with?('/')
 
           def pointed?(dir)
             row['path'] == dir && @folder.pointing?(@name, dir)

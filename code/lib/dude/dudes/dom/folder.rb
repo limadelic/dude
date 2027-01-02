@@ -22,6 +22,8 @@ module Dude
           nil
         end
 
+        def real(name) = Files.real(File.join(dir, name))
+
         def pointing?(name, path)
           Files.symlink?(File.join(dir, name)) && target(name) == path
         end
