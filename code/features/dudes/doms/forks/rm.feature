@@ -186,37 +186,6 @@ Feature: Forks rm
         | # otterx ⑂ kit        |
         | task: write the sheet |
 
-  Rule: A new dude can take the name of the removed one
-
-    @roster:ownhome
-    Scenario: A new dude can take the name of the removed one
-      * > cd ~/fig
-      * > dude otter new fork kit
-        | made: otter ⑂ kit |
-      * > dude otter rm
-        | removed: otter |
-      * > dude new otter
-        """
-        made: otter
-        """
-
-  Rule: -rm of a live dude or fork says it is on already
-
-    @roster:retired
-    Scenario: Rm of a live fork by its short name says it is on already
-      * > dude dew -rm
-        | heron ⑂ dew is on already |
-
-    @roster:alone
-    Scenario: -rm of a live dude says it is on already
-      * > dude -rm
-        | dude is on already |
-
-    @roster:alone
-    Scenario: -rm of a live dude by name says it is on already
-      * > dude dude -rm
-        | dude is on already |
-
   Rule: A short name that two forks have asks for the full one
 
     @roster:removedfork

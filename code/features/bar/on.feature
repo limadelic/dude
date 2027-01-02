@@ -1,4 +1,4 @@
-Feature: On and off
+Feature: Bar on
 
   Rule: Bar on puts the dude bar in the status line
 
@@ -44,6 +44,18 @@ Feature: On and off
         """
         1
         """
+
+  Rule: A piece on puts the bar on
+
+    @roster:barless
+    Scenario: A piece on with the bar off shows in the bar after a turn
+      * > dude bar
+        | the bar is off, put it on with: dude bar on |
+      * > dude bar brain on
+        | bar is on   |
+        | brain is on |
+      * > dude bar < ~/status.json
+        | 🧠 |
 
   Rule: Bar off takes the dude bar out
 
@@ -103,18 +115,6 @@ Feature: On and off
         🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░ 🎭⁶🐸⁴
         """
 
-  Rule: A piece on puts the bar on
-
-    @roster:barless
-    Scenario: A piece on with the bar off shows in the bar after a turn
-      * > dude bar
-        | the bar is off, put it on with: dude bar on |
-      * > dude bar brain on
-        | bar is on   |
-        | brain is on |
-      * > dude bar < ~/status.json
-        | 🧠 |
-
   Rule: On or off twice says so
 
     @roster:whoami @settings:our_bar
@@ -152,3 +152,28 @@ Feature: On and off
         | ~/.claude/settings.json is not valid JSON, repair it and type the command again |
       * > diff -s ~/before ~/.claude/settings.json
         | are identical |
+
+  Rule: Bar on and bar off take no name
+
+    @roster:barnamed
+    Scenario Outline: dude lark <words> is refused for a switch or sort
+      * > dude lark <words>
+        """
+        <out> takes no name
+        """
+
+      Examples:
+        | words         | out           |
+        | bar off       | bar off       |
+        | bar on        | bar on        |
+
+    @roster:barnamed
+    Scenario: A refused name bar off leaves the bar as it was
+      * > dude lark bar off
+        """
+        bar off takes no name
+        """
+      * > dude lark bar
+        """
+        🧠 █████▓▓▓░ 🌞 ████░░░░░ 🌛 ██░░░░░░░ 🎭⁶🐸⁴
+        """

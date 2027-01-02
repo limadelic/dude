@@ -1,4 +1,4 @@
-Feature: Global
+Feature: Eli global
 
   Rule: Eli global prints each fault of the global
 

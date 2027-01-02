@@ -1,4 +1,4 @@
-Feature: Set
+Feature: Local set
 
   Rule: A key with words is added or replaced where it stands
 
@@ -76,6 +76,58 @@ Feature: Set
 
         - water the sprouts
         - task: off the wall
+        """
+
+  Rule: Set changes the words of an item and keeps its key
+
+    @roster:whoami @dude:sprig
+    Scenario: set changes the words of a keyed item and keeps its key
+      * > dude set one first
+      * > dude todos set 2 "second now"
+      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+        """
+        # sprig
+
+        ## Riley
+
+        - riley: keep the sprouts in the light
+
+        ## Rules
+
+        - keep the sprouts damp
+
+        ## Plans
+
+        - plant the beans
+
+        ## Todo
+
+        - water the sprouts
+        - one: second now
+        """
+
+    @roster:whoami @dude:sprig
+    Scenario: set changes the whole text of an item with no key
+      * > dude todos set 1 "water the beans"
+      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+        """
+        # sprig
+
+        ## Riley
+
+        - riley: keep the sprouts in the light
+
+        ## Rules
+
+        - keep the sprouts damp
+
+        ## Plans
+
+        - plant the beans
+
+        ## Todo
+
+        - water the beans
         """
 
   Rule: A key with off is cut
@@ -572,3 +624,40 @@ Feature: Set
         ## Todo
         - task: write the sheet
         """
+
+    @roster:whoami @dude:sprig
+    Scenario Outline: A refused todos set prints one line and changes nothing
+      * > dude set one first
+      * > dude todos <cut>
+        """
+        <output>
+        """
+      * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+        """
+        # sprig
+
+        ## Riley
+
+        - riley: keep the sprouts in the light
+
+        ## Rules
+
+        - keep the sprouts damp
+
+        ## Plans
+
+        - plant the beans
+
+        ## Todo
+
+        - water the sprouts
+        - one: first
+        """
+
+      Examples:
+        | cut     | output                                      |
+        | set 1   | Usage: dude FILTERS [COMMAND]               |
+        | set 0 words | Usage: dude FILTERS [COMMAND]           |
+        | set x words | Usage: dude FILTERS [COMMAND]           |
+        | set     | Usage: dude FILTERS [COMMAND]               |
+        | set 1 "" | Usage: dude FILTERS [COMMAND]              |

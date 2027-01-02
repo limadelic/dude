@@ -1,4 +1,4 @@
-Feature: Local
+Feature: Eli local
 
   Rule: Eli local prints each fault of the local
 

@@ -1,5 +1,5 @@
 @roster:globalcut
-Feature: Rm
+Feature: Global rm
 
   Rule: Rm cuts the numbers in any order and prints the path
 

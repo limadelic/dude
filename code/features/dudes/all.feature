@@ -1,0 +1,60 @@
+Feature: All
+
+  Rule: All takes each dude, no removed one
+
+    @roster:allfilter
+    Scenario: All off and all on take each dude, and no removed dude or fork
+      * > dude all off
+        """
+        off: otter
+        heron is busy, try again when the work is done
+        off: wren
+        """
+      * > dude all on
+        """
+        on: otter
+        heron is on already
+        on: wren
+        """
+
+    @roster:painted
+    Scenario: All color paints each dude and fork, no removed one
+      * > dude fig.lark rm
+        | removed: fig.lark |
+      * > dude all color orange
+        """
+        ash
+          ash.heron
+        plum
+          plum.finch
+          plum.finch ⑂ tern
+          plum.wren
+        fig
+          fig.finch
+          fig.finch ⑂ egret
+        """
+      * > dude ls color
+        """
+        ash
+          ash.heron
+        plum
+          plum.finch
+          plum.wren
+        fig
+          fig.finch
+          fig.finch ⑂ egret
+        """
+
+  Rule: All with a filter beside it is refused
+
+    @roster:figforks
+    Scenario Outline: All with a filter beside it is refused, for <line>
+      * > dude <line>
+        """
+        all stands alone, try: dude all COMMAND
+        """
+
+      Examples:
+        | line       |
+        | dom fig all off |
+        | -all off   |
