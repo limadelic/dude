@@ -171,6 +171,20 @@ Feature: Off
         """
 
   @roster:switched
+  Rule: A star of doms stops each dom it matches
+
+    @roster:forkdoms
+    Scenario: Off with a star stops each dom that it matches
+      * > dude doms fig* off
+        """
+        off: otter
+        off: reed
+        off: reed ⑂ feat
+        """
+      * > dude crow on
+        | crow is on already |
+
+  @roster:switched
   Rule: A busy dude does not stop
 
     Scenario: Off does not stop a busy dude

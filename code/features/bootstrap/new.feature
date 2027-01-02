@@ -2,87 +2,6 @@ Feature: New
   A dom is one part of the work, with its own dudes.
   Dude new makes a dude in the dom of its caller, the session that types the command; with no dom, the dude lives in your folder.
 
-  Rule: New makes a dude in a dom and shows it
-
-    @roster:finches
-    Scenario: New makes a solo in a dom and shows it
-      * > dude new solo robin dom fig
-        | made: robin |
-      * > dude dom fig solos
-        """
-        🔴 fig
-          robin
-        """
-
-    @roster:finches
-    Scenario: A new solo shows in its dom
-      * > dude new solo robin dom fig
-        """
-        made: robin
-        """
-      * > dude dom fig
-        """
-        🔴 fig
-          ~fig
-          ~fig.finch
-          ~fig.heron
-          robin
-        """
-
-    @roster:moving
-    Scenario: A new dude in a plain dom is in its dom
-      * > dude new robin dom fig color orange
-        | made: robin |
-      * > dude dom fig
-        """
-        🔴 fig
-          robin
-          wren
-          wren ⑂ dew
-        """
-
-  Rule: A new dude goes in the dom of its caller
-
-    @roster:byname @dude:wren
-    Scenario Outline: A new dude goes in the dom of its caller
-      * > dude <sentence>
-        | made: robin |
-      * > dude dom elm
-        | robin |
-
-      Examples:
-        | sentence               |
-        | new robin              |
-        | new solo robin dom elm |
-
-  Rule: A dom in the sentence sets the dom of the dude
-
-    @roster:byname @dude:wren
-    Scenario Outline: A dom given in the sentence sets the dom of the dude
-      * > dude <sentence>
-        | made: robin |
-      * > dude dom fig
-        | robin |
-
-      Examples:
-        | sentence          |
-        | dom fig new robin |
-        | new robin dom fig |
-
-    @roster:byname @dude:wren
-    Scenario: A new dude with a dom and a color is in that dom
-      * > dude new robin dom elm color orange
-        | made: robin |
-      * > dude dom elm
-        | robin |
-      * > dude color robin
-        """
-        elm
-          robin
-        """
-      * > ls ~/elm/.claude/dudes
-        | robin |
-
   Rule: A name alone makes a dude with no dom in your folder
 
     @roster:freenewbare
@@ -165,6 +84,87 @@ Feature: New
       * > cd ~/loon
       * > dude wren on
         | on: wren |
+
+  Rule: New makes a dude in a dom and shows it
+
+    @roster:finches
+    Scenario: New makes a solo in a dom and shows it
+      * > dude new solo robin dom fig
+        | made: robin |
+      * > dude dom fig solos
+        """
+        🔴 fig
+          robin
+        """
+
+    @roster:finches
+    Scenario: A new solo shows in its dom
+      * > dude new solo robin dom fig
+        """
+        made: robin
+        """
+      * > dude dom fig
+        """
+        🔴 fig
+          ~fig
+          ~fig.finch
+          ~fig.heron
+          robin
+        """
+
+    @roster:moving
+    Scenario: A new dude in a plain dom is in its dom
+      * > dude new robin dom fig color orange
+        | made: robin |
+      * > dude dom fig
+        """
+        🔴 fig
+          robin
+          wren
+          wren ⑂ dew
+        """
+
+  Rule: A new dude goes in the dom of its caller
+
+    @roster:byname @dude:wren
+    Scenario Outline: A new dude goes in the dom of its caller
+      * > dude <sentence>
+        | made: robin |
+      * > dude dom elm
+        | robin |
+
+      Examples:
+        | sentence               |
+        | new robin              |
+        | new solo robin dom elm |
+
+  Rule: A dom in the sentence sets the dom of the dude
+
+    @roster:byname @dude:wren
+    Scenario Outline: A dom given in the sentence sets the dom of the dude
+      * > dude <sentence>
+        | made: robin |
+      * > dude dom fig
+        | robin |
+
+      Examples:
+        | sentence          |
+        | dom fig new robin |
+        | new robin dom fig |
+
+    @roster:byname @dude:wren
+    Scenario: A new dude with a dom and a color is in that dom
+      * > dude new robin dom elm color orange
+        | made: robin |
+      * > dude dom elm
+        | robin |
+      * > dude color robin
+        """
+        elm
+          robin
+        """
+      * > ls ~/elm/.claude/dudes
+        | robin |
 
   Rule: With no name new takes the next free number
 

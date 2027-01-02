@@ -101,7 +101,7 @@ Feature: Pieces
   Rule: A piece switch takes no name
 
     @roster:barnamed
-    Scenario: dude lark bar brain off is refused for a switch or sort
+    Scenario: dude lark bar brain off is refused
       * > dude lark bar brain off
         """
         bar brain off takes no name

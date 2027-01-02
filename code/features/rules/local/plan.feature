@@ -4,8 +4,8 @@ Feature: Plan
 
   Rule: A dude prints the plan of its id
 
-    Scenario: A plan of the Plans prints as it is
-      * > dude dude plan hall
+    Scenario: A dude with no name prints the plan of the Plans
+      * > dude plan hall
         """
         # Hall
 
@@ -14,8 +14,8 @@ Feature: Plan
         Each door opens on the lane.
         """
 
-    Scenario: A dude with no name prints the plan of the Plans
-      * > dude plan hall
+    Scenario: A plan of the Plans prints as it is
+      * > dude dude plan hall
         """
         # Hall
 

@@ -2,18 +2,6 @@
 Feature: Pomo
   Dude pomo puts a pomodoro in the bar: work, a break or a long break.
 
-  Rule: The bar shows the pomo
-
-    @pomo:work8
-    Scenario: Work session at 8 minutes
-      * > dude bar pomo
-        | 🍅 ███░░░░░░ |
-
-    @pomo:paused
-    Scenario: Paused at lunch
-      * > dude bar pomo
-        | 🍅 paused |
-
   Rule: Pomo starts work, a break or a long break
 
     @pomo:none
@@ -36,6 +24,18 @@ Feature: Pomo
         | pomo started: 15 min (long break) |
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
+
+  Rule: The bar shows the pomo
+
+    @pomo:work8
+    Scenario: Work session at 8 minutes
+      * > dude bar pomo
+        | 🍅 ███░░░░░░ |
+
+    @pomo:paused
+    Scenario: Paused at lunch
+      * > dude bar pomo
+        | 🍅 paused |
 
   Rule: A new pomo replaces the running one
 

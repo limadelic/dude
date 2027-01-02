@@ -2,14 +2,31 @@ Feature: Recap
   Abide is what keeps a dude on its rules.
   Recap keeps the path of the local over a compaction.
 
-  @roster:roosts
-  Rule: A compaction keeps only the path of the local
+  Rule: After a compaction the local says where it is and the cap
 
-    Scenario: Before a compaction
-      * > dude local < ~/precompact.json
-        """
-        The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
-        """
+    @roster:roosts
+    Scenario: dude recap and dude recap line, its default, print the same lines after a compaction
+      * > dude recap < ~/recap.json
+        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
+        | Tidy the whole local with dude set KEY WORDS |
+        | dude set KEY off cuts a line |
+        | 40 lines and 6 KB at most |
+        | Never cut or reword the riley line. |
+      * > dude recap line < ~/recap.json
+        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
+        | Tidy the whole local with dude set KEY WORDS |
+        | dude set KEY off cuts a line |
+        | 40 lines and 6 KB at most |
+        | Never cut or reword the riley line. |
+
+    @roster:roosts
+    Scenario: dude local after a compaction prints where the local is, how to tidy it and the cap
+      * > dude local < ~/compact.json
+        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
+        | Tidy the whole local with dude set KEY WORDS |
+        | dude set KEY off cuts a line |
+        | 40 lines and 6 KB at most |
+        | Never cut or reword the riley line. |
 
   @roster:roosts
   Rule: Before a compaction the words of the human go in the local
@@ -76,31 +93,14 @@ Feature: Recap
         - ship it
         """
 
-  Rule: After a compaction the local says where it is and the cap
+  @roster:roosts
+  Rule: A compaction keeps only the path of the local
 
-    @roster:roosts
-    Scenario: dude local after a compaction prints where the local is, how to tidy it and the cap
-      * > dude local < ~/compact.json
-        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-        | Tidy the whole local with dude set KEY WORDS |
-        | dude set KEY off cuts a line |
-        | 40 lines and 6 KB at most |
-        | Never cut or reword the riley line. |
-
-    @roster:roosts
-    Scenario: dude recap and dude recap line, its default, print the same lines after a compaction
-      * > dude recap < ~/recap.json
-        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-        | Tidy the whole local with dude set KEY WORDS |
-        | dude set KEY off cuts a line |
-        | 40 lines and 6 KB at most |
-        | Never cut or reword the riley line. |
-      * > dude recap line < ~/recap.json
-        | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
-        | Tidy the whole local with dude set KEY WORDS |
-        | dude set KEY off cuts a line |
-        | 40 lines and 6 KB at most |
-        | Never cut or reword the riley line. |
+    Scenario: Before a compaction
+      * > dude local < ~/precompact.json
+        """
+        The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
+        """
 
   Rule: A dude with a New section is told to merge it
 

@@ -4,18 +4,6 @@ Feature: Todo
 
   Rule: A name and a section print only that section
 
-    Scenario Outline: A dude local prints only the section that the verb names
-      * > dude lark <verb>
-        | lark |
-        | <line> |
-      Examples:
-        | verb  | line                          |
-        | riley | - keep the choir in tune      |
-        | todo  | 1  sing the high notes        |
-        | rules | 1  sing it loud               |
-        | plans | 1  book the hall              |
-        | cards | 1  #12: bake the bread, walter |
-
     Scenario Outline: Todos of one dude print in the shell
       * > dude <words>
         | <name> |
@@ -27,6 +15,18 @@ Feature: Todo
         | todo @lark | lark         | 1  sing the high notes |
         | dash todos | fig.dash     | no todos              |
         | trill todo | lark ⑂ trill | 1  hum the scales      |
+
+    Scenario Outline: A dude local prints only the section that the verb names
+      * > dude lark <verb>
+        | lark |
+        | <line> |
+      Examples:
+        | verb  | line                          |
+        | riley | - keep the choir in tune      |
+        | todo  | 1  sing the high notes        |
+        | rules | 1  sing it loud               |
+        | plans | 1  book the hall              |
+        | cards | 1  #12: bake the bread, walter |
 
     Scenario: The word cat before a section prints it
       * > dude lark cat todos

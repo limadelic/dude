@@ -1,6 +1,26 @@
 Feature: Claude
   A session that you start by hand with claude is a dude too.
 
+  Rule: The default dude made by hand goes off and on
+
+    @roster:handmade
+    Scenario: Off with no name stops the default dude
+      * > dude off
+        | off: dude |
+      * > dude dude.code on
+        | dude.code is on already |
+
+    @roster:handmade
+    Scenario: On with no name starts the default dude
+      * > dude off
+        | off: dude |
+      * > dude dude.code off
+        | off: dude.code |
+      * > dude on
+        | on: dude |
+      * > dude dude.code off
+        | dude.code is off already |
+
   Rule: A session made by hand is a dude too
 
     @roster:nodomlive
@@ -53,23 +73,3 @@ Feature: Claude
         """
           wren
         """
-
-  Rule: The default dude made by hand goes off and on
-
-    @roster:handmade
-    Scenario: Off with no name stops the default dude
-      * > dude off
-        | off: dude |
-      * > dude dude.code on
-        | dude.code is on already |
-
-    @roster:handmade
-    Scenario: On with no name starts the default dude
-      * > dude off
-        | off: dude |
-      * > dude dude.code off
-        | off: dude.code |
-      * > dude on
-        | on: dude |
-      * > dude dude.code off
-        | dude.code is off already |

@@ -59,7 +59,7 @@ Feature: Bar sort
   Rule: Sort takes no name
 
     @roster:barnamed
-    Scenario: dude lark bar sort is refused for a switch or sort
+    Scenario: dude lark bar sort is refused
       * > dude lark bar sort
         """
         bar sort takes no name

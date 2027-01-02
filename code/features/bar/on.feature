@@ -158,7 +158,7 @@ Feature: Bar on
   Rule: Bar on and bar off take no name
 
     @roster:barnamed
-    Scenario Outline: dude lark <words> is refused for a switch or sort
+    Scenario Outline: dude lark <words> is refused
       * > dude lark <words>
         """
         <out> takes no name
