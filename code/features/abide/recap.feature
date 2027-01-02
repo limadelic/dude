@@ -101,7 +101,6 @@ Feature: Recap
         """
         The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
         """
-      * > dude recap guard
 
   Rule: A dude with a New section is told to merge it
 
@@ -214,3 +213,11 @@ Feature: Recap
         | word  |
         | donny |
         | nope  |
+
+    @roster:roosts
+    Scenario: Recap guard prints nothing
+      * > dude recap donny
+        """
+        dude recap  # Before a compact, save what you typed in the local (dude hooks on runs it)
+        """
+      * > dude recap guard
