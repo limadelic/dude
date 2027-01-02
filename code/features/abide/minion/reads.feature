@@ -37,7 +37,7 @@ Feature: What the main session can read
     * > dude minion < ~/read/read_picture_walter.json
 
   @roster:pictures
-  Scenario: A dude not in the pictures is told to ask
+  Scenario: A dude not in the pictures is told to ask for a picture
     * > dude minion < ~/read/read_picture_donny.json
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
@@ -45,9 +45,9 @@ Feature: What the main session can read
 
   @roster:linked
   Scenario Outline: A dude can read a skill <way>
-    * > dude minion < ~/local/local_link.json
+    * > dude minion < ~/read/read_lookup.json
       """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
       """
     * > dude minion < ~/<input>
 
