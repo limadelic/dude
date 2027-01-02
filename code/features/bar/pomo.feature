@@ -36,6 +36,8 @@ Feature: Pomo
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
 
+  Rule: A new pomo replaces the running one
+
     @pomo:none
     Scenario: A second pomo replaces the running one
       * > dude pomo
@@ -45,7 +47,7 @@ Feature: Pomo
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
 
-  Rule: Minus words are said after the phase
+  Rule: -sound and -msg go before or after the phase
 
     @pomo:none
     Scenario: Pomo break with both minus words says so

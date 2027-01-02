@@ -143,7 +143,7 @@ Feature: Pieces shown
         no piece named foo, pick from: brain, pomo, sun, moon, models, account
         """
 
-  Rule: Other words print the usage
+  Rule: A line that bar does not know prints the usage
 
     @roster:whoami
     Scenario: Other words print the usage

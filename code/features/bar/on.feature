@@ -127,7 +127,7 @@ Feature: On and off
       * > dude bar off
         | bar is off already |
 
-  Rule: Another status line or broken settings stay
+  Rule: A status line that is not the bar, or broken settings, stay
 
     @roster:whoami @settings:other_bar
     Scenario: Bar on leaves the status line of another tool as it is

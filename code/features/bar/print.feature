@@ -9,6 +9,17 @@ Feature: Print
         🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
         """
 
+    @roster:barred @roster:barless
+    Scenario: dude bar gets no input from the status line, so it prints the bar it drew
+      * > dude bar < ~/status_line.json
+        """
+        🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+        """
+      * > dude bar < /dev/null
+        """
+        🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+        """
+
   Rule: Piece words print only those pieces
 
     @roster:barred
@@ -105,16 +116,3 @@ Feature: Print
     Scenario: With the bar off and no saved bar it says to put it on
       * > dude bar
         | the bar is off, put it on with: dude bar on |
-
-  Rule: With no input it prints the bar it drew
-
-    @roster:barred @roster:barless
-    Scenario: dude bar gets no input from the status line, so it prints the bar it drew
-      * > dude bar < ~/status_line.json
-        """
-        🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
-        """
-      * > dude bar < /dev/null
-        """
-        🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
-        """
