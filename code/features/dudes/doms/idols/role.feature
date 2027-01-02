@@ -13,7 +13,7 @@ Feature: Role
       * > dude otter role
         | otter  runs the otter core |
 
-  Rule: A fork prints the role line of its parent
+  Rule: A fork prints the role line of its idol
 
     @roster:roledgone
     Scenario: A fork of a removed idol prints the role line of its parent

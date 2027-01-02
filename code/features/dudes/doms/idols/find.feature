@@ -55,7 +55,7 @@ Feature: Find
         | rec |
         | rec.benito ⑂ pup |
 
-  Rule: A glob lists the idols and their forks
+  Rule: A name with a star lists the idols and their forks
 
     @roster:benito
     Scenario: An idol glob lists the idols and their forks
