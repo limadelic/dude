@@ -1,4 +1,3 @@
-@roster:sections
 Feature: Add
 
   Rule: An item goes in its section after the last item

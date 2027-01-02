@@ -138,7 +138,7 @@ Feature: One dude
 
   Rule: Rm leaves the other dudes as they are
 
-    @roster:retired @roster:empty
+    @roster:empty
     Scenario: Removing one dude leaves the other one on
       * > dude new
         | made: dude |
@@ -196,7 +196,7 @@ Feature: One dude
 
   Rule: -rm says so when it can not bring the dude back
 
-    @roster:retired @roster:pipless
+    @roster:pipless
     Scenario: -rm of a removed dude with no session says so and keeps it removed
       * > dude pip -rm
         """
@@ -207,14 +207,14 @@ Feature: One dude
         no dudes yet, start with: dude yolo
         """
 
-    @roster:retired @roster:pipless
+    @roster:pipless
     Scenario: -rm of a live dude that was removed says it is on already
       * > dude new pip
         | made: pip |
       * > dude pip -rm
         | pip is on already |
 
-    @roster:retired @roster:pipless
+    @roster:pipless
     Scenario: -rm of an off dude that was removed says it is off
       * > dude new pip
         | made: pip |
@@ -249,7 +249,7 @@ Feature: One dude
         | gull |
         | heron |
 
-    @roster:retired @roster:busy
+    @roster:busy
     Scenario: Rm does not take out a busy dude
       * > dude heron rm
         | heron is busy, try again when the work is done |

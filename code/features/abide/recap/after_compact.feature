@@ -28,7 +28,7 @@ Feature: After compact
 
   Rule: A dude with a New section is told to merge it
 
-    @roster:roosts @roster:roostfat
+    @roster:roostfat
     Scenario: After a compaction a local with a New section is told to merge it and to tidy it
       * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
         """

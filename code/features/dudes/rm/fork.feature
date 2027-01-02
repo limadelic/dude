@@ -200,19 +200,19 @@ Feature: Fork
       * > dude dew -rm
         | heron ⑂ dew is on already |
 
-    @roster:retired @roster:alone
+    @roster:alone
     Scenario: -rm of a live dude says it is on already
       * > dude -rm
         | dude is on already |
 
-    @roster:retired @roster:alone
+    @roster:alone
     Scenario: -rm of a live dude by name says it is on already
       * > dude dude -rm
         | dude is on already |
 
   Rule: A short name that two forks have asks for the full one
 
-    @roster:retired @roster:removedfork
+    @roster:removedfork
     Scenario: -rm by a short name that two forks have asks for the full one
       * > dude dew -rm
         | more than one dude named dew: heron ⑂ dew, plum ⑂ dew |

@@ -9,7 +9,7 @@ Feature: Print
         🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
         """
 
-    @roster:barred @roster:barless
+    @roster:barless
     Scenario: dude bar gets no input from the status line, so it prints the bar it drew
       * > dude bar < ~/status_line.json
         """
@@ -48,7 +48,7 @@ Feature: Print
         🧠 █████░░░░ 🌞 ░░░░░░░░░
         """
 
-    @roster:barred @roster:barmodels
+    @roster:barmodels
     Scenario: dude bar models prints only the models
       * > dude bar models
         """
@@ -57,7 +57,7 @@ Feature: Print
 
   Rule: The account shows the login name or its mark
 
-    @roster:barred @roster:barlogin
+    @roster:barlogin
     Scenario: Dude bar account shows walter for the login walter@example.com, with no mark
       * > dude bar account
         | walter |
@@ -112,7 +112,7 @@ Feature: Print
       * > dude bar account
         | nothing to show for account |
 
-    @roster:barred @roster:barless
+    @roster:barless
     Scenario: With the bar off and no saved bar it says to put it on
       * > dude bar
         | the bar is off, put it on with: dude bar on |

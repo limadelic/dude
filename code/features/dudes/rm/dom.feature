@@ -65,7 +65,7 @@ Feature: Dom
 
   Rule: A removed dom keeps its forks, struck
 
-    @roster:painted @roster:faded
+    @roster:faded
     Scenario: A removed dom keeps its forks in the list
       * > dude dom plum rm
         """
@@ -97,7 +97,7 @@ Feature: Dom
 
   Rule: A fork goes and comes back with the dom of its parent
 
-    @roster:painted @roster:faded
+    @roster:faded
     Scenario: A fork with no dom of its own goes and comes back with its parent
       * > dude dom plum rm
         """
@@ -146,7 +146,7 @@ Feature: Dom
 
   Rule: A fork with a dom of its own stays
 
-    @roster:painted @roster:forkdom
+    @roster:forkdom
     Scenario: A fork with a dom of its own stays when the dom of its parent goes
       * > dude dom plum rm
         """

@@ -65,7 +65,7 @@ Feature: Removed name
       * > dude ls
         | walter |
 
-    @roster:walters @roster:waltersfork
+    @roster:waltersfork
     Scenario: The fork of the removed walter stays with walter1
       * > dude walter mv sage dom plum
         """

@@ -17,7 +17,7 @@ Feature: Sets
         on: wren
         """
 
-    @roster:allfilter @roster:painted
+    @roster:painted
     Scenario: All color paints each dude and fork, no removed one
       * > dude fig.lark rm
         | removed: fig.lark |

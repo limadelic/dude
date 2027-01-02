@@ -105,7 +105,7 @@ Feature: On and off
 
   Rule: A piece on puts the bar on
 
-    @roster:whoami @roster:barless
+    @roster:barless
     Scenario: A piece on with the bar off shows in the bar after a turn
       * > dude bar
         | the bar is off, put it on with: dude bar on |

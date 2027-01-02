@@ -18,7 +18,7 @@ Feature: Nags
 
   Rule: A compact summary is no nag
 
-    @roster:nagged @roster:summary @jobs:summary
+    @roster:summary @jobs:summary
     Scenario: A compact summary is no nag
       * > dude nags
         | 1  fig.ash |

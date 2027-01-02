@@ -53,7 +53,7 @@ Feature: The local of the parent
 
   Rule: A new fork starts with its own local
 
-    @roster:locals @roster:movedkit
+    @roster:movedkit
     Scenario: A new fork after the mv of its name starts with an empty local
       * > dude "otter ⑂ kit" mv "otter ⑂ pip"
         | otter ⑂ kit is otter ⑂ pip now |
@@ -64,7 +64,7 @@ Feature: The local of the parent
         # otter ⑂ kit
         """
 
-    @roster:locals @roster:kept
+    @roster:kept
     Scenario: A local that was there before stays when a new fork takes its name
       * > dude otter new fork kit
         | made: otter ⑂ kit |
@@ -300,7 +300,7 @@ Feature: The local of the parent
         - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md
         """
 
-    @roster:locals @roster:noid
+    @roster:noid
     Scenario: A fork of a dude with no session is refused and the dude stays in solos
       * > dude otter new fork kit
         | otter has no session |

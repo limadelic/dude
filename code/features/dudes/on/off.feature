@@ -74,7 +74,7 @@ Feature: Off
 
   Rule: Off after a clear keeps the new session
 
-    @roster:offrow @roster:clearoff
+    @roster:clearoff
     Scenario: Off of an off dude keeps the session that on resumes
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the job state sessionId before the clear.
       The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the resumeSessionId of the same job state.
@@ -99,7 +99,7 @@ Feature: Off
           1  dude
         """
 
-    @roster:removedlive @roster:nodomlive
+    @roster:nodomlive
     Scenario: An off dude shows plain and comes back on
       * > dude off wren
         | off: wren |

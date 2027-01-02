@@ -106,7 +106,7 @@ Feature: Dom
 
   Rule: A removed fork stays behind
 
-    @roster:moving @roster:leftfork
+    @roster:leftfork
     Scenario: A removed fork stays behind and gets no line of its own
       * > dude wren mv plum
         """
@@ -120,12 +120,12 @@ Feature: Dom
 
   Rule: A dom without mv says how to move
 
-    @roster:moving @roster:renaming
+    @roster:renaming
     Scenario: A dom without mv says how to move
       * > dude otter dom plum
         | move it with: dude otter mv dom plum |
 
-    @roster:moving @roster:renaming
+    @roster:renaming
     Scenario: A dom without mv says how to move for a role
       * > dude oak dom plum
         | move it with: dude oak mv dom plum |
@@ -179,7 +179,7 @@ Feature: Dom
 
   Rule: An off dude or fork stops the move, nothing changes
 
-    @roster:moving @roster:offfork
+    @roster:offfork
     Scenario: An off fork stops the move, nothing changes
       * > dude wren mv plum
         | wren ⑂ dew is off |
@@ -189,7 +189,7 @@ Feature: Dom
           ~wren
         """
 
-    @roster:moving @roster:switched
+    @roster:switched
     Scenario: An off dude stops the move, nothing changes
       * > dude wren mv elm
         | wren is off |

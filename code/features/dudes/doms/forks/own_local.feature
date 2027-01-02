@@ -25,7 +25,7 @@ Feature: Own local
         - water the sprouts
         """
 
-    @roster:whoami @roster:roled
+    @roster:roled
     Scenario: A fork name before local prints the local of that fork
       * > dude "wren ⑂ sprig" local
         """
@@ -72,13 +72,13 @@ Feature: Own local
         | 1  water the sprouts |
         | 2  call the yard |
 
-    @roster:roled @roster:katlive
+    @roster:katlive
     Scenario: A live dude that is the short name of a fork prints the fork's todo lines
       * > dude kat todo
         | sam ⑂ kat |
         | 1  sheet: write it |
 
-    @roster:whoami @roster:forkshort @dude:lark
+    @roster:forkshort @dude:lark
     Scenario: A full fork name before todo prints the todo of that fork
       * > dude "lark ⑂ local" todo
         """
@@ -115,7 +115,7 @@ Feature: Own local
 
   Rule: A command word before todo is the section of the caller
 
-    @roster:whoami @roster:forkshort @dude:lark
+    @roster:forkshort @dude:lark
     Scenario: A command word before todo is the caller's section, not a fork's
       * > dude local todo
         """

@@ -158,7 +158,7 @@ Feature: Name
 
   Rule: A live fork keeps its session when its parent is renamed
 
-    @roster:renaming @roster:forkmv
+    @roster:forkmv
     Scenario: A live fork keeps its session when its parent gets a new name
       * > dude wren mv moss
         | wren is moss now             |
@@ -170,7 +170,7 @@ Feature: Name
           otter ⑂ dew
         """
 
-    @roster:renaming @roster:forkmv
+    @roster:forkmv
     Scenario: A live fork comes back with its parent's old name
       * > dude wren mv moss
         | wren is moss now             |
@@ -186,7 +186,7 @@ Feature: Name
 
   Rule: After a clear a dude can get a new name
 
-    @roster:renaming @roster:clearing
+    @roster:clearing
     Scenario: After a clear a dude can get a new name
       * > dude lark mv robin
         | lark is robin now |
@@ -197,7 +197,7 @@ Feature: Name
 
   Rule: A fork with a new name keeps its task
 
-    @roster:renaming @roster:plainfork
+    @roster:plainfork
     Scenario: A fork of a dude with no dom moves its task to the plain name
       * > dude "api ⑂ kit" set task write the sheet
       * > dude "api ⑂ kit" mv kat
@@ -207,7 +207,7 @@ Feature: Name
         | task: write the sheet |
         | plan: ship it |
 
-    @roster:renaming @roster:removedparent
+    @roster:removedparent
     Scenario: A fork of a removed dude moves its task to the plain name
       * > dude "api ⑂ kit" mv kat
         | api ⑂ kit is kat now |
@@ -318,7 +318,7 @@ Feature: Name
 
   Rule: A dude in a dom with no label keeps its name
 
-    @roster:renaming @roster:folders
+    @roster:folders
     Scenario: A dude in a dom with no label keeps its name
       * > dude elm.wren mv crow
         | no label for elm |

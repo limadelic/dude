@@ -2,12 +2,12 @@ Feature: Global
 
   Rule: Eli global prints each fault of the global
 
-    @roster:checked @roster:bulleted
+    @roster:bulleted
     Scenario: Eli global prints each fault of the global CLAUDE.md
       * > dude eli global
         | ~/.claude/CLAUDE.md:10 Core rules bullets 8 > 7 |
 
-    @roster:checked @roster:lean
+    @roster:lean
     Scenario: Eli global prints nothing when the global CLAUDE.md is clean
       * > cat ~/.claude/CLAUDE.md
         """
@@ -17,7 +17,7 @@ Feature: Global
         """
       * > dude eli global
 
-    @roster:checked @roster:starred
+    @roster:starred
     Scenario: Eli global names a shortcut marked with a star in place of a dash
       * > dude eli global
         | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |

@@ -8,7 +8,7 @@ Feature: Local
         | local/shape "## Plans" must come right after "## Riley" |
         | local/keyed must be "- <key>: <words>"                  |
 
-    @roster:whoami @roster:tidy @dude:dusk
+    @roster:tidy @dude:dusk
     Scenario: Eli local prints nothing when the local of this session is clean
       * > cat ~/fig/.claude/silos/dusk/CLAUDE.local.md
         """
@@ -63,7 +63,7 @@ Feature: Local
       * > dude eli local
         | no local at ~/fig/.claude/silos/dusk/CLAUDE.local.md |
 
-    @roster:plain @roster:plainless
+    @roster:plainless
     Scenario: Eli local with no local file says so
       * > dude eli local
         | no local at ~/fig/.claude/silos/dude/CLAUDE.local.md |

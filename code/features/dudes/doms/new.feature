@@ -88,7 +88,7 @@ Feature: New
 
   Rule: With no dude folder, new still makes the dom
 
-    @roster:finches @roster:freenewbare
+    @roster:freenewbare
     Scenario: New makes the dom when the dude folder is not there
       * > dude new dom zulu 🦓
         | made: 🦓 zulu |

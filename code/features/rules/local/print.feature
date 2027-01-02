@@ -73,7 +73,7 @@ Feature: Print
         | riley |
         | RILE  |
 
-    @roster:whoami @roster:bloom @dude:sprig
+    @roster:bloom @dude:sprig
     Scenario: Local shows its New section and its todo
       * > dude local new
         """
@@ -90,7 +90,7 @@ Feature: Print
 
   Rule: A dude name before local prints its local
 
-    @roster:whoami @roster:roled
+    @roster:roled
     Scenario: A dude name before local prints the whole local of that dude
       * > dude lark local
         """
@@ -118,7 +118,7 @@ Feature: Print
 
   Rule: The local is found from the session or the folder
 
-    @roster:whoami @roster:plum
+    @roster:plum
     Scenario Outline: With no dude in context the nearest local up the folders is the one
       * > cd <stand>
       * > dude local
@@ -133,13 +133,13 @@ Feature: Print
         | ~/plum/figs | ~/plum/CLAUDE.local.md      |
         | ~/plum/wren | ~/plum/wren/CLAUDE.local.md |
 
-    @roster:whoami @roster:sprigless @dude:sprig
+    @roster:sprigless @dude:sprig
     Scenario: In its session a dude has its own local in any folder
       * > cd ~/work/plot/bed
       * > dude local
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
-    @roster:whoami @roster:sprigless @dude:moth
+    @roster:sprigless @dude:moth
     Scenario: A named session with no row shows the local of its folder
       * > cd ~/work/plot/bed
       * > dude local
@@ -204,19 +204,19 @@ Feature: Print
       * > dude local nothing
         | no section named nothing |
 
-    @roster:whoami @roster:roled
+    @roster:roled
     Scenario: A dude name before local with no local says so
       * > dude fig.dash local
         | no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
 
   Rule: With no dude and no local it says how to start one
 
-    @roster:whoami @roster:none
+    @roster:none
     Scenario: Local with no dude and no local above says how to start one
       * > dude local
         | no local here or above, start one with: dude set KEY WORDS |
 
-    @roster:plain @roster:none
+    @roster:none
     Scenario: A section word with no dude at all follows the folder like local
       * > dude todo
         | no local here or above, start one with: dude set KEY WORDS |

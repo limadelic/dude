@@ -1,4 +1,4 @@
-@roster:sections @roster:globalcut
+@roster:globalcut
 Feature: Rm
 
   Rule: Rm cuts the numbers in any order and prints the path

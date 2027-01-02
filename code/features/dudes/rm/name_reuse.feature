@@ -122,7 +122,7 @@ Feature: Name reuse
 
   Rule: A live dude takes the name from a removed one
 
-    @roster:removedfree @claude:trusts_fig @roster:removedlive
+    @claude:trusts_fig @roster:removedlive
     Scenario: A live session renamed to dude takes the name
       * > dude -rm dude
         """
@@ -132,7 +132,7 @@ Feature: Name reuse
 
   Rule: A live dude with the name of a removed one gets a new name
 
-    @roster:removedfree @claude:trusts_fig @roster:removedmv
+    @claude:trusts_fig @roster:removedmv
     Scenario: A live dude with the name of a removed one gets a new name
       * > dude dude mv quill
         """

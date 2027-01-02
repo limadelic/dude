@@ -36,7 +36,7 @@ Feature: Order
 
   Rule: Sort says which dom it sorted
 
-    @roster:sorting @roster:figforks
+    @roster:figforks
     Scenario Outline: Sort says which dom it sorted
       * > dude <command>
         | sorted: fig |

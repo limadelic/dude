@@ -173,7 +173,7 @@ Feature: By number
         | lark |
         | no todos |
 
-    @roster:roled @roster:plum
+    @roster:plum
     Scenario: A cut by number in a plain shell prints its path like set does
       * > cd ~/plum/figs
       * > dude set role nest

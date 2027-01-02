@@ -56,7 +56,7 @@ Feature: Message
       * > dude finch off
         | finch is off already |
 
-    @roster:switched @roster:diedon
+    @roster:diedon
     Scenario: A message to a dude whose session ended says it is off
       * > dude wren the rug ties the room
         """

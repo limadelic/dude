@@ -31,7 +31,7 @@ Feature: Names
 
   Rule: A verb with no name means dude or the caller
 
-    @roster:empty @roster:sent
+    @roster:sent
     Scenario Outline: A verb with no name means dude
       * > dude <sentence>
         | no dude named dude |
@@ -143,7 +143,7 @@ Feature: Names
         | line                 | out                                          |
         | local riley          | no local here or above, start one with: dude set KEY WORDS |
 
-    @roster:order @roster:stops
+    @roster:stops
     Scenario: A name that is no dude with hooks on says so and writes no settings.json
       * > dude walter hooks on
         | no dude named walter |
