@@ -1,7 +1,9 @@
 require_relative '../../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
+require_relative '../../../local/caller_local'
 require_relative 'list_rows'
+require_relative 'own_rows'
 
 module Dude
   module Interface
@@ -11,6 +13,7 @@ module Dude
           Grammar = Interface::Grammar
           include Grammar
           SETS = Filters::SETS
+          CallerLocal = Local::CallerLocal
 
           def initialize(words, registry)
             @words = words
@@ -30,11 +33,16 @@ module Dude
 
           def off
             found = narrowed
-            clear(found, (1..found.size).to_a)
+            rows = OwnRows.new(owner, found)
+            numbers = rows.numbers
+            rows.check(numbers)
+            clear(found, numbers)
           end
 
           def rm(numbers)
-            clear(narrowed, numbers)
+            found = narrowed
+            OwnRows.new(owner, found).check(numbers)
+            clear(found, numbers)
           end
 
           private
@@ -54,6 +62,10 @@ module Dude
 
           def narrowed
             ListRows.new(@words, @registry, @sources, @kind).call
+          end
+
+          def owner
+            CallerLocal.new(@registry).name if @kind == 'nags'
           end
 
           def clear(found, numbers)

@@ -45,3 +45,36 @@ Feature: Off and rm clear the nags and the loops of a set
     * > dude dom bay -nags
       | 🌊 bay |
       | bay.sand |
+
+  @dude:bay.reed
+  Scenario: A dude cuts its own nag with the number it saw
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |
+    * > dude nags rm 2
+      | 2  bay.reed |
+    * > dude nags
+      | ash.wren |
+
+  @dude:bay.reed
+  Scenario: A dude can not cut the nag of another dude
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |
+    * > dude nags rm 1
+      """
+      nag 1 belongs to ash.wren, only ash.wren or the human cuts it
+      """
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |
+
+  @dude:bay.reed
+  Scenario: Nags off typed by a dude cuts only its own
+    * > dude nags
+      | 1  ash.wren |
+      | 2  bay.reed |
+    * > dude nags off
+      | 2  bay.reed |
+    * > dude nags
+      | ash.wren |
