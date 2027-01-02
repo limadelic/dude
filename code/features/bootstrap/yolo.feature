@@ -8,7 +8,9 @@ Feature: Yolo
     @claude:echo
     Scenario: Yolo starts the agent view with the skip flag
       * > dude yolo
-        | --dangerously-skip-permissions |
+        """
+        agents --dangerously-skip-permissions
+        """
 
   @roster:none
   Rule: With no dude at all, a command says to start with yolo

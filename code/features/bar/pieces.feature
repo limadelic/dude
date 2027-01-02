@@ -6,11 +6,24 @@ Feature: Pieces
     @roster:whoami
     Scenario: A piece goes off and on again
       * > dude bar brain off
-        | brain is off |
+        """
+        brain is off
+        """
       * > dude bar sort
-        | brain off |
+        """
+        bar off
+        brain off
+        pomo off
+        sun on
+        moon on
+        models on
+        account off
+        """
       * > dude bar brain on
-        | brain is on |
+        """
+        bar is on
+        brain is on
+        """
 
     @roster:whoami
     Scenario: A piece that is off by default can be on

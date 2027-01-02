@@ -7,9 +7,13 @@ Feature: Pomo
     @pomo:none
     Scenario: Pomo with no word starts work
       * > dude pomo
-        | pomo started: 25 min (work) |
+        """
+        pomo started: 25 min (work)
+        """
       * > dude bar pomo
-        | 🍅 ░░░░░░░░░ |
+        """
+        🍅 ░░░░░░░░░
+        """
 
     @pomo:none
     Scenario: Pomo break starts a break

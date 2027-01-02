@@ -6,15 +6,26 @@ Feature: Book
     @roster:empty
     Scenario: A new user makes a dom and a solo, then turns the solo off and on
       * > dude new dom lanes 🎳
-        | made: 🎳 lanes |
+        """
+        made: 🎳 lanes
+        """
       * > dude new solo walter dom lanes
-        | made: walter |
+        """
+        made: walter
+        """
       * > dude walter off
-        | off: walter |
+        """
+        off: walter
+        """
       * > dude walter on
-        | on: walter |
+        """
+        on: walter
+        """
       * > dude dom lanes
-        | walter |
+        """
+        🎳 lanes
+          walter
+        """
 
   Rule: Chapter 1: a dude is made, goes off, comes back
 

@@ -7,7 +7,9 @@ Feature: Names
     @roster:order
     Scenario Outline: <command> takes <name> in either order
       * > dude <line>
-        | <out> |
+        """
+        <out>
+        """
 
       Examples:
         | name   | command | line               | out                 |

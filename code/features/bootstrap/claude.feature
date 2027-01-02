@@ -6,9 +6,13 @@ Feature: Claude
     @roster:handmade
     Scenario: Off with no name stops the default dude
       * > dude off
-        | off: dude |
+        """
+        off: dude
+        """
       * > dude dude.code on
-        | dude.code is on already |
+        """
+        dude.code is on already
+        """
 
     @roster:handmade
     Scenario: On with no name starts the default dude

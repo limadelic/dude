@@ -7,7 +7,9 @@ Feature: Bar on
     @roster:whoami
     Scenario: Bar on with no settings writes the dude bar
       * > dude bar on
-        | bar is on |
+        """
+        bar is on
+        """
       * > grep -c "dude bar" ~/.claude/settings.json
         """
         1

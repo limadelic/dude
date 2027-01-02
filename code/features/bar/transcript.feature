@@ -6,4 +6,6 @@ Feature: Transcript
 
     Scenario: A scan of the transcripts completes
       * > dude transcript scan
-        | scan complete |
+        """
+        scan complete
+        """
