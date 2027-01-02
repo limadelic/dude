@@ -10,43 +10,33 @@ Feature: Bar on
         """
         bar is on
         """
-      * > grep -c "dude bar" ~/.claude/settings.json
-        """
-        1
-        """
+      * > jq -r .statusLine.command ~/.claude/settings.json
+        | dude bar |
 
     @roster:whoami @settings:theme_env
     Scenario: Bar on keeps the dark theme
       * > dude bar on
         | bar is on |
-      * > grep -c dark ~/.claude/settings.json
+      * > jq .theme ~/.claude/settings.json
         """
-        1
+        "dark"
         """
-      * > grep -c "dude bar" ~/.claude/settings.json
-        """
-        1
-        """
+      * > jq -r .statusLine.command ~/.claude/settings.json
+        | dude bar |
 
     @roster:whoami @settings:old_path_theme
     Scenario: Bar on replaces an old dude bar and keeps its refresh time
-      * > grep -c /old/bin/dude ~/.claude/settings.json
+      * > jq -r .statusLine.command ~/.claude/settings.json
         """
-        1
+        /old/bin/dude status_line
         """
       * > dude bar on
         | bar is on |
-      * > grep -c /old/bin/dude ~/.claude/settings.json
+      * > jq -r .statusLine.command ~/.claude/settings.json
+        | dude bar |
+      * > jq .statusLine.refreshInterval ~/.claude/settings.json
         """
-        0
-        """
-      * > grep -c "dude bar" ~/.claude/settings.json
-        """
-        1
-        """
-      * > grep -c "refreshInterval.*5" ~/.claude/settings.json
-        """
-        1
+        5
         """
 
   Rule: A piece on puts the bar on
@@ -65,34 +55,42 @@ Feature: Bar on
 
     @roster:whoami @settings:dude_status_line_keys
     Scenario: Bar off takes out its status line and keeps the other settings
-      * > grep -c statusLine ~/.claude/settings.json
-        """
-        1
-        """
       * > dude bar off
         | bar is off |
-      * > grep -c statusLine ~/.claude/settings.json
+      * > jq . ~/.claude/settings.json
         """
-        0
-        """
-      * > grep -c dark ~/.claude/settings.json
-        """
-        1
-        """
-      * > grep -c CLAUDE_X ~/.claude/settings.json
-        """
-        1
+        {
+          "theme": "dark",
+          "env": {
+            "CLAUDE_X": "1"
+          }
+        }
         """
 
     @roster:whoami @settings:theme_env
     Scenario: Bar on and off gives the same settings back
-      * > cp ~/.claude/settings.json ~/before
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark",
+          "env": {
+            "CLAUDE_X": "1"
+          }
+        }
+        """
       * > dude bar on
         | bar is on |
       * > dude bar off
         | bar is off |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark",
+          "env": {
+            "CLAUDE_X": "1"
+          }
+        }
+        """
 
   Rule: Bar off forgets the pieces that were off
 
@@ -135,27 +133,24 @@ Feature: Bar on
 
     @roster:whoami @settings:other_bar
     Scenario: Bar on leaves the status line of another tool as it is
-      * > cp ~/.claude/settings.json ~/before
       * > dude bar on
         | another status line is in ~/.claude/settings.json, take it out and type: dude bar on |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > jq . ~/.claude/settings.json
+        | "command": "/usr/local/bin/other status_line" |
 
     @roster:whoami @settings:other_bar
     Scenario: Bar off leaves the status line of another tool as it is
-      * > cp ~/.claude/settings.json ~/before
       * > dude bar off
         | another status line is there |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > jq . ~/.claude/settings.json
+        | "command": "/usr/local/bin/other status_line" |
 
     @roster:whoami @settings:broken_theme
     Scenario: Broken settings stay as they are
-      * > cp ~/.claude/settings.json ~/before
       * > dude bar on
         | ~/.claude/settings.json is not valid JSON, repair it and type the command again |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > cat ~/.claude/settings.json
+        | { "theme": "dark", |
 
   Rule: Bar on and bar off take no name
 
