@@ -24,6 +24,11 @@ Feature: Names
       * > dude on @rm
         | rm is on already |
 
+    @roster:order
+    Scenario: A message with @ gets the words
+      * > dude @walter hi there
+        | “hi there” → sent to walter |
+
   Rule: A verb with no name means dude or the caller
 
     @roster:empty @roster:sent
@@ -91,11 +96,6 @@ Feature: Names
     Scenario: A message with @ inside its text is text
       * > dude @walter ask @kent
         | “ask @kent” → sent to walter |
-
-    @roster:order
-    Scenario: A message with @ gets the words
-      * > dude @walter hi there
-        | “hi there” → sent to walter |
 
     @roster:order
     Scenario: A lone @ in a quoted message is text

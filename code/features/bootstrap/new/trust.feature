@@ -21,7 +21,7 @@ Feature: Trust
       * > dude new robin
         | made: robin |
 
-  Rule: An untrusted folder fails with the hint
+  Rule: When claude is not ready, new says what to type
 
     @claude:untrusted
     Scenario: An untrusted folder with no terminal fails

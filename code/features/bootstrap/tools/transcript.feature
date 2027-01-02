@@ -1,7 +1,7 @@
 @roster:stops
 Feature: Transcript
 
-  Rule: A scan of the transcripts completes
+  Rule: Transcript scan says when it is complete
 
     Scenario: A scan of the transcripts completes
       * > dude transcript scan

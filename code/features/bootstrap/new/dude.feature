@@ -113,7 +113,7 @@ Feature: Dude
           wren
         """
 
-  Rule: A color in the sentence still makes the dude
+  Rule: New takes a color too
 
     @roster:byname @dude:wren
     Scenario Outline: A color in the same sentence still makes the dude
@@ -132,17 +132,7 @@ Feature: Dude
         | new robin color orange         |
         | new robin color orange dom elm |
 
-  Rule: New writes the row of the dude in the roster
-
-    @roster:freenewbare
-    Scenario: A dude with no dom is a solo dude, and its home is its own folder
-      * > cd ~/fig
-      * > dude new robin
-        | made: robin |
-      * > dude solos
-        | robin |
-      * > ls ~/fig/.claude/dudes
-        | robin |
+  Rule: New keeps the dudes of an old roster
 
     @roster:oldroster
     Scenario: A new dude goes into the old roster file, next to the solo wren
@@ -159,7 +149,7 @@ Feature: Dude
         projects
         """
 
-  Rule: A name with @ is a dude
+  Rule: With @ a command word can be a name
 
     @roster:freenew
     Scenario: New with @rm and @walter makes the dudes

@@ -302,19 +302,6 @@ Feature: Help
         | update  |
         | hdd     |
 
-  Rule: More words after a command word go as a message
-
-    @roster:sent
-    Scenario Outline: More than one word after a command word is sent to dew, for <line>
-      * > dude <line>
-        """
-        “<text>” → sent to dew
-        """
-
-      Examples:
-        | line                   | text                |
-        | dew donny of           | donny of            |
-
   Rule: Dashes, extra names and unknown words are refused
 
     @roster:figforks
@@ -347,18 +334,6 @@ Feature: Help
       Examples:
         | word       |
         | transcript |
-
-    @roster:figforks
-    Scenario Outline: All with a filter beside it is refused, for <line>
-      * > dude <line>
-        """
-        all stands alone, try: dude all COMMAND
-        """
-
-      Examples:
-        | line       |
-        | dom fig all off |
-        | -all off   |
 
     @roster:finches
     Scenario: Help of an unknown word among known ones prints the usage

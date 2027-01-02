@@ -1,6 +1,6 @@
 Feature: Solo
 
-  Rule: A name alone makes a dude in its folder
+  Rule: A name alone makes a dude with no dom in your folder
 
     @roster:freenewbare
     Scenario: A name alone with no session makes a dude in the folder it is typed in
@@ -34,6 +34,16 @@ Feature: Solo
       * > dude new robin
         | made: robin |
       * > ls ~/loon/.claude/dudes
+        | robin |
+
+    @roster:freenewbare
+    Scenario: A dude with no dom is a solo dude, and its home is its own folder
+      * > cd ~/fig
+      * > dude new robin
+        | made: robin |
+      * > dude solos
+        | robin |
+      * > ls ~/fig/.claude/dudes
         | robin |
 
   Rule: A dude with no dom lives as the other dudes
