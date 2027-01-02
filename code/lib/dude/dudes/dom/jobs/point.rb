@@ -3,7 +3,7 @@ require_relative '../folder'
 require_relative 'place'
 require_relative 'relabel'
 require_relative '../../roster'
-require_relative '../../roster/pointing'
+require_relative 'pointing'
 require_relative '../../../env'
 require_relative '../../../files'
 require_relative '../../../refusal'
@@ -15,7 +15,7 @@ module Dude
       module Jobs
         class Point
           Roster = Dudes::Roster
-          Pointing = Roster::Pointing
+          Pointing = Dudes::Dom::Jobs::Pointing
           MV = %w[dom mv].freeze
 
           def self.form(args)

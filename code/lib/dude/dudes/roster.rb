@@ -1,7 +1,7 @@
 require_relative 'roster/reader'
 require_relative 'parentage'
 require_relative 'roster/parents'
-require_relative 'roster/pointing'
+require_relative 'dom/jobs/pointing'
 require_relative 'roster/lock'
 require_relative 'roster/migos'
 require_relative 'roster/renamer'
@@ -10,6 +10,8 @@ require_relative 'roster/store'
 module Dude
   module Dudes
     class Roster
+      Pointing = Dudes::Dom::Jobs::Pointing
+
       def initialize(
         path = Reader.path,
         store: Store.new(path), parents: Parents.new, lock: Lock.new(path)

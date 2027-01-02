@@ -202,7 +202,7 @@ module Dude
 
           before do
             stub(roster).rows { rows }
-            stub(Roster::Pointing).new(rows, registry) { pointing }
+            stub(Dom::Jobs::Pointing).new(rows, registry) { pointing }
             stub(pointing).homes('reef') { { 'fig' => home } }
             mock(roster).point('doms', 'reef', path, { 'fig' => home })
           end

@@ -1,9 +1,9 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/roster/pointing'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/dom/jobs/pointing'
 
 module Dude
   module Dudes
-    describe Roster::Pointing do
+    describe Dom::Jobs::Pointing do
       let(:registry) { Object.new }
       let(:folders) { Object.new }
       let(:home) { '/old/.claude/dudes/fig' }
