@@ -1,7 +1,7 @@
 Feature: Doms rm
   Rm strikes a dom in the list, and -rm brings it back.
 
-  Rule: Rm strikes a dom in the list, and -rm brings it back
+  Rule: Rm shows a dom as removed, and -rm brings it back
 
     @roster:finches
     Scenario: Rm shows the dom as removed in the list
