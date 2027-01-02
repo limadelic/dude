@@ -32,6 +32,8 @@ module Dude
 
       def sentence(name) = NoDude.named(name, registry).message
 
+      def refusal(name) = NoDude.named(name, registry)
+
       def back(name) = "#{name} is removed, bring it back with: #{cmd}"
 
       def fresh(name) = "no dude named #{name}, type: dude new #{name}, " \
@@ -58,6 +60,8 @@ module Dude
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 
       it('says the dom of a fork') { expect(sentence(fork)).to eq(back(fork)) }
+
+      it('is no NoDude') { expect(refusal('plum.wren')).not_to be_a(NoDude) }
 
       it('says the dom of a dude in the trash') do
         expect(sentence('plum.wren')).to eq(back('plum.wren'))

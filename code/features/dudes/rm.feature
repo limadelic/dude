@@ -123,13 +123,11 @@ Feature: Rm
   Rule: A dude with no dom goes and comes back
 
     @roster:nodom
-    Scenario: Rm takes a dude with no dom out and shows nothing
+    Scenario: Rm takes out a dude with no dom, and ls says the way back
       * > dude finch rm
         | removed: finch |
       * > dude ls finch
-        """
-        no dudes yet, start with: dude yolo
-        """
+        | finch is removed, bring it back with: dude finch on |
 
     @roster:nodom
     Scenario: -rm brings a dude with no dom back
@@ -237,13 +235,13 @@ Feature: Rm
   Rule: Rm of a removed dude takes it off the list
 
     @roster:homeless
-    Scenario: Rm takes the removed walter out of ls, its files stay
+    Scenario: Rm takes the removed walter out of ls, and ls says the way back
       * > dude ls walter
         | 0 dudes |
       * > dude walter rm
         | removed: walter |
       * > dude ls walter
-        | no dudes yet, start with: dude yolo |
+        | walter is removed, bring it back with: dude walter on |
       * > ls ~/lane/.claude/dudes/walter
         | notes.md |
 
@@ -287,14 +285,14 @@ Feature: Rm
       * > dude ls otter
         | otter is removed, bring it back with: dude otter on |
 
-  Rule: A second rm of a dude that rm took out fails
+  Rule: A second rm of a dude that rm took out says the way back
 
     @roster:homeless
-    Scenario: A second rm of a dude that rm took out fails
+    Scenario: A second rm of the last dude says how to bring it back
       * > dude walter rm
         | removed: walter |
       * > dude walter rm
-        | no dudes yet, start with: dude yolo |
+        | walter is removed, bring it back with: dude walter on |
 
   Rule: A removed dude with no job shows nothing
 

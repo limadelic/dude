@@ -6,7 +6,7 @@ module Dude
       def self.named(name, registry)
         return unknown(name) unless gone?(name, registry)
 
-        new(text(name, registry))
+        Refusal.new(text(name, registry))
       end
 
       def self.unknown(name)
