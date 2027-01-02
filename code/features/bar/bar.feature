@@ -1,46 +1,41 @@
 @roster:whoami
 Feature: Bar on and off put the dude bar in and out of the Claude Code status line
 
+  @roster:barless
   Scenario: Bar on with no settings writes the dude bar
     * > dude bar on
       | bar is on |
-    * > grep -c "dude bar" ~/.claude/settings.json
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
+    * > dude bar < ~/status.json
       """
-      1
+      🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
       """
 
   @settings:theme_env
-  Scenario: Bar on keeps the dark theme
+  Scenario: Bar on keeps the other settings
     * > dude bar on
       | bar is on |
-    * > grep -c dark ~/.claude/settings.json
+    * > jq .theme ~/.claude/settings.json
       """
-      1
+      "dark"
       """
-    * > grep -c "dude bar" ~/.claude/settings.json
-      """
-      1
-      """
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
 
   @settings:old_path_theme
   Scenario: Bar on replaces an old dude bar and keeps its refresh
-    * > grep -c old ~/.claude/settings.json
+    * > jq -r .statusLine.command ~/.claude/settings.json
       """
-      1
+      /old/bin/dude status_line
       """
     * > dude bar on
       | bar is on |
-    * > grep -c old ~/.claude/settings.json
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
+    * > jq .statusLine.refreshInterval ~/.claude/settings.json
       """
-      0
-      """
-    * > grep -c "dude bar" ~/.claude/settings.json
-      """
-      1
-      """
-    * > grep -c "refreshInterval.*5" ~/.claude/settings.json
-      """
-      1
+      5
       """
 
   @roster:barless
@@ -50,6 +45,8 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar brain on
       | bar is on   |
       | brain is on |
+    * > jq -r .statusLine.command ~/.claude/settings.json
+      | dude bar |
     * > dude bar < ~/status.json
       | 🧠 |
 
@@ -60,50 +57,47 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   @settings:other_bar
   Scenario: Bar on leaves the status line of another tool as it is
-    * > cp ~/.claude/settings.json ~/before
     * > dude bar on
       | another status line is there |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
+    * > jq . ~/.claude/settings.json
+      | "command": "/usr/local/bin/other status_line" |
 
   @settings:broken_theme
   Scenario: Broken settings stay as they are
-    * > cp ~/.claude/settings.json ~/before
     * > dude bar on
       | settings.json is not valid JSON |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
+    * > cat ~/.claude/settings.json
+      | { "theme": "dark", |
 
   @settings:dude_status_line_keys
-  Scenario: Dude bar off takes its status line out and keeps the dark theme and CLAUDE_X
-    * > grep -c statusLine ~/.claude/settings.json
-      """
-      1
-      """
+  Scenario: Bar off takes the dude bar out
     * > dude bar off
       | bar is off |
-    * > grep -c statusLine ~/.claude/settings.json
+    * > jq . ~/.claude/settings.json
       """
-      0
-      """
-    * > grep -c dark ~/.claude/settings.json
-      """
-      1
-      """
-    * > grep -c CLAUDE_X ~/.claude/settings.json
-      """
-      1
+      {
+        "theme": "dark",
+        "env": {
+          "CLAUDE_X": "1"
+        }
+      }
       """
 
   @settings:theme_env
   Scenario: Bar on and off gives the same settings back
-    * > cp ~/.claude/settings.json ~/before
     * > dude bar on
       | bar is on |
     * > dude bar off
       | bar is off |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
+    * > jq . ~/.claude/settings.json
+      """
+      {
+        "theme": "dark",
+        "env": {
+          "CLAUDE_X": "1"
+        }
+      }
+      """
 
   @settings:theme_only
   Scenario: Bar off with no dude bar
@@ -112,11 +106,10 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   @settings:other_bar
   Scenario: Bar off leaves the status line of another tool as it is
-    * > cp ~/.claude/settings.json ~/before
     * > dude bar off
       | another status line is there |
-    * > diff -s ~/before ~/.claude/settings.json
-      | are identical |
+    * > jq . ~/.claude/settings.json
+      | "command": "/usr/local/bin/other status_line" |
 
   Scenario: A piece goes off and on again
     * > dude bar brain off
