@@ -14,10 +14,9 @@ Feature: Forks new
           ~1  otter
           2  otter ⑂ kit
         """
-      * > grep -c blue ~/.claude/jobs/1a2b3c4d/state.json
-        """
-        1
-        """
+      * > jq . ~/.claude/jobs/1a2b3c4d/state.json
+        | "name": "otter ⑂ kit" |
+        | "color": "blue" |
 
     @roster:figforks
     Scenario: A plain name takes a new fork
@@ -86,7 +85,7 @@ Feature: Forks new
   Rule: A fork that can not be made is refused
 
     @roster:locals
-    Scenario: A new fork of the forks set makes nothing when a live fork is in it
+    Scenario: A new fork makes nothing beside a live fork
       * > dude otter ⑂ dew rm
         | removed: otter ⑂ dew |
       * > dude forks new fork kit
@@ -120,7 +119,7 @@ Feature: Forks new
         """
 
     @roster:noid
-    Scenario: A fork of a dude with no session is refused and the dude stays in solos
+    Scenario: A dude with no session gets no fork and stays in solos
       * > dude otter new fork kit
         | otter has no session |
       * > dude solos
