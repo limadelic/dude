@@ -338,7 +338,7 @@ Feature: Forks local
         # pip
         """
 
-  Rule: A new fork beside a removed fork is made
+  Rule: The Locals of a parent show a new fork beside its removed fork
 
     @roster:locals
     Scenario: A new fork of a parent with a removed fork is made

@@ -253,12 +253,10 @@ Feature: Back
   Rule: A removed dude stays out while its own job has its name
 
     @roster:ownlive
-    Scenario Outline: Its own job works, and a command does not find the removed dude
+    Scenario Outline: Its own job works, and a command to the removed dude is refused
       * > cd ~/fig
-      * > dude ls dude
-        """
-        0 dudes
-        """
+      * > dude dude
+        | ok state: busy |
       * > dude dude <command>
         """
         dude is removed, bring it back with: dude dude on
@@ -272,12 +270,10 @@ Feature: Back
         | mv dude5  |
 
     @roster:ownstop
-    Scenario Outline: Its own job is stopped, and a command does not find the removed dude
+    Scenario Outline: Its own job is stopped, and a command to the removed dude is refused
       * > cd ~/fig
-      * > dude ls dude
-        """
-        0 dudes
-        """
+      * > dude dude
+        | ok state: stopped |
       * > dude dude <command>
         """
         dude is removed, bring it back with: dude dude on
