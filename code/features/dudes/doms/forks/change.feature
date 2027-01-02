@@ -22,9 +22,14 @@ Feature: Change
         plum
           plum.finch ⑂ tern
         """
-      * > grep -c blue ~/.claude/jobs/5e7c0a10-0105-4000-8000-000000000105/state.json
+      * > jq . ~/.claude/jobs/5e7c0a10-0105-4000-8000-000000000105/state.json
         """
-        1
+        {
+          "name": "plum.finch ⑂ tern",
+          "sessionId": "5e7c0a10-0105-4000-8000-000000000105",
+          "cwd": "/tmp/plum",
+          "color": "blue"
+        }
         """
 
   Rule: Mv gives a fork a new name or a new dom
