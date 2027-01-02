@@ -11,9 +11,9 @@ Feature: Eli ls
         🦋 moth
           ~moth.wasp
             ~/moth/.claude/silos/wasp/CLAUDE.local.md:2 local/nodate has a date, cut it
-          moth.wasp ⑂ sting
-            ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:1 local/shape a fork has no "## Riley"
-            ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:2 local/keylen key has more than 3 words, use 3 or less
+          moth.wasp ⑂ ox
+            ~/moth/.claude/silos/wasp/CLAUDE.local.ox.md:1 local/shape a fork has no "## Riley"
+            ~/moth/.claude/silos/wasp/CLAUDE.local.ox.md:2 local/keylen key has more than 3 words, use 3 or less
         🍄 lichen
           ~lichen.fern
             ~/lichen/.claude/silos/fern/CLAUDE.local.md:2 local/keylen key has more than 3 words, use 3 or less
@@ -26,7 +26,7 @@ Feature: Eli ls
       * > dude ls eli
         | 🦋 moth |
         | moth.wasp |
-        | moth.wasp ⑂ sting |
+        | moth.wasp ⑂ ox |
         | 🍄 lichen |
         | lichen.fern |
 

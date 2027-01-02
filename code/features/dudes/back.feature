@@ -734,6 +734,13 @@ Feature: Back
           }
         }
         """
+      * > jq .doms.plum ~/.claude/dude/roster.json
+        """
+        {
+          "label": "~/dom/plum  🎳",
+          "path": "~/plum"
+        }
+        """
       * > dude walter mv walter1 dom plum
         """
         walter1 is there already

@@ -356,7 +356,7 @@ Feature: Forks local
     @roster:checked
     Scenario: A fork with a bad local of its own is listed under its full name
       * > dude dom moth eli
-        | moth.wasp ⑂ sting |
+        | moth.wasp ⑂ ox |
 
   Rule: A word that is no section goes to the fork as a message
 
