@@ -78,5 +78,9 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
       sage
       """
+    * > jq -r .cwd ~/.claude/jobs/7f1a2b71/state.json
+      """
+      ~/dom/plum  🎳
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
