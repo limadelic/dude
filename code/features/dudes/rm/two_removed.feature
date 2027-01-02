@@ -27,5 +27,10 @@ Feature: -rm brings back the last of two removed dudes of one name
       """
       dude
       """
+    * > jq -r '.dudes[].home' ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude1
+      ~/fig/.claude/dudes/dude2
+      """
     * > dude dude1 off
       | dude1 is removed, bring it back with: dude dude1 on |

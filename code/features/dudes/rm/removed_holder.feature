@@ -24,6 +24,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       dude
       """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
     * > dude dude2 off
       | dude2 is removed, bring it back with: dude dude2 on |
 
@@ -46,6 +50,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
     * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
       """
       dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
       """
     * > dude dude on
       | on: dude |
@@ -71,6 +79,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       dude
       """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
+      """
     * > dude dude2 off
       | dude2 is removed, bring it back with: dude dude2 on |
 
@@ -93,6 +105,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
     * > jq -r '.dudes.dude2.was' ~/.claude/dude/roster.json
       """
       dude
+      """
+    * > jq -r .dudes.dude2.home ~/.claude/dude/roster.json
+      """
+      ~/fig/.claude/dudes/dude2
       """
     * > dude dude2 off
       | dude2 is removed, bring it back with: dude dude2 on |
