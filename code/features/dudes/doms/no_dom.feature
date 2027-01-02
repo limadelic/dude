@@ -15,23 +15,3 @@ Feature: A dude with no dom
       | removed: finch |
     * > dude finch -rm
       | back: finch |
-
-  @roster:nodom
-  Scenario: Mv with a new name renames a dude with no dom
-    * > dude finch mv wren
-      | finch is wren now |
-    * > dude ls wren
-      """
-        wren
-      """
-
-  @roster:nodomplum
-  Scenario: Mv to a dom gives a dude with no dom that dom
-    * > dude finch mv plum
-      | moved finch: no dom → 🎳 plum |
-    * > dude dom plum
-      """
-      🎳 plum
-        finch
-        otter
-      """

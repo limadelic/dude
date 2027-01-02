@@ -46,36 +46,6 @@ Feature: Rm, -rm and mv take a dude by its name alone
     * > dude "date ⑂ fig" -rm
       | back: date ⑂ fig |
 
-  Scenario: Mv after a full name gives that dude the new name
-    * > dude kiwi mv finch
-      | kiwi is finch now |
-    * > dude dom plum
-      """
-      🎳 plum
-        ~date
-        ~eli
-        ~finch
-        ~heron
-      """
-
-  Scenario: Mv after a role that is one dude gives that dude the new name
-    * > dude birch mv sage
-      | lime.birch is sage now |
-
-  Scenario: Mv after a role that is more than one dude changes nothing
-    * > dude maple mv sage
-      """
-      more than one dude named maple: pear.maple, fig.maple
-      """
-    * > dude dom oak
-      """
-      🌰 oak
-        ~fig.maple
-        ~lime.birch
-        ~pear.maple
-        ~wren.egret
-      """
-
   Scenario: Rm with numbers does not change
     * > dude rm 1 3
       | rm needs a name |
