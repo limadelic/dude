@@ -8,6 +8,7 @@ module Dude
       describe Sentence do
         ALONE = 'all stands alone, try: dude all COMMAND'
         RM = '-rm takes one dude at a time: name one'
+        Filter = Filters::Filter
         let(:sut) { described_class.new(sentence.split) }
         let(:reading) { [sut.filters, sut.command, sut.words] }
 
@@ -31,6 +32,7 @@ module Dude
           ['@ otter -rm', ['@ otter'], '-rm', []],
           ['dom fig forks rm', ['dom fig', 'forks'], 'rm', []],
           ['loops rm 1 3 4', ['loops'], 'rm', %w[1 3 4]],
+          ['loops rm walter', ['loops'], 'rm', %w[walter]],
           ['nags off', ['nags'], 'off', []],
           ['dom fig nags forks off', ['dom fig', 'nags', 'forks'], 'off', []],
           ['dom fig sort', ['dom fig'], 'sort', []],
@@ -132,7 +134,13 @@ module Dude
           ['cat todo', [], 'cat', ['todo']],
           ['@ heron cat', ['@ heron'], 'message', %w[cat]],
           ['@ heron cat todo', ['@ heron'], 'message', %w[cat todo]],
-          ['nags cat', ['nags'], 'message', %w[cat]]
+          ['nags cat', ['nags'], 'message', %w[cat]],
+          ['fork fe*', ['fork fe*'], 'list', []],
+          ['ls -fe*', ['ls', '-fe*'], 'list', []],
+          ['don rec', ['don rec'], 'list', []],
+          ['dom off', ['dom off'], 'list', []],
+          ['dom wake', ['dom wake'], 'list', []],
+          ['dom sort', ['dom sort'], 'list', []]
         ].each do |text, filters, command, words|
           context "when the sentence is #{text}" do
             let(:sentence) { text }
@@ -342,7 +350,8 @@ module Dude
 
           [
             ['ls', ['ls', false]], ['*', ['*', false]], ['**?', ['**?', false]],
-            ['*finch*', ['*finch*', false]], ['-*finch*', ['*finch*', true]]
+            ['*finch*', ['*finch*', false]], ['-*finch*', ['*finch*', true]],
+            ['-fe*', ['fe*', true]], ['-forks', ['forks', true]]
           ].each do |text, pair|
             it("reads #{text}") { expect(term_pair(text)).to eq(pair) }
           end
@@ -352,7 +361,12 @@ module Dude
             ['idol kent', Filters::Filter.new('idol', 'kent', false)],
             ['solo fern', Filters::Filter.new('solo', 'fern', false)],
             ['don rec', Filters::Filter.new('don', 'rec', false)],
-            ['-idol kent', Filters::Filter.new('idol', 'kent', true)]
+            ['-idol kent', Filters::Filter.new('idol', 'kent', true)],
+            ['fork fe*', Filter.new('fork', 'fe*', false)],
+            ['dom on', Filter.new('dom', 'on', false)],
+            ['dom off', Filter.new('dom', 'off', false)],
+            ['dom wake', Filter.new('dom', 'wake', false)],
+            ['dom sort', Filter.new('dom', 'sort', false)]
           ].each do |text, term|
             it("filters #{text}") { expect(filter(text)).to eq(term) }
           end

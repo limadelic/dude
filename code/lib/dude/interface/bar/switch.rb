@@ -10,6 +10,10 @@ module Dude
       class Switch
         include Claude::Settings
 
+        OTHER = 'another status line is there'.freeze
+        ON_OTHER = 'another status line is in ~/.claude/settings.json, ' \
+          'take it out and type: dude bar on'.freeze
+
         def self.file
           path = File.join(Env.claude, 'settings.json')
           SettingsFile.new(path)
@@ -25,23 +29,9 @@ module Dude
           @record = record
         end
 
-        def on
-          settings = allowed
-          entry = Entry.new(@command, settings['statusLine'])
-          return Terminal.puts('bar is on already') if entry.aimed?
+        def on = @file.hold { turn_on }
 
-          save(settings, entry.aim)
-          Terminal.puts 'bar is on'
-        end
-
-        def off
-          settings = allowed
-          entry = Entry.new(@command, settings['statusLine'])
-          return forget('bar is off already') if entry.gone?
-
-          @file.write(settings.except('statusLine'))
-          forget('bar is off')
-        end
+        def off = @file.hold { turn_off }
 
         def on? = Entry.new(@command, read['statusLine']).ours?
 
@@ -49,14 +39,32 @@ module Dude
 
         private
 
-        def read
-          @file.read || Terminal.abort('settings.json is not valid JSON')
+        def turn_on
+          settings = allowed(ON_OTHER)
+          entry = Entry.new(@command, settings['statusLine'])
+          return Terminal.puts('bar is on already') if entry.aimed?
+
+          save(settings, entry.aim)
+          Terminal.puts 'bar is on'
         end
 
-        def allowed
+        def turn_off
+          settings = allowed(OTHER)
+          entry = Entry.new(@command, settings['statusLine'])
+          return forget('bar is off already') if entry.gone?
+
+          @file.write(settings.except('statusLine'))
+          forget('bar is off')
+        end
+
+        def read
+          @file.read || Terminal.abort(SettingsFile.broken)
+        end
+
+        def allowed(refusal)
           settings = read
           if Entry.new(@command, settings['statusLine']).other?
-            Terminal.abort('another status line is there')
+            Terminal.abort(refusal)
           end
           settings
         end

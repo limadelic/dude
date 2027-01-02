@@ -158,6 +158,12 @@ module Dude
         end
       end
 
+      context 'with no whole line' do
+        before { text << '{"usage"' }
+
+        it('starts at zero') { expect(state['offset']).to eq(0) }
+      end
+
       context 'with a state past the first request' do
         before { text << usage(10) << usage(40) }
 

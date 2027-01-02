@@ -21,7 +21,7 @@ module Dude
         context 'when a global file is there' do
           before do
             stub(Files).exist?(path) { true }
-            dont_allow(Files).replace
+            dont_allow(Files).write
           end
 
           it('says so') { expect_abort(have) { sut.run } }
@@ -30,7 +30,7 @@ module Dude
         context 'when a global link is there' do
           before do
             stub(Files).symlink?(path) { true }
-            dont_allow(Files).replace
+            dont_allow(Files).write
           end
 
           it('says so') { expect_abort(have) { sut.run } }
@@ -39,7 +39,7 @@ module Dude
         context 'when the repo has no CLAUDE.md' do
           before do
             stub(source).present? { false }
-            dont_allow(Files).replace
+            dont_allow(Files).write
           end
 
           it('says no CLAUDE.md') { expect_abort(no_md) { sut.run } }

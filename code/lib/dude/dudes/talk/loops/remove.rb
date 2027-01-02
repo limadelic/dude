@@ -2,7 +2,7 @@ require_relative '../../../terminal'
 require_relative '../attempt'
 require_relative '../message'
 require_relative 'line'
-require_relative '../order'
+require_relative 'order'
 require_relative '../../../claude/agents'
 require_relative 'attach'
 

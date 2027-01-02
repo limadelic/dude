@@ -161,19 +161,17 @@ module Dude
     end
 
     context 'with a command already wrapped' do
-      let(:trap) { Minion::Bash::Watcher::TRAP }
-      let(:old) { "#{trap}\n(dude minion timer 59 $$ >/dev/null 2>&1 &)\nls" }
-      let(:tool_input) { { 'command' => old } }
+      let(:tool_input) { { 'command' => "#{Minion::Bash::Watcher::TRAP}\nls" } }
 
       it('is nil') { expect(input).to be_nil }
     end
 
-    context 'with the words of the timer in a grep' do
-      let(:tool_input) { { 'command' => "grep 'minion timer ' log" } }
+    context 'with a command that only names the timer' do
+      let(:tool_input) { { 'command' => 'echo "a minion timer b"' } }
 
-      before { stub(watcher).wrap(tool_input['command'], 59) { 'w' } }
+      before { stub(watcher).wrap('echo "a minion timer b"', 59) { 'w59' } }
 
-      it('gets its time limit') { expect(input['command']).to eq 'w' }
+      it('wraps it with the time left') { expect(input['command']).to eq 'w59' }
     end
 
     context 'with a trap of its own' do

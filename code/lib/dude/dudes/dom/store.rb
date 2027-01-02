@@ -2,12 +2,14 @@ require_relative '../../env'
 require_relative '../roster/reader'
 require_relative '../../refusal'
 require_relative 'branch'
+require_relative 'jobs/place'
 
 module Dude
   module Dudes
     module Dom
       class Store
         Reader = Roster::Reader
+        Place = Jobs::Place
 
         EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
         REMOVED = '2;9'
@@ -50,6 +52,12 @@ module Dude
 
         def names
           load.map { |dom| dom['name'] }
+        end
+
+        def on_home
+          return unless Place.home?(Env.here)
+
+          load.find { Place.home?(_1['path']) }&.dig('name')
         end
 
         def known?(name)

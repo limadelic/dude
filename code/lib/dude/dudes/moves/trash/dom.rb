@@ -16,7 +16,9 @@ module Dude
           end
 
           def call
-            @rows.dom_names(@dom).each { |name| Back.new(name, @registry).call }
+            @rows.dom_names(@dom).select { |name|
+              Back.new(name, @registry).call
+            }
           end
         end
       end

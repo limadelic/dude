@@ -22,6 +22,14 @@ module Dude
 
         it('renames it in the list') { expect(migos).to eq(%w[bark fig]) }
       end
+
+      context 'when a row comes back' do
+        let(:row) { { 'migos' => %w[oak fig] } }
+        def kept(names) = described_class.keep(row, names)['migos']
+
+        it('keeps the live names') { expect(kept(%w[oak])).to eq(%w[oak]) }
+        it('drops the list when none is live') { expect(kept([])).to be_nil }
+      end
     end
   end
 end

@@ -2,7 +2,7 @@ require_relative '../../terminal'
 require_relative '../../dudes/dom/store'
 require_relative '../filters'
 require_relative '../../claude/agents'
-require_relative 'exact'
+require_relative 'name_check'
 require_relative '../../dudes/no_dude'
 require_relative '../../dudes/lists/known'
 require_relative '../nobody'
@@ -36,7 +36,7 @@ module Dude
         end
 
         def call
-          check_names
+          NameCheck.new(selectors, @registry, known).call
 
           text = rows
           return Terminal.puts text unless text.empty? && @selector.dom
@@ -47,7 +47,7 @@ module Dude
         end
 
         def blocks(struck: named_struck?)
-          check_names
+          NameCheck.new(selectors, @registry, known).call
           return [] if @selector.contradictory?
 
           dude_list(struck)
@@ -55,7 +55,7 @@ module Dude
         end
 
         def all_names(every: false)
-          return Known.new(@registry).dudes if @sentence.every?
+          return known.dudes if @sentence.every?
 
           check_hidden
           (listed(every) | (@selector.dudes & parked_names)) - hidden
@@ -67,7 +67,7 @@ module Dude
           end
         end
 
-        def hidden = Known.new(@registry).hidden
+        def hidden = known.hidden
 
         def check_hidden
           gone = (@selector.dudes & hidden).first
@@ -75,7 +75,7 @@ module Dude
         end
 
         def dude_names(every: false)
-          all_names(every: every).select { |name| @registry.roster.key?(name) }
+          all_names(every: every).select { |name| known.dude?(name) }
         end
 
         def gone_named?
@@ -93,32 +93,7 @@ module Dude
           [@selector, *@selector.minus]
         end
 
-        def check_names
-          store = Store.new(@registry)
-          names.each { |name| store.verify!(name) }
-          pairs.each { |type, name| exact.verify!(type, name) }
-          check_known
-        end
-
-        def check_known
-          unknown = unknown_dude
-          raise NoDude.named(unknown, @registry) if unknown
-        end
-
-        def names = selectors.flat_map { |s| s.doms + s.dons }
-
-        def pairs = selectors.flat_map(&:checks)
-
-        def exact = @exact ||= Exact.new(@registry.known_rows, known_dudes)
-
-        def unknown_dude
-          dudes = selectors.flat_map(&:dudes)
-          return if dudes.empty?
-
-          (dudes - known_dudes).first
-        end
-
-        def known_dudes = @known_dudes ||= Known.new(@registry).names
+        def known = @known ||= Known.new(@registry)
 
         def parked_names = Parked.new.read.keys
 
@@ -126,7 +101,7 @@ module Dude
           text = @selector.contradictory? ? '' : listing
           return text unless text.empty?
 
-          return Nobody.new(Known.new(@registry)).list_text if unfiltered?
+          return Nobody.new(known).list_text if unfiltered?
 
           @selector.filtered? && !@selector.dom ? '0 dudes' : text
         end

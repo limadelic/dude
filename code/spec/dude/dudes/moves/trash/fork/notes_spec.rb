@@ -99,6 +99,28 @@ module Dude
 
             it('moves nothing') { sut.back }
           end
+
+          context 'when the home is not given' do
+            let(:home) { nil }
+
+            before do
+              stub(Files).exist?("#{folder}/CLAUDE.md") { true }
+              stub(Files).read(source) { 'rules' }
+              stub(Files).read("#{folder}/CLAUDE.md") { 'rules' }
+              dont_allow(Files).mv
+            end
+
+            it('moves nothing') { sut.back }
+          end
+        end
+
+        describe '#move without a folder' do
+          before do
+            stub(Files).exist?(folder) { false }
+            dont_allow(Files).mv
+          end
+
+          it('moves nothing') { sut.move('k1') }
         end
 
         describe '#move' do
@@ -128,6 +150,15 @@ module Dude
             end
 
             it('moves nothing and does not raise') { sut.rename('k1', 'k2') }
+          end
+
+          context 'when the folder is not there' do
+            before do
+              stub(Files).exist?(folder) { false }
+              dont_allow(Files).mv
+            end
+
+            it('moves nothing') { sut.rename('k1', 'k2') }
           end
         end
       end

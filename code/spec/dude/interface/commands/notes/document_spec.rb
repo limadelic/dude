@@ -27,6 +27,8 @@ module Dude
 
           def found(words) = sut.found?(words)
 
+          def whole(words) = sut.found?(words, whole: true)
+
           context 'with no words' do
             before { mock(Terminal).print(text) }
 
@@ -58,9 +60,15 @@ module Dude
 
           it('finds a part in any case') { expect(found(%w[RIL])).to be true }
 
+          it('finds no part as a whole') { expect(whole(%w[ril])).to be false }
+
           it('finds no missing section') { expect(found(%w[nope])).to be false }
 
           it('aborts') { exits(%w[nope], no_nope) }
+
+          context 'with a section taken' do
+            it { expect(sut.take(%w[riley]).last.join).to eq "#{riley}\n" }
+          end
 
           context 'with a title that is part of another' do
             let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
@@ -270,6 +278,9 @@ module Dude
 
             it('says missing') { exits([], 'no local') }
             it('finds no riley') { expect(found(%w[riley])).to be false }
+
+            it { expect_abort('no local') { sut.take(%w[riley]) } }
+            it { expect_abort('no local') { sut.cut(%w[riley], [1]) } }
           end
 
           context 'with a file that cannot be read' do

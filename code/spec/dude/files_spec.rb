@@ -152,6 +152,68 @@ module Dude
       end
     end
 
+    describe '.write' do
+      subject(:written) { described_class.write(path, 'text') }
+
+      let(:target) { path }
+      let(:folder) { File.dirname(target) }
+      let(:writable) { true }
+      let(:temp) { "#{target}.tmp.#{$$}" }
+      let(:stat) { Object.new }
+
+      before do
+        stub(stat).mode { 0o100640 }
+        stub(File).realpath(path) { target }
+        stub(File).stat(target) { stat }
+        stub(File).writable?(target) { writable }
+        stub(File).writable?(folder) { true }
+        stub(File).chmod
+      end
+
+      context 'when the file is there' do
+        before do
+          stub(File).file?(path) { true }
+          stub(File).file?(temp) { false }
+          dont_allow(File).write(path, anything)
+          mock(File).write(temp, 'text', perm: 0o640).ordered
+          mock(File).rename(temp, target).ordered
+        end
+
+        it('never writes into the file itself') { written }
+        it('keeps the mode') { mock(File).chmod(0o640, temp); written }
+
+        context 'when the file is a link' do
+          let(:target) { '/real/off.json' }
+
+          it('changes the target of a link') { written }
+        end
+      end
+
+      context 'when the file is not writable' do
+        let(:writable) { false }
+        let(:refused) { raise_error(Files::Refused, /off/) }
+
+        before { stub(File).file?(path) { true } }
+
+        it('refuses a file it cannot write') { expect { written }.to refused }
+      end
+
+      context 'when there is no file' do
+        before do
+          stub(File).file?(path) { false }
+          mock(File).write(path, 'text')
+        end
+
+        it('writes a new file as it is') { written }
+      end
+    end
+
+    describe '.append' do
+      before { mock(File).write(path, 'text', mode: 'a') }
+
+      it('appends to the file') { described_class.append(path, 'text') }
+    end
+
     describe '.broken' do
       it('gives the JSON parse error') do
         expect(Files::Broken).to eq(JSON::ParserError)

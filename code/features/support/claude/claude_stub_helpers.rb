@@ -78,7 +78,7 @@ module ClaudeStubHelpers
 
   def dude_ids
     rows = roster_files.flat_map { |path| roster_rows(path) }
-    rows.map { |row| row['id'] }.compact
+    rows.reject { |row| row['silent'] }.map { |row| row['id'] }.compact
   end
 
   def roster_files
@@ -91,7 +91,7 @@ module ClaudeStubHelpers
 
   def fixture_json(name, kind)
     path = DudeGrammar.roster_json(name, kind)
-    File.read(path) if path
+    File.read(path).tap { log_fixture("@roster:#{name}", path) } if path
   end
 
   def claude_stub

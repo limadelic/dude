@@ -8,18 +8,16 @@ module CommandRun
   end
 
   def run_shell(command)
-    return go_to(command.delete_prefix('cd ')) if cd?(command)
-
-    capture('zsh', '-lic', command, input: @hook_input)
+    File.write(folder_file, '')
+    capture(kept(command), input: '')
+    folder = File.read(folder_file).strip
+    @folder = folder unless folder.empty?
   end
 
-  def cd?(command) = command.start_with?('cd ')
+  def kept(command) = "#{command}\nlast=$?\npwd > #{folder_file}\nexit $last"
 
-  def go_to(dir)
-    capture('zsh', '-lic', "cd #{dir} && pwd")
-    raise "cd #{dir} failed:\n#{@output}" unless @status.zero?
-
-    @folder = @screen.strip
+  def folder_file
+    @folder_file ||= File.join(Dir.mktmpdir('cukefolder'), 'folder')
   end
 
   def rows_check(arg)
@@ -43,16 +41,16 @@ module CommandRun
   end
 
   def line_check(text)
-    wanted = home_text(text)
-    found = home_text(plain).lines.any? { |line| line.include?(wanted) }
+    wanted = home_text(text, @home)
+    found = home_text(plain, @home).lines.any? { |line| line.include?(wanted) }
     raise "Expected a line with '#{text}' in:\n#{plain}" unless found
   end
 
   def doc_check(text)
-    wanted = trim_rows(doc_rows(text.to_s))
-    found = trim_rows(screen_rows)
-    return if wanted == found
+    return if same_rows?(text.to_s, @output, @home)
 
-    raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(found)}"
+    wanted = doc_rows(text.to_s, @home)
+    printed = printed_rows(@output, @home)
+    raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(printed)}"
   end
 end

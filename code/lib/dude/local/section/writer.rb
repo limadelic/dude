@@ -24,7 +24,7 @@ module Dude
 
           text = Text.read(path)
           updated = replaced(text.lines).join
-          Files.write(path, updated) unless updated == text
+          Text.write(path, updated) unless updated == text
         end
 
         private

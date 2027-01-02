@@ -17,6 +17,7 @@ module Dude
       let(:pf) { 'plum.finch' }
       let(:fork) { 'plum.finch ⑂ tern' }
       let(:cmd) { 'dude dom plum -rm' }
+      let(:message) { NoDude.unknown('fig').message }
 
       let(:parentage) { Object.new }
       let(:trash) { { 'plum.wren' => { 'dom' => 'plum' } } }
@@ -32,7 +33,14 @@ module Dude
 
       def sentence(name) = NoDude.named(name, registry).message
 
+      def refusal(name) = NoDude.named(name, registry)
+
       def back(name) = "#{name} is removed, bring it back with: #{cmd}"
+
+      def fresh(name) = "no dude named #{name}, type: dude new #{name}, " \
+        'or dude help for the commands'
+
+      def unknown(name) = NoDude.stray(name, registry).message
 
       it('says a dude is removed') { expect(sentence('dude')).to eq(text) }
 
@@ -40,9 +48,17 @@ module Dude
         expect(sentence('fig')).to eq('no dude named fig')
       end
 
+      it('says what to type') { expect(unknown('fig')).to eq(fresh('fig')) }
+
+      it('says a removed name') { expect(unknown(pf)).to eq(back(pf)) }
+
+      it('says no dude named fig') { expect(message).to eq 'no dude named fig' }
+
       it('says the dom of a dude') { expect(sentence(pf)).to eq(back(pf)) }
 
       it('says the dom of a fork') { expect(sentence(fork)).to eq(back(fork)) }
+
+      it('is no NoDude') { expect(refusal('plum.wren')).not_to be_a(NoDude) }
 
       it('says the dom of a dude in the trash') do
         expect(sentence('plum.wren')).to eq(back('plum.wren'))

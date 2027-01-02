@@ -212,6 +212,14 @@ module Dude
           end
         end
 
+        describe '.target' do
+          context 'in a shell' do
+            before { session(nil) }
+
+            it('is the default dude') { expect(sut.target).to eq %w[@ dude] }
+          end
+        end
+
         describe '.shell?' do
           context 'with no session' do
             before { session(nil) }

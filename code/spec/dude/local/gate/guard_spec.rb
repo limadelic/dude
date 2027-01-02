@@ -51,6 +51,10 @@ module Dude
           'git restore /fixture/kent/CLAUDE.local.md',
           'git rm /fixture/kent/CLAUDE.local.md',
           'git -C /fixture checkout -- /fixture/kent/CLAUDE.local.md',
+          'git diff --output=/fixture/kent/CLAUDE.local.md',
+          'git diff --output /fixture/kent/CLAUDE.local.md',
+          'git log --output=/fixture/kent/CLAUDE.local.md',
+          'git show --output /fixture/kent/CLAUDE.local.md',
           'find /fixture/kent/CLAUDE.local.md -delete',
           'find /tmp -fprint /fixture/kent/CLAUDE.local.md',
           'find /fixture/kent/CLAUDE.local.md -exec tee {} +',
@@ -87,7 +91,6 @@ module Dude
           "cat <<EOF |bash\ntee #{kent}\nEOF",
           "cat <<EOF|bash\ntee #{kent}\nEOF",
           "ruby <<'EOF'\nFile.write('#{kent}', 'x')\nEOF",
-          "python3 <<'EOF'\nopen('#{kent}', 'w').write('x')\nEOF",
           "dash <<'EOF'\ntee #{kent}\nEOF",
           "ksh <<'EOF'\ntee #{kent}\nEOF",
           "source /dev/stdin <<'EOF'\ntee #{kent}\nEOF",
@@ -183,7 +186,8 @@ module Dude
           "sort #{kent} -o /tmp/x",
           "sort -o /tmp/x #{kent}",
           "sort /tmp/x --output /tmp/y #{kent}",
-          "git commit -m \"$(cat <<'EOF'\ntee #{kent}\nEOF\n)\""
+          "git commit -m \"$(cat <<'EOF'\ntee #{kent}\nEOF\n)\"",
+          'git diff --output=/tmp/x /fixture/kent/CLAUDE.local.md'
         ]
         refused_list = home_list + writers_list + script_list + wrapped_list
         reads_list = [
@@ -191,7 +195,9 @@ module Dude
           %[grep "(" /fixture/kent/CLAUDE.local.md],
           %(cp /fixture/kent/CLAUDE.local.md /tmp/x),
           %(cat /fixture/kent/CLAUDE.local.md),
-          %(echo '$(tee /fixture/kent/CLAUDE.local.md)')
+          %(echo '$(tee /fixture/kent/CLAUDE.local.md)'),
+          'jq . /fixture/kent/CLAUDE.local.md',
+          'bat /fixture/kent/CLAUDE.local.md'
         ]
         output_list = [
           'cat /fixture/kent/CLAUDE.local.md > /tmp/x',

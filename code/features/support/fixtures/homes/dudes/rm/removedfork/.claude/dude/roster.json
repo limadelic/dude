@@ -1,0 +1,42 @@
+{
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/🎳 plum",
+      "path": "$HOME/plum",
+      "don": "plum"
+    }
+  },
+  "silos": {
+    "plum": {
+      "id": "7f1a2b70-1000-4000-8000-000000001000",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "core",
+      "home": "$HOME/plum/.claude/silos/plum"
+    },
+    "heron": {
+      "id": "7f1a2b71-1000-4000-8000-000000001000",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "heron ⑂ dew": {
+      "id": "7f1a2b72-1000-4000-8000-000000001000",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "dew",
+      "parent": "heron",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "plum ⑂ dew": {
+      "id": "7f1a2b73-1000-4000-8000-000000001000",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "dew",
+      "parent": "plum",
+      "home": "$HOME/plum/.claude/silos/plum",
+      "removed": true
+    }
+  }
+}

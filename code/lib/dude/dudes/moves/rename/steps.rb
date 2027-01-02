@@ -30,12 +30,12 @@ module Dude
             SessionRename.new(id, new, homes, agents).call
           end
 
-          def roster(names, homes)
-            Roster.new.rename(names, homes)
+          def roster(names, homes, solos)
+            Roster.new.rename(names, homes, solos)
           end
 
-          def trash(names)
-            Rows.new.rename(names, Family)
+          def trash(names, homes, agents)
+            Rows.new.rename(names, Family, homes, agents)
           end
 
           def folder = @folder.call

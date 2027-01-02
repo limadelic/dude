@@ -19,7 +19,7 @@ module Dude
           end
 
           def call(numbers)
-            picked = numbers.map { |number| [number, row_for(number)] }
+            picked = numbers.uniq.map { |number| [number, row_for(number)] }
             picked.map { |number, row| cut(number, row) }
           end
 

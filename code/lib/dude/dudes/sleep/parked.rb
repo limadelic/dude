@@ -1,13 +1,14 @@
 require_relative '../../env'
 require_relative '../../files'
-require_relative '../moves/renamed_flags'
+require_relative '../../local/recap/lock'
+require_relative '../moves/renamed_row'
 
 module Dude
   module Dudes
     module Sleep
       class Parked
-        RenamedFlags = Dude::Dudes::Moves::RenamedFlags
-        PATH_KEYS = %w[cwd label originCwd].freeze
+        RenamedRow = Dude::Dudes::Moves::RenamedRow
+        Lock = Local::Recap::Lock
 
         def initialize(path = nil)
           @path = path || File.join(Env.claude, 'dude', 'off.json')
@@ -22,27 +23,35 @@ module Dude
             'id' => id, 'cwd' => cwd,
             'flags' => flags
           }.merge(keep).compact
-          write(read.merge(name => row))
+          change { |data| data.merge(name => row) }
         end
 
         def put(name, row)
-          write(read.merge(name => row))
+          change { |data| data.merge(name => row) }
         end
 
         def delete(name)
-          write(read.except(name))
+          change { |data| data.except(name) }
         end
 
         def forget(name)
-          delete(name) if read.key?(name)
+          change { |data| data.except(name) if data.key?(name) }
         end
 
         def rename(names, homes, agents)
-          data = Files.json(@path)
-          write(renamed_rows(data, names, homes, agents)) if data
+          change do |data|
+            renamed_rows(data, names, homes, agents) unless data.empty?
+          end
         end
 
         private
+
+        def change
+          Lock.new(Lock.key(@path)).call do
+            data = yield(read)
+            write(data) if data
+          end
+        end
 
         def renamed_rows(data, names, homes, agents)
           data.to_h { |name, row| renamed(name, row, names, homes, agents) }
@@ -51,29 +60,7 @@ module Dude
         def renamed(name, row, names, homes, agents)
           return [name, row] unless names.key?(name)
 
-          [names[name], renamed_row(row, names[name], homes, agents)]
-        end
-
-        def renamed_row(row, new, homes, agents)
-          row = moved_paths(row, homes)
-          return row unless row.key?('flags')
-
-          flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
-          row.merge('flags' => flags)
-        end
-
-        def moved_paths(row, homes)
-          paths = row.slice(*PATH_KEYS)
-          row.merge(paths.transform_values { |path| moved(path, homes) })
-        end
-
-        def moved(path, homes)
-          from, to = homes.find { |home, _| inside?(path, home) }
-          from ? to + path.delete_prefix(from) : path
-        end
-
-        def inside?(path, home)
-          path.is_a?(String) && (path == home || path.start_with?("#{home}/"))
+          [names[name], RenamedRow.new(names[name], homes, agents).call(row)]
         end
 
         def write(data)

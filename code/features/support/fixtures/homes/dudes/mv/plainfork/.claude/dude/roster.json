@@ -1,0 +1,18 @@
+{
+  "silos": {
+    "api": {
+      "id": "7f1a2b40-1000-4000-8000-000000001001",
+      "emoji": "🪨",
+      "type": "solo",
+      "home": "$HOME/pan/.claude/dudes/api"
+    },
+    "api ⑂ kit": {
+      "id": "7f1a2b40-1000-4000-8000-000000001002",
+      "emoji": "🪨",
+      "fork": "kit",
+      "parent": "api",
+      "home": "$HOME/pan/.claude/dudes/api"
+    }
+  },
+  "doms": {}
+}

@@ -11,6 +11,8 @@ module TagJobs
     source = fixture_of('jobs', name)
     raise "no fixture folder jobs/#{name}" unless File.directory?(source.to_s)
 
+    log_fixture("@jobs:#{name}", source)
+
     source
   end
 

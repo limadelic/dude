@@ -13,9 +13,10 @@ module Dude
           end
 
           def call(from, dir)
-            place = own_place
             to = Place.home?(dir) ? from : @name
-            labels(place).each { @folder.aim(File.basename(_1), to) }
+            doms = own(own_place)
+            doms.each { @folder.aim(File.basename(_1['label']), to) }
+            doms.map { _1['name'] } - [@name]
           end
 
           private
@@ -25,9 +26,13 @@ module Dude
             label && @folder.target(File.basename(label))
           end
 
-          def labels(place)
-            @store.load.filter_map { _1['label'] if own?(_1, place) }
-              .reject { File.basename(_1) == @name }
+          def own(place)
+            @store.load.select { own?(_1, place) && labeled?(_1) }
+          end
+
+          def labeled?(dom)
+            label = dom['label']
+            label && File.basename(label) != @name
           end
 
           def own?(dom, place)

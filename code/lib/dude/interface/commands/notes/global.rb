@@ -8,6 +8,7 @@ require_relative '../../../local/section/no_number'
 require_relative '../../../local/section/append'
 require_relative '../../../local/section/regions'
 require_relative '../../../local/recap/lock'
+require_relative '../../../local/text'
 
 module Dude
   module Interface
@@ -20,6 +21,7 @@ module Dude
           Append = Local::Section::Append
           Regions = Local::Section::Regions
           Lock = Local::Recap::Lock
+          Text = Local::Text
           FILE = 'CLAUDE.md'
           MISSING = 'no global yet, write your rules in ~/.claude/CLAUDE.md'
           UNREADABLE = 'cannot read the global CLAUDE.md'
@@ -52,7 +54,7 @@ module Dude
           def add(words)
             section, text = split(words, 'add')
             Terminal.abort no_words(section) if text.empty?
-            locked { Files.write(@path, appended(section, text)) }
+            locked { Text.write(@path, appended(section, text)) }
             Terminal.puts Env.tilde(@path)
           end
 
@@ -82,7 +84,7 @@ module Dude
             section, digits = split(words, 'rm')
             Terminal.abort no_number(section) if digits.empty?
             Terminal.abort TEXT unless section.any? && numbers?(digits)
-            locked { Files.write(@path, cut_text(section, digits)) }
+            locked { Text.write(@path, cut_text(section, digits)) }
             Terminal.puts Env.tilde(@path)
           end
 

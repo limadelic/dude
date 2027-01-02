@@ -169,6 +169,25 @@ module Dude
           it('repairs the roster') { sut.call }
         end
 
+        describe 'a relative link' do
+          before do
+            stub(folder).target('reef') { 'dude' }
+            stub(folder).real('reef') { '/home/walter/dude' }
+            mock(Terminal).puts('moved reef: ~/dude → ~/new')
+          end
+
+          it('is the folder it leads to') { sut.call }
+        end
+
+        describe 'a link to the new folder already' do
+          before do
+            stub(folder).target('reef') { path }
+            mock(Terminal).puts('moved reef: ~/old → ~/new')
+          end
+
+          it('takes the roster as the old folder') { sut.call }
+        end
+
         describe 'the points' do
           before do
             mock(folder).point('reef', path).ordered
@@ -176,6 +195,16 @@ module Dude
           end
 
           it('points the link, then the roster') { sut.call }
+        end
+
+        describe 'with a fork that follows' do
+          before do
+            mock(relabel).call(old, path) { ['reef ⑂ kit'] }
+            mock(roster).point('doms', 'reef', path, {})
+            mock(roster).point('doms', 'reef ⑂ kit', path, {})
+          end
+
+          it('points the fork to the new path') { sut.call }
         end
 
         describe 'the print' do

@@ -19,17 +19,22 @@ module Dude
           def agents = move ? move.agents : {}
 
           def blocked?
-            homes.values.any? { |path| Files.exist?(path) }
+            here? && exists?(homes)
           end
 
-          def call = move&.call
+          def call = (move.call if here?)
 
           private
 
+          def here? = !@home.nil? && Files.exist?(@home)
+
+          def exists?(map) = map.values.any? { |path| Files.exist?(path) }
+
           def move
-            return unless @home && Files.exist?(@home)
+            return unless @home
 
             @move ||= RelocateRename.new(@home, @names, @shared)
+            @move if here? || exists?(@move.homes)
           end
         end
       end

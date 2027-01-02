@@ -193,6 +193,15 @@ module Dude
         it 'gives the name of each row' do
           expect(sut.names(nil)).to eq(['reef.kelp'])
         end
+
+        context 'with a job that has no name and no agent row' do
+          before do
+            state.delete('name')
+            stub(agents).rows('--all') { [] }
+          end
+
+          it('gives no name') { expect(sut.names(nil)).to eq([nil]) }
+        end
       end
 
       describe '#clear' do

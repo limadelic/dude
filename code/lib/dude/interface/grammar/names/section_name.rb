@@ -3,6 +3,7 @@ require_relative '../../filters'
 require_relative '../../cli'
 require_relative '../../../local/body'
 require_relative '../../../dudes/parentage'
+require_relative '../../../dudes/lists/known'
 require_relative '../name'
 require_relative '../../../refusal'
 require_relative '../sentence'
@@ -16,6 +17,8 @@ module Dude
           DEFAULT = Name::DEFAULT
           Body = Local::Body
           Parentage = Dudes::Parentage
+          MARK = Parentage::MARK
+          Known = Dudes::Lists::Known
 
           VERBS = [*Body.words, 'plan']
 
@@ -34,7 +37,9 @@ module Dude
 
           def verb = @verb ||= (VERBS & [@words.first, @words.last]).first
 
-          def name = @name ||= group.empty? ? default : exact || last_part
+          def name
+            @name ||= group.empty? ? default : exact || last_part || live
+          end
 
           def default = (self.class.default if dudes.any? || verb == 'plan')
 
@@ -54,12 +59,20 @@ module Dude
           end
 
           def exact
-            [group.join(' '), group.join(' ⑂ ')]
+            [group.join(' '), group.join(MARK)]
               .find { |name| dudes.include?(name) }
           end
 
+          def single? = group.size == 1 && !short_taken?
+
+          def known = @known ||= Known.new(@registry)
+
+          def live
+            group.first if single? && known.dude?(group.first)
+          end
+
           def last_part
-            return if group.size > 1 || short_taken?
+            return unless single?
 
             found = ending_in(group.first)
             return found.first if found.size < 2

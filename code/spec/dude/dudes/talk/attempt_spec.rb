@@ -29,6 +29,20 @@ module Dude
               expect(result).to eq false
             end
           end
+
+          context 'when the failure is named' do
+            let(:result) do
+              described_class.call('otter') do
+                raise Claude::Failure::Named, 'no room'
+              end
+            end
+
+            before do
+              mock($stdout).puts('no room')
+            end
+
+            it('prints the bare message') { expect(result).to eq false }
+          end
         end
 
         describe '.found' do

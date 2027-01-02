@@ -18,7 +18,7 @@ module Dude
         case kind
         when :dude then @timeout.merge('dudes' => dudes.merge(name => minutes))
         when :dom then @timeout.merge('doms' => doms.merge(name => minutes))
-        when :default then @timeout.merge('default' => minutes)
+        else @timeout.merge('default' => minutes)
         end
       end
 
@@ -26,7 +26,7 @@ module Dude
         case kind
         when :dude then @timeout.merge('dudes' => dudes.except(name))
         when :dom then @timeout.merge('doms' => doms.except(name))
-        when :default then @timeout.except('default')
+        else @timeout.except('default')
         end
       end
 

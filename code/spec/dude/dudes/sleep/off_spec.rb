@@ -19,6 +19,7 @@ module Dude
           stub(helper).call
           stub(Scratch).new('j9') { helper }
           stub(helper).park
+          stub(parked).read { {} }
           mock(parked).save('dude', 'x9', nil, nil, { 'job' => 'j9' }).ordered
           mock(Claude::Cli).run('stop', 'j9').ordered
           mock(Claude::Cli).run('rm', 'j9').ordered

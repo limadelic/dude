@@ -68,9 +68,7 @@ module Dude
 
         private
 
-        def new_dom?
-          @sentence.words.first == 'dom' && @sentence.terms.empty?
-        end
+        def new_dom? = @sentence.words.first == 'dom' && @sentence.terms.empty?
 
         def new_dom
           return fork_dom if FORK.match?(dom_words)
@@ -146,7 +144,8 @@ module Dude
         def colored? = @sentence.words[-2] == 'color'
 
         def dom_name
-          @sentence.terms.first&.name || CallerLocal.new(@registry).dom
+          @sentence.terms.first&.name || CallerLocal.new(@registry).dom ||
+            Store.new(@registry).on_home
         end
 
         def dom = Store.new(@registry).load.find { _1['name'] == dom_name }

@@ -19,6 +19,7 @@ module Dude
           Grammar = Interface::Grammar
           Selection = Interface::Target::Selection
           Relaunch = Dudes::Sleep::Relaunch
+          Restore = Power::Restore
           include Interface::Commands::Usage
           include Grammar
           Park = Dudes::Sleep::Park
@@ -117,7 +118,7 @@ module Dude
           def launch(dude) = [dude.name, dude.id, folder(dude)]
 
           def line((name, status, value))
-            return "#{name} is on already" if status == :on
+            return Restore.on_already(name) if status == :on
             return "on: #{name}" if status == :launched
 
             value

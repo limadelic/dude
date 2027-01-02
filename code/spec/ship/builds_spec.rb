@@ -26,13 +26,13 @@ describe Ship::Builds do
 
   describe '#record' do
     context 'with a new sha' do
-      before { mock(Dude::Files).write('builds.txt', "3 ccc\n", mode: 'a') }
+      before { mock(Dude::Files).append('builds.txt', "3 ccc\n") }
 
       it('appends it with its number') { sut.record('ccc', 3) }
     end
 
     context 'with the given number' do
-      before { mock(Dude::Files).write('builds.txt', "7 ccc\n", mode: 'a') }
+      before { mock(Dude::Files).append('builds.txt', "7 ccc\n") }
 
       it('writes the given number over the rows') { sut.record('ccc', 7) }
     end

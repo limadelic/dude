@@ -43,8 +43,8 @@ module Dude
 
           def call
             store.open!(@name)
-            from = was
             dir = folder_of
+            from = was(dir)
             point(from, dir)
             say(from, dir)
           end
@@ -55,7 +55,15 @@ module Dude
 
           def row = store.load.find { _1['name'] == @name }
 
-          def was = @folder.target(@name) || row['path']
+          def was(dir)
+            link = @folder.target(@name)
+            return row['path'] unless link
+
+            from = relative?(link) ? @folder.real(@name) || link : link
+            from == dir ? row['path'] : from
+          end
+
+          def relative?(link) = !link.start_with?('/')
 
           def pointed?(dir)
             row['path'] == dir && @folder.pointing?(@name, dir)
@@ -78,12 +86,12 @@ module Dude
             return stranded(dir) if stranded?(dir)
 
             @folder.point(@name, dir)
-            Relabel.new(@name, @folder, store).call(from, dir)
-            @roster.point('doms', @name, dir, homes)
+            forks = Relabel.new(@name, @folder, store).call(from, dir)
+            [@name, *forks].each { @roster.point('doms', _1, dir, homes(_1)) }
           end
 
-          def homes
-            Pointing.new(@roster.rows, @registry).homes(@name)
+          def homes(dom)
+            Pointing.new(@roster.rows, @registry).homes(dom)
           end
 
           def refuse(dir)

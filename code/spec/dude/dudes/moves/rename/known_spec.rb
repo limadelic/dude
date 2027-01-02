@@ -21,9 +21,14 @@ module Dude
           ]
         end
 
+        let(:parked) { Object.new }
+        let(:parked_rows) { {} }
+
         before do
           stub(registry).retired { retired }
           stub(Claude::Agents).new { source }
+          stub(Sleep::Parked).new { parked }
+          stub(parked).read { parked_rows }
         end
 
         describe 'the reads' do
@@ -100,12 +105,65 @@ module Dude
             end
 
             context 'when the name is free' do
+              let(:taken) { sut.taken?('wren', 'otter') }
+
               before { mock(check).call { false } }
 
-              it('is false') do
-                expect(sut.taken?('wren', 'otter')).to be false
-              end
+              it('is false') { expect(taken).to be false }
             end
+          end
+
+          describe '#taken? with a parked row under the new name' do
+            before do
+              stub(Lookup).new(live) { lookup }
+              stub(lookup).id('otter', { 'id' => 'o1' }) { 'o9' }
+              stub(Birth::NameTaken).new('wren', registry, rest) { check }
+              stub(registry).removed { [] }
+            end
+
+            context 'when the row is of the dude' do
+              let(:parked_rows) { { 'wren' => { 'id' => 'o9' } } }
+
+              let(:taken) { sut.taken?('wren', 'otter') }
+
+              before { dont_allow(check).call }
+
+              it('is false') { expect(taken).to be false }
+            end
+
+            context 'when the row is of another id' do
+              let(:parked_rows) { { 'wren' => { 'id' => 'x1' } } }
+
+              before { mock(check).call { true } }
+
+              it('is true') { expect(sut.taken?('wren', 'otter')).to be true }
+            end
+
+            context 'when there is no row and no id' do
+              before do
+                stub(lookup).id('otter', { 'id' => 'o1' }) { nil }
+                stub(Birth::NameTaken).new('wren', registry, live) { check }
+                mock(check).call { true }
+              end
+
+              it('is true') { expect(sut.taken?('wren', 'otter')).to be true }
+            end
+          end
+
+          describe '#taken? of the own live fork under its new name' do
+            let(:fork) { { 'name' => 'wren ⑂ dew', 'sessionId' => 'd1' } }
+            let(:live) { [fork, dew] }
+            let(:answer) { sut.taken?('wren ⑂ dew', 'otter ⑂ dew') }
+
+            before do
+              stub(Lookup).new(live) { lookup }
+              stub(lookup).id('otter ⑂ dew', {}) { 'd1' }
+              stub(Birth::NameTaken).new('wren ⑂ dew', registry, rest) { check }
+              stub(check).call { false }
+              stub(registry).removed { [] }
+            end
+
+            it('is false') { expect(answer).to be false }
           end
         end
       end

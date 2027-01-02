@@ -17,20 +17,14 @@ module Dude
         end
 
         def get
-          return @spend if defined?(@spend)
-
-          @spend = load_spend
-        end
-
-        private
-
-        def load_spend
           return saved_spend if Env.key?('DUDE_NO_KEYCHAIN')
 
           live_spend
         rescue StandardError
           nil
         end
+
+        private
 
         def live_spend
           token = Token.fetch

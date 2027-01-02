@@ -17,6 +17,12 @@ module Dude
 
       def self.no_session = raise(NoDude, NO_SESSION)
 
+      def self.no_local(name) = NoDude.new("#{name} has no local")
+
+      def self.path_of(name)
+        Resolver.path_of(name) || raise(no_local(name))
+      end
+
       def initialize(
         input, claude,
         resolver: Resolver.new(input, claude),

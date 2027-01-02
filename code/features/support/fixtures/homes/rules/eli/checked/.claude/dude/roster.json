@@ -21,11 +21,11 @@
       "type": "idol",
       "home": "$HOME/wasp"
     },
-    "moth.wasp ⑂ sting": {
+    "moth.wasp ⑂ ox": {
       "id": "7f1a2b3c-0404-4000-8000-000000000404",
       "emoji": "🌿",
       "dom": "moth",
-      "fork": "sting",
+      "fork": "ox",
       "parent": "moth.wasp"
     },
     "lichen.fern": {

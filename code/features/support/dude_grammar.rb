@@ -61,8 +61,8 @@ module DudeGrammar
   def copy_fixture(name)
     dir = DudeGrammar.home(name)
     check_roster(name, dir)
-    FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
-    home_roster
+    copy_home(name, dir)
+    home_files
     write_logs(name)
   end
 
@@ -78,12 +78,18 @@ module DudeGrammar
   end
 
   OLD_SILOS = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
-  ROSTER_FILES = ['.claude/dude/roster.json', OLD_SILOS].freeze
+  HOME_FILES = [
+    '.claude/dude/roster.json',
+    OLD_SILOS,
+    'scratch/rm/*/row.json',
+    '**/*.json'
+  ].freeze
 
-  def home_roster
-    ROSTER_FILES.each do |rel|
-      path = File.join(@home, rel)
-      File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
+  def home_files
+    HOME_FILES.each do |rel|
+      Dir.glob(File.join(@home, rel)).each do |path|
+        File.write(path, File.read(path).gsub('$HOME', @home))
+      end
     end
   end
 
@@ -145,6 +151,7 @@ Before do |scenario|
   claude_as(mode) if mode
   gem_as(gem_mode(scenario)) if @bin
   @session_id = caller_id(caller_name) if caller_name
+  log_attach
 end
 
 Before('@xvcd:none') { without_xvcd }

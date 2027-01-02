@@ -1,3 +1,5 @@
+require 'shellwords'
+
 module Dude
   module Local
     module Gate
@@ -9,6 +11,14 @@ module Dude
         PAREN = /\((?:[^()'"]|#{QUOTE}|#{MIDDLE})*\)/
         DOUBLE = /"(?:\\.|\$#{PAREN}|[^"\\])*"/
         PART = /#{COMMENT}|\\.|#{DOUBLE}|'[^']*'|[^'"\\#]+|./m
+
+        def self.uncomment(text)
+          text.scan(PART).reject { _1.start_with?('#') }.join
+        end
+
+        def self.unquote(token)
+          Shellwords.split(token).first.to_s
+        end
       end
     end
   end

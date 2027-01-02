@@ -173,6 +173,15 @@ module Dude
           it('copies the lines') { sut.run(%w[rules cp 3 7]) }
         end
 
+        context 'with numbers after the cp word of the global' do
+          before do
+            stub(Rug::Lines).new { lines }
+            mock(lines).run(%w[rules], [3, 7])
+          end
+
+          it { sut.run(%w[global rules cp 3 7]) }
+        end
+
         context 'with numbers and a local section' do
           let(:to) { { file: '/tmp/t/local.md', section: 'Todo' } }
 
@@ -226,6 +235,21 @@ module Dude
 
         it('aborts on a word that is no number') do
           expect_abort(usage) { sut.run(%w[rules cp three]) }
+        end
+
+        it { expect_abort(usage) { sut.run(%w[rules cp three local todos]) } }
+
+        context 'with a named caller that has no local' do
+          let(:no_folder) { 'no local for walter' }
+
+          before do
+            stub(Local::Block).missing('walter') { no_folder }
+            stub(own).path { nil }
+            stub(own).name { 'walter' }
+            stub(Local::CallerLocal).new { own }
+          end
+
+          it { expect_abort(no_folder) { sut.run(%w[rules cp 1 local todos]) } }
         end
 
         context 'with GitHub not answering' do

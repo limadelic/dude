@@ -126,5 +126,11 @@ module Dude
       it('is not spare early') { expect(spare('03:04', 'b')).to be false }
       it('not for Bash') { expect(spare('03:07', 'b', 'Bash')).to be false }
     end
+
+    context 'when a line has no message' do
+      let(:rows) { [start, at('03:06')] }
+
+      it('is spare with no read') { expect(spare('03:07', 'b')).to be true }
+    end
   end
 end

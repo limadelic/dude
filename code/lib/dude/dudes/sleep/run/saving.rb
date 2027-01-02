@@ -15,7 +15,8 @@ module Dude
           end
 
           def keep(path, job)
-            path ? Keep.new(path).snapshot(job) : {}
+            kept = path ? Keep.new(path).snapshot(job) : {}
+            { 'color' => @parked.read.dig(@name, 'color') }.merge(kept).compact
           end
 
           def flags(job)

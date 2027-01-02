@@ -59,9 +59,7 @@ module ClaudeModes
   end
 
   def fig_folder
-    @folder = File.join(@home, 'fig')
-    FileUtils.mkdir_p(@folder)
-    @folder
+    File.join(@home, 'fig').tap { FileUtils.mkdir_p(_1) }
   end
 
   def trust_fig

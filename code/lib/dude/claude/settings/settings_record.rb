@@ -15,16 +15,25 @@ module Dude
 
         def part(name) = current[name]
 
-        def put(name, value)
+        def put(name, value = nil, &block)
+          @file.hold { store(name, value, &block) }
+        end
+
+        private
+
+        def store(name, value, &block)
           record = current
-          gone = value.nil? || value.empty?
-          after = gone ? record.except(name) : record.merge(name => value)
+          value = block.call(record[name]) if block
+          after = replaced(record, name, value)
           return if after == record
 
           after.empty? ? delete : @file.write(after)
         end
 
-        private
+        def replaced(record, name, value)
+          gone = value.nil? || value.empty?
+          gone ? record.except(name) : record.merge(name => value)
+        end
 
         def current = @file.read || {}
 

@@ -1,0 +1,1 @@
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"CronCreate","tool_input":{"cron":"0 * * * *","prompt":"water the fern","recurring":true},"transcript_path":"$HOME/talks/fern.jsonl"}

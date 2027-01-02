@@ -7,6 +7,12 @@ module Dude
         class Family
           MARK = Parentage::MARK
 
+          def self.renamed(name, old, new)
+            return name unless name == old || name.start_with?("#{old}#{MARK}")
+
+            new + name.delete_prefix(old)
+          end
+
           def initialize(name, new_name, rows, live)
             @name = name
             @new = new_name
@@ -15,11 +21,13 @@ module Dude
           end
 
           def names
-            @names ||= old_names.to_h { |old| [old, renamed(old)] }
+            @names ||= old_names.to_h do |old|
+              [old, self.class.renamed(old, @name, @new)]
+            end
           end
 
           def targets
-            [@new, *changed.values]
+            { @new => @name }.merge(changed.invert)
           end
 
           def home
@@ -33,12 +41,6 @@ module Dude
           def lines
             rest = changed.except(@name).sort.map { |old, new| say(old, new) }
             [say(@name, @new), *rest]
-          end
-
-          def renamed(name)
-            return name unless name == @name || marked?(name)
-
-            @new + name.delete_prefix(@name)
           end
 
           private

@@ -103,16 +103,17 @@ module Dude
 
           context 'when the caller cuts a key of its own local' do
             let(:words) { %w[set role off] }
+            let(:shown) { "1  role: old\n" }
 
             before do
               stub(own).name { 'ox' }
               stub(Local::Resolver).path_of('ox') { path }
               stub(Files).exist?(path) { true }
               mock(Local::Key::KeySet).new(path, 'role', nil) { write }
-              mock(write).call
+              mock(write).call { shown.chomp }
             end
 
-            it('cuts the line') { expect { run }.not_to output.to_stdout }
+            it('prints the row') { expect { run }.to output(shown).to_stdout }
           end
 
           context 'when the caller names itself' do
@@ -196,9 +197,9 @@ module Dude
               dont_allow(Local::Key::KeySet).new
             end
 
-            let(:refusal) { [Dudes::NoDude, 'no dude named fig'] }
+            let(:refusal) { [Dudes::NoDude, 'fig has no local'] }
 
-            it('says no dude') { expect { run }.to raise_error(*refusal) }
+            it('says no local') { expect { run }.to raise_error(*refusal) }
           end
 
           context 'when the named dude is unknown' do

@@ -130,7 +130,7 @@ module Dude
         end
 
         [
-          %w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]
+          %w[-gecko], %w[alley-pr]
         ].each do |words|
           context "when the words are #{words.join(' ')}" do
             before { mock_usage }
@@ -177,6 +177,18 @@ module Dude
         end
       end
 
+      describe 'yolo alone' do
+        before { mock(Start::Yolo).new.mock!.run }
+
+        it('starts yolo') { cli(%w[yolo]) }
+      end
+
+      describe 'guide alone' do
+        before { mock(Start::Guide).new.mock!.run }
+
+        it('opens the guide') { cli(%w[guide]) }
+      end
+
       describe 'a NoDude from a command' do
         let(:known) { Object.new }
         let(:yes) { Object.new }
@@ -208,6 +220,40 @@ module Dude
 
           it('raises it') { expect { run_on }.to raise_error(error, named) }
         end
+      end
+
+      describe 'a bare name no dude has' do
+        before { stub(Registry::LOADED).known { ['walter'] } }
+
+        let(:fresh) do
+          'no dude named kiwi, type: dude new kiwi, ' \
+            "or dude help for the commands\n"
+        end
+
+        it('says what to type') { must_refuse(fresh) { cli(%w[kiwi]) } }
+      end
+
+      describe 'a wrong form' do
+        before { mock_usage }
+
+        it('gives usage') { start(%w[rm @a b]).to raise_error(quit) }
+      end
+
+      describe 'a name that is a dom' do
+        before do
+          stub(Registry::LOADED).doms { { 'fig' => Object.new } }
+          mock_usage
+        end
+
+        it('gives the usage for fig') { start(%w[fig]).to raise_error(quit) }
+      end
+
+      describe 'a short form of help' do
+        before { mock_usage }
+
+        let(:exits) { raise_error(quit) }
+
+        it('prints the usage for hel xyz') { start(%w[hel xyz]).to exits }
       end
 
       describe 'a command word that is no name' do

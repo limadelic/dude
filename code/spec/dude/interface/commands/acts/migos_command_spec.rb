@@ -47,12 +47,36 @@ module Dude
 
           describe 'with the owner before it' do
             let(:words) { %w[@ otter migos] }
-            let(:rows) { {} }
+            let(:rows) { { 'otter' => {} } }
             let(:text) { 'no migos, type: dude otter migos set NAME NAME' }
 
             before { mock(Terminal).puts(text) }
 
             it('says what to type for that owner') { run }
+          end
+
+          describe 'with a migo owner that is no dude' do
+            let(:words) { %w[@ kite migos] }
+            let(:rows) { {} }
+            let(:msg) { 'no dude named kite' }
+
+            before do
+              mock(Dudes::NoDude).named('kite', registry) { raise Refusal, msg }
+            end
+
+            it('is refused') { expect { run }.to raise_error(Refusal, msg) }
+          end
+
+          describe 'with a migo owner that is removed' do
+            let(:words) { %w[@ wren migos] }
+            let(:rows) { {} }
+            let(:msg) { 'wren is removed, bring it back with: dude wren on' }
+
+            before do
+              mock(Dudes::NoDude).named('wren', registry) { raise Refusal, msg }
+            end
+
+            it('is refused') { expect { run }.to raise_error(Refusal, msg) }
           end
 
           describe 'with a solos term before it' do

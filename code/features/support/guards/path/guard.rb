@@ -2,7 +2,7 @@ require_relative '../../../../lib/dude/env'
 require_relative '../../../../lib/dude/terminal'
 require_relative '../open_check'
 require_relative 'host'
-require_relative 'marks'
+require_relative 'lookup'
 require_relative 'scan'
 
 module Spec
@@ -12,11 +12,10 @@ module Spec
       Terminal = Dude::Terminal
       NAMES = %w[open claude security xdg-open]
       FALSE = "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n"
-      PROBE = 'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
       ROOT = File.expand_path('../../../..', __dir__)
 
       class << self
-        attr_reader :dir, :claude_dir, :found
+        attr_reader :dir, :claude_dir
 
         def install
           prepare
@@ -43,11 +42,7 @@ module Spec
         end
 
         def zsh?(env)
-          !Host.which('zsh', search(env)).empty?
-        end
-
-        def search(env)
-          env.fetch('PATH', Env.fetch('PATH'))
+          !Host.which('zsh', Lookup.search(env)).empty?
         end
 
         def prepare
@@ -76,36 +71,13 @@ module Spec
         end
 
         def path_check(dirs, env)
-          path = search(env)
+          path = Lookup.search(env)
           found = NAMES.to_h { |name| [name, Host.which(name, path)] }
           verify('process', found, dirs)
         end
 
         def check(dirs, env, flags = %w[-ic])
-          verify('zsh', lookup(['zsh', *flags], env), dirs)
-        end
-
-        def lookup(shell, env)
-          marks = Marks.new(env['HOME'])
-          @found ||= {}
-          found = key(shell, env, marks)
-          stored = @found[found] ||= names_found(shell, env, marks)
-          stored.transform_values { |found| marks.unmark(found) }
-        end
-
-        def key(shell, env, marks)
-          [shell, marks.mark(rc_text(env['HOME'])), marks.mark(search(env))]
-        end
-
-        def rc_text(home)
-          files = %w[.zshenv .zshrc]
-          files.map { |file| Host.read(File.join(home, file)) }.join
-        end
-
-        def names_found(shell, env, marks)
-          out = Host.shell(env, *shell, PROBE, 'guard', *NAMES)
-          paths = out.lines(chomp: true)
-          NAMES.zip(paths).to_h { |name, path| [name, marks.mark(path.to_s)] }
+          verify('zsh', Lookup.find(['zsh', *flags], env, NAMES), dirs)
         end
 
         def verify(where, found, dirs)

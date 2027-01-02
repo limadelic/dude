@@ -48,7 +48,15 @@ module Dude
           !@file.read.nil?
         end
 
-        def set(name, on)
+        def set(name, on) = @file.hold { write_piece(name, on) }
+
+        def forget = @file.hold { drop }
+
+        def sort(named) = @file.hold { write_order(named) }
+
+        private
+
+        def write_piece(name, on)
           data = @file.read
           return if on?(pieces_of(data), name) == on
 
@@ -57,17 +65,11 @@ module Dude
           save(data.merge('pieces' => table))
         end
 
-        def forget
-          Files.delete(@path) if Files.exist?(@path)
-        end
-
-        def sort(named)
+        def write_order(named)
           order = named.empty? ? defaults : named | names
           data = @file.read.except('order')
           save(order == defaults ? data : data.merge('order' => order))
         end
-
-        private
 
         def defaults = PIECES.keys
 
@@ -92,10 +94,14 @@ module Dude
 
         def save(data)
           rest = data.reject { |key, value| key == 'pieces' && value.empty? }
-          return forget if rest.empty?
+          return drop if rest.empty?
 
           Files.mkdir_p(File.dirname(@path))
           @file.write(rest)
+        end
+
+        def drop
+          Files.delete(@path) if Files.exist?(@path)
         end
       end
     end

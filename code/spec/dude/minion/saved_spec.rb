@@ -8,6 +8,12 @@ module Dude
     let(:timeout) { { 'default' => 7 } }
     let(:pictures) { nil }
 
+    def expect_put(want)
+      mock(record).put('timeout') do |&block|
+        expect(block.call(timeout)).to eq want
+      end
+    end
+
     describe '#of' do
       context 'with a timeout saved' do
         before { stub(record).part('timeout') { timeout } }
@@ -27,10 +33,7 @@ module Dude
         let(:timeout) { { 'default' => 7 } }
         let(:changed) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', changed)
-        end
+        before { expect_put(changed) }
 
         it('sets the time of the dude') { sut.change(:dude, 'otter', 3) }
       end
@@ -39,10 +42,7 @@ module Dude
         let(:timeout) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
         let(:changed) { { 'default' => 7, 'dudes' => {} } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', changed)
-        end
+        before { expect_put(changed) }
 
         it('takes the time of the dude') { sut.change(:dude, 'otter', nil) }
       end
@@ -51,10 +51,7 @@ module Dude
         let(:timeout) { { 'dudes' => { 'crow' => 4 } } }
         let(:changed) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', changed)
-        end
+        before { expect_put(changed) }
 
         it('keeps the other dudes') { sut.change(:dude, 'otter', 3) }
       end
@@ -63,19 +60,10 @@ module Dude
         let(:timeout) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
         let(:changed) { { 'dudes' => { 'crow' => 4 } } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', changed)
-        end
+        before { expect_put(changed) }
 
         it('keeps the other dudes') { sut.change(:dude, 'otter', nil) }
       end
-    end
-
-    describe '#save' do
-      before { mock(record).put('timeout', timeout) }
-
-      it('puts the timeout in the record') { sut.save(timeout) }
     end
 
     describe '#pictures' do
@@ -96,32 +84,34 @@ module Dude
       let(:names) { { 'otter' => 'crow' } }
       let(:moved) { { 'dudes' => { 'crow' => 3 } } }
       let(:cards) { nil }
+      let(:new_pics) { [] }
+      let(:new_cards) { nil }
+
+      def expect_block(key, input, want)
+        mock(record).put(key) do |&block|
+          expect(block.call(input)).to eq want
+        end
+      end
 
       before do
-        stub(record).part('pictures') { pictures }
-        stub(record).part('cards') { cards }
+        expect_block('pictures', pictures, new_pics)
+        expect_block('cards', cards, new_cards)
       end
 
       context 'with the time of the dude' do
         let(:timeout) { { 'dudes' => { 'otter' => 3 } } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', moved)
-          mock(record).put('pictures', [])
-        end
+        before { expect_put(moved) }
 
         it('moves it to the new name') { sut.rename_dudes(names) }
       end
 
       context 'with the dude in the pictures' do
+        let(:timeout) { nil }
         let(:pictures) { ['otter', 'walter'] }
+        let(:new_pics) { ['crow', 'walter'] }
 
-        before do
-          stub(record).part('timeout') { nil }
-          mock(record).put('timeout', {})
-          mock(record).put('pictures', ['crow', 'walter'])
-        end
+        before { expect_put({}) }
 
         it('moves it in place') { sut.rename_dudes(names) }
       end
@@ -129,11 +119,7 @@ module Dude
       context 'when the new name has a time already' do
         let(:timeout) { { 'dudes' => { 'otter' => 3, 'crow' => 9 } } }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', moved)
-          mock(record).put('pictures', [])
-        end
+        before { expect_put(moved) }
 
         it('keeps the moved time') { sut.rename_dudes(names) }
       end
@@ -142,25 +128,19 @@ module Dude
         let(:timeout) { { 'default' => 7, 'dudes' => { 'otter' => 3 } } }
         let(:kept) { { 'default' => 7, 'dudes' => { 'crow' => 3 } } }
         let(:pictures) { ['walter'] }
+        let(:new_pics) { ['walter'] }
 
-        before do
-          stub(record).part('timeout') { timeout }
-          mock(record).put('timeout', kept)
-          mock(record).put('pictures', ['walter'])
-        end
+        before { expect_put(kept) }
 
         it('keeps the rest') { sut.rename_dudes(names) }
       end
 
       context 'with the cards of the dude' do
+        let(:timeout) { nil }
         let(:cards) { 'otter' }
+        let(:new_cards) { 'crow' }
 
-        before do
-          stub(record).part('timeout') { nil }
-          mock(record).put('timeout', {})
-          mock(record).put('pictures', [])
-          mock(record).put('cards', 'crow')
-        end
+        before { expect_put({}) }
 
         it('moves the cards to the new name') { sut.rename_dudes(names) }
       end

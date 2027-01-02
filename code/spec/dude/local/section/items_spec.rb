@@ -36,6 +36,14 @@ module Dude
           end
         end
 
+        context 'with an indented blank row under an item' do
+          let(:lines) { ["- grow\n", "  \n"] }
+          let(:act) { sut.numbered }
+          let(:rows) { ["1  grow\n", "  \n"] }
+
+          it('keeps the indented blank row as is') { expect(act).to eq(rows) }
+        end
+
         context 'with a row of plain text after an item' do
           let(:lines) { ["- grow\n", "plain\n"] }
 
@@ -48,9 +56,7 @@ module Dude
           let(:lines) { ["- grow\n", "\n", "plain\n", "- call\n"] }
           let(:numbered) { ["1  grow\n", "\n", "plain\n", "2  call\n"] }
 
-          it 'keeps the text unindented and numbers the next item' do
-            expect(sut.numbered).to eq(numbered)
-          end
+          it('keeps the text') { expect(sut.numbered).to eq(numbered) }
         end
 
         context 'with text before the first item' do

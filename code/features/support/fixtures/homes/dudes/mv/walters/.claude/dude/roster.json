@@ -1,0 +1,15 @@
+{
+  "dudes": {
+    "walter": {
+      "id": "7f1a2b70-3000-4000-8000-000000003010",
+      "type": "solo",
+      "removed": true
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  }
+}

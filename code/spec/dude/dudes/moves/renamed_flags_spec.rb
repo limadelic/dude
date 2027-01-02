@@ -147,6 +147,12 @@ module Dude
             end
           end
 
+          context 'with a number in --settings' do
+            let(:flags) { ['--settings', '{"limit":3}'] }
+
+            it('keeps the number') { expect(gives).to eq(flags) }
+          end
+
           context 'with no flags' do
             let(:flags) { [] }
             let(:want) { [] }

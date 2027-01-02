@@ -56,7 +56,7 @@ module Dude
           def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
           def check_name
-            no_dude(named_word) if named? && !name
+            raise NoDude.unknown(named_word) if named? && !name
           end
 
           def key
@@ -83,7 +83,8 @@ module Dude
           def write
             file = path
             Terminal.puts Env.tilde(file) unless name
-            KeySet.new(file, key, value).call
+            row = KeySet.new(file, key, value).call
+            Terminal.puts row if row
           end
 
           def path
@@ -100,12 +101,10 @@ module Dude
           end
 
           def named_path
-            Resolver.path_of(name) || no_dude(name)
+            Block.path_of(name)
           end
 
           def folder_path = @own.path || File.join(Env.here, ROOT)
-
-          def no_dude(word) = raise(NoDude, "no dude named #{word}")
         end
       end
     end

@@ -59,6 +59,7 @@ module Dude
           stub(Scratch).new(job) { scratch_job }
           stub(Run::Keep).new(state_path) { keeper }
           stub(keeper).snapshot(state_file) { snapshot }
+          stub(parked).read { {} }
         end
 
         def park_all(id: session, flags: nil, kept: {}, seated: live.first)
@@ -168,6 +169,31 @@ module Dude
           before { park_all(flags: [], kept: snapshot) }
 
           it('keeps the label apart') { expect(result).to be(true) }
+        end
+
+        context 'when the job has no color and the parked row has blue' do
+          let(:found) { state_path }
+          let(:state_file) { { 'respawnFlags' => [] } }
+
+          before do
+            stub(parked).read { { 'robin' => { 'color' => 'blue' } } }
+            park_all(flags: [], kept: { 'color' => 'blue' })
+          end
+
+          it('keeps the color blue') { expect(result).to be(true) }
+        end
+
+        context 'when the job has a color and the parked row has blue' do
+          let(:found) { state_path }
+          let(:state_file) { { 'color' => 'red', 'respawnFlags' => [] } }
+          let(:snapshot) { { 'color' => 'red' } }
+
+          before do
+            stub(parked).read { { 'robin' => { 'color' => 'blue' } } }
+            park_all(flags: [], kept: { 'color' => 'red' })
+          end
+
+          it('keeps the color red') { expect(result).to be(true) }
         end
 
         context 'when the job has no state.json' do

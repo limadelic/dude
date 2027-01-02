@@ -16,7 +16,7 @@ module Dude
 
           describe 'a CLAUDE.md that cannot be written' do
             before do
-              stub(Files).binwrite { raise Files::Refused }
+              stub(Files).write { raise Files::Refused }
               mock(Terminal).puts("left: #{path}")
             end
 
@@ -27,7 +27,7 @@ module Dude
             let(:text) { "You are wren, a solo of plum.\nkeep" }
 
             before do
-              mock(Files).binwrite(path, text.b)
+              mock(Files).write(path, text.b)
               dont_allow(Terminal).puts
             end
 

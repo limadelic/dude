@@ -24,7 +24,7 @@ module Dude
           def move = sut.call
 
           context 'with the old dom on the first line' do
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('gives the first line the new dom and keeps the rest') { move }
           end
@@ -34,7 +34,7 @@ module Dude
             let(:text) { "You are otter, a solo of añ.\nkeep me\n".b }
             let(:out) { "You are otter, a solo of plum.\nkeep me\n".b }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('gives the first line the new dom from the binary file') { move }
           end
@@ -44,7 +44,7 @@ module Dude
             let(:old) { nil }
             let(:out) { "You are otter, a solo of plum.\n" }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('adds the new dom') { move }
           end
@@ -54,7 +54,7 @@ module Dude
             let(:text) { "You are wren, a solo of fig.\n" }
             let(:out) { "You are wren, a solo of plum.\n" }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('gives the new name and the new dom to the first line') { move }
           end
@@ -62,7 +62,7 @@ module Dude
           context 'with a first line that is not the old dom' do
             let(:text) { "You are otter, a fan of fig.\n" }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('keeps the first line') { move }
           end
@@ -70,7 +70,7 @@ module Dude
           context 'with the old dom on a later line' do
             let(:text) { "keep me\nYou are otter, a solo of fig.\n" }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('keeps the text when the old dom is not on the first line') do
               move
@@ -80,7 +80,7 @@ module Dude
           context 'with a first line of another name' do
             let(:text) { "You are wren, a solo of fig.\n" }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('keeps the first line') { move }
           end
@@ -89,7 +89,7 @@ module Dude
             let(:name) { 'wren' }
             let(:text) { "You are otter, a solo of fig.\n" }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('keeps the line of otter') { move }
           end
@@ -97,7 +97,7 @@ module Dude
           context 'with a space after the dom' do
             let(:text) { "You are otter, a solo of fig. \n" }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('keeps the first line') { move }
           end
@@ -107,7 +107,7 @@ module Dude
             let(:text) { "You are otter.fig, a solo of fig.\n" }
             let(:out) { "You are otter.fig, a solo of plum.\n" }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('writes the form that dude new writes') { move }
           end
@@ -115,7 +115,7 @@ module Dude
           context 'with no CLAUDE.md' do
             let(:exists) { false }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('does nothing and raises no error') { move }
           end
@@ -123,7 +123,7 @@ module Dude
           context 'with no home' do
             let(:home) { nil }
 
-            before { dont_allow(Files).binwrite }
+            before { dont_allow(Files).write }
 
             it('does nothing with no home') { expect(move).to eq nil }
           end
@@ -132,7 +132,7 @@ module Dude
             let(:text) { raise Files::Refused }
 
             before do
-              dont_allow(Files).binwrite
+              dont_allow(Files).write
               mock(Terminal).puts("left: #{path}")
             end
 
@@ -143,7 +143,7 @@ module Dude
             let(:text) { "You are otter, a solo of fig.\nno newline, é" }
             let(:out) { "You are otter, a solo of plum.\nno newline, é" }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('keeps the end of the file byte for byte') { move }
           end
@@ -152,7 +152,7 @@ module Dude
             let(:to) { nil }
             let(:out) { "You are otter.\nkeep me\n" }
 
-            before { mock(Files).binwrite(path, out) }
+            before { mock(Files).write(path, out) }
 
             it('takes the dom out of the dude') { move }
           end
@@ -164,7 +164,7 @@ module Dude
             before do
               stub(Home).files('otter', 'fig') { { 'CLAUDE.md' => text } }
               stub(Home).files('otter', 'plum') { { 'CLAUDE.md' => out } }
-              mock(Files).binwrite(path, out)
+              mock(Files).write(path, out)
             end
 
             it('writes the first line that Home.files gives for each dom') do
@@ -180,7 +180,7 @@ module Dude
               stub(dude).name { 'otter' }
               stub(dude).dom { 'fig' }
               stub(MvNames).home_of('otter') { home }
-              mock(Files).binwrite(path, out)
+              mock(Files).write(path, out)
             end
 
             it('writes the file') { described_class.move(dude, 'plum') }

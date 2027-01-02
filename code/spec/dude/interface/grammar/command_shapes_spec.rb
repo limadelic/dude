@@ -33,6 +33,10 @@ module Dude
               'new dom name name' => [%w[new dom fig robin], ['new', 3]],
               'new dom name' => [%w[new dom fig], ['new', 2]],
               'rm numbers followed by a word' => [%w[rm 1 x], ['rm', 1]],
+              'set with no number' => [%w[todo set], ['todo', 0]],
+              'set with a number and no text' => [%w[todo set 1], ['todo', 0]],
+              'set with a number and a text' =>
+                [%w[todo set 1 two words], ['todo', 4]],
               'word not in the table' => [%w[nobody fig], nil]
             }
           end

@@ -11,6 +11,7 @@ module Dude
       let(:broken) { "global: [\n" }
       let(:text) { "global: text\n" }
       let(:list) { "global:\n  regions: [Delta]\n" }
+      let(:rows) { "- walter\n" }
 
       def list_of(yaml)
         stub(Files).found(path) { yaml }
@@ -28,6 +29,7 @@ module Dude
       it('refuses broken yaml') { expect_abort(unreadable) { list_of(broken) } }
       it('refuses text') { expect_abort(unreadable) { list_of(text) } }
       it('refuses a list') { expect_abort(unreadable) { list_of(list) } }
+      it('refuses a top list') { expect_abort(unreadable) { list_of(rows) } }
       it('refuses unreadable') { expect_abort(unreadable) { refused_file } }
     end
   end

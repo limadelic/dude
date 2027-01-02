@@ -154,6 +154,10 @@ module Dude
             end
           end
 
+          context 'when pomo takes a minute setting' do
+            it('is not unknown') { expect(unknown('pomo work')).to be false }
+          end
+
           context 'when the sentence is a command other than a message' do
             it('sends a list') do
               expect(refused('tcr', ['@ dew'], 'list')).to be false
@@ -213,6 +217,10 @@ module Dude
                 expect(refused("#{word} tasks")).to be false
               end
             end
+          end
+
+          context 'when message is followed by words' do
+            it('sends them') { expect(refused('message hello')).to be false }
           end
 
           context 'when a command word is followed by more than one word' do

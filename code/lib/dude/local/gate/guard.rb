@@ -1,4 +1,3 @@
-require 'shellwords'
 require_relative '../resolver'
 require_relative 'command'
 require_relative 'heredoc'
@@ -12,7 +11,6 @@ module Dude
   module Local
     module Gate
       class Guard
-        PART = Quotes::PART
         REDIRECT = />>?&?\|?(.*)\z/
         LOCAL = /\ACLAUDE\.local.*\.md\z/
         ITEM = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<=>)[&|]|&(?=>)|[^;&|\n'"]/
@@ -67,16 +65,12 @@ module Dude
         end
 
         def bash_paths(command)
-          text = uncommented(Heredoc.new(command).call)
+          text = Quotes.uncomment(Heredoc.new(command).call)
           if unbalanced?(text) && text.include?('CLAUDE.local')
             raise ArgumentError, 'unbalanced quote'
           end
 
           Statements.new(text).call.flat_map { |part| paths_in(part) }
-        end
-
-        def uncommented(text)
-          text.scan(PART).reject { _1.start_with?('#') }.join
         end
 
         def paths_in(text)
@@ -89,7 +83,8 @@ module Dude
 
         def part_paths(segment)
           tokens = segment.scan(TOKEN).take_while { !_1.start_with?('#') }
-          command = Command.new(tokens.map { |token| unquote(token) }).call
+          words = tokens.map { |token| Quotes.unquote(token) }
+          command = Command.new(words).call
           redirects(tokens) + nested(command) + run(command)
         end
 
@@ -98,10 +93,6 @@ module Dude
           return bash_paths(command.drop(1).join(' ')) if name == 'eval'
 
           Writes.new(name, command.drop(1)).targets
-        end
-
-        def unquote(token)
-          Shellwords.split(token).first.to_s
         end
 
         def redirects(tokens)
@@ -114,7 +105,7 @@ module Dude
 
         def target_of(rest, following)
           target = rest.empty? ? following : rest
-          unquote(target) if target
+          Quotes.unquote(target) if target
         end
 
         def nested(words)

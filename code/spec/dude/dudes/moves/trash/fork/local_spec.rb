@@ -84,6 +84,13 @@ module Dude
         end
 
         describe '#give' do
+          let(:fig_title) { "# fig ⑂ kit1\n\n- task: one\n" }
+          let(:api_title) { "# api ⑂ kit1\n\n- task: one\n" }
+          let(:notes_title) { "# fig ⑂ kit1 notes\n" }
+          let(:text) { "# api ⑂ kit1\n" }
+
+          before { stub(Files).read(back, encoding: 'UTF-8') { text } }
+
           context 'when the trash has a local' do
             before do
               stub(home).target { '/fig/api' }
@@ -94,6 +101,24 @@ module Dude
             end
 
             it('gives the local back') { kit1.give('/trash/api') }
+
+            context 'when the title is the one of the parent' do
+              before do
+                stub(Files).read(back, encoding: 'UTF-8') { fig_title }
+                mock(Files).write(back, api_title)
+              end
+
+              it('gives the title the name of now') { kit1.give('/trash/api') }
+            end
+
+            context 'when a person changed the title' do
+              before do
+                stub(Files).read(back, encoding: 'UTF-8') { notes_title }
+                dont_allow(Files).write
+              end
+
+              it('keeps a changed title') { kit1.give('/trash/api') }
+            end
           end
 
           context 'when the name has a file already' do

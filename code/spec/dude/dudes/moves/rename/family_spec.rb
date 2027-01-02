@@ -43,7 +43,10 @@ module Dude
           ]
         end
         let(:targets) do
-          ['wren', 'wren', 'wren ⑂ dew', 'wren ⑂ heron', 'wren ⑂ crow']
+          {
+            'wren' => 'otter', 'wren ⑂ dew' => 'otter ⑂ dew',
+            'wren ⑂ heron' => 'otter ⑂ heron', 'wren ⑂ crow' => 'otter ⑂ crow'
+          }
         end
 
         it 'renames a dude, its removed fork and its live fork with no row' do
@@ -54,9 +57,9 @@ module Dude
           expect(family.lines).to eq(lines)
         end
 
-        it 'has the new name and each changed name as targets' do
-          expect(family.targets).to eq(targets)
-        end
+        let(:found) { family.targets }
+
+        it('takes the old names as targets') { expect(found).to eq(targets) }
 
         it 'is not shared with no clone of the home' do
           expect(family.shared?).to be false
@@ -193,7 +196,7 @@ module Dude
           let(:new_name) { 'otter' }
 
           it 'has only the name as a target' do
-            expect(family.targets).to eq(['otter'])
+            expect(family.targets).to eq('otter' => 'otter')
           end
 
           it 'has only the name in its line' do
@@ -210,6 +213,16 @@ module Dude
           it('moves it alone') do
             expect(family.lines).to eq(['finch is heron now'])
           end
+        end
+
+        describe '.renamed' do
+          let(:renamed) { described_class.method(:renamed) }
+          let(:fork) { 'otter ⑂ dew' }
+          def rename(name) = renamed.call(name, 'otter', 'wren')
+
+          it('renames the old name') { expect(rename('otter')).to eq 'wren' }
+          it('renames its fork') { expect(rename(fork)).to eq 'wren ⑂ dew' }
+          it('keeps any other name') { expect(rename('otter2')).to eq 'otter2' }
         end
       end
     end

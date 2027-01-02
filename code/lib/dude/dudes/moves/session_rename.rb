@@ -57,7 +57,7 @@ module Dude
         def append(json)
           flags = json.fetch('respawnFlags', [])
           transcripts.each { |path|
-            Files.write(path, records(flags), mode: 'a')
+            Files.append(path, records(flags))
           }
         end
 

@@ -1,11 +1,14 @@
 require 'json'
 require_relative '../../env'
 require_relative '../../files'
+require_relative '../../local/recap/lock'
 
 module Dude
   module Claude
     module Job
       class StateFile
+        Lock = Local::Recap::Lock
+
         def self.path(id, claude = Env.claude)
           "#{claude}/jobs/#{id}/state.json"
         end
@@ -14,8 +17,9 @@ module Dude
           Files.glob(path('*', claude))
         end
 
-        def initialize(path)
+        def initialize(path, lock: Lock)
           @path = path
+          @lock = lock
         end
 
         def merge(changes)
@@ -28,7 +32,11 @@ module Dude
 
         private
 
-        def rewrite
+        def rewrite(&change)
+          @lock.new(@lock.key(@path)).call { edit(&change) }
+        end
+
+        def edit
           text = Files.read(@path)
           json = JSON.parse(text)
           updated = yield(json)

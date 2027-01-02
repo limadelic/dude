@@ -8,6 +8,7 @@ require_relative '../dudes/parentage'
 module Dude
   module Local
     class CallerLocal
+      MARK = Dudes::Parentage::MARK
       Session = Claude::Session
       include Local
 
@@ -40,7 +41,7 @@ module Dude
         @registry.roster[session] || @registry.roster[parent_of(session)]
       end
 
-      def parent_of(session) = session.to_s.split(' ⑂ ').first
+      def parent_of(session) = session.to_s.split(MARK).first
 
       def nearest
         Location.new(Env.here).ancestors.reverse

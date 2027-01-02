@@ -46,6 +46,18 @@ module Dude
               it('fails') { expect { sut.read }.to raise_error(Files::Refused) }
             end
 
+            context 'that is empty' do
+              let(:raw) { '' }
+
+              it('is an empty object') { expect(sut.read).to eq({}) }
+            end
+
+            context 'that is only blanks' do
+              let(:raw) { " \n\t " }
+
+              it('is an empty object') { expect(sut.read).to eq({}) }
+            end
+
             context 'that is not valid JSON' do
               let(:raw) { '{ "a": ' }
 
@@ -131,6 +143,20 @@ module Dude
 
             it('keeps a symlink and changes its target') { sut.write('a' => 1) }
           end
+        end
+
+        describe '#hold' do
+          let(:lock) { Object.new }
+          let(:held) { Object.new }
+          let(:sut) { described_class.new(path, swap: swap, lock: lock) }
+
+          before do
+            mock(lock).key(path) { 'key' }
+            mock(lock).new('key') { held }
+            mock(held).call { |&block| block.call }
+          end
+
+          it('holds the lock of its file') { sut.hold { :ok } }
         end
 
         describe '#writable?' do

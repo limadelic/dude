@@ -7,9 +7,9 @@ module Dude
     let(:heredoc) { "cat <<EOF\nhi\nEOF" }
     let(:sentence) { 'time is up for this command, take a smaller one' }
     let(:trap) { "trap 'echo \"#{sentence}\" >&2; exit 143' TERM" }
-    let(:timer) { '(dude minion timer 59 $$ >/dev/null 2>&1 &)' }
+    let(:timer) { '(/opt/dude minion timer 59 $$ >/dev/null 2>&1 &)' }
 
-    let(:bin) { 'dude' }
+    let(:bin) { '/opt/dude' }
 
     before { stub(Env).bin { bin } }
 
@@ -17,10 +17,12 @@ module Dude
       expect(wrapped).to eq "#{trap}\n#{timer}\nls"
     end
 
-    context 'with another path' do
-      let(:bin) { '/x' }
+    context 'with a path that has a space' do
+      let(:bin) { '/my dude' }
+      let(:quoted) { '(/my\ dude' }
+      subject { wrapped }
 
-      it('has the path') { expect(wrapped).to match '/x' }
+      it('quotes the full path for the shell') { is_expected.to include quoted }
     end
 
     it('keeps the sentence in the watcher') do

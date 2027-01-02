@@ -1,16 +1,26 @@
 require 'json'
 require_relative '../../files'
+require_relative '../../local/recap/lock'
 require_relative 'swap'
 
 module Dude
   module Claude
     module Settings
       class SettingsFile
+        Lock = Local::Recap::Lock
         MODE = 0o644
 
-        def initialize(path, swap: Swap.new)
+        def self.broken = '~/.claude/settings.json is not valid JSON, ' \
+          'repair it and type the command again'.freeze
+
+        def initialize(path, swap: Swap.new, lock: Lock)
           @path = path
           @swap = swap
+          @lock = lock
+        end
+
+        def hold(&block)
+          @lock.new(@lock.key(@path)).call(&block)
         end
 
         def read
@@ -28,7 +38,8 @@ module Dude
         private
 
         def text
-          Files.exist?(@path) ? Files.read(@path) : '{}'
+          body = Files.exist?(@path) ? Files.read(@path) : ''
+          body.strip.empty? ? '{}' : body
         end
 
         def target

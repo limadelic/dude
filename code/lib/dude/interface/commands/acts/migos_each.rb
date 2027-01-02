@@ -18,7 +18,7 @@ module Dude
           COMMANDS = Interface::Commands::COMMANDS
           MESSAGE = Interface::Commands::MESSAGE
           HINT = 'type: dude migos todo'
-          REFUSED = %w[rm -rm off mv new migos]
+          REFUSED = %w[rm -rm off mv new migos cat]
           NAMED_BARE = %w[color timeout]
           include Filters
 

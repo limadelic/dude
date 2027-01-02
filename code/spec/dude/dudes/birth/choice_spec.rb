@@ -134,6 +134,14 @@ module Dude
 
             it('is free') { expect(taken).to be(false) }
           end
+
+          context 'when there is no dom' do
+            let(:dom) { nil }
+
+            before { stub(homes).new(folder, nil, 'robin') { home } }
+
+            it('is free when no home is there') { expect(taken).to be(false) }
+          end
         end
       end
     end

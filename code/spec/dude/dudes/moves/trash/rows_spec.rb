@@ -97,6 +97,9 @@ module Dude
 
           let(:names) { { 'lark' => 'larkx' } }
           let(:family) { Rename::Family }
+          let(:homes) { {} }
+          let(:agents) { {} }
+          let(:run) { sut.rename(names, family, homes, agents) }
 
           before do
             stub(Files).entries('/tmp/x/rm') { %w[e f] }
@@ -107,7 +110,47 @@ module Dude
           context 'with a fork of the old name' do
             before { mock(Files).save('/tmp/x/rm/e/row.json', kept) }
 
-            it('saves it with the new name') { sut.rename(names, family) }
+            it('saves it with the new name') { run }
+          end
+
+          context 'with an off row of the fork' do
+            let(:homes) { { '/h/lark' => '/h/larkx' } }
+            let(:lark) do
+              {
+                'name' => 'lark ⑂ kit', 'roster' => { 'parent' => 'lark' },
+                'off' => { 'cwd' => '/h/lark' }
+              }
+            end
+            let(:kept) do
+              {
+                'name' => 'larkx ⑂ kit', 'roster' => { 'parent' => 'larkx' },
+                'off' => { 'cwd' => '/h/larkx' }
+              }
+            end
+
+            before { mock(Files).save('/tmp/x/rm/e/row.json', kept) }
+
+            it('gives the off row the new home') { run }
+          end
+
+          context 'with a flag name on an off row of the fork' do
+            let(:homes) { { '/h/lark' => '/h/larkx' } }
+            let(:lark) do
+              {
+                'name' => 'lark ⑂ kit', 'roster' => { 'parent' => 'lark' },
+                'off' => { 'flags' => ['--name', 'lark ⑂ kit'] }
+              }
+            end
+            let(:kept) do
+              {
+                'name' => 'larkx ⑂ kit', 'roster' => { 'parent' => 'larkx' },
+                'off' => { 'flags' => ['--name', 'larkx ⑂ kit'] }
+              }
+            end
+
+            before { mock(Files).save('/tmp/x/rm/e/row.json', kept) }
+
+            it('names the flag with the new name of the fork') { run }
           end
 
           context 'with a fork of another parent' do
@@ -116,7 +159,7 @@ module Dude
               dont_allow(Files).save
             end
 
-            it('does not save it') { sut.rename(names, family) }
+            it('does not save it') { run }
           end
         end
       end

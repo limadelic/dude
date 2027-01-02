@@ -130,6 +130,18 @@ module Dude
             end
           end
 
+          context 'when the old home is not empty after the merge' do
+            before do
+              stub(Files).exist?('fig') { true }
+              stub(Files).exist?('dude/plum') { true }
+              stub(Files).children('fig') { [] }
+              stub(Files).empty?('fig') { false }
+              dont_allow(Files).rmdir
+            end
+
+            it('keeps the old home') { sut.call }
+          end
+
           context 'when the old home is not there' do
             before do
               stub(Files).exist?('fig') { false }

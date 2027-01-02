@@ -41,6 +41,14 @@ jobs:
 
       - run: bundle exec rspec --format progress --format json --out specs.json --format html --out specs.html
 
+      - name: Keep the specs coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: specs-coverage-${{ github.run_id }}
+          path: code/coverage/.resultset.json
+          include-hidden-files: true
+
       - id: specs
         if: ${{ !cancelled() }}
         uses: limadelic/badge/specs@stable
@@ -103,6 +111,7 @@ jobs:
         working-directory: code
         env:
           CUCUMBER_PUBLISH_ENABLED: "false"
+          COVERAGE: "1"
         run: |
           mkdir -p "$RUNNER_TEMP/parts"
           grep -rc Scenario features --include='*.feature' |
@@ -119,6 +128,11 @@ jobs:
               cat "$part.log"
               exit $code
             ' cucumber
+
+      - name: Join the cukes coverage
+        if: ${{ !cancelled() }}
+        working-directory: code
+        run: bundle exec rake pack
 
       - name: Merge the reports
         if: ${{ !cancelled() }}
@@ -150,6 +164,14 @@ jobs:
           name: cukes-report-${{ github.run_id }}
           path: code/reports/
 
+      - name: Upload cukes coverage artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cukes-coverage-${{ github.run_id }}
+          path: code/coverage/cukes/.resultset.json
+          include-hidden-files: true
+
       - name: Upload book artifact
         if: ${{ !cancelled() && github.ref_name == 'wip' }}
         uses: actions/upload-artifact@v4
@@ -180,6 +202,9 @@ jobs:
 
       - run: bundle exec rubocop --fail-level R --format progress --format json --out lint.json --format html --out lint.html
 
+      - name: Check cukes
+        run: bundle exec eli cukes features
+
       - run: bundle exec rake names
 
       - id: lint
@@ -197,9 +222,56 @@ jobs:
           files: code/lint.json code/lint.html
           link: lint.html
 
+  cover:
+    needs: [cukes, test]
+    if: ${{ !cancelled() && github.event_name != 'delete' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: specs-coverage-${{ github.run_id }}
+          path: code/coverage/parts/specs
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cukes-coverage-${{ github.run_id }}
+          path: code/coverage/parts
+
+      - run: bundle exec rake join
+
+      - id: coverage
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/coverage@stable
+        with:
+          file: code/coverage/coverage.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@stable
+        with:
+          label: coverage
+          message: ${{ steps.coverage.outputs.message }}
+          color: ${{ steps.coverage.outputs.color }}
+          files: code/coverage/coverage.json
+
   badge:
-    needs: [cukes, test, lint]
-    if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip"]'), github.ref_name) }}
+    needs: [cukes, test, lint, cover]
+    if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip","tree"]'), github.ref_name) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -226,8 +298,8 @@ jobs:
         run: ruby .github/badge.rb
 
   badges:
-    needs: [cukes, test, lint]
-    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
+    needs: [cukes, test, lint, cover]
+    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip","tree"]'), github.ref_name)) }}
     permissions:
       contents: write
       actions: read
@@ -240,3 +312,4 @@ jobs:
         cukes=report.html
         specs=specs.html
         lint=lint.html
+        coverage=index.html

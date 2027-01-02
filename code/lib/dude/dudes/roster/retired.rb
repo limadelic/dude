@@ -3,7 +3,7 @@ module Dude
     class Roster
       class Retired < Reader
         def known_rows
-          @all || {}
+          @all
         end
 
         def doms

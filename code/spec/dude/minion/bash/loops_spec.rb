@@ -3,7 +3,9 @@ require_relative '../../../../lib/dude/minion/bash/loops'
 
 module Dude
   describe Minion::Bash::Loops do
-    let(:refused) { 'only the human changes a loop, in their own words' }
+    let(:refused) do
+      'only the human changes a loop, they type /loop or dude loops rm N'
+    end
 
     def reason(command, log = {}, tool: 'Bash')
       reader = Object.new

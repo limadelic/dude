@@ -21,6 +21,7 @@ module Dude
 
       before do
         stub(file).read { settings }
+        stub(file).hold { |&block| block.call }
         dont_allow(state).set
         dont_allow(state).sort
         dont_allow(Bar::State).new
@@ -124,19 +125,39 @@ module Dude
         context 'with another status line' do
           let(:settings) { { 'statusLine' => other } }
           let(:refusal) { 'another status line is there' }
+          let(:on_refusal) do
+            'another status line is in ~/.claude/settings.json, ' \
+              'take it out and type: dude bar on'
+          end
 
-          it('does not go on') { expect_abort(refusal) { sut.on } }
+          it('does not go on') { expect_abort(on_refusal) { sut.on } }
           it('does not go off') { expect_abort(refusal) { sut.off } }
           it('is off') { expect(sut.word).to eq 'off' }
         end
 
         context 'with settings that are not valid' do
           let(:settings) { nil }
-          let(:refusal) { 'settings.json is not valid JSON' }
+          let(:refusal) do
+            '~/.claude/settings.json is not valid JSON, ' \
+              'repair it and type the command again'
+          end
 
           it('does not go on') { expect_abort(refusal) { sut.on } }
           it('does not go off') { expect_abort(refusal) { sut.off } }
           it('has no word') { expect_abort(refusal) { sut.word } }
+        end
+      end
+
+      describe 'the hold' do
+        context 'when the hold does not yield' do
+          before do
+            stub(file).hold
+            dont_allow(file).read
+            dont_allow(file).write
+          end
+
+          it('holds the file for on') { sut.on }
+          it('holds the file for off') { sut.off }
         end
       end
 

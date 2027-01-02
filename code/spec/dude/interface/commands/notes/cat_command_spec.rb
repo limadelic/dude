@@ -77,7 +77,7 @@ module Dude
                   stub(Local::Text).read { "Home rule\n" }
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.md:',
-                    "Home rule\n", ''
+                    "Home rule\n"
                   )
                 end
 
@@ -153,19 +153,22 @@ module Dude
                 before do
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.md:',
-                    "Home rule\n", ''
+                    "Home rule\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.local.md:',
-                    "Home local\n", ''
+                    "Home local\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/work/CLAUDE.local.md:',
-                    "Work local\n", ''
+                    "Work local\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/work/plot/bed/CLAUDE.md:',
-                    "Bed rule\n", ''
+                    "Bed rule\n"
                   ).ordered
                 end
 
@@ -182,23 +185,26 @@ module Dude
                 before do
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.md:',
-                    "Home rule\n", ''
+                    "Home rule\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.local.md:',
-                    "Home local\n", ''
+                    "Home local\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
-                    'Contents of /CLAUDE.md:', "Root rule\n", ''
-                  )
-                    .ordered
+                    'Contents of /CLAUDE.md:', "Root rule\n"
+                  ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/work/CLAUDE.local.md:',
-                    "Work local\n", ''
+                    "Work local\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/work/plot/bed/CLAUDE.md:',
-                    "Bed rule\n", ''
+                    "Bed rule\n"
                   ).ordered
                 end
 
@@ -213,11 +219,12 @@ module Dude
                 before do
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.md:',
-                    "Home rule\n", ''
+                    "Home rule\n"
                   ).ordered
+                  mock(Terminal).puts('').ordered
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.local.md:',
-                    "Home local\n", ''
+                    "Home local\n"
                   ).ordered
                 end
 
@@ -240,7 +247,7 @@ module Dude
                 before do
                   mock(Terminal).puts(
                     'Contents of /home/fig/.claude/CLAUDE.md:',
-                    "Home rule\n", ''
+                    "Home rule\n"
                   )
                 end
 

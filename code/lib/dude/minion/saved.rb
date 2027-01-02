@@ -13,13 +13,13 @@ module Dude
       def of(name, dom) = Limits.new(@record.part('timeout')).of(name, dom)
 
       def change(kind, name, minutes)
-        limits = Limits.new(@record.part('timeout'))
-        return save(limits.without(kind, name)) unless minutes
+        @record.put('timeout') do |old|
+          limits = Limits.new(old)
+          next limits.without(kind, name) unless minutes
 
-        save(limits.with(kind, name, minutes))
+          limits.with(kind, name, minutes)
+        end
       end
-
-      def save(timeout) = @record.put('timeout', timeout)
 
       def pictures = Array(@record.part('pictures'))
 
@@ -32,14 +32,12 @@ module Dude
       private
 
       def rename_dude(old, new)
-        limits = Limits.new(@record.part('timeout'))
-        @record.put('timeout', limits.renamed(old, new))
-        @record.put('pictures', rename_pics(old, new))
-        @record.put('cards', new) if cards == old
+        @record.put('timeout') { Limits.new(_1).renamed(old, new) }
+        @record.put('pictures') { rename_pics(Array(_1), old, new) }
+        @record.put('cards') { _1 == old ? new : _1 }
       end
 
-      def rename_pics(old, new)
-        list = pictures
+      def rename_pics(list, old, new)
         return list unless list.include?(old)
 
         list.map { _1 == old ? new : _1 }.uniq

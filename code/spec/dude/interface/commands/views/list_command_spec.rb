@@ -2,6 +2,7 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/interface/commands/views/list_command'
 require_relative '../../../../../lib/dude/dudes/talk/loops/nag_list'
 require_relative '../../../../../lib/dude/dudes/talk/loops/list'
+require_relative '../../../../../lib/dude/local/caller_local'
 
 module Dude
   module Interface
@@ -28,8 +29,12 @@ module Dude
             ['moss.pike', 'Every hour', 'sweep', 'd8f749fb', 'sess']
           end
           let(:blocks) { [['🌊 bay', [['bay.reed', '  bay.reed']]]] }
+          let(:caller_local) { Object.new }
+          let(:caller_name) { nil }
 
           before do
+            stub(Local::CallerLocal).new { caller_local }
+            stub(caller_local).name { caller_name }
             stub(Filters).sources { { 'nags' => nags, 'loops' => loops } }
             stub(Target::Selection).new { selection }
             stub(selection).blocks { blocks }
@@ -314,6 +319,57 @@ module Dude
               before { stub(loops).clear { false } }
 
               it('exits 1') { expect(exit_status { sut.rm(['nope']) }).to eq 1 }
+            end
+          end
+
+          describe 'nags off and rm typed by a dude' do
+            let(:caller_name) { 'bay.reed' }
+            let(:moss) do
+              'nag 2 belongs to moss.pike, cut your own with: dude nags off'
+            end
+
+            context 'when off is typed' do
+              let(:words) { %w[nags off] }
+
+              before { mock(nags).clear([nag_row, other_nag], [1]) { true } }
+
+              it('clears only its own nag') { sut.off }
+            end
+
+            context 'when rm takes its own number' do
+              let(:words) { %w[nags] }
+
+              before { mock(nags).clear([nag_row, other_nag], [1]) { true } }
+
+              it('clears it') { sut.rm([1]) }
+            end
+
+            context 'when rm takes the number of another dude' do
+              let(:words) { %w[nags] }
+              let(:refusal) { raise_error(Refusal, moss) }
+
+              before { dont_allow(nags).clear }
+
+              it('refuses another dude') { expect { sut.rm([2]) }.to refusal }
+            end
+
+            context 'when off has no own nag' do
+              let(:caller_name) { 'kite' }
+              let(:words) { %w[nags off] }
+
+              before { mock(nags).clear([nag_row, other_nag], []) { true } }
+
+              it('cuts nothing') { sut.off }
+            end
+
+            context 'when loops is off' do
+              let(:words) { %w[loops off] }
+
+              before do
+                mock(loops).clear([loop_row, other_loop], [1, 2]) { true }
+              end
+
+              it('clears every loop') { sut.off }
             end
           end
         end

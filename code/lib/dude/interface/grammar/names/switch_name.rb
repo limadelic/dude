@@ -7,6 +7,7 @@ require_relative 'leading_name'
 require_relative 'group_name'
 require_relative '../../../dudes/moves/aside'
 require_relative '../../../dudes/lists/known'
+require_relative 'listed_name'
 require_relative '../../../dudes/roster/off'
 require_relative '../on_off_dude'
 require_relative '../value_group'
@@ -66,9 +67,9 @@ module Dude
           def usage = %w[usage]
 
           def named_args(group, word, rest)
-            name = GroupName.new(
-              word == REMOVED ? removed_pool : pool
-            ).named(@at.strip(group), marked: @at.marked?(group))
+            name = GroupName.new(pool_for(group, word)).named(
+              @at.strip(group), marked: @at.marked?(group)
+            )
             return [NAMED, *parts(name, word), word, *rest] if name
             return [*rest, word, *group] if front_dom?(word, rest)
 
@@ -81,6 +82,16 @@ module Dude
             word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
           def pool = @pool ||= Known.new(@registry).pool + @registry.restorable
+
+          def pool_for(group, word)
+            return pool unless word == REMOVED
+
+            name = @at.strip(group).join(' ')
+            return removed_pool if ListedName.new(removed_pool).named?(name)
+
+            live = ListedName.new(Known.new(@registry).live)
+            live.named?(name) ? pool : removed_pool
+          end
 
           def removed_pool
             Aside.names(@registry) + Off.new.names + @registry.trashed

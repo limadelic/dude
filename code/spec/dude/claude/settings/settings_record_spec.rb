@@ -22,6 +22,7 @@ module Dude
         before do
           stub(SettingsFile).new(path) { store }
           stub(store).read { record }
+          stub(store).hold { |&block| block.call }
           stub(Files).exist?(path) { exists }
         end
 
@@ -96,6 +97,15 @@ module Dude
             it('removes the file') { sut.put('timeout', nil) }
           end
 
+          context 'when the file is gone' do
+            let(:exists) { false }
+            let(:record) { { 'timeout' => timeout } }
+
+            before { dont_allow(Files).delete }
+
+            it('has no file to remove') { sut.put('timeout', nil) }
+          end
+
           context 'when nothing changes' do
             before do
               dont_allow(store).write
@@ -103,6 +113,29 @@ module Dude
             end
 
             it('writes nothing') { sut.put('timeout', nil) }
+          end
+
+          context 'with a block' do
+            let(:record) { kept.merge('timeout' => timeout) }
+            let(:more) { timeout.merge('x' => 1) }
+
+            def with_x(part) = part.merge('x' => 1)
+
+            before { mock(store).write(kept.merge('timeout' => more)) }
+
+            it('hands over the old part') { sut.put('timeout') { with_x(_1) } }
+          end
+        end
+
+        describe 'the hold' do
+          context 'when the hold does not yield' do
+            before do
+              stub(store).hold
+              dont_allow(store).read
+              dont_allow(store).write
+            end
+
+            it('reads and writes in the hold') { sut.put('timeout', nil) }
           end
         end
 

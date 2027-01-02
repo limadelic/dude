@@ -1,0 +1,21 @@
+{
+  "dudes": {
+    "walter": {
+      "id": "7f1a2b70-3000-4000-8000-000000003010",
+      "type": "solo",
+      "removed": true
+    },
+    "walter ⑂ dew": {
+      "id": "7f1a2b72-3000-4000-8000-000000003012",
+      "type": "solo",
+      "fork": "dew",
+      "parent": "walter"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  }
+}

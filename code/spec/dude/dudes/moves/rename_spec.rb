@@ -8,6 +8,7 @@ module Dude
       describe Rename do
         let(:sut) { described_class.new(dudes, new_name, registry, settings:) }
         let(:settings) { Object.new }
+        let(:hook) { Object.new }
         let(:dudes) { [MoveTarget.new('otter', 'o1', 'fig')] }
         let(:new_name) { 'wren' }
         let(:registry) { Object.new }
@@ -35,14 +36,14 @@ module Dude
         let(:failure) { "#{taken_name} is there already" }
         let(:moves) do
           [
-            [:park, names, homes, agents],
             [:session, 'o1', 'wren', homes, agents],
             [:session, 'd1', 'wren ⑂ dew', homes, agents],
-            [:roster, names, homes],
-            [:trash, names],
-            [:folder]
+            [:trash, names, homes, agents],
+            [:folder],
+            [:park, names, homes, agents]
           ]
         end
+        let(:roster) { [:roster, names, homes, {}] }
         let(:act) { sut.method(action) }
 
         before do
@@ -52,7 +53,7 @@ module Dude
           stub(known).id('otter') { 'o1' }
           stub(known).id('otter ⑂ dew') { 'd1' }
           stub(known).taken?('wren', 'otter') { wren_taken }
-          stub(known).taken?('wren ⑂ dew', 'otter') { fork_taken }
+          stub(known).taken?('wren ⑂ dew', 'otter ⑂ dew') { fork_taken }
           stub(Rename::Folder).new(home, names, shared) { folder }
           stub(folder).homes { homes }
           stub(folder).agents { agents }
@@ -139,6 +140,7 @@ module Dude
             before do
               mock(steps).play(moves).ordered
               stub(settings).rename_dudes(names)
+              mock(steps).play([roster]).ordered
               mock(Terminal).puts('otter is wren now').ordered
               mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
             end
@@ -151,6 +153,7 @@ module Dude
 
             before do
               mock(steps).play(moves).ordered
+              mock(steps).play([roster]).ordered
               mock(Terminal).puts('otter is wren now').ordered
               mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
             end
@@ -160,14 +163,48 @@ module Dude
         end
 
         describe '#write' do
-          before do
-            mock(steps).play(moves).ordered
-            mock(settings).rename_dudes(names)
-            mock(Terminal).puts('otter is wren now').ordered
-            mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
+          context 'without a block' do
+            before do
+              mock(steps).play(moves).ordered
+              mock(settings).rename_dudes(names).ordered
+              mock(steps).play([roster]).ordered
+              mock(Terminal).puts('otter is wren now').ordered
+              mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
+            end
+
+            it('plays the moves, the settings, then the roster') { sut.write }
           end
 
-          it('plays the moves, then prints the lines') { sut.write }
+          context 'with a block for the new home' do
+            before do
+              mock(steps).play(moves).ordered
+              mock(settings).rename_dudes(names).ordered
+              mock(hook).yielded('/fig/wren').ordered
+              mock(steps).play([roster]).ordered
+              mock(Terminal).puts('otter is wren now').ordered
+              mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
+            end
+
+            it('yields before the roster') { sut.write { hook.yielded(_1) } }
+          end
+
+          context 'with a shared home' do
+            let(:rows) do
+              super().merge('clone' => { 'id' => 'c9', 'home' => home })
+            end
+            let(:shared) { true }
+
+            before do
+              mock(steps).play(moves).ordered
+              mock(settings).rename_dudes(names).ordered
+              mock(hook).yielded(nil).ordered
+              mock(steps).play([roster]).ordered
+              mock(Terminal).puts('otter is wren now').ordered
+              mock(Terminal).puts('otter ⑂ dew is wren ⑂ dew now').ordered
+            end
+
+            it('yields nil') { sut.write { |home| hook.yielded(home) } }
+          end
         end
 
         describe '#shared_home?' do

@@ -49,6 +49,23 @@ module Dude
         it('says it is not off') { expect(sut.off?('sid')).to be false }
       end
 
+      context 'when no session has the name' do
+        let(:data) { { 'off' => { 'sid' => 'Maple' } } }
+        before { dont_allow(store).save }
+
+        it('takes nothing off') { expect(sut.show('Oak')).to be false }
+      end
+
+      context 'when the hold does not yield' do
+        before do
+          stub(lock).hold
+          dont_allow(store).read
+          dont_allow(store).save
+        end
+
+        it('reads and saves in the hold') { sut.show('Maple') }
+      end
+
       context 'when it checks many sessions' do
         before { mock(store).read { {} }.once }
 

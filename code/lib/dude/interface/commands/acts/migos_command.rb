@@ -63,6 +63,7 @@ module Dude
           def show = with_names { |names| names.each { Terminal.puts _1 } }
 
           def with_names
+            check_owner if named
             names = migos
             return Terminal.puts(empty) if names.empty?
 
@@ -70,13 +71,18 @@ module Dude
           end
 
           def set(words)
-            refuse_owner unless @registry.roster.key?(owner)
+            check_owner
             names = words.map { |word| answer(word) }.uniq
             refuse_own if names.include?(owner)
             @roster.migos(owner, names)
           end
 
-          def refuse_owner = raise(NoDude.named(owner, @registry))
+          def check_owner
+            return if @registry.roster.key?(owner)
+
+            raise NoDude.named(owner, @registry)
+          end
+
           def refuse_own = raise(Refusal, "#{owner} cannot be its own migo")
 
           def answer(word)

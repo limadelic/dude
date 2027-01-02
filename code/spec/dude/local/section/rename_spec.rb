@@ -36,7 +36,9 @@ module Dude
         end
         let(:locals_out) { written[locals_path] }
 
-        before { store(Files) }
+        before do
+          store(Files)
+        end
 
         def store(fs)
           stub(fs).exist? { |path| disk.key?(path) }

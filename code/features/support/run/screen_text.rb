@@ -1,7 +1,8 @@
 require 'fileutils'
-require 'open3'
 require_relative 'constants'
+require_relative 'zsh'
 require_relative 'gem_sandbox'
+require_relative '../cover'
 require_relative '../guards/open_check'
 require_relative '../guards/path/guard'
 
@@ -15,10 +16,10 @@ module ScreenText
     @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
   end
 
-  def capture(*command, input: '', home: @home, pomo: pomo_env)
+  def capture(command, input: '', home: @home, pomo: pomo_env)
     env = guarded_env(home, pomo)
-    options = { chdir: @folder || lane(home:), stdin_data: input }
-    @screen, errors, status = Open3.capture3(env, *command, **options)
+    dir = @folder || lane(home:)
+    @screen, errors, status = Zsh.capture(env, dir, command, input:)
     @output = @screen + errors
     @status = status.exitstatus
   end
@@ -45,7 +46,7 @@ module ScreenText
       'DUDE_SCRATCH' => File.join(home, 'scratch'),
       'skip_global_compinit' => '1'
     }
-    unbundled.merge(vars).merge(pomo)
+    unbundled.merge(vars).merge(pomo).merge(Cover.env)
   end
 
   def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }

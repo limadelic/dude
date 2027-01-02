@@ -13,11 +13,12 @@ module Dude
         Saved = Minion::Saved
 
         def initialize(
-          dudes, new_name, registry, settings: Saved.new
+          dudes, new_name, registry, solos: {}, settings: Saved.new
         )
           @dudes = dudes
           @new = new_name
           @known = Known.new(registry)
+          @solos = solos
           @settings = settings
         end
 
@@ -29,16 +30,16 @@ module Dude
         def check
           return failed("one name for #{@dudes.size} dudes") if @dudes.size != 1
 
-          taken = family.targets.find { |name| taken?(name) }
+          taken, = family.targets.find { |new, old| @known.taken?(new, old) }
           failed("#{taken} is there already") if taken
           failed("#{@new} is there already") if folder.blocked?
         end
 
-        def write
-          homes, agents = folder.homes, folder.agents
-          moves = Plan.new(family.names, known_ids, homes, agents).moves
-          Steps.new(folder).play(moves)
-          @settings&.rename_dudes(family.names)
+        def write(&block)
+          plan = plan_moves
+          play(plan.moves)
+          settle(&block)
+          play([plan.roster])
           announce
         end
 
@@ -54,16 +55,30 @@ module Dude
           @family ||= Family.new(dude.name, @new, @known.rows, @known.live)
         end
 
+        def plan_moves
+          @homes = folder.homes
+          Plan.new(family.names, known_ids, @homes, folder.agents, @solos)
+        end
+
+        def play(moves) = Steps.new(folder).play(moves)
+
+        def settle
+          @settings&.rename_dudes(family.names)
+          yield new_home if block_given?
+        end
+
+        def new_home
+          return if shared_home?
+
+          @homes.fetch(family.home, family.home)
+        end
+
         def known_ids
           family.names.keys.to_h { |old| [old, @known.id(old)] }
         end
 
         def announce
           family.lines.each { |line| Terminal.puts line }
-        end
-
-        def taken?(name)
-          @known.taken?(name, dude.name)
         end
 
         def folder

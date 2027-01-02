@@ -16,7 +16,7 @@ module Dude
           return unless due?
 
           make
-          Files.write(@path, '')
+          Files.write(@path, '', mode: 'w')
           yield
         end
 

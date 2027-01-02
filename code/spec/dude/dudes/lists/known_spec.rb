@@ -47,6 +47,12 @@ module Dude
           it('keeps parked names') { expect(known.names).to eq(%w[napper]) }
         end
 
+        context 'with a name only the registry has' do
+          let(:roster_names) { ['sage'] }
+
+          it('keeps registry names') { expect(known.names).to eq(%w[sage]) }
+        end
+
         context 'with a removed name' do
           let(:roster_names) { ['dude'] }
           let(:dropped) { ['dude'] }
@@ -100,6 +106,69 @@ module Dude
             it('leaves out a name with no live job') do
               expect(known.pool).to eq([])
             end
+
+            it('keeps it in names') { expect(known.names).to eq(%w[dude]) }
+            it('hides it') { expect(known.hidden).to eq(%w[dude]) }
+          end
+        end
+
+        describe '#dudes' do
+          let(:roster) do
+            { 'plain' => {}, 'plain ⑂ trill' => { 'fork' => 'plain' } }
+          end
+
+          before { stub(registry).roster { roster } }
+
+          it('leaves out forks') { expect(known.dudes).to eq(%w[plain]) }
+        end
+
+        describe '#answers?' do
+          let(:roster) { { 'lark ⑂ trill' => {} } }
+          let(:rows) { [{ 'name' => 'sage', 'sessionId' => 'x' }] }
+
+          before { stub(registry).roster { roster } }
+
+          it('answers a short') { expect(known.answers?('trill')).to be true }
+          it('answers a live') { expect(known.answers?('sage')).to be true }
+        end
+
+        describe '#dude?' do
+          let(:roster) { {} }
+
+          before { stub(registry).roster { roster } }
+
+          context 'with a roster row' do
+            let(:roster) { { 'dude' => {} } }
+
+            it('is a dude') { expect(known.dude?('dude')).to be true }
+          end
+
+          context 'with a roster row and claude missing' do
+            let(:roster) { { 'dude' => {} } }
+
+            before do
+              stub(Claude::Agents).new { raise described_class::Missing }
+            end
+
+            it('is still a dude') { expect(known.dude?('dude')).to be true }
+          end
+
+          context 'with a live session and no row' do
+            let(:rows) { [{ 'name' => 'sage', 'sessionId' => 'x' }] }
+
+            it('is a dude') { expect(known.dude?('sage')).to be true }
+          end
+
+          context 'with no row and no live session' do
+            it('is no dude') { expect(known.dude?('sage')).to be false }
+          end
+
+          context 'with no row and claude missing' do
+            before do
+              stub(Claude::Agents).new { raise described_class::Missing }
+            end
+
+            it('is no dude') { expect(known.dude?('sage')).to be false }
           end
         end
       end

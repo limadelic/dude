@@ -4,16 +4,31 @@ module Dude
   module Dudes
     class NoDude < Refusal
       def self.named(name, registry)
-        new(text(name, registry))
+        return unknown(name) unless gone?(name, registry)
+
+        Refusal.new(text(name, registry))
+      end
+
+      def self.unknown(name)
+        new("no dude named #{name}")
       end
 
       def self.text(name, registry)
-        return "no dude named #{name}" unless gone?(name, registry)
-
         dom = dom_of(name, registry)
         return back(name, "dude dom #{dom} -rm") if dom_gone?(registry, dom)
 
         back(name, "dude #{name} on")
+      end
+
+      def self.stray(name, registry)
+        return named(name, registry) if gone?(name, registry)
+
+        new(fresh(name))
+      end
+
+      def self.fresh(name)
+        "no dude named #{name}, type: dude new #{name}, " \
+          'or dude help for the commands'
       end
 
       def self.gone?(name, registry)
@@ -32,7 +47,7 @@ module Dude
         registry.all_doms.dig(dom, 'removed')
       end
 
-      private_class_method :text, :back, :dom_gone?
+      private_class_method :text, :back, :dom_gone?, :fresh
     end
   end
 end

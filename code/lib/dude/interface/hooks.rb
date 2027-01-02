@@ -28,14 +28,14 @@ module Dude
 
       def run(words)
         Terminal.abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
-        send(words[0])
+        @file.hold { send(words[0]) }
       end
 
       def on?(data = read) = @groups.place(data) == data
 
       private
 
-      def read = @file.read || Terminal.abort('settings.json is not valid JSON')
+      def read = @file.read || Terminal.abort(SettingsFile.broken)
 
       def on
         data = read

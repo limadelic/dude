@@ -1,5 +1,6 @@
 require_relative '../../../../spec_helper'
 require 'dude/interface/commands/acts/timeout_command'
+require 'dude/dudes/lists/known'
 
 module Dude
   module Interface
@@ -12,6 +13,7 @@ module Dude
           let(:saved) { Object.new }
           let(:store) { Object.new }
           let(:parentage) { Object.new }
+          let(:known) { Object.new }
           let(:no_dude) { 'no dude named gecko' }
           let(:no_dom) { 'unknown dom: gecko' }
 
@@ -23,6 +25,8 @@ module Dude
 
           before do
             stub(registry).known { %w[otter crow] }
+            stub(Dudes::Lists::Known).new(registry) { known }
+            stub(known).dude? { |name| %w[otter crow].include?(name) }
             stub(registry).parentage { parentage }
             stub(parentage).dom('otter') { 'fig' }
           end
@@ -153,6 +157,19 @@ module Dude
             it('loads the roster') { run }
           end
 
+          describe 'with a dude switched off' do
+            let(:words) { %w[@ otter timeout off] }
+
+            before do
+              stub(registry).load
+              mock(saved).change(:dude, 'otter', nil)
+              stub(saved).of('otter', 'fig') { [10, 'dom fig'] }
+              mock(Terminal).puts('10 dom fig')
+            end
+
+            it('clears the time of the dude') { run }
+          end
+
           describe 'with two names' do
             let(:words) { %w[@ otter @ crow timeout] }
 
@@ -163,6 +180,20 @@ module Dude
             end
 
             it('is the usage') { status }
+          end
+
+          describe 'with a live dude that has no row' do
+            let(:words) { %w[@ sage timeout] }
+
+            before do
+              stub(registry).load
+              stub(known).dude? { |name| %w[otter crow sage].include?(name) }
+              stub(parentage).dom('sage') { nil }
+              stub(saved).of('sage', nil) { [5, 'default'] }
+              mock(Terminal).puts('5 default')
+            end
+
+            it('has a time limit') { run }
           end
 
           describe 'with a dude that is not named' do

@@ -5,7 +5,9 @@ module Dude
   module Claude
     module Job
       describe StateFile do
-        let(:sut) { described_class.new(path) }
+        let(:sut) { described_class.new(path, lock: lock) }
+        let(:lock) { Object.new }
+        let(:held) { Object.new }
         let(:path) { '/fixture/jobs/fan/state.json' }
         let(:state) do
           { 'name' => 'fan', 'state' => 'working', 'cwd' => '/old' }
@@ -19,6 +21,9 @@ module Dude
         let(:parsed) { JSON.parse(saved) }
 
         before do
+          stub(lock).key(path) { 'key' }
+          stub(lock).new('key') { held }
+          stub(held).call { |&block| block.call }
           stub(Files).read(path) { files[path] }
           stub(Files).write(anything, anything) { |f, t| files[f] = t }
         end
@@ -153,6 +158,22 @@ module Dude
           it 'keeps the color' do
             expect(parsed['color']).to eq('orange')
           end
+        end
+
+        describe 'the lock' do
+          before { mock(held).call { |&block| block.call } }
+
+          it('holds the lock for the write') { sut.merge(changes) }
+        end
+
+        describe 'when the lock does not yield' do
+          before do
+            stub(held).call
+            dont_allow(Files).read(path)
+            dont_allow(Files).write
+          end
+
+          it('reads and writes only in the lock') { sut.merge(changes) }
         end
       end
     end

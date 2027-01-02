@@ -15,8 +15,6 @@ module Dude
         let(:taken) { false }
 
         shared_examples 'a folder with nothing to do' do
-          before { dont_allow(Relocate::Rename).new }
-
           it('has no homes') { expect(sut.homes).to eq({}) }
           it('has no agents') { expect(sut.agents).to eq({}) }
           it('is not blocked') { expect(sut.blocked?).to be false }
@@ -26,6 +24,8 @@ module Dude
         context 'with no home' do
           let(:home) { nil }
 
+          before { dont_allow(Relocate::Rename).new }
+
           it_behaves_like 'a folder with nothing to do'
         end
 
@@ -33,6 +33,21 @@ module Dude
           before { stub(Files).exist?('/h/otter') { false } }
 
           it_behaves_like 'a folder with nothing to do'
+        end
+
+        context 'with a home that moved already' do
+          before do
+            stub(Files).exist?('/h/otter') { false }
+            stub(Files).exist?('/h/wren') { true }
+            stub(Relocate::Rename).new('/h/otter', names, true) { move }
+            stub(move).homes { homes }
+            stub(move).agents { agents }
+            dont_allow(move).call
+          end
+
+          it('has the homes of the move') { expect(sut.homes).to eq(homes) }
+          it('is not blocked') { expect(sut.blocked?).to be false }
+          it('calls nothing') { sut.call }
         end
 
         context 'with a home on disk' do

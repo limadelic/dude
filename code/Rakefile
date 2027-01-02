@@ -39,6 +39,58 @@ task :verify_install do
   raise 'Install verification failed' unless output.include?('🧠')
 end
 
+desc 'Build this tree as a gem for the cukes under coverage'
+task :cover_gem do
+  FileUtils.mkdir_p('tmp')
+  Bundler.with_unbundled_env do
+    sh 'gem build duder.gemspec --output tmp/duder.gem'
+    sh 'gem install --local --no-document --ignore-dependencies ' \
+       '--install-dir tmp/gems --bindir tmp/gems/bin tmp/duder.gem'
+  end
+end
+
+desc 'Join the results of the cukes into one file'
+task :pack do
+  require 'simplecov'
+  SimpleCov.root(Dir.pwd)
+  SimpleCov.coverage_dir('coverage/cukes')
+  SimpleCov.formatters = []
+  SimpleCov.collate(Dir.glob('coverage/parts/**/.resultset.json'))
+end
+
+desc 'Join specs and cukes into one coverage number'
+task :join do
+  require 'simplecov'
+  require 'simplecov_json_formatter'
+  SimpleCov.root(Dir.pwd)
+  SimpleCov.formatters = [
+    SimpleCov::Formatter::HTMLFormatter,
+    SimpleCov::Formatter::JSONFormatter
+  ]
+  SimpleCov.add_filter { |file| !file.filename.start_with?("#{Dir.pwd}/lib/") }
+  SimpleCov.collate(Dir.glob('coverage/**/.resultset.json'))
+  line, branch = SimpleCov.result.coverage_statistics.values_at(:line, :branch)
+  puts "lines #{line.percent.round(2)}% (#{line.covered}/#{line.total}), " \
+       "branches #{branch.percent.round(2)}% " \
+       "(#{branch.covered}/#{branch.total})"
+  SimpleCov.result.files.each do |file|
+    rel = file.filename.delete_prefix("#{Dir.pwd}/")
+    file.missed_lines.each { |l| puts "#{rel}:#{l.line_number} line" }
+    file.missed_branches.each { |b| puts "#{rel}:#{b.start_line} #{b.type}" }
+  end
+end
+
+desc 'Specs and cukes as one coverage number: cover[spec_paths,cuke_paths]'
+task :cover, [:specs, :cukes] do |_, args|
+  FileUtils.rm_rf(['coverage/parts', 'coverage/.resultset.json'])
+  specs = ['bundle exec rspec', args[:specs]].compact.join(' ')
+  sh({ 'SIMPLECOV_DIR' => 'coverage/parts/specs' }, specs)
+  Rake::Task[:cover_gem].invoke
+  cukes = ['bundle exec cucumber', args[:cukes]].compact.join(' ')
+  sh({ 'COVERAGE' => '1' }, cukes)
+  Rake::Task[:join].invoke
+end
+
 desc 'Full check: rubocop → spec → install → features → verify'
 task shipit: [:check, :spec, :install, :features, :verify_install]
 

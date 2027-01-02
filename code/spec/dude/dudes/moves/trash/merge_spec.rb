@@ -53,6 +53,7 @@ module Dude
 
             before do
               stub(Files).entries(home) { ['notes.md'] }
+              stub(Files).exist?(to) { true }
               stub(Files).exist?(notes) { false }
               dont_allow(Files).mv(to, anything)
               mock(Files).mv(File.join(home, 'notes.md'), notes)

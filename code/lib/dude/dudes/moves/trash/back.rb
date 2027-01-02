@@ -10,6 +10,7 @@ require_relative 'fork/notes'
 require_relative 'merge'
 require_relative 'fork/local'
 require_relative '../../home'
+require_relative '../../../claude/transcript/record'
 
 module Dude
   module Dudes
@@ -20,12 +21,14 @@ module Dude
           RenamedFlags = Dudes::Moves::RenamedFlags
           NameTaken = Dudes::Birth::NameTaken
           Roster = Dudes::Roster
+          Migos = Roster::Migos
           Parked = Dudes::Sleep::Parked
           Rows = Dudes::Moves::Trash::Rows
           ForkNotes = Trash::Fork::Notes
           Kit = Aside::Kit
           Home = Dudes::Home
           ForkLocal = Trash::Fork::Local
+          Record = Claude::Transcript::Record
 
           def initialize(name, registry, kit: Kit.new(registry),
             roster: Roster.new, parked: Parked.new, rows: Rows.new)
@@ -34,14 +37,26 @@ module Dude
           end
 
           def call
-            folder = @rows.newest(@name)
-            return false unless folder
+            folder, row = found
+            return false unless folder && Back.sessioned?(row['roster']['id'])
 
-            give(folder, Files.json(File.join(folder, 'row.json')))
+            give(folder, row)
             true
           end
 
+          def refused?
+            folder, row = found
+            !folder.nil? && !Back.sessioned?(row['roster']['id'])
+          end
+
+          def self.sessioned?(id) = !id.nil? && Record.new(id).exist?
+
           private
+
+          def found
+            folder = @rows.newest(@name)
+            folder ? [folder, Files.json(File.join(folder, 'row.json'))] : []
+          end
 
           def give(folder, row)
             name = name_for(folder, row['roster'])
@@ -96,6 +111,7 @@ module Dude
           def back_row(folder, name, roster)
             row = roster.merge('removed' => true)
             row = carry(folder, name, row) if moved?(folder)
+            row = Migos.keep(row, @registry.roster.keys)
             name == @name ? row : row.merge('was' => @name)
           end
 

@@ -2,6 +2,11 @@ module Dude
   module Dudes
     class Roster
       class Migos
+        def self.keep(row, names)
+          migos = Array(row['migos']).select { names.include?(_1) }
+          migos.empty? ? row.except('migos') : row.merge('migos' => migos)
+        end
+
         def initialize(rows)
           @rows = rows
         end

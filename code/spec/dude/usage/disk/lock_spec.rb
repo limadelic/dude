@@ -17,7 +17,7 @@ module Dude
             stub(Files).seen('/dew/disk.lock') { stat }
             stub(stat).mtime { now - age }
             stub(Files).mkdir_p('/dew')
-            stub(Files).write('/dew/disk.lock', '')
+            stub(Files).write('/dew/disk.lock', '', mode: 'w')
           end
 
           it('goes after an hour') { expect(lock.start { :on }).to eq(:on) }

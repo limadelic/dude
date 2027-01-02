@@ -1,0 +1,13 @@
+{
+  "silos": {
+    "bay.reed": {
+      "id": "7f1a2b3c-0303-4000-8000-000000000303",
+      "emoji": "🌊",
+      "dom": "bay",
+      "home": "$HOME/reed"
+    }
+  },
+  "doms": {
+    "bay": { "path": "$HOME/bay", "don": "bay.reed" }
+  }
+}

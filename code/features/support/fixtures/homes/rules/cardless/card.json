@@ -1,0 +1,1 @@
+{"session_id":"sid-finch","hook_event_name":"PreToolUse","tool_name":"Agent","tool_input":{"prompt":"gh issue view 7","model":"haiku"},"transcript_path":"$HOME/talk.jsonl"}

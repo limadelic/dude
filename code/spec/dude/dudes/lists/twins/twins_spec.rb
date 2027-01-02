@@ -8,7 +8,10 @@ module Dude
         let(:registry) { Object.new }
         let(:sut) { described_class.new(registry) }
         let(:rows) { [] }
-        let(:failed) { 'claude is not on PATH' }
+        let(:failed) do
+          'claude is not on PATH, install it from https://code.claude.com ' \
+            'and open a new terminal'
+        end
         let(:label) { '/fig' }
 
         before do

@@ -144,11 +144,13 @@ module Dude
           describe '#rename' do
             before do
               dont_allow(Terminal).puts
-              mock(Dudes::Moves::MvNames).rename([wren], 'pine', :old) { :done }
+              mock(Dudes::Moves::MvNames).rename(
+                [wren], 'pine', :old, {}
+              ) { :done }
               mock(kit).sort('fig')
             end
 
-            it('prints nothing') { sut.rename([wren], 'pine') }
+            it('prints nothing') { sut.rename([wren], 'pine', {}) }
           end
 
           describe '#check' do
@@ -174,9 +176,18 @@ module Dude
             it('is true for a fork') { expect(sut.fork?(wren)).to be(true) }
           end
 
+          describe '#unfork' do
+            let(:home) { sut.unfork(wren, 'pine', 'plum') }
+
+            before do
+              mock(kit).unfork('wren', 'pine', 'plum', :old) { '/plum/pine' }
+            end
+
+            it('gives the new home') { expect(home).to eq('/plum/pine') }
+          end
+
           describe '#rehome' do
             before do
-              mock(kit).unfork('wren', 'pine', 'plum', :old).ordered
               mock(kit).registry { :new }.ordered
               mock(kit).rehome('pine', 'plum', :new).ordered
             end

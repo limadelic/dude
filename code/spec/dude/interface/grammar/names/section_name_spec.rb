@@ -9,9 +9,13 @@ module Dude
         let(:registry) { Object.new }
         let(:roster) { { 'lark ⑂ local' => {}, 'lark ⑂ trill' => {} } }
 
+        let(:known) { Object.new }
+
         before do
           stub(registry).roster { roster }
           stub(registry).doms { {} }
+          stub(Dudes::Lists::Known).new(registry) { known }
+          stub(known).dude? { false }
         end
 
         describe '#call' do
@@ -49,6 +53,32 @@ module Dude
             end
           end
 
+          context 'when a live dude with no row is the name' do
+            let(:words) { %w[sage todo] }
+
+            before { stub(known).dude? { |name| name == 'sage' } }
+
+            it('reads it') { expect(sut.call).to eq(%w[@ sage todo]) }
+          end
+
+          context 'when a live dude has the short name of a fork' do
+            let(:words) { %w[trill todo] }
+
+            before { stub(known).dude? { |name| name == 'trill' } }
+
+            it('reads the fork') do
+              expect(sut.call).to eq(%w[@ lark ⑂ trill todo])
+            end
+          end
+
+          context 'when a command has words after it' do
+            let(:words) { %w[todo rm 1] }
+
+            before { dont_allow(Dudes::Lists::Known).new }
+
+            it('asks no live list') { expect(sut.call).to be_nil }
+          end
+
           context 'when the words are the two words of a fork' do
             let(:words) { %w[lark trill todo] }
 
@@ -69,6 +99,14 @@ module Dude
             let(:roster) { { 'lark ⑂ trill' => {}, 'fox ⑂ trill' => {} } }
 
             it('refuses it') { expect { sut.call }.to raise_error(Refusal) }
+          end
+
+          context 'when a session id is set' do
+            let(:words) { %w[todo] }
+
+            before { stub(Env).session { 'sid' } }
+
+            it('names no default dude') { expect(sut.call).to be_nil }
           end
 
           context 'when no session id is set' do

@@ -25,6 +25,7 @@ module Dude
         before do
           stub(Dudes::Lists::Known).new(registry) { known }
           stub(known).pool { known_pool }
+          stub(known).live { [] }
           stub(registry).roster { roster }
           stub(registry).removed { removed.keys }
           stub(registry).removed_rows { removed }
@@ -184,12 +185,48 @@ module Dude
           end
         end
 
+        context 'when -rm names a live dude' do
+          let(:args) { %w[kiwi -rm] }
+          let(:out) { ['@', 'kiwi', '-rm'] }
+          before { stub(known).live { ['kiwi'] } }
+
+          it('finds it among live dudes') { expect(rewrite(args)).to eq(out) }
+        end
+
+        context 'when -rm names a removed fork that a live fork shares' do
+          let(:removed) { { 'otter ⑂ kit' => {} } }
+          let(:known_pool) { ['pip ⑂ kit'] }
+          before { stub(known).live { ['pip ⑂ kit'] } }
+
+          let(:expected) { ['@', 'otter ⑂ kit', '-rm'] }
+
+          it('finds it') { expect(rewrite(%w[@kit -rm])).to eq(expected) }
+        end
+
         context 'when -rm names a trashed dude' do
           let(:trashed) { ['otter'] }
 
           it('finds it in the trash') do
             expect(rewrite(%w[otter -rm])).to eq(%w[@ otter -rm])
           end
+        end
+
+        context 'when -rm names a trashed dude and live dudes are not asked' do
+          let(:trashed) { ['otter'] }
+          let(:args) { %w[otter -rm] }
+
+          before { dont_allow(known).live }
+
+          it('finds it') { expect(rewrite(args)).to eq(%w[@ otter -rm]) }
+        end
+
+        context 'when -rm names a live fork by its short name' do
+          let(:known_pool) { roster.keys + ['otter ⑂ kit'] }
+          let(:fork) { ['@', 'otter ⑂ kit', '-rm'] }
+
+          before { stub(known).live { ['otter ⑂ kit'] } }
+
+          it('finds the fork') { expect(rewrite(%w[@kit -rm])).to eq(fork) }
         end
 
         context 'when -rm names a removed dude with command words' do

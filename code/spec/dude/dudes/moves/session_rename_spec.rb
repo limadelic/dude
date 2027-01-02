@@ -80,7 +80,7 @@ module Dude
           describe 'job' do
             let(:moved_flags) { ['--add-dir', plum] }
 
-            before { stub(Files).write(transcript, written, mode: 'a') { 0 } }
+            before { stub(Files).append(transcript, written) { 0 } }
 
             context 'with the flags of the session' do
               it('gives the job the new name and the --name value') { sut.call }
@@ -173,7 +173,7 @@ module Dude
 
           describe 'session' do
             before do
-              stub(Files).write(transcript, written, mode: 'a') { 0 }
+              stub(Files).append(transcript, written) { 0 }
               dont_allow(Claude::Job::StateFile).new(other_file)
             end
 
@@ -187,7 +187,7 @@ module Dude
             end
 
             before do
-              stub(Files).write(transcript, written, mode: 'a') { 0 }
+              stub(Files).append(transcript, written) { 0 }
               mock(Claude::Job::StateFile).new(other_file) { other_state }
               mock(other_state).merge(named)
             end
@@ -197,7 +197,7 @@ module Dude
 
           describe 'transcript' do
             context 'with the name lines' do
-              before { mock(Files).write(transcript, written, mode: 'a') }
+              before { mock(Files).append(transcript, written) }
 
               it('appends the custom title and the agent name once') do
                 sut.call
@@ -220,7 +220,7 @@ module Dude
               let(:wanted_flags) { ['--agent', 'dew'] }
               let(:written) { title_line + name_line + setting_line }
 
-              before { mock(Files).write(transcript, written, mode: 'a') }
+              before { mock(Files).append(transcript, written) }
 
               it('appends the agent setting too') { sut.call }
             end
@@ -230,7 +230,7 @@ module Dude
               let(:job_changes) { named }
               let(:agents) { { old_name => 'dew' } }
 
-              before { mock(Files).write(transcript, written, mode: 'a') }
+              before { mock(Files).append(transcript, written) }
 
               it('appends no agent setting for a job without flags') do
                 sut.call
@@ -246,7 +246,7 @@ module Dude
                 }
               end
 
-              before { mock(Files).write(transcript, written, mode: 'a') }
+              before { mock(Files).append(transcript, written) }
 
               it('appends the name lines') { sut.call }
             end
@@ -277,14 +277,14 @@ module Dude
           end
 
           context 'the session' do
-            before { stub(Files).write(transcript, written, mode: 'a') { 0 } }
+            before { stub(Files).append(transcript, written) { 0 } }
 
             it('renames a jobless session') { sut.call }
             it('changes no job') { sut.call }
           end
 
           context 'the transcript' do
-            before { mock(Files).write(transcript, written, mode: 'a') }
+            before { mock(Files).append(transcript, written) }
 
             it('appends the name lines without an agent setting') { sut.call }
           end

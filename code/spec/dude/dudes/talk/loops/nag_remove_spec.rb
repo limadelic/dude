@@ -24,6 +24,15 @@ module Dude
         it('prints the row it cut') { expect(sut.call([1])).to eq([lines[0]]) }
       end
 
+      describe 'rm 1 1' do
+        before do
+          mock(Claude::Job::StateFile).new(path) { file }
+          mock(file).merge(finished)
+        end
+
+        it('prints it once') { expect(sut.call([1, 1])).to eq([lines[0]]) }
+      end
+
       describe 'rm 1 2' do
         let(:go) { sut.call([1, 2]) }
 
@@ -110,7 +119,7 @@ module Dude
         it('prints the attach line, writes nothing') do
           expect(one).to eq(attach)
         end
-        it('prints a line for each repeat') { expect(twice).to eq(attach * 2) }
+        it('prints one line for a repeat') { expect(twice).to eq(attach) }
 
         describe 'rm 1 2' do
           before do

@@ -25,5 +25,21 @@ module Spec
         expect(mark.match?("~/path\n")).to be(false)
       end
     end
+
+    describe 'same_rows?' do
+      let(:sut) { Object.new.extend(CompareRules) }
+
+      it 'fails a blank last line the printed text lacks' do
+        expect(sut.same_rows?("a\n\n", 'a', __dir__)).to be(false)
+      end
+
+      it 'passes a line with its newline' do
+        expect(sut.same_rows?("a\n", 'a', __dir__)).to be(true)
+      end
+
+      it 'passes two empty texts' do
+        expect(sut.same_rows?('', '', __dir__)).to be(true)
+      end
+    end
   end
 end
