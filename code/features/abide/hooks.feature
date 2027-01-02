@@ -5,26 +5,121 @@ Feature: Hooks
 
   Rule: Hooks on and then off gives back the settings as they were
 
-    Scenario Outline: Hooks on, then off, gives back <settings> as they were
-      * > cp ~/.claude/settings.json ~/before
+    @settings:hooksonoff
+    Scenario: Hooks on, then off, gives back the settings with no hooks of their own as they were
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark",
+          "env": {
+            "CLAUDE_X": "1"
+          }
+        }
+        """
       * > dude hooks on
         """
         hooks are on
         """
       * > dude hooks off
         | hooks are off |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark",
+          "env": {
+            "CLAUDE_X": "1"
+          }
+        }
+        """
 
-      @settings:hooksonoff
-      Examples: the settings with no hooks of their own
-        | settings                                |
-        | the settings with no hooks of their own |
-
-      @settings:userhooks
-      Examples: the settings with the hooks of the user
-        | settings                                  |
-        | the settings with the hooks of the user   |
+    @settings:userhooks
+    Scenario: Hooks on, then off, gives back the settings with the hooks of the user as they were
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "hooks": {
+            "PreToolUse": [
+              {
+                "matcher": "Read",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine check"
+                  }
+                ]
+              }
+            ],
+            "PreCompact": [
+              {
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine save"
+                  }
+                ]
+              }
+            ],
+            "SessionStart": [
+              {
+                "matcher": "startup",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine start"
+                  }
+                ]
+              }
+            ]
+          },
+          "theme": "dark"
+        }
+        """
+      * > dude hooks on
+        """
+        hooks are on
+        """
+      * > dude hooks off
+        | hooks are off |
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "hooks": {
+            "PreToolUse": [
+              {
+                "matcher": "Read",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine check"
+                  }
+                ]
+              }
+            ],
+            "PreCompact": [
+              {
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine save"
+                  }
+                ]
+              }
+            ],
+            "SessionStart": [
+              {
+                "matcher": "startup",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "/usr/local/bin/mine start"
+                  }
+                ]
+              }
+            ]
+          },
+          "theme": "dark"
+        }
+        """
 
   Rule: Hooks on a second time says so and changes nothing
 
@@ -44,30 +139,49 @@ Feature: Hooks
         """
       * > dude hooks on
         | hooks are on already |
-      * > grep -c command ~/.claude/settings.json
+      * > jq -r '.hooks[][].hooks[].command | split(" ") | last' ~/.claude/settings.json
         """
-        12
+        minion
+        minion
+        recap
+        recap
+        recap
+        recap
         """
 
   Rule: Hooks off with no hooks says it is off already
 
     @settings:nohooks
     Scenario: Hooks off with no hooks changes nothing and says it is off already
-      * > cp ~/.claude/settings.json ~/before
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark"
+        }
+        """
       * > dude hooks off
         | hooks are off already |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > jq . ~/.claude/settings.json
+        """
+        {
+          "theme": "dark"
+        }
+        """
 
   Rule: Settings that are not JSON change nothing
 
     @settings:notjson
     Scenario: Dude hooks on changes nothing when settings are not valid JSON
-      * > cp ~/.claude/settings.json ~/before
+      * > cat ~/.claude/settings.json
+        """
+        { "theme": "dark",
+        """
       * > dude hooks on
         | ~/.claude/settings.json is not valid JSON, repair it and type the command again |
-      * > diff -s ~/before ~/.claude/settings.json
-        | are identical |
+      * > cat ~/.claude/settings.json
+        """
+        { "theme": "dark",
+        """
 
   Rule: Any other word prints the usage
 
