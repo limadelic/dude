@@ -12,6 +12,18 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       ❔ no dom
         1  sage
       """
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
+      """
+      walter1
+      """
+    * > jq -r '.dudes.walter1.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.walter1.was' ~/.claude/dude/roster.json
+      """
+      walter
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
 
@@ -23,9 +35,21 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
     * > dude ls
       | walter |
-    * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      2
+      walter1
+      """
+    * > jq -r '.dudes.walter1.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.dudes.walter1.was' ~/.claude/dude/roster.json
+      """
+      walter
+      """
+    * > jq -r .cwd ~/.claude/jobs/7f1a2b71/state.json
+      """
+      ~/dom/plum  🎳
       """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
@@ -41,9 +65,18 @@ Feature: Mv of a live dude sets the removed dude of its name aside
       """
     * > dude ls
       | sage |
-    * > grep -c dom/plum ~/.claude/jobs/7f1a2b71/state.json
+    * > jq -r '.dudes|keys[]' ~/.claude/dude/roster.json
       """
-      2
+      walter1
+      walter1 ⑂ dew
+      """
+    * > jq -r '.dudes["walter1 ⑂ dew"].parent' ~/.claude/dude/roster.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      sage
       """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |

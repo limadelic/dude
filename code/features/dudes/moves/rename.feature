@@ -138,9 +138,9 @@ Feature: Mv gives a dude a new name
   Scenario: A cleared dude is renamed by the session of now
     * > dude lark mv robin
       | lark is robin now |
-    * > grep -c robin ~/.claude/jobs/7d3e9a10/state.json
+    * > jq -r .name ~/.claude/jobs/7d3e9a10/state.json
       """
-      1
+      robin
       """
 
   @roster:folders

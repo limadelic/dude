@@ -8,6 +8,18 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       walter is sage now
       """
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter1 ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      sage
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
     * > dude walter1 ⑂ dew off
@@ -22,6 +34,18 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       walter ⑂ dew is walter1 ⑂ dew now
       moved walter: no dom → ~/dom/plum  🎳
       """
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter1
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter1 ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      walter
+      """
     * > dude walter1 off
       | walter1 is removed, bring it back with: dude walter1 on |
     * > dude walter1 ⑂ dew off
@@ -30,10 +54,38 @@ Feature: A removed dude keeps its job and its fork when its name is taken
       | walter |
 
   Scenario: The live walter cannot move to the name of the removed walter
-    * > cp ~/.claude/dude/roster.json ~/before
     * > dude walter mv walter1 dom plum
       """
       walter1 is there already
       """
-    * > diff -s ~/before ~/.claude/dude/roster.json
-      | are identical |
+    * > dude ls
+      """
+      ❔ no dom
+        1  walter
+        2  walter ⑂ dew
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b70/state.json
+      """
+      walter
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b71/state.json
+      """
+      walter
+      """
+    * > jq -r .name ~/.claude/jobs/7f1a2b72/state.json
+      """
+      walter ⑂ dew
+      """
+    * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
+      """
+      walter
+      walter ⑂ dew
+      """
+    * > jq -r '.silos.walter.removed' ~/.claude/dude/roster.json
+      """
+      true
+      """
+    * > jq -r '.silos["walter ⑂ dew"].parent' ~/.claude/dude/roster.json
+      """
+      walter
+      """

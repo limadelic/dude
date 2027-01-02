@@ -13,5 +13,7 @@ Feature: A cleared dude moves with the log of the session of now
       | moved lark: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
     * > cat ~/.claude/jobs/7d3e9a10/state.json
       | 7d3e9a10-4000-4000-8000-000000000002.jsonl |
-    * > cat ~/.claude/projects/fig/7d3e9a10-4000-4000-8000-000000000002.jsonl
-      | after clear |
+    * > jq -r .message ~/.claude/projects/fig/7d3e9a10-4000-4000-8000-000000000002.jsonl
+      """
+      after clear
+      """
