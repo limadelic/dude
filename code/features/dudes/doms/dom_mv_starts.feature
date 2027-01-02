@@ -87,7 +87,20 @@ Feature: After dom mv the dudes of a dom start in the folder they had
       | moved dude: ~ → ~/dude |
     * > readlink ~/dom/"dude ⑂ kit"
       """
-      ~/dude
+      dude
+      """
+
+  @roster:pointing
+  Scenario: A fork dom moved home and then away is back with its dom
+    * > dude new dom dude ⑂ kit
+      | made: dude ⑂ kit |
+    * > dude dom mv ~
+      | moved dude: ~/dude → ~ |
+    * > dude dom mv ~/fig
+      | moved dude: ~ → ~/fig |
+    * > readlink ~/dom/"dude ⑂ kit"
+      """
+      dude
       """
 
   @roster:pointing

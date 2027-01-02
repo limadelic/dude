@@ -18,13 +18,19 @@ module Dude
       end
 
       describe 'to the home' do
-        before { mock(folder).aim('reef  🐠', '/old') }
+        before do
+          stub(folder).target('reef  🐠') { '/old' }
+          mock(folder).aim('reef  🐠', '/old')
+        end
 
         it('aims the label at the old folder') { sut.call('/old', '/h') }
       end
 
       describe 'to another folder' do
-        before { mock(folder).aim('reef  🐠', 'reef') }
+        before do
+          stub(folder).target('reef  🐠') { '/old' }
+          mock(folder).aim('reef  🐠', 'reef')
+        end
 
         it('aims the label at the dom name') { sut.call('/old', '/fig') }
       end
@@ -33,6 +39,7 @@ module Dude
         let(:doms) { [own, fork] }
 
         before do
+          stub(folder).target('reef  🐠') { '/old' }
           stub(folder).target('reef ⑂ kit') { 'reef' }
           mock(folder).aim('reef  🐠', '/old')
           mock(folder).aim('reef ⑂ kit', '/old')
@@ -45,18 +52,35 @@ module Dude
         let(:doms) { [own, fork] }
 
         before do
+          stub(folder).target('reef  🐠') { '/h' }
+          stub(folder).target('reef ⑂ kit') { '/h' }
+          mock(folder).aim('reef  🐠', 'reef')
+          mock(folder).aim('reef ⑂ kit', 'reef')
+        end
+
+        it('follows the dom') { sut.call('/h', '/fig') }
+      end
+
+      describe 'a fork that leads to the old folder, after a move home' do
+        let(:doms) { [own, fork] }
+
+        before do
+          stub(folder).target('reef  🐠') { '/old' }
           stub(folder).target('reef ⑂ kit') { '/old' }
           mock(folder).aim('reef  🐠', 'reef')
           mock(folder).aim('reef ⑂ kit', 'reef')
         end
 
-        it('follows the dom') { sut.call('/old', '/fig') }
+        it('follows the dom') { sut.call('/h', '/fig') }
       end
 
       describe 'a label that is the name link' do
         let(:doms) { [{ 'name' => 'reef', 'label' => '~/dom/reef' }] }
 
-        before { dont_allow(folder).aim }
+        before do
+          stub(folder).target('reef') { '/old' }
+          dont_allow(folder).aim
+        end
 
         it('is not aimed') { sut.call('/old', '/fig') }
       end
@@ -73,6 +97,7 @@ module Dude
         let(:doms) { [own, fork] }
 
         before do
+          stub(folder).target('reef  🐠') { '/old' }
           stub(folder).target('reef ⑂ kit') { '/elsewhere' }
           mock(folder).aim('reef  🐠', 'reef')
         end
