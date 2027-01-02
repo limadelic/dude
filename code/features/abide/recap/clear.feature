@@ -1,0 +1,54 @@
+Feature: Clear
+
+  Rule: After a clear the row takes the new session
+
+    @roster:clearseat
+    Scenario: After a clear the lark row takes the new session, not the old session
+      The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
+      The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the session_id of the clear hook, and the name of session 209 is lark.
+      * > dude recap < ~/clear.json
+        """
+        Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
+        """
+      * > grep -c 7d3e9a10-4000-4000-8000-000000000002 ~/.claude/dude/roster.json
+        """
+        1
+        """
+      * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
+        """
+        0
+        """
+
+  Rule: A fork of a removed dude gets the rules of its dude
+
+    @roster:removedclear
+    Scenario: After a clear, fork dude ⑂ feat of the removed dude gets the rules of dude
+      * > dude rm dude
+        | removed: dude |
+      * > dude home_file ~/fig/.claude/dudes/dude/CLAUDE.md < ~/clearfork.json
+        """
+        You are dude.
+        """
+      * > cat ~/.claude/dude/forks/7f1a2b62-3000-4000-8000-000000003003/CLAUDE.md
+        """
+        You are dude.
+        """
+
+  Rule: After a clear of an unknown session the row keeps the old
+
+    @roster:clearseat
+    Scenario: After a clear of an unknown session the lark row keeps the old session
+      The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the id of lark in the clearseat roster.
+      The unknown session is 7d3e9a10-4000-4000-8000-000000000003, the session_id of the ghost hook and the name of session 210; no dude has it.
+      * > dude recap < ~/ghost.json
+        """
+        Your local: ~/fig/CLAUDE.local.md.
+        """
+      * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
+        """
+        1
+        """
+      * > grep -c 7d3e9a10-4000-4000-8000-000000000003 ~/.claude/dude/roster.json
+        """
+        0
+        """
