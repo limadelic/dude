@@ -134,7 +134,7 @@ Feature: Each
         no plan named y
         """
 
-  Rule: Rm, off, mv, new and edits by number are refused
+  Rule: A command that changes a dude is refused for the migos
 
     @roster:migos @dude:otter
     Scenario: Rm after migos is refused before any migo
@@ -300,7 +300,7 @@ Feature: Each
         """
 
     @roster:migos @dude:otter
-    Scenario: A plan for the migos with two ids prints the usage line
+    Scenario: A plan for the migos with two words prints the usage line
       * > dude migos set wren kite
       * > dude migos plan x y
         | Usage: dude FILTERS [COMMAND] |

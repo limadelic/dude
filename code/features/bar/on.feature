@@ -1,11 +1,11 @@
 Feature: Bar on
-  The bar is the status line of dude.
-  Bar on puts it in, bar off takes it out.
+  The bar is the line of dude at the foot of Claude Code, below the prompt: its status line.
+  Bar on puts it in the settings of Claude Code, and bar off takes it out.
 
   Rule: Bar on puts the dude bar in the status line
 
     @roster:whoami
-    Scenario: Bar on with no settings writes the dude bar
+    Scenario: Bar on with no settings file writes one with the dude bar
       * > dude bar on
         """
         bar is on
@@ -29,7 +29,7 @@ Feature: Bar on
         """
 
     @roster:whoami @settings:old_path_theme
-    Scenario: Bar on replaces an old dude bar and keeps its refresh
+    Scenario: Bar on replaces an old dude bar and keeps its refresh time
       * > grep -c /old/bin/dude ~/.claude/settings.json
         """
         1
@@ -52,7 +52,7 @@ Feature: Bar on
   Rule: A piece on puts the bar on
 
     @roster:barless
-    Scenario: A piece on with the bar off shows in the bar after a turn
+    Scenario: A piece on with the bar off shows in the bar at the next turn of the session
       * > dude bar
         | the bar is off, put it on with: dude bar on |
       * > dude bar brain on
@@ -131,7 +131,7 @@ Feature: Bar on
       * > dude bar off
         | bar is off already |
 
-  Rule: A status line that is not the bar, or broken settings, stay
+  Rule: The status line of another tool stays, and broken settings stay
 
     @roster:whoami @settings:other_bar
     Scenario: Bar on leaves the status line of another tool as it is

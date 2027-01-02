@@ -390,7 +390,7 @@ Feature: Rm
         """
 
     @roster:offonly
-    Scenario: Ls rm 1 takes a plain session off the list with no roster
+    Scenario: Ls rm 1 takes a plain session off the list when there is no list of dudes
       * > dude ls
         | 1  Maple attic disk full |
         | 2  crow                  |

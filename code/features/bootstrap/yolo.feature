@@ -1,6 +1,6 @@
 Feature: Yolo
-  A dude is a long running session with one job.
-  Dude yolo opens the agent view with no prompts, and with no dude at all each command says to start here.
+  A dude is a Claude Code session that runs a long time in the background, with one job.
+  Dude yolo opens the agent view, the screen of Claude Code that lists its sessions, with no permission prompts.
 
   @roster:whoami
   Rule: Yolo opens the agent view with no prompts
@@ -32,15 +32,15 @@ Feature: Yolo
         | eli local    |
 
   @roster:none
-  Rule: With the yes, on says to make a dude
+  Rule: After yolo, on with no dude says to make one
 
     @settings:yes
-    Scenario: On with no dude and the yes says to make one
+    Scenario: On with no dude says to make one with dude new
       * > dude on
         | no dudes yet, make one with: dude new |
 
   @roster:whoami
-  Rule: With no claude or with words yolo says so
+  Rule: Yolo with no claude, or with words after it, is refused
 
     @claude:none
     Scenario: With no claude yolo says so

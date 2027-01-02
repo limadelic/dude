@@ -1,8 +1,8 @@
 Feature: Help
-  Dude help lists the commands.
-  Help of a command shows its forms.
+  Dude help lists the commands, and help of a command shows its forms, one line for each.
+  A filter is a word that picks dudes, like solos, and a sentence is a command with its words, like bar on.
 
-  Rule: Help lists the commands and the words
+  Rule: Help lists the commands, the filters and the sentences
 
     @roster:finches
     Scenario: Help lists the commands, the filters and the sentence commands
@@ -102,7 +102,7 @@ Feature: Help
         """
 
     @roster:finches
-    Scenario: Help of a sentence word and a command word prints both lines
+    Scenario: Help bar on prints the forms of bar, then the line of on
       * > dude help bar on
         | dude bar [PIECE...] [on\|off] |
         | # Print the bar or pieces: brain, pomo, sun, moon, models, account |
@@ -257,7 +257,7 @@ Feature: Help
         """
 
     @roster:finches
-    Scenario: Help of global shows its cut form
+    Scenario: Help of global shows its add and rm forms
       * > dude help global
         """
         dude global [SECTION]          # Print the global CLAUDE.md or one section of it
@@ -274,10 +274,10 @@ Feature: Help
           dude recap tree            # Print a tree of all available commands
         """
 
-  Rule: A wrong word after a command prints its help line
+  Rule: A wrong word after a command prints its help line or its usage
 
     @roster:sent
-    Scenario Outline: A command word with one unknown word after dew prints its help line, for <line>
+    Scenario Outline: A wrong word after a command to a dude prints the help line of the command, for <line>
       * > dude <line>
         """
         <out>

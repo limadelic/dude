@@ -1,5 +1,6 @@
 Feature: Clear
-  After a clear, the dude goes on in the new session.
+  Clear is the /clear of Claude Code: it starts a new session in the same window.
+  Claude Code runs dude recap by a hook after it, so the dude goes on in the new session.
 
   Rule: After a clear the dude goes on in the new session
 

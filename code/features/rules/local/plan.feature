@@ -1,6 +1,7 @@
 @roster:planned
 Feature: Plan
-  Plan prints the plan that a key of the local points to.
+  A plan is a file with notes for a job, and the Plans section of the local has a key with its path.
+  Plan prints that file; it writes nothing.
 
   Rule: A dude prints the plan of its id
 
@@ -24,7 +25,7 @@ Feature: Plan
         Each door opens on the lane.
         """
 
-    Scenario: A named dude after the id prints its plan of the id
+    Scenario: A name after the id prints the plan of that dude
       * > dude plan hall lark
         """
         # Lark hall
@@ -75,9 +76,9 @@ Feature: Plan
         The lark hall has **one door**.
         """
 
-  Rule: A relative plan is read from the folder of the local
+  Rule: A short plan path is read from the folder of the local
 
-    Scenario: A relative plan with no comma is read from the folder of the local
+    Scenario: A short plan path is read from the folder of the local
       * > dude lark plan moon
         """
         # Moon

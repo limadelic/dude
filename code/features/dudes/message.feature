@@ -1,6 +1,6 @@
 Feature: Message
-  Words after a name go to that dude as a message.
-  Some dudes take words only from one dude.
+  Words after a name go to that dude as a message; a field is a word with a colon, like target:.
+  A dude with a from takes words only from that dude.
 
   Rule: Words after a name go as a message
 
@@ -55,7 +55,7 @@ Feature: Message
         | otter is on already |
 
   @roster:talk
-  Rule: The human may send words with no fields to any dude
+  Rule: The human can send words with no fields to any dude
 
     Scenario: A human with no session sends words with no fields and is not refused
       * > dude dune.reed hi there
@@ -64,7 +64,7 @@ Feature: Message
         """
 
   @roster:talk
-  Rule: Only the dude it is from may talk to it or wake it
+  Rule: A dude with a from takes words and on only from that dude
 
     @dude:kid
     Scenario: A stranger's words to a dude with a from are refused
@@ -80,10 +80,10 @@ Feature: Message
         only dew talks to sage, send it to dew
         """
 
-  Rule: A dude with no prompts holds the words for a yes
+  Rule: With no permission prompts, a dude holds the words for a yes
 
     @roster:switched @claude:held @jobs:heron_yolo
-    Scenario: A dude with no prompts holds the words for a yes
+    Scenario: With no permission prompts, a dude holds the words for a yes
       * > dude heron hi there
         """
         “hi there” → held by heron

@@ -1,7 +1,7 @@
 Feature: Guards
-  A guard is a hook that stops a job: the board, a loop or a worktree.
+  A guard is a hook that stops a job: only the card dude uses the board, the project on GitHub with the cards, only the human changes a loop, a job that runs again and again, and no agent makes a worktree, a second copy of a repo.
 
-  Rule: Only the card dude gets the board
+  Rule: Only the card dude can use the board
 
     @roster:guards
     Scenario: A minion of a dude that is not the card dude is refused the board, other gh commands go through

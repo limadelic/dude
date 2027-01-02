@@ -1,11 +1,11 @@
 @roster:checked
 Feature: Eli ls
   Eli is the check of the rules: it finds each fault in a local or in the global.
-  Ls eli prints the faults of each local.
+  Ls eli runs eli on each dude of the list and prints the faults of each local; it lists no files.
 
   Rule: Ls eli prints each fault of each local
 
-    Scenario: Ls eli still checks the locals of the dudes
+    Scenario: Ls eli checks the local of each dude
       * > dude ls eli
         | 🦋 moth                                          |
         | ~moth.wasp                                        |

@@ -3,9 +3,9 @@ Feature: Hooks
   A hook is a script that Claude Code runs at an event, like a tool call.
   Hooks on puts the hooks of dude in the settings, and hooks off gives back the settings of before.
 
-  Rule: Hooks off gives back the settings of before on
+  Rule: Hooks on and then off gives back the settings as they were
 
-    Scenario Outline: Dude hooks on, then off, gives back <settings>
+    Scenario Outline: Hooks on, then off, gives back <settings> as they were
       * > cp ~/.claude/settings.json ~/before
       * > dude hooks on
         """
@@ -37,7 +37,7 @@ Feature: Hooks
         | hooks are on already |
 
     @settings:hooksonoff
-    Scenario: Hooks on two times leaves the settings as one time does
+    Scenario: Hooks on two times puts each hook in only one time
       * > dude hooks on
         """
         hooks are on

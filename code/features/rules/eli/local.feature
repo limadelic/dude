@@ -57,7 +57,7 @@ Feature: Eli local
         0 of 1 fail, 1 has no local
         """
 
-  Rule: No local file is said with where it should be
+  Rule: With no local file, eli local says where it should be
 
     @roster:whoami @dude:dusk
     Scenario: Eli local says where the local should be when the file is not there

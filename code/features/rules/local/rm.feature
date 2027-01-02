@@ -1,5 +1,5 @@
 Feature: Local rm
-  Rm cuts the items with those numbers from a section of the local.
+  Local rm cuts the items with those numbers from a section of the local; it takes out no file.
 
   Rule: Rm cuts the numbered items with their rows
 
@@ -32,7 +32,7 @@ Feature: Local rm
         """
 
     @roster:whoami @dude:sprig
-    Scenario: A caller that names itself cuts its items
+    Scenario: A caller that types its own name cuts its own items
       * > dude set one first
       * > dude "lark ⑂ sprig" todos rm 2
       * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
@@ -113,7 +113,7 @@ Feature: Local rm
         2  gig: plain words, one job.
         """
 
-  Rule: A plain shell cuts in the nearest or named local
+  Rule: A plain shell cuts in the named local, or in the nearest one
 
     @roster:roled
     Scenario: A plain shell cuts the items of another dude
@@ -243,7 +243,7 @@ Feature: Local rm
         """
 
     @roster:plainplans
-    Scenario: A cut by number in a plain section says there is no item
+    Scenario: A cut by number in a section with no numbered items says there is no item
       * > dude dude plans
         """
         dude

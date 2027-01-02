@@ -1,6 +1,7 @@
 @roster:stops
 Feature: Transcript
-  Transcript scan reads the sessions and says when it is complete.
+  A transcript is the log file of a session.
+  Transcript scan reads the transcripts and says when it is complete.
 
   Rule: Transcript scan says when it is complete
 

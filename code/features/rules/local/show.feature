@@ -1,6 +1,6 @@
 Feature: Local show
-  The local is the CLAUDE.local.md of a dude, with one key and its words on each line.
-  Local prints the local of the caller, or one section of it.
+  The local is the CLAUDE.local.md of one dude, with its goal (Riley), its tasks (Todo) and its rules; local prints it or one section, and in a plain shell, a terminal that is no dude, the nearest local up the folders.
+  Each dom has one don, the dude that stands first in it, and an idol is the model of a role, a kind of job, with a clone in each dom.
 
   Rule: Local prints the whole local of the caller
 
@@ -118,10 +118,10 @@ Feature: Local show
         - #12: bake the bread, walter
         """
 
-  Rule: A section verb with no name shows the caller's section
+  Rule: A section word with no name prints that section of the caller
 
     @roster:whoami @dude:sprig
-    Scenario Outline: A section verb with no name shows the caller's section
+    Scenario Outline: A section word with no name prints that section of the caller, for <word>
       * > dude <verb>
         """
         lark ⑂ sprig
@@ -133,7 +133,7 @@ Feature: Local show
         | riley | - riley: keep the sprouts in the light |
         | plans | 1  plant the beans                    |
 
-  Rule: With no dude in the session it is the section of dude
+  Rule: In a plain shell, a section word prints the section of the dude named dude
 
     @roster:plain
     Scenario Outline: A section of dude prints
@@ -172,7 +172,7 @@ Feature: Local show
         | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
     @roster:sprigless @dude:moth
-    Scenario: A named session with no row shows the local of its folder
+    Scenario: A named session that is not in the list of dudes shows the local of its folder
       * > cd ~/work/plot/bed
       * > dude local
         """
@@ -216,7 +216,7 @@ Feature: Local show
         """
 
     @roster:folders
-    Scenario: The short folder of an idol wins over the full one
+    Scenario: A folder with the short name of an idol wins over the folder with its full name
       * > dude local < ~/idol_short_folder_wins.json
         """
         Your local: ~/fir/.claude/silos/lark/CLAUDE.local.md.
@@ -257,10 +257,10 @@ Feature: Local show
       * > dude todo
         | no local here or above, start one with: dude set KEY WORDS |
 
-  Rule: A dude not in the roster with no local is told to start one
+  Rule: A session not in the list of dudes, with no local, is told to start one
 
     @roster:whoami @dude:moth
-    Scenario: A caller with no row and no local above is told to start one
+    Scenario: A caller that is not in the list of dudes, with no local up the folders, is told to start one
       * > dude ls moth
         | no dude named moth |
       * > dude todo

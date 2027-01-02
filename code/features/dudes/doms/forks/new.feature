@@ -42,7 +42,7 @@ Feature: Forks new
           2  otter ⑂ zorro
         """
 
-  Rule: A fork that did not start leaves nothing
+  Rule: A fork that did not start leaves no files
 
     @roster:locals @claude:broken_then_good
     Scenario: A failed fork is undone and can be tried again

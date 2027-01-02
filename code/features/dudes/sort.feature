@@ -1,6 +1,17 @@
 Feature: Sort
-  The don is the one dude at the head of a dom.
-  Sort puts the don first, and each parent before its forks.
+  Sort puts the don first, then each parent before its forks, and capital letters before small letters.
+
+  Rule: Sort says which dom it sorted
+
+    @roster:figforks
+    Scenario Outline: Sort says which dom it sorted
+      * > dude <command>
+        | sorted: fig |
+
+      Examples:
+        | command      |
+        | dom fig sort |
+        | sort dom fig |
 
   Rule: The don comes first, a parent before its forks
 
@@ -35,18 +46,6 @@ Feature: Sort
       * > dude forks
         | plum ⑂ Zinc |
         | plum ⑂ agate |
-
-  Rule: Sort says which dom it sorted
-
-    @roster:figforks
-    Scenario Outline: Sort says which dom it sorted
-      * > dude <command>
-        | sorted: fig |
-
-      Examples:
-        | command      |
-        | dom fig sort |
-        | sort dom fig |
 
   Rule: A renamed dude moves to its sorted place
 

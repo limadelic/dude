@@ -1,6 +1,7 @@
 @roster:roled
 Feature: Todo
   Todo prints the todo of a dude, or of each dude of a set.
+  Cards is the section of the local with the cards of the work, each with a number, like #12.
 
   Rule: A name and a section print only that section
 
@@ -35,7 +36,7 @@ Feature: Todo
 
   Rule: A set prints the name and the todo of each dude
 
-    Scenario: A wide set prints the name and the todo lines of each solo with a todo
+    Scenario: Solos todo prints the name and the todo lines of each solo that has a todo
       * > dude solos todo
         | lark |
         | 1  sing the high notes |
@@ -52,7 +53,7 @@ Feature: Todo
         | no todos |
 
     @roster:walters
-    Scenario: A live dude with no row: no todos by either word order
+    Scenario: A live dude that is not in the list of dudes has no todos, in either word order
       * > dude walter mv sage
         | walter is walter1 now |
         | walter is sage now |
@@ -61,9 +62,9 @@ Feature: Todo
       * > dude sage cat todos
         | no todos |
 
-  Rule: A name that is no dom has no cards
+  Rule: Cards of an unknown dom are refused
 
-    Scenario: A name that is no dom has no cards to print
+    Scenario: Cards of an unknown dom say that the dom is unknown
       * > dude dom gecko cards
         """
         unknown dom: gecko

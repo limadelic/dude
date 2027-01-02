@@ -10,7 +10,7 @@ Feature: Dons
         | 🔴 fig  |
 
     @roster:donned
-    Scenario: A roster don from the roster wins over the dom name
+    Scenario: A don in the list of dudes wins over the dom name
       * > dude dons
         | 🔴 fig.finch  |
         | 🎳 plum.finch |
@@ -21,12 +21,12 @@ Feature: Dons
         | 🔴 fig.finch |
 
     @roster:finches
-    Scenario: A dom with no roster don shows its own name
+    Scenario: A dom with no don in the list of dudes shows its own name
       * > dude don plum
         | 🎳 plum |
 
     @roster:claimed
-    Scenario: A dom with no roster don takes the don its CLAUDE.md names
+    Scenario: A dom with no don in the list of dudes takes the don its CLAUDE.md names
       * > dude dons
         | 🐜 ada |
         | 🐝 bee |
@@ -92,6 +92,6 @@ Feature: Dons
         | unknown dom: nobody |
 
     @roster:figforks
-    Scenario: Dons with an unknown opt word prints dude's usage
+    Scenario: Dons with an unknown word prints the usage
       * > dude dons -bogus
         | Usage: dude FILTERS [COMMAND] |

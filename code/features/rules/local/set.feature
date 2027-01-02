@@ -1,7 +1,7 @@
 Feature: Local set
-  Set adds, replaces or cuts a key in the local.
+  Set adds, replaces or cuts a key, the word before the colon on a line of the local.
 
-  Rule: A key with words is added or replaced where it stands
+  Rule: A key with words is added, or replaced in its place
 
     @roster:whoami @dude:sprig
     Scenario: A key with words is added after the last line of the Todo
@@ -29,7 +29,7 @@ Feature: Local set
         """
 
     @roster:whoami @dude:sprig
-    Scenario: A key that is already in the local is replaced where it stands
+    Scenario: A key that is in the local already is replaced in its place
       * > dude set task write the sheet
       * > dude set task bake the bread
       * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
@@ -162,7 +162,7 @@ Feature: Local set
         """
 
     @roster:whoami @dude:sprig
-    Scenario: A key that is a command word is cut with off
+    Scenario: A key with the name of a command is cut with off
       * > dude set mv write the sheet
       * > dude set mv off
         """
@@ -286,7 +286,7 @@ Feature: Local set
         ## Todo
         """
 
-  Rule: A plain shell writes the nearest or named local
+  Rule: A plain shell writes the named local, or the nearest local up the folders
 
     @roster:roled
     Scenario: A plain shell writes the local of another dude
@@ -555,7 +555,7 @@ Feature: Local set
         """
 
     @roster:walters
-    Scenario: A live dude with no row says it has no local
+    Scenario: A live dude that is not in the list of dudes says it has no local
       * > dude walter mv sage
         | walter is walter1 now |
         | walter is sage now |
@@ -573,7 +573,7 @@ Feature: Local set
         """
 
     @roster:reader
-    Scenario: A set that names two dudes is refused and writes neither local
+    Scenario: Set after two names is refused and writes neither local
       * > dude new walter
         | made: walter |
       * > dude new wren

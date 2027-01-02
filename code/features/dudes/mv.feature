@@ -1,5 +1,6 @@
 Feature: Mv
-  Mv gives a dude a new name, a new dom, or both.
+  Mv gives a dude a new name, or puts it in another dom.
+  A dude gets its new name from the label of its dom, a link in ~/dom with its name and its emoji.
 
   Rule: Mv gives a dude and its forks a new name
 
@@ -255,10 +256,10 @@ Feature: Mv
       * > dude fork dew mv plum
         | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
-  Rule: The words dom and fork name the place
+  Rule: The words dom and fork say where the dude goes
 
     @roster:moving
-    Scenario: The words dom and fork name the place
+    Scenario: The words dom and fork say where the dude goes
       * > dude forks wren* mv dom fig fork feat
         | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
       * > dude dom fig ⑂ feat
@@ -453,7 +454,7 @@ Feature: Mv
         | task: feed the otter |
 
     @roster:halffog
-    Scenario: The first mv stopped before the roster had the new name, so the same mv again ends it
+    Scenario: The first mv stopped before the list of dudes had the new name, so the same mv again ends it
       * > dude "otter ⑂ kit" mv fog dom plum
         """
         otter ⑂ kit is fog now

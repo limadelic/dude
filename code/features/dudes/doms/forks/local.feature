@@ -1,7 +1,22 @@
 Feature: Forks local
-  A fork has a local of its own, and a line in the Locals of its parent.
+  A fork has a second local, such as CLAUDE.local.nova.md, with a row in the Locals section of the local of its parent.
 
   Rule: A fork has a local of its own
+
+    @roster:roled
+    Scenario: A fork name before local prints the local of that fork
+      * > dude "wren ⑂ sprig" local
+        """
+        # sprig
+
+        ## Todo
+
+        - water the sprouts
+        - call the yard
+        ## Rules
+
+        - keep it short
+        """
 
     @roster:whoami @dude:sprig
     Scenario: A fork's cat prints only the fork's local
@@ -24,21 +39,6 @@ Feature: Forks local
         ## Todo
 
         - water the sprouts
-        """
-
-    @roster:roled
-    Scenario: A fork name before local prints the local of that fork
-      * > dude "wren ⑂ sprig" local
-        """
-        # sprig
-
-        ## Todo
-
-        - water the sprouts
-        - call the yard
-        ## Rules
-
-        - keep it short
         """
 
     @roster:folders
@@ -365,7 +365,7 @@ Feature: Forks local
       * > dude dom fig fork sprig notes
         | “notes” → sent to wren ⑂ sprig |
 
-  Rule: A command word before todo is the section of the caller
+  Rule: A command word before todo is the section of the dude that types it
 
     @roster:forkshort @dude:lark
     Scenario: A command word before todo is the caller's section, not a fork's

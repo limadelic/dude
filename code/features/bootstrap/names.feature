@@ -56,10 +56,10 @@ Feature: Names
       * > dude new fork kit otter
         | made: otter ⑂ kit |
 
-  Rule: A verb with no name means dude or the caller
+  Rule: A command with no name acts on the dude named dude, or on the caller
 
     @roster:sent
-    Scenario Outline: A verb with no name means dude
+    Scenario Outline: A command with no name says so when no dude is named dude
       * > dude <sentence>
         | no dude named dude |
       Examples:
@@ -98,7 +98,7 @@ Feature: Names
       * > dude @walter hi there
         | “hi there” → sent to walter |
 
-  Rule: A dude named eli acts like each other dude
+  Rule: A dude can have the name eli, which is also a command
 
     @roster:elidude
     Scenario: The dude eli takes color purple
@@ -121,7 +121,7 @@ Feature: Names
         | rm      | removed: eli   |
 
     @roster:elidude
-    Scenario: Words in quotes after eli are sent to the dude eli
+    Scenario: A message in quotes to the dude eli says that eli is off
       * > dude eli "limadelic/eli 8e395cb7 GREEN: 2230 specs"
         | eli is off |
 
@@ -148,7 +148,7 @@ Feature: Names
       * > dude @walter ask "@ noon"
         | “ask @ noon” → sent to walter |
 
-  Rule: A wrong or missing name says what to type
+  Rule: A wrong or missing name is refused
 
     @roster:order
     Scenario Outline: <line> names no dude
@@ -245,7 +245,7 @@ Feature: Names
         | -rm @zed    | no dude named zed    |
 
     @roster:order
-    Scenario: A command that needs one dude is refused when its words mean more than one
+    Scenario: Ls rm with no number is refused, it means more than one dude
       * > dude ls rm
         | that means more than one dude: name one |
 

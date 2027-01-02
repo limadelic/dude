@@ -83,10 +83,10 @@ Feature: Nags
         | off     |
         | rm      |
 
-  Rule: With nags and loops, off clears the last, the first narrows
+  Rule: With two lists, the first picks the dudes, off clears the last
 
     @roster:pending
-    Scenario: With nags and loops, off clears the last one and the other narrows
+    Scenario: Nags loops off clears the loops of the dudes that nag
       * > dude nags loops off
         | “remove Every 5 minutes check the tide” → sent to bay.reed |
       * > dude loops
@@ -96,7 +96,7 @@ Feature: Nags
         | bay.reed |
 
     @roster:pending
-    Scenario: With loops and nags, off clears the last one and the other narrows
+    Scenario: Loops nags off clears the nags of the dudes that loop
       * > dude loops nags off
         | 1  bay.reed |
         | needs login |
@@ -106,7 +106,7 @@ Feature: Nags
         | bay.sand |
         | bay.reed |
 
-  Rule: -nags takes out the dudes that nag
+  Rule: A minus before nags takes out the dudes that nag
 
     @roster:pending
     Scenario: -nags takes out the dudes that nag and lists the others

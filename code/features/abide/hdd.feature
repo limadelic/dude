@@ -1,10 +1,10 @@
 Feature: Hdd
-  Hdd prints the sizes and the free space of the disk.
+  Hdd prints the free space, and the sizes of dude and of tmp, the folder of temporary files, with how much they changed in a day.
 
   Rule: Hdd prints the sizes and the free space
 
     @disk:measured
-    Scenario: dude hdd prints the sizes, the change of a day and the free space
+    Scenario: dude hdd prints the sizes, how much they changed in a day, and the free space
       * > dude hdd
         """
         free  116 GB
@@ -27,10 +27,10 @@ Feature: Hdd
         $HOME/.claude/dude/disk.log
         """
 
-  Rule: A tool call starts the measurement of the hour
+  Rule: The first tool call of an hour starts to measure the disk
 
     @roster:stops @lock:due
-    Scenario: A tool call starts the measurement of the hour
+    Scenario: A tool call starts to measure the disk when the hour has no measurement
       * > dude minion
       * > ls ~/.claude/dude/disk*
         """

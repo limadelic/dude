@@ -1,6 +1,6 @@
 Feature: New
-  A dom is one part of the work, with its own dudes.
-  Dude new makes a dude in the dom of its caller, the session that types the command; with no dom, the dude lives in your folder.
+  A dom is one part of the work with its own dudes and folder, a solo is a dude that works for all doms, and a fork, parent ⑂ name, is a copy of a dude for one feature.
+  Dude new makes a dude in the dom of its caller, the session that types the command, or in your folder when there is no dom.
 
   Rule: A name alone makes a dude with no dom in your folder
 
@@ -48,7 +48,7 @@ Feature: New
       * > ls ~/fig/.claude/dudes
         | robin |
 
-  Rule: A dude with no dom lives as the other dudes
+  Rule: A dude with no dom goes off, on, mv and rm as each dude does
 
     @roster:freenew @dude:wren
     Scenario: A dude made with a color is listed by name
@@ -80,7 +80,7 @@ Feature: New
         | back: heron |
 
     @roster:freenew
-    Scenario: On turns on a dude with no dom that has no job
+    Scenario: On starts a dude with no dom that is off
       * > cd ~/loon
       * > dude wren on
         | on: wren |
@@ -113,7 +113,7 @@ Feature: New
         """
 
     @roster:moving
-    Scenario: A new dude in a plain dom is in its dom
+    Scenario: A new dude with a dom and a color is listed in the dom
       * > dude new robin dom fig color orange
         | made: robin |
       * > dude dom fig
@@ -225,10 +225,10 @@ Feature: New
       * > dude new robin
         | made: robin |
 
-  Rule: New keeps the dudes of an old roster
+  Rule: New adds to the list of dudes of an old version and keeps its dudes
 
     @roster:oldroster
-    Scenario: A new dude goes into the old roster file, next to the solo wren
+    Scenario: A new dude goes into the old list, next to the dude that is there
       * > cd ~/fig
       * > dude new robin
         | made: robin |
@@ -258,10 +258,10 @@ Feature: New
           ~3  wren
         """
 
-  Rule: A removed dude comes back as a new dude
+  Rule: The name of a removed dude is free for a new dude
 
     @roster:byname @dude:wren
-    Scenario: The removed gull comes back as a new dude
+    Scenario: New makes a dude with the name of a removed dude
       * > dude ls gull
         | 0 dudes |
       * > dude new solo gull dom elm
@@ -283,7 +283,7 @@ Feature: New
   Rule: When claude is not ready, new says what to type
 
     @claude:untrusted
-    Scenario: An untrusted folder with no terminal fails
+    Scenario: New in a folder that claude does not trust yet says to run claude there
       * > dude new robin
         | Workspace not trusted. Run `claude` in        |
         | once and accept the trust prompt, then retry. |
@@ -293,7 +293,7 @@ Feature: New
         """
 
     @claude:disclaimer
-    Scenario: A claude that wants the disclaimer fails with the hint
+    Scenario: New before the first yolo says to run dude yolo first
       * > dude new walter
         """
         run `dude yolo` first
@@ -362,7 +362,7 @@ Feature: New
         | off  |
 
     @roster:byname @dude:wren
-    Scenario: A taken name in other letters fails with the name of the roster
+    Scenario: A taken name in capital letters fails with the name that the list of dudes has
       * > dude new OTTER
         | otter is there already |
 
@@ -374,7 +374,7 @@ Feature: New
         | dude is there already |
 
     @roster:homeless
-    Scenario: New refuses the name of a removed dude whose home is not known
+    Scenario: New refuses the name of a removed dude, and its files stay
       * > dude new walter
         """
         walter is there already

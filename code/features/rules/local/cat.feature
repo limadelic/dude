@@ -16,7 +16,7 @@ Feature: Cat
         """
 
     @dude:moth
-    Scenario: A caller with no row gets the chain of local files
+    Scenario: A caller that is not in the list of dudes gets each local file up the folders
       * > cd ~/work/plot/bed
       * > dude cat
         """
@@ -81,7 +81,7 @@ Feature: Cat
   Rule: Cat of a dude with no local says so
 
     @dude:dusk
-    Scenario: A caller with a row and no local file gets the ask from cat
+    Scenario: A caller in the list of dudes with no local file is told to start one
       * > dude cat
         """
         No local for dusk: ask dude to add your row.
@@ -89,7 +89,7 @@ Feature: Cat
 
   Rule: Cat of a set is refused
 
-    Scenario: After a set cat is refused, not sent
+    Scenario: Cat after a set is refused, and no message goes out
       * > dude dom fig fork sprig cat
         """
         cat takes no name

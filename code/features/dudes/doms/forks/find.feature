@@ -1,7 +1,7 @@
 Feature: Find
-  A fork is found by its suffix, the name after ⑂.
+  The name after ⑂ finds the fork.
 
-  Rule: The suffix of a fork finds that fork
+  Rule: The name after ⑂ finds that fork
 
     @roster:painted
     Scenario Outline: <line> finds the one fork by its suffix
@@ -53,7 +53,7 @@ Feature: Find
         0 dudes
         """
 
-  Rule: Forks with one suffix are a group
+  Rule: Forks with the same name after ⑂ are a group
 
     @roster:grouped
     Scenario: A suffix lists its forks from all doms, under their dom
@@ -112,7 +112,7 @@ Feature: Find
       * > dude dom fig otter off
         | otter is off already |
 
-  Rule: A command for one fork fails when two have its suffix
+  Rule: A command for one fork fails when two forks have that name after ⑂
 
     @roster:twintern
     Scenario Outline: <line> names both forks and fails

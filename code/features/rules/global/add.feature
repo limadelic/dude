@@ -1,5 +1,6 @@
 Feature: Add
   Global add puts an item in its section.
+  .eli.yml, the file of eli, names the sections in their order, so a new section goes in its place.
 
   Rule: An item goes in its section after the last item
 
@@ -213,7 +214,7 @@ Feature: Add
         - two
         """
 
-  Rule: A section with no known place is refused
+  Rule: A section that is not in the file or in .eli.yml is refused
 
     @roster:globalbroken
     Scenario: A section not in the file is refused when .eli.yml cannot be read

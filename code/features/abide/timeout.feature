@@ -11,7 +11,7 @@ Feature: Timeout
       * > dude otter timeout
         | 5 default |
 
-    Scenario: The default holds for the rest
+    Scenario: The default holds for each dude with no time of its own
       * > dude timeout 7
         | 7 default |
       * > dude dom plum timeout

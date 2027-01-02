@@ -1,6 +1,6 @@
 Feature: Off
-  Off stops a dude.
-  The dude stays in its dom and in the list.
+  Off stops a dude and keeps it in the list, plain, with ~ before its name.
+  A done dude has finished its work, and a stopped job has no process that runs.
 
   @roster:switched
   Rule: Off stops a dude and keeps it in its dom and the list
@@ -86,10 +86,10 @@ Feature: Off
       * > dude wren on
         | on: wren |
 
-  Rule: Off stops the live job, not the stopped one
+  Rule: Off stops the job that runs, not the stopped one
 
     @roster:offlive
-    Scenario: Off stops the live job and not the stopped one of the same name
+    Scenario: Off stops the job that runs, and not the stopped job of the same name
       * > dude fin off
         """
         off: fin
@@ -99,7 +99,7 @@ Feature: Off
         fin is off already
         """
 
-  Rule: Off takes the job folder of a gone dude out
+  Rule: Off takes out the job folder of a dude that is off already
 
     @roster:offrow
     Scenario: Off by dom takes the job folder out of the jobs folder
@@ -119,7 +119,7 @@ Feature: Off
       * > ls $DUDE_SCRATCH
         | 7e7e7e7f.job |
 
-  Rule: Off after a clear keeps the new session
+  Rule: Off after a /clear keeps the new session
 
     @roster:clearoff
     Scenario: Off of an off dude keeps the session that on resumes
@@ -132,7 +132,7 @@ Feature: Off
       * > cat ~/.claude/launches
         | --resume 7d3e9a10-4000-4000-8000-000000000002 |
 
-  Rule: Off moves the scratch out, on gives it back
+  Rule: Off moves the tmp files out, and on gives them back
 
     @roster:switched @jobs:otter_tmp
     Scenario: Off moves the tmp files out, and on gives them back

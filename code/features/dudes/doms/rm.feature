@@ -43,7 +43,7 @@ Feature: Doms rm
         | unknown dom: elm |
 
     @roster:retired
-    Scenario: -rm on the dom brings its dudes back on
+    Scenario: -rm of a dom turns its dudes on again
       * > dude dom elm rm
         | removed: 🌳 elm    |
         | removed: elm      |

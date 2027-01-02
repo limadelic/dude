@@ -101,10 +101,10 @@ Feature: Loops
         “remove Every 10 minutes Check the rolls” → sent to donny
         """
 
-  Rule: A dude with no prompts holds the remove for a yes
+  Rule: With no permission prompts, a dude holds the remove for a yes
 
     @roster:loopedmulti @claude:held @jobs:donny_yolo
-    Scenario: A loop that is removed waits for a yes from a dude with no prompts
+    Scenario: A loop remove waits for a yes when the dude has no permission prompts
       * > dude loops rm 1
         """
         “remove Every 10 minutes Check the rolls” → held by donny

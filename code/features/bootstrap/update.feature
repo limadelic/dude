@@ -18,10 +18,10 @@ Feature: Update
         0.2.7 is the newest
         """
 
-  Rule: With no network the update says why
+  Rule: Update with no network names the site that it cannot reach
 
     @gem:offline
-    Scenario: With no network the update says why
+    Scenario: Update with no network names the site that it cannot reach
       * > dude update
         """
         cannot reach rubygems.org

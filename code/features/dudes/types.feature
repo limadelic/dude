@@ -1,6 +1,6 @@
 Feature: Types
-  A dude has a type: solo, idol or fork.
-  Each word lists the dudes of that type.
+  A type, a name or a minus filter picks which dudes show.
+  A removed fork shows only by its full name.
 
   Rule: Solos list only the solo dudes
 
@@ -27,10 +27,10 @@ Feature: Types
         | cedar ⑂ birch |
         | cedar ⑂ fir |
 
-  Rule: Forks list the fork rows of every type
+  Rule: Forks list the forks of every type
 
     @roster:types
-    Scenario: Forks list the fork rows of every type
+    Scenario: Forks list the forks of every type
       * > dude forks
         | 🌳 oak |
         | oak ⑂ bloom |
@@ -95,7 +95,7 @@ Feature: Types
           ~fig.finch
         """
 
-  Rule: A removed fork shows only by its full name, struck
+  Rule: A removed fork shows only by its full name
 
     @roster:types
     Scenario: Removed forks stay out of the dudes list
@@ -112,7 +112,7 @@ Feature: Types
         | cedar ⑂ fir |
 
     @roster:types
-    Scenario: A removed fork is found by its full name and shows struck
+    Scenario: A removed fork is found by its full name
       * > dude fork oak ⑂ thorn
         | 🌳 oak |
         | ~oak ⑂ thorn |
@@ -126,7 +126,7 @@ Feature: Types
         """
 
     @roster:locals
-    Scenario: A fork named by dude shows struck in the set print
+    Scenario: A removed fork named after its parent shows too
       * > dude ls lark lark ⑂ dew
         """
         🔴 fig
@@ -179,10 +179,10 @@ Feature: Types
         | fig.dash |
         | fig.sage |
 
-  Rule: A minus filter works before another filter
+  Rule: A minus filter takes its matches out before the next filter
 
     @roster:roles
-    Scenario: A minus filter works before another filter
+    Scenario: A minus filter takes its matches out before the next filter
       * > dude dom fig -forks idols
         | fig |
         | fig.dash |

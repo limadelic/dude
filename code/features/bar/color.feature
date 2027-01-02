@@ -1,6 +1,6 @@
 Feature: Color
+  Color sets the color that Claude Code gives the caller, or each dude of a set; it is not a color of the bar.
   A set is a word that names many dudes, like a dom or all.
-  Color sets the color of a dude, or of each dude of a set.
 
   Rule: Color sets and prints the color of the caller
 
@@ -28,7 +28,7 @@ Feature: Color
       * > dude ls color forks
         | 0 dudes |
 
-  Rule: With no caller, color acts on dude
+  Rule: In a shell that is no dude, color acts on the dude named dude
 
     @roster:duded
     Scenario: A color paints dude
@@ -135,7 +135,7 @@ Feature: Color
         0 dudes
         """
 
-  Rule: Color is a filter
+  Rule: The word color picks the dudes that have a color
 
     @roster:painted
     Scenario: The colored dudes of a set are listed
@@ -167,10 +167,10 @@ Feature: Color
           fig.finch ⑂ egret
         """
 
-  Rule: A dude with no session is named
+  Rule: Color names each dude that has no session
 
     @roster:painted
-    Scenario: A dude with no session is named
+    Scenario: Color names each dude that has no session
       * > dude dom fig idols color green
         """
         fig.lark has no session
@@ -241,7 +241,7 @@ Feature: Color
         """
 
     @roster:painted
-    Scenario Outline: A set that is everybody is refused
+    Scenario Outline: A set that names every dude is refused
       * > dude <words>
         """
         that means more than one dude: name one

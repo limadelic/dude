@@ -87,7 +87,7 @@ Feature: Doms new
         moved wren ⑂ dew: ~/dom/fig  🔴 → dom/plum ⑂ feat
         """
 
-  Rule: With no dude folder, new still makes the dom
+  Rule: New makes the dom when the folder of dude is not there yet
 
     @roster:freenewbare
     Scenario: New makes the dom when the dude folder is not there

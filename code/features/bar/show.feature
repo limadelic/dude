@@ -1,5 +1,6 @@
 Feature: Bar show
-  Dude bar prints the bar that the session drew, or only the pieces that you name.
+  Dude bar prints the bar that the session drew last, or only the pieces that you name.
+  The brain shows the context of the session, the sun and the moon show the usage, the models show the models, and the account shows the login.
 
   Rule: Dude bar prints the bar the session drew
 
@@ -11,7 +12,7 @@ Feature: Bar show
         """
 
     @roster:barless
-    Scenario: dude bar gets no input from the status line, so it prints the bar it drew
+    Scenario: dude bar typed in a shell prints the bar that it drew last
       * > dude bar < ~/status_line.json
         """
         🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
@@ -56,7 +57,7 @@ Feature: Bar show
         🎭⁶🐸⁴
         """
 
-  Rule: The account shows the login name or its mark
+  Rule: The account shows the login name or an icon that you set
 
     @roster:barlogin
     Scenario: Dude bar account shows walter for the login walter@example.com, with no mark
@@ -134,7 +135,7 @@ Feature: Bar show
   @roster:barnamed
   Rule: A dude with no bar says so
 
-    Scenario: dude fox bar says an off dude is off
+    Scenario: Bar of an off dude says that it is off
       * > dude fox bar
         """
         fox is off

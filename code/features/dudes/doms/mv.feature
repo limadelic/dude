@@ -1,5 +1,5 @@
 Feature: Doms mv
-  Dom mv points a dom to another folder.
+  Dom mv points a dom to another folder, and the home is ~.
 
   Rule: A dom points to another folder
 
@@ -213,7 +213,7 @@ Feature: Doms mv
         | 1  now: water the sprouts |
 
     @roster:strangers
-    Scenario: A dude that is not in the roster stays in its dom after the move
+    Scenario: A dude that is not in the list of dudes stays in its dom after the move
       * > dude dom mv ~
         | moved dude: ~/dude → ~ |
       * > dude ls

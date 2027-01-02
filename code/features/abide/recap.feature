@@ -1,11 +1,11 @@
 Feature: Recap
-  Abide is what keeps a dude on its rules.
-  Recap keeps the path of the local over a compaction.
+  A compaction is when Claude Code makes the talk of a session short; before it, recap saves the words of the human in the local, and after it, recap says where the local is and its cap, the size limit.
+  Claude Code runs dude recap by a hook, and no person types it.
 
   Rule: After a compaction the local says where it is and the cap
 
     @roster:roosts
-    Scenario: dude recap and dude recap line, its default, print the same lines after a compaction
+    Scenario: After a compaction, dude recap and dude recap line print the same lines
       * > dude recap < ~/recap.json
         | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
         | Tidy the whole local with dude set KEY WORDS |
@@ -71,7 +71,7 @@ Feature: Recap
         """
 
   @roster:roosts
-  Rule: The words are saved when ~/.claude/dude is a file
+  Rule: The words are saved when ~/.claude/dude is a file and not a folder
 
     @roster:roostjam
     Scenario: Before a compaction the words are saved when ~/.claude/dude is a file, not a folder
@@ -96,7 +96,7 @@ Feature: Recap
   @roster:roosts
   Rule: A compaction keeps only the path of the local
 
-    Scenario: Before a compaction
+    Scenario: Before a compaction, local prints only the path of the local
       * > dude local < ~/precompact.json
         """
         The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
@@ -173,7 +173,7 @@ Feature: Recap
         | 40 lines and 6 KB at most |
         | Never cut or reword the riley line. |
 
-  Rule: With a local under the cap a prompt gives only its path
+  Rule: At each prompt, a local under the cap gives only its path
 
     @roster:roosts
     Scenario: A prompt under the cap says only where the local is

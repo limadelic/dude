@@ -31,7 +31,7 @@ Feature: Bar sort
         """
 
     @roster:whoami
-    Scenario: Sort takes the brain by its word
+    Scenario: Sort takes the word brain
       * > dude bar sort models brain usage
         """
         bar off

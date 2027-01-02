@@ -5,7 +5,7 @@ Feature: Rules
   Rule: The caller's rules come first, then the global
 
     @dude:sprig @roster:whoami
-    Scenario: The caller's rules come first, then the global rules that no local key has
+    Scenario: The rules of the caller come first, then the global rules whose key is not in the local
       * > dude rules
         """
         lark ⑂ sprig
@@ -15,7 +15,7 @@ Feature: Rules
         """
 
     @roster:plainrules
-    Scenario: A caller with no name gets the global rules with their rows
+    Scenario: A plain shell gets the global rules, each with its rows
       * > dude rules
         """
         global

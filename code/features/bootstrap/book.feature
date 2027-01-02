@@ -1,10 +1,10 @@
 Feature: Book
-  The book takes a new user through chapters 1 to 4, one command at a time.
+  Each Rule here is a chapter of the book: the commands that a new user types, in the order of the book.
 
   Rule: A new user starts on a new machine
 
     @roster:empty
-    Scenario: A new user makes a dom and a solo, then turns the solo off and on
+    Scenario: A new user makes a dom and a solo, turns the solo off and on, and finds it in the dom
       * > dude new dom lanes 🎳
         """
         made: 🎳 lanes
@@ -50,7 +50,7 @@ Feature: Book
         | on: dude |
 
     @roster:reader
-    Scenario: Chapter 1, a dude is made with a name and a color
+    Scenario: Chapter 1, a dude made with a name and a color goes off and on
       * > dude new walter color blue
         | made: walter |
       * > dude walter off
@@ -174,7 +174,7 @@ Feature: Book
         | no local here or above, start one with: dude set KEY WORDS |
 
     @roster:ruler
-    Scenario: Chapter 3, clean global rules give no fault
+    Scenario: Chapter 3, eli finds no fault in the global rules
       * > dude new
         | made: dude |
       * > dude eli global

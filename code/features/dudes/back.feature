@@ -1,12 +1,13 @@
 Feature: Back
-  -rm brings a removed dude back.
-  A removed dude leaves its name free for another dude.
+  A removed dude leaves the list, and its name is free for another dude.
+  -rm or on brings it back.
 
   @roster:switched
   Rule: On brings back a removed dude, as -rm does
 
     @roster:listed @off:listed
     Scenario: On brings back a removed dude, as -rm does
+      The dude was removed before.
       * > dude ls
         """
         no dudes yet, start with: dude yolo
@@ -252,7 +253,7 @@ Feature: Back
       * > dude dude2 off
         | dude2 is removed, bring it back with: dude dude2 on |
 
-  Rule: A removed dude stays out while its own job has its name
+  Rule: A command to a removed dude is refused, its job runs or not
 
     @roster:ownlive
     Scenario Outline: Its own job works, and a command to the removed dude is refused

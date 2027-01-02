@@ -1,5 +1,6 @@
 Feature: On
-  On starts a dude, or brings it back.
+  On starts a dude that is off.
+  A star, like fi*, matches each name that starts the same, and a command word is a word that dude knows as a command, like ls or on.
 
   @roster:switched
   Rule: On starts a dude that is off
@@ -183,17 +184,17 @@ Feature: On
       * > dude wren on
         | on: wren |
 
-  Rule: On finds a dude by its job, live or off
+  Rule: On finds a dude by its job, when it runs or is off
 
     @roster:switchjob
-    Scenario: A live job under a changed session id is on already
+    Scenario: A job that runs under a new session id is on already
       * > dude heron on
         """
         heron is on already
         """
 
     @roster:switchjob
-    Scenario: A live job found by name only is on already
+    Scenario: A job that runs, found by name only, is on already
       * > dude jay ⑂ dusk on
         """
         jay ⑂ dusk is on already
@@ -206,10 +207,10 @@ Feature: On
         on: wren
         """
 
-  Rule: On after a clear resumes the new session
+  Rule: On after a /clear resumes the new session
 
     @roster:clearoff
-    Scenario: On of a dude with no live row resumes the session of its job
+    Scenario: On of a dude that is not in the list of sessions resumes the session of its job
       The old session of lark is 7d3e9a10-4000-4000-8000-000000000001, the job state sessionId before the clear.
       The new session of lark is 7d3e9a10-4000-4000-8000-000000000002, the resumeSessionId of the same job state.
       * > dude lark on
@@ -220,7 +221,7 @@ Feature: On
   Rule: A dude with no dom comes back on
 
     @roster:nodomstopped
-    Scenario: On starts the stopped finch, a dude with no dom
+    Scenario: On starts a dude with no dom whose job stopped
       * > dude ls
         """
           1  finch
@@ -246,7 +247,7 @@ Feature: On
       * > dude finch on
         | on: finch |
 
-  Rule: On starts a dude whose scratch is gone
+  Rule: On starts a dude whose tmp files are gone
 
     @roster:switched @jobs:otter_tmp
     Scenario: On starts a dude whose tmp files are gone
@@ -256,7 +257,7 @@ Feature: On
       * > dude otter on
         | on: otter |
 
-  Rule: A dude named like a command word takes on and off
+  Rule: A dude with the name of a command turns on and off
 
     @roster:named
     Scenario: A command word that is also a dude name wakes the dude
@@ -264,7 +265,7 @@ Feature: On
         | on: kiwi |
 
     @roster:named
-    Scenario Outline: A dude with the name of a command takes on and off
+    Scenario Outline: A dude with the name of a command turns on and off
       * > dude <words>
         | <out> |
 

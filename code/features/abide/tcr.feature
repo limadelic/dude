@@ -1,19 +1,19 @@
 @roster:figforks
 Feature: Tcr
-  Tcr commits the green files, and shows why when a test is red.
+  Tcr is test and commit, or revert: it runs the test, commits the files when the test is green, and when it is red puts the code back and shows why.
 
-  Rule: Tcr commits green files under their names
+  Rule: Tcr commits the green files and names them
 
     @tcr:green
-    Scenario: Tcr commits green files under their names
+    Scenario: Tcr commits the green files and names them
       * > dude tcr lib/walter.rb spec/walter_spec.rb
         | git add -- lib/walter.rb spec/walter_spec.rb                                      |
         | git commit -m TCR: walter.rb, walter_spec.rb -- lib/walter.rb spec/walter_spec.rb |
 
-  Rule: Tcr shows why it is red, and the test stays
+  Rule: When red, tcr shows why and puts the code back, and the test stays
 
     @tcr
-    Scenario: Tcr shows why it is red, and the test stays
+    Scenario: When red, tcr shows why and puts the code back, and the test stays
       * > dude tcr walter_spec.rb walter.rb
         | 1 example, 1 failure      |
         | git checkout -- walter.rb |

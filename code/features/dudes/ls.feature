@@ -1,5 +1,6 @@
 Feature: Ls
-  Ls lists each dude under its dom.
+  A dude that runs is live, twins are live sessions with the same name, and a stray is a session in a folder that is no dom.
+  Ls lists the dudes under their doms, with a number for each.
 
   Rule: A bare ls numbers each dude under its dom
 
@@ -70,10 +71,10 @@ Feature: Ls
           1  wren
         """
 
-  Rule: Twins lists the sessions that share a name and the strays
+  Rule: Twins lists the sessions with the same name, and the strays
 
     @roster:doubled
-    Scenario: Twins lists the sessions 4901 and 4902 named plum.finch, and the stray fig.lark, a session in a folder that is no dom
+    Scenario: Twins lists two sessions with one name, and a session in a folder that is no dom
       * > dude twins
         | plum.finch |
         | 4901 |
@@ -99,10 +100,10 @@ Feature: Ls
       * > dude ls
         | no dudes yet, make one with: dude new |
 
-  Rule: A closed folder says what to type to open it
+  Rule: A folder that dude can not read says what to type to open it
 
     @roster:finches
-    Scenario: A closed ~/.claude says what to type, and that opens it
+    Scenario: A ~/.claude that dude can not read says what to type, and that opens it
       * > chmod u-rwx ~/.claude
       * > dude ls
         | no access to ~/.claude, type: chmod u+rwX |

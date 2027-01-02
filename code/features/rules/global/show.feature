@@ -1,6 +1,7 @@
 @roster:sections
 Feature: Global show
-  Global prints the global CLAUDE.md, or one section of it.
+  The global is ~/.claude/CLAUDE.md, with sections under headings; an item is a line that starts with a dash, and a row is a line set in under an item.
+  Global prints the global, or one section of it.
 
   Rule: Global prints the whole file
 
@@ -115,7 +116,7 @@ Feature: Global show
       * > dude haiku
         | ok state: idle pid 4242 |
 
-  Rule: Without global only a whole heading is a section
+  Rule: With no word global, only a whole heading names a section
 
     Scenario: A section of the global alone prints like global with its words
       * > dude git
@@ -129,7 +130,7 @@ Feature: Global show
         2  push the branch when done
         """
 
-    Scenario: A part of a heading alone is not a section
+    Scenario: A part of a heading typed alone is read as the name of a dude
       * > dude rule
         """
         no dudes yet, start with: dude yolo

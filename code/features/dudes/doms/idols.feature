@@ -1,6 +1,5 @@
 Feature: Idols
-  An idol is the model of a role, and each dom gets its own copy that fits it.
-  Idols lists the idol of each dom.
+  Idols lists the idols, and the clone that each dom has of them.
 
   Rule: A short name lists the idol of each dom
 
@@ -20,10 +19,10 @@ Feature: Idols
         | fig |
         | fig.finch |
 
-  Rule: The name of an idol itself leaves out its dom clones
+  Rule: The name of an idol lists the idol, not its clones in the doms
 
     @roster:benito
-    Scenario: An idol name lists only that idol, not its dom clones
+    Scenario: An idol name lists only that idol, not its clones in the doms
       * > dude idol benito
         | benito |
         | benito |

@@ -1,5 +1,6 @@
 @roster:barred
 Feature: Pomo
+  A pomodoro is a set time of work, then a break.
   Dude pomo puts a pomodoro in the bar: work, a break or a long break.
 
   Rule: Pomo starts work, a break or a long break
@@ -37,7 +38,7 @@ Feature: Pomo
         | 🍅 ███░░░░░░ |
 
     @pomo:paused
-    Scenario: Paused at lunch
+    Scenario: A paused pomo shows in the bar
       * > dude bar pomo
         | 🍅 paused |
 
@@ -52,7 +53,7 @@ Feature: Pomo
       * > dude bar pomo
         | 🍏 ░░░░░░░░░ |
 
-  Rule: -sound and -msg go before or after the phase
+  Rule: -sound and -msg turn off the sound and the message
 
     @pomo:none
     Scenario: Pomo break with both minus words says so

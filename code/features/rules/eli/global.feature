@@ -19,7 +19,7 @@ Feature: Eli global
       * > dude eli global
 
     @roster:starred
-    Scenario: Eli global names a shortcut marked with a star in place of a dash
+    Scenario: Eli global names an item that starts with a star in place of a dash
       * > dude eli global
         | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |
 
@@ -54,6 +54,6 @@ Feature: Eli global
   Rule: Another word shows the usage
 
     @roster:checked
-    Scenario: Eli with a word that is not global or pr shows the usage
+    Scenario: Eli with a word that is not local or global shows the usage
       * > dude eli junk
         | Usage: dude FILTERS [COMMAND] |

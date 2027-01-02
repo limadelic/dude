@@ -1,6 +1,6 @@
 Feature: Migos set
-  The migos are the dudes that work on the riley, the main job of a dude.
-  Migos set makes the list of the migos of a dude, in the typed order.
+  A migo is a dude that works on the current riley.
+  Migos set gives a dude its list of migos, in the typed order.
 
   Rule: A set keeps the typed order
 
@@ -26,7 +26,7 @@ Feature: Migos set
         """
 
     @roster:migos @dude:otter
-    Scenario: The last part of a name shows as the full name
+    Scenario: A short name shows as the full name
       * > dude migos set reed
       * > dude migos
         """

@@ -111,7 +111,7 @@ Feature: Pieces
         | Usage: dude bar [on\|off\|PIECE...\|PIECE on\|off\|sort [PIECE...]] |
         | pieces: brain pomo sun moon models account |
 
-  Rule: A piece switch takes no name
+  Rule: A piece on or off takes no name
 
     @roster:barnamed
     Scenario: dude lark bar brain off is refused

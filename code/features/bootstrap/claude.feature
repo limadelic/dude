@@ -1,7 +1,7 @@
 Feature: Claude
-  A session that you start by hand with claude is a dude too.
+  A session that you start by hand with claude is a dude too: off, on, rm and color work on it as on each dude.
 
-  Rule: The default dude made by hand goes off and on
+  Rule: A session named dude by hand is the default dude
 
     @roster:handmade
     Scenario: Off with no name stops the default dude
@@ -72,7 +72,7 @@ Feature: Claude
         """
 
     @roster:nodomlive
-    Scenario: Color colors a session made by hand
+    Scenario: Color sets the color of a session made by hand
       * > dude wren color red
         """
           wren

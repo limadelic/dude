@@ -1,6 +1,7 @@
 @roster:whoami
 Feature: Guide
-  Dude guide opens the guide of the book.
+  The book is the guide to dude, in chapters, for a new user.
+  Dude guide opens the book with xvcd, a Ruby gem, a package that you install with gem install.
 
   Rule: Guide opens the guide of the book
 
@@ -10,7 +11,7 @@ Feature: Guide
         the guide is open
         """
 
-  Rule: With no xvcd or with words guide says so
+  Rule: Guide with no xvcd, or with words after it, is refused
 
     @xvcd:none
     Scenario: With no xvcd guide says what to install
