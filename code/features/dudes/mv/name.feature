@@ -354,6 +354,19 @@ Feature: Mv name
           "parent": "bay.reed"
         }
         """
+      * > jq -r '.silos|keys[]' ~/.claude/dude/roster.json
+        """
+        bay.reed
+        bay.reed ⑂ tide
+        dune.sage
+        elm.wren
+        fir.lark
+        lark
+        moss.fern
+        reef.sage
+        zed
+        zed ⑂ spark
+        """
 
   Rule: An off dude or fork stops the move, nothing changes
 
