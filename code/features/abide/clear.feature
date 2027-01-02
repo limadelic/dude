@@ -12,13 +12,25 @@ Feature: Clear
         """
         Your local: ~/fig/.claude/silos/lark/CLAUDE.local.md (missing, create it).
         """
-      * > grep -c 7d3e9a10-4000-4000-8000-000000000002 ~/.claude/dude/roster.json
+      * > jq . ~/.claude/dude/roster.json
         """
-        1
-        """
-      * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
-        """
-        0
+        {
+          "dudes": {
+            "lark": {
+              "id": "7d3e9a10-4000-4000-8000-000000000002",
+              "emoji": "🪨",
+              "dom": "fig",
+              "type": "solo",
+              "home": "~/fig/.claude/silos/lark"
+            }
+          },
+          "doms": {
+            "fig": {
+              "label": "~/dom/fig  🔴",
+              "path": "~/fig"
+            }
+          }
+        }
         """
 
   Rule: A fork of a removed dude gets the rules of its dude
@@ -46,11 +58,23 @@ Feature: Clear
         """
         Your local: ~/fig/CLAUDE.local.md.
         """
-      * > grep -c 7d3e9a10-4000-4000-8000-000000000001 ~/.claude/dude/roster.json
+      * > jq . ~/.claude/dude/roster.json
         """
-        1
-        """
-      * > grep -c 7d3e9a10-4000-4000-8000-000000000003 ~/.claude/dude/roster.json
-        """
-        0
+        {
+          "silos": {
+            "lark": {
+              "id": "7d3e9a10-4000-4000-8000-000000000001",
+              "emoji": "🪨",
+              "dom": "fig",
+              "type": "solo",
+              "home": "~/fig/.claude/silos/lark"
+            }
+          },
+          "doms": {
+            "fig": {
+              "label": "~/dom/fig  🔴",
+              "path": "~/fig"
+            }
+          }
+        }
         """
