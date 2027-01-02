@@ -1,4 +1,5 @@
 Feature: Hdd
+  Hdd prints the sizes and the free space of the disk.
 
   Rule: Hdd prints the sizes and the free space
 

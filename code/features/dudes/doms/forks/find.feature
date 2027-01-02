@@ -1,4 +1,5 @@
 Feature: Find
+  A fork is found by its suffix, the name after ⑂.
 
   Rule: The suffix of a fork finds that fork
 

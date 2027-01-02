@@ -1,4 +1,6 @@
 Feature: Off
+  Off stops a dude.
+  The dude stays in its dom and in the list.
 
   @roster:switched
   Rule: Off stops a dude and keeps it in its dom and the list

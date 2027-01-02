@@ -1,5 +1,6 @@
 @roster:figforks
 Feature: Update
+  Dude update brings the newest version of dude.
 
   Rule: Update brings the newest version
 

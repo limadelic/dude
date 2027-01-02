@@ -1,5 +1,6 @@
 @rug @roster:none
 Feature: Rug
+  Rug prints the global of another repo, and copies its lines to yours.
 
   Rule: Rug prints the rug repo and picks another
 

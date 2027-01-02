@@ -1,5 +1,6 @@
 @roster:figforks
 Feature: Tcr
+  Tcr commits the green files, and shows why when a test is red.
 
   Rule: Tcr commits green files under their names
 

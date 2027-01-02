@@ -1,4 +1,6 @@
 Feature: Color
+  A set is a word that names many dudes, like a dom or all.
+  Color sets the color of a dude, or of each dude of a set.
 
   Rule: Color sets and prints the color of the caller
 

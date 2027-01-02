@@ -1,4 +1,5 @@
 Feature: Bar show
+  Dude bar prints the bar that the session drew, or only the pieces that you name.
 
   Rule: Dude bar prints the bar the session drew
 

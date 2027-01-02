@@ -1,4 +1,5 @@
 Feature: Local set
+  Set adds, replaces or cuts a key in the local.
 
   Rule: A key with words is added or replaced where it stands
 

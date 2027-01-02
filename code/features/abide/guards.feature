@@ -1,4 +1,5 @@
 Feature: Guards
+  A guard is a hook that stops a job: the board, a loop or a worktree.
 
   Rule: Only the card dude gets the board
 

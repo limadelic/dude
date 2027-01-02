@@ -1,4 +1,6 @@
 Feature: Names
+  A command takes the name of a dude before or after it.
+  A word with @ is always a dude.
 
   Rule: Each command takes the name before or after it
 

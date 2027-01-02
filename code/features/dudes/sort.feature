@@ -1,4 +1,6 @@
 Feature: Sort
+  The don is the one dude at the head of a dom.
+  Sort puts the don first, and each parent before its forks.
 
   Rule: The don comes first, a parent before its forks
 

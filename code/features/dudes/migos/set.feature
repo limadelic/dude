@@ -1,4 +1,6 @@
 Feature: Migos set
+  The migos are the dudes that work on the riley, the main job of a dude.
+  Migos set makes the list of the migos of a dude, in the typed order.
 
   Rule: A set keeps the typed order
 

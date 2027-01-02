@@ -1,4 +1,5 @@
 Feature: Doms ls
+  Doms lists each dom with its emoji and its count.
 
   Rule: Each dom shows its emoji and its count
 

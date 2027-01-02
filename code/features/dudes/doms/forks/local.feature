@@ -1,4 +1,5 @@
 Feature: Forks local
+  A fork has a local of its own, and a line in the Locals of its parent.
 
   Rule: A fork has a local of its own
 

@@ -1,5 +1,6 @@
 @roster:globalcut
 Feature: Global rm
+  Global rm cuts the items with those numbers.
 
   Rule: Rm cuts the numbers in any order and prints the path
 

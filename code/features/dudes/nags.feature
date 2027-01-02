@@ -1,4 +1,5 @@
 Feature: Nags
+  Nags lists the dudes that wait or are blocked.
 
   Rule: Nags list the waiting and blocked dudes
 

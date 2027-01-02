@@ -1,4 +1,5 @@
 Feature: Claude
+  A session that you start by hand with claude is a dude too.
 
   Rule: A session made by hand is a dude too
 

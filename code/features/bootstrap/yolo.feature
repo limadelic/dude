@@ -1,4 +1,6 @@
 Feature: Yolo
+  A dude is a long running session with one job.
+  Dude yolo opens the agent view with no prompts, and with no dude at all each command says to start here.
 
   @roster:whoami
   Rule: Yolo opens the agent view with no prompts

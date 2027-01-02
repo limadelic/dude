@@ -1,4 +1,6 @@
 Feature: Back
+  -rm brings a removed dude back.
+  A removed dude leaves its name free for another dude.
 
   @roster:switched
   Rule: On brings back a removed dude, as -rm does

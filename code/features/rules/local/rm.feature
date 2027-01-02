@@ -1,4 +1,5 @@
 Feature: Local rm
+  Rm cuts the items with those numbers from a section of the local.
 
   Rule: Rm cuts the numbered items with their rows
 

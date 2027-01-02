@@ -1,5 +1,6 @@
 @roster:migos @dude:wren
 Feature: Migos show
+  Migos prints the list of migos.
 
   Rule: A name before migos is the owner
 

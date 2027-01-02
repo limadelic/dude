@@ -1,4 +1,6 @@
 Feature: New
+  A dom is one part of the work, with its own dudes.
+  Dude new makes a dude in the dom of its caller, the session that types the command; with no dom, the dude lives in your folder.
 
   Rule: New makes a dude in a dom and shows it
 

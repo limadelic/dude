@@ -1,5 +1,7 @@
 @roster:stops
 Feature: Hooks
+  A hook is a script that Claude Code runs at an event, like a tool call.
+  Hooks on puts the hooks of dude in the settings, and hooks off gives back the settings of before.
 
   Rule: Hooks off gives back the settings of before on
 

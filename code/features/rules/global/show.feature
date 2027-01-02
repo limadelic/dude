@@ -1,5 +1,6 @@
 @roster:sections
 Feature: Global show
+  Global prints the global CLAUDE.md, or one section of it.
 
   Rule: Global prints the whole file
 

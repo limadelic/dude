@@ -1,4 +1,6 @@
 Feature: Help
+  Dude help lists the commands.
+  Help of a command shows its forms.
 
   Rule: Help lists the commands and the words
 

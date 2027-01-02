@@ -1,4 +1,6 @@
 Feature: Bar sort
+  Bar sort lists the pieces, each on or off.
+  The pieces that you name come first.
 
   Rule: Sort lists the pieces, the named ones first
 

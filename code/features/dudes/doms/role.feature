@@ -1,4 +1,6 @@
 Feature: Role
+  A role is the line that says the job of an idol or a don.
+  Role prints that line.
 
   Rule: An idol or a don prints its role line
 

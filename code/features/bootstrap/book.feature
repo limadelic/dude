@@ -1,4 +1,5 @@
 Feature: Book
+  The book takes a new user through chapters 1 to 4, one command at a time.
 
   Rule: A new user starts on a new machine
 

@@ -1,4 +1,5 @@
 Feature: Pieces
+  Each piece of the bar goes off and on by itself.
 
   Rule: A piece goes off and on
 

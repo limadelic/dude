@@ -1,4 +1,6 @@
 Feature: Rm
+  Rm takes a dude out and shows it struck.
+  Ls rm N takes out the dude with that number.
 
   Rule: Rm shows the dude struck, and -rm brings it back
 

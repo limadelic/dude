@@ -1,4 +1,5 @@
 Feature: Add
+  Global add puts an item in its section.
 
   Rule: An item goes in its section after the last item
 

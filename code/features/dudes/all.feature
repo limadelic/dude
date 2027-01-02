@@ -1,4 +1,5 @@
 Feature: All
+  All takes each dude that is not removed.
 
   Rule: All takes each dude, no removed one
 

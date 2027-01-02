@@ -1,4 +1,5 @@
 Feature: Dons
+  Dons lists each dom with its don.
 
   Rule: Each dom shows its don
 

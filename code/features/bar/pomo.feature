@@ -1,5 +1,6 @@
 @roster:barred
 Feature: Pomo
+  Dude pomo puts a pomodoro in the bar: work, a break or a long break.
 
   Rule: The bar shows the pomo
 

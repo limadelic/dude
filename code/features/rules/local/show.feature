@@ -1,4 +1,6 @@
 Feature: Local show
+  The local is the CLAUDE.local.md of a dude, with one key and its words on each line.
+  Local prints the local of the caller, or one section of it.
 
   Rule: Local prints the whole local of the caller
 

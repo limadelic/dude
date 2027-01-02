@@ -1,4 +1,5 @@
 Feature: Eli global
+  Eli global prints each fault of the global.
 
   Rule: Eli global prints each fault of the global
 

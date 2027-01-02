@@ -1,5 +1,7 @@
 @roster:figforks
 Feature: Timeout
+  A minion is the helper that a dude sends to do a job.
+  Timeout sets the minutes that the job can run: 5 by default, the time of its dom, or the time of the dude, which wins.
 
   Rule: A dude with no time of its own gets the default
 

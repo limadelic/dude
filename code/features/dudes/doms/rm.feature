@@ -1,4 +1,5 @@
 Feature: Doms rm
+  Rm strikes a dom in the list, and -rm brings it back.
 
   Rule: Rm strikes a dom in the list, and -rm brings it back
 

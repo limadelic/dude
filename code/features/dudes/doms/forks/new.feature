@@ -1,4 +1,6 @@
 Feature: Forks new
+  A fork is a copy of a dude for one feature.
+  New fork makes a fork beside its parent.
 
   Rule: A new fork sits beside its parent
 

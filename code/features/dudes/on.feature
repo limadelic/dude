@@ -1,4 +1,5 @@
 Feature: On
+  On starts a dude, or brings it back.
 
   @roster:switched
   Rule: On starts a dude that is off

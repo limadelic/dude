@@ -1,5 +1,6 @@
 @roster:planned
 Feature: Plan
+  Plan prints the plan that a key of the local points to.
 
   Rule: A dude prints the plan of its id
 

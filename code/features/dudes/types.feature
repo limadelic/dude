@@ -1,4 +1,6 @@
 Feature: Types
+  A dude has a type: solo, idol or fork.
+  Each word lists the dudes of that type.
 
   Rule: Solos list only the solo dudes
 

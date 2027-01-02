@@ -1,4 +1,5 @@
 Feature: Forks rm
+  Rm takes a fork out, and -rm brings it back with its local.
 
   Rule: Rm takes a fork out
 

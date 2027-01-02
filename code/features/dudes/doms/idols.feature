@@ -1,4 +1,6 @@
 Feature: Idols
+  An idol is the model of a role, and each dom gets its own copy that fits it.
+  Idols lists the idol of each dom.
 
   Rule: A short name lists the idol of each dom
 

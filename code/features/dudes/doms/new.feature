@@ -1,4 +1,5 @@
 Feature: Doms new
+  New dom makes a dom, and doms shows it.
 
   Rule: New makes a dom and doms shows it
 

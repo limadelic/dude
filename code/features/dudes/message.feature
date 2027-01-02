@@ -1,4 +1,6 @@
 Feature: Message
+  Words after a name go to that dude as a message.
+  Some dudes take words only from one dude.
 
   Rule: Words after a name go as a message
 

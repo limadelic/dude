@@ -1,4 +1,6 @@
 Feature: Bar on
+  The bar is the status line of dude.
+  Bar on puts it in, bar off takes it out.
 
   Rule: Bar on puts the dude bar in the status line
 

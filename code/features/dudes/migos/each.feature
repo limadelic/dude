@@ -1,4 +1,5 @@
 Feature: Each
+  A command after migos runs one time for each migo.
 
   Rule: A command runs for each migo
 

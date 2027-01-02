@@ -1,4 +1,6 @@
 Feature: Gig
+  A solo is the one dude that works for all doms, and its gig is its job.
+  Gig prints the gig line of a solo.
 
   Rule: A solo prints its gig line
 

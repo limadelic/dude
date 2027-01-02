@@ -1,5 +1,7 @@
 @roster:checked
 Feature: Eli ls
+  Eli is the check of the rules: it finds each fault in a local or in the global.
+  Ls eli prints the faults of each local.
 
   Rule: Ls eli prints each fault of each local
 

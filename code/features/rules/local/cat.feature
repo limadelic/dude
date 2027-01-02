@@ -1,5 +1,6 @@
 @roster:whoami
 Feature: Cat
+  Cat prints all the rule files that the caller reads.
 
   Rule: Cat prints the files of rules that the caller reads
 

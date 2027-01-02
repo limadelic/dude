@@ -1,5 +1,6 @@
 @roster:whoami
 Feature: Guide
+  Dude guide opens the guide of the book.
 
   Rule: Guide opens the guide of the book
 

@@ -1,4 +1,5 @@
 Feature: Ls
+  Ls lists each dude under its dom.
 
   Rule: A bare ls numbers each dude under its dom
 

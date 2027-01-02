@@ -1,4 +1,6 @@
 Feature: Recap
+  Abide is what keeps a dude on its rules.
+  Recap keeps the path of the local over a compaction.
 
   @roster:roosts
   Rule: A compaction keeps only the path of the local

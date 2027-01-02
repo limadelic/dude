@@ -1,4 +1,5 @@
 Feature: Clear
+  After a clear, the dude goes on in the new session.
 
   Rule: After a clear the dude goes on in the new session
 

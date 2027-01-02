@@ -1,4 +1,5 @@
 Feature: Doms show
+  Dom with a name lists the dudes of that dom.
 
   Rule: A dom lists its dudes
 

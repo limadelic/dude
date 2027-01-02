@@ -1,5 +1,6 @@
 @roster:livefinch
 Feature: Health
+  The name of a dude alone prints its health: its state, its local and its eli.
 
   Rule: A live dude passes the health check
 

@@ -1,4 +1,5 @@
 Feature: Doms mv
+  Dom mv points a dom to another folder.
 
   Rule: A dom points to another folder
 

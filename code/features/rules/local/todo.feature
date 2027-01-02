@@ -1,5 +1,6 @@
 @roster:roled
 Feature: Todo
+  Todo prints the todo of a dude, or of each dude of a set.
 
   Rule: A name and a section print only that section
 

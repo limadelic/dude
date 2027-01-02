@@ -1,4 +1,5 @@
 Feature: Eli local
+  Eli local prints each fault of one local.
 
   Rule: Eli local prints each fault of the local
 

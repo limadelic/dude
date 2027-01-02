@@ -1,5 +1,6 @@
 @roster:painted
 Feature: Change
+  Off, on, color and mv work on a fork as on a dude.
 
   Rule: Off and on keep the session of a fork
 

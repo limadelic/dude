@@ -1,5 +1,7 @@
 @roster:looped
 Feature: Loops
+  A loop makes a dude do its work again and again.
+  Loops lists the looped dudes, and loops rm takes a loop out.
 
   Rule: Loops list the looped dudes, one line each
 

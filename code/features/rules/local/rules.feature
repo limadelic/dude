@@ -1,5 +1,6 @@
 @roster:sections
 Feature: Rules
+  Rules prints the rules of the caller, then the global rules that no local key has.
 
   Rule: The caller's rules come first, then the global
 

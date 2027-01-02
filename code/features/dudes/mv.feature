@@ -1,4 +1,5 @@
 Feature: Mv
+  Mv gives a dude a new name, a new dom, or both.
 
   Rule: Mv gives a dude and its forks a new name
 
