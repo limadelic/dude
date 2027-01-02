@@ -1,5 +1,5 @@
 Feature: Rm
-  Rm takes a dude out and shows it struck.
+  Rm takes a dude out and shows it as removed.
   Ls rm N takes out the dude with that number.
 
   Rule: Rm shows the dude as removed, and -rm brings it back

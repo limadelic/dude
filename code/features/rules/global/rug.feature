@@ -1,7 +1,7 @@
 @rug @roster:none
 Feature: Rug
   A rug is a repo on GitHub with a global to learn from.
-  Rug prints the global of that repo, and copies its lines to your global or to the todo of your local.
+  Rug prints the global of that repo and copies its lines into your global.
 
   Rule: Rug prints the rug repo and picks another
 

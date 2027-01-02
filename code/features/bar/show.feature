@@ -1,6 +1,6 @@
 Feature: Bar show
   Dude bar prints the bar that the session drew last, or only the pieces that you name.
-  The brain shows the context of the session, the sun and the moon show the usage, the models show the models, and the account shows the login.
+  The brain shows the context of the session, the sun and the moon show the usage, and the account shows the login.
 
   Rule: Dude bar prints the bar the session drew
 

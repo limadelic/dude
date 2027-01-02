@@ -1,6 +1,6 @@
 Feature: On
   On starts a dude that is off.
-  A star, like fi*, matches each name that starts the same, and a command word is a word that dude knows as a command, like ls or on.
+  A star, like fi*, matches each name that starts with fi, and a command word is a name that is also a dude command, like ls or on.
 
   @roster:switched
   Rule: On starts a dude that is off
