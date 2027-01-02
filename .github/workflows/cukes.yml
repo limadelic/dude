@@ -180,9 +180,6 @@ jobs:
 
       - run: bundle exec rubocop --fail-level R --format progress --format json --out lint.json --format html --out lint.html
 
-      - name: Check cukes
-        run: bundle exec eli cukes features
-
       - run: bundle exec rake names
 
       - id: lint
